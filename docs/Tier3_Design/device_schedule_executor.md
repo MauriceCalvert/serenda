@@ -120,6 +120,9 @@ unchanged. See finding 0207.
 
 Pedal arpeggios check the first sounded rung against the instrument's lower compass. The ladder
 can omit the root on a seventh chord, so its unsounded base may lie below the lowest playable note.
+An ordinary pedal arch can rotate its complete ladder by chord member when its root-aligned seat
+is unavailable. The rotation keeps the rhythm and every rung, and the final bar lands on the
+lowest third in the selected ladder. A chromatic gather keeps its specified summit sequence.
 
 ---
 

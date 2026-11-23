@@ -97,3 +97,5 @@ class RealizeCtx:
     #                                     realize_subject fits the lift to the compass at source.
     breathe: bool = False               # s/violin-capriccio: a BREATH bar -- state the cell, do NOT run
     #                                     on, leaving a short rest at the bar end (default False = fill).
+    arpeggio_start: int = 0            # first rung relative to the chord's root-aligned ladder
+    arpeggio_land: int = 1             # lowest third in the bar's selected ladder

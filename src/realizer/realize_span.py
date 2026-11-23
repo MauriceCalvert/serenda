@@ -16,13 +16,14 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Scoring
 from emission.emit import RawVoices
-from register.skeleton import key_pos_midi, pedal_midi
+from register.skeleton import key_pos_midi, pedal_midi, voice_base_fits
 from common.domain_span_texture import SpanTexture
 from register.span_frame import _bar_base_positions, texture_of
 from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
-from realizer.realize_broken_chord import arpeggio_floor_lift, arpeggio_summit_offset, cadence_arch
+from realizer.realize_arpeggio_seat import rotated_ladder
+from realizer.realize_broken_chord import arpeggio_floor_lift, arpeggio_span_rungs, arpeggio_summit_offset, cadence_arch
 from realizer.realize_subject import subject_span
 from realizer.realize_carrier import CarrierToken, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx
@@ -115,18 +116,30 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
         subject_span(intervals=subject.intervals) if subject is not None
         else arpeggio_summit_offset(slot=slot)
     )
-    slot, fig_base_pos = _bar_base_positions(
-        bar=bar, fig_voice=sc.texture.runner, scoring=sc.scoring, bar_length=sc.bar_length,
-        harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=max_offset,
-        fig_target=sc.texture.runner_target, summit_headroom=sc.spec.summit_headroom,
-        floor_lift=(arpeggio_floor_lift(slot=slot, frame_key=sc.spec.from_key)
-                    if recipe.realize == 'broken_chord' and subject is None and not sc.spec.anchor_root else 0),
-    )
+    plain_arch = recipe.realize == "broken_chord" and subject is None and not sc.spec.anchor_root
+    floor_lift = arpeggio_floor_lift(slot=slot, frame_key=sc.spec.from_key) if plain_arch else 0
+    instrument = sc.scoring.assignments[sc.texture.runner]
+    if plain_arch and not sc.spec.summit_headroom and not voice_base_fits(
+        slot=slot, frame_key=sc.spec.from_key, max_offset=max_offset,
+        inst_low=instrument.sounding_low - floor_lift, inst_high=instrument.sounding_high,
+    ):
+        base, first, land = rotated_ladder(
+            slot=slot, frame_key=sc.spec.from_key, instrument=instrument,
+            root_target=sc.texture.runner_target, rung_count=arpeggio_span_rungs(slot, include_root=True))
+    else:
+        _slot, base = _bar_base_positions(
+            bar=bar, fig_voice=sc.texture.runner, scoring=sc.scoring, bar_length=sc.bar_length,
+            harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=max_offset,
+            fig_target=sc.texture.runner_target, summit_headroom=sc.spec.summit_headroom,
+            floor_lift=floor_lift,
+        )
+        first, land = 0, 1
     drive = bar_idx == sc.spec.bars - 1        # the gather's final bar drives into the close (16ths)
     ctx = RealizeCtx(
         recipe=recipe, slot=slot, bar_start=bar_start, bar_end=bar_end, metre=sc.metre,
         frame_key=sc.spec.from_key, locus=sc.locus, roles=sc.realize_roles,
-        fig_base_pos=fig_base_pos, run_ordinal0=run_ordinal, bar_ordinal0=run_ordinal,
+        fig_base_pos=base, run_ordinal0=run_ordinal, bar_ordinal0=run_ordinal,
+        arpeggio_start=first, arpeggio_land=land,
         drive_to_finest=drive, anchor_root=sc.spec.anchor_root, subject_cell=subject,
         register_octave=sc.spec.register_octave, breathe=sc.spec.breathe,
     )

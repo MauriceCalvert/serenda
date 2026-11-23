@@ -11,7 +11,11 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+import pytest
+
 from common.domain import HarmonicSlot
+from common.testing.dto_builders import a_instrument
+from realizer.realize_arpeggio_seat import rotated_ladder
 from realizer.realize_broken_chord import _ARPEGGIO_SPAN_OCTAVES, arpeggio_floor_lift, arpeggio_summit_offset
 from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, rungs_per_octave
 from register.skeleton import key_pos_midi, voice_base_pos
@@ -78,3 +82,25 @@ def check_the_silent_root_does_not_set_the_seventh_ladder_floor() -> None:
                for rung in range(_ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=seventh, include_root=True))]
     assert all(floor <= pitch <= ceiling for pitch in pitches)
     assert arpeggio_floor_lift(slot=_slot(0, 4, 7), frame_key="C") == 0
+
+
+@pytest.mark.parametrize("slot, compass, pitches, landing", [
+    (_slot(7, 11, 2, root_pc=7), (60, 84), [62, 67, 71, 74, 79, 83], 2),
+    (_slot(4, 7, 11, root_pc=4), (65, 91), [67, 71, 76, 79, 83, 88], 0),
+])
+def check_a_narrow_pedal_ladder_rotates_all_six_rungs_and_lands_on_its_lowest_third(
+    slot: HarmonicSlot, compass: tuple[int, int], pitches: list[int], landing: int,
+) -> None:
+    instrument = a_instrument(sounding_low=compass[0], sounding_high=compass[1])
+    base, start, land = rotated_ladder(slot=slot, frame_key="C", instrument=instrument,
+                                       root_target=72, rung_count=len(pitches))
+    pos_midi = key_pos_midi(key="C")
+    assert land == landing
+    assert pitches == [chord_tone_midi(base_pos=base, rung=i, slot=slot, pos_midi=pos_midi, include_root=True)[0]
+                       for i in range(start, start + len(pitches))]
+
+
+def check_an_unreachable_complete_pedal_ladder_refuses() -> None:
+    instrument = a_instrument(sounding_low=64, sounding_high=76)
+    with pytest.raises(AssertionError, match="No full 6-rung arpeggio"):
+        rotated_ladder(slot=_slot(0, 4, 7), frame_key="C", instrument=instrument, root_target=72, rung_count=6)

@@ -2,17 +2,30 @@
 
 from dataclasses import replace
 
-from common.constants import SPUN_FIGURE_FAMILIES, VALID_DURATIONS
-from common.domain import FigurationSpec, GestureCell, HarmonicGrid, ResolvedBrief
+from common.constants import FIGURE_FAMILY_DIALOGUE, SPUN_FIGURE_FAMILIES, VALID_DURATIONS
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid, ResolvedBrief, Scoring
 from common.domain_breath_plan import BreathPlan
+from common.figure_currency import cell_currency
 from common.constants_breath import BREATH_KIND_SEAM, BREATH_KIND_SPIN_END
 from planner.cell_transforms import retrograde_cell, step_run
+from planner.peer_rhythm_source import peer_rhythm_table, rate_metre, serves_figure
 from planner.phrase_breath_ends import arch_phrase_ends
 from planner.phrase_breath_plan import plan_breaths
 from planner.relief_schedule import relieved_bar_statable
+from realizer.spun_seat import cell_seats_spans
 from theory.cell_attack import attacks_every_chord
 from theory.metre import bar_length
-from tracer import Tracer
+from tracer import NULL_TRACER, Tracer
+
+
+def arch_cell_admits(*, spans: list[FigurationSpec], cell: GestureCell, metre: tuple[int, int]) -> bool:
+    """A dialogue figure needs a measured peer on its actual rhythm grid."""
+    if not any(span.figure_family == FIGURE_FAMILY_DIALOGUE for span in spans):
+        return True
+    currency = cell_currency(cell)
+    table = peer_rhythm_table()
+    key = rate_metre(metre=metre, cell=cell, table=table)
+    return serves_figure(spans=spans, metre=metre, currency=currency) and key in table.currency_profiles.get(currency, {})
 
 
 def arch_spun_material(
@@ -55,19 +68,18 @@ def arch_development_material(
             continue
         cell = span.spun_cell
         assert cell is not None, f"Arch SPIN bar {span.start_bar} needs its source cell before development"
-        fragment = next((candidate for candidate in _head_fragments(cell) if all(
-            attacks_every_chord(cell=candidate, bar=bar, bar_length=bl, grid=grid)
-            for bar in range(span.start_bar, span.start_bar + span.bars)
-        )), cell)
+        def admits(candidate: GestureCell) -> bool:
+            return arch_cell_admits(spans=[span], cell=candidate, metre=metre) and all(
+                attacks_every_chord(cell=candidate, bar=bar, bar_length=bl, grid=grid)
+                for bar in range(span.start_bar, span.start_bar + span.bars))
+
+        fragment = next((candidate for candidate in _head_fragments(cell) if admits(candidate)), cell)
         if span.start_bar + span.bars <= climax_bar:
             material, treatment = (fragment, "head fragment") if fragment != cell else (
                 step_run(cell=cell, direction=1), "ascending steps")
         elif span.start_bar <= climax_bar:
             reversed_cell = retrograde_cell(cell=cell)
-            material, treatment = (reversed_cell, "retrograde") if all(
-                attacks_every_chord(cell=reversed_cell, bar=bar, bar_length=bl, grid=grid)
-                for bar in range(span.start_bar, span.start_bar + span.bars)
-            ) else (step_run(cell=fragment, direction=-1), "descending steps")
+            material, treatment = (reversed_cell, "retrograde") if admits(reversed_cell) else (step_run(cell=fragment, direction=-1), "descending steps")
         else:
             material, treatment = step_run(cell=fragment, direction=-1), "descending steps"
         tracer.trace_decision(f"L2p Arch development bar {span.start_bar}: {treatment}, {len(material.durations)} attacks per cell")
@@ -103,3 +115,17 @@ def arch_phrase_treatment(
     breath = plan_breaths(ends=ends, figurations=spans, harmonic_grid=grid,
                           metre=brief.metre, tempo_bpm=brief.tempo_bpm, tracer=tracer)
     return spans, breath
+
+
+def arch_head_admits(*, cell: GestureCell, phases: list[tuple[str, FigurationSpec]], climax: int,
+                     grid: HarmonicGrid, scoring: Scoring, metre: tuple[int, int]) -> bool:
+    """Check the profile and actual developed form before choosing its source cell."""
+    if not arch_cell_admits(spans=[span for _, span in phases], cell=cell, metre=metre):
+        return False
+    spans = arch_spun_material(phases=phases, cell=cell, climax_bar=climax, tracer=NULL_TRACER)
+    developed = arch_development_material(spans=spans, phases=phases, climax_bar=climax, grid=grid,
+                                          metre=metre, tracer=NULL_TRACER)
+    length = bar_length(metre=metre)
+    return all(cell_seats_spans(cell=span.spun_cell, figurations=[span], harmonic_grid=grid,
+                                scoring=scoring, bar_length=length)
+               for span in developed if span.spun_cell is not None)

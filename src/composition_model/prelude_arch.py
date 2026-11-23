@@ -111,7 +111,7 @@ from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from planner.echo_stamp import stamp_echo
-from planner.arch_phrase_treatment import arch_development_material, arch_phrase_treatment, arch_spun_material
+from planner.arch_phrase_treatment import arch_head_admits, arch_development_material, arch_phrase_treatment, arch_spun_material
 from planner.spun_runner_plan import plan_spun_runners
 from theory.metre import bar_length
 from common.domain_formation import Formation
@@ -121,8 +121,7 @@ from planner.owner_clock import OwnerParts, owner_parts
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.quality_source import quality_context
-from common.figure_currency import cell_currency
-from planner.peer_rhythm_source import serves_figure, stamp_peer_grammar
+from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.plan_invariants import validate_figuration_invariants
 from realizer.span_render_loop import render_spans
 from rng import RngSource
@@ -391,6 +390,14 @@ class PreludeArchModel(CompositionModel):
         # Each key ARRIVAL's applied dominant, planned on the bar before it (`arrival_dominants`): the
         # roots change here, before the trace states them, and the grid raises their thirds.
         phases, secondaries = arrival_dominants(laid)
+        # The harmony on the arch's journey (harmonic_journey_spine.md S9): each key arrival's planned
+        # applied dominant (`secondaries`, no cadence), each diatonic chord its drawn quality (the
+        # triad or its diatonic seventh), as the prelude's grid draws them.
+        harmonic_grid: HarmonicGrid = plan_harmonic_grid(
+            key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
+            total_bars=total_bars, metre=brief.metre, figurations=[span for _, span in phases], tracer=tracer,
+            secondaries=secondaries, quality=quality_context(seed=brief.seed),
+        )
         # The piece's source cell, drawn here in the planner (A005) from the slice's own
         # soprano-mined vocabulary and spun -- shape AND coupled rhythm -- through every
         # HEAD/SPIN chord. `prefer_contour="arpeggio"` because the WTC 846 arch is a
@@ -399,27 +406,19 @@ class PreludeArchModel(CompositionModel):
         # cell. Its own salted stream so a different cell does not re-order the other draws.
         # Filled onto the spun spans; the pedal phases are untouched -- their figure is
         # `F.arpeggio` (the VM pedal policy), not the cell. The spin spans are moving-peer dialogue,
-        # so the cell must be in a currency no operator ruling refuses in this metre
+        # so the cell needs a measured peer profile in a currency no operator ruling refuses
         # (`serves_figure`, 2026-09-23: never 8ths in 3/8) -- a gate, not a preference, applied after
         # the shuffle so every cell it admits is drawn exactly as before.
         cell: GestureCell = draw_cell(
             brief=brief, rng=random.Random(brief.seed + CELL_RNG_SALT),
             prefer_contour="arpeggio",
-            seats=lambda c: serves_figure(
-                spans=[fg for _phase, fg in phases], metre=brief.metre, currency=cell_currency(c)),
+            seats=lambda cell: arch_head_admits(cell=cell, phases=phases, climax=arc.climax_bar,
+                                                grid=harmonic_grid, scoring=scoring, metre=brief.metre),
         )
         _trace_phases(phases=phases, cell=cell, formation=scoring.formation, tracer=tracer)
         spans = arch_spun_material(phases=phases, cell=cell, climax_bar=arc.climax_bar, tracer=tracer)
         validate_figuration_invariants(
             figurations=spans, cadences=cadences, total_bars=total_bars,
-        )
-        # The harmony on the arch's journey (harmonic_journey_spine.md S9): each key arrival's planned
-        # applied dominant (`secondaries`, no cadence), each diatonic chord its drawn quality (the
-        # triad or its diatonic seventh), as the prelude's grid draws them.
-        harmonic_grid: HarmonicGrid = plan_harmonic_grid(
-            key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
-            total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
-            secondaries=secondaries, quality=quality_context(seed=brief.seed),
         )
         # The per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure
         # sits in. The arch's own carrier swaps are where it earns its keep -- each SPIN span

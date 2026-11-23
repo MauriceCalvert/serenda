@@ -116,7 +116,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
-from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Scoring
+from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, HarmonicSlot, Scoring
 from common.domain_figure_entry import FIGURE_ENTRY_SHIFTS
 from common.domain_seat_targets import SeatTargets
 from register.skeleton import root_degree_in_frame, octave_seats
@@ -159,7 +159,7 @@ def register_carrier(*, targets: tuple[int, ...]) -> GaitVariant:
 
 
 def span_seat(
-    *, spec: FigurationSpec, scoring: Scoring, seat_targets: SeatTargets,
+    *, spec: FigurationSpec, scoring: Scoring, seat_targets: SeatTargets, slot: HarmonicSlot | None = None,
 ) -> tuple[int, int, int, int, int, int]:
     """One spun span's ``(runner, seat target, home target, max_offset, seat floor, seat ceiling)``: the runner is
     the span's lead part (its owner part -- this plan runs before `planner.texture_plan`, so it reads the part the
@@ -181,7 +181,8 @@ def span_seat(
         f"trajectory is planned over a Form's owned spun spans (its owner schedule names each span's part)")
     up, down = cell_reach(spec.spun_cell.intervals)
     max_offset, seat_low, seat_high = fig_seat_window(
-        fig_inst=scoring.assignments[runner], up=up, down=down)
+        fig_inst=scoring.assignments[runner], up=up, down=down,
+        root_frame=(slot, spec.from_key) if slot is not None else None)
     target: int = seat_target(seats=seat_targets, part=runner, above_runner=False)
     home: int = target + DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
     return runner, target, home, max_offset, seat_low, seat_high
@@ -342,12 +343,11 @@ def plan_bar_seats(
         spec: FigurationSpec | None = by_bar.get(bar)
         if spec is None:
             continue
+        slot = slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length)
         runner, target, home, max_offset, seat_low, seat_high = span_seat(
-            spec=spec, scoring=scoring, seat_targets=seat_targets)
+            spec=spec, scoring=scoring, seat_targets=seat_targets, slot=slot)
         seats: tuple[tuple[int, int], ...] = octave_seats(
-            root_degree_in_frame(
-                slot=slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length),
-                frame_key=spec.from_key),
+            root_degree_in_frame(slot=slot, frame_key=spec.from_key),
             spec.from_key, max_offset, seat_low, seat_high,
         )
         assert seats, (

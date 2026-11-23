@@ -259,18 +259,26 @@ def seat_spun_cell(
     # where no operator ruling refuses its currency in this metre (`serves_figure`, 2026-09-23): so
     # the currency, shape, head and companion draws all see one admissible set, and a 3/8 dialogue
     # piece never runs in 8ths. The ruling test goes first -- it is a table lookup.
+
+    refusals: set[tuple[int, str]] = set()
+
     def seats(c: GestureCell) -> bool:
         return serves_figure(
             spans=figurations, metre=brief.metre, currency=cell_currency(c)) and cell_seats_spans(
             cell=c, figurations=figurations, harmonic_grid=harmonic_grid,
-            scoring=scoring, bar_length=bl)
+            scoring=scoring, bar_length=bl, on_refusal=refusals.add)
 
     # The piece's governing currency, drawn from the FEASIBLE set (the currencies that have a seatable
     # cell for THIS piece) at Bach's rate -- never a fallback (finding 0330; the metre pattern applied
     # to currency, operator 2026-08-25). Decided HERE, where seatability is known; the probe upstream
     # is a plain structure-builder, and every span's cell is re-derived onto the drawn head below.
-    currency: str = piece_currency(
-        brief=brief, feasible=feasible_currencies(brief=brief, seats=seats, metre=brief.metre))
+    feasible = feasible_currencies(brief=brief, seats=seats, metre=brief.metre)
+    assert feasible, (
+        f"No grid currency fits {brief.metre[0]}/{brief.metre[1]} for seed {brief.seed}. "
+        + ('Narrowest figure blockers: ' + ' | '.join(note for _, note in sorted(refusals)[:4]) + '. '
+           if refusals else 'No mined figure passes the metre and peer-rhythm rules. ')
+        + "Choose another metre or a consort with a wider range.")
+    currency = piece_currency(brief=brief, feasible=feasible)
     # The piece's figure SHAPE (arpeggio / scale / alternation / mixed), drawn among the shapes
     # feasible at that currency at the pool's own counts (device_schedule_shape) -- the operator
     # heard five pieces of one shape when it was left to the ranking (2026-09-16).

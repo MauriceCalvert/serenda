@@ -824,6 +824,9 @@ R14).**
   (`figure_seat` over its chord, `register/support_seat.py:115-133`) plus 12 x the BAR's shift. The shift is decided
   per bar, because the leash and `BarSeat` are per bar (`figure_entry_plan.py:59-65`), so every window of a bar, a
   tail window included, carries the bar's shift (S3.5).
+  The cell draw, trajectory and figure seat share the compass budget for the actual root and
+  frame. They measure the lower reach in that frame's exact diatonic steps. The upper reserve
+  protects the highest playable key where the chord colouring can raise that key.
 - **One accessor**, `register.support_seat.planned_runner_root(*, spec, bar, w) -> int`, reads the door
   (`GaitVariant.line_plan`, the span's runner part, (bar, w)). It refuses a door-less span or a missing window
   (L031). These are ALL the readers of the figure seat at master (grep of `figure_seat`, `pair_seats`,

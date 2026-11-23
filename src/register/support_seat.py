@@ -130,7 +130,8 @@ def figure_seat(*, slot: HarmonicSlot, spec: FigurationSpec, bar: int, frame_key
         f"develop span without a trajectory would open at the plain target and march from the "
         f"wrong end. Stamp plan_figure_register on every span in the model's build_spans."
     )
-    max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
+    max_offset, seat_low, seat_high = fig_seat_window(
+        fig_inst=fig_inst, up=up, down=down, root_frame=(slot, frame_key))
     return voice_base_pos(
         slot=slot, frame_key=frame_key, target_midi=fig_register_target(spec=spec, bar=bar),
         max_offset=max_offset, inst_low=seat_low, inst_high=seat_high)

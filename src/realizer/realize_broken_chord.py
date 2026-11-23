@@ -55,7 +55,7 @@ _PEDAL_INCLUDE_ROOT: bool = True
 _ARPEGGIO_SPAN_OCTAVES: int = 2
 
 
-def _span_rungs(slot: HarmonicSlot, include_root: bool) -> int:
+def arpeggio_span_rungs(slot: HarmonicSlot, include_root: bool) -> int:
     """The arch's rung amplitude for this chord: `_ARPEGGIO_SPAN_OCTAVES` octaves of the ladder. A
     root-inclusive triad tiles 3 rungs/octave -> 6; a seventh (root excluded) 3 -> 6, so the summit
     reach is unchanged from the pre-root-inclusion seat (#0298)."""
@@ -75,7 +75,7 @@ def arpeggio_summit_offset(*, slot: HarmonicSlot) -> int:
     the same (triad 11, seventh 13). Both the regular arch and the (also root-inclusive) cadence funnel
     climb to this same summit, so one reservation covers both."""
     return chord_tone_pos(
-        base_pos=0, rung=_span_rungs(slot, _PEDAL_INCLUDE_ROOT) - 1, slot=slot,
+        base_pos=0, rung=arpeggio_span_rungs(slot, _PEDAL_INCLUDE_ROOT) - 1, slot=slot,
         include_root=_PEDAL_INCLUDE_ROOT)
 
 
@@ -114,7 +114,7 @@ def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int,
     # its real pitch. `include_root` on the regular arch (the pedal states the root); OFF on the
     # cadence funnel -- a no-op snap on a diatonic triad either way.
     midi, pos = chord_tone_midi(
-        base_pos=ctx.fig_base_pos, rung=rung, slot=ctx.slot, pos_midi=ctx.roles.pos_midi,
+        base_pos=ctx.fig_base_pos, rung=ctx.arpeggio_start + rung, slot=ctx.slot, pos_midi=ctx.roles.pos_midi,
         include_root=include_root)
     return (onset, duration, midi, degree_of_pos(pos=pos))
 
@@ -136,7 +136,7 @@ def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:
     if ctx.subject_cell is not None:
         return realize_subject(ctx)                  # s/violin-capriccio: state the subject line, not a sweep
     n = resolve_run_len(ctx=ctx)
-    top = _span_rungs(ctx.slot, _PEDAL_INCLUDE_ROOT) - 1
+    top = arpeggio_span_rungs(ctx.slot, _PEDAL_INCLUDE_ROOT) - 1
     denom = resolve_currency(ctx=ctx)
     lead_down = _bar_leads_down(ctx)
     grain = Fraction(1, denom)
@@ -168,17 +168,17 @@ def cadence_arch(ctx: RealizeCtx) -> list[RawNote]:
     spawned). Landing on the 3rd leaves the seam to resolve by contrary motion. Root in the CLIMB is
     safe: the cadence bar's bass is the held drone (oblique motion)."""
     grain = Fraction(1, FINEST_DENOM)
-    span_rungs = _span_rungs(ctx.slot, include_root=True)
+    span_rungs = arpeggio_span_rungs(ctx.slot, include_root=True)
     n_total = int((ctx.bar_end - ctx.bar_start) / grain)
     assert span_rungs >= 4, (
         f"cadence_arch needs a ladder of >= 4 rungs (climb, a skipped rung at the turn, and a "
         f"descent to the low 3rd); this chord's root-inclusive ladder has {span_rungs}")
     # THE FUNNEL ALWAYS REACHES THE BOTTOM (operator ruling, T6): it descends to the low 3rd (rung
-    # _LAND), one chord tone above the root -- the lowest tone that does not double the moving bass
+    # _LAND), one chord tone above the root when the ladder starts on it. A rotated ladder finds its own lowest third, which does not double the moving bass
     # root at the seam. The descent walks `span_rungs-3 ... _LAND`, starting TWO rungs below the
     # summit so the turn skips a rung (summit -> summit-2) and stays osc-clean.
-    _LAND = 1
-    descent = span_rungs - 2 - _LAND
+    land = ctx.arpeggio_land
+    descent = span_rungs - 2 - land
     climb_len = n_total - descent
     assert climb_len >= 1, (
         f"a {n_total}-note bar cannot hold a {descent}-note descent and still climb")

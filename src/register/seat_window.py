@@ -12,7 +12,9 @@ A007, and a seat budget that drifted between the gate and the render is exactly 
 from __future__ import annotations
 
 from common.constants import CHROMATIC_RAISE_SEMITONES
-from common.domain import Instrument
+from common.constants_piece import PIECE_OCTAVE_SEMITONES
+from common.domain import HarmonicSlot, Instrument
+from register.skeleton import key_pos_midi, root_degree_in_frame
 
 # Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
 # a note up to the next triad member (~a third) past its literal position, so the seat
@@ -35,7 +37,8 @@ def cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
     return up, -down
 
 
-def fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, int, int]:
+def fig_seat_window(*, fig_inst: Instrument, up: int, down: int,
+                    root_frame: tuple[HarmonicSlot, str] | None = None) -> tuple[int, int, int]:
     """The born-in-compass budget the spun figure seat reserves for a cell of reach
     (*up*, *down*) on *fig_inst*: (max_offset above the root, a raised floor reserving the
     down-reach in semitones, inst_high). Shared by the THROWING seat (``figure_seat``) and the
@@ -65,15 +68,17 @@ def fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, i
     born-in-compass bug (measured: prelude Bb/1005 seated F6 = 89, the harpsichord's top key,
     and the slot raised it to 90).
 
-    The reservation is UNCONDITIONAL because this is a SPAN budget, not a per-note one: the
-    window must hold a whole tiled cell, and any pitch class in that cell may be the raised one,
-    so there is no single pc to test. That is also how the scripted window states it
-    (`planner.register_script_costs`, which reserves ORNAMENT_HEADROOM_ST + this on every
-    window); `realizer.spun_parallel` can afford the per-note form because it seats its shadow
-    one note at a time. This seat was the only one of the three reserving nothing.
+    Before the root and chord are known, both reserves are conservative. A concrete figure
+    window measures the downward diatonic reach in its frame and uses the slot's declared
+    raises to reserve the ceiling only when the highest key itself would be raised. A
+    melodic-minor sixth cannot raise that highest key: it would need a higher next pitch.
     """
-    return (
-        up + _REACH_CUSHION,
-        fig_inst.sounding_low + 2 * (down + _REACH_CUSHION),
-        fig_inst.sounding_high - CHROMATIC_RAISE_SEMITONES,
-    )
+    down_steps = down + _REACH_CUSHION
+    low, high = fig_inst.sounding_low, fig_inst.sounding_high
+    if root_frame is None:
+        return up + _REACH_CUSHION, low + 2 * down_steps, high - CHROMATIC_RAISE_SEMITONES
+    slot, frame_key = root_frame
+    root = root_degree_in_frame(slot=slot, frame_key=frame_key) - 1
+    midi = key_pos_midi(key=frame_key)
+    reserve = CHROMATIC_RAISE_SEMITONES if high % PIECE_OCTAVE_SEMITONES in slot.raised_natural_pcs else 0  # lawcheck: L028 pitch-class identity
+    return up + _REACH_CUSHION, low + midi(root) - midi(root - down_steps), high - reserve

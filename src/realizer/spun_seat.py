@@ -11,6 +11,7 @@ which is what makes the prediction exact rather than approximate.
 Determinism (A005): integer arithmetic over the drawn cell, the grid and the scoring.
 """
 
+from collections.abc import Callable
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
@@ -27,6 +28,7 @@ def cell_seats_spans(
     harmonic_grid: HarmonicGrid,
     scoring: Scoring,
     bar_length: Fraction,
+    on_refusal: Callable[[tuple[int, str]], None] | None = None,
 ) -> bool:
     """True iff *cell*'s figure seat is born in compass for EVERY chord window of every bar of
     every spun span -- the exact, NON-throwing prediction of the figure seat (``figure_seat`` ->
@@ -51,12 +53,21 @@ def cell_seats_spans(
             f"spun span at bar {spec.start_bar} names no lead part, so no part carries its figure: the draw-time "
             f"seat gate reads the span's owner part (a Form with an owner schedule names one per span)")
         fig_inst: Instrument = scoring.assignments[spec.lead_part]
-        max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
             for window in bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid):
+                max_offset, seat_low, seat_high = fig_seat_window(
+                    fig_inst=fig_inst, up=up, down=down, root_frame=(window.slot, spec.from_key))
                 if not voice_base_fits(
                     slot=window.slot, frame_key=spec.from_key,
                     max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
-                ) or not attacks_at(cell=cell, offset=window.win_start - (bar - 1) * bar_length):
+                ):
+                    if on_refusal is not None:
+                        on_refusal((up + down, f"bar {bar}, {fig_inst.name}, {window.slot.local_key} "
+                                    f"{window.slot.numeral}: no root octave for reach {up} up, {down} down "
+                                    f"with floor {seat_low} and roof {seat_high}"))
+                    return False
+                if not attacks_at(cell=cell, offset=window.win_start - (bar - 1) * bar_length):
+                    if on_refusal is not None:
+                        on_refusal((up + down, f"bar {bar} at {window.win_start}: no figure attack at the chord change"))
                     return False
     return True
