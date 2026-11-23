@@ -3,49 +3,22 @@
 from collections import defaultdict
 from dataclasses import replace
 from fractions import Fraction
-from random import Random
 
-from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
+from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.domain_ground import PlannedGround
 from common.domain_model_parts import PITCH_CLASSES
 from common.section_parts import SectionParts
+from composition_model.ground_variation_form import _CYCLE_BARS
+from composition_model.ground_variation_seat import seat_manuals
 from rng import RngSource
 from theory.grid_harmony import slot_at
-from theory.harmony_scale import MINOR_SCALE_ST, parse_key
-
-_CYCLE_BARS = 4
-_CYCLE_COUNTS = (7, 8, 9)
-_FORM_SALT = 481737
-BODY_BARS_RANGE = (min(_CYCLE_COUNTS) * _CYCLE_BARS, max(_CYCLE_COUNTS) * _CYCLE_BARS)
 
 # Integer weights subdivide one bar. The cell's accent is preserved when another manual answers it.
 _BROAD = ((2, 1), (1, 2))
 _FLOWING = ((2, 1, 1, 2), (1, 1, 2, 2), (2, 2, 1, 1))
 _QUICK = ((1, 1, 1, 1, 1, 1), (1, 1, 2, 1, 1))
 _PEDAL_SOLO, _MANUAL_ENTRY, _TWO_MANUALS, _ANSWER = range(4)
-
-
-def cycle_count(seed: int) -> int:
-    return Random(seed + _FORM_SALT).choice(_CYCLE_COUNTS)
-
-
-def ground_for(*, brief: ResolvedBrief, bar: Fraction, voice: int, scoring: Scoring) -> PlannedGround:
-    tonic_pc, mode = parse_key(key=brief.home_key)
-    degrees = brief.ground_degrees
-    assert mode == "minor", "this descending ground requires a minor home key"
-    assert len(degrees) == _CYCLE_BARS and degrees[0] == 1 and all(
-        a > b for a, b in zip(degrees[1:], degrees[2:])
-    ), "declare a four-bar descending ground beginning on the tonic"
-    offsets = (0, *(MINOR_SCALE_ST[d - 1] - PITCH_CLASSES for d in degrees[1:]))
-    low, high = scoring.voice_compass()[voice]
-    seats = [tonic for tonic in range(low, high + 1) if tonic % PITCH_CLASSES == tonic_pc
-             and low <= tonic + min(offsets)]  # lawcheck: L028 -- octave-class seat
-    assert seats, f"ground {degrees} cannot fit the foundation compass {low}..{high} in {brief.home_key}"
-    tonic = min(seats, key=lambda pitch: abs(2 * pitch - low - high))
-    return PlannedGround(voice=voice, start=bar * len(degrees), period=bar * len(degrees),
-                         cycles=cycle_count(brief.seed) - 1,
-                         motif=tuple((index * bar, bar, tonic + step) for index, step in enumerate(offsets)))
 
 
 def _figure(*, onset: Fraction, bar: Fraction, pitches: tuple[int, ...], rhythm: tuple[int, ...]) -> Line:
@@ -104,7 +77,9 @@ def variation_spans(
     spans: list[FigurationSpec] = []
     opening = tuple((onset, duration * 2 / 3, pitch) for onset, duration, pitch in ground.motif)
     events = iter(opening + ground.events())
-    _, upper_high = scoring.voice_compass()[parts.lead]
+    upper_inst = scoring.assignments[parts.lead]
+    inner_inst = scoring.assignments[parts.inner[0]]
+    upper_high = upper_inst.sounding_high
     for index, spec in enumerate(specs):
         lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
         strikes: list[ChordalStrike] = []
@@ -118,6 +93,8 @@ def variation_spans(
             upper, inner = _manuals(cycle=index, cycles=len(specs), bar_index=bar_index, event=event,
                                     grid=grid, rhythm=rhythm, turn=(bar_index % 2 == 0) != reverse,  # lawcheck: L028 -- alternate bars
                                     upper_high=upper_high)
+            upper, inner = seat_manuals(upper=upper, inner=inner, bass=event[2],
+                                        upper_instrument=upper_inst, inner_instrument=inner_inst)
             lines[parts.lead].extend(upper)
             lines[parts.inner[0]].extend(inner)
         chordal = ChordalPlan(witness=f"ground cycle {index + 1}", strikes=tuple(strikes),

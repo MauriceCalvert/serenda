@@ -8,7 +8,8 @@ from common.domain_ground import PlannedGround
 from common.domain_register import RegisterFrame
 from common.section_parts import section_parts
 from composition_model.base import CompositionModel, PlanSpans
-from composition_model.ground_variation_plan import BODY_BARS_RANGE, cycle_count, ground_for, variation_spans
+from composition_model.ground_variation_form import BODY_BARS_RANGE, cycle_count, ground_for
+from composition_model.ground_variation_plan import variation_spans
 from composition_model.sectional import SectionalModel
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
