@@ -9,7 +9,7 @@ from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.domain_model_parts import PITCH_CLASSES
 from common.section_parts import SectionParts
 from composition_model.sectional_itinerary_layout import Itinerary, Section
-from composition_model.sectional_itinerary_gesture import gesture_for, ladder_for, phrase_height, realise_gesture
+from composition_model.sectional_itinerary_gesture import gesture_options, ladder_for, phrase_height, realise_gesture
 from composition_model.sectional_itinerary_support import support
 from rng import RngSource
 from theory.grid_harmony import slot_at
@@ -56,7 +56,6 @@ def _section_surface(
     for rank in range(spec.bars):
         slot = slot_at(grid=grid, onset=Fraction(spec.start_bar + rank - 1))
         bass = _bass_grip(slot, low=low.planning_low(), high=low.sounding_high)
-        gesture = gesture_for(section.texture, rank=rank, bars=spec.bars, motif=opening_shape)
         height = phrase_height(spec.start_bar + rank, crest=crest, total=it.bars)
         target = high.sounding_low + int((high.sounding_high - high.sounding_low) * height)
         minimum = max(high.sounding_low, bass[-1] + _HAND_GAP)
@@ -65,9 +64,9 @@ def _section_surface(
             right.extend(_hinge_line(slot, minimum=minimum, maximum=high.sounding_high, target=previous))
         else:
             inversion = direction != (rank == spec.bars - 1)
-            attack = ~gesture.contour[0] if inversion else gesture.contour[0]
-            ladder = ladder_for(slot, minimum=minimum, maximum=high.sounding_high, target=target,
-                                scalar=section.texture == "sweep", previous=previous, attack=attack)
+            gesture, ladder = ladder_for(slot, minimum=minimum, maximum=high.sounding_high, target=target,
+                                scalar=section.texture == "sweep", previous=previous, inversion=inversion,
+                                choices=gesture_options(section.texture, rank=rank, bars=spec.bars, motif=opening_shape))
             right.extend(realise_gesture(slot=slot, gesture=gesture, ladder=ladder, inversion=inversion))
         previous = right[-1][2]
         bass_line, struck = support(slot, texture=section.texture, bass=bass, rank=rank, bars=spec.bars,

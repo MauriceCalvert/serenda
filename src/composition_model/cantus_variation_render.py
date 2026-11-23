@@ -16,28 +16,17 @@ from accompany.accompany_frame import KeyArea, clear_seat, key_areas, seat_at
 from accompany.accompany_grids import walk_grid
 from accompany.accompany_line import AreaGrid, Voicing, solve_line
 from common.domain import GeneratedSubjectPair, HarmonicGrid
-from register.skeleton import key_pos_midi
 from weave.weave_note import Placed
 
 from composition_model.cantus_answer_rhythm import answering_grid
+from composition_model.cantus_register import tune_base, tune_pitches, walk_band
 from composition_model.cantus_joint import avoiding, joint_double
 from composition_model.cantus_ties import prepared_ties
 
 TOP_MEAN: int = 72
 BASS_MEAN: int = 53
-# The walking line's band when it plays under a tune on top, and over a tune in the bass.
-_UNDER_BAND: tuple[int, int] = (41, 61)
-_OVER_BAND: tuple[int, int] = (64, 84)
-_OCTAVES: range = range(2, 7)
 # Semitones the walk's register falls each bar of a phrase.
 _FALL: int = 3
-
-
-def _line(*, key: str, base: int, levels: tuple[int, ...] | list[int], alteration: tuple[int, ...] | list[int] | None,
-          ) -> list[int]:
-    pm = key_pos_midi(key)
-    alts = alteration or (0,) * len(levels)
-    return [pm(base + pl - levels[0]) + a for pl, a in zip(levels, alts)]
 
 
 def _placed(*, midis: list[int], durations: tuple[Fraction, ...] | list[Fraction], degrees: tuple[int, ...] | list[int],
@@ -47,18 +36,9 @@ def _placed(*, midis: list[int], durations: tuple[Fraction, ...] | list[Fraction
             for m, o, d, g in zip(midis, onsets, durations, degrees)]
 
 
-def tune_base(*, pair: GeneratedSubjectPair, key: str, mean: int) -> int:
-    """The tune's first position, in the octave that puts its mean nearest *mean*."""
-    def offset(octave: int) -> float:
-        midis = _line(key=key, base=octave * 7 + pair.subject_degrees[0] - 1, levels=pair.subject_pitch_levels,
-                      alteration=pair.subject_alteration)
-        return abs(sum(midis) / len(midis) - mean)
-    return min(_OCTAVES, key=offset) * 7 + pair.subject_degrees[0] - 1
-
-
 def tune(*, pair: GeneratedSubjectPair, key: str, base: int, start: Fraction, voice: int) -> list[Placed]:
     """The tune as given, from position *base*."""
-    return _placed(midis=_line(key=key, base=base, levels=pair.subject_pitch_levels, alteration=pair.subject_alteration),
+    return _placed(midis=tune_pitches(key=key, base=base, levels=pair.subject_pitch_levels, alteration=pair.subject_alteration),
                    durations=pair.subject_durations, degrees=pair.subject_degrees, start=start, voice=voice,
                    role="tune", key=key)
 
@@ -129,7 +109,7 @@ def _under_ornament(*, v: Voicing, others: list[Placed], grid: HarmonicGrid, met
 
 def walk(*, fixed: list[Placed], grid: HarmonicGrid, metre: tuple[int, int], start: Fraction, end: Fraction,
          part: int, over: int | None, close: int | None, unit: Fraction,
-         phrases: frozenset[Fraction] | None, attacks: list[Fraction] | None = None) -> list[Placed]:
+         phrases: frozenset[Fraction] | None, compass: tuple[int, int], attacks: list[Fraction] | None = None) -> list[Placed]:
     """The walking line of *part* over [start, end) in steps of *unit*: under the tune, or over it when *over* names
     the tune's part. It GOES somewhere: bar by bar its register falls from the top of its band, starting again at
     every phrase of the tune (*phrases*), so each phrase descends into its end instead of circling one seat (Bob,
@@ -137,13 +117,13 @@ def walk(*, fixed: list[Placed], grid: HarmonicGrid, metre: tuple[int, int], sta
     toward its seat at *end*. *phrases* None keeps ONE register for the whole span (the steady walk under the
     ornamented tune, which the operator approved by ear). *attacks* gives the line its own rhythm (the answering,
     syncopated rhythm, cantus_answer_rhythm) instead of steps of *unit*."""
-    band: tuple[int, int] = _UNDER_BAND if over is None else _OVER_BAND
+    band = walk_band(over=over, compass=compass)
     v0 = Voicing(part=part, prov="cantus.walk", anchor=band[1] - _FALL, band=band,
-                 below=frozenset() if over is None else frozenset({over}), third=False, slot_relations=True)
+                 below=frozenset() if over is None else frozenset({over}), third=False, slot_relations=True, compass=compass)
     others: list[Placed] = [p for p in fixed if p.voice != part]   # its own part's other variations are not neighbours
     beat: Fraction = Fraction(1, metre[1])
     if phrases is None:
-        return _under_ornament(v=replace(v0, anchor=BASS_MEAN if over is None else TOP_MEAN), others=others, grid=grid,
+        return _under_ornament(v=replace(v0, anchor=max(band[0], min(band[1], BASS_MEAN if over is None else TOP_MEAN))), others=others, grid=grid,
                                metre=metre, start=start, end=end, unit=unit, close=close)
     chunks: list[tuple[Fraction, Fraction]] = _chunks(start=start, end=end, bar=Fraction(*metre), attacks=attacks)
     anchors: list[int] = []

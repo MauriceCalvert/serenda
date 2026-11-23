@@ -69,6 +69,18 @@ class FreeLine:
     # Refuse a candidate closing three identical copies of a >2-pitch cell (the solver's `forbid_figure_loops`, the
     # checker's literal_repeat): a walking line of steady attacks otherwise circles (trio_continuo 2026-10-03).
     no_loops: bool = False
+    compass: tuple[int, int] | None = None
+
+
+def _solve_range(*, span: list[int], line: FreeLine) -> tuple[int, int]:
+    low, high = min(span) - _RANGE_MARGIN, max(span) + _RANGE_MARGIN
+    if line.compass is None:
+        return low, high
+    midi = key_pos_midi(line.key)
+    levels = [level for level in range(low, high + 1)
+              if line.compass[0] <= midi(line.base0 + level) <= line.compass[1]]
+    assert levels, f"{line.prov} has no playable solve range in {line.compass}."
+    return levels[0], levels[-1]
 
 
 def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid: HarmonicGrid,
@@ -79,6 +91,7 @@ def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid
     onsets: list[Fraction] = list(free.onsets)
     rhythm: list[tuple[Fraction, Fraction]] = [(o - onsets[0], d) for o, d in zip(onsets, free.durations)]
     span: list[int] = [f for f in free.figures if f is not None] + [0, line.open_pl, line.close_pl]
+    pl_low, pl_high = _solve_range(span=span, line=line)
     knots: list[EpisodeKnot] = [
         EpisodeKnot(onset=rhythm[0][0], degree=((line.base0 + line.open_pl) % 7) + 1, pitch_level=line.open_pl),
         EpisodeKnot(onset=rhythm[-1][0], degree=((line.base0 + line.close_pl) % 7) + 1, pitch_level=line.close_pl)]
@@ -88,7 +101,7 @@ def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid
     result = solver.solve_voice(
         config=load_solver_config(), rhythm_grid=rhythm, knots=knots, existing_voice=None,
         frozen_neighbours=neighbours(fixed=fixed, onsets=onsets, base0=line.base0, pm=pm, below=line.below),
-        pl_low=min(span) - _RANGE_MARGIN, pl_high=max(span) + _RANGE_MARGIN,
+        pl_low=pl_low, pl_high=pl_high,
         opening_degree=(line.base0 % _DEGREES_PER_OCTAVE) + 1, metre=metre, mode=parse_key(key=line.key)[1],  # lawcheck: L029 the solved line's opening degree, derived from its register anchor (base0) -- not the subject-geometry knob the law governs
         chord_tones_per_beat=chord_context_at_onsets(
             harmonic_grid=grid, frame_key=line.key, onsets=onsets, declared_only=True),

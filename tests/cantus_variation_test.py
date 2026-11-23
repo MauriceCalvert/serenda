@@ -97,7 +97,7 @@ def check_a_natural_seventh_never_takes_the_minor_dominant() -> None:
 def check_every_beat_chord_holds_the_tunes_note_unless_raised(pair) -> None:
     grid = _grid(pair)
     starts = [sum(pair.subject_durations[:i], Fraction(0)) for i in range(len(pair.subject_durations))]
-    notes = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN), start=Fraction(0), voice=0)
+    notes = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN, compass=(0, 127)), start=Fraction(0), voice=0)
     alteration = pair.subject_alteration or [0] * len(pair.subject_degrees)
     for b in range(int(sum(pair.subject_durations, Fraction(0)) / _BEAT)):
         t = _BEAT * b
@@ -161,7 +161,7 @@ def check_the_gate_admits_the_dominant_under_the_raise(pair) -> None:
 
 def check_the_ornament_keeps_every_tune_note_on_its_onset(pair) -> None:
     grid = _grid(pair)
-    plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN), start=Fraction(0), voice=0)
+    plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN, compass=(0, 127)), start=Fraction(0), voice=0)
     florid = ornament(tune=plain, key=_KEY, grid=grid, beat=_BEAT, bar=_BAR)
     at = {p.onset: p.pitch for p in florid}
     assert all(at[n.onset] == n.pitch for n in plain)
@@ -172,7 +172,7 @@ def check_the_ornament_keeps_every_tune_note_on_its_onset(pair) -> None:
 def check_the_ornament_leaves_a_figured_note_as_written(pair) -> None:
     """A dotted quaver and a semiquaver are figuration already (partite_genre.md S13.5): they stand, onset and length,
     and the crotchet after them is filled."""
-    plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN), start=Fraction(0), voice=0)
+    plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN, compass=(0, 127)), start=Fraction(0), voice=0)
     dotted, semi = Fraction(3, 16), QUAVER / 2
     figured = [replace(plain[0], duration=dotted), replace(plain[1], onset=dotted, duration=semi),
                replace(plain[2], onset=_BEAT, duration=_BEAT)]
@@ -212,7 +212,7 @@ def check_a_cell_recurring_after_a_bar_takes_the_default_fill_again(pair) -> Non
 
 def check_the_ornament_refuses_a_plain_note_off_the_quaver_grid(pair) -> None:
     """Must REJECT a crotchet seated on a semiquaver: its span cannot be filled in quavers from its onset."""
-    plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN), start=Fraction(0), voice=0)
+    plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN, compass=(0, 127)), start=Fraction(0), voice=0)
     bad = [replace(plain[0], duration=QUAVER / 2), replace(plain[1], onset=QUAVER / 2, duration=_BEAT)]
     with pytest.raises(AssertionError, match="starts off the quaver grid"):
         ornament(tune=bad, key=_KEY, grid=_grid(pair), beat=_BEAT, bar=_BAR)

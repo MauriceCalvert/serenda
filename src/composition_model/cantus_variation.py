@@ -108,9 +108,11 @@ class CantusVariationModel(ImitativeModel):
         beat: Fraction = Fraction(1, brief.metre[1])
         half: Fraction = second_phrase(pair)
         fixed: list[Placed] = []
+        compasses = scoring.voice_compass()
         for k, v in enumerate(vs):
             top: bool = v.tune == "top"
-            base: int = tune_base(pair=pair, key=key, mean=TOP_MEAN if top else BASS_MEAN)
+            base: int = tune_base(pair=pair, key=key, mean=TOP_MEAN if top else BASS_MEAN,
+                                  compass=compasses[_UPPER if top else _LOWER])
             line: list[Placed] = tune(pair=pair, key=key, base=base, start=span * k, voice=_UPPER if top else _LOWER)
             if k == len(vs) - 1:
                 # The last statement drops its pick-up: no statement follows it to lead into (S13.2.4).
@@ -131,7 +133,7 @@ class CantusVariationModel(ImitativeModel):
             # under the ornamented tune it keeps the steady walk the operator approved ("much better", 2026-10-05).
             fixed += walk(fixed=fixed, grid=grid, metre=brief.metre, start=span * k + (half if k == 0 else 0),
                           end=span * (k + 1), part=part, over=None if v.tune == "top" else _LOWER,
-                          close=close[0] if close else None, unit=QUAVER,
+                          close=close[0] if close else None, unit=QUAVER, compass=compasses[part],
                           phrases=None if v.ornament else frozenset({span * k, span * k + half}),
                           attacks=answering_attacks(pair=pair, metre=brief.metre, start=span * k, seed=brief.seed,
                                                     syncopated=v.level == "syncopated")

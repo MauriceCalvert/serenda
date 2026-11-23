@@ -41,6 +41,7 @@ class Voicing:
     # cantus variation's walk under a tune that raises a degree mid-slot (Scarborough's B natural over V), where a
     # B-flat a beat away is the clash Bob named. False judges only while the other notes sound.
     slot_relations: bool = False
+    compass: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -109,7 +110,7 @@ def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: 
                     beats=_beat_pairs(g.onsets + (area.end,), Fraction(1, metre[1])))
     line = FreeLine(voice=v.part, prov=v.prov, key=area.key, base0=base0, below=v.below, local_key=area.key,
                     open_pl=pl(open_midi), close_pl=pl(close_midi), soft_close=True, common_tones=v.common_tones,
-                    no_loops=True)
+                    no_loops=True, compass=v.compass)
     solved: list[Placed] = solve_free_line(fixed=fixed, free=free, line=line, grid=grid, metre=metre)
     return [p for p, sounds in zip(solved[:-1], g.sounds) if sounds], solved[-1].pitch
 
