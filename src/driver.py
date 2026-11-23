@@ -26,6 +26,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from brief.brief_resolver import resolve
+from brief.brief_prize_frames import prize_frames
 from common.constants import HUMANISATION_DEFAULT_STYLE
 from common.domain import (
     FormalPlan,
@@ -92,6 +93,7 @@ from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
 from driver_route import shorter_route
+from driver_prize_frames import first_plannable_frame, refuse_frame
 from driver_weave import Replan, block_refusal, form_refusal, plannable, sounded_strettos, walks_subjects, weave_body
 from driver_weave_attempt import certify
 from driver_woven_attest import attest_woven
@@ -280,6 +282,13 @@ def compose(
         affects_dir=AFFECTS_DIR,
         brief=brief_dict if tempo_bpm is None else {**brief_dict, "playback_tempo_bpm": tempo_bpm},
     )
+    if brief.subject_prizes_only and (frames := prize_frames(
+            brief=brief_dict, resolved=brief, automatic_only=True)):
+        frame_compose = functools.partial(
+            compose, output_dir=output_dir, tempo_bpm=tempo_bpm, total_bars=total_bars, trace=trace,
+            humanise_profile=humanise_profile, note_writer=note_writer, mid_writer=mid_writer, humaniser=humaniser,
+            notation=notation, annotate=annotate, write_sidecar=write_sidecar, pdf=pdf, model=model)
+        return first_plannable_frame(frames=frames, brief=brief_dict, compose_frame=frame_compose)
     tempo: int = brief.playback_tempo_bpm if brief.playback_tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
     # The binding resolution also DERIVES the effective humanise profile from its rows'
@@ -346,7 +355,8 @@ def compose(
             # The route is a condition of the development's draw (`driver_route`): a drawn three-key route no subject
             # can plan is drawn again one key shorter -- the whole compose, so the .brief records the pin (D003).
             shorter: dict | None = shorter_route(brief_dict=brief_dict, brief=brief)
-            assert shorter is not None, form_refusal(brief)
+            if shorter is None:
+                refuse_frame(form_refusal(brief))
             _logger.info("weave: route %s seats no development; drawn again one key shorter",
                          "-".join(brief.subject_key_path))
             return compose(shorter, output_dir, tempo_bpm, total_bars, trace, humanise_profile, note_writer=note_writer,
@@ -359,7 +369,8 @@ def compose(
         # subject is drawn and planned (`plannable` without a certificate: the planner's own refusal is the fact).
         assert pair is not None  # walks_subjects guarantees it; for the type checker
         walked = plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer)
-        assert walked is not None, block_refusal(brief)
+        if walked is None:
+            refuse_frame(block_refusal(brief))
         pair, plan, _offset = walked
     else:
         plan = replan(pair=pair, tracer=tracer)

@@ -22,6 +22,7 @@ parent module's docstring gives: they pull the DCP bridge and would reintroduce 
 the subject-source seam exists to break.
 """
 from collections.abc import Callable
+from itertools import islice
 from pathlib import Path
 
 from common.constants import (
@@ -33,6 +34,7 @@ from common.constants import (
     WEAVE_LINE_COUNT,
 )
 from common.domain import ResolvedBrief
+from subject_draw_exhaustion import exhausted
 from common.domain_formation_binding import FormationBinding
 from common.subject_stem import stem_names
 from mix.consort import load_consort_binding
@@ -289,12 +291,13 @@ def _select_row(
     # (byte-identical). The pinned-stem path above applies the same property to its one named row
     # (refuse, never substitute -- a pin names one exact row).
     seats: Callable[[dict], bool] = _seat_check(brief=brief, frame=frame, manifest_path=manifest_path)
-    n: int = len(pool)
-    for k in range(n):
-        index: int = (start + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
-        row: dict = pool[index]
-        if _states_its_tonic(row) and (not require_answer_clean or _row_answer_clean(row, frame)) and seats(row):
-            return row
+    rows = (pool[(start + k) % len(pool)] for k in range(len(pool)))  # lawcheck: L028 deterministic circular walk over library ranks
+    eligible = (row for row in rows if
+                _states_its_tonic(row) and (not require_answer_clean or _row_answer_clean(row, frame)) and seats(row))
+    if (selected := next(islice(eligible, brief.draw_offset, None), None)) is not None:
+        return selected
+    if brief.draw_offset:
+        exhausted(brief=brief, frame_dir=frame_dir)
     assert False, (
         f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy {brief.intricacy!r} "
         f"states its tonic and is answer_clean (needed when the {brief.exordium!r} exposition sounds the "

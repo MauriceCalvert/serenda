@@ -418,9 +418,8 @@ class ResolvedBrief(BriefGestures):
     implied_polyphony:      bool = False
     # A TRANSIENT draw offset (operator ruling 2026-08-31), like the driver's `schedule_bars`
     # replace: a woven piece's plan walk (`driver_weave.plannable`) advances it 0,1,2,... so `DcpSubjectSource` draws
-    # `pool[(seed + draw_offset) % len]` -- the NEXT pool subject -- when the planner refuses the current one or its
-    # certificate does not cover its plan; each subject is planned on its own (his R17). 0 (the default) is the byte-identical
-    # first draw; a `subject_stem` pin ignores it (a pin bypasses the pool index entirely).
+    # the next eligible row in the circular seeded order when the planner refuses the previous one or its certificate
+    # does not cover the plan. Zero retains the seeded first draw. A `subject_stem` pin bypasses the pool entirely.
     draw_offset:            int = 0
 
     @property

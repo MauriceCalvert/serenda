@@ -18,6 +18,8 @@ from common.domain_plan import GRAIL_DEVICE_TREATMENTS
 from common.domain_realisation_entry import WovenRecord
 from composition_model.base import CompositionModel
 from driver_weave_attempt import Certify, Replan, Woven, _own_plan, _redraw, weave_against
+from subject_draw_exhaustion import SubjectPoolExhausted
+from driver_prize_frames import refuse_frame
 from tracer import Tracer
 from tracer_recording import RecordingTracer
 from weave.weave_deployed import DeployedStretto
@@ -26,7 +28,7 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 # How far the CERTIFIED walk ranks through the pool for a subject whose certificate covers its own plan (``plannable``
 # with *certify*): set above any frame's consort+arch pool, so it is reached only when the WHOLE pool fails the seed's
-# plan (a genuine refusal, "choose another seed"); the draw offset wraps mod the pool, so exhaustion is real. Measured
+# plan (a genuine refusal, "choose another seed"); a finite eligible pool stops the walk sooner. Measured
 # 2026-10-11 (plan_execute.md S7.3.1): seeds walked 0-36 subjects to a certified one.
 _CERTIFIED_WALK_CAP: int = 256
 # How many subjects `first_plannable` asks the planner for before it refuses the SEED. Measured 2026-10-06 (fugue4 and
@@ -67,7 +69,13 @@ def plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Repla
         if offset == _PLAN_WALK_CAP and not planned:
             return None                         # the FORM: no subject in the measured reach plans (`_PLAN_WALK_CAP`)
         if offset:
-            pair = _redraw(brief=brief, model=model, offset=offset, tracer=tracer)
+            try:  # lawcheck: L001 a finite eligible subject pool can end before the bounded planner walk
+                pair = _redraw(brief=brief, model=model, offset=offset, tracer=tracer)
+            except SubjectPoolExhausted as error:
+                if certify is None:
+                    refuse_frame(str(error))
+                _logger.info("%s", error)
+                break
         recorded: RecordingTracer = RecordingTracer()
         plan: FormalPlan | None = _own_plan(replan=replan, pair=pair, tracer=recorded)
         planned = planned or plan is not None
@@ -78,9 +86,9 @@ def plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Repla
         if plan is not None and why is None:
             recorded.replay(tracer)
             return pair, plan, offset
-    assert not planned, (
-        f"weave: no subject within {_CERTIFIED_WALK_CAP} draws is certified for its own plan for seed {brief.seed} "
-        f"(plan_execute.md S4.2): every plannable subject leaves a station with no candidate -- choose another seed")
+    if planned:
+        refuse_frame(f"weave: no eligible subject was certified within {_CERTIFIED_WALK_CAP} draws for seed "
+                     f"{brief.seed}. Every plannable subject leaves a station with no candidate -- choose another seed.")
     return None
 
 

@@ -3,12 +3,13 @@
 L029 governs `subject_length_bars`: a subject's length is a musical decision the corpus makes, not a constant. A genre
 that names a mine (`subject_length_source: <slice>`, read from `data/mined/<slice>/subject_length.yaml`) has the SEED
 pick the length from Bach's measured shares; a genre that names none keeps its declared `subject_length_bars`, and a
-brief that states `subject_length_bars` itself pins it. Drawn ONCE here on its own salted stream (A005) and carried
-on `ResolvedBrief.subject_length_bars`, so the library frame the subject is drawn from follows the draw.
+brief that states `subject_length_bars` itself pins it. The automatic prize planner ranks the admitted lengths on
+the same salted stream. `ResolvedBrief.subject_length_bars` carries the actual chosen frame.
 """
 from __future__ import annotations
 
 import random
+from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
 
@@ -54,9 +55,17 @@ def subject_length_shares(*, merged: dict) -> dict[int, int]:
 
 def draw_subject_length(*, seed: int, shares: dict[int, int]) -> int:
     """Draw once from the supplied lengths on the brief's subject-length stream."""
-    lengths: list[int] = sorted(shares)
-    return random.Random(seed + SEED_SUBJECT_LENGTH_SALT).choices(
-        lengths, weights=[shares[n] for n in lengths])[0]
+    return next(subject_length_order(seed=seed, shares=shares))
+
+
+def subject_length_order(*, seed: int, shares: dict[int, int]) -> Iterator[int]:
+    """Seeded weighted order without replacement; the first draw is unchanged."""
+    rng = random.Random(seed + SEED_SUBJECT_LENGTH_SALT)
+    remaining = sorted(shares)
+    while remaining:
+        chosen = rng.choices(remaining, weights=[shares[bars] for bars in remaining])[0]
+        remaining.remove(chosen)
+        yield chosen
 
 
 def is_long_subject(*, merged: dict) -> bool:

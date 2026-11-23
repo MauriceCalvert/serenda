@@ -7,7 +7,7 @@ import yaml
 from brief.brief_resolver import resolve
 from composer_options import consort_options, preview_binding
 from common.constants import KEY_PC
-from composer_prize_draw import prize_draw
+from brief.brief_prize_frames import draws_prizes, prize_frames
 from composer_subject_import import register_subject, registered_subject, subject_frame
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
@@ -19,7 +19,7 @@ from subject_generator.subject_import_tune import tune_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIEF_KEYS = {"genre", "consort", "seed", "home_key", "title", "intricacy",
-              "metre", "ornamentation", "playback_tempo_bpm", "duration_seconds", "voice_count", "consort_layout", "tune"}
+              "metre", "ornamentation", "playback_tempo_bpm", "duration_seconds", "voice_count", "consort_layout", "tune", "subject_length_bars"}
 
 
 def read_yaml(path: Path) -> dict:
@@ -73,8 +73,8 @@ def preview(data: dict) -> dict:
     preset = read_yaml(GENRES_DIR / f"{resolved.genre}.yaml")
     consorts = consort_options(brief, resolved.voice_count, resolve=_resolve)
     try:  # lawcheck: L001 show the resolver's prize refusal while keeping the controls editable
-        draw = prize_draw(brief=brief, resolved=resolved, preset=preset)
-        subject, warning = (draw[1] if draw else None), ""
+        frames = prize_frames(brief=brief, resolved=resolved)
+        subject, warning = (frames[0][1] if frames else None), ""
     except AssertionError as error:
         subject, warning = None, str(error)
     return {
@@ -112,11 +112,7 @@ def compose_brief(data: dict, uploads: Path) -> dict:
             "Key or subject frame changed. Choose the custom MIDI again.")
         return {**brief, "subject_stem": imported["stem"], "subject_library": "imported",
                 "subject_length_bars": resolved.subject_length_bars}
-    preset = read_yaml(GENRES_DIR / f"{brief['genre']}.yaml")
-    draw = prize_draw(brief=brief, resolved=resolved, preset=preset)
-    if draw is None:
-        return brief
-    return {**brief, "subject_prizes_only": True, "subject_length_bars": draw[0]}
+    return {**brief, "subject_prizes_only": True} if draws_prizes(resolved) else brief
 
 
 def import_subject(data: dict, uploads: Path) -> dict:

@@ -457,6 +457,22 @@ def check_answer_recipe_skips_non_answer_clean_row(tmp_path: Path) -> None:
     assert out.answer_clean, "the draw returned a non-answer-clean pair for an answer-based recipe"
 
 
+def check_plan_walk_advances_past_the_previous_eligible_row(tmp_path: Path) -> None:
+    """Several raw ranks can share one eligible successor. Each eligible row is visited once."""
+    rows = [
+        dict(_ac_row(seed=0, clean=False), stem="dirty"),
+        dict(_ac_row(seed=1, clean=True), stem="first"),
+        dict(_ac_row(seed=2, clean=False), stem="also_dirty"),
+        dict(_ac_row(seed=3, clean=True), stem="second"),
+    ]
+    source = DcpSubjectSource(library_root=_library(tmp_path, rows))
+    brief = _exp_brief(seed=0, exordium="standard_exposition")
+    assert source.generate(brief=brief).source_stem == "first"
+    assert source.generate(brief=dataclasses.replace(brief, draw_offset=1)).source_stem == "second"
+    with pytest.raises(AssertionError, match="no additional eligible major subjects"):
+        source.generate(brief=dataclasses.replace(brief, draw_offset=2))
+
+
 def check_non_answer_recipe_takes_seed_row_byte_identical(tmp_path: Path) -> None:
     """A `stretto_exposition` uses the countersubject against the SUBJECT (answer-clean-agnostic), so
     the draw takes the seed-indexed row directly -- here the non-clean pool[0] -- unchanged by the
