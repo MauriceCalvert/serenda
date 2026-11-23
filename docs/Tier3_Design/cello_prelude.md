@@ -457,7 +457,7 @@ These were 2026-09-16 readings from raw MIDI with crude methods; do not design o
 ## 4. Against the engine today
 
 From the 2026-09-17 inventory. Each fact above that the engine cannot express. (S1, 2026-09-18, closed four of
-them: `voice_count: 1` is admitted, the `cello_solo` consort exists, a solo staff reads its clef from its register,
+them: `voice_count: 1` is admitted, the `cello` consort exists, a solo staff reads its clef from its register,
 and `cello.yaml` carries `gm_program`. The rest stand until their stage, §8.9.)
 
 - **One line.** A one-voice piece is refused at resolve (`voice_count` 2-4). Every prelude realiser is a two-voice
@@ -469,7 +469,7 @@ and `cello.yaml` carries `gm_program`. The rest stand until their stage, §8.9.)
   median of 2 bars and never carries the apex.
 - **Implied voice-leading in one line.** The checker's harmony checks (`chord_not_stated`, `unrooted_arrival`) skip a
   single voice, so the harmonic plan would be unfalsifiable.
-- **3-4-note final chords.** `cello.yaml` allows 2 simultaneous notes. There is no `cello_solo` consort,
+- **3-4-note final chords.** `cello.yaml` allows 2 simultaneous notes. There is no `cello` consort,
   `engrave_solo` is treble-only, and `cello.yaml` has no `gm_program`.
 
 ## 5. Where the design stands, and what is still missing
@@ -716,7 +716,7 @@ choice the mined data does not make for us):
 - `cello.yaml`: add `gm_program` 42 (**done at S1**), and the rolled-chord allowance of R3 (up to 4 notes at the close and at a
   cadence, 2 elsewhere). The string-reach model stays **inert** under R2 — the idiom is copied as style (§2.12), not
   enforced as geometry.
-- A `cello_solo` consort with one voice (**done at S1**), and its temperament certificate (owed, S6).
+- A `cello` consort with one voice (**done at S1**), and its temperament certificate (owed, S6).
 - `engrave_solo` gains a bass-clef staff. **Done at S1:** a solo staff reads its clef from the part's own register
   (`output/staff_clef.py`), so a cello line engraves in bass clef.
 - Render through the VPO cello patch with `--target vpo`; the rolled chord needs a bowed-roll setting, which today
@@ -746,7 +746,7 @@ choice the mined data does not make for us):
   piece. No engine change.
 - **S1 — one voice end to end. DONE 2026-09-18.** `voice_count: 1` is admitted at resolve (the one hard refusal on
   this path); the `solo_line` Form is registered with its bar geometry; `data/genres/cello_prelude.yaml` and the
-  `cello_solo` consort exist; `cello.yaml` gains `gm_program: 42`; a solo staff now reads its clef from the part's
+  `cello` consort exist; `cello.yaml` gains `gm_program: 42`; a solo staff now reads its clef from the part's
   own register (`output/staff_clef.py`), so a cello line engraves in bass clef instead of on permanent ledger lines.
   The model draws ONE model plan per piece and walks its roots through the promoted degree grammar; the FIGURE is a
   skeleton until S4.

@@ -258,7 +258,7 @@ Deleting a clause to fit the build would tailor the target to the gate.
 | F3 | Population layered (supersedes R1) | §4.1 | Adopted |
 | F4 | Violin byte-identity screen on every step touching shared code or data; generalisations enter as records the violin states with V1's value | §5.4, §7.11 | Adopted. Every generalisation is an explicit, MANDATORY record (an absent key is refused, L031), except (a) the clock invariant (a loader invariant V1's cycle satisfies) and (b) the free-bass hold fix (G6, a correctness fix: it differs from V1 only where V1 would have asserted, which V1's 24-tonic census never does; measured 0 bytes on the six pieces and the 24-tonic census exact on the prototype). No optional key is left absent: every section states `anchor`, with an explicit `none` where V1 had no key (§7.0) |
 | F5 | The cello proceeds now on master; V1.1 rebases later; a later violin change that moves cello notes re-gates the cello with Bob | §6.1, §9 | Adopted; `violin_prelude.md` §11.16 tells V1.1's owner how the records were restated, and that V1.1 must add a NEW value name rather than redefine `distinct` |
-| F6 | Render on master's `cello_solo` chain (VPO, certified); tempo from the affect (3/4 at 59 was *"tempo is perfect"*); `s/cello-bow` not landed | §7.7 | Adopted; 4/4 at 59 bpm (a 4.07 s bar) has no ear verdict and stays the operator's asynchronous veto. **The sound is superseded 2026-09-28:** `s/cello-bow`'s Philharmonia cello landed on his ruling after one C3 prelude (*"VERY convincing, land it"*), so `cello_solo` renders the generated Philharmonia patch, certified at A4 415.424 and, re-tuned region by region to the pitch the render plays, at 414.88 since 2026-09-29 (§7.7, §8) |
+| F6 | Render on master's `cello` chain (VPO, certified); tempo from the affect (3/4 at 59 was *"tempo is perfect"*); `s/cello-bow` not landed | §7.7 | Adopted; 4/4 at 59 bpm (a 4.07 s bar) has no ear verdict and stays the operator's asynchronous veto. **The sound is superseded 2026-09-28:** `s/cello-bow`'s Philharmonia cello landed on his ruling after one C3 prelude (*"VERY convincing, land it"*), so `cello` renders the generated Philharmonia patch, certified at A4 415.424 and, re-tuned region by region to the pitch the render plays, at 414.88 since 2026-09-29 (§7.7, §8) |
 | F7 | Minor is in the first gate (supersedes R5) | §7.13 | Two of four gate pieces are minor |
 | F8 | The violin's gate: prediction → one compose per registered pair → checker 0 errors → blind Bob with the COPIED question (D-b) → Chaz; Bob is the gate; renders to `d:\downloads\serenda\OURS_cello_v1\`, never an A/B | §6.2 | Adopted, with the COPIED adjudication fixed before the read (§7.14) |
 | F9 | C1 keeps V1's crude-first-piece scale and frame structure | §7.2 | 22–27 bars |
@@ -296,7 +296,7 @@ and §9.2 items 1 and 5), he answered:
 | Code | The `solo_line` Form, the one-engine registry, the passage engine (14 modules), the walk chain (`walk`, `walk_rules`, `walk_grammar`, `walk_anchors`, `quality`, `draw`), the trimmed `plan`, `tiles`, `trace`, `slice`, the checker (P1, repeat runs) | **None by name.** The cello's differences are record VALUES the engine implements generally (`above_tonic`, `distinct`, `member: third`, the `'4/4'` tables); no code names an instrument, a pitch or a genre |
 | Harmony | `data/grammars/bowed_prelude/walk_free.yaml` | — |
 | Rules | — | `data/grammars/cello_prelude/{frame,passages,_population}.yaml` |
-| Instrument | — | `data/instruments/cello.yaml`, consort `cello_solo` |
+| Instrument | — | `data/instruments/cello.yaml`, consort `cello` |
 | Tests | One `PassageGenre` harness over every passage-engine genre; reach = the union | `tests/fixtures/passage/cello_prelude.yaml` (exact numbers) |
 | Gate tools | `src/analysis/anticopy/` and its landmark table `data/anticopy/landmarks.yaml`; the Bach-through-checker test | — |
 
@@ -977,7 +977,7 @@ with no live walk); the home pin falls to T+12 as §7.4 explains. Across all ton
 
 **`data/genres/cello_prelude.yaml` at commit 6:** `occasion: prelude`, `form: solo_line`, `idiom: broken_chord`,
 `voice_count: 1`, `harmonic_rhythm: bar`, `plan_models: cello_prelude`, `line_engine: passage`, `walk_grammar:
-bowed_prelude`, `consort: cello_solo`, `engrave_solo: true`, `base_subdivision: 16`, `metre: [3, 4]` (declared; the
+bowed_prelude`, `consort: cello`, `engrave_solo: true`, `base_subdivision: 16`, `metre: [3, 4]` (declared; the
 frame pins the drawn metre, `brief_resolver.py:242-251`), `scope: medium`, `default_affect: Zaertlichkeit`,
 `humanisation_intensity: 0.4`. No `figure_hold_windows` (a retired knob, refused if a stale brief names it). The
 header comment is rewritten (the weave, R10 and S4d paragraphs go).
@@ -990,9 +990,9 @@ record (*"awfully plodding"*) was at 51, before #0486 (Chaz composed 4/4 cello p
 **Engine:** unchanged dispatch; the grain assert (grain × `base_subdivision` = 1) holds with 16. The swap test shifts
 both instruments −7 (A's D-A5): F minor on the cello ↔ B♭ minor on a compass [29, 67] with strings F1 C2 G2 D3.
 
-**Sound** (F6): master's certified `cello_solo` (VPO `cello-SOLO-PERF-KS-C6 (werck3 on C).sfz`, a4 416.322, compass
+**Sound** (F6): master's certified `cello` (VPO `cello-SOLO-PERF-KS-C6 (werck3 on C).sfz`, a4 416.322, compass
 [36, 74]). Humanise the MECHANICAL `.mid` with `tools/humanise_midi.py --profile cello/cantabile --target vpo_ks
---intensity 0.4`, then `tools/reaper_render.py --consort cello_solo`; the dynamics guard stays on (a record:
+--intensity 0.4`, then `tools/reaper_render.py --consort cello`; the dynamics guard stays on (a record:
 `--target` was retired 2026-09-29, see the note below). **Style
 `cantabile`, not A's `baroque`:** the runbook names `cello/cantabile` as the cello's sustained publish condition
 (`workflow/runbook.md:426-433`), and it is the style for *"the bowed & blown singing line"*; timbre is outside Bob and
@@ -1000,7 +1000,7 @@ the operator vetoes asynchronously. `s/cello-bow` is not landed.
 
 **The sound since 2026-09-28 (this paragraph above is the record of C1-C3's VPO renders).** The
 Philharmonia cello LANDED on his ruling after hearing the C3 F minor seed 1006 through it (*"VERY
-convincing, land it"*), for every cello-bearing consort. `cello_solo` loads the generated
+convincing, land it"*), for every cello-bearing consort. `cello` loads the generated
 `P:/Philharmonia/Cello/cello-philharmonia.sfz` (`tools/prepare_philharmonia_cello.py` +
 `tools/build_philharmonia_cello_patch.py`: 328 regions; two bows on switch keys, 25 the short bow
 and 24 the sustained, chosen per note by the articulation label; four dynamic layers crossfaded on
@@ -1009,8 +1009,8 @@ CC1; `amp_veltrack=0`; no `pitch_random`; every value from its committed calibra
 full-level C2/E2 notes on this patch -- and never the short bow. Render through the compose:
 `tools/compose.py --genre cello_prelude --home-key <K> --seed <N> --humanise cello/cantabile` (0.4 from
 the genre; the dialect is the consort mix's, `target: philharmonia`), then `tools/reaper_render.py --mid
-<stem>.human.mid --consort cello_solo --out <stem>.flac` (or `--render` on the compose); the runbook
-carries it. External MIDI goes through `tools/humanise_midi.py <mid> <out> --consort cello_solo --profile
+<stem>.human.mid --consort cello --out <stem>.flac` (or `--render` on the compose); the runbook
+carries it. External MIDI goes through `tools/humanise_midi.py <mid> <out> --consort cello --profile
 cello/cantabile --intensity 0.4`, which arms 24/25 but does not phrase.
 
 **Note to the C4 owner (2026-09-29; phase B of the Philharmonia landing, on `s/cello-philharmonia`,
@@ -1021,13 +1021,13 @@ refuses it, naming the fix: a voice's MIDI dialect is its patch's, declared by i
 consort. After C4 rebases onto that master:
 - the compose recipe is the one above minus `--target vpo_ks`, and writes byte-identical files
   (screened on F minor seed 1006: all ten artefacts, `.human.mid` sha256 `324da0a8...`);
-- `tools/humanise_midi.py` REQUIRES `--consort cello_solo` and then arms the cello's own 24/25 (the
+- `tools/humanise_midi.py` REQUIRES `--consort cello` and then arms the cello's own 24/25 (the
   same notes, velocities and CC1 as the old `--target vpo_ks` output, with every arm 36 -> 24 and
   40 -> 25), but it still does not phrase (no fills, string ring or CC7 ride), so compose stays THE
   cello recipe and humanise_midi the one for external MIDI;
 - `tools/reaper_render.py` runs a render gate (`publisher.render_dialect`) before building the
   project: a `.human.mid` armed at 36/40 -- every `OURS_cello_v1`/`v3` file and anything made with
-  the old humanise_midi recipe -- is REFUSED on `cello_solo` (*"the MIDI arms switch keys [36, 40],
+  the old humanise_midi recipe -- is REFUSED on `cello` (*"the MIDI arms switch keys [36, 40],
   which this patch's map [24, 25] does not hold"*). Recompose, or re-humanise with `--consort`.
 - **phase A (note length, the same day) moves that `.human.mid`, in played lengths only** -- every note,
   onset, velocity, arm and CC1 value in force is unchanged, and the `.note` byte-identical. Each note
@@ -1298,10 +1298,10 @@ done
 # Bob: each .note copied, body identical, to <scratch>/bob_c1/piece_A..D.note; the key in bob_c1_key_PRIVATE.txt
 for each piece: $PY tools/humanise_midi.py $C/cello_prelude_${k}_$n.mid $O/OURS_cello_v1_${k}_$n.human.mid \
       --profile cello/cantabile --target vpo_ks --intensity 0.4
-  $PY tools/reaper_render.py --mid $O/OURS_cello_v1_${k}_$n.human.mid --consort cello_solo --out $O/OURS_cello_v1_${k}_$n.flac
+  $PY tools/reaper_render.py --mid $O/OURS_cello_v1_${k}_$n.human.mid --consort cello --out $O/OURS_cello_v1_${k}_$n.flac
 # delete the .rpp files (Remove-Item for the operator); write $O/README.md: pairs, bars, notes, tempo 59, "not an A/B"
 ```
-(A record. `--target` was retired 2026-09-29: the humanise line now replays as `--consort cello_solo` and
+(A record. `--target` was retired 2026-09-29: the humanise line now replays as `--consort cello` and
 arms the Philharmonia cello's 24/25; its old output is refused at the render gate. See the note to the C4 owner in
 §7.7's Sound paragraph.)
 Check `set_tempo` 59 in each `.mid` and `tempo_bpm: 59` in each `.brief`.
@@ -1641,7 +1641,7 @@ What ran:
    seeds 1000–1039 in each mode, written to a file first; each row's seed then read from that text alone, the violin's
    §11.10 step 6 method (`preregister.py` → `draw_lines.txt`, `registration.txt`).
 2. **The placements.** The resolved brief (`brief_resolver.resolve`, genre `cello_prelude`, the key and the seed) and
-   the consort's scoring (`driver_pipeline._resolve_scoring`: `cello_solo`, compass C2–D5, open strings C2 G2 D3 A3)
+   the consort's scoring (`driver_pipeline._resolve_scoring`: `cello`, compass C2–D5, open strings C2 G2 D3 A3)
    through the Form's `body_bars` and the engine's own `plan_spine`, its trace recorded, stopping before
    `build_spans`; the plan is the one the harness places (asserted equal). The walk census is exact (the harness's
    `forward` and `section_paths`, every walk, never a sample).
@@ -2341,8 +2341,8 @@ the private key names A to D only.
 **The render delivery** (after the read; the new pieces alone, never an A/B). `d:\downloads\serenda\OURS_cello_v1\`
 holds four `.flac` files, their `.human.mid` files and a README.
 - Each composed `.mid` was re-humanised with `tools/humanise_midi.py --profile cello/cantabile --target vpo_ks
-  --intensity 0.4`, then rendered with `tools/reaper_render.py --consort cello_solo`, once per piece. Each log reads
-  *"temperament certified: consort cello_solo, 1 patch slot(s) tuned to werck3 on C"*, then applies the room reverb.
+  --intensity 0.4`, then rendered with `tools/reaper_render.py --consort cello`, once per piece. Each log reads
+  *"temperament certified: consort cello, 1 patch slot(s) tuned to werck3 on C"*, then applies the room reverb.
 - The dynamics guard stayed on (no `--allow-flat-dynamics`), and no render refused. Each `.flac` is 44.1 kHz stereo,
   normalised to −23.0 LUFS. The `.rpp` projects were deleted.
 
@@ -2356,7 +2356,7 @@ holds four `.flac` files, their `.human.mid` files and a README.
 - The README states the pairs, bars, notes, tempo 59 and "not an A/B"; Bob's verdict and one sentence per piece,
   quoted; "1 of 4 FIT, so C1 does not land", and that he found no copied passage. It names two things as the
   operator's to veto, because Bob reads notes only: 4/4 at 59 bpm (a 4.07 s bar, never heard), and the cello sound
-  (`cello_solo`, VPO solo cello, Werckmeister III on C, `cello/cantabile` at 0.4).
+  (`cello`, VPO solo cello, Werckmeister III on C, `cello/cantabile` at 0.4).
 
 **Chaz's next-stage call (§6.5 (i)).**
 - **The target is §6.1's row "Too short; nothing pulls"** (predicted fault 3). Each rank-1 fault is counted under the

@@ -31,7 +31,7 @@ def _resolved(*, consort: str | None, voice_count: int) -> tuple[FormationBindin
     binding) -- `_resolve_scoring`'s own, the values the driver threads to the writer."""
     brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                     brief={"genre": a_composable_genre(), "home_key": "C", "seed": 1})
-    brief = dataclasses.replace(brief, consort=consort, voice_count=voice_count)
+    brief = dataclasses.replace(brief, consort=consort, voice_count=voice_count, consort_layout=None)
     _scoring, _mix, _profile, binding, placeholders = _resolve_scoring(brief=brief, humanise_profile=None)
     return binding, placeholders
 
@@ -43,19 +43,19 @@ def _written(tmp_path: Path, binding: FormationBinding, placeholders: frozenset[
 
 
 def check_the_writer_marks_only_the_placeholders_it_is_given(tmp_path: Path) -> None:
-    binding, placeholders = _resolved(consort="violin_solo", voice_count=2)
-    assert placeholders, "fixture: violin_solo marks its cello a placeholder"
+    binding, placeholders = _resolved(consort="violin_isolation", voice_count=2)
+    assert placeholders, "fixture: violin_isolation marks its cello a placeholder"
     text = _written(tmp_path, binding, frozenset())
     assert "(placeholder)" not in text and text != _PLACEHOLDER + "\n", text
 
 
 def check_a_one_part_piece_names_its_one_track(tmp_path: Path) -> None:
-    binding, placeholders = _resolved(consort="cello_solo", voice_count=1)
+    binding, placeholders = _resolved(consort="cello", voice_count=1)
     assert _written(tmp_path, binding, placeholders) == _ONE_PART + "\n"
 
 
 def check_a_consort_placeholder_is_marked(tmp_path: Path) -> None:
-    binding, placeholders = _resolved(consort="violin_solo", voice_count=2)
+    binding, placeholders = _resolved(consort="violin_isolation", voice_count=2)
     assert placeholders == frozenset({1}), placeholders
     assert _written(tmp_path, binding, placeholders) == _PLACEHOLDER + "\n"
 
@@ -67,7 +67,7 @@ def check_the_default_binding_has_no_placeholder(tmp_path: Path) -> None:
 
 
 def check_the_sidecar_is_utf8_with_the_middle_dot(tmp_path: Path) -> None:
-    binding, placeholders = _resolved(consort="violin_solo", voice_count=2)
+    binding, placeholders = _resolved(consort="violin_isolation", voice_count=2)
     _written(tmp_path, binding, placeholders)
     raw = (tmp_path / f"{_STEM}.formation").read_bytes()
     assert chr(0x00B7).encode("utf-8") in raw and raw.decode("utf-8").splitlines() == [_PLACEHOLDER], raw

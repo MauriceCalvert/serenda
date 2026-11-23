@@ -37,9 +37,9 @@ line_engine:         passage
 # (data/grammars/bowed_prelude/walk_free.yaml, BWV 1007/1-1009/1; cello_prelude_passage.md S5.3), conditioned
 # on the frame. Re-promoting the harmony with 1006/1 is later work (V4).
 walk_grammar:        bowed_prelude
-# Unaccompanied violin: ONE sounding body (data/consorts/violin_unaccompanied.yaml), certified for the
+# Unaccompanied violin: ONE sounding body (data/consorts/violin.yaml), certified for the
 # listening temperament.
-consort:             violin_unaccompanied
+consort:             violin
 # One staff; the clef is chosen from the line's own register, so a violin line reads in treble clef.
 engrave_solo:        true
 # The grain the tempo is counted in: running semiquavers, the texture sentence's "one unbroken running line

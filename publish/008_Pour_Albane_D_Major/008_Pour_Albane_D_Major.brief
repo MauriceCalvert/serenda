@@ -40,7 +40,7 @@ ground_degrees:
 - 4
 - 5
 - 1
-consort: violin_unaccompanied
+consort: violin
 title: Pour_Albane
 lead_strategy: round_robin
 continuous_flow: true

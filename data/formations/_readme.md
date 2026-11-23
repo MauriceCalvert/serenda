@@ -26,9 +26,9 @@ presence still later).
 | `keyboard_4_rh` | one player, four parts | harpsichord4 |
 | `one_player_2` | one player, two parts, no hand named | violin_duo, harp |
 | `obbligato_1` | a solo player; one keyboard's two held hands | flute_harpsichord |
-| `duo_2` | two single-line players | flute_cello, oboe_violone, recorder_alto_bassoon, recorder_duo, violin_cello, violin_solo |
+| `duo_2` | two single-line players | flute_cello, oboe_violone, recorder_alto_bassoon, recorder_duo, violin_cello, violin_isolation |
 | `trio_3` | three single-line players | recorder_trio, wind_trio |
-| `solo_1` | one single-line player | cello_solo, violin_unaccompanied |
+| `solo_1` | one single-line player | cello, violin |
 | `keyboard_3` | one player, three parts (the middle hand-free) | nothing yet: KB3.0, dark |
 | `trio_sonata` | three single-line players; the two trebles one home group (`bound` homes) | nothing yet: T1b, dark until T2 |
 | `organ_trio` | three players: manual I, manual II, pedal; the manuals one home group (`mined` homes) | organ_trio (O, dark: no genre binds it until O.1) |

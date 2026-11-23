@@ -96,7 +96,7 @@ def check_the_brief_passes_back_the_subject_length_it_stated(tmp_path: Path) -> 
 def check_a_passed_subject_length_a_subjectless_form_cannot_honour_is_refused(tmp_path: Path) -> None:
     """MUST-REJECT: the passed length is a real input, not dropped in silence -- a solo-line brief stating 4 (its
     Form records the inert 1) refuses by name at the resolver (#0478)."""
-    text = ("genre: cello_prelude\nhome_key: Fm\nseed: 1006\nconsort: cello_solo\nrealizer: legacy\n"
+    text = ("genre: cello_prelude\nhome_key: Fm\nseed: 1006\nconsort: cello\nrealizer: legacy\n"
             "intricacy: ordinary\nmetre:\n- 3\n- 4\nsubject_length_bars: 4\n")
     with pytest.raises(AssertionError, match="the brief states subject_length_bars 4"):
         _resolved_length(tmp_path, text)

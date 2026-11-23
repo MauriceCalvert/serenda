@@ -89,7 +89,7 @@ keyswitch: {legato: 24, tenuto: 24, non_legato: 24, staccato: 25}
 # every half second (median 32.2), gone within 0.7 s; the downward rings sound ~64 ms into the next
 # note. His ear on that render (2026-09-30): "approved" -- switched ON.
 # The bank sits in the chain the temperament probe measures, so the certificate of every consort
-# with a cello keys it: cello_solo, flute_cello, violin_cello and violin_solo were re-certified with
+# with a cello keys it: cello, flute_cello, violin_cello and violin_isolation were re-certified with
 # it on 2026-09-30. Changing any number in this block, or the switch, stales all four: re-certify.
 open_strings:
   enabled: true

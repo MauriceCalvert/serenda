@@ -5,6 +5,7 @@ from pathlib import Path
 import yaml
 
 from brief.brief_resolver import resolve
+from brief.brief_genre_variants import genre_variants
 from brief.brief_intricacy import intricacy_choices
 from composer_options import consort_options, preview_binding
 from common.constants import KEY_PC
@@ -19,7 +20,7 @@ from composer_tune_frame import tune_frame
 from subject_generator.subject_import_tune import tune_sources
 
 ROOT = Path(__file__).resolve().parents[2]
-BRIEF_KEYS = {"genre", "consort", "seed", "home_key", "title", "intricacy",
+BRIEF_KEYS = {"genre", "variant", "consort", "seed", "home_key", "title", "intricacy",
               "metre", "ornamentation", "playback_tempo_bpm", "duration_seconds", "voice_count", "consort_layout", "tune", "subject_length_bars"}
 
 
@@ -30,8 +31,10 @@ def read_yaml(path: Path) -> dict:
 
 
 def genres() -> list[str]:
-    return sorted(path.stem for path in GENRES_DIR.glob("*.yaml")
-                  if not read_yaml(path).get("disabled"))
+    presets = {path.stem: read_yaml(path) for path in GENRES_DIR.glob("*.yaml")}
+    backing = {target for name, data in presets.items()
+               for target in genre_variants(preset=name, data=data).values() if target != name}
+    return sorted(name for name, data in presets.items() if name not in backing and not data.get("disabled"))
 
 
 def resolve_input(data: dict) -> dict:
@@ -79,6 +82,8 @@ def preview(data: dict) -> dict:
     except AssertionError as error:
         option, subject, warning = None, None, str(error)
     return {
+        "variants": list(genre_variants(preset=brief["genre"], data=read_yaml(GENRES_DIR / f"{brief['genre']}.yaml"))),
+        "variant": brief.get("variant", "standard"),
         "key": (option.home_key if option else resolved.home_key).removesuffix("m"),
         "keys": sorted(KEY_PC),
         "mode": "minor" if resolved.home_key.endswith("m") else "major",

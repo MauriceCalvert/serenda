@@ -36,9 +36,9 @@ line_engine:         passage
 # The harmonic walk and its applied-dominant shares follow the bowed preludes' shared hand-read walk grammar
 # (data/grammars/bowed_prelude/walk_free.yaml, BWV 1007/1-1009/1; S5.3), conditioned on the frame.
 walk_grammar:        bowed_prelude
-# Unaccompanied cello (data/consorts/cello_solo.yaml): one sounding body, whose instrument file is the only source
+# Unaccompanied cello (data/consorts/cello.yaml): one sounding body, whose instrument file is the only source
 # of the frame's coordinates (the compass C2-D5, the open strings C2 G2 D3 A3).
-consort:             cello_solo
+consort:             cello
 # One staff; the clef is chosen from the line's own register, so a cello line reads in bass clef.
 engrave_solo:        true
 # The grain the tempo is counted in: running semiquavers, the texture sentence's "one unbroken running line of

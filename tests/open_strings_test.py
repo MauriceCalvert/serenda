@@ -253,7 +253,7 @@ def check_a_performed_line_rings_off_an_open_string_only_when_switched_on() -> N
     from humanisation.target import NoteArticulation, VoiceCurves
     from mix.consort import load_consort
     from mix.resolve import static_mix_plan
-    _, consort = load_consort("cello_solo", voice_count=1)
+    _, consort = load_consort("cello", voice_count=1)
     ring = consort.mixes[0].string_ring
     assert ring is not None and ring.open_strings is not None
 

@@ -1,7 +1,7 @@
 # The generated Philharmonia cello patch (tools/build_philharmonia_cello_patch.py, landed
 # 2026-09-28; its calibration record is data/tuning/calibration/cello_philharmonia.yaml). Named by
-# data/humanisation/mix/cello.yaml, so every consort that seats a cello -- cello_solo, flute_cello,
-# violin_cello, and violin_solo's placeholder -- speaks it.
+# data/humanisation/mix/cello.yaml, so every consort that seats a cello -- cello, flute_cello,
+# violin_cello, and violin_isolation's placeholder -- speaks it.
 #   - dynamic = CC1: the patch crossfades its four recorded dynamic layers on CC1 (xfin/xfout
 #     locc1/hicc1), so the performance dynamic curve MUST ride CC1 or every note sits on one layer.
 #   - attack_velocity 74: the patch has amp_veltrack=0 and no velocity layers, so the note-on

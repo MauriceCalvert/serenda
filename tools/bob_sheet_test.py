@@ -54,7 +54,7 @@ def check_a_piece_without_its_sidecar_is_refused(tmp_path: Path) -> None:
 
 
 def check_a_one_part_piece_is_refused(tmp_path: Path) -> None:
-    note = _piece(tmp_path / "piece", binding=load_consort_binding("cello_solo", voice_count=1))
+    note = _piece(tmp_path / "piece", binding=load_consort_binding("cello", voice_count=1))
     assert tool.formation_line_of(note) == "formation: track 0 cello"
     with pytest.raises(AssertionError, match="names ONE part"):
         tool.assemble(note=note, out_dir=tmp_path / "out")

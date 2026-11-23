@@ -44,7 +44,7 @@ class ConsortVoice:
     rule instead (``mix.consort_keyboard_seat``), which refuses one authored on them.
 
     ``placeholder`` marks a compose-time partner the consort is not auditioned with (the cello
-    ``violin_solo`` composes its violin against). It changes nothing composed or rendered: the stereo
+    ``violin_isolation`` composes its violin against). It changes nothing composed or rendered: the stereo
     and balance rules count SOUNDING bodies only, so a placeholder places no body and sits centre.
 
     ``duck_depth_db`` is THIS VOICE's duck depth -- how far below the leading voice it sits

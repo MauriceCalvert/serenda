@@ -171,7 +171,7 @@ def check_a_voice_missing_one_articulation_is_refused() -> None:
 # --- The player's shaping (the ported #0488) ----------------------------------
 
 
-_, _SOLO_CONSORT = load_consort("cello_solo", voice_count=1)
+_, _SOLO_CONSORT = load_consort("cello", voice_count=1)
 _SOLO = static_mix_plan(_SOLO_CONSORT, lead_voice=0, total=Fraction(4))
 _STEP: Fraction = Fraction(1, 16)
 

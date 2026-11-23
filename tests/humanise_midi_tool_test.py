@@ -55,7 +55,7 @@ def check_a_consort_writes_its_dialect(tmp_path: Path) -> None:
     """The violin (vpo_ks): a moving CC1, arms only at its own keys, every played note pinned to 74."""
     src, out = tmp_path / "line.mid", tmp_path / "line.human.mid"
     _running_line(src)
-    proc = _humanise(src, out, "--consort", "violin_unaccompanied", "--profile", "violin/cantabile")
+    proc = _humanise(src, out, "--consort", "violin", "--profile", "violin/cantabile")
     assert proc.returncode == 0, proc.stderr[-600:]
     msgs = _messages(out)
     values = [m.value for m in msgs if m.type == "control_change" and m.control == _DYNAMIC_CC]
@@ -71,7 +71,7 @@ def check_the_cello_consort_arms_the_cello_keys(tmp_path: Path) -> None:
     switches, never the violin's 36/40 (full-level C2/E2 notes on that patch)."""
     src, out = tmp_path / "cello.mid", tmp_path / "cello.human.mid"
     _running_line(src, _CELLO_LINE)
-    proc = _humanise(src, out, "--consort", "cello_solo", "--profile", "cello/cantabile")
+    proc = _humanise(src, out, "--consort", "cello", "--profile", "cello/cantabile")
     assert proc.returncode == 0, proc.stderr[-600:]
     arms = {m.note for m in _messages(out) if m.type == "note_on" and m.velocity == 1}
     assert arms and arms <= {24, 25}, f"the cello's arms must be its own keys 24/25, got {sorted(arms)}"
@@ -84,7 +84,7 @@ def check_consort_is_required_and_target_refused(tmp_path: Path) -> None:
     _running_line(src)
     missing = _humanise(src, out, "--profile", "violin/cantabile")
     assert missing.returncode != 0 and "--consort" in missing.stderr
-    retired = _humanise(src, out, "--consort", "violin_unaccompanied", "--target", "vpo_ks")
+    retired = _humanise(src, out, "--consort", "violin", "--target", "vpo_ks")
     assert retired.returncode != 0 and "--target vpo_ks is retired" in retired.stderr
     assert not out.exists(), "a refused humanise wrote a file"
 
@@ -93,7 +93,7 @@ def check_a_channel_the_consort_does_not_bind_is_refused(tmp_path: Path) -> None
     """MUST REJECT: channel i is voice i, so notes on channel 3 have no player in a one-voice consort."""
     src, out = tmp_path / "ch3.mid", tmp_path / "ch3.human.mid"
     _running_line(src, channel=3)
-    proc = _humanise(src, out, "--consort", "violin_unaccompanied")
+    proc = _humanise(src, out, "--consort", "violin")
     assert proc.returncode != 0 and "plays on channels [3]" in proc.stderr, proc.stderr[-600:]
 
 
@@ -105,7 +105,7 @@ def check_the_profile_names_only_the_style(tmp_path: Path) -> None:
     _running_line(src, _CELLO_LINE)
     outs = [tmp_path / f"{i}.human.mid" for i in range(3)]
     for out, profile in zip(outs, ("harpsichord/cantabile", "cello/cantabile", "cantabile")):
-        proc = _humanise(src, out, "--consort", "cello_solo", "--profile", profile)
+        proc = _humanise(src, out, "--consort", "cello", "--profile", profile)
         assert proc.returncode == 0, proc.stderr[-600:]
     assert outs[0].read_bytes() == outs[1].read_bytes() == outs[2].read_bytes()
     program = int(yaml.safe_load((_ROOT / "data" / "instruments" / "cello.yaml").read_text(encoding="utf-8"))

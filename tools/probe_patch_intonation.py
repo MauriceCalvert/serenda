@@ -1,6 +1,6 @@
 r"""Probe every region of a generated patch ALONE through the render, and read how far it is off.
 
-    .venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello_solo [--write]
+    .venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello [--write]
 
 Sounds every region of the patch the consort's one voice loads, each ALONE -- through a probe
 copy of the patch whose every region answers only at the one dynamic-CC value it is probed at

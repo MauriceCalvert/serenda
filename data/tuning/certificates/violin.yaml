@@ -1,7 +1,7 @@
 # Temperament certificate (finding #0412), written by tools/certify_temperament.py.
 # Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
 # re-certify instead.
-consort: violin_unaccompanied
+consort: violin
 key:
   tuning:
     scale: data/tuning/werck3.scl

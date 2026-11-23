@@ -55,7 +55,7 @@ def check_bad_variant_names_are_refused(tmp_path: Path) -> None:
         resolve(tmp_path, AFFECTS_DIR, {"genre": "fixture", "variant": "../alternate"})
 
 
-def check_variant_rejects_a_consort_with_the_wrong_part_count() -> None:
+def check_variant_rejects_the_wrong_fixed_part_count() -> None:
     for genre, name, _preset in _variants():
         if name == "standard":
             continue
@@ -64,7 +64,7 @@ def check_variant_rejects_a_consort_with_the_wrong_part_count() -> None:
             preset=genre, data=base, requested=name, genres_dir=GENRES_DIR)
         if "voice_count" in base and "voice_count" in target and base["voice_count"] != target["voice_count"]:
             with pytest.raises(AssertionError):
-                resolve(GENRES_DIR, AFFECTS_DIR, {"genre": genre, "variant": name, "consort": base["consort"]})
+                resolve(GENRES_DIR, AFFECTS_DIR, {"genre": genre, "variant": name, "voice_count": base["voice_count"]})
             return
     pytest.fail("expected a variant with a different fixed part count")
 

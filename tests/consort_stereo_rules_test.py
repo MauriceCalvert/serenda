@@ -10,7 +10,7 @@ a registration chain; a derived seat below the mix floor; a registration naming 
 keyboard's bass or upper hand (0.0 included); a consort of placeholders only; a non-bool placeholder. A body's parts
 out of part order is the formation loader's refusal now (`common.formation_rules`, the must-reject below and in
 tests/formation_load_test.py), not this rule's. The holds pin each rule's values and the shipped consorts the rules
-were ruled from: flute_harpsichord (the ear's A/B), harpsichord4 (the seat on the real bass), violin_solo
+were ruled from: flute_harpsichord (the ear's A/B), harpsichord4 (the seat on the real bass), violin_isolation
 (centred), harp (its authored seat kept), organ_trio (three one-part bodies on one three-actuator organ: three pans, no keyboard; S6.1's
 keyboard is two or more parts on a multi-actuator instrument, so one hand alone is a single-line player).
 """
@@ -233,7 +233,7 @@ def check_a_placeholder_between_two_players_leaves_both_sounding() -> None:
 
 
 def check_violin_solo_centres_its_violin_and_keeps_its_levels_and_ducks() -> None:
-    mix = load_consort("violin_solo", voice_count=2)[1]
+    mix = load_consort("violin_isolation", voice_count=2)[1]
     assert mix.pans == (0.0, 0.0)
     assert mix.levels == (0.0, 0.0) and mix.ducks == (True, True)
 

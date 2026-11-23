@@ -509,7 +509,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **Gate:** Q1 all sets, performed pass (run by him): exactly the 13 `.human.mid` of item 166 differ, each on its
   answering part's channel inside its entry's window -- the ride, and the role's velocity and played length
   (published 004, 005, 010; X's duetto and sinfonia; CS `clavichord`, `florence`, `flute_cello`, `organ`,
-  `piano`, `recorder_duo`, `violin_solo`, `recorder_trio`); every other byte identical; the plan mirror and the
+  `piano`, `recorder_duo`, `violin_isolation`, `recorder_trio`); every other byte identical; the plan mirror and the
   chromatic probe identical. The spec review (`wf_69e7ad4e-89c`) corrected the first draft's 11 files in CC7
   alone: the role sets velocity and length too. The keyboard CONSORTS duck (the prompt said they did not): 004
   and 005 move. Bob cannot read a mix: the renders of CS `flute_cello`'s duetto and of 010 go to him, B alone.

@@ -1,4 +1,4 @@
-# One single-line player: cello_solo and violin_unaccompanied (the solo_line preludes; Q1 sets C and V).
+# One single-line player: cello and violin (the solo_line preludes; Q1 sets C and V).
 # docs/Tier3_Design/nvoice_parts.md S2.4 (8). One part is its own foundation, as voice 0 is both top and bass today.
 schema: formation
 name: solo_1

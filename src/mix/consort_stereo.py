@@ -10,7 +10,7 @@ body's parts in its `BodySpec.order` (top to bottom); the loader already holds a
 two or more actuators and which carries two or more sounding parts (``is_keyboard``, the one test every consort
 rule reads: the keyboard test stays on the instrument, nvoice_parts.md S6.1; its part-count half since stage O,
 whose organ trio seats three single-line players on one three-actuator instrument). Only a SOUNDING part belongs to a body: a ``placeholder`` voice (a
-compose-time partner the consort is not auditioned with, ``violin_solo``'s cello) belongs to none, places
+compose-time partner the consort is not auditioned with, ``violin_isolation``'s cello) belongs to none, places
 nothing, and sits centre.
 
 - S1, one body. With two or more actuators (a keyboard's hands) its voices spread by the body's order: the

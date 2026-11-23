@@ -353,7 +353,7 @@ apex is its must-reject fixture).
   strings via `Scoring`; `block` optional; apex placement a record field.
 - **Built new, selected by `line_engine: passage`** (the engine registry, `solo_line_engines.py`):
   the plan type; the passage surface (≤ 6 modules, ≤ 80 SLOC each); `ImpliedRank`; idiom checkers;
-  the anti-copy gates; a one-body violin consort (none exists — `violin_solo` is a two-voice rig);
+  the anti-copy gates; a one-body violin consort (none exists — `violin_isolation` is a two-voice rig);
   `gm_program: 40`; caps of 2 held / 4 rolled. Before writing it, audit the held-figure mechanisms the ear already approved (keyboard A1b, duetto
   Device E).
 - **Kept in V1 (Q14):** the S4d cell path, with its tests; the commit names #0492's reds (§11.9).
@@ -528,7 +528,7 @@ layered**, **Q2 the texture sentence confirmed** as Bob's acceptance line, **Q3 
 **Q5 a repeated figure over an open-string pedal passes** (a stopped-string rut is still refused), **Q10
 `corpus\sources\bach\`, flat**; and the comparator download (the Bach Violin Dataset's public-domain
 MusicXML, 56 files) approved. The operator heard Bach's own Preludio
-through the VPO violin (`violin_unaccompanied`, certified) and called it *"brilliant"* — the sound is not
+through the VPO violin (`violin`, certified) and called it *"brilliant"* — the sound is not
 the first need.
 
 **RULED 2026-09-23, later the same day:**
@@ -978,7 +978,7 @@ pre-registration reads its seeds from those lines alone.
 
 ### 11.7 Genre, engine and data
 
-**`data/genres/violin_prelude.yaml`:** `occasion: prelude`, `form: solo_line`, `idiom: broken_chord`, `voice_count: 1`, `harmonic_rhythm: bar`, `plan_models: violin_prelude`, `line_engine: passage`, `walk_grammar: bowed_prelude` (PROVISIONAL; `cello_prelude` until the cello rewrite's commit 1 moved the walk grammar to the shared slice, `docs/Tier3_Design/cello_prelude_passage.md` §5.3), `consort: violin_unaccompanied`, `engrave_solo: true`, `base_subdivision: 16`, `metre: [3, 4]`, `scope: medium`, `default_affect: Freude`, `humanisation_intensity: 0.4`. There is no hold-length key: only the weave read it, and since the cello rewrite it is a retired knob, refused if a brief sets it (`brief_resolver_genre._RETIRED_KNOBS`).
+**`data/genres/violin_prelude.yaml`:** `occasion: prelude`, `form: solo_line`, `idiom: broken_chord`, `voice_count: 1`, `harmonic_rhythm: bar`, `plan_models: violin_prelude`, `line_engine: passage`, `walk_grammar: bowed_prelude` (PROVISIONAL; `cello_prelude` until the cello rewrite's commit 1 moved the walk grammar to the shared slice, `docs/Tier3_Design/cello_prelude_passage.md` §5.3), `consort: violin`, `engrave_solo: true`, `base_subdivision: 16`, `metre: [3, 4]`, `scope: medium`, `default_affect: Freude`, `humanisation_intensity: 0.4`. There is no hold-length key: only the weave read it, and since the cello rewrite it is a retired knob, refused if a brief sets it (`brief_resolver_genre._RETIRED_KNOBS`).
 
 **Brief keys and labels:**
 - `line_engine` and `walk_grammar` join `_READ_BY_RESOLVER` (`brief_keys.py:27-37`).
@@ -1014,13 +1014,13 @@ rewrite (its per-piece list emptied, every rule file held), and the promotion te
 
 **Instrument:** `violin.yaml` gains `gm_program: 40`.
 - It has none today, so `driver_scoring.py:113/:124` falls back to the harpsichord.
-- The `.mid` files of `violin_cello`, `violin_duo` and `violin_solo` change; no `.note` does. This is logged.
+- The `.mid` files of `violin_cello`, `violin_duo` and `violin_isolation` change; no `.note` does. This is logged.
 - *(Built, step 6.)* `gm_program`'s only readers build `Instrument.gm_program`
   (`driver_scoring._monophonic_instrument`, `driver_capability`), which reaches the `.mid` program change and
   the humanise sidecar through `driver_outputs`, and nothing that composes. Read through each consort's scoring,
   the violin voices move from 6 to 40: `violin_cello` voice 0 (the genres `canon_contrary`, `canon_fifth`
-  and `canon_third`), `violin_duo` voices 0 and 1, `violin_solo` voice 0 (neither bound by any genre), and
-  `violin_unaccompanied` voice 0 (this genre). The cello's 42 is untouched.
+  and `canon_third`), `violin_duo` voices 0 and 1, `violin_isolation` voice 0 (neither bound by any genre), and
+  `violin` voice 0 (this genre). The cello's 42 is untouched.
 - *(K1 of the parts core: `gm_program` is REQUIRED in every instrument file; its one reader is
   `driver_capability.part_instrument`, the builder `scoring_from_formation` calls per part, and the
   harpsichord fallback is deleted.)*
@@ -1052,7 +1052,7 @@ the numbers the valve always refused), and `tests/analysis/cello_prelude_grammar
 
 *(Built, step 6.)* The genre is `data/genres/violin_prelude.yaml`, with exactly the keys listed above. A dry
 resolution (no compose) resolves it: 3/4, the `passage` engine, the cello walk grammar, the
-`violin_unaccompanied` scoring (compass [55, 96], open strings G3 D4 A4 E5, program 40) and the frame's key path.
+`violin` scoring (compass [55, 96], open strings G3 D4 A4 E5, program 40) and the frame's key path.
 Now that a genre names the slice, the step-4 stand-ins go:
 - the frame and passage test fixtures read the slice, the walk grammar and the instrument off the roster's
   passage-engine genre (`engine_field`; the instrument is the one voice its consort binds), and the engine's
@@ -1691,12 +1691,12 @@ decisions yourself"*.
 the six seeds on master to reproduce them, byte-identical): four `.flac` files, their `.human.mid` files and a README.
 - Each composed `.mid` was re-humanised with `tools/humanise_midi.py --profile violin/baroque --target vpo_ks
   --intensity 0.4` (a record: see the note below).
-- Each was rendered through `tools/reaper_render.py --consort violin_unaccompanied`, at 93 bpm.
+- Each was rendered through `tools/reaper_render.py --consort violin`, at 93 bpm.
 - **Note to the violin owner (2026-09-29; phase B of the Philharmonia landing, on `s/cello-philharmonia`, which
   lands on master with the operator's approval): `--target` IS GONE.** Every CLI that took it refuses it, naming the
   fix; a voice's MIDI dialect is its patch's, declared by its mix (`data/humanisation/mix/violin.yaml` names
   `target: vpo_ks`). The V1 recipe becomes `tools/humanise_midi.py <stem>.mid <stem>.human.mid --consort
-  violin_unaccompanied --profile violin/baroque --intensity 0.4`, and it REPRODUCES the old recipe byte for byte
+  violin --profile violin/baroque --intensity 0.4`, and it REPRODUCES the old recipe byte for byte
   (screened on B 1004: the dialect is the same `vpo_ks` fields and the same 36/40, and humanise_midi still does not
   phrase, so no fill moves a note). The delivered V1 `.human.mid` files pass the new render gate. A plain
   `compose.py --genre violin_prelude` now writes that dialect by itself (it wrote none without `--target`).

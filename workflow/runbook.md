@@ -218,21 +218,21 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
     `--home-key B --seed 1004`, `G --seed 1006`, `Bb --seed 1000`, `Bm --seed 1003` -- released by the operator's
     ear on 2026-09-24 (§11.15). They are the taste baseline V2 and the cello are read against. They were rendered
     by re-humanising each `.mid` with `tools/humanise_midi.py <stem>.mid <stem>.human.mid --consort
-    violin_unaccompanied --profile violin/baroque --intensity 0.4`, then `tools/reaper_render.py --mid
-    <stem>.human.mid --consort violin_unaccompanied --out <stem>.flac` (§3). (Recorded with `--target vpo_ks`, retired
+    violin --profile violin/baroque --intensity 0.4`, then `tools/reaper_render.py --mid
+    <stem>.human.mid --consort violin --out <stem>.flac` (§3). (Recorded with `--target vpo_ks`, retired
     2026-09-29; the `--consort` form writes the same bytes -- screened on B 1004.)
   - **Cello.** C1's gate is four pre-registered pieces (§7.13), each composed ONCE and read blind, landing on
     Bob's verdict (§7.14): `--home-key Fm --seed 1006` (3/4, 24 bars), `F#m --seed 1002` (4/4, 22),
     `E --seed 1002` (4/4, 27), `Eb --seed 1012` (3/4, 22). **Read 2026-09-25 (§7.16): 1 of 4 FIT (F minor), 30
     of 31 credits, so C1 has not landed**; the next stage is §6.5's one redesign round. They were rendered, on the
     VPO cello, with `tools/humanise_midi.py --profile cello/cantabile --target vpo_ks --intensity 0.4`, then
-    `tools/reaper_render.py --consort cello_solo`, to `d:\downloads\serenda\OURS_cello_v1\` -- files the render gate
+    `tools/reaper_render.py --consort cello`, to `d:\downloads\serenda\OURS_cello_v1\` -- files the render gate
     now refuses (they arm the VPO keys 36/40, which the Philharmonia cello plays as full-level C2/E2 notes). **THE
     cello recipe is the compose**, which carries the consort mix (the patch's own keys 24/25, the fills, the string
     ring): `.venv\Scripts\python.exe tools\compose.py --genre cello_prelude --home-key <K> --seed <N> --humanise
     cello/cantabile` (the genre sets intensity 0.4; each voice's dialect is its consort mix's, so no flag), then
-    `.venv\Scripts\python.exe tools\reaper_render.py --mid <stem>.human.mid --consort cello_solo --out <stem>.flac`
-    -- or add `--render` to the compose. `tools/humanise_midi.py <mid> <out> --consort cello_solo --profile
+    `.venv\Scripts\python.exe tools\reaper_render.py --mid <stem>.human.mid --consort cello --out <stem>.flac`
+    -- or add `--render` to the compose. `tools/humanise_midi.py <mid> <out> --consort cello --profile
     cello/cantabile --intensity 0.4` is the route for EXTERNAL MIDI (Bach's own notes): it arms 24/25 too, but it
     has no plan to phrase from -- fixed 4-bar phrases, no lead/duck, no fills, string ring or CC7 ride -- so it does
     not reproduce the compose's performance. **C2** (§11) is built on
@@ -528,7 +528,7 @@ and a sympathetic resonator bank on its track. Its `enabled:` in
 `data\humanisation\mix\<instrument>.yaml` is THE SWITCH, one per instrument. **The cello renders
 with its open strings ON** (the operator's *"approved"*, 2026-09-30): every cello render carries the
 downward open-string rings and the bank, and the certificates of the four consorts holding a cello
--- `cello_solo`, `flute_cello`, `violin_cello`, `violin_solo` -- were measured with it. Every other
+-- `cello`, `flute_cello`, `violin_cello`, `violin_isolation` -- were measured with it. Every other
 instrument is OFF. Turning another one on (or changing a number in the cello's block) is a data
 edit and nothing else, but the bank sits in the chain the probe measures, so it stales the
 certificate of every consort holding that instrument, and the render refuses, naming the command
@@ -557,7 +557,7 @@ own tuning (each region's `tune=` sounds in both twins), so the patch has a prob
 every region played alone and read against its key's declared pitch:
 
 ```
-.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello_solo
+.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello
 ```
 
 (exit 0 when the median region is within 3 cents and none beyond 10; about 20 s; delete
@@ -572,7 +572,7 @@ the patch the certificates were measured on:
 
 After a library change, re-measure deliberately (`--measure --write`), close the intonation loop
 (`probe_patch_intonation.py --write`, build `--write`, probe again), commit the record, and
-re-certify every consort with a cello: `cello_solo`, `flute_cello`, `violin_cello`, `violin_solo`.
+re-certify every consort with a cello: `cello`, `flute_cello`, `violin_cello`, `violin_isolation`.
 
 **Instrument-against-instrument balance** — how loud each instrument of a consort sounds against
 the others on the SAME notes and velocities, and where a performed piece's part levels come from

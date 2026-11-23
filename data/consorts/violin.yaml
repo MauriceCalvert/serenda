@@ -1,13 +1,13 @@
 # Unaccompanied violin -- ONE sounding voice, the scoring of Bach's BWV 1001-1006 ("Sei Solo a
 # Violino senza Basso accompagnato").
 #
-# The violin's counterpart of `cello_solo`. NOT `violin_solo`, which is an isolation RIG (a two-voice
+# The violin's counterpart of `cello`. NOT `violin_isolation`, which is an isolation RIG (a two-voice
 # invention whose lower voice is a silent cello placeholder, rendered with `--voice 1`): this consort
 # is genuinely one voice, one body, as a solo violin prelude is (docs/Tier3_Design/violin_prelude.md
 # S7.1 -- one sounding line whose implied voices are ranks of the line, not voices of the consort).
 #
 # Balance: nothing to duck. One sounding body means no lead/duck ride -- `depth_db: 0.0` never pulls
-# the voice under the lead at 0 dB, as cello_solo and violin_solo neutralise theirs, and the pan is the
+# the voice under the lead at 0 dB, as cello and violin_isolation neutralise theirs, and the pan is the
 # global stereo rule's answer for a single body: centre.
 formation: solo_1     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:

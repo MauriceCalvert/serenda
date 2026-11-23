@@ -556,7 +556,7 @@ the certificate of every consort holding it, and the render refuses naming
 - P3. Switch on, the same `.human.mid` rendered dry with and without the resonator: the
   difference is the resonance alone (REAPER renders this patch bit-identically, measured), and it
   matches the simulation's numbers within 0.5 dB — the JSFX is the simulated filter.
-- P4. `cello_solo` re-certified with the resonator in its chain still certifies, every band's
+- P4. `cello` re-certified with the resonator in its chain still certifies, every band's
   slope within 0.01 of the resonator-free certificate's.
 
 ### 8.3 What the render showed (2026-09-29)
@@ -581,7 +581,7 @@ Every prediction held; nothing surprised.
   −24.0 dB, from the filter's response) and at most +0.66 cents sharp at the 8th harmonic (the A
   string; +0.15 on the C string). The same D minor through the room, loudness-normalised, differs
   from its bank-free render by −30.1 dB.
-- **P4 held.** `cello_solo` re-certified with the bank in its chain: CERTIFIED, the four bands'
+- **P4 held.** `cello` re-certified with the bank in its chain: CERTIFIED, the four bands'
   slopes 0.9931, 0.9988, 0.9952, 0.9982 against 1.0008, 0.9993, 0.9984, 0.9964 without it — the
   largest move 0.0077, in the band holding the C and G strings. That certificate is not kept:
   master's cello is off, so its certificates are the bank-free ones, and turning the cello on means
@@ -616,8 +616,8 @@ the bank (the 1.25 rings in them), simulated with the JSFX's difference equation
 
 - Q1. Switch off: the F minor 1006 `.note`, `.mid` and `.human.mid` byte-identical to master's
   (a `git archive` baseline run in the same checkout), the render project identical but for the
-  room's IR path, and every cello consort's certificate (`cello_solo`, `flute_cello`,
-  `violin_cello`, `violin_solo`) current.
+  room's IR path, and every cello consort's certificate (`cello`, `flute_cello`,
+  `violin_cello`, `violin_isolation`) current.
 - Q2. Switch on: the `.note` and `.mid` byte-identical to the render he heard; still 137 rings in the
   D minor and 95 in the F minor; every ring leaving an open string downward (39 and 2) held 1.25 of
   its performed gap, and every other ring 1.5 as before, short only where the note's own pitch
@@ -628,7 +628,7 @@ the bank (the 1.25 rings in them), simulated with the JSFX's difference equation
   −33.5 / −36.1 / −28.1 / −25.8 (at 51.5 s, the C and G strings), 0.66 s. So the halo sits about
   26 dB or more under the cello in every half second -- one window in each piece just short of
   26.0, by 0.03 and 0.21 dB -- and dies within 0.7 s.
-- Q4. The rendered bank equals that simulation to float precision, and `cello_solo`, re-certified
+- Q4. The rendered bank equals that simulation to float precision, and `cello`, re-certified
   with it in its chain for the render (not kept: master stays off), still certifies.
 
 **What the render showed.** Every number held; one measure of the tail reads shorter, and why.
@@ -636,8 +636,8 @@ the bank (the 1.25 rings in them), simulated with the JSFX's difference equation
 - **Q1 held.** Switched off, the F minor 1006 composed from this checkout and from a `git archive`
   of master gave the same `.note`, `.mid`, `.human.mid`, `.brief` and `.formation` byte for byte
   (the `.human.mid` is the published 009's), and render projects differing only in the output path
-  and the room's IR path; `cello_solo`, `flute_cello`, `violin_cello` and `violin_solo` are current
-  (and the same check refuses `cello_solo` with the switch on: stale, the bank keyed).
+  and the room's IR path; `cello`, `flute_cello`, `violin_cello` and `violin_isolation` are current
+  (and the same check refuses `cello` with the switch on: stale, the bank keyed).
 - **Q2 held.** Switched on, the D minor `.note` and `.mid` are byte-identical to the render he
   heard. The D minor rings 137 notes: the 39 leaving an open string downward at 1.243-1.250 of their
   performed gap (tick rounding of the humanised onsets), sounding a median **64 ms** into the next
@@ -655,7 +655,7 @@ the bank (the 1.25 rings in them), simulated with the JSFX's difference equation
   0.50 s after it, and the difference of the two renders is exactly zero from there. §8.3's F minor
   0.76 s, read off the render, is most likely the same floor: the old bank simulated on this input
   takes 0.90 s. Either way the answer is gone within 0.7 s.
-- **Q4 held.** `cello_solo` re-certified with the bank at the new numbers: CERTIFIED, slopes 0.9975,
+- **Q4 held.** `cello` re-certified with the bank at the new numbers: CERTIFIED, slopes 0.9975,
   0.9990, 0.9974, 0.9971 against the bank-free 1.0008, 0.9993, 0.9984, 0.9964 -- the largest move
   0.0033, in the band holding the C and G strings (the −24 dB bank moved it 0.0077).
 
@@ -674,8 +674,8 @@ stay off (the violin later, *"with special care"*, §10). What that changed:
   `.human.mid` differs in exactly two note-offs -- its 2 downward open rings, the G2s -- and one
   breakpoint of the unchanged dynamic curve, sampled over the longer span (§8.3 P2).
 - The bank sits in every cello voice's chain, so the four consorts holding a cello were
-  re-certified with it and their certificates key it: `cello_solo`, `flute_cello`,
-  `violin_cello`, `violin_solo` (runbook §3). A change to any number in the cello's block stales
+  re-certified with it and their certificates key it: `cello`, `flute_cello`,
+  `violin_cello`, `violin_isolation` (runbook §3). A change to any number in the cello's block stales
   all four again.
 - The published cello bundles (009 in D minor and in F minor) were rendered with it off. They are
   candidates for a republish, which is his call; nothing was republished with this change.
@@ -685,7 +685,7 @@ stay off (the violin later, *"with special care"*, §10). What that changed:
 ## 9. The isolation rig (auditioning a voice solo)
 
 Auditioning one voice of a contrapuntal piece has two hazards, both handled by
-[`../../data/consorts/violin_solo.yaml`](../../data/consorts/violin_solo.yaml):
+[`../../data/consorts/violin_isolation.yaml`](../../data/consorts/violin_isolation.yaml):
 
 - **Register separation (S10).** Two violins in an invention overlap registers
   and the planner rejects the compose. So the isolation rig pairs the violin with

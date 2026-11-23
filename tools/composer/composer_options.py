@@ -43,6 +43,10 @@ def _compatible_layout(brief: dict, *, resolve: ResolveBrief) -> tuple[dict, Res
 
 def preview_binding(brief: dict, *, resolve: ResolveBrief) -> tuple[dict, ResolvedBrief, str]:
     """Resolve an explicit or implicit layout during preview."""
+    consort = brief.get("consort")
+    if consort and consort not in {path.stem for path in CONSORTS_DIR.glob("*.yaml")}:
+        default = {key: value for key, value in brief.items() if key not in {"consort", "consort_layout"}}
+        return default, resolve(default), f"Consort {consort} is no longer available. Restored the genre's default binding."
     try:  # lawcheck: L001 recover saved selections invalidated by the current scoring requirements
         return brief, resolve(brief), ""
     except IncompatibleScoring as error:

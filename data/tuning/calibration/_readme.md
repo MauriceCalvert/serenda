@@ -35,7 +35,7 @@ the operator's ruling on the organ's trims (2026-09-25, *"commit the trims as da
 ## The file
 
 Written by `tools/build_philharmonia_cello_patch.py --measure --write` (all but `played`) and
-`tools/probe_patch_intonation.py --consort cello_solo --write` (`played`); read by
+`tools/probe_patch_intonation.py --consort cello --write` (`played`); read by
 `publisher.patch_calibration_io`; its rules are `publisher.patch_calibration`.
 
 - `patch`, `sample_name` -- the patch the record calibrates, by file name, and its samples' name
@@ -70,16 +70,16 @@ A changed library, or a changed measurement or level rule, is re-measured delibe
 
 ```
 .venv\Scripts\python.exe tools\build_philharmonia_cello_patch.py --notes P:\Philharmonia\Cello --measure --write
-.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello_solo --write
+.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello --write
 .venv\Scripts\python.exe tools\build_philharmonia_cello_patch.py --notes P:\Philharmonia\Cello --write
-.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello_solo
+.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello
 ```
 
 -- measure, probe the patch that measurement wrote and keep what it played, rebuild from that,
 and probe again to confirm (exit 0: the median region within 3 cents of its declared pitch and
 none beyond 10 -- thresholds proposed with the probe, not ruled). Then commit the record and
-re-certify every consort that loads the patch (`cello_solo`, `flute_cello`, `violin_cello`,
-`violin_solo`: `tools/certify_temperament.py`), since each certificate hashes the patch's tuned
+re-certify every consort that loads the patch (`cello`, `flute_cello`, `violin_cello`,
+`violin_isolation`: `tools/certify_temperament.py`), since each certificate hashes the patch's tuned
 copy. A new machine needs none of that: prepare the samples, then build without `--measure`
 (`src/publisher/_readme.md` §9).
 

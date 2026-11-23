@@ -48,6 +48,7 @@ function field(group, id, label, type, description) {
 const brief = (...args) => field("brief", ...args);
 const tweak = (...args) => field("tweak", ...args);
 brief("genre","Genre","select","Choose an enabled genre. This loads its form, compatible consorts and seed-dependent defaults.");
+brief("variant","Variant","select","Choose a treatment within the selected genre.");
 brief("consort","Consort","select","Choose the instruments and parts. A blank value uses the genre's default binding.");
 brief("seed","Seed","number","Use an integer from 1000 through 9999 to reproduce the composition. Changing a Brief selection draws a fresh value.");
 brief("tune","Tune","select","Choose the named MIDI tune to vary.");
@@ -158,6 +159,7 @@ function choices(id, values, selected = "") {
 }
 function update() {
   for (const [id,node] of Object.entries(controls)) node.disabled = busy || (id !== "genre" && !defaults);
+  $("variant").closest(".field").hidden = (defaults?.variants?.length ?? 0) < 2;
   $("tune").closest(".field").hidden = defaults?.form !== "cantus_variation";
   $("compose").disabled = busy || !defaults || (defaults.form === "cantus_variation" && !$("tune").value);
   $("consort").disabled ||= !defaults?.consorts.length;
@@ -171,7 +173,7 @@ function update() {
   $("seek").disabled = busy || !ready;
   $("publish").disabled = busy || !ready;
 }
-const selected = () => ({genre:$("genre").value,consort:$("consort").value,seed:Number($("seed").value)});
+const selected = () => ({genre:$("genre").value,variant:$("variant").value,consort:$("consort").value,seed:Number($("seed").value)});
 const drawSeed = () => minimumSeed + Math.floor(Math.random() * (maximumSeed - minimumSeed + 1));
 const validSeed = seed => Number.isInteger(seed) && seed >= minimumSeed && seed <= maximumSeed;
 function keyName(tonic, mode) {
@@ -188,6 +190,9 @@ function labelAutoKey(data) {
 function applyPreview(data, consort, tune) {
   defaults = data;
   preparePreview(data.instruments);
+  choices("variant",data.variants ?? ["standard"],data.variant ?? "standard");
+  $("variant").options[0].remove();
+  for (const option of $("variant").options) option.textContent = option.value.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
   choices("consort",data.consorts,consort);
   choices("tune",data.tunes || [],tune);
   choices("voices",data.voice_counts.map(String),String(data.voice_count));
@@ -220,6 +225,7 @@ async function refresh(reroll, saved = null, selection = {}) {
   if (!$("genre").value) return;
   const input = {...selected(), tune:$("tune").value, ...selection};
   if (saved) {
+    input.variant = saved.variant || "";
     input.consort = saved.consort || "";
     input.tune = saved.tune || "";
     if (saved.voices) input.voice_count = Number(saved.voices);
@@ -244,7 +250,8 @@ async function refresh(reroll, saved = null, selection = {}) {
     }
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
-$("genre").onchange = () => { choices("consort",[]); choices("tune",[]); refresh(true); };
+$("genre").onchange = () => { choices("variant",[]); choices("consort",[]); choices("tune",[]); refresh(true); };
+$("variant").onchange = () => refresh(false, null, {consort:""});
 $("consort").onchange = () => refresh(true, null, {voice_count:Number($("voices").value)});
 $("voices").onchange = () => refresh(false, null, {consort:"", voice_count:Number($("voices").value)});
 $("consort_layout").onchange = () => refresh(false, null, bindingSelection());

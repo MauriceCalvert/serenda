@@ -41,7 +41,7 @@ ground_degrees:
 - 4
 - 5
 - 1
-consort: cello_solo
+consort: cello
 title: null
 lead_strategy: round_robin
 continuous_flow: true
