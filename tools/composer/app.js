@@ -189,8 +189,8 @@ function applyPreview(data, consort, tune) {
   preparePreview(data.instruments);
   choices("consort",data.consorts,consort);
   choices("tune",data.tunes || [],tune);
-  choices("voices",["1","2","3","4"],String(data.voice_count ?? ""));
-  for (const option of $("voices").options) option.disabled = !data.voice_counts?.includes(Number(option.value));
+  choices("voices",data.voice_counts.map(String),String(data.voice_count));
+  $("voices").options[0].remove();
   choices("consort_layout", data.consort_layouts?.[consort] || [], data.consort_layout || "");
   const names = {four_hands:"One harpsichordist, flexible hands", four_duo:"Two harpsichordists",
     three_fixed:"Fixed hands", four_fixed:"Fixed hands", two_hands:"Two hands"};

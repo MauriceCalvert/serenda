@@ -126,6 +126,7 @@ def _grand_staff(
     staff: list[int] = [every[n.voice] for n in notes]
     clef: list[str] = [default_clef(s) for s in staff]
     clef_here: list[str | None] = [None] * len(notes)
+    natives = _numbering(homes, midis_by_voice)
     for voice in voices:
         if voice not in homes:
             continue
@@ -136,12 +137,11 @@ def _grand_staff(
             hysteresis=hysteresis, min_dwell=min_dwell, ledger_limit=ledger_limit,
         ):
             dest: int = 3 - homes[voice]
-            if not _destination_free(notes, exc, dest, homes, voice):
-                continue  # occupied: stay home on ledger lines, never share
+            if len(natives[dest]) == NOTATION_MAX_NATIVES or not _destination_free(notes, exc, dest, homes, voice):
+                continue  # keep home if the destination sounds or has no spare voice number
             for i in _migrating(notes, indices, exc, geometry):
                 staff[i] = dest
                 clef[i] = default_clef(dest)
-    natives: dict[int, list[int]] = _numbering(homes, midis_by_voice)
     numbers: list[int] = []
     for i, n in enumerate(notes):
         base: int = 1 if staff[i] == 1 else 3

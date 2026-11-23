@@ -145,7 +145,11 @@ occasions:
   # The toccata (docs/Tier3_Design/toccata.md), restored 2026-10-07 on the NEW `sectional` Form (S6d) -- not the
   # deleted one this file's header names. At T1 it composes the free opening alone: the free line, its semitone
   # landing and the first bars of the Adagio, then the engine's close.
-  toccata:   {group: free, default_form: manual_pedal, legal_forms: [manual_pedal], default_idiom: call}
+  toccata:
+    group: free
+    default_form: manual_pedal
+    legal_forms: [manual_pedal]
+    draw_idioms: [call, sweep]
   passacaglia: {group: ground, default_form: ground_variation, legal_forms: [ground_variation]}
   capriccio: {group: free, default_form: sectional, legal_forms: [sectional]}
   chromatic_fantasia: {group: free, default_form: sectional_itinerary, legal_forms: [sectional_itinerary]}

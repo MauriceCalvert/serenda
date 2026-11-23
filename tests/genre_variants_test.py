@@ -67,3 +67,14 @@ def check_variant_rejects_a_consort_with_the_wrong_part_count() -> None:
                 resolve(GENRES_DIR, AFFECTS_DIR, {"genre": genre, "variant": name, "consort": base["consort"]})
             return
     pytest.fail("expected a variant with a different fixed part count")
+
+
+def check_standard_toccata_draws_and_replays_its_opening_idiom() -> None:
+    brief = {"genre": "toccata", "home_key": "Dm"}
+    resolved = [resolve(GENRES_DIR, AFFECTS_DIR, {**brief, "seed": seed}) for seed in (1000, 1001)]
+    assert {piece.idiom for piece in resolved} == {"call", "sweep"}
+    for piece in resolved:
+        assert resolve(GENRES_DIR, AFFECTS_DIR, {**brief, "seed": piece.seed}) == piece
+        assert resolve(GENRES_DIR, AFFECTS_DIR, brief_mapping(piece)) == piece
+        named = resolve(GENRES_DIR, AFFECTS_DIR, {**brief, "seed": piece.seed, "variant": "parallel_flourish"})
+        assert named.idiom == "parallel_flourish"

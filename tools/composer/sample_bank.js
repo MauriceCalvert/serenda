@@ -1,7 +1,10 @@
 "use strict";
 
 const packRequests = new Map();
-const decodedSamples = new WeakMap();
+// Every preview renders at previewRate, so decoded buffers can be shared across renders.
+const decodedSamples = new Map();
+const decodedSampleBudget = 128 * 1024 * 1024;
+let decodedSampleBytes = 0;
 
 function loadPreviewPack(stem) {
   if (stem === "organ_two_manual") stem = "organ";
@@ -14,17 +17,33 @@ function loadPreviewPack(stem) {
 }
 
 function decodedSample(ac, blob) {
-  if (!decodedSamples.has(ac)) decodedSamples.set(ac, new Map());
-  const samples = decodedSamples.get(ac);
-  if (!samples.has(blob)) {
-    const decoded = fetch("/preview-wave/" + blob, {cache:"no-store"}).then(reply => {
-      if (!reply.ok) throw new Error("A cached sample is missing or damaged.");
-      return reply.arrayBuffer();
-    }).then(bytes => ac.decodeAudioData(bytes));
-    samples.set(blob, decoded);
-    decoded.catch(() => samples.delete(blob));
+  const cached = decodedSamples.get(blob);
+  if (cached) {
+    decodedSamples.delete(blob);
+    decodedSamples.set(blob, cached);
+    return cached.request;
   }
-  return samples.get(blob);
+
+  const entry = {bytes:0, request:null};
+  entry.request = fetch("/preview-wave/" + blob).then(reply => {
+    if (!reply.ok) throw new Error("A cached sample is missing or damaged.");
+    return reply.arrayBuffer();
+  }).then(bytes => ac.decodeAudioData(bytes)).then(buffer => {
+    entry.bytes = buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
+    decodedSampleBytes += entry.bytes;
+    for (const [key, candidate] of decodedSamples) {
+      if (decodedSampleBytes <= decodedSampleBudget) break;
+      if (!candidate.bytes) continue;
+      decodedSamples.delete(key);
+      decodedSampleBytes -= candidate.bytes;
+    }
+    return buffer;
+  }, error => {
+    decodedSamples.delete(blob);
+    throw error;
+  });
+  decodedSamples.set(blob, entry);
+  return entry.request;
 }
 
 const sustainedLoops = new WeakMap();

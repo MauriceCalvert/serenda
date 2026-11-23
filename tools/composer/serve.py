@@ -15,11 +15,13 @@ from composer_jobs import RUNS, UPLOADS, Jobs, artifact
 class ComposerHandler(BaseHTTPRequestHandler):
     jobs = Jobs()
 
-    def send_data(self, body: bytes, mime: str, status: int = 200) -> None:
+    def send_data(self, body: bytes, mime: str, status: int = 200, *,
+                  cache_control: str = "no-cache") -> None:
         self.send_response(status)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", cache_control)
         self.end_headers()
         self.wfile.write(body)
 
@@ -61,7 +63,8 @@ class ComposerHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if (asset := local_asset(self.path)) is not None:
-            self.send_data(*asset)
+            self.send_data(*asset, cache_control=(
+                "private, max-age=31536000, immutable" if asset[1] == "audio/wav" else "no-cache"))
             return
         if self.path == "/genres":
             self.reply(genres())

@@ -19,7 +19,8 @@ from theory.metre import bar_length
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 @pytest.mark.parametrize("subject", (None, "subject_Am_1004_05", "subject_Am_1112_06"))
 def check_the_organist_can_play_every_phase_and_its_close(genre: str, subject: str | None) -> None:
-    result = compose({"genre": genre, "home_key": "Dm", "seed": 1000, "subject_stem": subject}, trace=False)
+    result = compose({"genre": genre, "idiom": "call", "home_key": "Dm", "seed": 1000, "subject_stem": subject},
+                     trace=False)
     assert result.drawn_subject
     assert subject is None or result.drawn_subject == subject
     assert result.brief is not None and result.brief.consort is not None

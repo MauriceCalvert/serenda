@@ -44,6 +44,18 @@ class Legality:
         entry = self._occasion(occasion)
         return str(entry["default_idiom"]) if "default_idiom" in entry else None
 
+    def idiom_choices(self, occasion: str, form: str) -> list[str]:
+        entry = self._occasion(occasion)
+        legal = self.legal_idioms(form)
+        if form != entry["default_form"] or "draw_idioms" not in entry:
+            return legal
+        palette = entry["draw_idioms"]
+        assert isinstance(palette, list) and palette and all(idiom in legal for idiom in palette), (
+            f"{LEGALITY_PATH.name}: {occasion} draw_idioms must list idioms admitted by {form}: {legal}")
+        assert len(set(palette)) == len(palette), f"{LEGALITY_PATH.name}: duplicate {occasion} draw idioms"
+        assert "default_idiom" not in entry, f"{LEGALITY_PATH.name}: {occasion} has both a pinned and drawn default"
+        return list(palette)
+
     def preset(self, occasion: str) -> str:
         entry = self._occasion(occasion)
         return str(entry.get("preset", occasion))

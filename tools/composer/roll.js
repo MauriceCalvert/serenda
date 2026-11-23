@@ -86,7 +86,7 @@ async function playRoll(from) {
   stopPlayback();
   if (!state.notes.length) return;
   const version = state.playbackVersion;
-  $("position").textContent = "Loading instrument samples…";
+  $("position").textContent = "Loading samples, patience...";
   let start, playbackEnd;
   try {
     const ac = state.audio ||= new AudioContext();

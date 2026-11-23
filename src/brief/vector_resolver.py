@@ -204,4 +204,4 @@ def _resolve_idiom(
 
     # Seed-draw (A005): deterministic per seed, replayed in the executor.
     seed: int = int(brief.get("seed", 42))
-    return Random(seed + _SEED_IDIOM_SALT).choice(sorted(legal_idioms))
+    return Random(seed + _SEED_IDIOM_SALT).choice(sorted(legality.idiom_choices(occasion, form)))

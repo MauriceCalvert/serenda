@@ -454,7 +454,8 @@ Per voice, two-stage register sweep (the hard part of #0064):
    print a rest on its tagged staff, LilyPond changing staff before a rest as
    before a note (prelude_voices.md S1.0 C27); bars both
    voices vacate get a shared-projection filler rest,
-   `staff_layout.vacant_bars`). The excursion COMMITS only when EITHER it
+   `staff_layout.vacant_bars`). The destination must also have a free engraving voice number.
+   The excursion COMMITS only when EITHER it
    is a sustained PASSAGE -- contiguous span >=
    `min_dwell` AND at least `NOTATION_MIN_RUN_NOTES` firmly-far notes
    (amended 2026-07-03: duration alone let ONE half note a step past the
