@@ -13,7 +13,7 @@ from pathlib import Path
 from statistics import median
 
 _ARGC: int = 2
-TRIOS: tuple[str, ...] = ("organ_trio", "trio_sonata")
+TRIOS: tuple[str, ...] = ("trio", "trio_sonata")
 
 
 def main() -> None:
