@@ -58,7 +58,7 @@ tweak("consort_layout","Layout","select","Choose a hand, manual or player assign
 tweak("key","Key","select","Auto lets an imitative form plan in an eligible key. Selecting a tonic pins it in the chosen mode.");
 tweak("mode","Mode","select","Choose major or minor for an explicitly selected tonic.");
 tweak("title","Title","text","Name the piece on the score and in the published bundle.");
-tweak("intricacy","Intricacy","select","Filter an automatic imitative subject draw by its counterpoint capabilities. A pinned subject already identifies one row; other forms choose their material independently.");
+tweak("intricacy","Intricacy","select","Solo generates a fresh subject line from the seed, without a certified countersubject. The voice count stays the same. Ordinary and higher levels draw from the subject library. Selecting a specific subject overrides this setting.");
 tweak("tempo","Tempo","number","Set the playback tempo in quarter-note beats per minute. This also affects the duration estimate.");
 tweak("metre","Time signature","select","Choose a supported composing metre. The composer validates it against this form, consort and mode.");
 const duration = tweak("duration","Duration","text","Enter minutes:seconds, for example 2:30. The form can finish earlier or later to complete its musical units. Blank uses the natural length.");
