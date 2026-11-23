@@ -4,6 +4,10 @@
 work"*; `vocabulary.md` §8). The text below is kept as written; read "toccata" as "capriccio" wherever it names our
 piece, and as Bach's where it names BWV 910-916.
 
+**Standalone Capriccio, 2026-11-23.** If the brief leaves the idiom open, the seed draws the body's process from
+the Capriccio occasion's palette: chordal, arioso, or a fast section followed by arioso. Each keeps the free sweep
+and its Adagio entrance. A brief, suite movement, or `--idiom` can pin the process.
+
 Status: T1 BUILT on the `sectional` Form (S6d-S6g). The four-part opening and close are on master; the opening's
 step walk still refuses some seeds (S6f.3-S6f.5).
 

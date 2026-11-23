@@ -11,6 +11,7 @@ from uuid import uuid4
 import yaml
 
 from composer_inputs import ROOT, compose_brief
+from composer_run_folders import reserve_run_folder
 
 RUNS = ROOT / "output" / "composer"
 UPLOADS = RUNS / "uploads"
@@ -53,19 +54,20 @@ def launch(options: dict, folder: Path, *, publish: bool = False) -> subprocess.
 class Jobs:
     def __init__(self) -> None:
         self.processes: dict[tuple[str, str], subprocess.Popen] = {}
+        self.folders: dict[str, Path] = {}
         self.publish_lock = Lock()
 
     def compose(self, data: dict) -> str:
-        brief = compose_brief(data, UPLOADS)
+        brief, title = compose_brief(data, UPLOADS)
         options = {key: data.get(key, key == "humanise") for key in OPTION_KEYS}
         assert all(type(value) is bool for value in options.values()), "Expected checkbox values."
         assert not options["render"] or options["humanise"], "Render requires Humanise."
         run = uuid4().hex
-        folder = RUNS / run
-        folder.mkdir(parents=True)
+        folder = reserve_run_folder(root=RUNS, title=title, genre=brief["genre"])
         (folder / "input.yaml").write_text(yaml.safe_dump(brief), encoding="utf-8")
         (folder / "options.json").write_text(json.dumps(options), encoding="utf-8")
         self.processes[run, "compose"] = launch(options, folder)
+        self.folders[run] = folder
         return run
 
     def publish(self, run: str) -> None:
@@ -75,7 +77,7 @@ class Jobs:
             previous = self.processes.get((run, "publish"))
             assert previous is None or previous.poll() not in {0, None}, (
                 "This run already has a publish job.")
-            folder = RUNS / run
+            folder = self.folders[run]
             options = json.loads((folder / "options.json").read_text(encoding="utf-8"))
             assert dashboard(folder)[1] == 0, "Publishing requires a checker-clean composition."
             self.processes[run, "publish"] = launch(options, folder, publish=True)
@@ -84,7 +86,7 @@ class Jobs:
         process = self.processes.get((run, kind))
         if process is None:
             return None
-        folder = RUNS / run
+        folder = self.folders[run]
         status = process.poll()
         log = (folder / f"{kind}.log").read_text(encoding="utf-8", errors="replace")
         return {"log": log, "status": status,

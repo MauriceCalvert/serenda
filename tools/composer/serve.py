@@ -10,7 +10,7 @@ from midi_preview import roll_data
 from preview_samples import local_asset
 from preview_packs import install_pack
 from composer_inputs import genres, import_subject, preview
-from composer_jobs import RUNS, UPLOADS, Jobs, artifact
+from composer_jobs import UPLOADS, Jobs, artifact
 
 class ComposerHandler(BaseHTTPRequestHandler):
     jobs = Jobs()
@@ -75,9 +75,8 @@ class ComposerHandler(BaseHTTPRequestHandler):
         self.reply({"error": "Output unavailable."}, 404)
 
     def get_run(self, run: str, item: str) -> bool:
-        if (run, "compose") not in self.jobs.processes:
+        if (folder := self.jobs.folders.get(run)) is None:
             return False
-        folder = RUNS / run
         progress = self.jobs.progress(run=run, kind=item)
         if progress is not None:
             self.reply(progress)

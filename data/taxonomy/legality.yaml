@@ -151,7 +151,11 @@ occasions:
     legal_forms: [manual_pedal]
     draw_idioms: [call, sweep]
   passacaglia: {group: ground, default_form: ground_variation, legal_forms: [ground_variation]}
-  capriccio: {group: free, default_form: sectional, legal_forms: [sectional]}
+  capriccio:
+    group: free
+    default_form: sectional
+    legal_forms: [sectional]
+    draw_idioms: [chordal, arioso, fast_arioso]
   chromatic_fantasia: {group: free, default_form: sectional_itinerary, legal_forms: [sectional_itinerary]}
   # The keyboard sonata in two halves (docs/Tier3_Design/scarlatti_genre.md, 2026-10-09): named `essercizio`
   # (Scarlatti's own title; `scarlatti` until 2026-10-11), drawn from its corpus scarlatti.db. The periodic Form

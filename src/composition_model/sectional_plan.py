@@ -179,7 +179,7 @@ def build_sections(
     _keys_agree(specs=specs, grid=grid, bar=bar)
     tracer.trace_decision(
         f"L2s sections: sweep bars 1-{layout.sweep.bars} ({layout.sweep.witness}, held {groups}), opening "
-        f"({layout.opening.witness}), body ({layout.row.work}: "
+        f"({layout.opening.witness}), {brief.idiom} body ({layout.row.work}: "
         f"{' '.join(f'{a.key}x{a.bars}' for a in layout.areas)}), approach "
         f"{'in ' + str(layout.approach) if layout.approach is not None else 'none'}")
     return stamp_plans(specs=specs, layout=layout, groups=groups, roles=roles, grid=grid, brief=brief,

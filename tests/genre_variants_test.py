@@ -78,3 +78,13 @@ def check_standard_toccata_draws_and_replays_its_opening_idiom() -> None:
         assert resolve(GENRES_DIR, AFFECTS_DIR, brief_mapping(piece)) == piece
         named = resolve(GENRES_DIR, AFFECTS_DIR, {**brief, "seed": piece.seed, "variant": "parallel_flourish"})
         assert named.idiom == "parallel_flourish"
+
+
+def check_capriccio_seed_selects_a_body_process() -> None:
+    brief = {"genre": "capriccio", "home_key": "C"}
+    pieces = [resolve(GENRES_DIR, AFFECTS_DIR, {**brief, "seed": seed}) for seed in range(1000, 1003)]
+    assert {piece.idiom for piece in pieces} == {"chordal", "arioso", "fast_arioso"}
+    for piece in pieces:
+        assert resolve(GENRES_DIR, AFFECTS_DIR, brief_mapping(piece)) == piece
+        pinned = resolve(GENRES_DIR, AFFECTS_DIR, {**brief, "seed": piece.seed, "idiom": "chordal"})
+        assert pinned.idiom == "chordal"

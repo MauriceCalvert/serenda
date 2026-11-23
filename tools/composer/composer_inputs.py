@@ -101,18 +101,19 @@ def preview(data: dict) -> dict:
     }
 
 
-def compose_brief(data: dict, uploads: Path) -> dict:
+def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
     brief = resolve_input(data)
     resolved = _resolve(brief)
     assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."
+    title = resolved.title or resolved.genre.replace("_", " ").title()
     token = data.get("import_token")
     if token:
         imported = registered_subject(token, uploads)
         assert imported["frame"] == subject_frame(resolved) and imported["key"] == resolved.home_key, (
             "Key or subject frame changed. Choose the custom MIDI again.")
         return {**brief, "subject_stem": imported["stem"], "subject_library": "imported",
-                "subject_length_bars": resolved.subject_length_bars}
-    return {**brief, "subject_prizes_only": True} if draws_prizes(resolved) else brief
+                "subject_length_bars": resolved.subject_length_bars}, title
+    return ({**brief, "subject_prizes_only": True} if draws_prizes(resolved) else brief), title
 
 
 def import_subject(data: dict, uploads: Path) -> dict:
