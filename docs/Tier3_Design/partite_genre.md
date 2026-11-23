@@ -693,6 +693,9 @@ Open:
    - **Root:** the walk under the ornamented tune held one register (anchor C5) to its end, so its last chord
      tone over the half-close V was C#5, a seventh above the next tune note. Closing onto a real next note, its
      LAST BAR now takes the falling register's floor (`band[0] + _FALL`), as a plain walk's last bar does.
+   - The ornamented walk checks for a literal loop on the attacks it will actually sound. A skipped
+     offbeat extends the preceding note to the next attack. The final-bar solve sees the previous
+     attacks too, so two or more separately solved sections cannot join into a repeated bass cell.
    - **That exposed the joint's octave** (A4/A3 -> D4/D3), whose pitches the approved v8 carried as beat
      octaves. Where a joint lands in octaves -- the walk's close and the other part's next note one pitch
      class -- the walk's last beat may not double the note the other part sounds into it (`cantus_joint`).

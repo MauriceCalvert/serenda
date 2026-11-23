@@ -30,7 +30,7 @@ def seeded_maps(
     return cost_map, pred_map
 
 
-def _recent_pitch_levels(
+def recent_pitch_levels(
     *, pred_map: list[dict[State, State | None]], t: int, state: State, depth: int,
 ) -> list[int]:
     """The pitch levels of the best path into *state* (the state at position t - 1), oldest first,
@@ -60,7 +60,7 @@ def closes_figure_loop_at(
     periods: range = figure_loop_periods(length=t + 1)
     if not periods:
         return False
-    pls: list[int] = _recent_pitch_levels(
+    pls: list[int] = recent_pitch_levels(
         pred_map=pred_map, t=t, state=state, depth=figure_loop_span(period=periods[-1]) - 1)
     first: int = t - len(pls)
     symbols: list[tuple[int, Fraction]] = [

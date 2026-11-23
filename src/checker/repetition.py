@@ -61,19 +61,13 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from checker.repetition_pedal import pedal_exempt
-from checker.repetition_scan import _HARD_OSCILLATION_MAX_DISTINCT, literal_runs
+from checker.repetition_scan import LOOP_MIN_BARS as _MIN_LOOP_BARS
+from checker.repetition_scan import hard_loop_bars, literal_runs
 from common.domain import Note
 from theory.metre import bar_length
 
 # A voice shorter than this has too few events to establish a loop.
 _MIN_VOICE_EVENTS: int = 8
-# ...and the looping span must cover at least this many bars (a one- or two-bar
-# echo is not the "repetitive after bar X" complaint). P1's pedal chain is held to the
-# same floor (`_voice_loops` passes it to `checker.repetition_pedal.pedal_exempt`).
-_MIN_LOOP_BARS: int = 3
-# The HARD gate (operator's 3-in-a-row rule) needs no minimum span for a real
-# FIGURE: three identical copies IS the fault, whatever the bars covered.
-_HARD_MIN_LOOP_BARS: int = 1
 
 
 @dataclass(frozen=True)
@@ -207,8 +201,8 @@ def _one_cell_drones(*, events: list[Note], runs: list[tuple[int, int, int]], fi
     DIFFERENT cells, which the union joins into one group without their ever droning (praeludium D/52, BWV
     875's cell: a 2-pitch tremolo, one pair a bar, read as one 21-copy loop over bars 1-7)."""
     inside = [(s, e, p) for s, e, p in runs if first <= s and e - 1 <= last]
-    return any(len({events[k].pitch for k in range(s, s + p)}) > _HARD_OSCILLATION_MAX_DISTINCT
-               or _bar_of(onset=events[e - 1].onset, bl=bl) - _bar_of(onset=events[s].onset, bl=bl) + 1 >= _MIN_LOOP_BARS
+    return any(_bar_of(onset=events[e - 1].onset, bl=bl) - _bar_of(onset=events[s].onset, bl=bl) + 1
+               >= hard_loop_bars(distinct_pitches=len({events[k].pitch for k in range(s, s + p)}))
                for s, e, p in inside)
 
 
@@ -223,7 +217,7 @@ def _min_loop_bars(
     if not hard:
         return _MIN_LOOP_BARS
     distinct: int = len({events[k].pitch for k in range(first, first + period)})
-    return _MIN_LOOP_BARS if distinct <= _HARD_OSCILLATION_MAX_DISTINCT else _HARD_MIN_LOOP_BARS
+    return hard_loop_bars(distinct_pitches=distinct)
 
 
 def _group_warning(

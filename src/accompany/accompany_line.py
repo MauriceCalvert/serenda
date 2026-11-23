@@ -21,6 +21,7 @@ from register.skeleton import key_pos_midi
 from theory.grid_harmony import slot_at
 from weave.weave_note import Placed
 
+from accompany.accompany_repeat import ornament_repeat_gate
 from accompany.accompany_frame import KeyArea, clear_seat, false_relations, seat_at
 
 _DEGREES_PER_OCTAVE: int = 7
@@ -82,7 +83,8 @@ def _beat_pairs(onsets: tuple[Fraction, ...], beat: Fraction) -> tuple[bool, ...
 
 
 def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: HarmonicGrid,
-          metre: tuple[int, int], open_midi: int, close_midi: int, knot_end: Fraction | None) -> tuple[list[Placed], int]:
+          metre: tuple[int, int], open_midi: int, close_midi: int, knot_end: Fraction | None,
+          ornament_history: list[Placed] | None) -> tuple[list[Placed], int]:
     """The line over one area, its closing knot (at area.end, not sounded) dropped with its rests; and the pitch that
     knot took, where the next area opens. The knot's window pays for the false relations over the next area's first
     attack, [area.end, *knot_end*) (None: the last area, closing toward the stamped close), so it avoids them wherever
@@ -111,12 +113,16 @@ def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: 
     line = FreeLine(voice=v.part, prov=v.prov, key=area.key, base0=base0, below=v.below, local_key=area.key,
                     open_pl=pl(open_midi), close_pl=pl(close_midi), soft_close=True, common_tones=v.common_tones,
                     no_loops=True, compass=v.compass)
-    solved: list[Placed] = solve_free_line(fixed=fixed, free=free, line=line, grid=grid, metre=metre)
+    gate = None if ornament_history is None else ornament_repeat_gate(
+        history=ornament_history, onsets=free.onsets, sounds=g.sounds,
+        midi=lambda level: pm(base0 + level), grid=grid, metre=metre)
+    solved: list[Placed] = solve_free_line(fixed=fixed, free=free, line=line, grid=grid, metre=metre, history_gate=gate)
     return [p for p, sounds in zip(solved[:-1], g.sounds) if sounds], solved[-1].pitch
 
 
 def solve_line(*, fixed: list[Placed], areas: tuple[KeyArea, ...], grid_of: Callable[[KeyArea], AreaGrid],
-               v: Voicing, grid: HarmonicGrid, metre: tuple[int, int], close_midi: int) -> list[Placed]:
+               v: Voicing, grid: HarmonicGrid, metre: tuple[int, int], close_midi: int,
+               ornament_history: list[Placed] | None = None) -> list[Placed]:
     """The accompanying line over every area, chained through the seams (module docstring)."""
     out: list[Placed] = []
     grids: list[AreaGrid] = [grid_of(area) for area in areas]
@@ -133,6 +139,7 @@ def solve_line(*, fixed: list[Placed], areas: tuple[KeyArea, ...], grid_of: Call
         last: bool = i == len(areas) - 1
         notes, opening = _area(fixed=fixed, area=area, g=g, v=v, grid=grid, metre=metre, open_midi=opening,
                                close_midi=close_midi if last else seats[i + 1],
-                               knot_end=None if last else area.end + grids[i + 1].durations[0])
+                               knot_end=None if last else area.end + grids[i + 1].durations[0],
+                               ornament_history=None if ornament_history is None else ornament_history + out)
         out += notes
     return out

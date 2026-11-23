@@ -17,6 +17,7 @@ the shared functions from the inner loop.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from fractions import Fraction
 
 from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
@@ -24,7 +25,7 @@ from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 from episode.solver_adjacency import adjacent_neighbours
 from episode.solver_costs import melodic_tritone_penalty
 from episode.solver_infeasibility import SolveDeath, VoiceAtDeath, solve_death, sounding
-from episode.solver_path_history import closes_figure_loop_at, seeded_maps
+from episode.solver_path_history import closes_figure_loop_at, recent_pitch_levels, seeded_maps
 from episode.solver_pinning import pinned_restrike_mask
 from episode.solver_types import (
     INF,
@@ -91,6 +92,7 @@ def _find_path(
     allowed_pls: frozenset[int] | None = None,
     infeasible_out: list[SolveDeath] | None = None,
     forbid_figure_loops: bool = False,
+    history_gate: Callable[[list[int]], bool] | None = None,
     hard_chord_tones: list[bool] | None = None,
     free_repeats: bool = False,
     forbidden_degrees: list[frozenset[int]] | None = None,
@@ -791,6 +793,10 @@ def _find_path(
                 new_state: State = (pv, cpl)
 
                 if new_state not in curr_cost_map or cum < curr_cost_map[new_state]:
+                    if history_gate is not None and not history_gate(
+                            recent_pitch_levels(pred_map=pred_map, t=t, state=prev_state, depth=t) + [cpl]):
+                        n_repeat += 1
+                        continue
                     curr_cost_map[new_state] = cum
                     curr_pred_map[new_state] = prev_state
 
@@ -911,6 +917,7 @@ def solve_episode_voice(
     allowed_pls: frozenset[int] | None = None,
     infeasible_out: list[SolveDeath] | None = None,
     forbid_figure_loops: bool = False,
+    history_gate: Callable[[list[int]], bool] | None = None,
     hard_chord_tones: list[bool] | None = None,
     free_repeats: bool = False,
     forbidden_degrees: list[frozenset[int]] | None = None,
@@ -1129,7 +1136,7 @@ def solve_episode_voice(
         comp_pl_high=comp_pl_high,
         allowed_pls=allowed_pls,
         infeasible_out=infeasible_out,
-        forbid_figure_loops=forbid_figure_loops,
+        forbid_figure_loops=forbid_figure_loops, history_gate=history_gate,
         hard_chord_tones=hard_chord_tones,
         free_repeats=free_repeats,
         forbidden_degrees=forbidden_degrees,

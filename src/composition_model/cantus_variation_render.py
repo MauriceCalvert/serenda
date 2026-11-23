@@ -87,7 +87,7 @@ def _under_ornament(*, v: Voicing, others: list[Placed], grid: HarmonicGrid, met
     if close is None:
         notes: list[Placed] = solve_line(
             fixed=others, areas=key_areas(grid=grid, start=start, end=end), v=v, grid=grid, metre=metre,
-            grid_of=grid_of, close_midi=seat_at(grid=grid, onset=end, third=False, near=v.anchor, band=v.band))
+            grid_of=grid_of, ornament_history=[], close_midi=seat_at(grid=grid, onset=end, third=False, near=v.anchor, band=v.band))
     else:
         # Closing onto a real next note, the LAST BAR leaves the one register for the band's falling floor, as a
         # plain walk's last bar does: held at the anchor, the half-close's leading tone sat a seventh above the next
@@ -98,11 +98,11 @@ def _under_ornament(*, v: Voicing, others: list[Placed], grid: HarmonicGrid, met
                                key=key_areas(grid=grid, start=last, end=end)[0].key, third=False, near=low.anchor,
                                band=v.band)
         double: int | None = joint_double(others=others, end=end, close=close)
-        notes = (solve_line(fixed=others, areas=key_areas(grid=grid, start=start, end=last), v=v, grid=grid,
-                            metre=metre, grid_of=grid_of, close_midi=knot)
-                 + solve_line(fixed=others, areas=key_areas(grid=grid, start=last, end=end), v=low, grid=grid,
-                              metre=metre, close_midi=close,
-                              grid_of=lambda a: avoiding(g=grid_of(a), pc=double, key=a.key, last_beat=end - beat)))
+        notes = solve_line(fixed=others, areas=key_areas(grid=grid, start=start, end=last), v=v, grid=grid,
+                           metre=metre, grid_of=grid_of, close_midi=knot, ornament_history=[])
+        notes += solve_line(fixed=others, areas=key_areas(grid=grid, start=last, end=end), v=low, grid=grid,
+                            metre=metre, close_midi=close, ornament_history=notes,
+                            grid_of=lambda a: avoiding(g=grid_of(a), pc=double, key=a.key, last_beat=end - beat))
     ends: list[Fraction] = [n.onset for n in notes[1:]] + [end]
     return [replace(n, duration=e - n.onset) for n, e in zip(notes, ends)]
 

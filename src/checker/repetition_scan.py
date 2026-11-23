@@ -61,6 +61,13 @@ _HARD_MIN_CELL_BAR_FRACTION: Fraction = Fraction(0)
 # built for is 3 distinct, so it is unaffected); a cell at or below it must span
 # `checker.repetition._MIN_LOOP_BARS` bars to count. The pedal (1 distinct) is already exempt upstream.
 _HARD_OSCILLATION_MAX_DISTINCT: int = 2
+LOOP_MIN_BARS: int = 3
+_FIGURE_MIN_LOOP_BARS: int = 1
+
+
+def hard_loop_bars(*, distinct_pitches: int) -> int:
+    """Minimum onset-bar span for a qualifying hard repeat cell."""
+    return LOOP_MIN_BARS if distinct_pitches <= _HARD_OSCILLATION_MAX_DISTINCT else _FIGURE_MIN_LOOP_BARS
 
 
 def literal_runs(

@@ -10,6 +10,7 @@ solve itself -- neighbours
 resampled onto the grid, the grid's chord tones and leading tones as its pull, the declared raises spelled onto the
 sounding pitch (`spell_line`, the L025 raise component) -- is stated once, here.
 """
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -84,7 +85,8 @@ def _solve_range(*, span: list[int], line: FreeLine) -> tuple[int, int]:
 
 
 def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid: HarmonicGrid,
-                    metre: tuple[int, int], solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER) -> list[Placed]:
+                    metre: tuple[int, int], solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
+                    history_gate: Callable[[list[int]], bool] | None = None) -> list[Placed]:
     """The free line under/among *fixed* (all of it gate-checked by `solve_voice`); an unsolvable line is a loud
     refusal (A005/D008, no fallback)."""
     pm = key_pos_midi(line.key)
@@ -112,6 +114,7 @@ def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid
                                            "soft_last_pull": EPISODE_SOFT_KNOT_PULL}),
         **({} if not line.common_tones else {"free_repeats": True}),
         **({} if not line.no_loops else {"forbid_figure_loops": True}),
+        **({} if history_gate is None else {"history_gate": history_gate}),
         **({} if free.avoid is None else {"forbidden_degrees": list(free.avoid)}),
         **({} if free.beats is None else {"beat_octaves": list(free.beats)}))
     assert result is not None and len(result.pitch_levels) == len(rhythm), (

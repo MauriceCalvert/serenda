@@ -70,6 +70,7 @@ class CounterpointSolver(typing.Protocol):
         allowed_pls: frozenset[int] | None = None,
         infeasible_out: list[SolveDeath] | None = None,
         forbid_figure_loops: bool = False,
+        history_gate: typing.Callable[[list[int]], bool] | None = None,
         hard_chord_tones: list[bool] | None = None,
         free_repeats: bool = False,
         forbidden_degrees: list[frozenset[int]] | None = None,
