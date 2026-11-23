@@ -70,8 +70,20 @@ function setRoll(result) {
   $("position").textContent = result ? "0:00 / " + formatTime(state.durSec) : "";
   if (!$("piano-panel").hidden) drawRoll(0);
 }
+function outputContextTime(audio) {
+  // currentTime is the rendering clock. The output timestamp tracks samples at the device.
+  const rendered = audio.currentTime;
+  const stamp = audio.getOutputTimestamp?.();
+  if (Number.isFinite(stamp?.contextTime) && stamp.performanceTime > 0) {
+    const elapsed = (performance.now() - stamp.performanceTime) / 1000;
+    return Math.max(0, Math.min(rendered, stamp.contextTime + elapsed));
+  }
+  const latency = (audio.baseLatency ?? 0) + (audio.outputLatency ?? 0);
+  return Math.max(0, rendered - latency);
+}
+
 function currentPosition() {
-  if (state.playing) return Math.max(0, state.startPos + state.audio.currentTime - state.startCtx);
+  if (state.playing) return state.startPos + Math.max(0, outputContextTime(state.audio) - state.startCtx);
   return Number($("seek").value) * state.durSec;
 }
 function stopPlayback() {
