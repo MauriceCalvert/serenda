@@ -21,7 +21,7 @@ from composition_model.manual_prize_rules import BodyPhrase, draw_body_layout, p
 from composition_model.manual_body_development import development_sequence
 from composition_model.manual_handoff_rules import BodyEntry, Continuation, OpeningArrival, describe_handoff, draw_handoff
 from composition_model.manual_opening_route import draw_opening_layout, opening_witness
-from composition_model.manual_pedal_form import draw_run_profile, harmonic_sections
+from composition_model.manual_pedal_form import MANUAL_PEDAL_METRE, draw_run_profile, harmonic_sections
 from composition_model.manual_suspension import join_carried_spans
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
@@ -65,7 +65,7 @@ def plan_manual_pedal(
     *, brief: ResolvedBrief, pair: GeneratedSubjectPair, scoring: Scoring, cadences: list[CadenceSpec], key_journey: list[tuple[int, str]],
     total_bars: int, content_rng: RngSource, tracer: Tracer,
 ) -> tuple[list[FigurationSpec], HarmonicGrid]:
-    assert brief.metre == (4, 4), f"manual and pedal sections are authored in 4/4, got {brief.metre}"
+    assert brief.metre == MANUAL_PEDAL_METRE, f"manual and pedal sections are authored in 4/4, got {brief.metre}"
     parts = section_parts(scoring=scoring)
     specs: list[FigurationSpec] = []
     bar = 1

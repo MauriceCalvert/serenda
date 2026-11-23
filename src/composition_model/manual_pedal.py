@@ -7,7 +7,7 @@ from common.close_order import close_parts
 from common.domain import CadenceSpec, DramaturgicArc, GeneratedSubjectPair, ResolvedBrief, Scoring
 from common.domain_register import RegisterFrame
 from composition_model.base import CompositionModel, PlanSpans
-from composition_model.manual_pedal_form import body_key_journey, section_lengths
+from composition_model.manual_pedal_form import MANUAL_PEDAL_METRE, body_key_journey, section_lengths
 from composition_model.manual_pedal_plan import plan_manual_pedal
 from composition_model.sectional import SectionalModel
 from composition_model.manual_prize_rules import prize_final_motion
@@ -19,6 +19,10 @@ from tracer import NULL_TRACER, Tracer
 
 class ManualPedalModel(SectionalModel):
     name = "manual_pedal"
+
+    def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int]:
+        """The manual and pedal plans use one whole-note bar per authored section event."""
+        return MANUAL_PEDAL_METRE
 
     def plan_spine(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, body_bars: int,

@@ -16,6 +16,8 @@ from planner.phrase_plan import plan_phrased_body
 from rng import RngSource
 from tracer import Tracer
 
+MANUAL_PEDAL_METRE: tuple[int, int] = (4, 4)
+
 # Distinct stream: the form is queried both before and after the harmony plan.
 _FORM_SALT = 459701
 _NAMES = ("manual opening", "pedal entry and sequence", "runs and chordal replies")

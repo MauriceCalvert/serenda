@@ -5,11 +5,13 @@ from fractions import Fraction
 
 import pytest
 
+from brief.brief_resolver import resolve
 from common.constants import INSTRUMENTS_DIR
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from composition_model.manual_opening_release import validate_opening_release
 from composition_model.manual_handoff_rules import parse_body_entry
 from driver import compose
+from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from mix.consort_loader import load_consort_binding
 from playability.playability_schema_loader import load_instrument_reach
 from tests.genre_fixture import roster_genres_of
@@ -464,3 +466,10 @@ def check_recitative_changes_the_order_of_chord_and_utterance(genre: str) -> Non
     assert max(n.onset + n.duration for n in tonic if n.onset < min(attacks)) < min(attacks)
     assert any(n.voice == formation.foundation() and n.onset in range(1, seam) for n in result.notes)
     assert {n.voice for n in result.notes if seam <= n.onset < seam + 1} == {formation.foundation()}
+
+
+@pytest.mark.parametrize("metre", ([12, 16], [3, 4]))
+def check_pedal_entrance_refuses_a_metre_other_than_four_four(metre: list[int]) -> None:
+    with pytest.raises(AssertionError, match="this form composes in 4/4"):
+        resolve(GENRES_DIR, AFFECTS_DIR,
+                {"genre": "toccata", "variant": "pedal_entrance", "seed": 1384, "metre": metre})

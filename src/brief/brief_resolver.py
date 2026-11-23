@@ -255,8 +255,8 @@ def resolve(
     # A Form that follows a model piece composes in THAT piece's metre, so a brief stating a
     # different one is not a pin this resolver can honour -- refused rather than dropped (#0478).
     assert model_metre is None or "metre" not in brief or tuple(brief["metre"]) == model_metre, (
-        f"the brief states metre {list(brief['metre'])} and this Form composes in its model "
-        f"piece's metre {model_metre[0]}/{model_metre[1]} (CompositionModel.pinned_metre): a "
+        f"the brief states metre {list(brief['metre'])} but this form composes in "
+        f"{model_metre[0]}/{model_metre[1]}. A "
         f"stated metre is pinned or refused, never silently dropped. Remove the key.")
     final_surface = genre.model.final_running_subdivision(
         rhythmic_archetype=affect.rhythmic_archetype, continuous_flow=continuous_flow,
