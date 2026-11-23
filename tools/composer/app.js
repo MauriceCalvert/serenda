@@ -5,7 +5,7 @@ const settingsKey = "serenda.composer.settings";
 const widthKey = "serenda.composer.width";
 const minimumSeed = 1000, maximumSeed = 9999;
 let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options;
-const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",brief:"Brief",note:"Note",trace:"Trace"};
+const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",musicxml:"MusicXML",brief:"Brief",note:"Note",trace:"Trace"};
 
 const helpHoverDelayMs = 900;
 
@@ -353,14 +353,15 @@ function applySubjectSelection({home_key, ...selection}) {
   update();
 }
 async function results(files) {
-  await Promise.all(["brief","note","trace"].map(async id => {
+  await Promise.all(["musicxml","brief","note","trace"].map(async id => {
     const panel = $(id+"-panel");
-    if (!files.includes(id)) {
+    const artifact = id === "musicxml" ? "mxl" : id;
+    if (!files.includes(artifact)) {
       panel.textContent = "No "+id+" file for this run.";
       return;
     }
     try {
-      const response = await fetch("/"+run+"/"+id);
+      const response = await fetch("/"+run+"/"+artifact);
       if (!response.ok) throw new Error(response.status);
       panel.textContent = await response.text();
     } catch {
@@ -389,7 +390,7 @@ async function job(kind) {
   busy = true;
   if (kind === "compose") {
     ready = false; run = undefined; setRoll(); $("render-download")?.remove();
-    for (const id of ["score","brief","note","trace"]) $(id+"-panel").textContent = "";
+    for (const id of ["score","musicxml","brief","note","trace"]) $(id+"-panel").textContent = "";
   }
   update(); message(kind === "compose" ? "Starting compose\u2026" : "Starting publish\u2026");
   try {

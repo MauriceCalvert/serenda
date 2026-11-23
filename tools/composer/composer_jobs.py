@@ -13,10 +13,11 @@ import yaml
 from composer_inputs import ROOT, compose_brief
 from composer_audition import launch_audition
 from composer_run_folders import reserve_run_folder
+from output.musicxml_file import read_mxl_document
 
 RUNS = ROOT / "output" / "composer"
 UPLOADS = RUNS / "uploads"
-ARTIFACTS = {"brief", "note", "trace", "pdf", "mid", "flac"}
+ARTIFACTS = {"brief", "note", "trace", "pdf", "mid", "flac", "mxl"}
 OPTION_KEYS = ("score", "annotate", "humanise", "render", "video")
 
 
@@ -48,7 +49,7 @@ def launch(options: dict, folder: Path, *, publish: bool = False) -> subprocess.
     with (folder / log_name).open("wb") as log:
         return subprocess.Popen(
             command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-            env={**os.environ, "SERENDA_NOTATION": "1" if options["score"] else "0",
+            env={**os.environ, "SERENDA_NOTATION": "1",
                  "PYTHONIOENCODING": "utf-8"})
 
 
@@ -112,4 +113,4 @@ def artifact(folder: Path, item: str) -> tuple[bytes, str] | None:
         return None
     mime = {"pdf": "application/pdf", "mid": "audio/midi", "flac": "audio/flac"}.get(
         item, "text/plain; charset=utf-8")
-    return paths[0].read_bytes(), mime
+    return (read_mxl_document(paths[0]) if item == "mxl" else paths[0].read_bytes()), mime

@@ -56,3 +56,9 @@ def write_document(path: Path, document: str) -> None:
         "expected '.mxl' (compressed), '.musicxml', or '.xml'"
     )
     path.write_text(document, encoding="utf-8")
+
+
+def read_mxl_document(path: Path) -> bytes:
+    """Read the XML member written by this module without extracting the archive."""
+    with zipfile.ZipFile(path) as archive:
+        return archive.read(path.with_suffix(".musicxml").name)
