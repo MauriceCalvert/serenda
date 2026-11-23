@@ -493,7 +493,7 @@ MAX_RAMP_MS: float = 2000.0     # the longest lead<->duck handoff ramp (ms, temp
 # here rather than kept private to either (the tiered-constants ruling).
 DEFAULT_CC_RESOLUTION_PER_WHOLE: int = 16
 
-PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})
+PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8, 16})
 
 
 # The melodic LEAP/STEP cut, in semitones: a whole tone or less is a step, more is a leap.

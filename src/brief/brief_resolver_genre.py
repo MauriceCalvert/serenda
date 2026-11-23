@@ -16,6 +16,7 @@ from brief.brief_keys import assert_known_keys
 from brief.brief_mined_gate import assert_not_declared_in_genre_file
 from brief.brief_resolver_lead import resolve_lead_strategy
 
+from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from composition_model import VALID_COMPOSITION_MODELS, get_model
 from composition_model.base import CompositionModel, ModelKnobs
 from theory.metre import has_half_bar
@@ -169,10 +170,10 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
         not isinstance(metre, list)
         or len(metre) != 2
         or not all(isinstance(x, int) for x in metre)
-        or metre[1] not in {2, 4, 8}
+        or metre[1] not in PIECE_VALID_METRE_DENOMINATORS
     ):
         raise ValueError(
-            f"metre must be a list of two ints with denominator in {{2,4,8}}, got {metre!r}"
+            f"metre must be a list of two ints with denominator in {sorted(PIECE_VALID_METRE_DENOMINATORS)}, got {metre!r}"
         )
 
     voice_count = voice_count_of(merged=merged)

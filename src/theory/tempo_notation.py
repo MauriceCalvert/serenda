@@ -14,7 +14,7 @@ included; a minim alla breve; else a crotchet).
 from fractions import Fraction
 
 # The beat units `metronome_unit` names, as lengths in whole notes, and the dot's factor.
-_UNIT_LENGTHS: dict[str, Fraction] = {"quarter": Fraction(1, 4), "half": Fraction(1, 2)}
+_UNIT_LENGTHS: dict[str, Fraction] = {"eighth": Fraction(1, 8), "quarter": Fraction(1, 4), "half": Fraction(1, 2)}
 _DOTTED: Fraction = Fraction(3, 2)
 
 
@@ -42,6 +42,8 @@ def metronome_unit(metre: tuple[int, int]) -> tuple[str, int]:
     )
     if metre[1] == 8 and metre[0] % 3 == 0:  # lawcheck: L028 a numerator is a COUNT of denominator units -- its divisibility by three, one unit, no clock
         return "quarter", 1
+    if metre == (12, 16):
+        return "eighth", 1
     if metre[1] == 2:
         return "half", 0
     return "quarter", 0
@@ -58,7 +60,6 @@ def felt_beat_length(metre: tuple[int, int]) -> Fraction:
 def metronome_per_minute(metre: tuple[int, int], quarter_bpm: int) -> int:
     """The displayed rate of the metre's beat unit at *quarter_bpm*."""
     assert quarter_bpm > 0, f"quarter_bpm {quarter_bpm} must be positive"
-    unit, dots = metronome_unit(metre)
-    quarters: int = 2 if unit == "half" else 1
-    scaled: float = quarter_bpm / (quarters * (1.5 if dots else 1.0))
+    quarters = felt_beat_length(metre) / _UNIT_LENGTHS["quarter"]
+    scaled = quarter_bpm / quarters
     return round(scaled)

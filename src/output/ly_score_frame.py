@@ -71,7 +71,7 @@ def tempo_line(header: ScoreHeader) -> str:
     metronome mark alone when it does not (the WORD is never fabricated,
     #0065; the number is playable fact either way)."""
     unit, dots = metronome_unit(header.metre)
-    token: str = {"quarter": "4", "half": "2"}[unit] + "." * dots
+    token: str = {"eighth": "8", "quarter": "4", "half": "2"}[unit] + "." * dots
     count: int = metronome_per_minute(header.metre, header.tempo_bpm)
     if header.tempo_term is None:
         return f"\\tempo {token} = {count}"

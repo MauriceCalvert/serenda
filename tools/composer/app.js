@@ -297,6 +297,8 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
       $("mode").value = result.mode;
       defaults = {...defaults, key:result.key, mode:result.mode};
     }
+    if (defaults && Number($("tempo").value) === defaults.tempo) $("tempo").value = result.tempo;
+    if (defaults) defaults = {...defaults, tempo:result.tempo};
     subject.value = options?.filename || result.subject || "";
     if (result.warning && !options) message(result.warning);
     saveSettings();

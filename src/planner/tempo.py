@@ -23,7 +23,7 @@ import math
 
 from common.constants import DEFAULT_TEMPO_BPM
 from planner.tempo_terms import TempoTerms, load_tempo_terms, tempo_term_names
-from theory.tempo_notation import metronome_per_minute, metronome_unit
+from theory.tempo_notation import felt_beat_length, metronome_per_minute, metronome_unit
 
 # Each tempo WORD's speed, the reference density it is quoted at and the alla-breve half-beat floor
 # are ear-set musical data: data/rhetoric/tempo_terms.yaml (planner.tempo_terms), which carries each
@@ -50,7 +50,7 @@ from theory.tempo_notation import metronome_per_minute, metronome_unit
 # compound metre takes the one-beat 3/8's ear-approved pace (2026-08-25: Andante quarter=84, dotted
 # quarter=56, "brisk"), which is the 4/4 Andante's felt beat (quarter=51) in a dotted unit. 3/8 and
 # every simple metre are unchanged.
-_COMPOUND_BEAT_WHOLE: float = 3 / 8
+
 
 # Floor/ceiling so a derived bpm is always a playable, MIDI-valid quarter-note pulse.
 _MIN_DERIVED_BPM: int = 20
@@ -78,6 +78,7 @@ _QUARTER_WHOLE: float = 0.25
 _UNIT_NAMES: dict[tuple[str, int], str] = {
     ("quarter", 0): "quarter",
     ("quarter", 1): "dotted quarter",
+    ("eighth", 1): "dotted eighth",
     ("half", 0): "half",
 }
 
@@ -116,8 +117,8 @@ def _counted_density(
     existed; the bug was only ever in the simple metres, and so is the fix. Do not unify the two
     references -- `tests/tempo_term_test.py` rejects it."""
     table: TempoTerms = load_tempo_terms()
-    if metronome_unit(metre) == ("quarter", 1):
-        return base_subdivision * _COMPOUND_BEAT_WHOLE, table.reference_notes_per_compound_beat
+    if metronome_unit(metre)[1]:
+        return base_subdivision * float(felt_beat_length(metre)), table.reference_notes_per_compound_beat
     return base_subdivision * _QUARTER_WHOLE, table.reference_notes_per_quarter
 
 
@@ -149,7 +150,9 @@ def derive_tempo_bpm(
     base: int = table.bpm(tempo_term)
     counted, reference = _counted_density(base_subdivision, metre)
     assert counted > 0, f"counted density must be positive, got {counted} for metre {metre!r}"
-    bpm: int = round(base * math.sqrt(reference / counted))
+    _, dots = metronome_unit(metre)
+    beat_ratio = float(felt_beat_length(metre) / felt_beat_length((6, 8))) if dots else 1.0
+    bpm: int = round(base * math.sqrt(reference / counted) * beat_ratio)
     if metre[1] == 2:                       # alla breve: floor the half-note beat (see above)
         ear_base: int = table.bpm(table.alla_breve_term)
         bpm = max(bpm, round(

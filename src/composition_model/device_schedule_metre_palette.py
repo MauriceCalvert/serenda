@@ -15,7 +15,7 @@ from composition_model.device_schedule_geometry import GRAMMARS_DIR
 
 def mined_metres(schedule_type: str) -> tuple[tuple[int, int], ...]:
     """The distinct metres a *schedule_type*'s mined cell pool ATTESTS, kept to those a cell can
-    actually be DRAWN in. Empty when the schedule_type names no pool -- a genre with no
+    actually be DRAWN in, plus profiled 12/16 when the same figure gate passes. Empty when the schedule_type names no pool -- a genre with no
     metre-carrying mine, whose caller then keeps its declared metre.
 
     A prelude's metre is not a hard-coded genre constant but one of the metres Bach wrote these
@@ -36,9 +36,11 @@ def mined_metres(schedule_type: str) -> tuple[tuple[int, int], ...]:
     if not path.exists():
         return ()
     pool: tuple[SourcedCell, ...] = _load_vocab(path)
-    attested: set[tuple[int, int]] = {m for m, _c in pool}
+    # 12/16 has its own measured articulation and native finals. A genre can
+    # use them only if its figure pool can already tile the dotted-eighth beat.
+    candidates: set[tuple[int, int]] = {(12, 16), *(m for m, _c in pool)}
     drawable: set[tuple[int, int]] = {
-        m for m in attested
+        m for m in candidates
         if any(cell_fits_metre(source_metre=sm, cell=c, metre=m) and _interesting(c)
                for sm, c in pool)}
     return tuple(sorted(drawable))

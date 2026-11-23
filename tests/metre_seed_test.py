@@ -54,6 +54,7 @@ _ARCH = {"metre": [4, 4], "schedule_type": "preludes"}
 _CORPUS_WIDE = {"metre": [4, 4], "schedule_type": "corpus_wide"}
 _DANCE = {"metre": [3, 4]}
 _ALL_PRELUDE_METRES = ((2, 2), (2, 4), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
+_COMPOUND_SIXTEENTHS = (12, 16)
 
 
 def _draw(merged: dict, seed: int, *, mode: str = "major", surface: Fraction | None = _SIXTEENTH,
@@ -73,8 +74,8 @@ def check_mined_metres_are_the_pools_attested_metres() -> None:
     motion_preludes pool is promoted from the preludes slice's own vocabulary (prelude break plan
     A1, 2026-09-16; it was corpus-wide from finding 0330 Stage 2 until then), so it attests the
     metres Bach's PRELUDE figures carry -- no 3/2, no 12/8."""
-    assert mined_metres("motion_preludes") == _ALL_PRELUDE_METRES
-    assert mined_metres("preludes") == ((2, 2), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8))
+    assert mined_metres("motion_preludes") == _ALL_PRELUDE_METRES + (_COMPOUND_SIXTEENTHS,)
+    assert mined_metres("preludes") == ((2, 2), (3, 4), (3, 8), (4, 4), (6, 8), (9, 8), _COMPOUND_SIXTEENTHS)
 
 
 def check_a_genre_with_no_pool_mines_no_metre() -> None:
@@ -108,9 +109,9 @@ def check_a_major_piece_is_offered_the_whole_prelude_pool() -> None:
     """POSITIVE: every prelude metre has a major two-voice close at a 16th surface, so a major
     prelude's palette is the whole pool -- 2/2 and 9/8 included now that the close's surface filter
     admits Bach's broadened closes (they were excluded as UNACHIEVABLE from 2026-08-25)."""
-    assert _palette(_MOTION, mode="major") == _ALL_PRELUDE_METRES
+    assert _palette(_MOTION, mode="major") == _ALL_PRELUDE_METRES + (_COMPOUND_SIXTEENTHS,)
     drawn = {_draw(_MOTION, s) for s in range(1000, 1200)}
-    assert drawn == set(_ALL_PRELUDE_METRES), f"a palette metre is never drawn: {sorted(drawn)}"
+    assert drawn == {*_ALL_PRELUDE_METRES, _COMPOUND_SIXTEENTHS}, f"a palette metre is never drawn: {sorted(drawn)}"
 
 
 def check_a_minor_piece_is_offered_only_metres_it_can_close_in() -> None:
@@ -265,7 +266,7 @@ def check_the_notation_beat_is_the_theory_beat_on_every_composable_metre() -> No
     for `theory.metre_beats.beat_onsets_in_range` (the beat grid the leaping bass strikes on and
     W4's beat-octave rule samples): it restated the formula with its own compound group until W4,
     and its step must stay the theory beat on every metre."""
-    for metre in _ALL_PRELUDE_METRES + ((12, 8), (3, 2)):
+    for metre in _ALL_PRELUDE_METRES + ((12, 8), (3, 2), _COMPOUND_SIXTEENTHS):
         assert beat_length(metre) == theory_beat_length(metre), (
             f"{metre[0]}/{metre[1]}: the notation layer says {beat_length(metre)} and theory "
             f"says {theory_beat_length(metre)} -- one beat authority, not two (#0476)")

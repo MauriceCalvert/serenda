@@ -77,6 +77,7 @@ _NOTE_SPANS: dict[tuple[int, int], frozenset[tuple[Fraction, Fraction]]] = {
     (6, 8): frozenset(),
     (9, 8): frozenset(),
     (12, 8): frozenset(),
+    (12, 16): frozenset(),
 }
 _NOTE_SPANS_ATTACKED: dict[tuple[int, int], frozenset[tuple[Fraction, Fraction]]] = {
     (4, 4): frozenset({(Fraction(1, 4), Fraction(1, 2))}),

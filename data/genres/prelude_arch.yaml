@@ -73,7 +73,7 @@ metre:               [4, 4]
 # bar (realize_broken_chord, its own session, 2026-08-19), so a 9/8 bar is one traveling gesture,
 # not a stuck cell -- the exclusion is lifted. RE-AUDITION-GATED: keep this empty only if the
 # operator's ear approves 9/8 with the richer pedal.
-metre_exclude:       []
+metre_exclude:       [[12, 16]]  # The arch final family has no 12/16 octave and tenth closes.
 voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium

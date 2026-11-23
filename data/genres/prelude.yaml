@@ -130,9 +130,10 @@ metre:               [4, 4]
 # ~20 s miniature). Both are ear-approved; finding 0330 holds the history.
 # R10's three-voice 4/4 exclusion went with KB3's keyboard_3 entry (2026-10-07); every two-part formation excludes none.
 metre_exclude:
-  keyboard_2: []
-  duo_2: []
-  one_player_2: []
+  # The swap-dialogue phrase breath cannot yet seat a 12/16 comma reliably.
+  keyboard_2: [[12, 16]]
+  duo_2: [[12, 16]]
+  one_player_2: [[12, 16]]
 # The voice count (nvoice_parts.md S2.5, ruled 2026-09-28): DECLARED, not fixed -- N is the consort's part count,
 # two on `harpsichord` (the default below). (Three on `harpsichord3_free` went with KB3, WONTFIX 2026-10-06.)
 voice_counts:        [2]
