@@ -45,9 +45,10 @@ from planner.development_ground import realise
 from planner.development_links import LinkDraw, draw_links
 from planner.development_panels import PanelCorpus, draw_panel_bars, load_panel_corpus
 from planner.development_ruler import bach_bound, equal_gap_run, forced_gaps
-from planner.development_spread import apportion, panel_caps
+from planner.development_spread import panel_caps
+from planner.development_layout_fit import fit_walk, prefix_fit
 from planner.development_stations import far_point_bar
-from planner.development_tiler import lay_out, segments_of
+from planner.development_tiler import segments_of
 from planner.development_travel import travel_hosts
 from planner.development_walk import (
     WALK_ATTEMPTS_MAX,
@@ -148,9 +149,12 @@ def _attempt(
     """One draw: the accepted development, or the name of the condition it failed."""
     walk_rng, span_rng, link_rng = streams
     minimum: int = entry_bars + MIN_EPISODE_BARS
+    opener: int = pile_opener(waves=waves, entry_bars=entry_bars)
+    fits = prefix_fit(segments=segments, corpus=corpus, entry_bars=entry_bars,
+                      floor=MIN_EPISODE_BARS, far_point=far_point, opener=opener)
     devices: tuple[str, ...] = draw_walk(
         grammar=grammar, rng=walk_rng, bars_of=bars_of_grammar(grammar=grammar),
-        span_bars=sum(len(segment) for segment in segments), max_devices=max_devices)
+        span_bars=sum(len(segment) for segment in segments), max_devices=max_devices, fits_prefix=fits)
     if not has_ground(devices=devices):
         return "no ground block"
     if exchange_panels(devices=devices) < len(ledger.exchanges()):
@@ -158,17 +162,16 @@ def _attempt(
     panel_bars: tuple[int, ...] = draw_panel_bars(
         devices=devices, corpus=corpus, rng=span_rng, entry_bars=entry_bars,
         floor=MIN_EPISODE_BARS)
-    opener: int = pile_opener(waves=waves, entry_bars=entry_bars)
-    quotas: list[int] | None = apportion(
-        segments=segments, panels=sum(1 for d in devices if d not in GROUND_DEVICES),
-        caps=panel_caps(segments=segments, devices=devices, far_point=far_point,
-                        minimum=minimum, pile_opener=opener, corpus=corpus))
-    if quotas is None:
+    caps = panel_caps(segments=segments, devices=devices, far_point=far_point,
+                      minimum=minimum, pile_opener=opener, corpus=corpus)
+    panels = sum(1 for d in devices if d not in GROUND_DEVICES)
+    if panels > sum(caps):
         return "the key areas cannot seat this walk"
-    layouts = lay_out(segments=segments, devices=devices, panel_bars=panel_bars, quotas=quotas,
-                      minimum=minimum, far_point=far_point, pile_opener=opener)
-    if layouts is None:
+    fit = fit_walk(segments=segments, caps=caps, panels=panels, devices=devices, panel_bars=panel_bars,
+                   minimum=minimum, far_point=far_point, pile_opener=opener)
+    if fit is None:
         return "a key area cannot hold its slice"
+    quotas, layouts = fit
     pile_size: int = pile_size_for(brief=brief, layouts=layouts, far_point=far_point,
                                    ledger=ledger, waves=waves, entry_bars=entry_bars,
                                    minimum=minimum)

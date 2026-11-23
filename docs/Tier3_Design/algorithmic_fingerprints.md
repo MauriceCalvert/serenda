@@ -1091,6 +1091,8 @@ How the facts were read:
      - By construction, the home area's panel is its LAST block. It ends on the bar before the first arrival: fact 3's transition.
    - **Fit.**
      - An area whose slice opens on a panel first gets `ground_of(walk)` (kept).
+     - The divisor rule ranks contiguous partitions that fit the actual drawn panel lengths. It keeps its preferred partition whenever that partition fits.
+     - The length-targeted walk stops extending after it has a ground and the next prefix cannot fit even at the shortest authored panel lengths. The normal seeded span draw still follows.
      - The draw is rejected unless every area can hold `sum(panel bars) + opener + minimum x (its other grounds)`.
    - This replaces `_devices_per_segment` (the greedy fill) and `_admits`.
 3. **Drawn links set the ground's block sizes.** Inside an area the panels keep their drawn bars, and the ground blocks share the rest by their CELLS:

@@ -31,6 +31,7 @@ from planner.development_ground import realise
 from planner.development_links import LinkDraw, load_link_populations, pile_sizes_interior
 from planner.development_panels import PanelCorpus
 from planner.development_spread import apportion, panel_caps, slices
+from planner.development_layout_fit import fit_walk
 from planner.development_stations import (
     far_point_bar,
     far_point_index,
@@ -558,3 +559,15 @@ def check_a_seam_station_is_refused_off_an_arrival() -> None:
     for bar in (1, 12):
         with pytest.raises(AssertionError, match="not an interior arrival"):
             seam_station(key_journey=journey, arrival_bar=bar)
+
+
+def check_divisor_prefers_a_partition_that_can_hold_its_ordered_panels() -> None:
+    segments = [range(1, 8), range(8, 16), range(16, 23)]
+    caps = [1, 1, 1]
+    devices = ("D.trade", "D.sequence.down", "D.sequence.down")
+    assert apportion(segments=segments, caps=caps, panels=2) == [0, 1, 1]
+    args = dict(segments=segments, caps=caps, panels=2, devices=devices,
+                minimum=3, far_point=None, pile_opener=3)
+    fit = fit_walk(**args, panel_bars=(0, 4, 5))
+    assert fit is not None and fit[0] == [1, 1, 0]
+    assert fit_walk(**args, panel_bars=(0, 5, 5)) is None

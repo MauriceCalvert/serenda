@@ -41,8 +41,11 @@ def check_pedal_entrance_rejects_the_stale_browser_metre(tmp_path: Path) -> None
     ({**_TOCCATA, "metre": [4, 4]}, False),
     ({"genre": "invention", "consort": "harpsichord", "seed": 1271}, False),
     ({"genre": "partite", "consort": "clavichord", "seed": 1000, "tune": "scarborough4"}, False),
+    ({"genre": "sinfonia", "variant": "standard", "consort": "wind_trio", "affect": "Freude",
+      "home_key": "auto", "intricacy": "ordinary", "metre": [4, 4], "ornamentation": "ornate",
+      "playback_tempo_bpm": 93, "seed": 1602, "title": "Sinfonia", "voice_count": 3}, False),
 ], ids=["pdf-recorder-trio-6145", "grounded-bass-6145", "clavichord-cap-8135",
-        "pedal-entrance-1384", "invention-harpsichord-1271", "partite-scarborough-clavichord"])
+        "pedal-entrance-1384", "invention-harpsichord-1271", "partite-scarborough-clavichord", "sinfonia-wind-trio-1602"])
 def check_reported_composer_brief_produces_score_and_midi(selection: dict, pdf: bool, tmp_path: Path) -> None:
     if pdf and lilypond_path() is None:
         pytest.skip("LilyPond is required for the PDF regression.")

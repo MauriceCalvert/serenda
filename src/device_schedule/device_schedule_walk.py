@@ -94,6 +94,7 @@ def _walk_to_length(
     start_dist: Callable[[], dict[str, float]],
     succ_dist: Callable[[str], dict[str, float]],
     max_devices: int = MAX_DEVICES,
+    fits_prefix: Callable[[tuple[str, ...]], bool] | None = None,
 ) -> list[str]:
     """Length-TARGETED walk: draw mined devices (the seed varies WHICH, from the real transitions)
     until their spans fill ~*target_bars* -- the BODY the walk is asked for -- then cadence. The
@@ -106,6 +107,8 @@ def _walk_to_length(
     plan: list[str] = []
     acc: int = 0
     while cur not in _TERMINAL and len(plan) < max_devices:
+        if fits_prefix is not None and not fits_prefix((*plan, cur)):
+            break
         plan.append(cur)
         acc += bars_of(cur)
         develop = {k: v for k, v in succ_dist(cur).items() if k not in _TERMINAL}
@@ -127,6 +130,7 @@ def walk_schedule(
     bars_of: Callable[[str], int] | None = None,
     forbid_start: frozenset[str] = frozenset(),
     max_devices: int = MAX_DEVICES,
+    fits_prefix: Callable[[tuple[str, ...]], bool] | None = None,
 ) -> list[str]:
     """Walk the schedule -> a device plan (list of devices, terminated by D.close).
 
@@ -141,6 +145,7 @@ def walk_schedule(
     (`planner.development_walk.affordable_devices`). It defaults to the defensive bound, so every
     caller that does not pass it -- the prelude's own schedule among them -- is byte-identical.
     Capping the DRAW is not shortening a block (L021): the walk stops, it is never trimmed.
+    A caller may also bound a proposed extension with *fits_prefix*.
 
     *forbid_start* names devices that may NOT be the FIRST device: their mass is dropped from the
     start distribution and it is renormalised (the transition tables are untouched, so a forbidden
@@ -184,5 +189,5 @@ def walk_schedule(
             "the drawn devices have filled the target")
         return _walk_to_length(
             rng=rng, target_bars=target_bars, bars_of=bars_of,
-            start_dist=start_dist, succ_dist=succ_dist, max_devices=max_devices)
+            start_dist=start_dist, succ_dist=succ_dist, max_devices=max_devices, fits_prefix=fits_prefix)
     return _walk_by_r(rng=rng, r=r, start_dist=start_dist, succ_dist=succ_dist)

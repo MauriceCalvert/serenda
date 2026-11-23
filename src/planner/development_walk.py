@@ -55,13 +55,14 @@ def draw_walk(
     span_bars: int,
     bars_of: Callable[[str], int],
     max_devices: int = MAX_DEVICES,
+    fits_prefix: Callable[[tuple[str, ...]], bool] | None = None,
 ) -> tuple[str, ...]:
     """ONE walk of the grammar over the development span. `D.close` is removed: the close engine
     appends the final past the body, so it is never a development block."""
     assert span_bars >= 1, f"a development span of {span_bars} bars cannot be walked"
     drawn: list[str] = walk_schedule(
         grammar, rng=rng, target_bars=span_bars, bars_of=bars_of,
-        forbid_start=forbidden_openers(grammar=grammar), max_devices=max_devices)
+        forbid_start=forbidden_openers(grammar=grammar), max_devices=max_devices, fits_prefix=fits_prefix)
     return tuple(d for d in drawn if d != _CLOSE)
 
 
