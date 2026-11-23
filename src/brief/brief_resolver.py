@@ -23,6 +23,7 @@ from common.constants import (
 )
 from brief.brief_resolver_episode import resolve_episode_sequences, resolve_woven_idioms
 from brief.brief_mined_gate import assert_mined_or_borrowed
+from brief.brief_scoring_compatibility import assert_scoring_compatible
 from brief.brief_recorded import assert_recorded_agree
 from brief.brief_slice import slice_name
 from brief.brief_resolver_texture import resolve_texture
@@ -426,6 +427,7 @@ def resolve(
         pseudo_third_voice=pseudo_third_voice,
         implied_polyphony=implied_polyphony,
     )
+    assert_scoring_compatible(brief=resolved, binding=instrument.binding)
     # A `.brief` records the seed's own derivations beside its inputs (brief_dump), so a brief
     # that carries them is verified against this resolution rather than obeyed (#0506).
     assert_recorded_agree(brief=brief, resolved=resolved)

@@ -5,13 +5,13 @@ from pathlib import Path
 import yaml
 
 from brief.brief_resolver import resolve
+from composer_options import consort_options, preview_binding
 from common.constants import KEY_PC
 from composer_prize_draw import prize_draw
 from composer_subject_import import register_subject, registered_subject, subject_frame
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
 from mix.consort import load_consort
-from mix.consort_layouts import CONSORTS_DIR, consort_document
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from planner.peer_rhythm_source import profiled_metres
 from composer_tune_frame import tune_frame
@@ -67,29 +67,11 @@ def preview_instruments(*, consort: str | None, voice_count: int, layout: str | 
     return tuple(mix.name for mix in consort_mix.mixes)
 
 
-def consort_options(brief: dict, voice_count: int) -> dict[str, list[str]]:
-    options: dict[str, list[str]] = {}
-    for path in sorted(CONSORTS_DIR.glob("*.yaml")):
-        name = path.stem
-        data = consort_document(name)
-        layouts = data.get("layouts", {"": data})
-        for layout, variant in layouts.items():
-            if len(variant["voices"]) != voice_count:
-                continue
-            candidate = {**brief, "consort": name, "consort_layout": layout or None, "voice_count": voice_count}
-            try:  # lawcheck: L001 the production resolver is the authority for genre and formation compatibility
-                _resolve(candidate)
-            except (AssertionError, ValueError):
-                continue
-            options.setdefault(name, []).append(layout)
-    return options
-
-
 def preview(data: dict) -> dict:
     brief = resolve_input(data)
-    resolved = _resolve(brief)
+    brief, resolved, binding_warning = preview_binding(brief, resolve=_resolve)
     preset = read_yaml(GENRES_DIR / f"{resolved.genre}.yaml")
-    consorts = consort_options(brief, resolved.voice_count)
+    consorts = consort_options(brief, resolved.voice_count, resolve=_resolve)
     try:  # lawcheck: L001 show the resolver's prize refusal while keeping the controls editable
         draw = prize_draw(brief=brief, resolved=resolved, preset=preset)
         subject, warning = (draw[1] if draw else None), ""
@@ -114,7 +96,8 @@ def preview(data: dict) -> dict:
         "tunes": tune_sources() if resolved.composition_model == "cantus_variation" else (),
         "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
         "subject": subject,
-        "warning": warning,
+        "warning": binding_warning or warning,
+        "consort_reset": bool(binding_warning),
     }
 
 

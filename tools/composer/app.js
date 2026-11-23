@@ -211,8 +211,12 @@ async function refresh(reroll, saved = null, selection = {}) {
   try {
     const data = await api("/preview",input);
     if (version !== previewVersion) return;
-    applyPreview(data, input.consort, input.tune);
+    applyPreview(data, data.consort_reset ? "" : input.consort, input.tune);
     if (saved) restoreSettings(saved);
+    if (saved && data.consort_reset) {
+      message(data.warning);
+      saveSettings();
+    }
     update();
     if (saved && validSeed(selected().seed)) await refreshSubject({keepCustom:true, preferredMetre:saved.metre});
     else if (saved) subject.value = options?.filename || "";

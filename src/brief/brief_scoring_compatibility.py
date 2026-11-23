@@ -1,0 +1,35 @@
+"""Admit bindings against the resolved form and surface's physical requirements."""
+
+from common.constants_formation import HOME_KINDS_DRAWN
+from common.domain_brief import ResolvedBrief
+from common.domain_formation_binding import FormationBinding
+from common.section_parts import section_parts
+from driver_scoring import scoring_from_formation
+from playability.playability_hand_reach import reach_bodies
+from playability.playability_part_reach import part_reaches
+
+
+class IncompatibleScoring(AssertionError):
+    """A brief cannot be realised with the chosen instruments and layout."""
+
+
+def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding | None) -> None:
+    if binding is None:
+        return
+    grips = brief.surface is not None and brief.surface.grip == "lockstep"
+    sectional = brief.composition_model == "sectional"
+    if not grips and not sectional:
+        return
+    scoring = scoring_from_formation(binding)
+    if grips:
+        hands = part_reaches(scoring)
+        if (len(binding.formation.bodies) != 1 or len(scoring.assignments) != 2 or len(hands) != 2
+                or hands[0].hand.name == hands[1].hand.name):
+            raise IncompatibleScoring("This surface needs two parts assigned to separate hands on one keyboard.")
+    if sectional:
+        roles = section_parts(scoring=scoring)
+        homes = all(binding.formation.parts[part].home.kind in HOME_KINDS_DRAWN
+                    for part in (roles.lead, *roles.inner))
+        bodies = reach_bodies(scoring)
+        if not (roles.inner and homes and any(set(scoring.assignments) == set(body.voices) for body in bodies)):
+            raise IncompatibleScoring("This form needs one hand-spanned keyboard with drawn lead and inner registers.")
