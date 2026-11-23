@@ -18,6 +18,7 @@ of the bar (Bb_1 b17-19's F5 pulse, Bb_3 b10's axis on B-flat 1, Bb_4 b17's held
 
 Determinism (A005): a pure function of the cell, the literal notes and the chord; no RNG.
 """
+from collections.abc import Callable
 from fractions import Fraction
 
 from common.constants import CHROMATIC_RAISE_SEMITONES, PIECE_VERTICAL_MIN_DURATION
@@ -84,20 +85,25 @@ def refit_tail(
     tail: list[tuple[Fraction, Fraction, int, int]] = [
         (o, d, figure_position(midi=m, degree=g, pos_midi=pos_midi), onsets.index(o))
         for o, d, m, g in literal]
+    def emitted_position(onset: Fraction, duration: Fraction, position: int) -> int:
+        if snap_offsets is not None and duration >= PIECE_VERTICAL_MIN_DURATION and is_strong_beat_onset(onset, metre):
+            return snap_to_chord_tone(pos=position, base_pos=base_pos, offsets=snap_offsets)
+        return position
+
     shift: dict[int, int] = {}
     for rank, strand in enumerate(cell_strands(intervals=cell.intervals)):
-        members: list[tuple[Fraction, int]] = [(o, p) for o, _d, p, k in tail if k in strand]
+        events = [(o, d, p) for o, d, p, k in tail if k in strand]
+        members = [(o, p) for o, _, p in events]
         on_pulse: list[int] = [p for o, p in members if (o - bar_start) % grid == 0]  # lawcheck: L028 whole-note offset folded by the whole-note pulse grid, one unit
         chosen: int = _strand_shift(
             positions=[p for _o, p in members], pulse=on_pulse or [p for _o, p in members],
             base_pos=base_pos, offsets=chord_offsets, top=rank == 0, pos_midi=pos_midi,
-            inst_low=inst_low, inst_high=inst_high)
+            inst_low=inst_low, inst_high=inst_high,
+            snapped=lambda step: [emitted_position(o, d, p + step) for o, d, p in events])
         shift.update({k: chosen for k in strand})
     out: list[RawNote] = []
     for o, d, p, k in tail:
-        q: int = p + shift[k]
-        if snap_offsets is not None and d >= PIECE_VERTICAL_MIN_DURATION and is_strong_beat_onset(o, metre):
-            q = snap_to_chord_tone(pos=q, base_pos=base_pos, offsets=snap_offsets)
+        q = emitted_position(o, d, p + shift[k])
         out.append((o, d, pos_midi(q), (q % _DIATONIC_DEGREES) + 1))
     return out
 
@@ -105,19 +111,20 @@ def refit_tail(
 def _strand_shift(
     *, positions: list[int], pulse: list[int], base_pos: int, offsets: frozenset[int], top: bool,
     pos_midi: PosMidi, inst_low: int, inst_high: int,
+    snapped: Callable[[int], list[int]] | None = None,
 ) -> int:
     """One strand's diatonic shift: the one within `_MAX_SHIFT` putting the most *pulse* notes on the chord,
     the smallest such, and at a tie INWARD -- the top strand down, a strand below it up (Bach's top note went
-    down at such a tie 17 of 18 times, his bottom note up 9 of 11 in the swap dialogue). A non-zero shift that
-    would take a note out of the compass, a raise included, is no candidate; the literal continuation (0) is
-    in compass by the seat of the chord it began on."""
+    down at such a tie 17 of 18 times, his bottom note up 9 of 11 in the swap dialogue). Every shift, including zero, must keep its snapped pitches inside the compass. Non-zero shifts reserve chromatic headroom."""
     order: list[int] = sorted(range(-_MAX_SHIFT, _MAX_SHIFT + 1), key=lambda s: (abs(s), s if top else -s))
-    best, best_hits = 0, -1
+    best, best_hits = None, -1
     for s in order:
-        if s != 0 and not all(inst_low <= pos_midi(p + s) <= inst_high - CHROMATIC_RAISE_SEMITONES
-                              for p in positions):
+        emitted = snapped(s) if snapped is not None else [p + s for p in positions]
+        ceiling = inst_high - CHROMATIC_RAISE_SEMITONES if s else inst_high
+        if not all(inst_low <= pos_midi(p) <= ceiling for p in emitted):
             continue
         hits: int = sum((p + s - base_pos) % _DIATONIC_DEGREES in offsets for p in pulse)
         if hits > best_hits:
             best, best_hits = s, hits
+    assert best is not None, "No chord-window strand shift keeps the snapped figure inside the instrument compass."
     return best

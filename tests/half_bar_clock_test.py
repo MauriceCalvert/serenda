@@ -364,6 +364,14 @@ def check_a_tied_strand_moves_inward_and_never_out_of_the_compass() -> None:
         "C5 would need the raise's headroom above a C5 ceiling: not a candidate, so A4")
 
 
+def check_a_strand_shift_checks_the_snapped_pitch_even_at_zero_shift() -> None:
+    assert _strand_shift(
+        positions=[34], pulse=[34], base_pos=34, offsets=frozenset({0, 6}),
+        top=True, pos_midi=key_pos_midi("C"), inst_low=48, inst_high=72,
+        snapped=lambda step: [36 if step == 0 else 34 + step],
+    ) == -1
+
+
 # --- the second voices -----------------------------------------------------------------------------
 
 def _request(*, window: tuple[Fraction, Fraction], bar: tuple[Fraction, Fraction],
