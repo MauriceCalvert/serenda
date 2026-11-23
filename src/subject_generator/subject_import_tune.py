@@ -29,7 +29,8 @@ from midi.subject_demo_seat import canonical_key
 from subject_generator.subject_dcp_frame import library_root
 from subject_generator.subject_import_degrees import DiatonicLine, read_degrees
 from subject_generator.subject_import_grid import durations_on_grid
-from subject_generator.subject_import_read import ImportedLine, declared_key, read_line
+from subject_generator.subject_import_read import ImportedLine, read_line
+from subject_generator.subject_tune_metadata import tune_key, tune_metre
 from theory.harmony_scale import parse_key
 from theory.metre import bar_length
 
@@ -50,7 +51,7 @@ class Tune:
 def tune_sources() -> tuple[str, ...]:
     """Available named MIDI sources for a given-tune brief."""
     return tuple(sorted(path.stem for path in (library_root(SUBJECT_LIBRARY_IMPORTED) / _SOURCES).glob("*.mid")
-                        if path.stem.isascii() and path.stem.isidentifier() and declared_key(path) is not None))
+                        if path.stem.isascii() and path.stem.isidentifier() and tune_key(path) is not None))
 
 
 def tune_path(name: str) -> Path:
@@ -99,14 +100,15 @@ def read_tune(*, name: str, metre: tuple[int, int], bars: int) -> Tune:
     """The tune *name*, read in the key its source declares, as a frozen line over a *bars*-bar *metre* frame,
     spelled in the accidental-free key of its mode (a library subject's convention)."""
     path: Path = tune_path(name)
-    key: str | None = declared_key(path)
+    key: str | None = tune_key(path)
     assert key is not None, (
         f"tune {name!r}: {path} declares no key signature, so its notes cannot be read as degrees -- export it "
         f"with the key it is written in")
     parse_key(key)
     line: ImportedLine = read_line(path)
-    assert line.metre is None or line.metre == metre, (
-        f"tune {name!r} is written in {line.metre[0]}/{line.metre[1]}, the brief asks {metre[0]}/{metre[1]}; "
+    imported_metre = tune_metre(path, line.metre)
+    assert imported_metre is None or imported_metre == metre, (
+        f"tune {name!r} is written in {imported_metre}, the brief asks {metre[0]}/{metre[1]}; "
         f"set the brief's `metre` to the tune's own")
     line, pickup = rotated(line=line, metre=metre, bars=bars)
     durations: tuple[Fraction, ...] = durations_on_grid(line=line, metre=metre, bars=bars)

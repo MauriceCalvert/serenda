@@ -204,7 +204,7 @@ _sources/korobeiniki.{mid,note}     -> 4-4_8bar_bar_2v_line   (4/4, 8 bars, A mi
 ```
 
 A TUNE named by a brief's `tune: <name>` is read from here at compose time and never imported
-(docs/Tier3_Design/partite_genre.md S13). Korobeiniki carries the A minor key signature and 4/4 metre in its MIDI source.
+(docs/Tier3_Design/partite_genre.md S13). Korobeiniki carries A minor and 4/4 in its MIDI source. The legacy Scarborough files have neither signature in MIDI. The source metadata in `_sources/tunes.yaml` declares 3/4 and the D minor reading of their Dorian line, with B naturals preserved as accidentals.
 
 They were moved here on 2026-09-21 from `subjects/custom/`, which was the wrong side of a line the
 operator drew on 2026-09-19: `subjects/` is the SWEPT library and its own readme says "nothing here

@@ -7,7 +7,9 @@ import yaml
 from brief.brief_resolver import resolve
 from brief.brief_genre_variants import genre_variants
 from brief.brief_intricacy import intricacy_choices
+from composer_affekts import affect_options
 from composer_options import consort_options, preview_binding
+from composer_variants import seeded_variant, variant_names
 from common.constants import KEY_PC
 from brief.brief_prize_frames import draws_prizes, prize_options
 from composer_subject_actions import subject_pin, subject_request
@@ -20,7 +22,7 @@ from composer_tune_frame import tune_frame
 from subject_generator.subject_import_tune import tune_sources
 
 ROOT = Path(__file__).resolve().parents[2]
-BRIEF_KEYS = {"genre", "variant", "consort", "seed", "home_key", "title", "intricacy",
+BRIEF_KEYS = {"genre", "variant", "affect", "consort", "seed", "home_key", "title", "intricacy",
               "metre", "ornamentation", "playback_tempo_bpm", "duration_seconds", "voice_count", "consort_layout", "tune", "subject_length_bars"}
 
 
@@ -40,12 +42,19 @@ def genres() -> list[str]:
 def resolve_input(data: dict) -> dict:
     brief = {key: value for key, value in data.items() if key in BRIEF_KEYS and value not in (None, "")}
     assert brief.get("genre") in genres(), "Choose an enabled genre."
+    affect = brief.get("affect")
+    assert affect is None or isinstance(affect, str) and affect in affect_options(), "Choose an available Affekt."
     seed = brief.get("seed")
     assert type(seed) is int and 1000 <= seed <= 9999, "Seed must be between 1000 and 9999."
+    if brief.get("variant") == "auto":
+        brief["variant"] = seeded_variant(genre=brief["genre"], genres_dir=GENRES_DIR, seed=seed)
     key = brief.get("home_key")
     assert key is None or isinstance(key, str) and (key == "auto" or key.removesuffix("m") in KEY_PC), "Choose a valid key."
     if (name := brief.get("tune")) is not None:
-        brief.update(tune_frame(name, tuple(brief.get("metre") or _resolve(brief).metre)))
+        frame = tune_frame(name, tuple(brief.get("metre") or _resolve(brief).metre))
+        if key not in (None, "auto"):
+            frame["home_key"] = key
+        brief.update(frame)
     return brief
 
 
@@ -82,8 +91,11 @@ def preview(data: dict) -> dict:
     except AssertionError as error:
         option, subject, warning = None, None, str(error)
     return {
-        "variants": list(genre_variants(preset=brief["genre"], data=read_yaml(GENRES_DIR / f"{brief['genre']}.yaml"))),
-        "variant": brief.get("variant", "standard"),
+        "variants": variant_names(brief["genre"], GENRES_DIR),
+        "variant": data.get("variant") or "standard",
+        "selected_variant": brief.get("variant", "standard"),
+        "affekt": resolved.affect,
+        "affekts": affect_options(),
         "key": (option.home_key if option else resolved.home_key).removesuffix("m"),
         "keys": sorted(KEY_PC),
         "mode": "minor" if resolved.home_key.endswith("m") else "major",

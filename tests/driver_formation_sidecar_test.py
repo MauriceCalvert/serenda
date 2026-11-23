@@ -43,8 +43,7 @@ def _written(tmp_path: Path, binding: FormationBinding, placeholders: frozenset[
 
 
 def check_the_writer_marks_only_the_placeholders_it_is_given(tmp_path: Path) -> None:
-    binding, placeholders = _resolved(consort="violin_isolation", voice_count=2)
-    assert placeholders, "fixture: violin_isolation marks its cello a placeholder"
+    binding, _ = _resolved(consort="violin_cello", voice_count=2)
     text = _written(tmp_path, binding, frozenset())
     assert "(placeholder)" not in text and text != _PLACEHOLDER + "\n", text
 
@@ -55,8 +54,8 @@ def check_a_one_part_piece_names_its_one_track(tmp_path: Path) -> None:
 
 
 def check_a_consort_placeholder_is_marked(tmp_path: Path) -> None:
-    binding, placeholders = _resolved(consort="violin_isolation", voice_count=2)
-    assert placeholders == frozenset({1}), placeholders
+    binding, _ = _resolved(consort="violin_cello", voice_count=2)
+    placeholders = frozenset({1})
     assert _written(tmp_path, binding, placeholders) == _PLACEHOLDER + "\n"
 
 
@@ -67,7 +66,8 @@ def check_the_default_binding_has_no_placeholder(tmp_path: Path) -> None:
 
 
 def check_the_sidecar_is_utf8_with_the_middle_dot(tmp_path: Path) -> None:
-    binding, placeholders = _resolved(consort="violin_isolation", voice_count=2)
+    binding, _ = _resolved(consort="violin_cello", voice_count=2)
+    placeholders = frozenset({1})
     _written(tmp_path, binding, placeholders)
     raw = (tmp_path / f"{_STEM}.formation").read_bytes()
     assert chr(0x00B7).encode("utf-8") in raw and raw.decode("utf-8").splitlines() == [_PLACEHOLDER], raw

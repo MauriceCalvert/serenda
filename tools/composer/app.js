@@ -50,6 +50,7 @@ const tweak = (...args) => field("tweak", ...args);
 brief("genre","Genre","select","Choose an enabled genre. This loads its form, compatible consorts and seed-dependent defaults.");
 brief("variant","Variant","select","Choose a treatment within the selected genre.");
 brief("consort","Consort","select","Choose the instruments and parts. A blank value uses the genre's default binding.");
+brief("affect","Affekt","select","Choose the musical affect. It shapes the mode, tempo, key choices, and phrasing.");
 brief("seed","Seed","number","Use an integer from 1000 through 9999 to reproduce the composition. Changing a Brief selection draws a fresh value.");
 brief("tune","Tune","select","Choose the named MIDI tune to vary.");
 const subject = brief("subject","Subject","text","Shows the first automatic candidate or the subject selected in the Subject tab. The written Brief names the subject that was used.");
@@ -173,7 +174,7 @@ function update() {
   $("seek").disabled = busy || !ready;
   $("publish").disabled = busy || !ready;
 }
-const selected = () => ({genre:$("genre").value,variant:$("variant").value,consort:$("consort").value,seed:Number($("seed").value)});
+const selected = () => ({genre:$("genre").value,variant:$("variant").value,consort:$("consort").value,affect:$("affect").value,seed:Number($("seed").value)});
 const drawSeed = () => minimumSeed + Math.floor(Math.random() * (maximumSeed - minimumSeed + 1));
 const validSeed = seed => Number.isInteger(seed) && seed >= minimumSeed && seed <= maximumSeed;
 function keyName(tonic, mode) {
@@ -190,10 +191,20 @@ function labelAutoKey(data) {
 function applyPreview(data, consort, tune) {
   defaults = data;
   preparePreview(data.instruments);
-  choices("variant",data.variants ?? ["standard"],data.variant ?? "standard");
+  const variants = data.variants ?? ["standard"];
+  choices("variant",variants.length > 1 ? ["auto", ...variants] : variants,data.variant ?? "standard");
   $("variant").options[0].remove();
-  for (const option of $("variant").options) option.textContent = option.value.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
+  const variantLabel = value => value.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
+  for (const option of $("variant").options) {
+    option.textContent = option.value === "auto" && data.variant === "auto"
+      ? "Auto (" + variantLabel(data.selected_variant) + ")" : variantLabel(option.value);
+  }
   choices("consort",data.consorts,consort);
+  choices("affect",Object.keys(data.affekts ?? {}),data.affekt ?? "");
+  if (data.affekts) {
+    $("affect").options[0].remove();
+    for (const option of $("affect").options) option.textContent = data.affekts[option.value];
+  }
   choices("tune",data.tunes || [],tune);
   choices("voices",data.voice_counts.map(String),String(data.voice_count));
   $("voices").options[0].remove();
@@ -226,6 +237,7 @@ async function refresh(reroll, saved = null, selection = {}) {
   const input = {...selected(), tune:$("tune").value, ...selection};
   if (saved) {
     input.variant = saved.variant || "";
+    input.affect = saved.affect || "";
     input.consort = saved.consort || "";
     input.tune = saved.tune || "";
     if (saved.voices) input.voice_count = Number(saved.voices);
@@ -250,16 +262,17 @@ async function refresh(reroll, saved = null, selection = {}) {
     }
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
-$("genre").onchange = () => { choices("variant",[]); choices("consort",[]); choices("tune",[]); refresh(true); };
-$("variant").onchange = () => refresh(false, null, {consort:""});
-$("consort").onchange = () => refresh(true, null, {voice_count:Number($("voices").value)});
+$("genre").onchange = () => { choices("variant",[]); choices("consort",[]); choices("affect",[]); choices("tune",[]); refresh(true); };
+$("variant").onchange = () => refresh(false, null, {consort:"", affect:""});
+$("affect").onchange = () => refresh(false, null, bindingSelection());
+$("consort").onchange = () => refresh($("variant").value !== "auto", null, {voice_count:Number($("voices").value)});
 $("voices").onchange = () => refresh(false, null, {consort:"", voice_count:Number($("voices").value)});
 $("consort_layout").onchange = () => refresh(false, null, bindingSelection());
 function bindingSelection() {
   return {voice_count:Number($("voices").value) || undefined, consort_layout:$("consort_layout").value};
 }
 $("tune").onchange = () => refresh(false, null, bindingSelection());
-$("seed").onchange = () => refresh(false, null, bindingSelection());
+$("seed").onchange = () => refresh(false, null, $("variant").value === "auto" ? {consort:""} : bindingSelection());
 async function refreshSubject({keepCustom = false, preferredMetre = $("metre").value} = {}) {
   const version = ++previewVersion;
   const data = {...selected(),...bindingSelection(),tune:$("tune").value,home_key:homeKey(),

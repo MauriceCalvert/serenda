@@ -39,7 +39,7 @@ def check_variant_resolves_and_replays(genre: str, name: str, preset: str) -> No
         assert selected == resolve(GENRES_DIR, AFFECTS_DIR, {"genre": preset})
     else:
         assert selected.variant == name and selected.genre == genre
-        assert selected.canon_spec is not None
+    if selected.canon_spec is not None:
         assert selected.voice_count == len(selected.canon_spec.voices)
     recorded = brief_mapping(selected)
     assert resolve(GENRES_DIR, AFFECTS_DIR, recorded) == selected

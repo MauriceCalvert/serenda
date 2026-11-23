@@ -38,8 +38,7 @@ each its own player in its own compass. The ORGAN TRIO (`organ / trio`, stage O)
 pedal), and the formation makes each a separate body -- three single-line players on one organ, none a keyboard
 (a keyboard is a body of two or more parts on a multi-actuator instrument, nvoice_parts.md S6.1). The sound a part plays is its row's `mix` stem's fx_source
 (`reaper.yaml` `fx_sources`), so every row with `mix: cello` -- `cello`, the duos
-`violin_cello` and `flute_cello`, and `violin_isolation`'s
-placeholder -- plays the one generated Philharmonia cello since 2026-09-28 (the VPO cello before).
+`violin_cello` and `flute_cello` -- plays the one generated Philharmonia cello since 2026-09-28 (the VPO cello before).
 A MIXED consort (`flute_harpsichord`) binds a keyboard HAND
 per keyboard part beside single-line instruments: the flute on part 0, the harpsichord's `right_hand`
 and `left_hand` held for the whole piece by parts 1 and 2 (`band: own`), the two hands still one
@@ -72,7 +71,7 @@ every consort (docs/Tier4_Specs/render_mix.md section 5.3) and REFUSES a voice r
 `duck`, or a `level_db` on a keyboard's hand.
 
 The rules count SOUNDING voices only. A voice marked `placeholder: true` -- a compose-time partner the
-consort is not auditioned with, `violin_isolation`'s cello -- belongs to no body and sits centre. It changes
+consort is not auditioned with's cello -- belongs to no body and sits centre. It changes
 nothing composed or rendered: a render still sounds it unless `--voice` leaves it out.
 
 - **Stereo** (`src/mix/consort_stereo.py`). A body is the formation's body (`PartSpec.body`, the
@@ -102,7 +101,6 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `harpsichord / three_fixed` | +0.35 / 0.0 / -0.35 | 0 / 0 / 0 | as authored / all duck |
 | `harpsichord / four_fixed` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored (harp 0 / -3) | as authored / all duck |
-| `violin_isolation` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
 | every duo (`violin_cello`, `flute_cello`, `oboe_violone`, `recorder_alto_bassoon`, `recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
 | `wind_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
 | `organ / trio` (manual I, manual II, pedal: three one-part bodies on one three-actuator organ, none a keyboard) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | fixed registration / no duck |
@@ -203,7 +201,7 @@ loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape i
   audible depth however each voice is seated -- and a voice whose seat already puts it further back
   than the depth is left alone, its ride flat. Omit it for the house depth
   (`data/humanisation/balance.yaml`); every consort but the solo rigs does. `0.0` never ducks at all
-  (`cello`, `violin`, `violin_isolation`, `violin_duo`: one sounding body, nothing to recede
+  (`cello`, `violin`, `violin_duo`: one sounding body, nothing to recede
   behind).
   The retired `level_db` -- an absolute level the seat was added to, until 2026-09-18 -- is refused
   by name.

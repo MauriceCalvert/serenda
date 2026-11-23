@@ -14,12 +14,14 @@ prefix and mis-parses the filename. The destination ``out_pdf`` may carry the
 """
 
 import glob
+import os
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
 _COMPILE_TIMEOUT_S: int = 180
+_WINDOWS_ACCESS_VIOLATION: int = 0xC0000005
 
 # Where a Windows LilyPond installs when it is not on PATH. Newest install wins.
 _LILYPOND_GLOBS: tuple[str, ...] = (
@@ -65,16 +67,15 @@ def compile_pdf(*, ly_path: Path, out_pdf: Path) -> Path:
         stem: Path = Path(tmp) / "score"
         safe_ly: Path = stem.with_suffix(".ly")
         shutil.copyfile(ly_path, safe_ly)
-        proc = subprocess.run(
-            [str(lilypond), "-dno-point-and-click", "-o", str(stem), str(safe_ly)],
-            capture_output=True,
-            text=True,
-            timeout=_COMPILE_TIMEOUT_S,
-        )
-        pdf_tmp: Path = stem.with_suffix(".pdf")
+        command = [str(lilypond), "-dno-point-and-click", "-o", str(stem), str(safe_ly)]
+        pdf_tmp = stem.with_suffix(".pdf")
+        proc = subprocess.run(command, capture_output=True, text=True, timeout=_COMPILE_TIMEOUT_S)
+        if os.name == "nt" and proc.returncode == _WINDOWS_ACCESS_VIOLATION:
+            pdf_tmp.unlink(missing_ok=True)
+            proc = subprocess.run(command, capture_output=True, text=True, timeout=_COMPILE_TIMEOUT_S)
         assert proc.returncode == 0 and pdf_tmp.exists(), (
             f"LilyPond compile failed (exit {proc.returncode}) for {ly_path.name}: "
-            f"{proc.stderr[-600:]}"
+            f"{(proc.stderr or proc.stdout)[-600:] or 'LilyPond produced no diagnostics.'}"
         )
         shutil.copyfile(pdf_tmp, out_pdf)
     return out_pdf

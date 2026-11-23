@@ -1,0 +1,5 @@
+# Source metadata for the legacy MIDI files that predate embedded signatures.
+# D Dorian is read in D minor, with the source's B naturals carried as accidentals.
+scarborough4: {key: Dm, metre: [3, 4]}
+scarborough_p1: {key: Dm, metre: [3, 4]}
+scarborough_p2: {key: Dm, metre: [3, 4]}

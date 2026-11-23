@@ -37,6 +37,7 @@ variants:
       <<: *accompanied
       canon: {preset: contrary_accompanied}
       consort: wind_trio
+      consort_layout: null
 idiom:               dialogue
 
 # --- THE LOCK (A003: the canon IS these two numbers) -------------------------

@@ -528,7 +528,7 @@ and a sympathetic resonator bank on its track. Its `enabled:` in
 `data\humanisation\mix\<instrument>.yaml` is THE SWITCH, one per instrument. **The cello renders
 with its open strings ON** (the operator's *"approved"*, 2026-09-30): every cello render carries the
 downward open-string rings and the bank, and the certificates of the four consorts holding a cello
--- `cello`, `flute_cello`, `violin_cello`, `violin_isolation` -- were measured with it. Every other
+-- `cello`, `flute_cello`, `violin_cello` -- were measured with it. Every other
 instrument is OFF. Turning another one on (or changing a number in the cello's block) is a data
 edit and nothing else, but the bank sits in the chain the probe measures, so it stales the
 certificate of every consort holding that instrument, and the render refuses, naming the command
@@ -572,7 +572,7 @@ the patch the certificates were measured on:
 
 After a library change, re-measure deliberately (`--measure --write`), close the intonation loop
 (`probe_patch_intonation.py --write`, build `--write`, probe again), commit the record, and
-re-certify every consort with a cello: `cello`, `flute_cello`, `violin_cello`, `violin_isolation`.
+re-certify every consort with a cello: `cello`, `flute_cello`, `violin_cello`.
 
 **Instrument-against-instrument balance** — how loud each instrument of a consort sounds against
 the others on the SAME notes and velocities, and where a performed piece's part levels come from

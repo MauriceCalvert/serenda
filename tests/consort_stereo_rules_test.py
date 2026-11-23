@@ -232,10 +232,10 @@ def check_a_placeholder_between_two_players_leaves_both_sounding() -> None:
     assert _pans(placed) == (-0.5, 0.0, 0.5)
 
 
-def check_violin_solo_centres_its_violin_and_keeps_its_levels_and_ducks() -> None:
-    mix = load_consort("violin_isolation", voice_count=2)[1]
-    assert mix.pans == (0.0, 0.0)
-    assert mix.levels == (0.0, 0.0) and mix.ducks == (True, True)
+def check_the_one_part_violin_is_centred() -> None:
+    mix = load_consort("violin", voice_count=1)[1]
+    assert mix.pans == (0.0,)
+    assert mix.levels == (0.0,)
 
 
 def check_refuses_a_consort_of_placeholders_only() -> None:

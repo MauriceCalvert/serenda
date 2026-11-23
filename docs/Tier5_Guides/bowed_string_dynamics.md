@@ -617,7 +617,7 @@ the bank (the 1.25 rings in them), simulated with the JSFX's difference equation
 - Q1. Switch off: the F minor 1006 `.note`, `.mid` and `.human.mid` byte-identical to master's
   (a `git archive` baseline run in the same checkout), the render project identical but for the
   room's IR path, and every cello consort's certificate (`cello`, `flute_cello`,
-  `violin_cello`, `violin_isolation`) current.
+  `violin_cello`) current.
 - Q2. Switch on: the `.note` and `.mid` byte-identical to the render he heard; still 137 rings in the
   D minor and 95 in the F minor; every ring leaving an open string downward (39 and 2) held 1.25 of
   its performed gap, and every other ring 1.5 as before, short only where the note's own pitch
@@ -636,7 +636,7 @@ the bank (the 1.25 rings in them), simulated with the JSFX's difference equation
 - **Q1 held.** Switched off, the F minor 1006 composed from this checkout and from a `git archive`
   of master gave the same `.note`, `.mid`, `.human.mid`, `.brief` and `.formation` byte for byte
   (the `.human.mid` is the published 009's), and render projects differing only in the output path
-  and the room's IR path; `cello`, `flute_cello`, `violin_cello` and `violin_isolation` are current
+  and the room's IR path; `cello`, `flute_cello`, `violin_cello` are current
   (and the same check refuses `cello` with the switch on: stale, the bank keyed).
 - **Q2 held.** Switched on, the D minor `.note` and `.mid` are byte-identical to the render he
   heard. The D minor rings 137 notes: the 39 leaving an open string downward at 1.243-1.250 of their
@@ -675,7 +675,7 @@ stay off (the violin later, *"with special care"*, §10). What that changed:
   breakpoint of the unchanged dynamic curve, sampled over the longer span (§8.3 P2).
 - The bank sits in every cello voice's chain, so the four consorts holding a cello were
   re-certified with it and their certificates key it: `cello`, `flute_cello`,
-  `violin_cello`, `violin_isolation` (runbook §3). A change to any number in the cello's block stales
+  `violin_cello` (runbook §3). A change to any number in the cello's block stales
   all four again.
 - The published cello bundles (009 in D minor and in F minor) were rendered with it off. They are
   candidates for a republish, which is his call; nothing was republished with this change.
@@ -684,8 +684,8 @@ stay off (the violin later, *"with special care"*, §10). What that changed:
 
 ## 9. The isolation rig (auditioning a voice solo)
 
-Auditioning one voice of a contrapuntal piece has two hazards, both handled by
-[`../../data/consorts/violin_isolation.yaml`](../../data/consorts/violin_isolation.yaml):
+Auditioning one voice of a contrapuntal piece has two hazards, both handled by the retired violin isolation rig
+before the standalone `violin` consort became canonical:
 
 - **Register separation (S10).** Two violins in an invention overlap registers
   and the planner rejects the compose. So the isolation rig pairs the violin with

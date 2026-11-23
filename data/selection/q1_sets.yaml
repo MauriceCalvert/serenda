@@ -90,7 +90,7 @@ sets:
       - {genre: duetto, key: G, seeds: [1000], consort: organ}
       - {genre: duetto, key: G, seeds: [1000], consort: harp}
       - {genre: duetto, key: G, seeds: [1000], consort: violin_duo}
-      - {genre: duetto, key: G, seeds: [1000], consort: violin_isolation}
+      - {genre: duetto, key: G, seeds: [1000], consort: violin_cello}
       - {genre: duetto, key: G, seeds: [1000], consort: flute_cello}
       - {genre: duetto, key: G, seeds: [1000], consort: oboe_violone}
       - {genre: duetto, key: G, seeds: [1000], consort: recorder_alto_bassoon}

@@ -1,5 +1,5 @@
 # Two single-line players, no home group: flute_cello, oboe_violone, recorder_alto_bassoon, recorder_duo,
-# violin_cello, violin_isolation. docs/Tier3_Design/nvoice_parts.md S2.4 (8).
+# violin_cello. docs/Tier3_Design/nvoice_parts.md S2.4 (8).
 schema: formation
 name: duo_2
 why: >-

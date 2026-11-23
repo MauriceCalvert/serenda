@@ -782,8 +782,8 @@ single-line players -- manual I, manual II, pedal -- on one three-actuator instr
 none a keyboard). The foundation (the part a keyboard consort's row seats on `left_hand`) is always the formation's last
 part and the last of its body's order -- the formation loader refuses anything else -- so a keyboard body's
 last part is its bass. Only SOUNDING parts form bodies: a voice declaring
-`placeholder: true` (a compose-time partner the consort is not auditioned with, `violin_isolation`'s cello)
-belongs to none and sits `0.0`, so `violin_isolation` is one violin body, centred. The declaration silences
+`placeholder: true` (a compose-time partner the consort is not auditioned with)
+belongs to none and sits `0.0`. The declaration silences
 nothing -- a render without `--voice` still sounds the placeholder.
 
 **Stereo** (`src/mix/consort_stereo.py`):
