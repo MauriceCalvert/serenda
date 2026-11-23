@@ -28,8 +28,8 @@ from fractions import Fraction
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot, Instrument
 from common.domain_line_plan import RawNote
 from register.chord_window import ChordWindow
+from register.chord_snap import chord_snap_offsets
 from realizer.spun_cell import (
-    chord_snap_offsets,
     figure_opening_offset,
     rotation_anchors,
     spin_bar_figure,

@@ -161,6 +161,10 @@ Rules:
   and the INTERIOR path is unchanged (it aims its first note a tenth+ below
   `sop_min` and sets no arrival target). The #0038 spacing ceiling stays a warning
   for the final. Deterministic (A005), no renderer change.
+  Before seating the soprano, the planner finds the minimum clearance that can
+  hold the entire grounded bass formula. A final whose preferred separation is
+  infeasible can use a narrower separation within that calculated minimum.
+
   *Since 2026-10-09 the drop is a BOUND, not a nearest-to aim:* the root is the lowest
   octave at or above `sop_last - _FINAL_BASS_DROP` inside the band, else the band's
   highest (`_root_seat`). Nearest, a soprano closing low on the third found the root

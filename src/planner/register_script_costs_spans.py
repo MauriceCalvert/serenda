@@ -20,15 +20,10 @@ from planner.register_corun_turns import corun_reach_of, pin_corun_turns
 from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
 from planner.register_script_costs import (DPSpan, apex_hook, entry_span, episode_span, seat_windows,
                                            voice_candidates, walk_home_centre)
-from planner.register_spun_support_seats import spun_support_bar
+from planner.register_spun_support_seats import WALK_REACH, spun_support_bar
 from register.skeleton import root_degree_in_frame
 from register.span_frame import texture_of
 from theory.grid_harmony import slot_at
-
-# The reach a FIGURATION span's walk voice claims. Both imitative span kinds read their own
-# bound now -- the entry its line's extent, the episode the band its renderers seat into -- so
-# this authored default no longer stands in for a line anywhere.
-_DEFAULT_REACH: tuple[int, int] = (2, 2)   # moderate melodic ambitus for a non-figuration voice
 
 
 def figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scoring,
@@ -70,11 +65,11 @@ def figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scorin
     for bar in range(fg.start_bar, fg.start_bar + fg.bars):
         if runners is not None and reach is None:
             out.append(spun_support_bar(spec=fg, frame=frame, scoring=scoring, grid=grid, bar_length=bar_length,
-                                        bar=bar, runners=runners, reach=_DEFAULT_REACH, home=walk_home))
+                                        bar=bar, runners=runners, reach=WALK_REACH, home=walk_home))
             continue
         slot = slot_at(grid=grid, onset=(bar - 1) * bar_length)
         root_degree = root_degree_in_frame(slot=slot, frame_key=fg.from_key)
-        c, h, w = voice_candidates(voice=walk, home_centre=walk_home, reach=_DEFAULT_REACH,
+        c, h, w = voice_candidates(voice=walk, home_centre=walk_home, reach=WALK_REACH,
                                    frame_key=fg.from_key, root_degree=root_degree, scoring=scoring)
         if reach is not None:   # a co-run: its windows claim the union of its derivations' reaches (A3b S3.3)
             w = seat_windows(candidates=c, reach=reach, inst=scoring.assignments[walk])

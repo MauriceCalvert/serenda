@@ -34,7 +34,8 @@ from common.constants import PIECE_STEP_MAX_SEMITONES
 from common.domain import HarmonicSlot
 from register.skeleton import PosMidi
 from common.domain_line_plan import RawNote
-from realizer.spun_cell import _DIATONIC_DEGREES, sounding_pc
+from realizer.spun_cell import _DIATONIC_DEGREES
+from register.chord_snap import sounding_pc
 from theory.chord_spelling import quality_tone_pcs
 from theory.metre import is_strong_beat_onset
 

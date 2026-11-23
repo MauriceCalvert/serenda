@@ -359,7 +359,7 @@ class DeviceScheduleModel(CompositionModel):
         figurations = seat_spun_cell(
             brief=brief, figurations=figurations, harmonic_grid=harmonic_grid,
             scoring=scoring, probe=probe, cell_rng_salt=_CELL_RNG_SALT,
-            blocks=blocks, climax=climax, liquidation=liquidation,
+            blocks=blocks, climax=climax, liquidation=liquidation, owners=owners, register_frame=register_frame,
         )
         # The hand-over, register, relief, peer and texture stamps over the FINAL span set, in their one
         # order, then the phrase breaths over the body's phrases, blocks and turns, then fill 1 of the line plan

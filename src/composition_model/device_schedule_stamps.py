@@ -98,4 +98,4 @@ def stamp_spans(
                                 bar_length=bar_length(metre=brief.metre)),
         figurations=spans, harmonic_grid=harmonic_grid, metre=brief.metre, tempo_bpm=brief.tempo_bpm, tracer=tracer)
     return plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
-                             seats=bar_seats, breaths=breaths.breaths), breaths
+                             seats=bar_seats, breaths=breaths.breaths, register_frame=register_frame), breaths

@@ -23,7 +23,8 @@ from fractions import Fraction
 from common.constants import CHROMATIC_RAISE_SEMITONES, PIECE_VERTICAL_MIN_DURATION
 from common.domain import GestureCell
 from common.domain_line_plan import RawNote
-from realizer.spun_cell import _DIATONIC_DEGREES, _snap_to_chord_tone
+from realizer.spun_cell import _DIATONIC_DEGREES
+from register.chord_snap import snap_to_chord_tone
 from realizer.spun_weave import figure_position
 from register.skeleton import PosMidi
 from theory.metre import is_strong_beat_onset
@@ -96,7 +97,7 @@ def refit_tail(
     for o, d, p, k in tail:
         q: int = p + shift[k]
         if snap_offsets is not None and d >= PIECE_VERTICAL_MIN_DURATION and is_strong_beat_onset(o, metre):
-            q = _snap_to_chord_tone(pos=q, base_pos=base_pos, offsets=snap_offsets)
+            q = snap_to_chord_tone(pos=q, base_pos=base_pos, offsets=snap_offsets)
         out.append((o, d, pos_midi(q), (q % _DIATONIC_DEGREES) + 1))
     return out
 

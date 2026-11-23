@@ -10,10 +10,10 @@ def check_a_downward_figure_uses_the_frame_steps_at_the_physical_floor() -> None
     oboe = a_instrument(sounding_low=60, sounding_high=84)
     degree = root_degree_in_frame(slot=slot, frame_key="C")
     reserve = fig_seat_window(fig_inst=oboe, up=0, down=3, root_frame=(slot, "C"))
-    assert reserve == (2, 69, 84)
+    assert reserve == (2, 65, 84)
     assert 69 in {midi for _, midi in octave_seats(degree, "C", *reserve)}
 
-    raised_floor = a_instrument(sounding_low=61, sounding_high=84)
+    raised_floor = a_instrument(sounding_low=65, sounding_high=84)
     too_low = fig_seat_window(fig_inst=raised_floor, up=0, down=3, root_frame=(slot, "C"))
     assert 69 not in {midi for _, midi in octave_seats(degree, "C", *too_low)}
 
@@ -24,5 +24,5 @@ def check_the_top_key_stays_available_unless_the_chord_raises_it() -> None:
     raised = a_slot(chord_pcs=frozenset({0, 5, 7}), raised_natural_pcs=frozenset({4}))
     natural_budget = fig_seat_window(fig_inst=recorder, up=0, down=3, root_frame=(natural, "C"))
     raised_budget = fig_seat_window(fig_inst=recorder, up=0, down=3, root_frame=(raised, "C"))
-    assert {midi for _, midi in octave_seats(1, "C", *natural_budget)} == {72}
-    assert octave_seats(1, "C", *raised_budget) == ()
+    assert {midi for _, midi in octave_seats(1, "C", *natural_budget)} == {60, 72}
+    assert {midi for _, midi in octave_seats(1, "C", *raised_budget)} == {60}

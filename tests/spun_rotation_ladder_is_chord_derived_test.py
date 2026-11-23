@@ -32,11 +32,11 @@ from realizer.spun_cell import (
     _MAX_ROTATION_ANCHORS,
     _SUPPORT_OFFSETS,
     _UPPER_FIGURE_OPENING,
-    chord_snap_offsets,
     figure_opening_offset,
     rotation_anchors,
     spin_bar_figure,
 )
+from register.chord_snap import chord_snap_offsets
 from register.skeleton import key_pos_midi
 
 # The C-major frame every check reads in. Position 35 is degree 1 of its octave, so the seat has

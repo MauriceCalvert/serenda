@@ -23,7 +23,7 @@ from planner.spun_runner_geometry import RunnerWindow, rotation
 from planner.spun_runner_line import FIFTH, MEMBER_TIE, SHIFT_TIE, WINDOW_MEMORY, approved_heads, as_cost, line_step
 from planner.spun_runner_raw import node_raw
 from planner.spun_runner_solve import Choice, choice, node_of, solve
-from realizer.spun_cell import sounding_pc
+from register.chord_snap import sounding_pc
 
 _ALTERED_FIFTHS = frozenset({6, 8})       # semitones over the root of a diminished and an augmented fifth (R32)
 

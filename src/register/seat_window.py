@@ -14,6 +14,7 @@ from __future__ import annotations
 from common.constants import CHROMATIC_RAISE_SEMITONES
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import HarmonicSlot, Instrument
+from register.chord_snap import chord_snap_offsets, snap_to_chord_tone
 from register.skeleton import key_pos_midi, root_degree_in_frame
 
 # Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
@@ -81,7 +82,9 @@ def fig_seat_window(*, fig_inst: Instrument, up: int, down: int,
     root = root_degree_in_frame(slot=slot, frame_key=frame_key) - 1
     midi = key_pos_midi(key=frame_key)
     ceiling = ceiling_for_slot(slot=slot, high=high, headroom=CHROMATIC_RAISE_SEMITONES)
-    return up + _REACH_CUSHION, low + midi(root) - midi(root - down_steps), ceiling
+    chord = chord_snap_offsets(slot=slot, base_pos=root, pos_midi=midi)
+    floor = min(root - down, snap_to_chord_tone(pos=root - down, base_pos=root, offsets=chord))
+    return up + _REACH_CUSHION, low + midi(root) - midi(floor), ceiling
 
 
 def ceiling_for_slot(*, slot: HarmonicSlot, high: int, headroom: int) -> int:

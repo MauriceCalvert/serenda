@@ -450,7 +450,7 @@ class PreludeArchModel(CompositionModel):
         # FILL 1 of the line plan, the runner, on the final spans over the register's per-bar decision, then the ECHO
         # marks off its statements, so the turn lines below print them (figure_memory.md S3.5, S5).
         spans = plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
-                                  seats=bar_seats, breaths=breath_plan.breaths)
+                                  seats=bar_seats, breaths=breath_plan.breaths, register_frame=register_frame)
         owners = stamp_echo(owners=owners, figurations=spans, bar_length=bar_length(metre=brief.metre),
                             palette=load_texture_preset(name=brief.texture).handoffs.palette)
         _trace_turns(spans=spans, owners=owners, tracer=tracer)

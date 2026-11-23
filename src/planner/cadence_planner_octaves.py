@@ -16,6 +16,7 @@ from common.constants import PIECE_MAX_SPACING_SEMITONES
 from common.domain import DramaturgicArc, Instrument, Scoring
 from counterpoint.stretto_tail import join_steps
 from planner import arc_planner, entry_planner
+from planner.register_final_clearance import final_soprano_range, grounded_roots
 
 # An INTERIOR cadence's soprano FORMULA keeps its own shape (`seat_formula`). WHERE it departs is
 # the register plan's existing call -- the first note of the per-note walk (`_walk`), nearest the
@@ -79,22 +80,9 @@ _DESCENT_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande", "comma_corrent
 # Where the band holds no root that high, its highest root is taken.
 _FINAL_BASS_DROP: int = 24
 
-# How far above the TOP of the bass's band a FINAL soprano is floored: one semitone more than the
-# widest leap a final's bass takes into its root (5-1 by a fifth, 7), so no soprano note can lie
-# nearer a bass note than that leap -- the masked_resolution predicate's own condition
-# (checker/piece_checker_proximity). Each hand's final-bar band is placed from its OWN compass
-# (arc_planner.register_target), blind to the other hand: on the harpsichord they sit two octaves
-# apart, on the clavichord (compass C2-C6, hands overlapping C3-E4) about fifteen semitones, and
-# prelude_arch C/1002's final_ninth soprano sank to A3 G3 onto its bass's F3 G3, masking the bass's
-# G3 -> C3. Floored, it seats A4 G4 E4 -- the harpsichord's own close. A compass the floor leaves
-# too small for the formula keeps the instrument's (`_final_soprano_range`).
-_FINAL_SOPRANO_CLEARANCE: int = 8
-
 # The interior close aims its bass a tenth+ (16 semitones) below the soprano's
 # lowest note, well clear of the no-crossing cap; the final grounds far lower.
 _INTERIOR_BASS_DROP: int = 16
-# The MIDI octave numbers a degree can be seated in (C-1 = 0 .. G9 = 127).
-_MIDI_OCTAVES: int = 11
 
 
 def _formula_contour(*, degrees: tuple[int, ...] | list[int], name: str) -> list[int]:
@@ -150,11 +138,7 @@ def _root_seat(*, degrees: tuple[int, ...], local_key: str, register: tuple[int,
     """The MIDI pitch of the close's grounding ROOT inside *register*: the lowest octave of
     *degree* at or above *target* (the drop is a bound, module note above), else the
     highest the register holds. Its octaves are `entry_planner`'s, never re-derived here."""
-    seats: list[int] = sorted(
-        midi for octave in range(_MIDI_OCTAVES)
-        if register[0] <= (midi := entry_planner._degree_octave_midi(
-            degree=degrees[-1], octave=octave, key=local_key)) <= register[1]
-        and entry_planner.register_fits(degrees=list(degrees), key=local_key, register=(midi, register[1])))
+    seats = grounded_roots(degrees=degrees, key=local_key, register=register)
     assert seats, (
         f"no seat for the complete bass formula {degrees} in {local_key} lies inside the close's band "
         f"{register}: the arc gave the bass less than an octave, a register-plan fault")
@@ -258,19 +242,6 @@ def _bass_band(
     )
 
 
-def _final_soprano_range(
-    *, sop_range: tuple[int, int], bass_band: tuple[int, int], degrees: list[int], key: str,
-) -> tuple[int, int]:
-    """The compass a FINAL soprano is fitted inside: the instrument's, floored
-    `_FINAL_SOPRANO_CLEARANCE` above the top of the bass's band -- unless the floored compass
-    cannot hold the formula, when the instrument's own is kept (the old seat, never a refusal)."""
-    floor: int = max(sop_range[0], bass_band[1] + _FINAL_SOPRANO_CLEARANCE)
-    floored: tuple[int, int] = (floor, sop_range[1])
-    if floor < sop_range[1] and entry_planner.register_fits(degrees=degrees, key=key, register=floored):
-        return floored
-    return sop_range
-
-
 def bass_octaves(
     *, template: CadenceTemplate, local_key: str, start_bar: int, arc: DramaturgicArc,
     scoring: Scoring, total_bars: int, bass_voice: int, sop_pitches: list[int], is_final: bool,
@@ -342,13 +313,14 @@ def _octaves_for(
     # (L003); the octaves stay explicit and deterministic (L025).
     sop_inst = scoring.assignments[soprano_voice]
     sop_range: tuple[int, int] = (sop_inst.sounding_low, sop_inst.sounding_high)
+    hard_low = sop_inst.sounding_low
     if is_final:
-        sop_range = _final_soprano_range(
+        sop_range, hard_low = final_soprano_range(
             sop_range=sop_range,
             bass_band=_bass_band(
                 template=template, local_key=local_key, start_bar=start_bar, arc=arc,
                 scoring=scoring, total_bars=total_bars, bass_voice=bass_voice),
-            degrees=list(template.soprano.degrees), key=local_key)
+            bass_ceiling=scoring.assignments[bass_voice].sounding_high, template=template, key=local_key)
     sop_planned: tuple[int, int] = arc_planner.register_target(
         arc=arc, voice=soprano_voice, bar=start_bar, scoring=scoring, total_bars=total_bars,
     )
@@ -365,7 +337,7 @@ def _octaves_for(
     )
     walk: list[int] = _walk(
         template_name=template_name, degrees=list(template.soprano.degrees), key=local_key,
-        register=sop_register, instrument_low=sop_inst.sounding_low)
+        register=sop_register, instrument_low=hard_low)
     octaves[soprano_voice] = walk if is_final else seat_formula(
         degrees=template.soprano.degrees, name=template_name, key=local_key,
         departure_octave=walk[0])

@@ -35,7 +35,14 @@ The design history: critiqued TWICE and folded twice (lane practice). Round 1: p
 3 fatal, 19 major), folded by writers `wf_1ded676c-b82`. Round 2: critics `wf_3a85dd32-0d7` (2026-10-01: 1 fatal,
 about 35 major), folded by writers `wf_6e91ee3e-e1c` under the coordinator's binding decisions (Appendix A.0 R1-R30).
 Owner: the N-voice parts lane (`nvoice_parts.md` S10.2, rows M1, M1h, M1w, M1c and M1p; decisions S10.6 items 169-199;
-build card `nvoice_parts_build.md` `### M1`). Evidence: `output/nvoice_parts/m1/` (`understand/`, `panel/`, `fold/`,
+build card `nvoice_parts_build.md` `#For ordinary paired device figures, cell selection checks that each chord window leaves a physically
+seatable runner and principal under the principal's register bounds. The compass reserve uses the
+same chord snap as the figure builder to determine its lowest possible root-anchored pitch.
+Before fill 1 binds the complete runner, the register plan checks each octave across all windows
+against the support's own admissibility rows. It keeps the trajectory's preferred octave where
+possible and hands only compatible whole-bar shifts to the carry.
+
+## M1`). Evidence: `output/nvoice_parts/m1/` (`understand/`, `panel/`, `fold/`,
 `critique2/`, `fold2/`, `m1_1/`, `m1s/` and their probes; gitignored). M1.0 commits every Bach number the prediction
 reads (S2.1).
 

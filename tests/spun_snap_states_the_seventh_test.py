@@ -2,7 +2,7 @@
 (planner_authority.md S11.7a, corrected 2026-08-07).
 
 The planner plans four-note chords; the body's renderer could state three. This file pins
-`_snap_to_chord_tone`'s half of that -- the STRONG-BEAT snap, which pushed every accented
+`snap_to_chord_tone`'s half of that -- the STRONG-BEAT snap, which pushed every accented
 long note onto `_SUPPORT_OFFSETS` {0, 2, 4}.
 
 At the time it was written the other triad assumption, `rotation_anchors`, was DEAD: the
@@ -39,9 +39,9 @@ from common.domain import GestureCell
 from common.testing.dto_builders import a_slot
 from realizer.spun_cell import (
     _SUPPORT_OFFSETS,
-    chord_snap_offsets,
     spin_bar_figure,
 )
+from register.chord_snap import chord_snap_offsets
 from register.skeleton import key_pos_midi
 
 # The C-major frame every check reads in, and the diatonic position of its tonic: pos 0 is

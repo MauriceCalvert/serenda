@@ -30,6 +30,8 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from common.domain_owner_schedule import OwnerSchedule
+from common.domain_register import RegisterFrame
 from composition_model.device_schedule_cells import CELL_KIND_FIGURE, draw_cell, is_bland
 from common.figure_currency import cell_currency
 from composition_model.device_schedule_currency import feasible_currencies, piece_currency
@@ -43,6 +45,7 @@ from planner.cell_transforms import (
 )
 from planner.cell_derivations import draw_derived_companion
 from planner.peer_rhythm_source import serves_figure
+from planner.register_spun_cell_admission import leaves_principal_room
 from planner.figure_slot_schedule import (
     FIGURE_COMPANION,
     FIGURE_HEAD,
@@ -235,6 +238,8 @@ def seat_spun_cell(
     blocks: list[tuple[int, int, str]],
     climax: "int | None",
     liquidation: "int | None",
+    owners: OwnerSchedule | None = None,
+    register_frame: RegisterFrame | None = None,
 ) -> list[FigurationSpec]:
     """Choose the spun cell(s) so every figure seats in compass on EVERY spun bar, then carry them on
     the spans (#0163). The grid, roles and voice compasses are cell-INDEPENDENT, so the *probe*-cell
@@ -266,7 +271,11 @@ def seat_spun_cell(
         return serves_figure(
             spans=figurations, metre=brief.metre, currency=cell_currency(c)) and cell_seats_spans(
             cell=c, figurations=figurations, harmonic_grid=harmonic_grid,
-            scoring=scoring, bar_length=bl, on_refusal=refusals.add)
+            scoring=scoring, bar_length=bl, on_refusal=refusals.add) and (
+                register_frame is None or owners is None or all(leaves_principal_room(
+                    cell=_rederive_cell(f, probe=probe, head=c, grid=harmonic_grid, bar_length=bl, metre=brief.metre),
+                    spec=f, scoring=scoring, frame=register_frame, owners=owners, grid=harmonic_grid, bar_length=bl
+                ) for f in figurations if f.spun_cell is not None))
 
     # The piece's governing currency, drawn from the FEASIBLE set (the currencies that have a seatable
     # cell for THIS piece) at Bach's rate -- never a fallback (finding 0330; the metre pattern applied

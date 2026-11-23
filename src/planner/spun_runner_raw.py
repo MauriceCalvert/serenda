@@ -14,7 +14,7 @@ from fractions import Fraction
 from common.domain_line_plan import RawNote
 from planner.spun_runner_geometry import RunnerWindow, seat
 from realizer.spun_bar import bar_raw_figure, entry_opening
-from realizer.spun_cell import chord_snap_offsets
+from register.chord_snap import chord_snap_offsets
 from realizer.spun_refit import refit_tail
 
 

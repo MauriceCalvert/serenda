@@ -13,6 +13,9 @@ from register.support_seat import support_seats
 from theory.grid_harmony import slot_at
 
 
+WALK_REACH: tuple[int, int] = (2, 2)  # moderate diatonic ambitus for an ordinary walk
+
+
 def spun_support_bar(*, spec: FigurationSpec, frame: RegisterFrame, scoring: Scoring, grid: HarmonicGrid,
                      bar_length: Fraction, bar: int, runners: Mapping[tuple[int, int], int],
                      reach: tuple[int, int], home: float) -> DPSpan:

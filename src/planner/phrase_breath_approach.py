@@ -33,7 +33,8 @@ from common.domain_figure_entry import FigureEntry
 from planner.phrase_breath_seat import Placed
 from planner.spun_runner_geometry import RunnerWindow, rotation, seat
 from realizer.spun_bar import entry_opening
-from realizer.spun_cell import _snap_to_chord_tone, chord_snap_offsets, spin_bar_figure
+from realizer.spun_cell import spin_bar_figure
+from register.chord_snap import chord_snap_offsets, snap_to_chord_tone
 from realizer.spun_weave import figure_position
 
 # Where a note on a held root moves: the chord's third or fifth (the snap's own move).
@@ -100,6 +101,6 @@ def avoid_root(walk: list[Placed], *, rw: RunnerWindow, shift: int, keep_last: b
     """*walk* with every note on *rw*'s chord root at its planned seat moved to the chord's third or fifth, but the
     last where *keep_last* (the clausula, fixed after)."""
     base, last = seat(rw, shift), len(walk) - 1 if keep_last else len(walk)
-    return [(o, d, _snap_to_chord_tone(pos=p, base_pos=base, offsets=_OFF_ROOT))
+    return [(o, d, snap_to_chord_tone(pos=p, base_pos=base, offsets=_OFF_ROOT))
             if i != last and (p - base) % DIATONIC_DEGREE_COUNT == BREATH_MEMBER_ROOT else (o, d, p)
             for i, (o, d, p) in enumerate(walk)]

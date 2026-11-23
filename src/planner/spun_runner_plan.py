@@ -30,8 +30,10 @@ from common.constants_figuration import FIGURE_FAMILY_PARALLEL, SPUN_FIGURE_FAMI
 from common.constants_texture import SEAT_CLASS_RUNNER
 from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
 from common.domain_breath import PhraseBreath
+from common.domain_register import RegisterFrame
 from planner.figure_register_trajectory import BarSeat
 from planner.phrase_breath_runner import runner_breath, touches
+from planner.register_joint_spun import admit_joint_runner_register
 from planner.spun_line_door import assert_filled, stamp_door
 from planner.spun_runner_carry import plan_carry
 from planner.spun_runner_geometry import RunnerWindow, runner_frame, runner_window
@@ -44,11 +46,15 @@ from theory.metre import bar_length
 
 def plan_spun_runners(*, figurations: list[FigurationSpec], harmonic_grid: HarmonicGrid, scoring: Scoring,
                       brief: ResolvedBrief, seats: Mapping[int, BarSeat],
-                      breaths: Sequence[PhraseBreath]) -> list[FigurationSpec]:
+                      breaths: Sequence[PhraseBreath], register_frame: RegisterFrame | None = None) -> list[FigurationSpec]:
     """*figurations* with fill 1 on the door, every runner window of every spun span planned (S3.5) and every phrase
     breath of *breaths* (the plan's, `planner.phrase_breath_plan`) built in the windows it touches; *seats* is each
     spun bar's register decision as `stamp_figure_register` returned it, which every carried shift is taken off."""
     bar_len = bar_length(metre=brief.metre)
+    if register_frame is not None:
+        figurations, seats = admit_joint_runner_register(
+            figurations=figurations, seats=seats, scoring=scoring, grid=harmonic_grid,
+            metre=brief.metre, frame=register_frame)
     parts = runner_windows(figurations=figurations, grid=harmonic_grid, scoring=scoring, metre=brief.metre)
     carry = plan_carry(parts=parts, figurations=figurations, preset=load_texture_preset(name=brief.texture),
                        seats=seats, metre=brief.metre, breaths=breaths, bar_length=bar_len)
