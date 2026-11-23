@@ -12,8 +12,9 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import HarmonicSlot
-from realizer.realize_broken_chord import _ARPEGGIO_SPAN_OCTAVES, arpeggio_summit_offset
-from realizer.realize_ladder import chord_tone_pos, rungs_per_octave
+from realizer.realize_broken_chord import _ARPEGGIO_SPAN_OCTAVES, arpeggio_floor_lift, arpeggio_summit_offset
+from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, rungs_per_octave
+from register.skeleton import key_pos_midi, voice_base_pos
 
 # The reservation the crash-prone code used before this fix -- kept here only as the value the
 # SEVENTH fixture must exceed, so the fixture states the bug rather than merely the current numbers.
@@ -58,3 +59,22 @@ def check_the_reservation_equals_the_actual_top_rung_offset() -> None:
         span_rungs = _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=slot)
         assert arpeggio_summit_offset(slot=slot) == chord_tone_pos(
             base_pos=0, rung=span_rungs - 1, slot=slot)
+
+
+def check_the_silent_root_does_not_set_the_seventh_ladder_floor() -> None:
+    """The E4 base in A minor is below the recorder, but the first sound is G-sharp 4."""
+    seventh = _slot(4, 8, 11, 2, root_pc=4)
+    frame_key = "Am"
+    floor = 65
+    ceiling = 90
+    lift = arpeggio_floor_lift(slot=seventh, frame_key=frame_key)
+    assert lift == 4  # the raised G-sharp, not the frame's natural G
+    seat = voice_base_pos(slot=seventh, frame_key=frame_key, target_midi=76,
+                          max_offset=arpeggio_summit_offset(slot=seventh),
+                          inst_low=floor - lift, inst_high=ceiling)
+    pos_midi = key_pos_midi(key=frame_key)
+    assert pos_midi(seat) == 64
+    pitches = [chord_tone_midi(base_pos=seat, rung=rung, slot=seventh, pos_midi=pos_midi, include_root=True)[0]
+               for rung in range(_ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=seventh, include_root=True))]
+    assert all(floor <= pitch <= ceiling for pitch in pitches)
+    assert arpeggio_floor_lift(slot=_slot(0, 4, 7), frame_key="C") == 0

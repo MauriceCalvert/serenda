@@ -36,6 +36,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import HarmonicSlot
+from register.skeleton import key_pos_midi, root_degree_in_frame
 from realizer.realize_context import RawNote, RealizeCtx
 from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, degree_of_pos, rungs_per_octave
 from realizer.realize_resolve import FINEST_DENOM, resolve_currency, resolve_run_len
@@ -77,6 +78,14 @@ def arpeggio_summit_offset(*, slot: HarmonicSlot) -> int:
         base_pos=0, rung=_span_rungs(slot, _PEDAL_INCLUDE_ROOT) - 1, slot=slot,
         include_root=_PEDAL_INCLUDE_ROOT)
 
+
+def arpeggio_floor_lift(*, slot: HarmonicSlot, frame_key: str) -> int:
+    """Sounding first rung above the conceptual root, whose own pitch may be silent."""
+    base = root_degree_in_frame(slot=slot, frame_key=frame_key) - 1
+    pos_midi = key_pos_midi(key=frame_key)
+    floor, _ = chord_tone_midi(base_pos=base, rung=0, slot=slot, pos_midi=pos_midi,
+                               include_root=_PEDAL_INCLUDE_ROOT)
+    return floor - pos_midi(base)
 
 def _arch_rung(index: int, top: int, lead_down: bool) -> int:
     """A turn-SKIPPING triangle over rungs [0, top], sampled at bar-global note `index`.

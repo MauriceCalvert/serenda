@@ -112,6 +112,7 @@ def _bar_base_positions(
     max_offset: int,
     fig_target: int,
     summit_headroom: int = 0,
+    floor_lift: int = 0,
 ) -> tuple[HarmonicSlot, int]:
     """The bar's slot and the FIGURE's diatonic base position (octave * 7 + root degree - 1), its octave chosen
     near *fig_target* (the span's runner seat target, S3.3). The figure carries the whole arpeggio span
@@ -120,7 +121,8 @@ def _bar_base_positions(
 
     *summit_headroom* (semitones, default 0) LOWERS the figure's compass ceiling so the seat
     reserves headroom for a chromatically raised summit tone the diatonic ``max_offset`` does not
-    see (#0207: the gather's raised #4). 0 keeps every non-opted-in caller byte-identical."""
+    see (#0207: the gather's raised #4). *floor_lift* is the sounding first rung's rise above the
+    conceptual root. A root-excluded ladder can place its silent root below the instrument."""
     bar_start: Fraction = (bar - 1) * bar_length
     slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
     return (
@@ -129,7 +131,7 @@ def _bar_base_positions(
             slot=slot, frame_key=frame_key,
             target_midi=fig_target,
             max_offset=max_offset,
-            inst_low=scoring.assignments[fig_voice].sounding_low,
+            inst_low=scoring.assignments[fig_voice].sounding_low - floor_lift,
             inst_high=scoring.assignments[fig_voice].sounding_high - summit_headroom,
         ),
     )

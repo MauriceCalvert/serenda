@@ -115,8 +115,11 @@ run inside the SHARED derivation, so every seam re-derives the same chain. `buil
 overrides the gather bars' grid slots so the arpeggio summit traces **4 → #4 → 5** into a cadential
 i(6/4) apex (`device_schedule_gather_harmony`), the #4 a declared `raised_natural_pcs` alteration;
 `FigurationSpec.summit_headroom` reserves that raised semitone so the gather re-octaves down in
-compass at source. A no-op off the prelude family / unselected seeds, so every other piece is
-byte-identical. See finding 0207.
+compass at source. The gather substitution is a no-op off the prelude family or on unselected seeds, so the original device chain is
+unchanged. See finding 0207.
+
+Pedal arpeggios check the first sounded rung against the instrument's lower compass. The ladder
+can omit the root on a seventh chord, so its unsounded base may lie below the lowest playable note.
 
 ---
 

@@ -22,7 +22,7 @@ from register.span_frame import _bar_base_positions, texture_of
 from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
-from realizer.realize_broken_chord import arpeggio_summit_offset, cadence_arch
+from realizer.realize_broken_chord import arpeggio_floor_lift, arpeggio_summit_offset, cadence_arch
 from realizer.realize_subject import subject_span
 from realizer.realize_carrier import CarrierToken, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx
@@ -109,16 +109,19 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
     # run climbs, its inversion descends, seated lowest-note-at-root); every other span reserves the
     # arpeggio's summit reach (#0298).
     subject = sc.spec.spun_cell if sc.spec.subject_line else None
+    slot = slot_at(grid=sc.harmonic_grid, onset=bar_start)
+    recipe = sc.recipes[sc.recipe_bars.figure_bars[bar_idx]]
     max_offset = (
         subject_span(intervals=subject.intervals) if subject is not None
-        else arpeggio_summit_offset(slot=slot_at(grid=sc.harmonic_grid, onset=bar_start))
+        else arpeggio_summit_offset(slot=slot)
     )
     slot, fig_base_pos = _bar_base_positions(
         bar=bar, fig_voice=sc.texture.runner, scoring=sc.scoring, bar_length=sc.bar_length,
         harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=max_offset,
         fig_target=sc.texture.runner_target, summit_headroom=sc.spec.summit_headroom,
+        floor_lift=(arpeggio_floor_lift(slot=slot, frame_key=sc.spec.from_key)
+                    if recipe.realize == 'broken_chord' and subject is None and not sc.spec.anchor_root else 0),
     )
-    recipe = sc.recipes[sc.recipe_bars.figure_bars[bar_idx]]
     drive = bar_idx == sc.spec.bars - 1        # the gather's final bar drives into the close (16ths)
     ctx = RealizeCtx(
         recipe=recipe, slot=slot, bar_start=bar_start, bar_end=bar_end, metre=sc.metre,
