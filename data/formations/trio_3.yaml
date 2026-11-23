@@ -21,3 +21,4 @@ eligible: [line_1, line_2, line_3]
 presence: {tacet_causes: [solo], silent_bar_share: null}
 fusion_max_bars: 1
 collision_max_beats: 1
+tenure: [2, 6]  # Bach trio turn bounds, nvoice_parts.md S4.2

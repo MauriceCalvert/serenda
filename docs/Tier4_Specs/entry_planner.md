@@ -181,9 +181,7 @@ interim, across bodies as within one; nvoice_parts.md S10.6 item 121), voice i a
 the minimum MIDI pitch of voice i's
 register exceeds the minimum MIDI pitch of voice j's register by at
 least 3 semitones. If not, raise `ValueError` naming the two voices
-and their computed register bounds. The arc_planner and scoring are
-responsible for producing non-overlapping registers; this check is a
-precondition enforcement, not a correction.
+and their computed register bounds. Adjacent parts on one body whose targets overlap are seated jointly within their existing planning bands. The planner preserves each target's width and minimises squared distance from the arc targets. The separation check then verifies the resulting bounds.
 
 Then call `register_fits`. If `register_fits` returns False, attempt the
 following adjustments in order before raising:

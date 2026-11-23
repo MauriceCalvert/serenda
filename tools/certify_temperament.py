@@ -124,8 +124,13 @@ def certify_host(host: ReaperHost, consort: str, layout: str | None, binding: Fo
         for name, temperament in (("declared", declared), ("equal", equal)):
             _render(host=host, consort=consort, consort_mix=consort_mix, probe=probe_midi(notes),
                     temperament=temperament, out_flac=probe_dir / f"{name}.flac")
-        readings = _read(notes, probe_dir / "declared.flac", probe_dir / "equal.flac", declared,
-                         host.tuning.reference_hz)
+        try:  # lawcheck: L001 retain the measured signal when the certificate reader rejects it
+            readings = _read(notes, probe_dir / "declared.flac", probe_dir / "equal.flac", declared,
+                             host.tuning.reference_hz)
+        except AssertionError as error:
+            for name in ("declared", "equal"):
+                (probe_dir / f"{name}.flac").replace(out_dir / f"failed-{name}.flac")
+            assert False, f"{error} Probe audio retained in {out_dir}."
     certificate = Certificate(consort=certificate_owner(consort, layout), key=key,
                               passes=PROBE_PASSES, voices=readings)
     refusals: list[str] = certificate_refusals(certificate, declared, host.tuning.reference_hz)

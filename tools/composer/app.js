@@ -43,6 +43,7 @@ const tweak = (...args) => field("tweak", ...args);
 brief("genre","Genre","select","Choose an enabled genre. This loads its form, compatible consorts and seed-dependent defaults.");
 brief("consort","Consort","select","Choose the instruments and parts. A blank value uses the genre's default binding.");
 brief("seed","Seed","number","Use an integer from 1000 through 9999 to reproduce the composition. Changing a Brief selection draws a fresh value.");
+brief("tune","Tune","select","Choose the named MIDI tune to vary.");
 const subject = brief("subject","Subject","text","Shows the first automatic candidate or the accepted Custom MIDI. The written Brief names the subject that was used.");
 subject.readOnly = true;
 const custom = document.createElement("button");
@@ -156,6 +157,8 @@ function choices(id, values, selected = "") {
 }
 function update() {
   for (const [id,node] of Object.entries(controls)) node.disabled = busy || (id !== "genre" && !defaults);
+  $("tune").closest(".field").hidden = defaults?.form !== "cantus_variation";
+  $("compose").disabled = busy || !defaults || (defaults.form === "cantus_variation" && !$("tune").value);
   $("consort").disabled ||= !defaults?.consorts.length;
   $("consort_layout").disabled ||= (defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2;
   $("intricacy").disabled ||= defaults?.form !== "imitative" || !!options?.import_token;
@@ -169,10 +172,11 @@ function update() {
 const selected = () => ({genre:$("genre").value,consort:$("consort").value,seed:Number($("seed").value)});
 const drawSeed = () => minimumSeed + Math.floor(Math.random() * (maximumSeed - minimumSeed + 1));
 const validSeed = seed => Number.isInteger(seed) && seed >= minimumSeed && seed <= maximumSeed;
-function applyPreview(data, consort) {
+function applyPreview(data, consort, tune) {
   defaults = data;
   preparePreview(data.instruments);
   choices("consort",data.consorts,consort);
+  choices("tune",data.tunes || [],tune);
   choices("voices",["1","2","3","4"],String(data.voice_count ?? ""));
   for (const option of $("voices").options) option.disabled = !data.voice_counts?.includes(Number(option.value));
   choices("consort_layout", data.consort_layouts?.[consort] || [], data.consort_layout || "");
@@ -196,9 +200,10 @@ async function refresh(reroll, saved = null, selection = {}) {
   subject.value = "";
   update();
   if (!$("genre").value) return;
-  const input = {...selected(), ...selection};
+  const input = {...selected(), tune:$("tune").value, ...selection};
   if (saved) {
     input.consort = saved.consort || "";
+    input.tune = saved.tune || "";
     if (saved.voices) input.voice_count = Number(saved.voices);
     if (saved.consort_layout) input.consort_layout = saved.consort_layout;
     if (!validSeed(input.seed)) input.seed = minimumSeed;
@@ -206,7 +211,7 @@ async function refresh(reroll, saved = null, selection = {}) {
   try {
     const data = await api("/preview",input);
     if (version !== previewVersion) return;
-    applyPreview(data, input.consort);
+    applyPreview(data, input.consort, input.tune);
     if (saved) restoreSettings(saved);
     update();
     if (saved && validSeed(selected().seed)) await refreshSubject({keepCustom:true, preferredMetre:saved.metre});
@@ -217,17 +222,18 @@ async function refresh(reroll, saved = null, selection = {}) {
     }
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
-$("genre").onchange = () => { choices("consort",[]); refresh(true); };
+$("genre").onchange = () => { choices("consort",[]); choices("tune",[]); refresh(true); };
 $("consort").onchange = () => refresh(true, null, {voice_count:Number($("voices").value)});
 $("voices").onchange = () => refresh(false, null, {consort:"", voice_count:Number($("voices").value)});
 $("consort_layout").onchange = () => refresh(false, null, bindingSelection());
 function bindingSelection() {
   return {voice_count:Number($("voices").value) || undefined, consort_layout:$("consort_layout").value};
 }
+$("tune").onchange = () => refresh(false, null, bindingSelection());
 $("seed").onchange = () => refresh(false, null, bindingSelection());
 async function refreshSubject({keepCustom = false, preferredMetre = $("metre").value} = {}) {
   const version = ++previewVersion;
-  const data = {...selected(),...bindingSelection(),home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
+  const data = {...selected(),...bindingSelection(),tune:$("tune").value,home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
     intricacy:$("intricacy").value};
   if (!keepCustom) options = undefined;
   subject.value = options?.filename || ""; update();
@@ -252,7 +258,7 @@ function request() {
   const match = /^(\d+):([0-5]\d)$/.exec(raw);
   if (raw && (!match || Number(match[1])*60 + Number(match[2]) === 0))
     throw new Error("Enter a positive duration in minutes:seconds, such as 2:30.");
-  return {...selected(), ...bindingSelection(), home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
+  return {...selected(), ...bindingSelection(), tune:$("tune").value, home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
     title:$("title").value, intricacy:$("intricacy").disabled ? "" : $("intricacy").value,
     playback_tempo_bpm:Number($("tempo").value), metre:$("metre").value.split("/").map(Number),
     ornamentation:$("ornament").value, ...options,

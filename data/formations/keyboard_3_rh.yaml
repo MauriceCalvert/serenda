@@ -21,3 +21,4 @@ eligible: [upper, middle, lower]
 presence: {tacet_causes: [solo], silent_bar_share: null}
 fusion_max_bars: 1
 collision_max_beats: 1
+tenure: [2, 6]  # keyboard-class census, nvoice_parts.md S4.2

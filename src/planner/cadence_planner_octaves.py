@@ -146,16 +146,17 @@ def _walk(
     return entry_planner.assign_octaves(degrees=degrees, key=key, register=register)
 
 
-def _root_seat(*, degree: int, local_key: str, register: tuple[int, int], target: int) -> int:
+def _root_seat(*, degrees: tuple[int, ...], local_key: str, register: tuple[int, int], target: int) -> int:
     """The MIDI pitch of the close's grounding ROOT inside *register*: the lowest octave of
     *degree* at or above *target* (the drop is a bound, module note above), else the
     highest the register holds. Its octaves are `entry_planner`'s, never re-derived here."""
     seats: list[int] = sorted(
         midi for octave in range(_MIDI_OCTAVES)
         if register[0] <= (midi := entry_planner._degree_octave_midi(
-            degree=degree, octave=octave, key=local_key)) <= register[1])
+            degree=degrees[-1], octave=octave, key=local_key)) <= register[1]
+        and entry_planner.register_fits(degrees=list(degrees), key=local_key, register=(midi, register[1])))
     assert seats, (
-        f"no octave of degree {degree} in {local_key} lies inside the close's bass band "
+        f"no seat for the complete bass formula {degrees} in {local_key} lies inside the close's band "
         f"{register}: the arc gave the bass less than an octave, a register-plan fault")
     above: list[int] = [m for m in seats if m >= target]
     return above[0] if above else seats[-1]
@@ -205,7 +206,7 @@ def _bass_octave_seating(
         # ARRIVES low instead of plunging to its bottom on the pre-dominant and climbing
         # back out (#0417).
         root: int = _root_seat(
-            degree=template.bass.degrees[-1], local_key=local_key,
+            degrees=template.bass.degrees, local_key=local_key,
             register=(bass_register[0], grounded_hi), target=sop_last - _FINAL_BASS_DROP,
         )
         return (root, grounded_hi), None, root

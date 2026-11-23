@@ -13,6 +13,7 @@ from common.imitative_parts import vertical_order
 from common.constants_formation import PAIR_SHARED
 from planner import arc_planner
 from planner.entry_planner_octaves import register_fits
+from planner.entry_register_separation import separate_arc_targets
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -47,8 +48,10 @@ def _registers_for_entry(
     # parts ride one actuator's range, so the arc gives them identical targets S10 would refuse (lane C 2026-10-03,
     # keyboard_4_hands). Every other formation declaring apex_above is multi-body: those pairs were skipped already.
     homed: set[int] = {v for v in ordered if formation.parts[v].apex_above is not None}
-    for hi_v, lo_v in [(a, b) for a, b in zip(ordered, ordered[1:])
-                       if formation.pair_class(a, b) == PAIR_SHARED and not {a, b} <= homed]:
+    pairs = [(a, b) for a, b in zip(ordered, ordered[1:])
+             if formation.pair_class(a, b) == PAIR_SHARED and not {a, b} <= homed]
+    separate_arc_targets(register, scoring, pairs, S10_MIN_SEPARATION)
+    for hi_v, lo_v in pairs:
         # S10: non-overlap.
         if register[hi_v][0] - register[lo_v][0] < S10_MIN_SEPARATION:
             raise ValueError(

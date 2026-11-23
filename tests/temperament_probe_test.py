@@ -55,6 +55,8 @@ def check_the_probe_midi_plays_each_voice_alone_on_its_own_channel() -> None:
         events = [m for m in track if m.type in ("note_on", "note_off")]
         assert {m.channel for m in events} == {voice}
         assert [m.type for m in events] == ["note_on", "note_off"] * 24   # never two at once
+        resets = [m for m in track if m.type == "control_change"]
+        assert [(m.channel, m.control, m.value, m.time) for m in resets] == [(voice, 120, 0, 0)] * 24
         tick, onsets = 0, []
         for message in track:
             tick += message.time

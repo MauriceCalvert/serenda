@@ -410,7 +410,7 @@ def compose(
     # Every breath is vetted on its window by the checker: one that adds an ERROR is not taken (driver_breath_admit).
     all_notes = apply_breaths(
         all_notes, scoring, exempt_spans=_breath_exempt_spans(plan=plan, spans=spans, bl=bl),
-        admits=breath_admits(scoring=scoring, metre=brief.metre, spans=spans, retrieved=tuple(
+        admits=breath_admits(scoring=scoring, metre=brief.metre, spans=spans, ground=plan.ground, retrieved=tuple(
             ((c.bar - c.bars) * bl, c.bar * bl) for c in plan.cadences if c.retrieved is not None)))
     tracer.trace_render_total(total_notes=len(all_notes))
     # Plan fidelity (plan_fidelity_spec.md S7): every planned fact of a woven piece against the final notes, each

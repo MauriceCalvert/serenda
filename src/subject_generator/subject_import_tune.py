@@ -47,6 +47,12 @@ class Tune:
     pickup:  int
 
 
+def tune_sources() -> tuple[str, ...]:
+    """Available named MIDI sources for a given-tune brief."""
+    return tuple(sorted(path.stem for path in (library_root(SUBJECT_LIBRARY_IMPORTED) / _SOURCES).glob("*.mid")
+                        if path.stem.isascii() and path.stem.isidentifier() and declared_key(path) is not None))
+
+
 def tune_path(name: str) -> Path:
     """The source `.mid` of the tune *name*. A name is an ASCII word, never a path."""
     assert name and name.isascii() and name.isidentifier() and not any(ch in name for ch in _PATH_CHARS), (

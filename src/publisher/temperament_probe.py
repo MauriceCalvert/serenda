@@ -46,6 +46,7 @@ _TEMPO_US: int = 500_000          # 120 bpm, so a beat is NOTE_SECONDS
 _LEAD_IN_BEATS: int = 2           # silence before the first note
 _VOICE_GAP_BEATS: int = 4         # silence between voices, for the last tails to die away
 _VELOCITY: int = 80
+_ALL_SOUND_OFF: int = 120  # stop release tails before measuring the next isolated note
 _MIDI_CHANNELS: int = 16
 
 
@@ -94,7 +95,7 @@ def probe_notes(*, compasses: Sequence[tuple[int, int]], passes: int) -> list[Pr
 
 def probe_midi(notes: Sequence[ProbeNote]) -> mido.MidiFile:
     """The probe as a multitrack MIDI file: a tempo track, then one track per voice in index
-    order, each note on its voice's channel and released as the next one starts."""
+    order, each note on its voice's channel. Stop its release tail before the next attack."""
     voices: int = max(n.voice for n in notes) + 1
     mid: mido.MidiFile = mido.MidiFile(type=1, ticks_per_beat=_PPQ)
     mid.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=_TEMPO_US, time=0)]))
@@ -105,8 +106,9 @@ def probe_midi(notes: Sequence[ProbeNote]) -> mido.MidiFile:
             track.append(mido.Message("note_on", channel=voice, note=note.key,
                                       velocity=_VELOCITY, time=note.onset_tick - tick))
             track.append(mido.Message("note_off", channel=voice, note=note.key, velocity=0,
-                                      time=_PPQ))
-            tick = note.onset_tick + _PPQ
+                                      time=_PPQ - 1))
+            track.append(mido.Message("control_change", channel=voice, control=_ALL_SOUND_OFF, value=0, time=0))
+            tick = note.onset_tick + _PPQ - 1
         assert track, f"voice {voice + 1} has no probe notes; the voices must be 0..{voices - 1}"
         mid.tracks.append(track)
     return mid

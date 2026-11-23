@@ -18,11 +18,12 @@ from checker.piece_checker import check_piece
 from checker.piece_checker_faults import PieceSpan
 from common.constants_piece import PIECE_CADENCE_SPAN_PREFIX
 from common.domain import FormalPlan, Note, Scoring
+from common.domain_ground import PlannedGround
 from weave.weave_rest_window import clip_window
 
 
 def breath_admits(*, scoring: Scoring, metre: tuple[int, int], spans: list[PieceSpan],
-                  retrieved: tuple[tuple[Fraction, Fraction], ...]) -> Callable[[list[Note], Note, Note], bool]:
+                  retrieved: tuple[tuple[Fraction, Fraction], ...], ground: PlannedGround | None = None) -> Callable[[list[Note], Note, Note], bool]:
     """The predicate ``apply_breaths`` reads (module docstring): (the stream, a note, its release) -> admitted."""
     bar: Fraction = Fraction(metre[0], metre[1])
     pairs = formation_scope(scoring.formation)
@@ -37,6 +38,8 @@ def breath_admits(*, scoring: Scoring, metre: tuple[int, int], spans: list[Piece
 
     def admits(stream: list[Note], old: Note, new: Note) -> bool:
         assert any(n is old for n in stream), f"the breath releases a note the stream does not hold: {old}"
+        if ground is not None and old.voice == ground.voice and ground.overlaps(old.onset, old.duration):
+            return False
         window: list[Note] = clip_window(stream, (old.onset, old.onset + old.duration), bar)
         return not errors([new if n is old else n for n in window]) - errors(window)
 

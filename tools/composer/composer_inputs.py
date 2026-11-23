@@ -14,10 +14,12 @@ from mix.consort import load_consort
 from mix.consort_layouts import CONSORTS_DIR, consort_document
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from planner.peer_rhythm_source import profiled_metres
+from composer_tune_frame import tune_frame
+from subject_generator.subject_import_tune import tune_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIEF_KEYS = {"genre", "consort", "seed", "home_key", "title", "intricacy",
-              "metre", "ornamentation", "playback_tempo_bpm", "duration_seconds", "voice_count", "consort_layout"}
+              "metre", "ornamentation", "playback_tempo_bpm", "duration_seconds", "voice_count", "consort_layout", "tune"}
 
 
 def read_yaml(path: Path) -> dict:
@@ -38,6 +40,8 @@ def resolve_input(data: dict) -> dict:
     assert type(seed) is int and 1000 <= seed <= 9999, "Seed must be between 1000 and 9999."
     key = brief.get("home_key")
     assert key is None or isinstance(key, str) and key.removesuffix("m") in KEY_PC, "Choose a valid key."
+    if (name := brief.get("tune")) is not None:
+        brief.update(tune_frame(name, tuple(brief.get("metre") or _resolve(brief).metre)))
     return brief
 
 
@@ -107,6 +111,7 @@ def preview(data: dict) -> dict:
         "voice_count": resolved.voice_count,
         "voice_counts": preset.get("voice_counts", [resolved.voice_count]),
         "form": resolved.composition_model,
+        "tunes": tune_sources() if resolved.composition_model == "cantus_variation" else (),
         "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
         "subject": subject,
         "warning": warning,
@@ -115,16 +120,17 @@ def preview(data: dict) -> dict:
 
 def compose_brief(data: dict, uploads: Path) -> dict:
     brief = resolve_input(data)
+    resolved = _resolve(brief)
+    assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."
     token = data.get("import_token")
     if token:
         imported = registered_subject(token, uploads)
-        resolved = _resolve(brief)
         assert imported["frame"] == subject_frame(resolved) and imported["key"] == resolved.home_key, (
             "Key or subject frame changed. Choose the custom MIDI again.")
         return {**brief, "subject_stem": imported["stem"], "subject_library": "imported",
                 "subject_length_bars": resolved.subject_length_bars}
     preset = read_yaml(GENRES_DIR / f"{brief['genre']}.yaml")
-    draw = prize_draw(brief=brief, resolved=_resolve(brief), preset=preset)
+    draw = prize_draw(brief=brief, resolved=resolved, preset=preset)
     if draw is None:
         return brief
     return {**brief, "subject_prizes_only": True, "subject_length_bars": draw[0]}
