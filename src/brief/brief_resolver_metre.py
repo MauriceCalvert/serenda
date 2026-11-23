@@ -68,6 +68,9 @@ def metre_palette(
     }
     pool: tuple[tuple[int, int], ...] = mined_metres(str(merged.get("schedule_type", "") or ""))
     profiled = profiled_metres()
+    assert pool or declared[1] != 16, (
+        "A sixteenth-denominator metre needs a genre figure pool with compatible material."
+    )
     renderable: tuple[tuple[int, int], ...] = (
         tuple(m for m in pool if m in profiled and m not in excluded) if pool
         else ((declared[0], declared[1]),)

@@ -301,3 +301,13 @@ def check_8_4_has_no_cadence_template() -> None:
     dead cadences were removed -- loading one throws, guarding against re-adding cruft."""
     with pytest.raises(AssertionError):
         load_cadence_template(CADENCE_TEMPLATES_PATH, "cadenza_finale", (8, 4))
+
+
+def check_a_genre_without_a_figure_pool_cannot_pin_compound_sixteenths() -> None:
+    with pytest.raises(AssertionError, match="genre figure pool"):
+        _draw({"metre": [12, 16]}, 1002, surface=None, brief={"metre": [12, 16]})
+
+
+def check_18_16_is_not_available_without_a_corpus_profile() -> None:
+    with pytest.raises(AssertionError, match="cannot compose in"):
+        _draw(_MOTION, 1002, brief={"metre": [18, 16]})
