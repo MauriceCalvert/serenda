@@ -28,16 +28,17 @@ def _span(*, voices, candidates, home_seat, event_target=None) -> DPSpan:
 
 
 def _chain_value(spans, states):
-    cost = seatsum = idxsum = 0
+    exceptions = cost = seatsum = idxsum = 0
     prev = None
     for span, state in zip(spans, states):
         seats = _seats(span, state)
-        node, ss, isum = _span_value(span, state, seats)
+        penalty, node, ss, isum = _span_value(span, state, seats)
+        exceptions += penalty
         cost += node + (_edge_cost(prev, seats) if prev is not None else 0)
         seatsum += ss
         idxsum += isum
         prev = seats
-    return (cost, seatsum, idxsum)
+    return (exceptions, cost, seatsum, idxsum)
 
 
 def _brute(spans):
@@ -98,6 +99,15 @@ def check_event_target_pulls_the_seat_and_matches_bruteforce() -> None:
     assert solve_placements((home,))[0][0] == 60            # home alone -> nearest candidate
     assert solve_placements((pulled,))[0][0] == 72          # the event target overrides the home
     assert solve_placements((pulled,)) == _brute((pulled,))
+
+
+def check_nominal_support_is_preferred_over_a_complete_reachable_chain() -> None:
+    before = _span(voices=(1,), candidates={1: (35,)}, home_seat={1: 35})
+    after = replace(_span(voices=(1,), candidates={1: (37, 49)}, home_seat={1: 49}),
+                    bars=(2,), nominal_seats={1: (49,)})
+    assert solve_placements((before, after)) == ({1: 35}, {1: 49})
+    bounded = replace(after, edge_admissible=lambda prior, arrival: abs(arrival[1] - prior[1]) <= 13)
+    assert solve_placements((before, bounded)) == ({1: 35}, {1: 37})
 
 
 def check_tie_break_is_total() -> None:

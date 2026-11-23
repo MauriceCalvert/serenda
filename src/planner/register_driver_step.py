@@ -60,11 +60,13 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     events = classify_events(figurations=plan.figurations, entries=plan.entries,
                              episodes=plan.episodes, grid=plan.harmonic_grid,
                              total_bars=plan.total_bars, bar_length=plan.bar_length)
+    artefact = load_register_frame(slice_name=slice_dir)
+    m4 = reach_bounds_by_voice(artefact=artefact, scoring=scoring)
     script = solve_register_script(frame=frame, events=events, figurations=plan.figurations,
                                    entries=plan.entries, episodes=plan.episodes,
                                    grid=plan.harmonic_grid, scoring=scoring,
                                    total_bars=plan.total_bars, bar_length=plan.bar_length,
-                                   pair=pair)
+                                   pair=pair, reach_bounds=m4 if plan.figurations else None)
     # PRESENCE (prelude_voices.md S4.5, S1.4 B3): the solved script keeps the texture's seats -- the runner
     # unscripted, a non-runner None exactly where its seat is T. Asserted HERE, before the ledger and the first
     # validate, so a presence defect is named by its own rule and never first enters the ladder as a `reentry`
@@ -72,8 +74,6 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     # rungs only trim candidates or edit events, so its script keeps presence by construction. Vacuous where no
     # figuration span exists (the imitative chain); the canon path returned above.
     assert_presence(script=script, figurations=plan.figurations)
-    artefact = load_register_frame(slice_name=slice_dir)
-    m4 = reach_bounds_by_voice(artefact=artefact, scoring=scoring)
     ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,
                                m4_bounds=m4, bar_length=plan.bar_length, figurations=plan.figurations,
                                grid=plan.harmonic_grid)

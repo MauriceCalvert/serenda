@@ -7,8 +7,9 @@ wherever the plan's walk seat does not clear the figure's root by FIGURATION_SUP
 `reoctave`). S1.3 moves that decision into the plan: a walk seat that does not clear its runner is INADMISSIBLE where
 it is chosen (the C11 `DPSpan.admissible` hook), on EVERY chord window of the bar. The walk prefers the nominal
 reach-window seats (`register_script_costs.nominal_octaves`). An ordinary spun support also admits instrumental
-root seats for its first window by the same physical root rule already used by its later windows. It ranks the
-nominal seats first and tests both sets against the same apex and runner clearance before choosing a lane.
+root seats for its first window by the same physical root rule already used by its later windows. The register solve ranks
+complete chains by the number of non-nominal seats before its semitone costs. Both sets obey the same apex and
+runner clearance rules.
 
   runner_roots           the runner's (the figure's) PLANNED root MIDI per spun (bar, window), read from the line-plan
                          door (`support_seat.planned_runner_root`, the bar's shift included; figure_memory.md S3.4) --

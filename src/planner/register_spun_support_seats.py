@@ -16,8 +16,8 @@ from theory.grid_harmony import slot_at
 def spun_support_bar(*, spec: FigurationSpec, frame: RegisterFrame, scoring: Scoring, grid: HarmonicGrid,
                      bar_length: Fraction, bar: int, runners: Mapping[tuple[int, int], int],
                      reach: tuple[int, int], home: float) -> DPSpan:
-    """The most preferred feasible tier for a support lane. The original full-excursion
-    model ranks first. Roots for the bounded support are judged by the same hard rules."""
+    """The complete physical candidate set for a support lane. The original full-excursion
+    seats are preferred by the whole-chain solve. Both sets obey the same hard rules."""
     part = texture_of(spec=spec).principal
     instrument = scoring.assignments[part]
     slot = slot_at(grid=grid, onset=(bar - 1) * bar_length)
@@ -33,7 +33,8 @@ def spun_support_bar(*, spec: FigurationSpec, frame: RegisterFrame, scoring: Sco
         apex_hook(frame=frame, voice=part, bar=bar, window=windows),
         principal_runner_hook(spec=spec, scoring=scoring, bar=bar, grid=grid, bar_length=bar_length, runners=runners))
     nominal = tuple(midi for _octave, midi in roomy if midi in available)
-    supported = nominal if any(not admit({part: midi}) for midi in nominal) else available
-    return DPSpan(bars=(bar,), voices=(part,), candidates={part: supported},
-                  home_seat={part: clamped_home(home_centre=home, reach=reach, candidates=supported)},
-                  window={part: {midi: windows[midi] for midi in supported}}, admissible=admit)
+    preferred = nominal if any(not admit({part: midi}) for midi in nominal) else available
+    return DPSpan(bars=(bar,), voices=(part,), candidates={part: available},
+                  home_seat={part: clamped_home(home_centre=home, reach=reach, candidates=preferred)},
+                  window={part: {midi: windows[midi] for midi in available}}, admissible=admit,
+                  nominal_seats={part: nominal})

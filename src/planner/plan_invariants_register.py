@@ -17,6 +17,7 @@ from fractions import Fraction
 from common.domain import Scoring
 from common.domain_register import BarWindow, RegisterFrame, RegisterScript, event_bar
 from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, SeamRow
+from planner.register_reach_rules import reach_admits
 
 
 def validate_register_plan(*, ledger: tuple[SeamRow, ...], script: RegisterScript,
@@ -46,7 +47,7 @@ def _reach(*, ledger: tuple[SeamRow, ...], script: RegisterScript,
         if before is None or after is None:
             continue
         delta = abs(after.target - before.target)
-        if delta > row.bound:
+        if not reach_admits(before=before.target, after=after.target, bound=row.bound):
             out.append(f"reach v{row.voice} bar {bar}: {delta} > {row.bound} ({row.seam_type})")
     return out
 

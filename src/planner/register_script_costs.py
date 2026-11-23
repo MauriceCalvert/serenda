@@ -60,6 +60,7 @@ class DPSpan:
     admissible: Callable[[Mapping[int, int]], tuple[str, ...]] | None = None
     edge_admissible: Callable[[Mapping[int, int], Mapping[int, int]], bool] | None = None
     free_voices: tuple[int, ...] | None = None
+    nominal_seats: dict[int, tuple[int, ...]] = field(default_factory=dict)
     # (KB3.8a.2's joint secondary nodes -- `chord_window`, `secondaries`, and KB3.8b's named `edge_rows` -- went with
     # KB3's dark code, WONTFIX 2026-10-06, deleted 2026-10-07: no span seats a secondary.)
 

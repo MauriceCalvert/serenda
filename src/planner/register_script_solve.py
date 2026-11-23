@@ -31,8 +31,8 @@ semitones WIDER, while Bach's own gap swings ~14 semitones inside one piece. The
 steadiness for the seat to deliver, and no reading of the gap -- as a cost here, or as a target
 at S4 -- is to be re-proposed off Bob's sentence alone.
 
-The tie-break is the TOTAL lexicographic order (total_cost, seat-sum,
-index-sum) -- all three additive, so Viterbi keeps optimal substructure and the result matches
+The TOTAL lexicographic order is (non-nominal seat count, total cost, seat-sum,
+index-sum) -- all four additive, so Viterbi keeps optimal substructure and the result matches
 brute-force exactly (E005 property test). Deterministic, integer, RNG-free (A005). A tacet gap
 (a voice absent between two spans) has NO seam edge -- re-entry is an entry event, not a
 continuation (design S4.3). A bar whose walk the texture seats T (a D.solo's, prelude_voices.md
@@ -58,6 +58,8 @@ from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubj
                            HarmonicGrid, Scoring)
 from common.domain_register import BarWindow, RegisterEvent, RegisterFrame, RegisterScript
 from planner.register_later_windows import with_later_windows
+from planner.register_rank_bounds import ReachBounds
+from planner.register_reach_rules import bind_reach_edges, edge_evidence
 from planner.register_script_costs import DPSpan
 from planner.register_script_costs_spans import build_dp_spans
 
@@ -67,15 +69,16 @@ def _seats(span: DPSpan, state: tuple[int, ...]) -> dict[int, int]:
 
 
 def _span_value(span: DPSpan, state: tuple[int, ...],
-                seats: dict[int, int]) -> tuple[int, int, int]:
-    """(node cost over the span's FREE voices, seat-sum, index-sum): the tie-breaks read every seat."""
+                seats: dict[int, int]) -> tuple[int, int, int, int]:
+    """(non-nominal seats, free voices' node cost, seat-sum, index-sum)."""
     free = span.voices if span.free_voices is None else span.free_voices
     node = sum(abs(seats[v] - span.home_seat[v]) for v in free)
     node += sum(abs(seats[v] - span.event_target[v])
                 for v in free if v in span.event_target)
     node += sum(max(0, span.window[v][seats[v]][1] - span.ceiling[v])
                 for v in free if v in span.ceiling)
-    return (node, sum(seats.values()), sum(state))
+    non_nominal = sum(seats[voice] not in choices for voice, choices in span.nominal_seats.items())
+    return (non_nominal, node, sum(seats.values()), sum(state))
 
 
 def _edge_cost(seats_a: dict[int, int], seats_b: dict[int, int]) -> int:
@@ -118,15 +121,15 @@ def _edge_allowed(span: DPSpan, prev: dict[int, int], cur: dict[int, int]) -> bo
 
 
 def _best_entry(*, prior: dict, span: DPSpan, seats: dict[int, int],
-                value: tuple[int, int, int]) -> tuple | None:
+                value: tuple[int, int, int, int]) -> tuple | None:
     """The cheapest (total, predecessor state) into *seats* over the transitions `edge_admissible` allows,
     under the total lexicographic tie-break; None when it allows none (the state is unreachable)."""
     best: tuple | None = None
     for pstate, (pval, pseats, _b) in prior.items():
         if span.edge_admissible is not None and not _edge_allowed(span, pseats, seats):
             continue
-        total = (pval[0] + _edge_cost(pseats, seats) + value[0],
-                 pval[1] + value[1], pval[2] + value[2])
+        total = (pval[0] + value[0], pval[1] + _edge_cost(pseats, seats) + value[1],
+                 pval[2] + value[2], pval[3] + value[3])
         if best is None or (total, pstate) < (best[0], best[1]):
             best = (total, pstate)
     return best
@@ -143,7 +146,8 @@ def solve_placements(spans: tuple[DPSpan, ...]) -> tuple[dict[int, int], ...]:
     tables.append(first)
     for prev_span, span in zip(spans, spans[1:]):
         cur: dict = {}
-        for state in _states(span):
+        states = _states(span)
+        for state in states:
             seats = _seats(span, state)
             best = _best_entry(prior=tables[-1], span=span, seats=seats, value=_span_value(span, state, seats))
             if best is not None:
@@ -151,7 +155,9 @@ def solve_placements(spans: tuple[DPSpan, ...]) -> tuple[dict[int, int], ...]:
         assert cur, (
             f"register DP (L030): no admissible transition from bars {prev_span.bars} into bars {span.bars} "
             f"(voices {span.voices}) -- the span's edge_admissible hook refused every seat pair. The plan "
-            f"cannot join these spans; refuse it upstream, never seat outside the hook.")
+            f"cannot join these spans; refuse it upstream, never seat outside the hook. " +
+            edge_evidence(prior=tables[-1], span=span,
+                          arrivals=(_seats(span, state) for state in states), arrival_count=len(states)))
         tables.append(cur)
     return _backtrack(spans=spans, tables=tables)
 
@@ -171,7 +177,8 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
                           figurations: list[FigurationSpec], entries: list[EntrySpec],
                           episodes: list[EpisodeSpec], grid: HarmonicGrid | None,
                           scoring: Scoring, total_bars: int, bar_length: Fraction,
-                          pair: GeneratedSubjectPair | None = None) -> RegisterScript:
+                          pair: GeneratedSubjectPair | None = None,
+                          reach_bounds: ReachBounds | None = None) -> RegisterScript:
     """Solve the whole-piece per-bar per-voice register script over the span chain, and state each split
     spun bar's later principal windows on it (`register_later_windows`, S1.0 C12).
 
@@ -181,6 +188,8 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
     spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
                            episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length,
                            pair=pair)
+    if reach_bounds is not None:
+        spans = bind_reach_edges(spans=spans, events=events, bar_length=bar_length, bounds=reach_bounds)
     script = assemble_script(spans=spans, chosen=solve_placements(spans), events=events, scoring=scoring,
                              total_bars=total_bars)
     return with_later_windows(script=script, figurations=figurations, grid=grid, scoring=scoring,

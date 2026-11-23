@@ -20,18 +20,12 @@ from fractions import Fraction
 
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
-from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript, event_bar
+from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript
 from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
 from planner.register_principal_clearance import runner_roots
 from planner.register_rank_bounds import ReachBounds
+from planner.register_reach_rules import seam_type
 from register.span_frame import texture_of
-
-
-def _seam_type(*, bar: int, events: tuple[RegisterEvent, ...], bar_length: Fraction) -> str:
-    for event in events:
-        if event_bar(onset=event.onset, bar_length=bar_length) == bar:
-            return event.kind
-    return "continuation"
 
 
 def _reach_rows(*, script: RegisterScript, events: tuple[RegisterEvent, ...],
@@ -42,7 +36,7 @@ def _reach_rows(*, script: RegisterScript, events: tuple[RegisterEvent, ...],
             before, after = windows[bar - 2], windows[bar - 1]
             if before is None or after is None or before == after:
                 continue                       # tacet or unchanged -> re-entry / no seam
-            seam = _seam_type(bar=bar, events=events, bar_length=bar_length)
+            seam = seam_type(bar=bar, events=events, bar_length=bar_length)
             out.append(SeamRow(kind="reach", boundary=(bar - 1) * bar_length, seam_type=seam,
                                voice=voice, pair=None, proof="geometry", exit_mode="hull",
                                bound=m4_bounds[voice][seam]))
