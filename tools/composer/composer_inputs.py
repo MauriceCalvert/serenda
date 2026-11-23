@@ -84,7 +84,10 @@ def preview(data: dict) -> dict:
     brief = resolve_input(data)
     brief, resolved, binding_warning = preview_binding(brief, resolve=_resolve)
     preset = read_yaml(GENRES_DIR / f"{resolved.genre}.yaml")
-    consorts = consort_options(brief, resolved.voice_count, resolve=_resolve)
+    counts = preset.get("voice_counts", [resolved.voice_count])
+    scoring_by_count = {count: consort_options(brief, count, resolve=_resolve) for count in counts}
+    consorts = scoring_by_count[resolved.voice_count]
+    selected_consort = resolved.consort
     try:  # lawcheck: L001 show the resolver's prize refusal while keeping the controls editable
         option = next(prize_options(brief=brief, resolved=resolved), None)
         subject, warning = (option.subject if option else None), ""
@@ -106,11 +109,13 @@ def preview(data: dict) -> dict:
         "metre": "/".join(map(str, resolved.metre)),
         "metres": _eligible_metres(brief, resolved),
         "ornament": resolved.ornamentation,
-        "consorts": list(consorts),
+        "consorts": sorted({name for options in scoring_by_count.values() for name in options}),
+        "consort_voice_counts": {name: [count for count, options in scoring_by_count.items() if name in options]
+                                 for options in scoring_by_count.values() for name in options},
         "consort_layouts": consorts,
         "consort_layout": resolved.consort_layout,
         "voice_count": resolved.voice_count,
-        "voice_counts": preset.get("voice_counts", [resolved.voice_count]),
+        "voice_counts": [count for count in counts if selected_consort in scoring_by_count[count]] or [resolved.voice_count],
         "form": resolved.composition_model,
         "tunes": tune_sources() if resolved.composition_model == "cantus_variation" else (),
         "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),

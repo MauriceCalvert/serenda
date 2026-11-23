@@ -126,6 +126,13 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
     merged: dict = {**genre_file, **brief}
     if "consort" in brief and brief["consort"] != genre_file.get("consort") and "consort_layout" not in brief:
         merged.pop("consort_layout", None)
+    if "voice_counts" in genre_file and "voice_count" in brief and "consort_layout" not in brief:
+        from mix.consort_layouts import resolve_layout
+        default_layout = merged.get("consort_layout")
+        if default_layout is not None:
+            _, layout = resolve_layout(merged["consort"], layout=default_layout)
+            if len(layout["voices"]) != brief["voice_count"]:
+                merged.pop("consort_layout")
     # Older written briefs recorded a null legacy lock beside the general canon spec.
     if brief.get("canon") is None and brief.get("canon_spec") is not None:
         merged["canon"] = genre_file.get("canon")

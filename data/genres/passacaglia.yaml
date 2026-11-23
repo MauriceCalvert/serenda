@@ -1,7 +1,7 @@
 occasion: passacaglia
 form: ground_variation
 metre: [3, 4]
-voice_count: 3
+voice_counts: [3, 4]
 consort: organ
 consort_layout: ground
 ground: [1, 7, 6, 5]

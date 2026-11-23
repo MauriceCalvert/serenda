@@ -210,7 +210,7 @@ function applyPreview(data, consort, tune) {
   $("voices").options[0].remove();
   choices("consort_layout", data.consort_layouts?.[consort] || [], data.consort_layout || "");
   const names = {four_hands:"One harpsichordist, flexible hands", four_duo:"Two harpsichordists",
-    three_fixed:"Fixed hands", four_fixed:"Fixed hands", two_hands:"Two hands"};
+    three_fixed:"Fixed hands", four_fixed:"Fixed hands", two_hands:"Two hands", toccata:"Two manuals and pedal"};
   for (const option of $("consort_layout").options)
     option.textContent = names[option.value] || option.value.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
   const automaticKey = data.form === "imitative";
@@ -265,8 +265,12 @@ async function refresh(reroll, saved = null, selection = {}) {
 $("genre").onchange = () => { choices("variant",[]); choices("consort",[]); choices("affect",[]); choices("tune",[]); refresh(true); };
 $("variant").onchange = () => refresh(false, null, {consort:"", affect:""});
 $("affect").onchange = () => refresh(false, null, bindingSelection());
-$("consort").onchange = () => refresh($("variant").value !== "auto", null, {voice_count:Number($("voices").value)});
-$("voices").onchange = () => refresh(false, null, {consort:"", voice_count:Number($("voices").value)});
+$("consort").onchange = () => {
+  const counts = defaults?.consort_voice_counts?.[$("consort").value] || [];
+  const current = Number($("voices").value);
+  refresh($("variant").value !== "auto", null, {voice_count:counts.includes(current) ? current : counts[0]});
+};
+$("voices").onchange = () => refresh(false, null, {voice_count:Number($("voices").value)});
 $("consort_layout").onchange = () => refresh(false, null, bindingSelection());
 function bindingSelection() {
   return {voice_count:Number($("voices").value) || undefined, consort_layout:$("consort_layout").value};

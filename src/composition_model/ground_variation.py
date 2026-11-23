@@ -40,7 +40,7 @@ class GroundVariationModel(SectionalModel):
         tracer: Tracer = NULL_TRACER, register_frame: RegisterFrame | None,
     ) -> PlanSpans:
         parts = section_parts(scoring=scoring)
-        assert len(parts.inner) == 1, "the ground variation requires two upper parts and one foundation"
+        assert len(parts.inner) in (1, 2), "the ground variation requires two or three upper parts and one foundation"
         assert key_journey == [(1, brief.home_key)], "the ground variation requires a single home key"
         assert len(cadences) == 1, "the ground variation requires a single terminal cadence"
         degrees = brief.ground_degrees
@@ -56,7 +56,7 @@ class GroundVariationModel(SectionalModel):
             authored=frozenset(range(1, self.body_bars(brief=brief) + 1)), tracer=tracer)
         spans = variation_spans(specs=specs, ground=ground, grid=grid, parts=parts, scoring=scoring, rng=content_rng)
         tail = spans[-1].chordal
-        assert tail is not None, "the full ground and both upper parts must lead into the close"
+        assert tail is not None, "the full ground and upper parts must lead into the close"
         final = replace(cadences[-1], gather_target={voice: tail.last(voice) for voice in scoring.assignments})
         tracer.trace_decision(f"Ground: part {ground.voice}, {ground.cycles} cycles of {ground.motif}, exact")
         return PlanSpans(entries=[], episodes=[], figurations=spans, harmonic_grid=grid,

@@ -11,6 +11,7 @@ from common.domain_model_parts import PITCH_CLASSES
 from common.section_parts import SectionParts
 from composition_model.ground_variation_form import _CYCLE_BARS
 from composition_model.ground_variation_seat import seat_manuals
+from composition_model.ground_variation_support import support_line
 from rng import RngSource
 from theory.grid_harmony import slot_at
 
@@ -97,6 +98,13 @@ def variation_spans(
                                         upper_instrument=upper_inst, inner_instrument=inner_inst)
             lines[parts.lead].extend(upper)
             lines[parts.inner[0]].extend(inner)
+            if len(parts.inner) == 2 and inner:
+                support = parts.inner[1]
+                lines[support].extend(support_line(event=event, upper=upper, inner=inner,
+                                                   slot=slot_at(grid=grid, onset=event[0]),
+                                                   instrument=scoring.assignments[support],
+                                                   answer=upper[(index + bar_index) % len(upper)],  # lawcheck: L028 -- rotate the answering accent
+                                                   closing=index == len(specs) - 1))
         chordal = ChordalPlan(witness=f"ground cycle {index + 1}", strikes=tuple(strikes),
                              lines={voice: tuple(notes) for voice, notes in lines.items() if notes},
                              suspensions=(), cost=0, tried=0, fallbacks=())

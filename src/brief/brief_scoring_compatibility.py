@@ -1,6 +1,6 @@
 """Admit bindings against the resolved form and surface's physical requirements."""
 
-from common.constants import INSTRUMENTS_DIR
+from common.constants import INSTRUMENTS_DIR, NOTATION_MAX_NATIVES
 from common.constants_formation import HOME_KINDS_DRAWN
 from common.domain_brief import ResolvedBrief
 from common.domain_formation_binding import FormationBinding
@@ -22,6 +22,8 @@ def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding
     sectional = brief.composition_model == "sectional"
     if brief.composition_model == "manual_pedal" and not _has_manual_pedal_roles(binding):
         raise IncompatibleScoring("This form needs distinct actuators for the two manual lines and an assigned bass actuator.")
+    if brief.composition_model == "ground_variation" and brief.voice_count == 4:
+        _assert_four_part_ground(binding)
     if not grips and not sectional:
         return
     scoring = scoring_from_formation(binding)
@@ -52,3 +54,20 @@ def _has_manual_pedal_roles(binding: FormationBinding) -> bool:
                          if actuator.name in row.actuators and actuator.span is not None}
     return (all(manuals.values())
             and any(upper != lower for upper in manuals[roles.lead] for lower in manuals[roles.inner[-1]]))
+
+
+def _assert_four_part_ground(binding: FormationBinding) -> None:
+    """The repeating foundation has its own player or actuator throughout a four-part ground."""
+    if any(len(body.order) > NOTATION_MAX_NATIVES and not body.staff_of
+           for body in binding.formation.bodies):
+        raise IncompatibleScoring("A four-voice ground needs an explicit staff assignment for bodies with more than two parts.")
+    foundation = binding.formation.foundation()
+    part = binding.formation.parts[foundation]
+    actuators = set(binding.rows[foundation].actuators)
+    shared = any(
+        other.body == part.body and (not actuators or actuators.intersection(row.actuators))
+        for index, (other, row) in enumerate(zip(binding.formation.parts, binding.rows, strict=True))
+        if index != foundation
+    )
+    if shared:
+        raise IncompatibleScoring("A four-voice ground needs its own player or actuator for the repeating bass.")
