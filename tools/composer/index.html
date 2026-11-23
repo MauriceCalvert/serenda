@@ -6,13 +6,28 @@
 :root{font:15px "Segoe UI",sans-serif;color:#242821;background:#f4f4eb;--width:330px}
 *{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:var(--width) 8px minmax(0,1fr);height:100dvh}
 aside{overflow:auto;background:#fbfaf1;padding:18px}h1{font:30px Georgia;margin:0 0 15px}fieldset{border:0;border-top:1px solid #d7d9ca;margin:0 0 15px;padding:9px 0 0}legend{font:20px Georgia;padding-right:8px}
-.field{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;margin:6px 0}.inline{display:flex;gap:5px;min-width:0}.inline input{min-width:0}#subject+button{flex-shrink:0;white-space:nowrap}.field:has(#subject){grid-template-columns:minmax(0,1fr);gap:4px}
+.field{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;margin:6px 0}.inline{display:flex;gap:5px;min-width:0}.inline input{min-width:0}.field:has(#subject){grid-template-columns:minmax(0,1fr);gap:4px}
 input:not([type=checkbox]),select,button{font:inherit;padding:6px 8px;border:1px solid #b5bcaa;border-radius:4px;background:#fffef9;color:inherit;min-width:0}input:not([type=checkbox]),select{width:100%}button{cursor:pointer}button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}
 #compose{background:#25483c;color:white}.checks{display:grid;grid-template-columns:1fr 1fr;gap:5px}.checks label{display:flex;align-items:center;gap:6px}
 #divider{background:#d7d9ca;cursor:col-resize;touch-action:none}main{display:flex;flex-direction:column;min-height:0}nav{display:flex;flex-wrap:wrap;gap:4px;padding:12px 16px;border-bottom:1px solid #d7d9ca}nav button[aria-selected=true]{background:#25483c;color:white}
 .panel{flex:1;min-height:0;margin:0;overflow:auto;padding:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere} iframe{width:100%;height:100%;border:0}canvas{width:100%;height:min(60vh,580px);display:block;background:#fffef9}.rollbar{display:flex;gap:10px;align-items:center;margin:0 0 12px}
 #tooltip{position:fixed;z-index:5;pointer-events:none;max-width:min(310px,90vw);padding:8px 10px;background:#202c25;color:white;border-radius:4px;box-shadow:0 2px 8px #0003}
 [hidden]{display:none!important}:focus-visible{outline:2px solid #39775c;outline-offset:2px}
+#subject-panel{padding:0}.subject-layout{display:grid;grid-template-columns:minmax(180px,27%) minmax(0,1fr);min-height:100%}
+.subject-library{border-right:1px solid #d7d9ca;background:#fbfaf1;padding:16px;min-width:0}
+.subject-library details details{margin-left:14px}.subject-library summary{padding:6px 0;cursor:pointer}
+.subject-library button{display:block;width:100%;margin:3px 0;text-align:left;overflow-wrap:anywhere}
+.subject-library button[aria-pressed=true]{color:white;background:#25483c}.subject-content{padding:16px;min-width:0}
+.subject-heading,.subject-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.subject-heading{justify-content:space-between}
+#subject-panel h2,#subject-panel h3{font-family:Georgia;font-weight:400;margin:0 0 10px;overflow-wrap:anywhere}
+#subject-panel h3{margin-top:16px}#subject-panel p{margin:0 0 8px}#subject-panel [data-play]{background:#25483c;color:white}
+#subject-panel dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px;margin:12px 0;padding:9px 0;border-block:1px solid #d7d9ca}
+#subject-panel dt{color:#566557;font-size:13px}#subject-panel dd{margin:2px 0 0}
+#subject-panel table{width:100%;border-collapse:collapse}#subject-panel th,#subject-panel td{padding:5px 6px;border-bottom:1px solid #d7d9ca;text-align:left}
+#subject-panel [data-notes] table{table-layout:fixed;margin-bottom:6px}#subject-panel [data-notes] th{width:100px;font-weight:400}#subject-panel [data-notes] td{text-align:center}
+#subject-panel dialog{width:min(460px,calc(100% - 24px));background:#fbfaf1;border:1px solid #b5bcaa;border-radius:6px}
+#subject-panel dialog select{margin:5px 0 10px}#subject-panel [data-folder]{overflow-wrap:anywhere}
+@media(max-width:660px){.subject-layout{grid-template-columns:1fr}.subject-library{border-right:0;border-bottom:1px solid #d7d9ca}}
 </style></head>
 <body>
 <aside>
@@ -25,6 +40,27 @@ input:not([type=checkbox]),select,button{font:inherit;padding:6px 8px;border:1px
 <main><nav role="tablist" aria-label="Composition outputs"></nav>
 <pre id="pack-progress" role="status" hidden></pre>
 <pre id="messages-panel" class="panel" role="tabpanel" aria-live="polite"></pre>
+<section id="subject-panel" class="panel" role="tabpanel" aria-labelledby="subject-tab" hidden>
+  <div class="subject-layout">
+    <div class="subject-library"><h2>Subject library</h2><div data-tree>Loading subject frames…</div></div>
+    <div class="subject-content">
+      <div class="subject-heading">
+        <div><p data-frame></p><h2 data-name>Choose a subject</h2></div>
+        <div class="subject-actions"><button type="button" data-play disabled>▶ Play</button><button type="button" data-select disabled>Select</button><button type="button" data-custom disabled>Custom</button></div>
+      </div>
+      <p data-status role="status"></p>
+      <div data-details></div>
+    </div>
+  </div>
+  <dialog aria-labelledby="subject-source-title"><form method="dialog">
+    <h2 id="subject-source-title">Open subject MIDI</h2>
+    <p data-folder></p>
+    <label for="subject-source">MIDI file (.mid)</label>
+    <select id="subject-source" size="6" required></select>
+    <input type="file" data-local-midi accept=".mid" hidden>
+    <div class="subject-actions"><button type="button" data-browse>Browse elsewhere…</button><button value="cancel" formnovalidate>Cancel</button><button value="open">Open</button></div>
+  </form></dialog>
+</section>
 <section id="piano-panel" class="panel" role="tabpanel" hidden>
 <div class="rollbar"><button id="roll-play">Play</button><span id="position"></span><input id="seek" aria-label="Playback position" type="range" min="0" max="1" value="0" step="0.001"></div>
 <canvas id="roll" aria-label="Piano roll"></canvas>
@@ -35,4 +71,4 @@ input:not([type=checkbox]),select,button{font:inherit;padding:6px 8px;border:1px
 <pre id="trace-panel" class="panel" role="tabpanel" hidden></pre></main>
 <div id="tooltip" role="tooltip" hidden></div>
 <script src="/sample_bank.js"></script>
-<script src="/roll.js"></script><script src="/app.js"></script></body></html>
+<script src="/roll.js"></script><script src="/subject_tab.js"></script><script src="/app.js"></script></body></html>

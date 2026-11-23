@@ -5,7 +5,7 @@ const settingsKey = "serenda.composer.settings";
 const widthKey = "serenda.composer.width";
 const minimumSeed = 1000, maximumSeed = 9999;
 let run, previewVersion = 0, busy = false, ready = false, defaults, options;
-const tabs = {messages:"Messages",piano:"Piano roll",score:"Score",brief:"Brief",note:"Note",trace:"Trace"};
+const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",brief:"Brief",note:"Note",trace:"Trace"};
 
 const helpHoverDelayMs = 900;
 
@@ -51,16 +51,8 @@ brief("genre","Genre","select","Choose an enabled genre. This loads its form, co
 brief("consort","Consort","select","Choose the instruments and parts. A blank value uses the genre's default binding.");
 brief("seed","Seed","number","Use an integer from 1000 through 9999 to reproduce the composition. Changing a Brief selection draws a fresh value.");
 brief("tune","Tune","select","Choose the named MIDI tune to vary.");
-const subject = brief("subject","Subject","text","Shows the first automatic candidate or the accepted Custom MIDI. The written Brief names the subject that was used.");
+const subject = brief("subject","Subject","text","Shows the first automatic candidate or the subject selected in the Subject tab. The written Brief names the subject that was used.");
 subject.readOnly = true;
-const custom = document.createElement("button");
-custom.textContent = "Custom"; custom.disabled = true;
-const picker = document.createElement("input");
-picker.type = "file"; picker.accept = ".mid,.midi"; picker.hidden = true;
-const subjectBox = document.createElement("div");
-subjectBox.className = "inline"; subject.replaceWith(subjectBox); subjectBox.append(subject,custom,picker);
-custom.onclick = () => picker.click();
-help(custom, "Choose a monophonic MIDI file. The composer checks its metre, subject frame and usable counterpoint before pinning it.");
 tweak("voices","Voices","select","Choose the number of musical parts the genre supports. One keyboard player can play several voices.");
 tweak("consort_layout","Layout","select","Choose a hand, manual or player assignment for this keyboard and voice count.");
 tweak("key","Key","select","Auto lets an imitative form plan in an eligible key. Selecting a tonic pins it in the chosen mode.");
@@ -142,6 +134,8 @@ function activate(tab) {
   }
   if ($("render-download")) $("render-download").hidden = tab !== "messages";
   $("pack-progress").hidden = tab !== "messages" || !$("pack-progress").textContent;
+  if (tab === "subject") { stopPlayback(); subjectBrowser.open(); }
+  else subjectBrowser.stop();
   if (tab === "piano") drawRoll(currentPosition());
 }
 function message(text, show = true) {
@@ -169,8 +163,8 @@ function update() {
   $("consort").disabled ||= !defaults?.consorts.length;
   $("consort_layout").disabled ||= (defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2;
   $("mode").disabled ||= $("key").value === "auto";
-  $("intricacy").disabled ||= defaults?.form !== "imitative" || !!options?.import_token;
-  custom.disabled = busy || defaults?.form !== "imitative";
+  $("intricacy").disabled ||= defaults?.form !== "imitative" || !!options;
+  subjectBrowser.update();
   $("render").disabled ||= !$("humanise").checked;
   $("play").disabled = busy || !ready;
   $("roll-play").disabled = busy || !ready;
@@ -279,7 +273,7 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
       defaults = {...defaults, key:result.key, mode:result.mode};
     }
     subject.value = options?.filename || result.subject || "";
-    if (result.warning && !options?.import_token) message(result.warning);
+    if (result.warning && !options) message(result.warning);
     saveSettings();
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
@@ -297,28 +291,21 @@ function request() {
     duration_seconds:match ? Number(match[1])*60+Number(match[2]) : null,
     ...Object.fromEntries(["humanise","render","video","score","annotate"].map(id => [id,$(id).checked]))};
 }
-picker.onchange = async () => {
-  const file = picker.files[0]; picker.value = "";
-  if (!file) return;
-  try {
-    if (file.size > 131072) throw new Error("Choose a MIDI file up to 128 KiB.");
-    const brief = request();
-    busy = true; update(); message("Validating "+file.name+"\u2026");
-    const midi = Array.from(new Uint8Array(await file.arrayBuffer()));
-    const seed = drawSeed();
-    const autoKey = brief.home_key === "auto";
-    if (autoKey) brief.home_key = keyName(defaults.key, defaults.mode);
-    options = await api("/subject",{...brief,midi,filename:file.name,seed});
-    if (autoKey) {
-      $("key").value = defaults.key;
-      $("mode").value = defaults.mode;
-    }
-    $("seed").value = seed; subject.value = options.filename;
-    saveSettings();
-    message("Accepted "+options.filename);
-  } catch (error) { message(error.message); }
-  finally { busy = false; update(); }
-};
+function subjectBrief() {
+  const auto = homeKey() === "auto";
+  return {...selected(), ...bindingSelection(), home_key:auto ? keyName(defaults.key, defaults.mode) : homeKey(),
+    metre:$("metre").value.split("/").map(Number)};
+}
+function applySubjectSelection({home_key, ...selection}) {
+  if (homeKey() === "auto") {
+    $("key").value = home_key.replace(/m$/, "");
+    $("mode").value = home_key.endsWith("m") ? "minor" : "major";
+  }
+  options = selection;
+  subject.value = selection.filename;
+  saveSettings();
+  update();
+}
 async function results(files) {
   await Promise.all(["brief","note","trace"].map(async id => {
     const panel = $(id+"-panel");

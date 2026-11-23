@@ -8,7 +8,7 @@ from brief.brief_resolver import resolve
 from composer_options import consort_options, preview_binding
 from common.constants import KEY_PC
 from brief.brief_prize_frames import draws_prizes, prize_options
-from composer_subject_import import register_subject, registered_subject, subject_frame
+from composer_subject_actions import subject_pin, subject_request
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
 from mix.consort import load_consort
@@ -106,15 +106,11 @@ def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
     resolved = _resolve(brief)
     assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."
     title = resolved.title or resolved.genre.replace("_", " ").title()
-    token = data.get("import_token")
-    if token:
-        imported = registered_subject(token, uploads)
-        assert imported["frame"] == subject_frame(resolved) and imported["key"] == resolved.home_key, (
-            "Key or subject frame changed. Choose the custom MIDI again.")
-        return {**brief, "subject_stem": imported["stem"], "subject_library": "imported",
-                "subject_length_bars": resolved.subject_length_bars}, title
-    return ({**brief, "subject_prizes_only": True} if draws_prizes(resolved) else brief), title
+    pins = subject_pin(data, uploads, resolved)
+    if not pins and draws_prizes(resolved):
+        pins = {"subject_prizes_only": True}
+    return {**brief, **pins}, title
 
 
 def import_subject(data: dict, uploads: Path) -> dict:
-    return register_subject(data, brief=_resolve(resolve_input(data)), uploads=uploads)
+    return subject_request(data, uploads, resolve=lambda body: _resolve(resolve_input(body)))
