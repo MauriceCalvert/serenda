@@ -161,7 +161,9 @@ Rules:
   and the INTERIOR path is unchanged (it aims its first note a tenth+ below
   `sop_min` and sets no arrival target). The #0038 spacing ceiling stays a warning
   for the final. Deterministic (A005), no renderer change.
-  Before seating the soprano, the planner finds the minimum clearance that can
+  If the arc floor excludes every complete grounded formula in the instrument compass,
+  lower it only to the highest feasible root. Before seating the soprano, the planner
+  finds the minimum clearance that can
   hold the entire grounded bass formula. A final whose preferred separation is
   infeasible can use a narrower separation within that calculated minimum.
 

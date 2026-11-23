@@ -415,6 +415,15 @@ def check_final_cadence_bass_arrives_on_its_lowest_note() -> None:
         f"note the piece ends on (#0417)")
 
 
+def check_grounded_bass_extends_an_infeasible_arc_floor() -> None:
+    from planner.register_final_clearance import grounded_floor
+
+    assert grounded_floor(degrees=(4, 5, 1), key="Bm", preferred=65, compass=(53, 76)) == 59
+    assert grounded_floor(degrees=(4, 5, 1), key="Bm", preferred=58, compass=(53, 76)) == 58
+    with pytest.raises(AssertionError, match="cannot ground within"):
+        grounded_floor(degrees=(4, 5, 1), key="Bm", preferred=65, compass=(65, 76))
+
+
 def check_the_grounding_root_stays_inside_the_planned_band() -> None:
     """#0417: `_FINAL_BASS_DROP` is a PREFERENCE inside the band the plan gave this voice,
     never a licence to leave it, and a BOUND below (2026-10-09). A soprano closing LOW -- a

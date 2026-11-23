@@ -16,7 +16,7 @@ from common.constants import PIECE_MAX_SPACING_SEMITONES
 from common.domain import DramaturgicArc, Instrument, Scoring
 from counterpoint.stretto_tail import join_steps
 from planner import arc_planner, entry_planner
-from planner.register_final_clearance import final_soprano_range, grounded_roots
+from planner.register_final_clearance import final_soprano_range, grounded_floor, grounded_roots
 
 # An INTERIOR cadence's soprano FORMULA keeps its own shape (`seat_formula`). WHERE it departs is
 # the register plan's existing call -- the first note of the per-note walk (`_walk`), nearest the
@@ -224,12 +224,12 @@ def _bass_octave_seating(
 
 def _bass_band(
     *, template: CadenceTemplate, local_key: str, start_bar: int, arc: DramaturgicArc,
-    scoring: Scoring, total_bars: int, bass_voice: int,
+    scoring: Scoring, total_bars: int, bass_voice: int, is_final: bool,
 ) -> tuple[int, int]:
     """The arc band fitted to the close's bass line -- before any soprano is known, so the FINAL
     soprano can be seated clear of it (`_final_soprano_range`) and the bass seated inside it."""
     bass_inst = scoring.assignments[bass_voice]
-    return entry_planner.fit_register(
+    band = entry_planner.fit_register(
         degrees=list(template.bass.degrees),
         key=local_key,
         register=arc_planner.register_target(
@@ -240,6 +240,13 @@ def _bass_band(
         voice=bass_voice,
         bar=start_bar,
     )
+
+    if not is_final:
+        return band
+    floor = grounded_floor(degrees=template.bass.degrees, key=local_key, preferred=band[0],
+                           compass=(bass_inst.sounding_low, bass_inst.sounding_high))
+    return floor, band[1]
+
 
 
 def bass_octaves(
@@ -254,7 +261,7 @@ def bass_octaves(
     bass_inst = scoring.assignments[bass_voice]
     bass_register: tuple[int, int] = _bass_band(
         template=template, local_key=local_key, start_bar=start_bar, arc=arc, scoring=scoring,
-        total_bars=total_bars, bass_voice=bass_voice)
+        total_bars=total_bars, bass_voice=bass_voice, is_final=is_final)
     bass_register, bass_target, bass_root = _bass_octave_seating(
         is_final=is_final, bass_inst=bass_inst, bass_voice=bass_voice, start_bar=start_bar, bass_register=bass_register,
         sop_min=sop_min, sop_max=sop_max, sop_last=sop_pitches[-1],
@@ -319,7 +326,7 @@ def _octaves_for(
             sop_range=sop_range,
             bass_band=_bass_band(
                 template=template, local_key=local_key, start_bar=start_bar, arc=arc,
-                scoring=scoring, total_bars=total_bars, bass_voice=bass_voice),
+                scoring=scoring, total_bars=total_bars, bass_voice=bass_voice, is_final=is_final),
             bass_ceiling=scoring.assignments[bass_voice].sounding_high, template=template, key=local_key)
     sop_planned: tuple[int, int] = arc_planner.register_target(
         arc=arc, voice=soprano_voice, bar=start_bar, scoring=scoring, total_bars=total_bars,

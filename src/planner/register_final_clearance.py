@@ -28,6 +28,15 @@ def grounded_roots(*, degrees: tuple[int, ...], key: str, register: tuple[int, i
                   and entry_planner.register_fits(degrees=list(degrees), key=key, register=(root, high)))  # lawcheck: L029 computed root and instrument bound for clearance
 
 
+def grounded_floor(*, degrees: tuple[int, ...], key: str, preferred: int,
+                   compass: tuple[int, int]) -> int:
+    """Keep the arc floor if it can hold a grounded cadence, else widen down to the nearest seat."""
+    low, high = compass
+    roots = grounded_roots(degrees=degrees, key=key, register=compass)
+    assert roots, f"the final's bass formula {degrees} in {key} cannot ground within {low}-{high}"
+    return min(preferred, roots[-1])
+
+
 def _lowest_supported_soprano(*, degrees: tuple[int, ...], key: str, register: tuple[int, int],
                              bass_ceiling: int) -> int:
     """The least soprano pitch that leaves a complete bass seat below it."""
