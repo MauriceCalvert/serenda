@@ -13,10 +13,12 @@ from fractions import Fraction
 
 import pytest
 
-from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
+from common.constants_figuration import FIGURE_FAMILY_PEDAL
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot, Note
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame, RegisterScript
 from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant
 from planner.register_frame_draw import draw_frame
+from planner.register_script_costs_spans import pedal_nodes
 from planner.register_script_solve import solve_register_script
 from register.span_frame import seat_target
 from tests.formed_scoring import formed
@@ -107,3 +109,19 @@ def check_a_walk_bar_with_no_seat_under_the_apex_is_refused() -> None:
     """Must-reject: an apex under every seat -- the DP names the row, never seats outside it (L030)."""
     with pytest.raises(AssertionError, match=r"L030.*apex_supremacy v1 bar 1"):
         _solve(_corridor(20))
+
+
+def check_pedal_holder_uses_sounded_pitches_for_apex_admission() -> None:
+    spec = a_textured(spec=FigurationSpec(
+        start_bar=1, bars=2, from_key="A", progression=(1, 4), figure_family=FIGURE_FAMILY_PEDAL,
+        pedal_notes=(Note(pitch=69, onset=0, duration=_BL, voice=_WALK, degree=1),
+                     Note(pitch=66, onset=_BL, duration=_BL, voice=_WALK, degree=6))),
+        scoring=a_scoring())
+    first, second = pedal_nodes(spec=spec, frame=_corridor(68), bar_length=_BL)
+    assert first.candidates == {_WALK: (69,)}
+    assert first.window == {_WALK: {69: (69, 69)}}
+    assert first.admissible is not None
+    assert first.admissible({_WALK: 69}) == ("apex_supremacy v1 bar 1",)
+    assert second.window == {_WALK: {66: (66, 66)}}
+    assert second.admissible is not None
+    assert second.admissible({_WALK: 66}) == ()

@@ -219,6 +219,10 @@ part's seam context is its own previous planned notes (`SpunWindow.prev_runner` 
 `spun_prior`, `window_close` and the companion state are deleted, and `realize_span` returns the span's
 `SpunEmit(notes, lines)` (a pedal span's with no lines).
 
+For register-planned forms, the VM spells each pedal span before the register solve. The walking holder chooses
+within its physical compass and each drone holds the holder pitch carried into that bar. The register script checks
+the actual sounded pitches against apex and seam rules. The executor emits the same planned notes.
+
 The realizer makes **only** the middle: which notes, at which values, in which shape. Harmony,
 spelling, register resolution, parallel vetoing, subject drawing, and the close are the existing
 law-checked layers, called at fixed points.

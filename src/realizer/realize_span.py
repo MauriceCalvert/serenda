@@ -14,7 +14,7 @@ import logging
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Scoring
+from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scoring
 from emission.emit import RawVoices
 from register.skeleton import key_pos_midi, pedal_midi, voice_base_fits
 from common.domain_span_texture import SpanTexture
@@ -186,26 +186,15 @@ def _companion_ctx(
         ),
         placed={sc.texture.runner: tuple(runner_bar)},
         carry=token, intensity=intensity,
-        seat_hint=sc.pedal_pitch, band=None,
+        seat_hint=sc.pedal_pitch, band=sc.scoring.voice_compass()[holder],
     )
 
 
-def realize_span(
-    *, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scoring, bar_length: Fraction,
-    metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SeamCarry, tracer: Tracer = NULL_TRACER,
-) -> SpunEmit:
-    """Realize one VM span; return its emit -- the spelled Notes and the S7.5 trace lines a spun span's line plan
-    writes (`realizer.spun_plan_trace`; a pedal span writes none). *carry* is REQUIRED (L031): the previous span's
-    close (`realizer.seam_carry.span_close`, which the span-render loop builds from the notes that span rendered) or
-    `empty_carry` at the piece's start. Only a PEDAL span reads it, to LOG its seam (`seam_faults`); a spun span
-    emits its line plan and reads no carry (figure_memory.md S6)."""
-    # WHOLE-SPAN DELEGATION (T9, S5.6, D2). A spin span's figure is `state_subject`, and the VM owns the DISPATCH
-    # rather than the note-making: the spun span is emitted from the line plan its fills wrote at plan time
-    # (realizer.realize_spun_delegate). It returns SPELLED Notes, not RawNotes, so it bypasses this module's emit
-    # tail -- which is what "whole-span" means here and why it sits before the bar loop.
-    figure_bars = resolved.span_recipes[spec.start_bar].figure_bars
-    if figure_bars and figure_bars[0] == STATE_SUBJECT:
-        return spun_span_notes(spec=spec, scoring=scoring, metre=metre, harmonic_grid=harmonic_grid, tracer=tracer)
+def plan_pedal_notes(
+    *, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scoring,
+    bar_length: Fraction, metre: tuple[int, int], harmonic_grid: HarmonicGrid,
+) -> tuple[Note, ...]:
+    """Spell the VM's pedal material for physical and register admission."""
     sc = _build_span_ctx(
         spec=spec, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid,
@@ -226,20 +215,43 @@ def realize_span(
         if holder_bar:
             token = replace(token, low_seat=holder_bar[-1][2])
         run_ordinal += n_runs
-    notes = emit_span(
+    return tuple(emit_span(
         raw=raw, harmonic_grid=harmonic_grid, scoring=scoring, spec=spec, bar_length=bar_length,
         runner_voice=sc.texture.runner, holder_voice=sc.texture.principal, pedal_pitch=sc.pedal_pitch,
         walk_bars=tuple(spec.start_bar + i for i, h in enumerate(sc.holders) if h != HOLDER_DRONE),
+    ))
+
+
+def realize_span(
+    *, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scoring, bar_length: Fraction,
+    metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SeamCarry, tracer: Tracer = NULL_TRACER,
+) -> SpunEmit:
+    """Realize one VM span; return its emit -- the spelled Notes and the S7.5 trace lines a spun span's line plan
+    writes (`realizer.spun_plan_trace`; a pedal span writes none). *carry* is REQUIRED (L031): the previous span's
+    close (`realizer.seam_carry.span_close`, which the span-render loop builds from the notes that span rendered) or
+    `empty_carry` at the piece's start. Only a PEDAL span reads it, to LOG its seam (`seam_faults`); a spun span
+    emits its line plan and reads no carry (figure_memory.md S6)."""
+    # WHOLE-SPAN DELEGATION (T9, S5.6, D2). A spin span's figure is `state_subject`, and the VM owns the DISPATCH
+    # rather than the note-making: the spun span is emitted from the line plan its fills wrote at plan time
+    # (realizer.realize_spun_delegate). It returns SPELLED Notes, not RawNotes, so it bypasses this module's emit
+    # tail -- which is what "whole-span" means here and why it sits before the bar loop.
+    figure_bars = resolved.span_recipes[spec.start_bar].figure_bars
+    if figure_bars and figure_bars[0] == STATE_SUBJECT:
+        return spun_span_notes(spec=spec, scoring=scoring, metre=metre, harmonic_grid=harmonic_grid, tracer=tracer)
+    notes = spec.pedal_notes or plan_pedal_notes(
+        spec=spec, resolved=resolved, scoring=scoring, bar_length=bar_length,
+        metre=metre, harmonic_grid=harmonic_grid,
     )
+    texture = texture_of(spec=spec)
     # The seam against the previous span's close is LOGGED, never vetoed: `seam_faults` reads a pedal close only,
     # and the checker's `parallel_perfect` warning is the backstop (prelude_voices.md S4.7 "One seam carry").
     for fault in seam_faults(
-        notes=notes, carry=carry, runner_voice=sc.texture.runner, holder_voice=sc.texture.principal,
+        notes=list(notes), carry=carry, runner_voice=texture.runner, holder_voice=texture.principal,
     ):
         _LOG.warning("realizer cross-span seam parallel at onset %s: %s", fault.onset, fault.detail)
     tracer.trace_decision(
         f"L2v realizer VM gather bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{spec.from_key}: F.arpeggio (v{sc.texture.runner}) over held pedal degree "
-        f"{spec.pedal_degree} (v{sc.texture.principal})"
+        f"{spec.from_key}: F.arpeggio (v{texture.runner}) over held pedal degree "
+        f"{spec.pedal_degree} (v{texture.principal})"
     )
     return SpunEmit(notes=tuple(notes), lines=())

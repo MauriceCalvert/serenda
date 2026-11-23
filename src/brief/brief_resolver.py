@@ -30,6 +30,8 @@ from brief.brief_resolver_texture import resolve_texture
 from brief.brief_formation_keys import project_formation_keys
 from brief.brief_resolver_genre import GenreResolution, resolve_genre, resolved_harmonic_rhythm
 from brief.brief_resolver_canon import resolve_canon_spec
+from cadence.final_coverage import final_coverage_seat
+from driver_scoring import scoring_from_formation
 from brief.brief_canon_keys import canon_home_keys
 from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
@@ -274,14 +276,16 @@ def resolve(
         f"the brief states metre {list(brief['metre'])} and this Form composes in its model "
         f"piece's metre {model_metre[0]}/{model_metre[1]} (CompositionModel.pinned_metre): a "
         f"stated metre is pinned or refused, never silently dropped. Remove the key.")
+    final_surface = genre.model.final_running_subdivision(
+        rhythmic_archetype=affect.rhythmic_archetype, continuous_flow=continuous_flow,
+        base_subdivision=base_subdivision)
     metre = model_metre or resolve_metre(
         merged=merged, brief=brief, seed=journey.seed,
         mode="major" if is_major(key=journey.home_key) else "minor",
-        final_surface=genre.model.final_running_subdivision(
-            rhythmic_archetype=affect.rhythmic_archetype, continuous_flow=continuous_flow,
-            base_subdivision=base_subdivision),
-        voice_count=genre.voice_count,
+        final_surface=final_surface, voice_count=genre.voice_count,
         authentic_frame=genre.model.final_frame_authentic(),
+        seat=(None if instrument.binding is None or final_surface is None else
+              final_coverage_seat(key=journey.home_key, scoring=scoring_from_formation(instrument.binding))),
     )
 
     engrave_metre, engrave_solo = _resolve_engrave(merged)

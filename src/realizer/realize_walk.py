@@ -36,7 +36,7 @@ def walk_companion(ctx: CompanionCtx) -> list[RawNote]:
     clean: list[int] = clean_own_side(
         chord_pcs=ctx.slot.chord_pcs, anchor=prev, is_upper=ctx.roles.is_upper,
         win_start=ctx.win_start, win_end=ctx.win_end, lead_window=lead_window,
-        prior_lead=ctx.carry.prev_lead, prior_foll=ctx.carry.low_seat,
+        prior_lead=ctx.carry.prev_lead, prior_foll=ctx.carry.low_seat, band=ctx.band,
     )
     rung: int = min(clean, key=lambda m: (abs(m - prev), m))
     span: Fraction = ctx.win_end - ctx.win_start

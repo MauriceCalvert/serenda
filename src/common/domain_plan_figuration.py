@@ -7,6 +7,10 @@ it is much the biggest span spec and the one field-adding traffic grows, so it g
 module. domain_plan re-exports it, so every `from common.domain_plan import FigurationSpec`
 importer is unchanged."""
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from common.domain_note import Note
 
 
 @dataclass(frozen=True)
@@ -198,6 +202,8 @@ class FigurationSpec:
     # The Adagio's chordal body (toccata.md S6h.3, `common.domain_chordal.ChordalPlan`): ONE plan across every key
     # area, stamped on each of its spans; each span's realizer emits its share. None on every other span.
     chordal:      "ChordalPlan | None" = None
+    # The VM pedal material, spelled before register admission and read verbatim at emission.
+    pedal_notes: tuple["Note", ...] = ()
     # `sequence` stood here: the Adagio's sequence body (toccata.md S6q.2), deleted with its idiom 2026-10-09
     # (toccata_implement.md S4i).
     # `pedal_walk_bars` and `pedal_scale_bars` stood here: the pedal idiom's per-bar drone/walk and

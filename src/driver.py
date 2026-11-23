@@ -39,6 +39,7 @@ from common.domain import (
 from common.domain_realisation_entry import WovenRecord
 from composition_model import get_model
 from composition_model.base import CompositionModel
+from composition_model.device_schedule_vm_route import plan_vm_pedals
 from humanisation.engine import Humaniser, REAL_HUMANISER
 from mix.consort import ConsortMix
 from checker.piece_checker import PieceFault, PieceSpan
@@ -198,6 +199,7 @@ def _planned(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring
     # Attach the register plan. The plan arrives with its final cadence already APPENDED past the
     # body by the close engine (close_append, at plan time -- S5.10 as built, unified_close.md
     # Stage 3), for every genre alike.
+    plan = plan_vm_pedals(brief=brief, plan=plan, scoring=scoring)
     plan = attach_register_plan(
         plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair,
         final_request=model.final_cadence_request(brief=brief, scoring=scoring))

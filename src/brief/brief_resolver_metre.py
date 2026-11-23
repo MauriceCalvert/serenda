@@ -29,14 +29,14 @@ from __future__ import annotations
 import random
 from fractions import Fraction
 
-from cadence.final_coverage import final_drawable
+from cadence.final_coverage import FinalCoverageSeat, final_drawable
 from common.constants import PIECE_VALID_METRE_DENOMINATORS, SEED_FORM_METRE_SALT
 from composition_model.device_schedule_metre_palette import mined_metres
 from planner.peer_rhythm_source import profiled_metres
 
 
 def metre_palette(
-    *, merged: dict, mode: str, final_surface: Fraction | None, voice_count: int, authentic_frame: bool,
+    *, merged: dict, mode: str, final_surface: Fraction | None, voice_count: int, authentic_frame: bool, seat: FinalCoverageSeat | None = None,
 ) -> tuple[tuple[int, int], ...]:
     """The metres a piece of this genre, mode and voice count may be drawn in, in pool order.
 
@@ -82,7 +82,7 @@ def metre_palette(
         m for m in renderable
         if final_surface is None
         or final_drawable(mode=mode, metre=m, subdivision=final_surface, voice_count=voice_count,
-                          authentic_frame=authentic_frame))
+                          authentic_frame=authentic_frame, seat=seat))
     assert closable, (
         f"no metre this genre can render ({sorted(renderable)}) has a Bach final a {mode} "
         f"{voice_count}-voice piece running at {final_surface} can close on: the close would throw "
@@ -94,7 +94,7 @@ def metre_palette(
 
 def resolve_metre(
     *, merged: dict, brief: dict, seed: int, mode: str, final_surface: Fraction | None,
-    voice_count: int, authentic_frame: bool,
+    voice_count: int, authentic_frame: bool, seat: FinalCoverageSeat | None = None,
 ) -> tuple[int, int]:
     """The piece's composing metre: the BRIEF's own metre when it states one, else the seed's
     pick from `metre_palette`.
@@ -116,10 +116,18 @@ def resolve_metre(
     `--genre` path states no metre, so it keeps the draw untouched."""
     choices: tuple[tuple[int, int], ...] = metre_palette(
         merged=merged, mode=mode, final_surface=final_surface, voice_count=voice_count,
-        authentic_frame=authentic_frame)
+        authentic_frame=authentic_frame, seat=seat)
     stated: object = brief.get("metre")
     if stated is None:
-        return random.Random(seed + SEED_FORM_METRE_SALT).choice(choices)
+        rng = random.Random(seed + SEED_FORM_METRE_SALT)
+        if seat is None:
+            return rng.choice(choices)
+        palette = metre_palette(merged=merged, mode=mode, final_surface=final_surface, voice_count=voice_count,
+                                authentic_frame=authentic_frame)
+        lead = rng.choice(palette)
+        other = [metre for metre in palette if metre != lead]
+        rng.shuffle(other)
+        return next(metre for metre in (lead, *other) if metre in choices)
     pinned: tuple[int, int] = (int(stated[0]), int(stated[1]))   # type: ignore[index]
     assert pinned in choices, (
         f"the brief pins metre {pinned[0]}/{pinned[1]}, which this genre cannot compose in: it "

@@ -11,16 +11,19 @@ deterministic re-derivation, no new FigurationSpec field -- P4). The spans thems
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from common.constants import REALIZER_VM
-from common.domain import FormalPlan, ResolvedBrief
+from common.constants_figuration import FIGURE_FAMILY_PEDAL
+from common.domain import FormalPlan, ResolvedBrief, Scoring
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_recipe import MinedFigureRecipe
 from device_schedule.device_schedule_grammar_attribution import (
     describes, overlay_path, read_attribution,
 )
 from realizer.realize_recipe_load import load_recipes
+from realizer.realize_span import plan_pedal_notes
 
 _GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
 _BASE_RECIPES_PATH: Path = _GRAMMARS_DIR / "base_recipes.yaml"
@@ -86,3 +89,21 @@ def resolved_plan(*, brief: ResolvedBrief, plan: FormalPlan) -> ResolvedPlan:
                                borrowed=bool(brief.borrow_mine)),
         base_subdivision=brief.base_subdivision,
     )
+
+
+def plan_vm_pedals(*, brief: ResolvedBrief, plan: FormalPlan, scoring: Scoring) -> FormalPlan:
+    """Determine a register-planned VM's pedal material before solving the script."""
+    if not brief.draws_register_frame or not any(
+        spec.figure_family == FIGURE_FAMILY_PEDAL for spec in plan.figurations
+    ):
+        return plan
+    resolved = resolved_plan(brief=brief, plan=plan)
+    assert plan.harmonic_grid is not None, "The VM pedal plan requires its harmonic grid."
+    figurations = [
+        replace(spec, pedal_notes=plan_pedal_notes(
+            spec=spec, resolved=resolved, scoring=scoring, bar_length=plan.bar_length,
+            metre=brief.metre, harmonic_grid=plan.harmonic_grid))
+        if spec.figure_family == FIGURE_FAMILY_PEDAL else spec
+        for spec in plan.figurations
+    ]
+    return replace(plan, figurations=figurations)

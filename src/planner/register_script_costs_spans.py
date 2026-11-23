@@ -12,6 +12,7 @@ no span seats a secondary.) The chain is ordered by bar.
 """
 from fractions import Fraction
 
+from common.constants_figuration import FIGURE_FAMILY_PEDAL
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
                            HarmonicGrid, Scoring)
 from common.domain_register import RegisterFrame
@@ -59,6 +60,8 @@ def figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scorin
     walk = texture.principal
     if texture.runner_alone:
         return tacet_nodes(fg=fg)
+    if fg.figure_family == FIGURE_FAMILY_PEDAL and fg.pedal_notes:
+        return pedal_nodes(spec=fg, frame=frame, bar_length=bar_length)
     walk_home = walk_home_centre(spec=fg)
     runners = (runner_roots(spec=fg, grid=grid, bar_length=bar_length)
                if fg.spun_cell is not None else None)
@@ -82,6 +85,25 @@ def figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scorin
                               spec=fg, scoring=scoring, bar=bar, grid=grid, bar_length=bar_length,
                               runners=runners))))
     return out
+
+
+def pedal_nodes(*, spec: FigurationSpec, frame: RegisterFrame, bar_length: Fraction) -> list[DPSpan]:
+    """Pin the holder's sounded pitches instead of reserving an unsounded chord-root excursion."""
+    walk = texture_of(spec=spec).principal
+    pitches_by_bar: dict[int, list[int]] = {}
+    for note in spec.pedal_notes:
+        if note.voice == walk:
+            pitches_by_bar.setdefault(int(note.onset // bar_length) + 1, []).append(note.pitch)
+    spans: list[DPSpan] = []
+    for bar in range(spec.start_bar, spec.start_bar + spec.bars):
+        pitches = pitches_by_bar.get(bar)
+        assert pitches, f"Pedal plan has no sounded holder pitch in bar {bar} for part {walk}."
+        first = pitches[0]
+        windows = {first: (min(pitches), max(pitches))}
+        spans.append(DPSpan(bars=(bar,), voices=(walk,), candidates={walk: (first,)},
+                            home_seat={walk: first}, window={walk: windows},
+                            admissible=apex_hook(frame=frame, voice=walk, bar=bar, window=windows)))
+    return spans
 
 
 def tacet_nodes(*, fg: FigurationSpec) -> list[DPSpan]:
