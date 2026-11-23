@@ -41,13 +41,31 @@ def notional_band(*, lock: CanonLock, home_key: str) -> tuple[int, int]:
     return low, low + abs(lock.interval_semitones)
 
 
+def shadow_window(*, scoring: Scoring, lock: CanonLock) -> tuple[int, int]:
+    """The pitches the dux can play and the comes can shadow."""
+    dux_low, dux_high = scoring.voice_compass()[_DUX_VOICE]
+    comes_low, comes_high = scoring.voice_compass()[_COMES_VOICE]
+    return max(dux_low, comes_low - lock.interval_semitones), min(dux_high, comes_high - lock.interval_semitones)
+
+
+def _tonic_floor(*, window_low: int, home_key: str) -> int:
+    tonic = natural_scale_pcs(key=home_key)[0]
+    return window_low + (tonic - window_low) % _OCTAVE_SEMITONES
+
+
+def playable_home_keys(*, scoring: Scoring, lock: CanonLock, keys: list[str]) -> list[str]:
+    """Keys with a full tonic-seated band inside the common playable window."""
+    low, high = shadow_window(scoring=scoring, lock=lock)
+    width = abs(lock.interval_semitones)
+    return [key for key in keys if _tonic_floor(window_low=low, home_key=key) + width <= high]
+
+
 def dux_band(*, scoring: Scoring, lock: CanonLock, home_key: str) -> tuple[int, int]:
     """The inclusive (low, high) MIDI band the dux is composed inside."""
     dux_low, dux_high = scoring.voice_compass()[_DUX_VOICE]
     comes_low, comes_high = scoring.voice_compass()[_COMES_VOICE]
     width: int = abs(lock.interval_semitones)
-    window_low: int = max(dux_low, comes_low - lock.interval_semitones)
-    window_high: int = min(dux_high, comes_high - lock.interval_semitones)
+    window_low, window_high = shadow_window(scoring=scoring, lock=lock)
     assert window_high - window_low >= width, (
         f"a canon at {lock.interval_semitones} semitones needs {width} semitones "
         f"of register the DUX can play and the COMES can shadow, but the consort "
@@ -56,9 +74,8 @@ def dux_band(*, scoring: Scoring, lock: CanonLock, home_key: str) -> tuple[int, 
         f"Fix the consort or the canon interval; the band may not be narrowed, "
         f"because its width is what stops the derived voice crossing its model."
     )
-    tonic_pc: int = natural_scale_pcs(key=home_key)[0]
     centre: int = (window_low + window_high - width) // 2
-    band_low: int = centre + ((tonic_pc - centre) % _OCTAVE_SEMITONES)
+    band_low: int = _tonic_floor(window_low=centre, home_key=home_key)
     if band_low + width > window_high:
         band_low -= _OCTAVE_SEMITONES
     assert window_low <= band_low and band_low + width <= window_high, (

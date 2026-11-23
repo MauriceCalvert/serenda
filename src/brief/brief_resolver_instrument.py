@@ -28,11 +28,12 @@ class InstrumentResolution:
     layout: str | None
     line_stems: tuple[str, ...] | None
     formation: str | None
+    binding: FormationBinding | None
 
 
 def _resolve_consort(
     *, merged: dict, voice_count: int,
-) -> tuple[str | None, tuple[str, ...] | None, str | None, str | None]:
+) -> tuple[str | None, FormationBinding | None, str | None]:
     """Resolve the consort and its binding's single-line stems (`FormationBinding.single_line_stems`; None with no
     consort, or when every part sits on a keyboard's hand)."""
     # Consort (render_mix spec section 2): the named binding of who plays. Validated thinly
@@ -42,7 +43,7 @@ def _resolve_consort(
     consort_raw: object = merged.get("consort")
     if consort_raw is None:
         assert merged.get("consort_layout") is None, "consort_layout requires a named consort."
-        return None, None, None, None
+        return None, None, None
     if not isinstance(consort_raw, str) or not consort_raw:
         raise ValueError(
             f"consort must be a non-empty data/consorts/<name> stem, got "
@@ -61,10 +62,12 @@ def _resolve_consort(
     layout, _ = resolve_layout(consort_raw, voice_count=voice_count, layout=merged.get("consort_layout"))
     binding: FormationBinding = load_consort_binding(consort_raw, voice_count=voice_count, layout=layout)
     # The binding's own test: some row seats its part on a single-line player (no actuator).
-    return consort_raw, binding.single_line_stems, binding.formation.name, layout
+    return consort_raw, binding, layout
 
 
 def resolve_instrument(*, merged: dict, voice_count: int) -> InstrumentResolution:
     """Resolve the consort and its binding's single-line stems."""
-    consort, line_stems, formation, layout = _resolve_consort(merged=merged, voice_count=voice_count)
-    return InstrumentResolution(consort=consort, layout=layout, line_stems=line_stems, formation=formation)
+    consort, binding, layout = _resolve_consort(merged=merged, voice_count=voice_count)
+    return InstrumentResolution(consort=consort, layout=layout, binding=binding,
+                                line_stems=binding.single_line_stems if binding else None,
+                                formation=binding.formation.name if binding else None)

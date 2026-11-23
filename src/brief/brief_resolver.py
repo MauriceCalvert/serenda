@@ -29,6 +29,7 @@ from brief.brief_resolver_texture import resolve_texture
 from brief.brief_formation_keys import project_formation_keys
 from brief.brief_resolver_genre import GenreResolution, resolve_genre, resolved_harmonic_rhythm
 from brief.brief_resolver_canon import resolve_canon_spec
+from brief.brief_canon_keys import canon_home_keys
 from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
@@ -243,12 +244,14 @@ def resolve(
     affect_name = brief.get("affect", merged["default_affect"])
     affect = resolve_affect(affects_dir=affects_dir, affect_name=affect_name)
 
+    ground_degrees = _resolve_ground_degrees(merged)
+    canon_lock = _resolve_canon_lock(merged=merged, ground_degrees=ground_degrees)
     journey = resolve_journey(
         merged=merged,
         brief=brief,
         model=genre.model,
         mode=affect.mode,
-        key_set=affect.key_set,
+        key_set=canon_home_keys(lock=canon_lock, instrument=instrument, keys=affect.key_set, requested=brief.get("home_key")),
         knobs=genre.knobs,
         subject_modulates=subject_modulates,
     )
@@ -305,8 +308,6 @@ def resolve(
         tempo_term=tempo_term,
     )
 
-    ground_degrees: tuple[int, ...] = _resolve_ground_degrees(merged)
-
     # The declared loan, from --borrow-mine only. `brief_resolver_genre._load_and_overlay`
     # refuses it in a genre FILE, which is where it must not appear (#0292 Q3).
     borrow_mine: str = str(brief.get("borrow_mine", "") or "")
@@ -337,7 +338,7 @@ def resolve(
         occasion=genre.occasion,
         idiom=genre.idiom,
         ground_degrees=ground_degrees,
-        canon=_resolve_canon_lock(merged=merged, ground_degrees=ground_degrees),
+        canon=canon_lock,
         canon_spec=resolve_canon_spec(
             merged=merged, genres_dir=genres_dir, metre=metre,
             voice_count=genre.voice_count, instrument=instrument,
