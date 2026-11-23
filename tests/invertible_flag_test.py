@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from brief.brief_resolver import _resolve_invertible
+from brief.brief_intricacy import resolve_invertible
 from brief.brief_resolver_genre import _load_and_overlay
 from common.constants import INTRICACY_DEFAULT
 from subject_generator.subject_dcp_frame import frame_dirname, frame_invertible
@@ -81,7 +81,7 @@ def check_the_invention_draws_the_line_frame_and_the_duetto_and_sinfonia_the_inv
     for genre, expected in (("invention", False), ("duetto", True), ("sinfonia", True)):
         merged: dict = _load_and_overlay(genres_dir=_GENRES, brief={"genre": genre})
         intricacy: str = merged.get("intricacy", INTRICACY_DEFAULT)
-        assert _resolve_invertible(merged=merged, intricacy=intricacy) is expected, genre
+        assert resolve_invertible(merged=merged, intricacy=intricacy) is expected, genre
 
 
 def check_the_promoted_line_frame_certifies_every_row_at_the_octave() -> None:
@@ -106,7 +106,7 @@ def check_the_resolved_brief_carries_the_flag() -> None:
 def check_a_non_boolean_flag_is_refused() -> None:
     """REJECT: external data -- a string is not a flag."""
     with pytest.raises(AssertionError, match="true or false"):
-        _resolve_invertible(merged={"invertible": "no"}, intricacy="ordinary")
+        resolve_invertible(merged={"invertible": "no"}, intricacy="ordinary")
 
 
 def check_a_line_frame_refuses_the_rungs_it_cannot_answer() -> None:
@@ -114,9 +114,9 @@ def check_a_line_frame_refuses_the_rungs_it_cannot_answer() -> None:
     for. Solo and ordinary are admitted."""
     for rung in ("rich", "tour_de_force", "grail"):
         with pytest.raises(AssertionError, match="tenth and twelfth"):
-            _resolve_invertible(merged={"invertible": False}, intricacy=rung)
+            resolve_invertible(merged={"invertible": False}, intricacy=rung)
     for rung in ("solo", "ordinary"):
-        assert _resolve_invertible(merged={"invertible": False}, intricacy=rung) is False
+        assert resolve_invertible(merged={"invertible": False}, intricacy=rung) is False
 
 
 # ---- the sweep ----------------------------------------------------------------------------------

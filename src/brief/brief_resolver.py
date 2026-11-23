@@ -14,13 +14,12 @@ from common.constants import (
     GROUND_DEGREES,
     INTRICACY_DEFAULT,
     INTRICACY_LEVELS,
-    INTRICACY_ORDINARY,
-    INTRICACY_SOLO,
     NO_STRETTO,
     PIECE_VALID_METRE_DENOMINATORS,
     SUBJECT_RHYTHM_DEFAULT,
     SUBJECT_RHYTHM_SOURCES,
 )
+from brief.brief_intricacy import resolve_invertible
 from brief.brief_resolver_episode import resolve_episode_sequences, resolve_woven_idioms
 from brief.brief_mined_gate import assert_mined_or_borrowed
 from brief.brief_scoring_compatibility import assert_scoring_compatible
@@ -92,23 +91,6 @@ def _resolve_contract(*, merged: dict) -> str:
         f"by ear 2026-09-16), got "
         f"{contract!r}; fix the genre file")
     return str(contract)
-
-
-def _resolve_invertible(*, merged: dict, intricacy: str) -> bool:
-    """The genre's `invertible:` flag (sg_engaging_subjects_solution.md 4.6): whether its countersubject
-    is drawn from the invertible library frame or from the LINE frame, whose countersubjects were chosen
-    for their line. Defensive: external data, so a non-boolean throws; and `false` admits only the rungs a
-    line frame can answer -- `rich` and above query the tenth and twelfth, which it never selects for."""
-    invertible: object = merged.get("invertible", True)
-    assert isinstance(invertible, bool), (
-        f"invertible must be true or false, got {invertible!r}; fix the genre file"
-    )
-    assert invertible or intricacy in (INTRICACY_SOLO, INTRICACY_ORDINARY), (
-        f"invertible: false draws countersubjects chosen for their line, but intricacy {intricacy!r} "
-        f"asks for double counterpoint at the tenth and twelfth; draw intricacy ordinary, or set "
-        f"invertible: true"
-    )
-    return invertible
 
 
 def _resolve_draw_chord_quality(merged: dict) -> bool:
@@ -419,7 +401,7 @@ def resolve(
         tune=tune_name,
         intricacy=intricacy,
         subject_rhythm_source=subject_rhythm_source,
-        invertible=_resolve_invertible(merged=merged, intricacy=intricacy),
+        invertible=resolve_invertible(merged=merged, intricacy=intricacy),
         contract=_resolve_contract(merged=merged),
         # The texture preset: required on a spun-path Form, refused elsewhere, and agreeing with the
         # brief's voice count and contract (brief_resolver_texture).

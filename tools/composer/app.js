@@ -203,7 +203,8 @@ function applyPreview(data, consort, tune) {
   labelAutoKey(data);
   choices("mode",["major","minor"],data.mode);
   choices("metre",data.metres,data.metre);
-  choices("intricacy",["solo","ordinary","rich","tour_de_force","grail"],data.intricacy);
+  choices("intricacy",data.intricacy_choices,data.intricacy);
+  $("intricacy").options[0].remove();
   choices("ornament",["plain","moderate","ornate"],data.ornament);
   $("title").value = data.title; $("tempo").value = data.tempo; $("duration").value = "";
   $("subject").value = options?.filename || data.subject || "";

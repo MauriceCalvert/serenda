@@ -5,6 +5,7 @@ from pathlib import Path
 import yaml
 
 from brief.brief_resolver import resolve
+from brief.brief_intricacy import intricacy_choices
 from composer_options import consort_options, preview_binding
 from common.constants import KEY_PC
 from brief.brief_prize_frames import draws_prizes, prize_options
@@ -83,6 +84,7 @@ def preview(data: dict) -> dict:
         "mode": "minor" if resolved.home_key.endswith("m") else "major",
         "title": resolved.title or resolved.genre.replace("_", " ").title(),
         "intricacy": resolved.intricacy,
+        "intricacy_choices": intricacy_choices(invertible=resolved.invertible),
         "tempo": resolved.playback_tempo_bpm or resolved.tempo_bpm,
         "metre": "/".join(map(str, resolved.metre)),
         "metres": _eligible_metres(brief, resolved),
