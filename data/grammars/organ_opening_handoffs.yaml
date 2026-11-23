@@ -210,7 +210,7 @@ options:
   harmonic_crescendo: [prolong_tonic_then_gather]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
   parallel_flourish: [parallel_manuals_then_pedal]
-  pedal_entrance: [pedal_takeover]
+  pedal_entrance: [fragmented_pedal_takeover]
   pedal_ostinato: [ostinato_under_manuals]
   pedal_solo: [pedal_sweep_reply]
   prepared_suspension: [prepared_dominant]
@@ -341,13 +341,16 @@ handoffs:
     release: all
     body:
       - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
-  pedal_takeover:
+  pedal_takeover: &pedal_takeover
     continuation: solo
     arrival_degree: null
     release: all
     body:
       - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
       - {operation: chordal_reply, degree: null, lead: upper, companions: [inner, lower, pedal]}
+  fragmented_pedal_takeover:
+    <<: *pedal_takeover
+    continuation: fragmented_gestures
   prepared_dominant:
     continuation: solo
     arrival_degree: 4

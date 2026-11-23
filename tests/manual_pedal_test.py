@@ -7,8 +7,8 @@ import pytest
 
 from common.constants import INSTRUMENTS_DIR
 from common.domain_chordal import ChordalPlan, ChordalStrike
-from composition_model.manual_handoff import validate_opening_release
-from composition_model.manual_handoff_rules import _entry
+from composition_model.manual_opening_release import validate_opening_release
+from composition_model.manual_handoff_rules import parse_body_entry
 from driver import compose
 from mix.consort_loader import load_consort_binding
 from playability.playability_schema_loader import load_instrument_reach
@@ -123,7 +123,7 @@ def check_running_manuals_echo_the_head_before_pedal_entry(genre: str) -> None:
 
 def check_the_arrival_rejects_a_leader_listed_as_support() -> None:
     with pytest.raises(AssertionError, match="exclude the lead"):
-        _entry({"operation": "pedal_fragment_run", "degree": 1, "lead": "pedal", "companions": ["pedal"]},
+        parse_body_entry({"operation": "pedal_fragment_run", "degree": 1, "lead": "pedal", "companions": ["pedal"]},
                "invalid test arrival")
 
 
@@ -379,8 +379,9 @@ def check_parallel_flourish_moves_in_thirds_before_the_pedal(genre: str) -> None
 
 
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
-def check_fragmented_gestures_exchange_clipped_subject_answers(genre: str) -> None:
-    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "fragmented_gestures",
+@pytest.mark.parametrize("variant", ["fragmented_gestures", "pedal_entrance"])
+def check_fragmented_gestures_exchange_clipped_subject_answers(genre: str, variant: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": variant,
                       "subject_stem": "subject_Am_1292_175"}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
