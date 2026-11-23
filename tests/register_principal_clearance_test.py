@@ -1,8 +1,8 @@
 """A1, plan-hard seat clearance (`planner.register_principal_clearance`; prelude_voices.md S10 S1.3, S4.5; #0264).
 
 Wired at B1 into `register_script_costs_spans.figuration_bars` on every spun walk bar, composed after C29's apex hook; the
-last section solves through it. The walk keeps
-HEAD's own candidates (the render's compass set was measured and rejected, S1.3); the runner roots are the runner's
+last section solves through it. The walk gives priority to the nominal candidates. An ordinary support can also
+admit a physical support root if every nominal option fails. The runner roots are the runner's
 PLANNED roots, read from the line-plan door fill 1 stamps (`support_seat.planned_runner_root`, its bar's octave shift
 included; docs/Tier3_Design/figure_memory.md S3.4), and the A1 hook refuses a seat that does not clear its runner by
 FIGURATION_SUPPORT_CLEARANCE on the bar's first window AND on each later window, where the seat judged is the one fill
@@ -258,6 +258,14 @@ def check_the_solve_seats_a_spun_walk_clear_of_its_runner() -> None:
     assert runner_roots(spec=spec, grid=WHOLE, bar_length=BL) == {(1, 0): 48}, "fixture: the figure roots on 48"
     assert _walk_seat(replace(spec, spun_cell=None, figure_family=a_figuration_spec().figure_family, texture=None),
                       scoring) == 48, "fixture: unhooked, the walk sits in the figure's own octave"
+    assert _walk_seat(spec, scoring) == 36
+
+
+def check_an_ordinary_support_can_take_a_physical_root_near_its_compass_floor() -> None:
+    """The support's C2 (36) fits its 32-65 compass and clears the runner's C3 (48)."""
+    scoring = _low_figure_scoring(walk_low=32)
+    spec = _spec(fig_target=48, scoring=scoring)
+    assert runner_roots(spec=spec, grid=WHOLE, bar_length=BL) == {(1, 0): 48}
     assert _walk_seat(spec, scoring) == 36
 
 

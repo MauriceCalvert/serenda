@@ -19,6 +19,7 @@ from planner.register_corun_turns import corun_reach_of, pin_corun_turns
 from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
 from planner.register_script_costs import (DPSpan, apex_hook, entry_span, episode_span, seat_windows,
                                            voice_candidates, walk_home_centre)
+from planner.register_spun_support_seats import spun_support_bar
 from register.skeleton import root_degree_in_frame
 from register.span_frame import texture_of
 from theory.grid_harmony import slot_at
@@ -64,6 +65,10 @@ def figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scorin
     out: list[DPSpan] = []
     reach = corun_reach_of(spec=fg)
     for bar in range(fg.start_bar, fg.start_bar + fg.bars):
+        if runners is not None and reach is None:
+            out.append(spun_support_bar(spec=fg, frame=frame, scoring=scoring, grid=grid, bar_length=bar_length,
+                                        bar=bar, runners=runners, reach=_DEFAULT_REACH, home=walk_home))
+            continue
         slot = slot_at(grid=grid, onset=(bar - 1) * bar_length)
         root_degree = root_degree_in_frame(slot=slot, frame_key=fg.from_key)
         c, h, w = voice_candidates(voice=walk, home_centre=walk_home, reach=_DEFAULT_REACH,

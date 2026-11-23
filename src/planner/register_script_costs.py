@@ -74,6 +74,13 @@ def _reach_semitones(steps: int) -> int:
     return round(steps * _SEMITONES_PER_OCTAVE / DIATONIC_DEGREE_COUNT)
 
 
+def nominal_octaves(*, instrument: Instrument, reach: tuple[int, int], frame_key: str,
+                     root_degree: int) -> tuple[tuple[tuple[int, int], ...], tuple[int, int, int]]:
+    """Root seats with enough room for the full nominal excursion."""
+    budget = fig_seat_window(fig_inst=instrument, up=reach[0], down=reach[1])
+    return octave_seats(root_degree, frame_key, *budget), budget
+
+
 def voice_candidates(*, voice: int, home_centre: float, reach: tuple[int, int],
                      frame_key: str, scoring: Scoring,
                      root_degree: int = 1) -> tuple[tuple[int, ...], int, dict]:
@@ -81,9 +88,8 @@ def voice_candidates(*, voice: int, home_centre: float, reach: tuple[int, int],
     bar's chord root (`root_degree`, 1=tonic default for the tonic-anchored imitative chain), the
     home converted to seat space, and the sounding-surface window per candidate."""
     inst = scoring.assignments[voice]
-    up, down = reach
-    max_offset, seat_low, seat_high = fig_seat_window(fig_inst=inst, up=up, down=down)
-    seats = octave_seats(root_degree, frame_key, max_offset, seat_low, seat_high)
+    seats, (max_offset, seat_low, seat_high) = nominal_octaves(
+        instrument=inst, reach=reach, frame_key=frame_key, root_degree=root_degree)
     assert seats, (
         f"voice_candidates v{voice}: octave_seats found NO root-{root_degree} octave in "
         f"{frame_key!r} that fits reach {reach} within the seat window [{seat_low}, {seat_high}] "
