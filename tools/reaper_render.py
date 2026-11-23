@@ -1109,7 +1109,7 @@ def main() -> None:
         current = consort_key(host=host, consort_name=consort_name, binding=binding,
                               consort_mix=consort_mix, temperament=temperament)
         if not path.is_file() or key_difference(read_certificate(path, consort=owner).key, current):
-            logger.info("Measuring the local %s temperament certificate in REAPER.", owner)
+            logger.info("Measuring the local %s temperament certificate in REAPER. This will take a moment...", owner)
             assert certify_host(host, consort_name, consort_layout, binding, consort_mix, certificate_dir) == 0, (
                 f"The REAPER probe failed for {owner}. See its measured readings at {path}.")
     # Every render is certified in temperament before REAPER runs (#0412).
