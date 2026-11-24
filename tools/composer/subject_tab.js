@@ -51,7 +51,7 @@ const subjectBrowser = (() => {
   function update() {
     const compatible = defaults?.form === "imitative";
     custom.disabled = busy || loading || !compatible;
-    select.disabled = busy || loading || !compatible || !current;
+    select.disabled = busy || loading || checkingMetre || !compatible || !current;
     play.disabled = loading || !current;
   }
 
@@ -256,6 +256,7 @@ const subjectBrowser = (() => {
   select.addEventListener("click", async () => {
     if (!current) return;
     const choice = current;
+    const briefVersion = previewVersion;
     loading = true;
     update();
     try {
@@ -263,6 +264,7 @@ const subjectBrowser = (() => {
       const identifier = choice.identifier.subject_choice
         ? await requestSubject("select", {...context, ...choice.identifier})
         : await requestSubject("select_import", {...context, ...choice.identifier});
+      if (briefVersion !== previewVersion || choice !== current) return;
       applySubjectSelection(identifier);
       status.textContent = identifier.filename + " selected in the Brief.";
     } catch (error) { status.textContent = error.message; }

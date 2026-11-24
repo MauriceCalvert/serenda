@@ -8,6 +8,7 @@ from common.domain_brief import ResolvedBrief
 from composer_subject_import import register_subject, registered_subject, subject_frame
 from composer_subject_library import (SOURCE_DIRECTORY, entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
+from composer_subject_lookup import lookup_subject
 from subject_source_dcp import DcpSubjectSource
 from subject_generator.subject_dcp_frame import IMPORTED_ROOT, PRIZES_MANIFEST
 from common.yaml_cache import read_yaml
@@ -21,6 +22,19 @@ def _imported_pin(token: object, uploads: Path, resolved: ResolvedBrief) -> dict
         "Key or subject frame changed. Choose the custom MIDI again.")
     return {"subject_stem": imported["stem"], "subject_library": "imported",
             "subject_length_bars": resolved.subject_length_bars}
+
+
+def with_library_subject_length(data: dict) -> dict:
+    """Use a library pin's committed frame length before resolving the brief."""
+    choice = data.get("subject_choice")
+    if choice is None:
+        return data
+    assert isinstance(choice, dict), "Choose a subject from the library."
+    bars = manifest(choice.get("frame"))["frame"]["bars"]
+    assert type(bars) is int and bars > 0, "The chosen subject frame needs a positive bar count."
+    assert data.get("subject_length_bars", bars) == bars, (
+        f"The chosen subject is {bars} bars. Clear or match the Brief's pinned subject length.")
+    return {**data, "subject_length_bars": bars}
 
 
 def _library_pin(choice: object, resolved: ResolvedBrief) -> dict:
@@ -42,6 +56,18 @@ def subject_pin(data: dict, uploads: Path, resolved: ResolvedBrief) -> dict:
     return _imported_pin(token, uploads, resolved) if token else {}
 
 
+def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
+    if data.get("action") == "select_name":
+        point = resolve(data)
+        assert point.composition_model == "imitative", "Choose an imitative genre to select a subject."
+        choice = lookup_subject(data.get("name"), frame=subject_frame(point))
+        data = {**data, "subject_choice": choice}
+    resolved = resolve(with_library_subject_length(data))
+    choice = data.get("subject_choice")
+    _library_pin(choice, resolved)
+    return {"subject_choice": choice, "filename": choice["stem"], "home_key": resolved.home_key}
+
+
 def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
     action = data.get("action")
     if action == "frames":
@@ -60,11 +86,9 @@ def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], Reso
         return subject_detail(item["frame"], "Custom MIDI", found[1])
     if action == "sources":
         return {"folder": str(SOURCE_DIRECTORY), "files": list(source_files())}
+    if action in ("select", "select_name"):
+        return _select_library_subject(data, resolve=resolve)
     resolved = resolve(data)
-    if action == "select":
-        choice = data.get("subject_choice")
-        _library_pin(choice, resolved)
-        return {"subject_choice": choice, "filename": choice["stem"], "home_key": resolved.home_key}
     if action == "select_import":
         token = data.get("import_token")
         _imported_pin(token, uploads, resolved)

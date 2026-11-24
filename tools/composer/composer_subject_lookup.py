@@ -1,0 +1,22 @@
+"""Find an explicitly named library subject inside the Brief's frame family."""
+
+from composer_subject_library import entries, library_frames, manifest
+
+
+def lookup_subject(name: object, *, frame: str) -> dict[str, str]:
+    """Find a case-insensitive exact name, keeping metre, rhythm and scoring fixed."""
+    assert isinstance(name, str) and name.strip(), "Paste a subject name from the library."
+    wanted = name.strip().casefold()
+    metre, _, signature = frame.split("_", 2)
+    matches = [
+        {"frame": candidate, "stem": stem}
+        for candidate in library_frames()
+        if candidate.split("_", 2)[::2] == [metre, signature]
+        for stem in entries(manifest(candidate))
+        if stem.casefold() == wanted
+    ]
+    exact_frame = [choice for choice in matches if choice["frame"] == frame]
+    choices = exact_frame or matches
+    assert choices, f"No subject named {name.strip()!r} fits this Brief's frame family."
+    assert len(choices) == 1, f"More than one subject is named {name.strip()!r}. Select it in the Subject tab."
+    return choices[0]

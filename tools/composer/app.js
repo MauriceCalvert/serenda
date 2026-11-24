@@ -5,6 +5,7 @@ const settingsKey = "serenda.composer.settings";
 const widthKey = "serenda.composer.width";
 const helpPreference = "serenda.composer.hideHelpOnStartup";
 const minimumSeed = 1000, maximumSeed = 9999;
+let subjectDraft = false, subjectEditVersion = 0;
 let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options;
 const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",musicxml:"MusicXML",brief:"Brief",note:"Note",trace:"Trace",help:"Help"};
 
@@ -54,8 +55,7 @@ brief("consort","Consort","select","Choose the instruments and parts. A blank va
 brief("affect","Affekt","select","Choose the musical affect. It shapes the mode, tempo, key choices, and phrasing.");
 brief("seed","Seed","number","Use an integer from 1000 through 9999 to reproduce the composition. Changing a Brief selection draws a fresh value.");
 brief("tune","Tune","select","Choose the named MIDI tune to vary.");
-const subject = brief("subject","Subject","text","Shows the first automatic candidate or the subject selected in the Subject tab. The written Brief names the subject that was used.");
-subject.readOnly = true;
+const subject = brief("subject","Subject","text","Paste a library subject name and press Enter to validate it. Clear the field to return to automatic selection. The written Brief names the subject that was used.");
 tweak("voices","Voices","select","Choose the number of musical parts the genre supports. One keyboard player can play several voices.");
 tweak("consort_layout","Layout","select","Choose a hand, manual or player assignment for this keyboard and voice count.");
 tweak("key","Key","select","Auto lets an imitative form plan in an eligible key. Selecting a tonic pins it in the chosen mode.");
@@ -164,10 +164,11 @@ function update() {
   for (const [id,node] of Object.entries(controls)) node.disabled = busy || (id !== "genre" && !defaults);
   $("variant").closest(".field").hidden = (defaults?.variants?.length ?? 0) < 2;
   $("tune").closest(".field").hidden = defaults?.form !== "cantus_variation";
-  $("compose").disabled = busy || checkingMetre || !defaults || !$("metre").value || (defaults.form === "cantus_variation" && !$("tune").value);
+  $("compose").disabled = busy || subjectDraft || checkingMetre || !defaults || !$("metre").value || (defaults.form === "cantus_variation" && !$("tune").value);
   $("consort").disabled ||= !defaults?.consorts.length;
   $("consort_layout").disabled ||= (defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2;
   $("mode").disabled ||= $("key").value === "auto";
+  subject.disabled ||= checkingMetre || defaults?.form !== "imitative";
   $("intricacy").disabled ||= defaults?.form !== "imitative" || !!options;
   subjectBrowser.update();
   $("render").disabled ||= !$("humanise").checked;
@@ -331,6 +332,8 @@ function request() {
     ...Object.fromEntries(["humanise","render","video","score","annotate"].map(id => [id,$(id).checked]))};
 }
 function showSubjectInTextbox(selection, preview) {
+  subjectDraft = false;
+  subject.setCustomValidity("");
   const choice = selection || (preview?.subject_choice
     ? {subject_choice:preview.subject_choice, filename:preview.subject}
     : null);
@@ -338,6 +341,33 @@ function showSubjectInTextbox(selection, preview) {
   if (choice) subject.dataset.selection = JSON.stringify(choice);
   else delete subject.dataset.selection;
 }
+subject.addEventListener("input", () => {
+  subjectDraft = true;
+  ++subjectEditVersion;
+  delete subject.dataset.selection;
+  subject.setCustomValidity("");
+  update();
+});
+async function validateSubjectName() {
+  if (subject.disabled) return;
+  const name = subject.value.trim();
+  if (!name) { await refreshSubject(); return; }
+  const edit = ++subjectEditVersion, briefVersion = previewVersion;
+  subjectDraft = true;
+  update();
+  try {
+    const result = await api("/subject",{action:"select_name", ...subjectBrief(), name});
+    if (edit === subjectEditVersion && briefVersion === previewVersion) applySubjectSelection(result);
+  } catch (error) {
+    if (edit !== subjectEditVersion || briefVersion !== previewVersion) return;
+    subject.setCustomValidity(error.message);
+    subject.reportValidity();
+  }
+}
+subject.addEventListener("change", validateSubjectName);
+subject.addEventListener("keydown", event => {
+  if (event.key === "Enter") { event.preventDefault(); validateSubjectName(); }
+});
 function subjectBrief() {
   const auto = homeKey() === "auto";
   return {...selected(), ...bindingSelection(), home_key:auto ? keyName(defaults.key, defaults.mode) : homeKey(),

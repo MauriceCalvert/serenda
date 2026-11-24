@@ -11,7 +11,7 @@ from composer_options import resolve_binding
 from composer_variants import seeded_variant
 from common.constants import KEY_PC
 from brief.brief_prize_frames import PrizeOption, draws_prizes, prize_options
-from composer_subject_actions import subject_pin, subject_request
+from composer_subject_actions import subject_pin, subject_request, with_library_subject_length
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
 from mix.consort import load_consort
@@ -88,7 +88,7 @@ def preview(data: dict) -> dict:
 
 
 def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
-    brief = resolve_input(data)
+    brief = resolve_input(with_library_subject_length(data))
     brief, resolved = resolve_binding(brief, resolve=_resolve)
     assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."
     title = resolved.title or resolved.genre.replace("_", " ").title()

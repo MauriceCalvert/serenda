@@ -79,3 +79,23 @@ def check_automatic_subject_metre_requires_an_eligible_prize(tmp_path: Path) -> 
     assert preview(request)["metres"] == ["4/4"]
     with pytest.raises(AssertionError, match="No eligible prize"):
         compose_brief({**request, "metre": [6, 8]}, tmp_path)
+
+
+def check_subject_selection_and_name_pin_the_preview_frame(tmp_path: Path) -> None:
+    """The seed prefers two bars, while the eligible Grail preview draws one."""
+    selection = {
+        "genre": "invention", "consort": "harpsichord", "seed": 1001,
+        "home_key": "Dm", "intricacy": "grail", "metre": [4, 4],
+    }
+    choice = preview(selection)["subject_choice"]
+    assert choice["frame"] == "4-4_1bar_bar_2v"
+    from composer_inputs import import_subject
+
+    direct = import_subject({**selection, "action": "select", "subject_choice": choice}, tmp_path)
+    typed = import_subject({**selection, "action": "select_name", "name": choice["stem"].upper()}, tmp_path)
+    assert direct == typed
+    brief, _ = compose_brief({**selection, **typed}, tmp_path)
+    assert brief["subject_stem"] == choice["stem"]
+    assert brief["subject_length_bars"] == 1
+    with pytest.raises(AssertionError, match="No subject named"):
+        import_subject({**selection, "action": "select_name", "name": "no_such_subject"}, tmp_path)
