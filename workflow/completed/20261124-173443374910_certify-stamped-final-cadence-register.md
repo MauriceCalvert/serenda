@@ -1,0 +1,3 @@
+## 2026-11-24 (17:34) — Certify stamped final cadence register
+
+The two saved D-minor cadential-feint runs, seeds 2019 and 2020, masked the same pedal resolution in final_neighbour. The planned register clearance priced the pedal target band before the grounded line was seated, and the A rose above that band. The stamped-final planner now checks the sounded suspension and chooses an in-compass octave seat. Both seeds keep the G3-A3-D3 pedal and close an octave higher in the right hand. Both finish with zero checker errors, as does the G-major control. All 18 targeted cadence and checker checks passed. Bob found no blocker.

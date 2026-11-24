@@ -167,6 +167,11 @@ Rules:
   hold the entire grounded bass formula. A final whose preferred separation is
   infeasible can use a narrower separation within that calculated minimum.
 
+  The grounded line can extend above the target band. The planner checks the sounded
+  outer voices with the suspension in place. If the initial seat masks a resolution,
+  it checks whole-octave positions within both parts' compasses, preferring to keep
+  the grounded bass root. The clean octaves go on the plan before rendering the piece.
+
   *Since 2026-10-09 the drop is a BOUND, not a nearest-to aim:* the root is the lowest
   octave at or above `sop_last - _FINAL_BASS_DROP` inside the band, else the band's
   highest (`_root_seat`). Nearest, a soprano closing low on the third found the root

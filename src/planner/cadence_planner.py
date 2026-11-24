@@ -45,6 +45,7 @@ from common.constants_cadence import CADENCE_TYPES
 from common.domain import CadenceSpec, DramaturgicArc, RetrievedFinal, Scoring
 from planner import arc_planner
 from planner.cadence_final_draw import FinalCadence, FinalCadenceRequest, draw_final_cadence
+from planner.cadence_final_template_seat import seat_final_template
 from planner.cadence_planner_octaves import _octaves_for
 from planner.cadence_planner_placement import (
     apply_budget_demotion,
@@ -221,7 +222,7 @@ def build_cadence_spec(
         templates_path=templates_path,
         is_final=is_final,
     )
-    return CadenceSpec(
+    spec = CadenceSpec(
         bar=bar,
         cadence_type=draw.cadence_type,
         local_key=local_key,
@@ -237,6 +238,7 @@ def build_cadence_spec(
         voicing=draw.voicing,
         third_quality=draw.third_quality,
     )
+    return seat_final_template(spec=spec, metre=metre, templates_path=templates_path, scoring=scoring)
 
 
 def plan_cadences(
