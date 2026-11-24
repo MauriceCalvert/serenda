@@ -1,0 +1,108 @@
+"""Resolve command-pane choices and subject previews for the Composer UI."""
+
+from dataclasses import replace
+
+from brief.brief_intricacy import intricacy_choices
+from brief.brief_prize_frames import PrizeOption, draws_prizes
+from common.constants import KEY_PC
+from common.domain_brief import ResolvedBrief
+from composer_affekts import affect_options
+from composer_inputs import _automatic_prize, _resolve, preview, preview_instruments, read_yaml, resolve_input
+from composer_options import consort_options, preview_binding
+from composer_subject_import import subject_frame
+from composer_subject_library import library_frames
+from composer_variants import variant_names
+from driver_scoring import GENRES_DIR
+from planner.peer_rhythm_source import profiled_metres
+from subject_generator.subject_import_tune import tune_sources
+
+
+def _eligible_metres(
+    brief: dict, resolved: ResolvedBrief,
+) -> tuple[dict[str, tuple[ResolvedBrief, PrizeOption | None]], str]:
+    eligible: dict[str, tuple[ResolvedBrief, PrizeOption | None]] = {}
+    warning = ""
+    current = {tuple(resolved.metre)}
+    candidates = current if brief.get("tune") else profiled_metres() | current
+    if draws_prizes(resolved):
+        frame_metres = {frame.partition("_")[0] for frame in library_frames()}
+        candidates = {metre for metre in candidates if f"{metre[0]}-{metre[1]}" in frame_metres} | current
+    for metre in sorted(candidates):
+        candidate = {**brief, "metre": list(metre)}
+        try:  # lawcheck: L001 the same resolver and subject source preflight both menu choices and Compose
+            point = resolved if metre == current else _resolve(candidate)
+            option = _automatic_prize(candidate, point)
+        except (AssertionError, ValueError) as error:
+            if metre == current:
+                warning = str(error)
+            continue
+        eligible[f"{metre[0]}/{metre[1]}"] = point, option
+    return eligible, warning
+
+
+def preview_controls(data: dict) -> dict:
+    brief = resolve_input(data)
+    brief, resolved, binding_warning = preview_binding(brief, resolve=_resolve)
+    preset = read_yaml(GENRES_DIR / f"{resolved.genre}.yaml")
+    counts = preset.get("voice_counts", [resolved.voice_count])
+    scoring_by_count = {count: consort_options(brief, count, resolve=_resolve) for count in counts}
+    consorts = scoring_by_count[resolved.voice_count]
+    selected_consort = resolved.consort
+    return {
+        "variants": variant_names(brief["genre"], GENRES_DIR),
+        "variant": data.get("variant") or "standard",
+        "selected_variant": brief.get("variant", "standard"),
+        "affekt": resolved.affect,
+        "affekts": affect_options(),
+        "key": resolved.home_key.removesuffix("m"),
+        "keys": sorted(KEY_PC),
+        "mode": "minor" if resolved.home_key.endswith("m") else "major",
+        "title": resolved.title or resolved.genre.replace("_", " ").title(),
+        "intricacy": resolved.intricacy,
+        "intricacy_choices": intricacy_choices(invertible=resolved.invertible),
+        "tempo": resolved.playback_tempo_bpm or resolved.tempo_bpm,
+        "metre": "/".join(map(str, resolved.metre)),
+        "ornament": resolved.ornamentation,
+        "consort": selected_consort,
+        "consorts": sorted({name for options in scoring_by_count.values() for name in options}),
+        "consort_voice_counts": {name: [count for count, options in scoring_by_count.items() if name in options]
+                                 for options in scoring_by_count.values() for name in options},
+        "consort_layouts": consorts,
+        "consort_layout": resolved.consort_layout,
+        "voice_count": resolved.voice_count,
+        "voice_counts": [count for count in counts if selected_consort in scoring_by_count[count]] or [resolved.voice_count],
+        "form": resolved.composition_model,
+        "tunes": tune_sources() if resolved.composition_model == "cantus_variation" else (),
+        "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
+        "warning": binding_warning,
+        "consort_reset": bool(binding_warning) and "consort" not in brief,
+    }
+
+
+def preview_subject(data: dict) -> dict:
+    """Resolve the tune, metre and first eligible prize without rebuilding the scoring menus."""
+    brief = resolve_input(data)
+    brief, resolved, binding_warning = preview_binding(brief, resolve=_resolve)
+    eligible, warning = _eligible_metres(brief, resolved)
+    default_metre = "/".join(map(str, resolved.metre))
+    preferred = data.get("preferred_metre")
+    assert preferred is None or isinstance(preferred, str), "Expected a time signature as text."
+    metre = next((choice for choice in (preferred, default_metre) if choice in eligible),
+                 next(iter(eligible), default_metre))
+    point, option = eligible.get(metre, (resolved, None))
+    key = point.home_key if option is None else option.home_key
+    return {
+        "key": key.removesuffix("m"),
+        "mode": "minor" if key.endswith("m") else "major",
+        "tempo": point.playback_tempo_bpm or point.tempo_bpm,
+        "metre": metre,
+        "metres": list(eligible),
+        "subject": None if option is None else option.subject,
+        "subject_choice": None if option is None else {
+            "frame": subject_frame(replace(point, subject_length_bars=option.bars)),
+            "stem": option.subject},
+        "warning": binding_warning or (warning if not eligible else ""),
+    }
+
+
+PREVIEW_ROUTES = {"/preview": preview, "/preview-controls": preview_controls, "/preview-subject": preview_subject}

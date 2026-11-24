@@ -19,7 +19,7 @@ the set below: `mode` and `key_set` (the journey), `tempo_term` (the bpm), `rhyt
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 from planner.tempo_terms import tempo_term_names
 
@@ -64,8 +64,7 @@ def load_affect_data(*, affects_dir: Path, affect_name: str) -> dict:
     affect_path: Path = affects_dir / f"{affect_name.lower()}.yaml"
     if not affect_path.exists():
         raise FileNotFoundError(affect_path)
-    with affect_path.open(encoding="utf-8") as fh:
-        affect_data: object = yaml.safe_load(fh)
+    affect_data: object = read_yaml(affect_path)
     where: str = f"affect file {affect_path.name}"
     assert isinstance(affect_data, dict), (
         f"{where} must be a YAML mapping of affect keys, got {type(affect_data).__name__}; "

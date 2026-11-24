@@ -34,7 +34,7 @@ import random
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 from common.constants import MINED_DIR
 from planner.journey_mode_balance import keeps_home_mode_dominant
@@ -76,8 +76,7 @@ def load_invention_dwell(path: Path) -> dict[str, dict[str, float]]:
     assert path.exists(), (
         f"invention journey vocabulary not found: {path} -- run "
         f"tools/mine_invention_journey.py --slice inventions")
-    with path.open(encoding="ascii") as handle:
-        data: object = yaml.safe_load(handle)
+    data: object = read_yaml(path)
     assert isinstance(data, dict), f"{path}: top level must be a mapping"
     raw: object = data.get("key_area_dwell")
     assert isinstance(raw, dict), f"{path}: key_area_dwell must be a mapping of mode -> tokens"

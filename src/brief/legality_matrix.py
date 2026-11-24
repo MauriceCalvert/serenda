@@ -18,7 +18,7 @@ over movements and `device_schedule` owns its surface below the axis (#0306) -- 
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 from common.constants import (
     LEGALITY_PATH,
@@ -82,8 +82,7 @@ def load_legality(path: Path = LEGALITY_PATH) -> Legality:
     """Load and defensively validate the legality matrix (external data is
     faulty until proven otherwise)."""
     assert path.exists(), f"legality matrix not found: {path}"
-    with path.open(encoding="utf-8") as fh:
-        data: object = yaml.safe_load(fh)
+    data: object = read_yaml(path)
     assert isinstance(data, dict), (
         f"{path.name} must be a mapping (occasions:/forms:), got {type(data).__name__}"
     )

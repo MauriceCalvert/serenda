@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 from playability.playability_natural_brass import natural_harmonics
 from playability.playability_reach_model import (
@@ -181,8 +181,7 @@ def load_instrument_data(path: Path) -> dict:
     consort keyboard test and the exordium ceiling all come through here, so none of them can
     read a misspelt or out-of-range field silently."""
     assert path.exists(), f"instrument file not found: {path}"
-    with path.open(encoding="utf-8") as fh:
-        data: object = yaml.safe_load(fh)
+    data: object = read_yaml(path)
     validate_instrument_data(data=data, source=str(path))
     assert isinstance(data, dict)  # validated above; for the type checker
     assert data["name"] == path.stem, (

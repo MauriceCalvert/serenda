@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 # The functional station-types the mine budgets a bar-proportion for. `tonicisation` is ~0 and
 # lives in the key-area stream, not as a budgeted station (S6), so it is not required here.
@@ -60,8 +60,7 @@ def load_journey_vocabulary(path: Path) -> JourneyVocabulary:
     assert path.exists(), (
         f"journey vocabulary not found: {path} -- run tools/mine_prelude_journey.py --slice preludes"
     )
-    with path.open(encoding="ascii") as fh:
-        data: object = yaml.safe_load(fh)
+    data: object = read_yaml(path)
     assert isinstance(data, dict), f"{path}: top level must be a mapping"
 
     budget: dict[str, StationBudget] = _load_station_budget(data=data, path=path)

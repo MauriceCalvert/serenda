@@ -221,7 +221,7 @@ function applyPreview(data, tune) {
   if ($("key").options[0]?.value === "") $("key").options[0].remove();
   labelAutoKey(data);
   choices("mode",["major","minor"],data.mode);
-  choices("metre",data.metres,data.metres.includes(data.metre) ? data.metre : data.metres[0]);
+  choices("metre",[data.metre],data.metre);
   choices("intricacy",data.intricacy_choices,data.intricacy);
   $("intricacy").options[0].remove();
   choices("ornament",["plain","moderate","ornate"],data.ornament);
@@ -231,6 +231,7 @@ function applyPreview(data, tune) {
 async function refresh(reroll, saved = null, selection = {}) {
   const version = ++previewVersion;
   checkingMetre = false;
+  subject.placeholder = "";
   if (reroll) $("seed").value = drawSeed();
   options = saved?.custom;
   preparePreview([]);
@@ -249,7 +250,7 @@ async function refresh(reroll, saved = null, selection = {}) {
     if (!validSeed(input.seed)) input.seed = minimumSeed;
   }
   try {
-    const data = await api("/preview",input);
+    const data = await api("/preview-controls",input);
     if (version !== previewVersion) return;
     applyPreview(data, input.tune);
     if (saved) restoreSettings(saved);
@@ -257,13 +258,8 @@ async function refresh(reroll, saved = null, selection = {}) {
       message(data.warning);
       saveSettings();
     }
-    update();
-    if (saved && validSeed(selected().seed)) await refreshSubject({keepCustom:true, preferredMetre:saved.metre});
-    else if (saved) showSubjectInTextbox(options);
-    else {
-      if (data.warning) message(data.warning);
-      saveSettings();
-    }
+    if (!saved && data.warning) message(data.warning);
+    await refreshSubject({keepCustom:!!saved, preferredMetre:saved?.metre || data.metre});
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
 $("genre").onchange = () => { choices("variant",[]); choices("consort",[]); choices("affect",[]); choices("tune",[]); refresh(true); };
@@ -287,17 +283,14 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     intricacy:$("intricacy").value};
   checkingMetre = true;
   if (!keepCustom) options = undefined;
-  showSubjectInTextbox(options); update();
+  showSubjectInTextbox(options);
+  subject.placeholder = "Checking subject and metre…";
+  update();
   try {
-    const first = await api("/preview",data);
+    const result = await api("/preview-subject",{...data, preferred_metre:preferredMetre});
     if (version !== previewVersion) return;
-    const available = first.metres.includes(first.metre) ? first.metre : first.metres[0];
-    const metre = first.metres.includes(preferredMetre) ? preferredMetre : available;
-    choices("metre",first.metres,metre);
-    const result = !metre || metre === first.metre ? first : await api("/preview",{
-      ...data,metre:metre.split("/").map(Number)
-    });
-    if (version !== previewVersion) return;
+    const metre = result.metres.includes(result.metre) ? result.metre : "";
+    choices("metre",result.metres,metre);
     if (homeKey() === "auto") {
       labelAutoKey(result);
       $("mode").value = result.mode;
@@ -310,10 +303,15 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     else if (result.warning && !options) message(result.warning);
     update();
     saveSettings();
-  } catch (error) { if (version === previewVersion) message(error.message); }
-  finally {
+  } catch (error) {
+    if (version === previewVersion) {
+      choices("metre",[]);
+      message(error.message);
+    }
+  } finally {
     if (version === previewVersion) {
       checkingMetre = false;
+      subject.placeholder = "";
       update();
     }
   }

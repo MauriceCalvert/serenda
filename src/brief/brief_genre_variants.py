@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 from brief.brief_voice_count import voice_count_of
 
@@ -16,7 +16,7 @@ def read_genre(*, preset: str, genres_dir: Path, required: bool = True) -> dict:
     path = genres_dir / f"{preset}.yaml"
     if not required and not path.exists():
         return {}
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data = read_yaml(path)
     assert isinstance(data, dict), f"{path} must be a YAML mapping"
     return data
 

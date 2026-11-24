@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 from common.constants import SEED_SUBJECT_LENGTH_SALT
 from common.constants import MINED_DIR
@@ -106,7 +106,7 @@ def mined_bar_shares(*, path: Path) -> dict[int, int]:
         f"missing {path}: the genre names this slice as its subject_length_source; measure the slice's subject "
         f"lengths (see the file's provenance in a sibling slice) or remove the key"
     )
-    doc: object = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc: object = read_yaml(path)
     assert isinstance(doc, dict) and isinstance(doc.get("bars"), dict) and doc["bars"], (
         f"{path} must be a mapping with a non-empty `bars:` mapping of length-in-bars -> subject count"
     )

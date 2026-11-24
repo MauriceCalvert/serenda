@@ -4,7 +4,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Callable
 
-import yaml
+from common.yaml_cache import read_yaml
 
 from common.domain import (
     ExordiumEvent,
@@ -41,8 +41,7 @@ def load_recipe(
     if not path.exists():
         raise FileNotFoundError(f"Recipe file not found: {path}")
 
-    with path.open(encoding="utf-8") as fh:
-        data: dict = yaml.safe_load(fh)
+    data: dict = read_yaml(path)
 
     assert isinstance(data, dict), f"Recipe YAML must be a mapping, got {type(data).__name__}"
 

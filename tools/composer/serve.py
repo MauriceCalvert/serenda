@@ -9,7 +9,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from midi_preview import roll_data
 from preview_samples import local_asset
 from preview_packs import install_pack
-from composer_inputs import genres, import_subject, preview
+from composer_inputs import genres, import_subject
+from composer_preview import PREVIEW_ROUTES
 from composer_jobs import UPLOADS, Jobs, artifact
 from composer_audition import audition_file
 
@@ -45,8 +46,8 @@ class ComposerHandler(BaseHTTPRequestHandler):
         if self.path == "/preview-pack":
             self.reply(install_pack(data.get("instrument")))
             return
-        if self.path == "/preview":
-            self.reply(preview(data))
+        if handler := PREVIEW_ROUTES.get(self.path):
+            self.reply(handler(data))
             return
         if self.path == "/subject":
             self.reply(import_subject(data, UPLOADS))

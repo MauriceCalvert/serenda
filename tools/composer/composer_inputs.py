@@ -1,27 +1,22 @@
 """Resolve composer form choices and register operator-supplied MIDI subjects."""
 
-from dataclasses import replace
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml as read_cached_yaml
 
 from brief.brief_resolver import resolve
 from brief.brief_genre_variants import genre_variants
-from brief.brief_intricacy import intricacy_choices
 from composer_affekts import affect_options
-from composer_options import consort_options, preview_binding, resolve_binding
-from composer_variants import seeded_variant, variant_names
+from composer_options import resolve_binding
+from composer_variants import seeded_variant
 from common.constants import KEY_PC
 from brief.brief_prize_frames import PrizeOption, draws_prizes, prize_options
 from composer_subject_actions import subject_pin, subject_request
-from composer_subject_import import subject_frame
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
 from mix.consort import load_consort
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
-from planner.peer_rhythm_source import profiled_metres
 from composer_tune_frame import tune_frame
-from subject_generator.subject_import_tune import tune_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIEF_KEYS = {"genre", "variant", "affect", "consort", "seed", "home_key", "title", "intricacy",
@@ -29,7 +24,7 @@ BRIEF_KEYS = {"genre", "variant", "affect", "consort", "seed", "home_key", "titl
 
 
 def read_yaml(path: Path) -> dict:
-    value = yaml.safe_load(path.read_text(encoding="utf-8"))
+    value = read_cached_yaml(path)
     assert isinstance(value, dict), f"{path} must contain a YAML mapping."
     return value
 
@@ -76,21 +71,6 @@ def _automatic_prize(brief: dict, resolved: ResolvedBrief) -> PrizeOption | None
     return option
 
 
-def _eligible_metres(brief: dict, resolved: ResolvedBrief) -> list[str]:
-    eligible = set()
-    current = {tuple(resolved.metre)}
-    candidates = current if brief.get("tune") else profiled_metres() | current
-    for metre in candidates:
-        candidate = {**brief, "metre": list(metre)}
-        try:  # lawcheck: L001 the same resolver and subject source preflight both menu choices and Compose
-            option = _resolve(candidate)
-            _automatic_prize(candidate, option)
-        except (AssertionError, ValueError):
-            continue
-        eligible.add(metre)
-    return [f"{n}/{d}" for n, d in sorted(eligible)]
-
-
 def preview_instruments(*, consort: str | None, voice_count: int, layout: str | None = None) -> tuple[str, ...]:
     if consort is None:
         return load_default_binding(voice_count=voice_count).instruments
@@ -99,51 +79,12 @@ def preview_instruments(*, consort: str | None, voice_count: int, layout: str | 
 
 
 def preview(data: dict) -> dict:
-    brief = resolve_input(data)
-    brief, resolved, binding_warning = preview_binding(brief, resolve=_resolve)
-    preset = read_yaml(GENRES_DIR / f"{resolved.genre}.yaml")
-    counts = preset.get("voice_counts", [resolved.voice_count])
-    scoring_by_count = {count: consort_options(brief, count, resolve=_resolve) for count in counts}
-    consorts = scoring_by_count[resolved.voice_count]
-    selected_consort = resolved.consort
-    try:  # lawcheck: L001 show the resolver's prize refusal while keeping the controls editable
-        option = _automatic_prize(brief, resolved)
-        subject, warning = (option.subject if option else None), ""
-    except AssertionError as error:
-        option, subject, warning = None, None, str(error)
-    return {
-        "variants": variant_names(brief["genre"], GENRES_DIR),
-        "variant": data.get("variant") or "standard",
-        "selected_variant": brief.get("variant", "standard"),
-        "affekt": resolved.affect,
-        "affekts": affect_options(),
-        "key": (option.home_key if option else resolved.home_key).removesuffix("m"),
-        "keys": sorted(KEY_PC),
-        "mode": "minor" if resolved.home_key.endswith("m") else "major",
-        "title": resolved.title or resolved.genre.replace("_", " ").title(),
-        "intricacy": resolved.intricacy,
-        "intricacy_choices": intricacy_choices(invertible=resolved.invertible),
-        "tempo": resolved.playback_tempo_bpm or resolved.tempo_bpm,
-        "metre": "/".join(map(str, resolved.metre)),
-        "metres": _eligible_metres(brief, resolved),
-        "ornament": resolved.ornamentation,
-        "consort": selected_consort,
-        "consorts": sorted({name for options in scoring_by_count.values() for name in options}),
-        "consort_voice_counts": {name: [count for count, options in scoring_by_count.items() if name in options]
-                                 for options in scoring_by_count.values() for name in options},
-        "consort_layouts": consorts,
-        "consort_layout": resolved.consort_layout,
-        "voice_count": resolved.voice_count,
-        "voice_counts": [count for count in counts if selected_consort in scoring_by_count[count]] or [resolved.voice_count],
-        "form": resolved.composition_model,
-        "tunes": tune_sources() if resolved.composition_model == "cantus_variation" else (),
-        "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
-        "subject": subject,
-        "subject_choice": None if option is None else {
-            "frame": subject_frame(replace(resolved, subject_length_bars=option.bars)), "stem": option.subject},
-        "warning": binding_warning or warning,
-        "consort_reset": bool(binding_warning) and "consort" not in brief,
-    }
+    """Full preview for callers that need both the menus and the musical choices."""
+    from composer_preview import preview_controls, preview_subject
+
+    controls = preview_controls(data)
+    subject = preview_subject(data)
+    return {**controls, **subject, "warning": controls["warning"] or subject["warning"]}
 
 
 def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:

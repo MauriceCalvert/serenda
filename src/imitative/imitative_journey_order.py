@@ -16,7 +16,7 @@ import math
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 from common.constants import MINED_DIR
 
@@ -30,7 +30,7 @@ def load_transitions(path: Path) -> dict[str, Transitions]:
     """`{home mode -> {from -> {to -> count}}}` from the mined artefact; untrusted, every fault thrown with the regen
     command."""
     assert path.exists(), f"{path} not found -- run tools/mine_journey_transitions.py --db <main>/corpus/canonical.db"
-    data: object = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data: object = read_yaml(path)
     assert isinstance(data, dict) and data.get("schema") == _SCHEMA, f"{path}: schema must be {_SCHEMA}"
     raw: object = data.get("transitions")
     assert isinstance(raw, dict) and all(isinstance(raw.get(m), dict) and raw[m] for m in _MODES), (
