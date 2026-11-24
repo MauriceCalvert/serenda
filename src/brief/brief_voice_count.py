@@ -66,3 +66,19 @@ def thematic_voices_of(*, merged: dict, voice_count: int) -> int:
         f"are a non-empty subset of the parts -- fix the formation's `eligible`")
     return thematic
 
+
+def project_voice_count_settings(*, merged: dict, brief: dict, voice_count: int) -> dict:
+    """Apply a genre's count-specific options before resolving the form."""
+    settings = merged.get("voice_count_settings")
+    assert "voice_count_settings" not in brief, "Only a genre may declare voice_count_settings."
+    if settings is None:
+        return merged
+    counts = merged.get("voice_counts")
+    assert isinstance(settings, dict) and isinstance(counts, list) and set(settings) == set(counts), (
+        "voice_count_settings must have exactly one mapping for each admitted voice count.")
+    allowed = {"exordium", "inversion_distances", "register_slice",
+               "subject_length_source", "episode_sequences", "episode_idiom", "duetto"}
+    for options in settings.values():
+        assert isinstance(options, dict) and options.keys() <= allowed, (
+            f"voice_count_settings may set only {sorted(allowed)}.")
+    return {**merged, **settings[voice_count], **brief}

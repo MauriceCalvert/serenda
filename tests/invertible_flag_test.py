@@ -75,17 +75,16 @@ def check_a_line_frame_row_rebuilds_a_line_brief() -> None:
 
 # ---- the genre flag -----------------------------------------------------------------------------
 
-def check_the_invention_draws_the_line_frame_and_the_duetto_and_sinfonia_the_invertible_one() -> None:
-    """CONTROL (operator rulings 2026-09-15 and 2026-09-16): the line frame `4-4_1bar_bar_2v_line` is promoted and the
-    invention draws it; the duetto and the sinfonia keep the invertible frame."""
-    for genre, expected in (("invention", False), ("duetto", True), ("sinfonia", True)):
+def check_imitative_showpieces_default_to_the_invertible_frame() -> None:
+    """The richer default frame admits the full intricacy ladder."""
+    for genre in ("invention", "duetto", "sinfonia"):
         merged: dict = _load_and_overlay(genres_dir=_GENRES, brief={"genre": genre})
         intricacy: str = merged.get("intricacy", INTRICACY_DEFAULT)
-        assert resolve_invertible(merged=merged, intricacy=intricacy) is expected, genre
+        assert resolve_invertible(merged=merged, intricacy=intricacy) is True, genre
 
 
 def check_the_promoted_line_frame_certifies_every_row_at_the_octave() -> None:
-    """The frame the invention draws exists, is headed as a line frame, and every listed row inverts at the octave
+    """The optional line frame exists, is headed as a line frame, and every listed row inverts at the octave
     (the exposition sounds the countersubject over the answer)."""
     manifest: Path = _ROOT / "data" / "counterpoint" / "subjects" / "4-4_1bar_bar_2v_line" / "subject_prizes.yaml"
     doc: dict = yaml.load(manifest.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
@@ -94,13 +93,12 @@ def check_the_promoted_line_frame_certifies_every_row_at_the_octave() -> None:
 
 
 def check_the_resolved_brief_carries_the_flag() -> None:
-    """The wiring falsifier: the flag reaches the brief DcpSubjectSource reads. The invention resolves false, and
-    the same brief overlaid with `invertible: true` resolves true."""
+    """An existing brief can still pin the line frame explicitly."""
     from brief.brief_resolver import resolve
     base: dict = {"genre": "invention", "affect": "Freude", "home_key": "C"}
-    assert resolve(genres_dir=_GENRES, affects_dir=_AFFECTS, brief=base).invertible is False
+    assert resolve(genres_dir=_GENRES, affects_dir=_AFFECTS, brief=base).invertible is True
     assert resolve(genres_dir=_GENRES, affects_dir=_AFFECTS,
-                   brief={**base, "invertible": True}).invertible is True
+                   brief={**base, "invertible": False}).invertible is False
 
 
 def check_a_non_boolean_flag_is_refused() -> None:

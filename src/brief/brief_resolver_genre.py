@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 from brief.brief_genre_variants import read_genre, select_genre_variant
-from brief.brief_voice_count import assert_voice_count_keys, thematic_voices_of, voice_count_of
+from brief.brief_voice_count import assert_voice_count_keys, project_voice_count_settings, thematic_voices_of, voice_count_of
 
 from brief.brief_keys import assert_known_keys
 from brief.brief_mined_gate import assert_not_declared_in_genre_file
@@ -241,6 +241,7 @@ def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
     """Load+overlay the genre, validate core fields, and resolve the form knobs."""
     merged = _load_and_overlay(genres_dir=genres_dir, brief=brief)
     metre, voice_count, composition_model, model = _validate_core(merged=merged)
+    merged = project_voice_count_settings(merged=merged, brief=brief, voice_count=voice_count)
     thematic_voices: int = thematic_voices_of(merged=merged, voice_count=voice_count)
     (figure_family, lead_strategy, knobs,
      harmonic_rhythm, scope) = _resolve_form_knobs(

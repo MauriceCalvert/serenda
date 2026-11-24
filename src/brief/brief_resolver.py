@@ -396,7 +396,7 @@ def resolve(
         # A pinned DCP subject (the `--subject <stem>` flag), passed straight
         # through to DcpSubjectSource. None (the default) for every normal brief.
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
-        **resolve_subject_draw(brief),
+        **resolve_subject_draw(brief, intricacy=intricacy, imitative=genre.composition_model == "imitative"),
         # A given tune, read from its source (the cantus variation Form's; partite_genre.md S13).
         tune=tune_name,
         intricacy=intricacy,

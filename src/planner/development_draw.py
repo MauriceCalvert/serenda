@@ -3,7 +3,7 @@
 A draw is accepted only when all six hold, each a property of the DRAW rather than a repair of it:
 
   1. the walk carries a GROUND block -- the imitative fabric, which the grammar does not guarantee;
-  2. it carries at least as many EXCHANGE-capable panels as the exhibition ledger owes (W2 S4.1);
+  2. an exhibition reserves its exchange panels before drawing their sequence directions;
   3. the key areas SEAT its panels (`development_spread`: the corpus caps and the divisor rule);
   4. every key area HOLDS its slice at the drawn spans, the far point's with the pile the ledger
      owes there (`development_tiler.lay_out`, the fit check);
@@ -40,6 +40,7 @@ from common.constants import (
 from common.domain import EXCHANGE_DEVICES, ExhibitionLedger, GROUND_DEVICES, ResolvedBrief
 from device_schedule.device_schedule_grammar_load import ScheduleGrammar
 from planner.development_cells import TradeCell, pile_size_for
+from planner.development_exchange import exchange_panel_lengths, exchange_walk
 from planner.development_grammar import bars_of_grammar, development_grammar
 from planner.development_ground import realise
 from planner.development_links import LinkDraw, draw_links
@@ -54,7 +55,6 @@ from planner.development_walk import (
     WALK_ATTEMPTS_MAX,
     affordable_devices,
     draw_walk,
-    exchange_panels,
     has_ground,
 )
 from planner.pile_waves import sized_waves
@@ -152,16 +152,18 @@ def _attempt(
     opener: int = pile_opener(waves=waves, entry_bars=entry_bars)
     fits = prefix_fit(segments=segments, corpus=corpus, entry_bars=entry_bars,
                       floor=MIN_EPISODE_BARS, far_point=far_point, opener=opener)
-    devices: tuple[str, ...] = draw_walk(
-        grammar=grammar, rng=walk_rng, bars_of=bars_of_grammar(grammar=grammar),
-        span_bars=sum(len(segment) for segment in segments), max_devices=max_devices, fits_prefix=fits)
-    if not has_ground(devices=devices):
-        return "no ground block"
-    if exchange_panels(devices=devices) < len(ledger.exchanges()):
-        return "too few exchange panels"
-    panel_bars: tuple[int, ...] = draw_panel_bars(
-        devices=devices, corpus=corpus, rng=span_rng, entry_bars=entry_bars,
-        floor=MIN_EPISODE_BARS)
+    if exchanges := len(ledger.exchanges()):
+        devices, panel_bars = exchange_walk(
+            grammar=grammar, rng=walk_rng, exchanges=exchanges,
+            lengths=exchange_panel_lengths(corpus=corpus, entry_bars=entry_bars, floor=MIN_EPISODE_BARS))
+    else:
+        devices = draw_walk(
+            grammar=grammar, rng=walk_rng, bars_of=bars_of_grammar(grammar=grammar),
+            span_bars=sum(len(segment) for segment in segments), max_devices=max_devices, fits_prefix=fits)
+        if not has_ground(devices=devices):
+            return "no ground block"
+        panel_bars = draw_panel_bars(
+            devices=devices, corpus=corpus, rng=span_rng, entry_bars=entry_bars, floor=MIN_EPISODE_BARS)
     caps = panel_caps(segments=segments, devices=devices, far_point=far_point,
                       minimum=minimum, pile_opener=opener, corpus=corpus)
     panels = sum(1 for d in devices if d not in GROUND_DEVICES)

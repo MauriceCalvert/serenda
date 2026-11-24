@@ -42,6 +42,7 @@ from planner.development_grammar import development_grammar
 from planner.development_panels import load_panel_corpus, shortest_sequence_panel
 from planner.development_stations import far_point_index
 from planner.exhibition_ledger import ledger_for
+from planner.development_exchange import exchange_area_counts, exchange_panel_lengths
 from planner.key_planner import arrival_count, merged_keys
 from planner.key_planner_arrival_jitter import JourneyBounds
 from planner.pile_waves import pile_waves
@@ -59,6 +60,9 @@ def imitative_journey_bounds(
     # The journey index of the far point's opening arrival, over the MERGED keys -- the indices
     # `allocate_key_bars` places.
     far: int | None = far_point_index(keys=merged_keys(keys=brief.subject_key_path))
+    extras, sequence_room = _panel_room(brief=brief, pair=pair, entry_bars=entry_bars)
+    if far is not None:
+        extras[far] = extras.get(far, 0) + _pile_extra(brief=brief, pair=pair, entry_bars=entry_bars)
     return JourneyBounds(
         min_area_bars=min_area,
         last_area_min_bars=2 * entry_bars + MIN_EPISODE_BARS + max(
@@ -66,20 +70,31 @@ def imitative_journey_bounds(
         # The exposition, then one whole area: the first arrival sits a full `min_area` past the
         # exposition, written as that term so the two cannot drift (the bug this line carried
         # until 2026-09-19 was exactly a restatement that had).
-        first_arrival_min_bar=1 + brief.thematic_voices * entry_bars + min_area,
+        first_arrival_min_bar=1 + brief.thematic_voices * entry_bars + min_area + extras.pop(0, 0),
         # No far point, no pile to seat: a ledger that owes one anyway is refused by name where
         # the pile is sized (`development_cells.pile_size_for`), never here.
-        area_extra_bars={} if far is None else {
-            far: _pile_extra(brief=brief, pair=pair, entry_bars=entry_bars)},
+        area_extra_bars=extras,
         # SOME area holds the walk's shortest sequence panel past its own ground (S4g.2): a journey
         # with an arrival has a development, and every walk of the inventions grammar carries a
         # sequence. A home-only journey (every canon) has no development and reserves none.
-        any_area_extra_bars=0 if arrival_count(keys=brief.subject_key_path) == 0 else (
-            shortest_sequence_panel(
-                corpus=load_panel_corpus(
-                    slice_name=brief.device_grammar, grammar=development_grammar(brief=brief)),
-                entry_bars=entry_bars, floor=MIN_EPISODE_BARS)),
+        any_area_extra_bars=sequence_room,
     )
+
+
+def _panel_room(
+    *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, entry_bars: int,
+) -> tuple[dict[int, int], int]:
+    arrivals = arrival_count(keys=brief.subject_key_path)
+    if arrivals == 0:
+        return {}, 0
+    corpus = load_panel_corpus(slice_name=brief.device_grammar, grammar=development_grammar(brief=brief))
+    exchanges = len(ledger_for(brief=brief, pair=pair).exchanges()) if pair is not None else 0
+    if exchanges:
+        lengths = exchange_panel_lengths(corpus=corpus, entry_bars=entry_bars, floor=MIN_EPISODE_BARS)
+        assert lengths, f"{brief.device_grammar} has no playable exchange sequences."
+        quotas = exchange_area_counts(corpus=corpus, areas=arrivals + 1, exchanges=exchanges)
+        return {area: count * max(lengths.values()) for area, count in quotas.items()}, 0
+    return {}, shortest_sequence_panel(corpus=corpus, entry_bars=entry_bars, floor=MIN_EPISODE_BARS)
 
 
 def _pile_extra(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, entry_bars: int) -> int:

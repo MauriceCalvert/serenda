@@ -5,7 +5,7 @@ occasion:            invention
 # (subject_source_dcp.DcpSubjectSource, the sole subject source since the old generator was
 # retired -- docs/Tier3_Design/subject_generator_retirement.md). The library is indexed by
 # FRAME, so metre + subject_length_bars + harmonic_rhythm + invertible below MUST name a promoted
-# frame: 4/4 + 1 or 2 bars (drawn, subject_length_source below) + bar, line (invertible: false) -> data/counterpoint/subjects/4-4_{1,2}bar_bar_2v_line/. Other frames are added by
+# frame. Two-voice and three-line complexes use separate committed frames.
 # sweeping (tools/dcp_subject_search.py) and promoting (tools/dcp_promote_subjects.py). The
 # occasion's default_idiom: dialogue is inherited here (imitative admits it), so no explicit
 # idiom key.
@@ -15,7 +15,6 @@ lead:                {strategy: round_robin}
 # The register authority draws its mined hull from the `inventions` slice
 # (data/mined/inventions/register_frame.yaml, the 15 two-part inventions -- floor_exception
 # ruling 2026-08-27). Declared here so no genre name lives in the driver (M010, finding #0339).
-register_slice:      inventions
 # The promoted DEVICE GRAMMAR the DEVELOPMENT walks (data/grammars/device_schedule/inventions.yaml):
 # the walk cuts the span into a ground block and its panels, and the ground's trade cells draw their
 # links from data/mined/inventions/entry_spacing.yaml. Distinct from `schedule_type` (the
@@ -26,56 +25,36 @@ device_grammar:      inventions
 humanisation_intensity: 0.4
 default_affect:      Freude
 metre:               [4, 4]
-voice_count:         2
+voice_counts: [2, 3, 4]
+consort: harpsichord
+voice_count_settings:
+  2:
+    exordium: standard_exposition
+    inversion_distances: [7]
+    register_slice: inventions
+    subject_length_source: inventions
+    duetto: {deploy_exchange: [8, 10, 12], deploy_mirror_stretto: true}
+  3:
+    exordium: three_part_exposition
+    inversion_distances: [7, 7]
+    episode_idiom: sinfonias
+    duetto: {deploy_mirror_stretto: true}
+  4:
+    exordium: four_part_exposition
+    inversion_distances: [7, 7, 7]
+    episode_sequences: wtc4
+    episode_idiom: sinfonias
+    duetto: {deploy_mirror_stretto: true}
 # The DCP subject-library frame (with metre + harmonic_rhythm + invertible): 4/4 + 1 bar + bar.
 subject_length_bars: 1
 # The subject's length is DRAWN per seed from Bach's measured invention subjects
 # (data/mined/inventions/subject_length.yaml: 4 of 6 one bar, 2 of 6 two bars; #0468), so the frame is
-# 4-4_1bar_bar_2v_line or 4-4_2bar_bar_2v_line. subject_length_bars above is what a brief that pins no length and
+# 4-4_1bar_bar_2v or 4-4_2bar_bar_2v. subject_length_bars above is what a brief that pins no length and
 # a reader without the draw sees; a brief that states subject_length_bars pins it.
-subject_length_source: inventions
-# Ruled `false` on 2026-09-15 (a countersubject chosen for its LINE, sg_engaging_subjects_solution.md 4.6), but
-# the line frame's plain-mode solve was measured to plunge, so its countersubject is CONSTRUCTED (4.7, landed
-# 2026-09-16). The operator's blind ear preferred it 11-4 over the invertible frame and ruled its leaps acceptable;
-# its clash rules were relaxed to the gate's exact detectors (Bach's practice, #0418), heard blind 11-8 over the
-# stricter envelope and kept. The line frame 4-4_1bar_bar_2v_line was promoted and this genre switched to it on
-# 2026-09-16 (operator ruling). The frame still certifies every row at the octave, which intricacy `ordinary`
-# (the default) and inversion_distances [7] need.
-invertible:          false
-inversion_distances: [7]
-# stretto: OPTIONAL, not expected. The flag's VALUE is unchanged; the RULING that once explained it
-# was REVERSED on 2026-09-22, and the reversal is about the DEVICES, not about this flag -- which is
-# the point, because `optional` was never the gate on any of them.
-#
-#   REVERSED (2026-08-16, kept verbatim as what was overturned): "inventions are not stretto
-#   pieces; stretto is fugal. So the subject-generator's stretto-viability gate does NOT bind the
-#   invention (it binds only stretto in {required, expected}); reserve it for the fugue."
-#
-#   RULED 2026-09-22 -- RE-OPEN, ALLOW THE DEVICES. Exchange and mirror stretto are permitted in
-#   the invention. WHY: the corpus is not neutral. data/mined/inventions/entry_spacing.yaml records
-#   23 ENTRY PILES across 13 of the 15 inventions, 13 of them AT THE EXPOSITION -- a pile being a
-#   gap at or under the subject's length -- with pile_sizes {2: 17, 3: 3, 4: 3} and pile_stations
-#   {exposition: 13, middle: 5, far_point: 2, return: 3}. Bach piles entries in the invention, so
-#   the genre's exhibition may too. THE COST, named when the choice was put and accepted with it:
-#   one further combination per piece out of the committed library, and the ear-gated six-frame
-#   re-sweep that #0496's axis 2 already owes becomes MORE owed, because every manifest was
-#   certified under the alignment gate that was relaxed on 2026-09-21.
-#
-# What `optional` actually governs -- read at the source, not inferred from the sentence above
-# (#0496 axis 1, 2026-09-22):
-#   - the SUBJECT DRAW: the stretto-viability gate binds only {required, expected}, so the
-#     invention still draws any legal row. Unchanged by the reversal, and the one true clause of
-#     the 2026-08-16 comment;
-#   - the publish ATTESTATION: `optional` does not OWE a self-stretto even where the drawn row
-#     certifies one (checker.device_attest._EXHIBITED_STRETTO);
-#   - it never gated DEPLOYMENT at all. planner.exhibition_ledger._add_self_strettos refuses only
-#     `stretto: none`, so a certified self-stretto has always reached the invention's ledger --
-#     invention Am/1002 places one at bar 34 with this file untouched.
-# The real gate on exchange and mirror stretto was the ABSENT device-schedule block at the foot of
-# this file, never this flag.
+invertible: true
 stretto:             optional
 opening_degree:      1
-# bar: completes the DCP library frame 4-4_1bar_bar_2v_line (1 chord-slot per bar).
+# bar: completes the DCP library frame (1 chord-slot per bar).
 harmonic_rhythm:     bar
 scope:               medium
 subject_modulates:   false
@@ -119,7 +98,6 @@ confirm_key_seams:   true
 cadence_vocabulary:  inventions
 opening_octave:      4
 answer_interval:     8
-exordium:            standard_exposition
 
 # The development key journey is NO LONGER a hardcoded list. It is a dwell-weighted draw from
 # the corpus-mined per-mode key-area alphabet (data/mined/inventions/invention_journey.yaml,
@@ -130,36 +108,3 @@ exordium:            standard_exposition
 # missed IV and iii. See docs/Tier3_Design/harmonic_grammar_campaign.md (journey calibration).
 
 archetype_bias: [scalar, sequence, triadic, compound]
-
-# --- THE DEVICE SCHEDULE (operator ruling 2026-09-22; the reversal explained at `stretto:` above)
-# The block's KEY is `duetto` because that is the SCHEMA name its reader takes for every genre --
-# it is not a genre pick (M010). brief_resolver._resolve_duetto_schedule reads `merged["duetto"]`
-# off whatever genre file it is handed, grammar.md declares `duetto_block` as an optional genre
-# key, and tests/genre_block_keys_test.py states the same in its own docstring. Declaring it here
-# is the whole of what re-opens exchange and mirror stretto for the invention: without it
-# DeviceSchedule.from_brief hands the planners deploy_exchange=() and deploy_mirror_stretto=False,
-# exhibition_ledger._add_exchanges iterates an empty tuple and _add_mirror_strettos returns at
-# once, and the ledger can hold only inversion and a self-stretto.
-duetto:
-  # The OCTAVE, and only the octave. This genre draws the LINE frame (`invertible: false` above),
-  # whose countersubjects are chosen for their line: over the 512 committed rows of
-  # 4-4_1bar_bar_2v_line, 512 certify the 8th, 358 the 10th and 357 the 12th, and the 10th and
-  # 12th are the INVERTIBLE frame's property, which `invertible: false` refuses by construction
-  # (brief_resolver._resolve_invertible). Declaring [8, 10, 12] would also make the exhibition owe
-  # two to three exchange PANELS inside a 30-40 bar body (formal_planner.GENRE_BARS_RANGE), which
-  # planner.development_placer._blocks conditions the development walk on and REFUSES the seed
-  # when it cannot seat -- the duetto affords three only because its body is 44-50 bars.
-  # A LONG subject (stated longer than the 1-2 bars subject_length_source draws: an imported song
-  # phrase) deploys neither this nor the mirror stretto, and resolves `stretto: none`
-  # (brief_resolver, operator 2026-10-05; long_subject_invention_form.md S7).
-  deploy_exchange:        [8]
-  # The mirror stretto -- the subject against its own melodic inversion -- staged at the far-point
-  # pile. Certified by about one committed line-frame row in ten (52 of 512, under the STALE
-  # pre-2026-09-21 alignment gate), so it deploys on roughly one invention seed in ten until the
-  # six-frame re-sweep runs; where the drawn row certifies none the ledger holds none and the
-  # piece is unchanged. Bach's 23 piles are evidence for OVERLAPPING ENTRIES in the genre, not for
-  # the mirror stretto specifically; this is the device the ledger has that produces one here
-  # (the self-stretto, which is the other, was never blocked -- see `stretto:` above).
-  deploy_mirror_stretto:  true
-  # pseudo_third_voice and implied_polyphony are the duetto's Devices D and E (near-three-voice
-  # textures). They were NOT ruled for the invention. Absent = off; do not add either without one.

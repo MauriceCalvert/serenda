@@ -20,7 +20,7 @@ K10; the file states the `lead:` block, brief_resolver_genre._load_and_overlay).
 # preset file's own occasion/form/idiom) and brief_resolver_lead (the optional `lead:` block, the
 # imitative lead policy's home, nvoice_parts.md S10.6 item 119).
 _READ_BY_GENRE_RESOLVER: frozenset[str] = frozenset({
-    "form", "occasion", "idiom", "metre", "voice_count", "voice_counts", "harmonic_rhythm", "scope",
+    "form", "occasion", "idiom", "metre", "voice_count", "voice_counts", "voice_count_settings", "harmonic_rhythm", "scope",
     "lead", "figure_family",
 })
 # brief_resolver.resolve and its helpers (_resolve_flow_knobs, _resolve_duetto_schedule,
