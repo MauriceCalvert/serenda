@@ -35,7 +35,7 @@ variants:
   contrary_accompanied:
     settings:
       <<: *accompanied
-      canon: {preset: contrary_accompanied}
+      canon: {preset: contrary_accompanied, key_plan: journey}
       consort: wind_trio
       consort_layout: null
 idiom:               dialogue

@@ -44,6 +44,12 @@ def _tiles(remaining: Fraction, durations: tuple[Fraction, ...], link: Fraction)
     )
 
 
+def _trace_cell(*, tracer: Tracer, onset: Fraction, line: WeaveLine, step: int) -> bool:
+    """Record a cell belonging to the complete solution."""
+    tracer.trace_decision(f"L2 Canon cell @{onset}: {line.name}, step {step:+d}")
+    return True
+
+
 def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int], tracer: Tracer,
             fixed: list[Placed], durations: tuple[Fraction, ...]) -> bool:
     """Grow the generator through its scheduled spans until it fills the body; True on success,
@@ -84,7 +90,7 @@ def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int], tracer: Tracer
         added = gen.append_cell(cell=line, step=step)
         grown = sorted((*fixed, *images), key=lambda note: (note.voice, note.onset))
         if _extend(ctx=ctx, gen=gen, counter=counter, tracer=tracer, fixed=grown, durations=durations):
-            return True
+            return _trace_cell(tracer=tracer, onset=anchor.onset, line=line, step=step)
         gen.pop(added)
     return False
 

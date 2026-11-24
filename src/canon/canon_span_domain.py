@@ -23,10 +23,13 @@ determinism change and not a musical one.
 """
 
 from fractions import Fraction
+from itertools import combinations
 from typing import Iterator
 
+from checker.piece_checker_parallels import find_pair_parallels
+from common.domain import Note
 from weave.weave_line import WeaveLine
-from weave.weave_note import Placed
+from weave.weave_note import Placed, to_notes
 
 from canon.canon_candidate import GenAnchor, SolveCtx, anchor_of, cell_images
 from canon.canon_cost import candidate_bound, candidate_cost
@@ -86,6 +89,27 @@ def _lines_for(*, ctx: SolveCtx, cell: WeaveLine, budget: Fraction) -> list[Weav
     return [cell, *(linked(cell=cell, step=s, pad=pad) for s in ctx.link_steps)]
 
 
+def _parallel_cost(
+    *, ctx: SolveCtx, fixed: list[Placed], images: list[Placed],
+) -> int:
+    """Count realised perfect parallels in an accompanied canon's local window."""
+    if not any(voice.kind == "free" for voice in ctx.spec.voices) or not images:
+        return 0
+    start: Fraction = min(note.onset for note in images) - ctx.lookback
+    end: Fraction = max(note.off for note in images)
+    notes = to_notes(
+        [note for note in fixed if note.off > start and note.onset < end] + images,
+        ctx.key,
+    )
+    by_voice: dict[int, list[Note]] = {}
+    for note in notes:
+        by_voice.setdefault(note.voice, []).append(note)
+    return sum(
+        len(find_pair_parallels(a_notes=left, b_notes=right))
+        for left, right in combinations(by_voice.values(), 2)
+    )
+
+
 def span_candidates(
     *, ctx: SolveCtx, gen: Generator, span: SpanSlot, fixed: list[Placed],
 ) -> Iterator[Candidate]:
@@ -130,7 +154,8 @@ def span_candidates(
             in_family=in_family), images
 
     for cost, payload, images in ordered_candidates(entries=entries, evaluate=_evaluate):
-        yield cost, payload[0], payload[1], images
+        if not _parallel_cost(ctx=ctx, fixed=fixed, images=images):
+            yield cost, payload[0], payload[1], images
 
 
 def _near(*, ctx: SolveCtx, fixed: list[Placed], start: Fraction, end: Fraction) -> list[Placed]:

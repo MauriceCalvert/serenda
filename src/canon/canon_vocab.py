@@ -43,6 +43,7 @@ def cell_family(name: str) -> str:
 def cell_vocabulary(
     *, subject: WeaveLine, extras: tuple[WeaveLine, ...] = (), min_notes: int = 2,
     run_cap: int = 0, sequences: tuple[tuple[int, int], ...] = (),
+    reshape_rhythm: bool = False,
 ) -> tuple[WeaveLine, ...]:
     """Every contiguous slice of `subject` (then each of `extras`, the CS lines) with at
     least `min_notes` notes, each re-based to open on 0 (`weave_line.sliced`), followed by the
@@ -60,6 +61,11 @@ def cell_vocabulary(
                 if run_cap and _fast_run(cell.durations) > run_cap:
                     continue
                 out.append(cell)
+                if not reshape_rhythm or cell.sounding is not None:
+                    continue
+                rhythm = cell.durations[::-1]
+                if rhythm != cell.durations and (not run_cap or _fast_run(rhythm) <= run_cap):
+                    out.append(WeaveLine(cell.degrees, rhythm, cell.pitch_levels, f"{cell.name}~rhythm"))
     out.extend(sequenced_cells(subject=subject, sequences=sequences, min_notes=min_notes,
                                run_cap=run_cap))
     return tuple(out)

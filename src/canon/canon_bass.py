@@ -24,16 +24,21 @@ note was realised straight through a diatonic position map, so the line had no c
 accidental could ever sound and its chromatic content was a structural zero.
 """
 
+from collections.abc import Callable
 from fractions import Fraction
 
-from common.domain import HarmonicGrid
+from checker.piece_checker_applicator import verticals_for_pair
+from checker.piece_checker_parallels import find_pair_parallels
+from common.constants import CANON_SIMILAR_RUN_LIMIT
+from common.domain import HarmonicGrid, Note
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER, CounterpointSolver
 from register.skeleton import key_pos_midi
 from weave.weave_gate import Band
 from weave.weave_line import WeaveLine
-from weave.weave_note import Placed
+from theory.grid_harmony import spell_line
+from weave.weave_note import Placed, to_notes
 
-from canon.canon_bass_plan import mixed_grid
+from canon.canon_bass_plan import mixed_grid, sustained_chord_costs
 from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line, unraised_compass
 
 _DEGREES_PER_OCTAVE: int = 7
@@ -67,6 +72,43 @@ def _bass_anchor(*, pair_placed: list[Placed], bass_band: Band, span_start: Frac
                key=lambda pos: abs(pm(pos) - target))
 
 
+def _bass_counterpoint_gate(
+    *, pair: list[Placed], grid: HarmonicGrid, key: str, onsets: list[Fraction],
+    durations: list[Fraction], base: int, voice: int,
+) -> Callable[[list[int]], bool]:
+    """Check realised perfect parallels, bass register and similar motion."""
+    pm = key_pos_midi(key)
+    fixed = to_notes(pair, key)
+    lines = [[note for note in fixed if note.voice == index]
+             for index in sorted({note.voice for note in fixed})]
+
+    def clean(levels: list[int]) -> bool:
+        times = onsets[:len(levels)]
+        pitches = spell_line(midis=[pm(base + level) for level in levels], onsets=times, grid=grid)
+        bass = [
+            Note(pitch=pitch, onset=onset, duration=duration, voice=voice, local_key=key, degree=(base + level) % _DEGREES_PER_OCTAVE + 1)
+            for pitch, onset, duration, level in zip(pitches, times, durations[:len(levels)], levels, strict=True)
+        ]
+        for line in lines:
+            if find_pair_parallels(a_notes=line, b_notes=bass):
+                return False
+            verticals = verticals_for_pair(va=line[0].voice, vb=voice, a_notes=line, b_notes=bass)
+            run = 0
+            for previous, now in zip(verticals, verticals[1:]):
+                if now.nb.pitch > previous.na.pitch or now.na.pitch < previous.nb.pitch:
+                    return False
+                up = now.na.pitch - previous.na.pitch
+                down = now.nb.pitch - previous.nb.pitch
+                run = run + 1 if up * down > 0 else 0
+                if run > CANON_SIMILAR_RUN_LIMIT:
+                    return False
+            if any(item.nb.pitch > item.na.pitch for item in verticals):
+                return False
+        return True
+
+    return clean
+
+
 def solve_free_voice(
     *, pair_placed: list[Placed], subject: WeaveLine, grid: HarmonicGrid, key: str,
     metre: tuple[int, int], bar_length: Fraction, body_end: Fraction, seed: int, bass_band: Band,
@@ -90,6 +132,9 @@ def solve_free_voice(
     compass = unraised_compass(compass=bass_band, grid=grid, onsets=tuple(onsets_abs))
     return solve_free_line(
         fixed=pair_placed, grid=grid, metre=metre, solver=solver,
-        free=FreeGrid(onsets=tuple(onsets_abs), durations=tuple(grid_durs), figures=tuple(figs)),
+        history_gate=_bass_counterpoint_gate(pair=pair_placed, grid=grid, key=key, onsets=onsets_abs,
+                                         durations=grid_durs, base=bass_base0, voice=bass_voice),
+        free=FreeGrid(onsets=tuple(onsets_abs), durations=tuple(grid_durs), figures=tuple(figs),
+                      avoid=sustained_chord_costs(grid=grid, key=key, onsets=onsets_abs, durations=grid_durs)),
         line=FreeLine(voice=bass_voice, prov="free.bass", key=key, base0=bass_base0,
                       open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, compass=compass))

@@ -25,7 +25,8 @@ from common.domain import (
     Note, Scoring,
 )
 from planner.harmonic_planner import plan_harmonic_grid
-from planner.key_planner import allocate_key_bars
+from planner.key_planner import allocate_key_bars, arrival_count
+from planner.key_planner_arrival_jitter import JourneyBounds, MIN_KEY_AREA_BARS, minimum_total_bars
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from theory.grid_harmony import natural_scale_pcs, slot_at
@@ -36,6 +37,7 @@ from canon.canon_bass import solve_free_voice
 from canon.canon_engine import body_bars_for, draw_engine_pair, solve_pair, subject_line
 from canon.canon_grid_infer import infer_grid, inferred_unit_length
 from canon.canon_invariant import derivation_breaches
+from canon.canon_harmonic_coverage import trace_harmonic_coverage
 from canon.canon_map import planned_crossing_pairs
 from canon.canon_schedule import key_spans
 from canon.canon_solution import CanonSolution
@@ -99,6 +101,10 @@ class CanonEngineModel(ImitativeModel):
         excursion: list[str] = merged.get("development_journey_" + mode_key) or [dominant_label]
         return [tonic, *excursion, tonic]
 
+    def journey_bounds(self, *, brief, pair: GeneratedSubjectPair | None) -> JourneyBounds:
+        """Use the key-area timing, independent of woven exhibition devices."""
+        return JourneyBounds()
+
     def align_journey(
         self, *, key_journey: list[tuple[int, str]], pair: GeneratedSubjectPair | None,
         voice_count: int, cadences: list[CadenceSpec],
@@ -107,7 +113,9 @@ class CanonEngineModel(ImitativeModel):
 
     def body_bars(self, *, brief) -> int:
         assert brief.canon_spec is not None, "canon_engine genre declares no canon: spec"
-        return body_bars_for(brief=brief, spec=brief.canon_spec)
+        minimum = minimum_total_bars(arrivals=arrival_count(keys=brief.subject_key_path),
+                                    first_arrival_min_bar=MIN_KEY_AREA_BARS + 1)
+        return max(minimum, body_bars_for(brief=brief, spec=brief.canon_spec))
 
     def final_frame_authentic(self) -> bool:
         """False: the canons are closed (operator 2026-09-14), and the 2026-09-29 ruling scoped the
@@ -145,7 +153,7 @@ class CanonEngineModel(ImitativeModel):
         body_end: Fraction = body_span * bl
         sol = solve_pair(
             brief=brief, pair=pair, spec=spec,
-            key_journey=_aligned_key_journey(brief, body_span), bar_length_=bl, body_end=body_end, tracer=tracer)
+            key_journey=key_journey, bar_length_=bl, body_end=body_end, tracer=tracer)
         grid = self._grid(
             brief=brief, spec=spec, sol=sol, cadences=cadences, key_journey=key_journey,
             body_end=body_end, total_bars=total_bars, bl=bl, tracer=tracer)
@@ -182,7 +190,8 @@ class CanonEngineModel(ImitativeModel):
         return infer_grid(
             placed=list(sol.placed), key=brief.home_key,
             unit=inferred_unit_length(name=spec.inferred_unit, metre=brief.metre),
-            metre=brief.metre, body_end=body_end, cadences=cadences, total=total_bars * bl)
+            metre=brief.metre, body_end=body_end, cadences=cadences, total=total_bars * bl,
+            stations=tuple(((bar - 1) * bl, key) for bar, key in key_journey))
 
     def render_model_body(
         self, *, brief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
@@ -215,6 +224,8 @@ class CanonEngineModel(ImitativeModel):
                 bass_band=scoring.voice_compass()[free[0]], bass_voice=free[0],
                 enter_bar=max(image_delay_bars) + 1)
         notes = to_notes(placed, brief.home_key)
+        if free:
+            trace_harmonic_coverage(notes=notes, grid=plan.harmonic_grid, tracer=tracer)
         # Re-derive per journey station: the same schedule the solve keyed by (built from the same
         # aligned key journey and body_end), so the invariant re-mints each span in its local key and
         # a mismatched seam fails LOUDLY here rather than shipping (design section 11.3).

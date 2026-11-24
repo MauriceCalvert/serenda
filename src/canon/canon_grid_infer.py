@@ -17,11 +17,7 @@ therefore find nearly nothing and a beat-wide one finds the real chord.
 The pair is asked for NOTHING: no cost, no veto, no target. The inference is a reading of what it
 sounds, so the strict solve is untouched and stays byte-identical (design section 4 Stage B).
 
-The grid stays in the HOME KEY. Harmonic travel for the accompanied canon -- a planned journey's
-tonicisations declared on this grid as applied dominants -- was built, measured to declare nothing
-(a strict pair that sounds the whole key leaves the bass no beat to tonicise on), and DROPPED by
-operator ruling 2026-09-05 (canon_breathing_solution.md, "Scope ruling"): at the corpus length these
-genres now run, a canon in one key with a cadence is Bach's own shape.
+The grid uses the home key for single-key canons. A routed canon infers each slot in the key planned for that station.
 """
 
 from fractions import Fraction
@@ -54,6 +50,7 @@ def inferred_unit_length(*, name: str, metre: tuple[int, int]) -> Fraction:
 
 def _body_protos(
     *, notes: list[Note], key: str, unit: Fraction, beat: Fraction, body_end: Fraction,
+    stations: tuple[tuple[Fraction, str], ...] = (),
 ) -> list[Proto]:
     """One proto per window of the body, its root the triad the pair implies there. A window in
     which NEITHER voice sounds inherits the previous root -- the harmony has not changed, the
@@ -61,15 +58,20 @@ def _body_protos(
     out: list[Proto] = []
     steps: int = int(body_end / unit)  # lawcheck: L028 a time span over a time window -- how many windows tile the body, a same-unit coordinate conversion
     previous: int | None = None
+    last_key: str = key
     for k in range(steps):
         lo: Fraction = k * unit
         hi: Fraction = lo + unit
+        local_key = next((station_key for start, station_key in reversed(stations) if start <= lo), key)
+        if local_key != last_key:
+            previous = 1
+            last_key = local_key
         sounding = [n for n in notes if n.onset < hi and n.onset + n.duration > lo]
         root: int = (
-            implied_root(notes=sounding, window=(lo, hi), key=key, previous_root=previous,
+            implied_root(notes=sounding, window=(lo, hi), key=local_key, previous_root=previous,
                          beat=beat)
             if sounding else _inherited(previous=previous, lo=lo))
-        out.append(Proto(start=lo, end=hi, local_key=key, root_degree=root, force_dominant=False,
+        out.append(Proto(start=lo, end=hi, local_key=local_key, root_degree=root, force_dominant=False,
                          secondary_target=None, numeral_override=None, is_dominant_prep=False))
         previous = root
     return out
@@ -104,12 +106,13 @@ def close_protos(
 def infer_grid(
     *, placed: list[Placed], key: str, unit: Fraction, metre: tuple[int, int],
     body_end: Fraction, cadences: list[CadenceSpec], total: Fraction,
+    stations: tuple[tuple[Fraction, str], ...] = (),
 ) -> HarmonicGrid:
-    """The grid the pair implies over the body, in the home key, and the appended close's own
+    """The grid the pair implies over the body, in the planned station keys, and the appended close's own
     cadence harmony after it."""
     notes: list[Note] = to_notes(placed, key)
     protos: list[Proto] = _body_protos(
-        notes=notes, key=key, unit=unit, beat=Fraction(1, metre[1]), body_end=body_end)
+        notes=notes, key=key, unit=unit, beat=Fraction(1, metre[1]), body_end=body_end, stations=stations)
     protos += close_protos(cadences=cadences, body_end=body_end, total=total, metre=metre)
     grid = HarmonicGrid(slots=tuple(resolve_protos(protos=protos)))
     assert grid.slots[0].start == 0 and grid.slots[-1].end == total and all(

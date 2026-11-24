@@ -93,6 +93,23 @@ def _append_run(
     return t
 
 
+def sustained_chord_costs(
+    *, grid: HarmonicGrid, key: str, onsets: list[Fraction], durations: list[Fraction],
+) -> tuple[frozenset[int], ...]:
+    """Price bass notes that sustain into a slot where their sounding pitch is foreign."""
+    scale: tuple[int, ...] = natural_scale_pcs(key=key)
+    costs: list[frozenset[int]] = []
+    for onset, duration in zip(onsets, durations, strict=True):
+        start = slot_at(grid=grid, onset=onset)
+        later = [slot for slot in grid.slots if onset < slot.start < onset + duration]
+        costs.append(frozenset(
+            degree for degree, pc in enumerate(scale, start=1)
+            if any((pc + int(pc in start.raised_natural_pcs)) % _OCTAVE
+                   not in slot.chord_pcs for slot in later)
+        ))
+    return tuple(costs)
+
+
 def mixed_grid(
     *, subject: WeaveLine, grid: HarmonicGrid, key: str, span_start: Fraction,
     body_end: Fraction, bar_length: Fraction, bass_base0: int, pm, seed: int,

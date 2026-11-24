@@ -145,7 +145,8 @@ def build_ctx(
         spec=spec, subject=subject, key=key, compass=compass, centres=centres)
     keys = key_spans(key_journey=key_journey, body_end=body_end, bar_length=bar_length_)
     vocab = cell_vocabulary(subject=subject, extras=extras, run_cap=spec.solver.max_fast_run,
-                            sequences=CANON_SEQUENCE_SHAPES)
+                            sequences=CANON_SEQUENCE_SHAPES,
+                            reshape_rhythm=any(voice.kind == "free" for voice in spec.voices))
     return SolveCtx(
         spec=spec, key=key, metre=metre, compass=compass, seats=seats, vocab=vocab,
         steps=_STEPS, weights=spec.solver,
