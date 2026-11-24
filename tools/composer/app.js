@@ -184,10 +184,16 @@ function update() {
   $("tune").closest(".field").hidden = defaults?.form !== "cantus_variation";
   $("compose").disabled = busy || subjectDraft || checkingMetre || !defaults || !$("metre").value || (defaults.form === "cantus_variation" && !$("tune").value);
   $("consort").disabled ||= !defaults?.consorts.length;
-  $("consort_layout").disabled ||= (defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2;
-  $("mode").disabled ||= $("key").value === "auto";
+  const unavailableTweaks = {
+    consort_layout:(defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2,
+    mode:$("key").value === "auto",
+    intricacy:defaults?.form !== "imitative" || !!options
+  };
+  for (const [id, unavailable] of Object.entries(unavailableTweaks)) {
+    $(id).disabled ||= unavailable;
+    if (defaults) $(id).closest(".field").hidden = unavailable;
+  }
   subject.disabled ||= checkingMetre || defaults?.form !== "imitative";
-  $("intricacy").disabled ||= defaults?.form !== "imitative" || !!options;
   subjectBrowser.update();
   $("render").disabled ||= !$("humanise").checked;
   $("play").disabled = busy || !ready;
