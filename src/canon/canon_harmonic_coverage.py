@@ -2,12 +2,13 @@
 
 from collections import Counter
 
+from canon.canon_bass_dissonance import bass_overlaps
 from common.domain import HarmonicGrid, Note
 from tracer import Tracer
 
 
 def trace_harmonic_coverage(
-    *, notes: list[Note], grid: HarmonicGrid, tracer: Tracer,
+    *, notes: list[Note], grid: HarmonicGrid, tracer: Tracer, bass_voice: int,
 ) -> None:
     """Report chord membership for every note in every slot it sounds through.
 
@@ -33,3 +34,9 @@ def trace_harmonic_coverage(
             f"{outside[voice]} outside the chord including "
             f"{sustained[voice]} sustained across a harmony change"
         )
+    bass = sorted((note for note in notes if note.voice == bass_voice), key=lambda note: note.onset)
+    upper = [note for note in notes if note.voice != bass_voice]
+    for onset, pitch, chord, kind in bass_overlaps(
+        grid=grid, bass=bass, upper=upper, indices=range(len(bass)),
+    ):
+        tracer.trace_decision(f"L3 Canon bass @{onset}: MIDI {pitch} over {chord}, {kind}")

@@ -225,7 +225,7 @@ class CanonEngineModel(ImitativeModel):
                 enter_bar=max(image_delay_bars) + 1)
         notes = to_notes(placed, brief.home_key)
         if free:
-            trace_harmonic_coverage(notes=notes, grid=plan.harmonic_grid, tracer=tracer)
+            trace_harmonic_coverage(notes=notes, grid=plan.harmonic_grid, tracer=tracer, bass_voice=free[0])
         # Re-derive per journey station: the same schedule the solve keyed by (built from the same
         # aligned key journey and body_end), so the invariant re-mints each span in its local key and
         # a mismatched seam fails LOUDLY here rather than shipping (design section 11.3).

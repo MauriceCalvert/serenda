@@ -28,6 +28,9 @@ from collections.abc import Callable
 from fractions import Fraction
 
 from checker.piece_checker_applicator import verticals_for_pair
+from checker.piece_checker_beat_octaves import find_pair_beat_octaves, find_pair_metric_parallels
+from checker.piece_checker_chromatic import _check_cross_relations
+from checker.piece_checker_harmony import check_chord_stated
 from checker.piece_checker_parallels import find_pair_parallels
 from common.constants import CANON_SIMILAR_RUN_LIMIT
 from common.domain import HarmonicGrid, Note
@@ -38,6 +41,7 @@ from weave.weave_line import WeaveLine
 from theory.grid_harmony import spell_line
 from weave.weave_note import Placed, to_notes
 
+from canon.canon_bass_dissonance import UNRESOLVED, bass_overlaps
 from canon.canon_bass_plan import mixed_grid, sustained_chord_costs
 from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line, unraised_compass
 
@@ -72,15 +76,43 @@ def _bass_anchor(*, pair_placed: list[Placed], bass_band: Band, span_start: Frac
                key=lambda pos: abs(pm(pos) - target))
 
 
+def _bass_pair_clean(*, line: list[Note], bass: list[Note], voice: int,
+                     grid: HarmonicGrid, metre: tuple[int, int]) -> bool:
+    if find_pair_parallels(a_notes=line, b_notes=bass):
+        return False
+    if find_pair_beat_octaves(a_notes=line, b_notes=bass, metre=metre):
+        return False
+    if find_pair_metric_parallels(a_notes=line, b_notes=bass, metre=metre):
+        return False
+    if _check_cross_relations({line[0].voice: line, voice: bass}, grid, metre):
+        return False
+    verticals = verticals_for_pair(va=line[0].voice, vb=voice, a_notes=line, b_notes=bass)
+    run = 0
+    for previous, now in zip(verticals, verticals[1:]):
+        if now.nb.pitch > previous.na.pitch or now.na.pitch < previous.nb.pitch:
+            return False
+        up = now.na.pitch - previous.na.pitch
+        down = now.nb.pitch - previous.nb.pitch
+        run = run + 1 if up * down > 0 else 0
+        if run > CANON_SIMILAR_RUN_LIMIT:
+            return False
+    if any(item.nb.pitch > item.na.pitch for item in verticals):
+        return False
+    return True
+
+
 def _bass_counterpoint_gate(
     *, pair: list[Placed], grid: HarmonicGrid, key: str, onsets: list[Fraction],
-    durations: list[Fraction], base: int, voice: int,
+    durations: list[Fraction], base: int, voice: int, metre: tuple[int, int],
 ) -> Callable[[list[int]], bool]:
-    """Check realised perfect parallels, bass register and similar motion."""
+    """Check prepared bass dissonance, realised parallels, register and similar motion."""
     pm = key_pos_midi(key)
     fixed = to_notes(pair, key)
     lines = [[note for note in fixed if note.voice == index]
              for index in sorted({note.voice for note in fixed})]
+
+    slots = tuple(slot for slot in grid.slots
+                  if slot.end > onsets[0] and slot.start < onsets[-1] + durations[-1])
 
     def clean(levels: list[int]) -> bool:
         times = onsets[:len(levels)]
@@ -89,22 +121,18 @@ def _bass_counterpoint_gate(
             Note(pitch=pitch, onset=onset, duration=duration, voice=voice, local_key=key, degree=(base + level) % _DEGREES_PER_OCTAVE + 1)
             for pitch, onset, duration, level in zip(pitches, times, durations[:len(levels)], levels, strict=True)
         ]
-        for line in lines:
-            if find_pair_parallels(a_notes=line, b_notes=bass):
-                return False
-            verticals = verticals_for_pair(va=line[0].voice, vb=voice, a_notes=line, b_notes=bass)
-            run = 0
-            for previous, now in zip(verticals, verticals[1:]):
-                if now.nb.pitch > previous.na.pitch or now.na.pitch < previous.nb.pitch:
-                    return False
-                up = now.na.pitch - previous.na.pitch
-                down = now.nb.pitch - previous.nb.pitch
-                run = run + 1 if up * down > 0 else 0
-                if run > CANON_SIMILAR_RUN_LIMIT:
-                    return False
-            if any(item.nb.pitch > item.na.pitch for item in verticals):
-                return False
-        return True
+        release = times[-1] + durations[len(bass) - 1]
+        settled = HarmonicGrid(slots=tuple(slot for slot in slots if slot.end <= release))
+        if check_chord_stated(notes=fixed + bass, grid=settled, metre=metre):
+            return False
+        closed = len(bass) == len(onsets)
+        end = len(bass) if closed else len(bass) - 1
+        overlaps = bass_overlaps(grid=grid, bass=bass, upper=fixed,
+                                indices=range(max(0, len(bass) - 3), end))
+        if any(kind == UNRESOLVED for _, _, _, kind in overlaps):
+            return False
+        return all(_bass_pair_clean(line=line, bass=bass, voice=voice, grid=grid, metre=metre)
+                   for line in lines)
 
     return clean
 
@@ -120,7 +148,7 @@ def solve_free_voice(
     `canon_free_line.solve_free_line`). Motivic units state the subject so all three voices share
     material; running units walk freely, carried by the grid's chord tones (everywhere: on the
     motivic spans the root-anchored figure targets already imply them, so the pull is slack). The
-    bass opens on its first statement's target and closes on its tonic anchor. Returns the bass
+    bass opens on its first statement's target and favours tonic before the separate cadence. Returns the bass
     `Placed` (voice `bass_voice`); an unsolvable bass is a loud refusal (A005/D008, no fallback)."""
     pm = key_pos_midi(key)
     span_start: Fraction = (enter_bar - 1) * bar_length
@@ -133,8 +161,8 @@ def solve_free_voice(
     return solve_free_line(
         fixed=pair_placed, grid=grid, metre=metre, solver=solver,
         history_gate=_bass_counterpoint_gate(pair=pair_placed, grid=grid, key=key, onsets=onsets_abs,
-                                         durations=grid_durs, base=bass_base0, voice=bass_voice),
+                                         durations=grid_durs, base=bass_base0, voice=bass_voice, metre=metre),
         free=FreeGrid(onsets=tuple(onsets_abs), durations=tuple(grid_durs), figures=tuple(figs),
                       avoid=sustained_chord_costs(grid=grid, key=key, onsets=onsets_abs, durations=grid_durs)),
         line=FreeLine(voice=bass_voice, prov="free.bass", key=key, base0=bass_base0,
-                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, compass=compass))
+                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, soft_close=True, common_tones=True, compass=compass))
