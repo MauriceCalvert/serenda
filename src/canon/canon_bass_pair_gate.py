@@ -1,6 +1,9 @@
 """Local and complete counterpoint checks for the accompanied canon bass."""
 
+from bisect import bisect_left, bisect_right
+from collections.abc import Callable
 from fractions import Fraction
+from functools import lru_cache
 
 from checker.piece_checker_applicator import verticals_for_pair
 from checker.piece_checker_beat_octaves import find_pair_beat_octaves, find_pair_metric_parallels
@@ -39,31 +42,40 @@ def _bass_pair_clean(*, line: list[Note], bass: list[Note], voice: int,
     return True
 
 
-def _pair_window(
-    *, line: list[Note], bass: list[Note], grid: HarmonicGrid, metre: tuple[int, int],
-) -> tuple[list[Note], list[Note]]:
-    """Retain the active seam, including the previous common attacks."""
-    changed = bass[max(0, len(bass) - 3)].onset
-    slot = slot_at(grid=grid, onset=changed)
-    lookback = bar_length_for(metre=metre)
-    start = max(Fraction(0), slot.start - lookback)
+def bass_pair_checker(
+    *, line: list[Note], onsets: list[Fraction], durations: list[Fraction],
+    voice: int, grid: HarmonicGrid, metre: tuple[int, int],
+) -> Callable[[list[Note], int], bool]:
+    """Precompute pitch-independent pair windows and reuse identical realised seams."""
     attacks = {note.onset for note in line}
-    shared = [note.onset for note in bass if note.onset < changed and note.onset in attacks]
-    if shared:
-        start = min(start, shared[-1])
-    stop = slot_at(grid=grid, onset=bass[-1].onset).end
-    tail = [note for note in line if note.onset < stop and note.onset + note.duration > start]
-    following = next((note for note in line if note.onset >= stop), None)
-    if following is not None:
-        tail.append(following)
-    return tail, [note for note in bass if note.onset + note.duration > start]
+    common = sorted(attacks.intersection(onsets))
+    releases = [onset + duration for onset, duration in zip(onsets, durations, strict=True)]
+    lookback = bar_length_for(metre=metre)
 
+    @lru_cache(maxsize=None)
+    def window(stop: int) -> tuple[int, list[Note]]:
+        if stop == len(onsets):
+            return 0, line
+        changed = onsets[max(0, stop - 3)]
+        start = max(Fraction(0), slot_at(grid=grid, onset=changed).start - lookback)
+        prior = bisect_left(common, changed)
+        if prior:
+            start = min(start, common[prior - 1])
+        end = slot_at(grid=grid, onset=onsets[stop - 1]).end
+        tail = [note for note in line if note.onset < end and note.onset + note.duration > start]
+        following = next((note for note in line if note.onset >= end), None)
+        if following is not None:
+            tail.append(following)
+        return bisect_right(releases, start), tail
 
-def check_bass_pair(
-    *, line: list[Note], bass: list[Note], voice: int, grid: HarmonicGrid,
-    metre: tuple[int, int], complete: bool,
-) -> bool:
-    """Check a growing seam and certify the entire pair on the last attack."""
-    if not complete:
-        line, bass = _pair_window(line=line, bass=bass, grid=grid, metre=metre)
-    return not line or _bass_pair_clean(line=line, bass=bass, voice=voice, grid=grid, metre=metre)
+    @lru_cache(maxsize=4096)
+    def evaluate(stop: int, bass: tuple[Note, ...]) -> bool:
+        _, fixed = window(stop)
+        return not fixed or _bass_pair_clean(
+            line=fixed, bass=list(bass), voice=voice, grid=grid, metre=metre)
+
+    def check(bass: list[Note], stop: int) -> bool:
+        first, _ = window(stop)
+        return evaluate(stop, tuple(bass[max(0, first - (stop - len(bass))):]))
+
+    return check

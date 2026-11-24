@@ -1,5 +1,6 @@
 """Classify a bass note against the harmony it occupies and the sounding upper voices."""
 
+from bisect import bisect_left, bisect_right
 from fractions import Fraction
 
 from common.constants import PIECE_CONSONANT_SEMITONE_CLASSES
@@ -60,7 +61,8 @@ def bass_overlaps(
          bass_overlap_kind(grid=grid, slot=slot, bass=bass, index=index, upper=upper))
         for index in indices
         for note in (bass[index],)
-        for slot in grid.slots
+        for slot in grid.slots[bisect_right(grid.starts, note.onset) - 1:
+                               bisect_left(grid.starts, note.onset + note.duration)]
         if note.onset < slot.end and slot.start < note.onset + note.duration
         and note.pitch % _OCTAVE not in slot.chord_pcs
     ]

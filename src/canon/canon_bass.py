@@ -24,8 +24,10 @@ note was realised straight through a diatonic position map, so the line had no c
 accidental could ever sound and its chromatic content was a structural zero.
 """
 
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable
 from fractions import Fraction
+from functools import lru_cache
 
 from checker.piece_checker_harmony import check_chord_stated
 from common.domain import HarmonicGrid, Note
@@ -33,12 +35,13 @@ from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER, CounterpointSolver
 from register.skeleton import key_pos_midi
 from weave.weave_gate import Band
 from weave.weave_line import WeaveLine
-from theory.grid_harmony import spell_line
+from theory.grid_harmony import slot_at, spell_line
+from theory.metre import bar_length as bar_length_for
 from tracer import NULL_TRACER, Tracer
 from weave.weave_note import Placed, to_notes
 
 from canon.canon_bass_dissonance import UNRESOLVED, bass_overlaps
-from canon.canon_bass_pair_gate import check_bass_pair
+from canon.canon_bass_pair_gate import bass_pair_checker
 from canon.canon_bass_plan import mixed_grid, sustained_chord_costs
 from canon.canon_progress import progress
 from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line, unraised_compass
@@ -89,6 +92,30 @@ def _bass_progress(*, tracer: Tracer, total: int) -> Callable[[int], None]:
     return report
 
 
+def _bass_history_start(
+    *, onsets: list[Fraction], durations: list[Fraction], fixed: list[Note],
+    grid: HarmonicGrid, metre: tuple[int, int],
+) -> tuple[int, ...]:
+    """Find the first attack each local check can observe, once per column."""
+    releases = [onset + duration for onset, duration in zip(onsets, durations, strict=True)]
+    shared = {
+        voice: sorted(set(onsets) & {note.onset for note in fixed if note.voice == voice})
+        for voice in {note.voice for note in fixed}
+    }
+    bar = bar_length_for(metre=metre)
+    starts: list[int] = []
+    for index in range(len(onsets)):
+        changed = onsets[max(0, index - 2)]
+        start = slot_at(grid=grid, onset=changed).start - bar
+        for attacks in shared.values():
+            prior = bisect_left(attacks, changed)
+            if prior:
+                start = min(start, attacks[prior - 1])
+        starts.append(min(bisect_right(releases, start), max(0, index - 3)))
+    starts[-1] = 0
+    return tuple(starts)
+
+
 def _bass_counterpoint_gate(
     *, pair: list[Placed], grid: HarmonicGrid, key: str, onsets: list[Fraction],
     durations: list[Fraction], base: int, voice: int, metre: tuple[int, int],
@@ -97,34 +124,43 @@ def _bass_counterpoint_gate(
     """Check prepared bass dissonance, realised parallels, register and similar motion."""
     pm = key_pos_midi(key)
     fixed = to_notes(pair, key)
-    lines = [[note for note in fixed if note.voice == index]
-             for index in sorted({note.voice for note in fixed})]
+    checks = [bass_pair_checker(
+        line=[note for note in fixed if note.voice == index], onsets=onsets, durations=durations,
+        voice=voice, grid=grid, metre=metre,
+    ) for index in sorted({note.voice for note in fixed})]
 
     slots = tuple(slot for slot in grid.slots
                   if slot.end > onsets[0] and slot.start < onsets[-1] + durations[-1])
 
-    def clean(levels: list[int]) -> bool:
-        report(len(levels))
-        times = onsets[:len(levels)]
+    starts = _bass_history_start(onsets=onsets, durations=durations, fixed=fixed, grid=grid, metre=metre)
+
+    @lru_cache(maxsize=4096)
+    def clean_suffix(stop: int, levels: tuple[int, ...]) -> bool:
+        first = starts[stop - 1]
+        times = onsets[first:stop]
         pitches = spell_line(midis=[pm(base + level) for level in levels], onsets=times, grid=grid)
         bass = [
             Note(pitch=pitch, onset=onset, duration=duration, voice=voice, local_key=key, degree=(base + level) % _DEGREES_PER_OCTAVE + 1)
-            for pitch, onset, duration, level in zip(pitches, times, durations[:len(levels)], levels, strict=True)
+            for pitch, onset, duration, level in zip(pitches, times, durations[first:stop], levels, strict=True)
         ]
-        release = times[-1] + durations[len(bass) - 1]
+        release = times[-1] + durations[stop - 1]
         # Spelling can revise the two preceding notes through the melodic-minor lookahead.
-        start = times[0] if len(bass) == len(onsets) else times[max(0, len(bass) - 3)]
+        start = times[0] if stop == len(onsets) else times[max(0, len(bass) - 3)]
         settled = HarmonicGrid(slots=tuple(slot for slot in slots if start < slot.end <= release))
         if check_chord_stated(notes=fixed + bass, grid=settled, metre=metre):
             return False
-        closed = len(bass) == len(onsets)
+        closed = stop == len(onsets)
         end = len(bass) if closed else len(bass) - 1
         overlaps = bass_overlaps(grid=grid, bass=bass, upper=fixed,
                                 indices=range(max(0, len(bass) - 3), end))
         if any(kind == UNRESOLVED for _, _, _, kind in overlaps):
             return False
-        return all(check_bass_pair(line=line, bass=bass, voice=voice, grid=grid, metre=metre, complete=closed)
-                   for line in lines)
+        return all(check(bass, stop) for check in checks)
+
+    def clean(levels: list[int]) -> bool:
+        stop = len(levels)
+        report(stop)
+        return clean_suffix(stop, tuple(levels[starts[stop - 1]:]))
 
     return clean
 

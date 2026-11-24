@@ -142,8 +142,26 @@ function activate(tab) {
   else subjectBrowser.stop();
   if (tab === "piano") drawRoll(currentPosition());
 }
+const messageClock = new Intl.DateTimeFormat("en-GB", {
+  hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+});
+function timestampedLines() {
+  let previous = [], times = [];
+  return text => {
+    const lines = text.split(/\r?\n/);
+    const now = messageClock.format(new Date());
+    let unchanged = true;
+    times = lines.map((line, index) => {
+      unchanged = unchanged && line === previous[index];
+      return unchanged ? times[index] : now;
+    });
+    previous = lines;
+    return lines.map((line, index) => line.trim() ? times[index] + " " + line : line).join("\n");
+  };
+}
+const stampMessages = timestampedLines();
 function message(text, show = true) {
-  $("messages-panel").textContent = text;
+  $("messages-panel").textContent = stampMessages(text);
   if (show) activate("messages");
 }
 async function api(path,data) {
@@ -475,9 +493,10 @@ async function preparePreview(instruments) {
   if (!supported.length) return;
   status.textContent = "Preparing " + supported.map(previewLabel).join(" and ") + " samples\u2026";
   let visible = false, settled = false;
+  const stampProgress = timestampedLines();
   const report = text => {
     const progress = $("pack-progress");
-    progress.textContent = text;
+    progress.textContent = stampProgress(text);
     progress.hidden = $("messages-panel").hidden;
   };
   const timer = setInterval(async () => {
