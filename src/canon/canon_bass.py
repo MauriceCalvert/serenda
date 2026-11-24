@@ -27,23 +27,20 @@ accidental could ever sound and its chromatic content was a structural zero.
 from collections.abc import Callable
 from fractions import Fraction
 
-from checker.piece_checker_applicator import verticals_for_pair
-from checker.piece_checker_beat_octaves import find_pair_beat_octaves, find_pair_metric_parallels
-from checker.piece_checker_chromatic import _check_cross_relations
 from checker.piece_checker_harmony import check_chord_stated
-from checker.piece_checker_parallel_seconds import parallel_seconds
-from checker.piece_checker_parallels import find_pair_parallels
-from common.constants import CANON_SIMILAR_RUN_LIMIT
 from common.domain import HarmonicGrid, Note
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER, CounterpointSolver
 from register.skeleton import key_pos_midi
 from weave.weave_gate import Band
 from weave.weave_line import WeaveLine
 from theory.grid_harmony import spell_line
+from tracer import NULL_TRACER, Tracer
 from weave.weave_note import Placed, to_notes
 
 from canon.canon_bass_dissonance import UNRESOLVED, bass_overlaps
+from canon.canon_bass_pair_gate import check_bass_pair
 from canon.canon_bass_plan import mixed_grid, sustained_chord_costs
+from canon.canon_progress import progress
 from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line, unraised_compass
 
 _DEGREES_PER_OCTAVE: int = 7
@@ -77,36 +74,25 @@ def _bass_anchor(*, pair_placed: list[Placed], bass_band: Band, span_start: Frac
                key=lambda pos: abs(pm(pos) - target))
 
 
-def _bass_pair_clean(*, line: list[Note], bass: list[Note], voice: int,
-                     grid: HarmonicGrid, metre: tuple[int, int]) -> bool:
-    if find_pair_parallels(a_notes=line, b_notes=bass):
-        return False
-    if find_pair_beat_octaves(a_notes=line, b_notes=bass, metre=metre):
-        return False
-    if find_pair_metric_parallels(a_notes=line, b_notes=bass, metre=metre):
-        return False
-    if parallel_seconds(line + bass):
-        return False
-    if _check_cross_relations({line[0].voice: line, voice: bass}, grid, metre):
-        return False
-    verticals = verticals_for_pair(va=line[0].voice, vb=voice, a_notes=line, b_notes=bass)
-    run = 0
-    for previous, now in zip(verticals, verticals[1:]):
-        if now.nb.pitch > previous.na.pitch or now.na.pitch < previous.nb.pitch:
-            return False
-        up = now.na.pitch - previous.na.pitch
-        down = now.nb.pitch - previous.nb.pitch
-        run = run + 1 if up * down > 0 else 0
-        if run > CANON_SIMILAR_RUN_LIMIT:
-            return False
-    if any(item.nb.pitch > item.na.pitch for item in verticals):
-        return False
-    return True
+def _bass_progress(*, tracer: Tracer, total: int) -> Callable[[int], None]:
+    """Report the furthest attack reached without logging every candidate."""
+    interval = 16
+    next_attack = interval
+
+    def report(attack: int) -> None:
+        nonlocal next_attack
+        if attack < next_attack:
+            return
+        progress(tracer=tracer, line=f"Canon bass: exploring attack {attack}/{total}")
+        next_attack = attack + interval
+
+    return report
 
 
 def _bass_counterpoint_gate(
     *, pair: list[Placed], grid: HarmonicGrid, key: str, onsets: list[Fraction],
     durations: list[Fraction], base: int, voice: int, metre: tuple[int, int],
+    report: Callable[[int], None],
 ) -> Callable[[list[int]], bool]:
     """Check prepared bass dissonance, realised parallels, register and similar motion."""
     pm = key_pos_midi(key)
@@ -118,6 +104,7 @@ def _bass_counterpoint_gate(
                   if slot.end > onsets[0] and slot.start < onsets[-1] + durations[-1])
 
     def clean(levels: list[int]) -> bool:
+        report(len(levels))
         times = onsets[:len(levels)]
         pitches = spell_line(midis=[pm(base + level) for level in levels], onsets=times, grid=grid)
         bass = [
@@ -136,7 +123,7 @@ def _bass_counterpoint_gate(
                                 indices=range(max(0, len(bass) - 3), end))
         if any(kind == UNRESOLVED for _, _, _, kind in overlaps):
             return False
-        return all(_bass_pair_clean(line=line, bass=bass, voice=voice, grid=grid, metre=metre)
+        return all(check_bass_pair(line=line, bass=bass, voice=voice, grid=grid, metre=metre, complete=closed)
                    for line in lines)
 
     return clean
@@ -146,6 +133,7 @@ def solve_free_voice(
     *, pair_placed: list[Placed], subject: WeaveLine, grid: HarmonicGrid, key: str,
     metre: tuple[int, int], bar_length: Fraction, body_end: Fraction, seed: int, bass_band: Band,
     bass_voice: int, enter_bar: int, solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Placed]:
     """Compose the free bass under the fixed canonic pair, over the piece's own `grid` --
     ALTERNATING motivic subject statements with free running passagework
@@ -163,11 +151,15 @@ def solve_free_voice(
         subject=subject, grid=grid, key=key, span_start=span_start, body_end=body_end,
         bar_length=bar_length, bass_base0=bass_base0, pm=pm, seed=seed, band=bass_band)
     compass = unraised_compass(compass=bass_band, grid=grid, onsets=tuple(onsets_abs))
-    return solve_free_line(
+    progress(tracer=tracer, line=f"Canon bass: seating {len(onsets_abs)} attacks from bar {enter_bar}")
+    placed = solve_free_line(
         fixed=pair_placed, grid=grid, metre=metre, solver=solver,
         history_gate=_bass_counterpoint_gate(pair=pair_placed, grid=grid, key=key, onsets=onsets_abs,
-                                         durations=grid_durs, base=bass_base0, voice=bass_voice, metre=metre),
+                                         durations=grid_durs, base=bass_base0, voice=bass_voice, metre=metre,
+                                         report=_bass_progress(tracer=tracer, total=len(onsets_abs))),
         free=FreeGrid(onsets=tuple(onsets_abs), durations=tuple(grid_durs), figures=tuple(figs),
                       avoid=sustained_chord_costs(grid=grid, key=key, onsets=onsets_abs, durations=grid_durs)),
         line=FreeLine(voice=bass_voice, prov="free.bass", key=key, base0=bass_base0,
                       open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, soft_close=True, common_tones=True, no_loops=True, compass=compass))
+    progress(tracer=tracer, line=f"Canon bass: seated and verified {len(placed)} notes")
+    return placed

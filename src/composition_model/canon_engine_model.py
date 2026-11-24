@@ -231,7 +231,7 @@ class CanonEngineModel(ImitativeModel):
                 grid=plan.harmonic_grid, key=brief.home_key,
                 metre=brief.metre, bar_length=bar_length, body_end=body_end, seed=brief.seed,
                 bass_band=scoring.voice_compass()[free[0]], bass_voice=free[0],
-                enter_bar=max(image_delay_bars) + 1)
+                enter_bar=max(image_delay_bars) + 1, tracer=tracer)
         notes = to_notes(placed, brief.home_key)
         if free:
             trace_harmonic_coverage(notes=notes, grid=plan.harmonic_grid, tracer=tracer, bass_voice=free[0])
