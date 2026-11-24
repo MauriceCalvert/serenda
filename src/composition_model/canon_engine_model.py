@@ -200,7 +200,8 @@ class CanonEngineModel(ImitativeModel):
             placed=list(sol.placed), key=brief.home_key,
             unit=inferred_unit_length(name=spec.inferred_unit, metre=brief.metre),
             metre=brief.metre, body_end=body_end, cadences=cadences, total=total_bars * bl,
-            stations=tuple(((bar - 1) * bl, key) for bar, key in key_journey))
+            stations=tuple(((bar - 1) * bl, key) for bar, key in key_journey),
+            cadential_stations=not any(v.map.inversion for v in spec.voices if v.kind == "image"))
 
     def render_model_body(
         self, *, brief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
@@ -231,7 +232,8 @@ class CanonEngineModel(ImitativeModel):
                 grid=plan.harmonic_grid, key=brief.home_key,
                 metre=brief.metre, bar_length=bar_length, body_end=body_end, seed=brief.seed,
                 bass_band=scoring.voice_compass()[free[0]], bass_voice=free[0],
-                enter_bar=max(image_delay_bars) + 1, tracer=tracer)
+                enter_bar=max(image_delay_bars) + 1, tracer=tracer,
+                complementary=not any(v.map.inversion for v in spec.voices if v.kind == "image"))
         notes = to_notes(placed, brief.home_key)
         if free:
             trace_harmonic_coverage(notes=notes, grid=plan.harmonic_grid, tracer=tracer, bass_voice=free[0])

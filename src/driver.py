@@ -323,9 +323,6 @@ def compose(
         f"caller supplied a {model.name!r} model but the brief asks for "
         f"{brief.composition_model!r}; the override replaces the registry lookup, it does "
         f"not reinterpret the brief -- fix the brief or pass the matching model")
-    # The draw also NAMES the subject in the trace (D003): which committed library row, or none.
-    pair: GeneratedSubjectPair | None = _draw_pair(model=model, brief=brief, tracer=tracer)
-
     # `--bars N` is a REQUEST, not a pin, and it means the PIECE TOTAL: N bars end to
     # end, which is what a user typing it expects (S4.4). The walk therefore aims at the
     # BODY's share and the close appends its own bars on top, so the piece comes out at
@@ -336,11 +333,14 @@ def compose(
     # (#0346). `formal_planner.plan` asserts the spine appended exactly that span.
     #
     # It is a brief-level property so every planning seam of a device_schedule model
-    # (body_bars, plan_spine, build_spans) reads the SAME target and the
+    # (subject rehearsal, body_bars, plan_spine, build_spans) reads the SAME target and the
     # length-targeted walk is deterministic (A005); None -> the length is the model's
-    # own, derived or drawn. Only the device_schedule model walks to the target; the
+    # own, derived or drawn. The device schedule and canon engine can use the target; the
     # other models ignore `schedule_bars`.
     brief = schedule_length(brief=brief, model=model, scoring=scoring, total_bars=total_bars)
+
+    # The draw also NAMES the subject in the trace (D003): which committed library row, or none.
+    pair: GeneratedSubjectPair | None = _draw_pair(model=model, brief=brief, tracer=tracer)
 
     # The draw record (D003, #0377): the .brief names the subject this seed drew BEFORE planning
     # and the body can refuse the piece, so a rejected compose is self-describing and reproducible.

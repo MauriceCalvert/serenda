@@ -53,15 +53,18 @@ def span_schedule(
     lengths = _grid_lengths(bar_length=bar_length)
     out: list[SpanSlot] = []
     cursor: Fraction = opening_end
+    next_sequence: Fraction = opening_end
     for station in keys:
         while cursor < min(station.end, body_end):
             room: Fraction = min(station.end, body_end) - cursor
             sequence = max((length for length in opening_sequences if length <= room),
-                           default=Fraction(0)) if cursor == opening_end else Fraction(0)
+                           default=Fraction(0)) if cursor >= next_sequence else Fraction(0)
             step = sequence or _draw_length(room=room, lengths=lengths, rng=rng)
             family = "seq" if sequence else rng.choice(families)
             out.append(SpanSlot(start=cursor, end=cursor + step, key=station.key, family=family))
             cursor += step
+            if sequence:
+                next_sequence = cursor + opening_end  # lawcheck: L028 wait one subject duration between sequences
     assert out and out[0].start == opening_end and out[-1].end == body_end, (
         f"the span schedule must tile [{opening_end}, {body_end}); got "
         f"{out[0].start if out else None}..{out[-1].end if out else None}"

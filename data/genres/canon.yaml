@@ -9,7 +9,7 @@ variants:
   octave_accompanied:
     settings: &accompanied
       form: canon_engine
-      canon: {preset: octave_accompanied}
+      canon: {preset: octave_accompanied, key_plan: journey}
       intricacy: solo
       subject_rhythm_source: canon
       metre: [4, 4]

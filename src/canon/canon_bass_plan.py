@@ -17,10 +17,11 @@ with and its root changed three or four times in sixteen bars. That surrogate (`
 
 import random
 from fractions import Fraction
+from itertools import accumulate
 
 from common.domain import HarmonicGrid
 from theory.grid_harmony import natural_scale_pcs, slot_at
-from weave.weave_line import WeaveLine
+from weave.weave_line import WeaveLine, sliced
 
 _DEGREES_PER_OCTAVE: int = 7
 _OCTAVE: int = 12
@@ -77,12 +78,18 @@ def _root_pos(*, pm, degree: int, near_midi: int, band: tuple[int, int]) -> int:
 
 def _append_run(
     *, rng: random.Random, t: Fraction, seg_end: Fraction, bar_length: Fraction,
-    onsets: list[Fraction], durs: list[Fraction], figs: list[int | None],
+    onsets: list[Fraction], durs: list[Fraction], figs: list[int | None], upper_attacks: frozenset[Fraction] = frozenset(),
 ) -> Fraction:
     """Append a free RUNNING span [t, seg_end) of drawn walking cells (no figure target); return
     the new time cursor."""
     while t < seg_end:
-        for frac in rng.choices(_BAR_PATTERNS, weights=_PATTERN_WEIGHTS, k=1)[0]:
+        patterns = [rng.choices(_BAR_PATTERNS, weights=_PATTERN_WEIGHTS, k=1)[0]]
+        if upper_attacks:
+            patterns.extend(pattern for pattern, weight in zip(_BAR_PATTERNS, _PATTERN_WEIGHTS) if weight)
+        pattern = min(patterns, key=lambda cell: sum(
+            t + offset * bar_length in upper_attacks for offset in accumulate(cell[:-1])
+        ))
+        for frac in pattern:
             if t >= seg_end:
                 break
             d: Fraction = min(frac * bar_length, seg_end - t)
@@ -113,7 +120,7 @@ def sustained_chord_costs(
 def mixed_grid(
     *, subject: WeaveLine, grid: HarmonicGrid, key: str, span_start: Fraction,
     body_end: Fraction, bar_length: Fraction, bass_base0: int, pm, seed: int,
-    band: tuple[int, int],
+    band: tuple[int, int], upper_attacks: frozenset[Fraction] = frozenset(),
 ) -> tuple[list[Fraction], list[Fraction], list[int | None]]:
     """The ALTERNATING bass grid: odd units STATE the subject (its rhythm, its contour anchored to
     the inferred grid's own root at the unit's start -> a `figure_target` per note), even units RUN
@@ -126,6 +133,7 @@ def mixed_grid(
     onsets: list[Fraction] = []
     durs: list[Fraction] = []
     figs: list[int | None] = []
+    head = sliced(subject, 0, min(len(subject.degrees), 3)) if upper_attacks else subject
     t: Fraction = span_start
     unit: int = 0
     while t < body_end:
@@ -133,15 +141,20 @@ def mixed_grid(
             pm=pm, degree=slot_root_degree(grid=grid, key=key, onset=t),
             near_midi=pm(bass_base0), band=band) - bass_base0
         if unit % 2 == 0:  # lawcheck: L028 alternate motivic statement / running passagework by unit parity -- an authored bass texture (operator "can I have both?"), ear-gated
-            for pl, dur in zip(subject.pitch_levels, subject.durations):
+            for pl, dur in zip(head.pitch_levels, head.durations):
                 if t >= body_end:
                     break
                 onsets.append(t)
                 durs.append(min(dur, body_end - t))
                 figs.append(root_off + pl)
                 t += dur
+            if upper_attacks:
+                t = _append_run(rng=rng, t=t, seg_end=min(span_start + (unit + 1) * subj_dur, body_end),
+                                bar_length=bar_length, onsets=onsets, durs=durs, figs=figs,
+                                upper_attacks=upper_attacks)
         else:                                                # RUN freely (walking passagework)
             t = _append_run(rng=rng, t=t, seg_end=min(t + subj_dur, body_end),
-                            bar_length=bar_length, onsets=onsets, durs=durs, figs=figs)
+                            bar_length=bar_length, onsets=onsets, durs=durs, figs=figs,
+                            upper_attacks=upper_attacks)
         unit += 1
     return onsets, durs, figs

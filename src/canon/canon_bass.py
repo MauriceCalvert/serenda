@@ -152,7 +152,7 @@ def _bass_counterpoint_gate(
         closed = stop == len(onsets)
         end = len(bass) if closed else len(bass) - 1
         overlaps = bass_overlaps(grid=grid, bass=bass, upper=fixed,
-                                indices=range(max(0, len(bass) - 3), end))
+                                indices=range(0 if closed else max(0, len(bass) - 3), end))
         if any(kind == UNRESOLVED for _, _, _, kind in overlaps):
             return False
         return all(check(bass, stop) for check in checks)
@@ -169,7 +169,7 @@ def solve_free_voice(
     *, pair_placed: list[Placed], subject: WeaveLine, grid: HarmonicGrid, key: str,
     metre: tuple[int, int], bar_length: Fraction, body_end: Fraction, seed: int, bass_band: Band,
     bass_voice: int, enter_bar: int, solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
-    tracer: Tracer = NULL_TRACER,
+    tracer: Tracer = NULL_TRACER, complementary: bool = False,
 ) -> list[Placed]:
     """Compose the free bass under the fixed canonic pair, over the piece's own `grid` --
     ALTERNATING motivic subject statements with free running passagework
@@ -185,7 +185,8 @@ def solve_free_voice(
         pair_placed=pair_placed, bass_band=bass_band, span_start=span_start, pm=pm)
     onsets_abs, grid_durs, figs = mixed_grid(
         subject=subject, grid=grid, key=key, span_start=span_start, body_end=body_end,
-        bar_length=bar_length, bass_base0=bass_base0, pm=pm, seed=seed, band=bass_band)
+        bar_length=bar_length, bass_base0=bass_base0, pm=pm, seed=seed, band=bass_band,
+        upper_attacks=frozenset(note.onset for note in pair_placed) if complementary else frozenset())
     compass = unraised_compass(compass=bass_band, grid=grid, onsets=tuple(onsets_abs))
     progress(tracer=tracer, line=f"Canon bass: seating {len(onsets_abs)} attacks from bar {enter_bar}")
     placed = solve_free_line(

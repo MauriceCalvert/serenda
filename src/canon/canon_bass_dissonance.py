@@ -38,8 +38,8 @@ def bass_overlap_kind(
         return "anticipation"
     if not 0 < abs(after) <= _STEP:
         return UNRESOLVED
-    opening = slot_at(grid=grid, onset=note.onset)
-    if note.onset < slot.start and note.pitch % _OCTAVE in opening.chord_pcs:
+    previous_slot = bisect_left(grid.starts, slot.start) - 1
+    if note.onset < slot.start and note.pitch % _OCTAVE in grid.slots[previous_slot].chord_pcs:
         return "prepared suspension" if after < 0 else "prepared retardation"
     if previous is None or previous.onset + previous.duration != note.onset:
         return UNRESOLVED
