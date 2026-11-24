@@ -34,7 +34,7 @@ class ComposerHandler(BaseHTTPRequestHandler):
         try:  # lawcheck: L001 invalid user input must become a recoverable HTTP response
             assert self.headers.get("Content-Type") == "application/json", "Expected JSON."
             size = int(self.headers["Content-Length"])
-            max_size = 550000 if self.path == "/subject" else 8192
+            max_size = 550000 if self.path in {"/subject", "/load-brief"} else 8192
             assert 0 < size <= max_size, "Invalid request size."
             data = json.loads(self.rfile.read(size))
             assert isinstance(data, dict), "Expected a JSON object."

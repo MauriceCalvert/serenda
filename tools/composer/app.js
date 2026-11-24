@@ -281,6 +281,38 @@ async function refresh(reroll, saved = null, selection = {}) {
     await refreshSubject({keepCustom:!!saved, preferredMetre:saved?.metre || data.metre});
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
+$("load-brief").onclick = () => $("brief-file").click();
+$("brief-file").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const data = await api("/load-brief", {yaml:await file.text()});
+    if (![...$("genre").options].some(option => option.value === data.genre))
+      throw new Error("This brief uses an unavailable genre.");
+    const key = data.home_key || "";
+    const seconds = data.duration_seconds;
+    const saved = {
+      variant:data.variant, consort:data.consort, affect:data.affect, tune:data.tune,
+      voices:String(data.voice_count ?? ""), consort_layout:data.consort_layout,
+      key:key.replace(/m$/, ""), mode:key.endsWith("m") ? "minor" : "major",
+      title:data.title, intricacy:data.intricacy, tempo:String(data.playback_tempo_bpm ?? ""),
+      metre:data.metre?.join("/"), ornament:data.ornamentation,
+      duration:Number.isInteger(seconds) && seconds > 0
+        ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : ""
+    };
+    if (!key || key === "auto") delete saved.mode;
+    if (!data.playback_tempo_bpm) delete saved.tempo;
+    $("genre").value = data.genre;
+    $("seed").value = data.seed;
+    await refresh(false, saved);
+    if (!defaults || !$("metre").value) return;
+    if (data.subject_stem) {
+      subject.value = data.subject_stem;
+      await validateSubjectName();
+    }
+  } catch (error) { message(error.message); }
+};
 $("genre").onchange = () => { choices("variant",[]); choices("consort",[]); choices("affect",[]); choices("tune",[]); refresh(true); };
 $("variant").onchange = () => refresh(false, null, {consort:"", affect:""});
 $("affect").onchange = () => refresh(false, null, bindingSelection());

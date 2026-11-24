@@ -43,11 +43,12 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 #subject-panel dialog{width:min(460px,calc(100% - 24px));background:#fbfaf1;border:1px solid #b5bcaa;border-radius:6px}
 #subject-panel dialog select{margin:5px 0 10px}#subject-panel [data-folder]{overflow-wrap:anywhere}
 @media(max-width:660px){.subject-layout{grid-template-columns:1fr}.subject-library{border-right:0;border-bottom:1px solid #d7d9ca}}
+.brief-group{border-top:0}.brief-legend{width:100%;padding:0;box-sizing:border-box;display:flex;align-items:center;gap:8px}.brief-rule{flex:1;border-top:1px solid #d7d9ca}
 </style></head>
 <body>
 <aside>
 <h1>Sérenda Composer</h1>
-<fieldset><legend>Brief</legend><div id="brief-fields"></div><p id="pack-status" role="status" hidden></p><button id="retry-packs" hidden>Retry samples</button></fieldset>
+<fieldset class="brief-group"><legend class="brief-legend"><span>Brief</span><span class="brief-rule" aria-hidden="true"></span><button id="load-brief" type="button">Load</button></legend><input id="brief-file" type="file" accept=".brief,.yaml,.yml" hidden><div id="brief-fields"></div><p id="pack-status" role="status" hidden></p><button id="retry-packs" hidden>Retry samples</button></fieldset>
 <fieldset><legend>Tweaks</legend><div id="tweak-fields"></div><div id="checks" class="checks"></div></fieldset>
 <fieldset><legend>Actions</legend><div class="inline" id="actions"></div></fieldset>
 </aside>
