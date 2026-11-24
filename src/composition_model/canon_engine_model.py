@@ -22,7 +22,7 @@ from composition_model.imitative import ImitativeModel
 from common.constants import SEED_FORM_JITTER_SALT
 from common.domain import (
     CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan, GeneratedSubjectPair, HarmonicGrid,
-    Note, Scoring,
+    Note, ResolvedBrief, Scoring,
 )
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import allocate_key_bars, arrival_count
@@ -68,6 +68,14 @@ def _reported_progression(
     return tuple(out)
 
 
+def _canon_journey_bounds(brief: ResolvedBrief) -> JourneyBounds:
+    """Leave time for a subject and its delayed answer in the middle key."""
+    if brief.canon_spec is None or brief.canon_spec.key_plan != "journey":
+        return JourneyBounds()
+    return JourneyBounds(area_extra_bars={1: brief.subject_length_bars},
+                         first_arrival_min_bar=MIN_KEY_AREA_BARS + 1)
+
+
 def _aligned_key_journey(brief, body_bars: int) -> list[tuple[int, str]]:
     """The harmonic-grid key journey (base `plan_spine`'s `allocate_key_bars`), REPRODUCED so the
     engine's per-span minting keys are the grid's own -- a station's accidental is diatonic to the
@@ -76,7 +84,8 @@ def _aligned_key_journey(brief, body_bars: int) -> list[tuple[int, str]]:
     arrival (byte-unchanged for the octave / single plan)."""
     return allocate_key_bars(
         keys=brief.subject_key_path, total_bars=body_bars,
-        jitter_rng=random.Random(brief.seed + SEED_FORM_JITTER_SALT))
+        jitter_rng=random.Random(brief.seed + SEED_FORM_JITTER_SALT),
+        **_canon_journey_bounds(brief))
 
 
 class CanonEngineModel(ImitativeModel):
@@ -103,7 +112,7 @@ class CanonEngineModel(ImitativeModel):
 
     def journey_bounds(self, *, brief, pair: GeneratedSubjectPair | None) -> JourneyBounds:
         """Use the key-area timing, independent of woven exhibition devices."""
-        return JourneyBounds()
+        return _canon_journey_bounds(brief)
 
     def align_journey(
         self, *, key_journey: list[tuple[int, str]], pair: GeneratedSubjectPair | None,
@@ -114,7 +123,7 @@ class CanonEngineModel(ImitativeModel):
     def body_bars(self, *, brief) -> int:
         assert brief.canon_spec is not None, "canon_engine genre declares no canon: spec"
         minimum = minimum_total_bars(arrivals=arrival_count(keys=brief.subject_key_path),
-                                    first_arrival_min_bar=MIN_KEY_AREA_BARS + 1)
+                                    **_canon_journey_bounds(brief))
         return max(minimum, body_bars_for(brief=brief, spec=brief.canon_spec))
 
     def final_frame_authentic(self) -> bool:

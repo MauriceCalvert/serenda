@@ -37,7 +37,7 @@ _BAR_PATTERNS: tuple[tuple[Fraction, ...], ...] = (
     (Fraction(1, 4), Fraction(1, 4), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
     (Fraction(1, 2), Fraction(1, 4), Fraction(1, 8), Fraction(1, 8)),
 )
-_PATTERN_WEIGHTS: tuple[int, ...] = (1, 3, 3, 2, 1)   # eighth-mixed walks favoured; Goldberg gait
+_PATTERN_WEIGHTS: tuple[int, ...] = (0, 2, 5, 3, 0)   # moving eighth-note groups in connective spans
 
 
 def slot_root_degree(*, grid: HarmonicGrid, key: str, onset: Fraction) -> int:

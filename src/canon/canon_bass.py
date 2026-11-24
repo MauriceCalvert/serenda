@@ -31,6 +31,7 @@ from checker.piece_checker_applicator import verticals_for_pair
 from checker.piece_checker_beat_octaves import find_pair_beat_octaves, find_pair_metric_parallels
 from checker.piece_checker_chromatic import _check_cross_relations
 from checker.piece_checker_harmony import check_chord_stated
+from checker.piece_checker_parallel_seconds import parallel_seconds
 from checker.piece_checker_parallels import find_pair_parallels
 from common.constants import CANON_SIMILAR_RUN_LIMIT
 from common.domain import HarmonicGrid, Note
@@ -83,6 +84,8 @@ def _bass_pair_clean(*, line: list[Note], bass: list[Note], voice: int,
     if find_pair_beat_octaves(a_notes=line, b_notes=bass, metre=metre):
         return False
     if find_pair_metric_parallels(a_notes=line, b_notes=bass, metre=metre):
+        return False
+    if parallel_seconds(line + bass):
         return False
     if _check_cross_relations({line[0].voice: line, voice: bass}, grid, metre):
         return False
@@ -165,4 +168,4 @@ def solve_free_voice(
         free=FreeGrid(onsets=tuple(onsets_abs), durations=tuple(grid_durs), figures=tuple(figs),
                       avoid=sustained_chord_costs(grid=grid, key=key, onsets=onsets_abs, durations=grid_durs)),
         line=FreeLine(voice=bass_voice, prov="free.bass", key=key, base0=bass_base0,
-                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, soft_close=True, common_tones=True, compass=compass))
+                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, soft_close=True, common_tones=True, no_loops=True, compass=compass))
