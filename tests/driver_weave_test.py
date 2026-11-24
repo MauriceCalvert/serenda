@@ -92,6 +92,7 @@ def check_from_pair_builds_the_complex_from_the_material() -> None:
 class _Brief:
     seed: int
     draw_offset: int = 0
+    subject_stem: str | None = None
     subject_key_path: tuple[str, ...] = ("C", "G", "G", "Am", "C")
 
 
@@ -304,7 +305,7 @@ def _certified(monkeypatch, draws, uncertified: set[int]):
     tracer = _Lines()
 
     def certify(*, pair, plan):
-        return "a station with no candidate" if any(pair is draws[i] for i in uncertified) else None
+        return plan, "a station with no candidate" if any(pair is draws[i] for i in uncertified) else None
     found = driver_weave.plannable(brief=_Brief(seed=7), pair=draws[0], replan=_replan([]), model=None, tracer=tracer,
                                    certify=certify)
     return found, tracer.lines

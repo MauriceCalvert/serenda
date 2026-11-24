@@ -322,7 +322,7 @@ class ImitativeModel(CompositionModel):
             ledger=ledger,
             # The pile in TIME (operator ruling 2026-09-28): the same fold the reservation sized
             # the far point's area by, so the draw demands exactly what the journey reserved.
-            waves=pile_waves(ledger=ledger, pair=pair, entry_bars=entry_bars),
+            waves=pile_waves(ledger=ledger, pair=pair, entry_bars=entry_bars, woven=is_woven(brief=brief, pair=pair)),
             cadence_bars=frozenset(
                 bar for c in cadences for bar in range(c.bar - c.bars + 1, c.bar + 1)),
             tracer=tracer,

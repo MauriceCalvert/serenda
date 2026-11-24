@@ -14,6 +14,7 @@ from common.domain_line_plan import LinePlanDoor
 if TYPE_CHECKING:
     from common.domain_brief import ResolvedBrief
     from common.domain_harmony import RootPinRule
+    from weave.weaver_station_stretto import StrettoOption
 # FigurationSpec lives in its own module now (M008 / finding #0250); re-exported here
 # so importers are unchanged.
 from common.domain_plan_figuration import FigurationSpec as FigurationSpec
@@ -145,6 +146,8 @@ class EntrySpec:
     # the renderer answers on (item 164). Read ONLY by the mix (`mix_resolve_timeline`, which asserts its shape
     # and exempts these parts over the entry's sounding window, item 165). None = `lead_voice` alone.
     sounding_parts: tuple[int, ...] | None = None
+    # Complete seats certified on the registered woven plan, in preference order.
+    stretto_options: tuple["StrettoOption", ...] = ()
     # A VARIED statement (docs/Tier3_Design/toccata/toccata_implement.md S4a, V; his "the next bar is a variation, not
     # a simple transposition"): its VARIANTS, ranked, each the pitch levels every line of the complex (subject, CS1,
     # CS2) sounds, each line's rhythm and first level kept, drawn at plan time (`planner.entry_variation`, S4c item 0).

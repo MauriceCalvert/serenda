@@ -37,6 +37,8 @@ def uncovered(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, .
     entries: list[EntrySpec] = plan.entries
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     for k, entry in enumerate(entries):
+        if entry.stretto_options:
+            continue
         if not _exists(cx=planned, plan=plan, stamps=stamps, k=k, bar=bar):
             return (f"the bar-{entry.bar} {'exposition' if k < len(cx.parts.order) else entry.treatment} entry "
                     f"({entry.local_key}, subject in voice {entry.lead_voice}) has no candidate clean on its own")

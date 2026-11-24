@@ -112,6 +112,14 @@ lead, voice order (from the orbit), breath, displacement, treatment, ONE variant
 stretto follower and delay, inversion axis. Per episode: model, levels, support set. Register homes fixed so R16 holds
 by construction, not by refusal after the weave.
 
+The exhibition ledger owes every scheduled overlap. On a woven plan a pile wave ends before a
+stretto whose predecessor's follower would still be sounding. Journey reservation and span
+placement use the same wave split. After the journey, grid and register are drawn, the planner
+certifies the development and closing stretti together. Each station needs complete subject lines
+and support in the planned register, time for the whole follower, and a clean dovetail when the
+follower reaches into the next statement. An unsupported station names its bar, key, delay,
+lead and failed constraint. The executor takes a certified block that fits the surrounding music.
+
 **Executor:** station by station: dwell, free-part and chord-support pitches, the seat octave among the planned
 order's few, the rest clips -- each the best local option by windowed gate predicates; no assembler, no backtracking.
 

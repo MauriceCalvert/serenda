@@ -103,6 +103,12 @@ def check_a_pile_that_never_reaches_a_claim_is_one_wave() -> None:
     assert _waves(_Q, _Q, _Q) == (4,)
 
 
+def check_woven_strettos_cannot_share_a_wave_if_the_follower_overhangs() -> None:
+    ledger = _ledger(_Q, _Q, _Q)
+    assert pile_waves(ledger=ledger, pair=a_pair(), entry_bars=1, woven=True) == (2, 1, 1)
+    assert pile_waves(ledger=ledger, pair=a_pair(), entry_bars=1) == (4,)
+
+
 def check_a_running_overhang_of_exactly_a_claim_opens_a_new_wave() -> None:
     """1/2 then 1/2 would hand on a whole bar, so the second stretto opens the next wave, unslid."""
     assert _waves(Fraction(1, 2), Fraction(1, 2)) == (2, 1)

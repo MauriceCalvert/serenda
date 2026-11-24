@@ -16,6 +16,7 @@ from driver_pipeline import _draw_pair, cadence_notes
 from tracer import Tracer
 from weave import weave_realise
 from weave.weave_certificate import uncovered
+from weave.weave_stretto_certificate import certify_strettos
 from weave.weave_register import complex_from_scoring
 from weave.weave_deployed import DeployedStretto
 from weave.weave_stamp import WovenStamp, woven_stamp
@@ -85,11 +86,15 @@ def final_close(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> 
                  for n in cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring))
 
 
-Certify = typing.Callable[..., str | None]   # (pair, plan) -> why the subject is not certified
+Certify = typing.Callable[..., tuple[FormalPlan, str | None]]
 
 
-def certify(*, pair: GeneratedSubjectPair, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> str | None:
-    """Why *pair* cannot be woven against its *plan* -- the first fixed station with no candidate
-    (``weave.weave_certificate``, plan_execute.md S4.2) -- or None where its certificate covers the plan."""
-    return uncovered(cx=complex_from_scoring(pair=pair, scoring=scoring, homes=plan.part_homes), plan=plan,
-                     stamps=interior_stamps(plan=plan, brief=brief, scoring=scoring))
+def certify(*, pair: GeneratedSubjectPair, plan: FormalPlan, brief: ResolvedBrief,
+            scoring: Scoring) -> tuple[FormalPlan, str | None]:
+    """Certify the registered device blocks and the other fixed stations before weaving."""
+    cx = complex_from_scoring(pair=pair, scoring=scoring, homes=plan.part_homes)
+    stamps = interior_stamps(plan=plan, brief=brief, scoring=scoring)
+    certified, why = certify_strettos(cx=cx, plan=plan, stamps=stamps)
+    if why is not None:
+        return certified, why
+    return certified, uncovered(cx=cx, plan=certified, stamps=stamps)

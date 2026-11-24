@@ -138,6 +138,11 @@ def consonant(midi: int, harmony: list[int], fourths: Fourths) -> bool:
                for h in harmony)
 
 
+def within_dwell_reach(pitch: int, previous: int | None) -> bool:
+    """Whether a support's first held tone is within reach of its own previous note."""
+    return previous is None or abs(pitch - previous) <= _REACH_SEMITONES
+
+
 def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | None,
                      fourths: Fourths = "never", as_bass: bool = False, home: Band | None = None) -> list[int]:
     """The chord tones in ``lane`` consonant with the copy's ``harmony`` (its attacking pitches),
@@ -156,7 +161,7 @@ def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | No
     candidates: list[int] = [
         midi for midi in _scale_pitches(key, lane)
         if (as_bass or midi % 12 != bass_pc)  # lawcheck: L028 pitch-class arithmetic mod 12 (MIDI reduced to a pc / interval class), one unit
-        and (prev is None or abs(midi - prev) <= _REACH_SEMITONES)
+        and within_dwell_reach(midi, prev)
         and consonant(midi, harmony, fourths)]
     candidates.sort(key=lambda m: (home is not None and not home[0] <= m <= home[1],
                                    abs(m - prev) if prev is not None else 0, m))

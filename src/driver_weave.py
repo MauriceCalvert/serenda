@@ -5,9 +5,8 @@ his R17, 2026-10-05: every subject is planned on its own; plan_execute.md S4.2: 
 weaves it once (``weave_body``): the weave is an executor that never refuses a certified subject (plan_execute.md S2,
 S7.3), so nothing is substituted after it -- a weave that cannot complete asserts, a defect of the plan or its facts.
 
-The weave also returns the strettos it DEPLOYED (``weave.weave_deployed``, nvoice_parts.md S10.6 item 150): only the
-executor knows which parts a planned stretto sounded on, so they are traced and ``sounded_strettos`` writes their parts
-onto the plan's entries for the mix.
+The weave also returns the strettos it deployed (``weave.weave_deployed``, nvoice_parts.md S10.6 item 150).
+The trace and mix read the parts of the chosen certified block.
 """
 import dataclasses
 import logging
@@ -65,7 +64,8 @@ def plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Repla
     subject's, never the form's. None when no subject in the measured reach plans (`_PLAN_WALK_CAP`): the FORM cannot
     be planned (`driver_route`)."""
     planned: bool = False
-    for offset in range(_CERTIFIED_WALK_CAP if certify is not None else _PLAN_WALK_CAP):
+    limit: int = 1 if brief.subject_stem else (_CERTIFIED_WALK_CAP if certify is not None else _PLAN_WALK_CAP)
+    for offset in range(limit):
         if offset == _PLAN_WALK_CAP and not planned:
             return None                         # the FORM: no subject in the measured reach plans (`_PLAN_WALK_CAP`)
         if offset:
@@ -79,7 +79,9 @@ def plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Repla
         recorded: RecordingTracer = RecordingTracer()
         plan: FormalPlan | None = _own_plan(replan=replan, pair=pair, tracer=recorded)
         planned = planned or plan is not None
-        why: str | None = None if plan is None or certify is None else certify(pair=pair, plan=plan)
+        why: str | None = None
+        if plan is not None and certify is not None:
+            plan, why = certify(pair=pair, plan=plan)
         if why is not None:
             _logger.warning("weave: draw_offset %d (subject %s) is not certified: %s", offset, pair.source_stem, why)
         assert why is None or not brief.subject_stem, f"pinned subject {brief.subject_stem} is not certified: {why}"

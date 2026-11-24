@@ -72,7 +72,7 @@ def entry_handoff(
 
 
 def pile_waves(
-    *, ledger: ExhibitionLedger, pair: GeneratedSubjectPair, entry_bars: int,
+    *, ledger: ExhibitionLedger, pair: GeneratedSubjectPair, entry_bars: int, woven: bool = False,
 ) -> tuple[int, ...]:
     """The entries of each wave of the pile the ledger owes, in the order they are built.
 
@@ -81,7 +81,9 @@ def pile_waves(
     `ledger.pile_floor()`. A ledger owing no pile is `(1,)`: the arrival alone, one wave. A cell
     stays in its wave only while the overhang it HANDS ON -- rounded up to the beat -- stays inside
     a claim: the next pile cell is slid by exactly that, the link after a wave is entered at it, and
-    the corpus surplus that joins the last wave (`sized_waves`) waits for it."""
+    the corpus surplus that joins the last wave (`sized_waves`) waits for it. A woven stretto
+    starts on its own downbeat with all parts, so another stretto can follow in the same wave
+    only when the preceding follower has already finished."""
     bar_length: Fraction = Fraction(pair.metre[0], pair.metre[1])
     waves: list[int] = []
     size: int = 1
@@ -91,7 +93,7 @@ def pile_waves(
             continue
         handed: Fraction = _handed_from(
             pair=pair, delay=combination.offset, entry_bars=entry_bars, slide=slide)
-        if not within_claim(overhang=handed, entry_bars=entry_bars, bar_length=bar_length):
+        if (woven and slide > 0) or not within_claim(overhang=handed, entry_bars=entry_bars, bar_length=bar_length):
             waves.append(size)
             size, handed = 0, _handed_from(
                 pair=pair, delay=combination.offset, entry_bars=entry_bars, slide=Fraction(0))

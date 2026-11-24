@@ -37,6 +37,7 @@ from __future__ import annotations
 from common.constants import CADENCE_TEMPLATES_PATH, DOMINANT_PREP_BARS_FINAL, MIN_EPISODE_BARS
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from cadence.cadence_interior_span import interior_arrival_bars
+from composition_model.woven import is_woven
 from planner.development_draw import pile_opener
 from planner.development_grammar import development_grammar
 from planner.development_panels import load_panel_corpus, shortest_sequence_panel
@@ -105,5 +106,6 @@ def _pile_extra(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, entr
         f"reservation sizes its area by the pile the pair's certified strettos owe there, so it "
         f"needs the subject pair: formal_planner must pass the pair it plans the spans with")
     waves: tuple[int, ...] = pile_waves(
-        ledger=ledger_for(brief=brief, pair=pair), pair=pair, entry_bars=entry_bars)
+        ledger=ledger_for(brief=brief, pair=pair), pair=pair, entry_bars=entry_bars,
+        woven=is_woven(brief=brief, pair=pair))
     return pile_opener(waves=waves, entry_bars=entry_bars) - (entry_bars + MIN_EPISODE_BARS)

@@ -4,11 +4,9 @@
 item 150).
 
 A planned stretto station either deploys -- the subject in the stretto's lead part and, a ``delay``
-later, in its follower (``weave_stretto.stretto_parts``: the foundation leads, the first part answers)
--- or yields no candidate, and the weave refuses the subject (his R1: never a plain statement in its place,
-``weaver_station.entry_candidates``).
-Only the search knows which: the woven notes carry no role (``weave_note.to_notes``) and the plan
-names only the planned lead. So the woven body comes back with this record -- read off the entry's realisation row,
+later, in its follower. The planner certifies the complete blocks
+(``weave_stretto_certificate``), and the executor commits a block whose incoming and outgoing seams play.
+The woven notes carry no role (``weave_note.to_notes``), so the record identifies the chosen block's parts. So the woven body comes back with this record -- read off the entry's realisation row,
 written where the search accepts the entry's candidate (``weaver_search_steps.recorded``) -- and the driver hands it to
 the mix,
 which leads with, and exempts from the duck, the parts that actually sounded the subject.

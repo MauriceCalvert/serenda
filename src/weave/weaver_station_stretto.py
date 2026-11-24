@@ -5,9 +5,9 @@ and R3 on R1, 2026-10-05; docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S
 
 Every candidate is the plan's lead (``EntrySpec.lead_voice``), at the plan's certified delay (``EntrySpec.delay``,
 one of the subject's `stretto_offsets` or, for a mirror stretto, its `inversion_stretto_offsets`), the follower's
-WHOLE line (``weave_stretto_plan``); the search's gate decides. Walked: novel coordinates first, then repeats (the
-novelty rule as a preference, as the statements walk), each over the level ladder (``weaver_station._levels``, R4
-"not yet"), each over the followers (``stretto_followers``).
+WHOLE line (``weave_stretto_plan``). Production plans carry their certified blocks
+(``weave_stretto_certificate``). The executor chooses among those blocks for the incoming seam, with
+novel coordinates before repeats. Bare itineraries without a register certificate build candidates here.
 
 ROOM (``StrettoRoom``, the search's): every part ends by the HARD horizon (the next interior stamp, the body's end, or
 the next entry when that entry cannot start a part late); the next STATEMENT or INVERSION entry may instead start one
@@ -26,6 +26,7 @@ from fractions import Fraction
 from common.domain import EntrySpec
 from weave.weave_complex import WeaveComplex
 from weave.weave_displace import displacements
+from weave.weave_dwell import within_dwell_reach
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
 from weave.weave_place import seatable
@@ -38,6 +39,14 @@ STRETTO_KINDS: frozenset[str] = frozenset({"stretto", "mirror_stretto"})
 # The entries that can start one part late (``weaver_station._seat_candidates``' dovetail): a plain statement and an
 # inversion. A stretto or mirror stretto seats no dovetail, so it is a hard horizon.
 LATE_START_KINDS: frozenset[str] = frozenset({"statement", "inversion"})
+
+
+@dataclass(frozen=True)
+class StrettoOption:
+    """One complete registered block certified by the planner."""
+    coord: StrettoCoord
+    notes: tuple[Placed, ...]
+    support: tuple[Placed, ...]  # first note of each supporting part, for the incoming reach
 
 
 @dataclass(frozen=True)
@@ -72,6 +81,11 @@ def planned_stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fra
         f"bar {entry.bar}: a planned {entry.treatment} carries its certified delay (EntrySpec.delay), got {entry.delay}")
     assert entry.lead_voice in cx.parts.order, (
         f"bar {entry.bar}: the planned lead part {entry.lead_voice} is not one of the weave's parts {cx.parts.order}")
+    if entry.stretto_options:
+        for option in sorted(entry.stretto_options, key=lambda option: option.coord in used):
+            if all(within_dwell_reach(p.pitch, last.get(p.voice)) for p in option.support):
+                yield list(option.notes), option.coord
+        return
     subject: WeaveLine = cx.lines[0]
     answer: WeaveLine = mirror_line(subject) if entry.treatment == "mirror_stretto" else subject
     tag: str = "mst" if entry.treatment == "mirror_stretto" else "st"
