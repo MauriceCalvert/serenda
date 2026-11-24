@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Composer Help · Sérenda</title>
+  <style>
+    :root { font: 16px/1.55 "Segoe UI", sans-serif; color: #242821; background: #f4f4eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 56rem; margin: auto; padding: clamp(1rem, 4vw, 2.5rem); }
+    h1, h2 { font-family: Georgia, serif; font-weight: normal; line-height: 1.2; }
+    h1 { font-size: 2rem; margin: 0 0 .65rem; }
+    h2 { font-size: 1.45rem; margin: 0 0 .65rem; }
+    p { margin: 0 0 .8rem; }
+    label { display: inline-flex; gap: .55rem; align-items: center; cursor: pointer; }
+    input { accent-color: #25483c; }
+    a { color: #25483c; text-underline-offset: .18em; }
+    :focus-visible { outline: 2px solid #39775c; outline-offset: 3px; }
+    nav { display: flex; gap: .4rem 1.1rem; flex-wrap: wrap; margin: 1.25rem 0; }
+    section { border-top: 1px solid #d7d9ca; padding-top: 1.1rem; margin-top: 1.3rem; }
+    .notice { background: #fbfaf1; border: 1px solid #d7d9ca; border-left: 4px solid #58765f;
+      border-radius: .3rem; padding: 1rem; margin: 1.25rem 0; }
+    .notice p:last-child { margin-bottom: 0; }
+    dl { display: grid; grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr); margin: 0; }
+    dt, dd { margin: 0; padding: .55rem 0; border-top: 1px solid #e0e2d7; }
+    dt { font-weight: 650; padding-right: 1rem; }
+    code { font-size: .95em; }
+    @media (max-width: 37rem) {
+      dl { display: block; }
+      dt { padding-bottom: 0; }
+      dd { border: 0; padding-top: .1rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Composer Help</h1>
+    <p>Sérenda composes original music in Baroque forms. Start with a genre, then choose the instruments and musical character. Composer turns those choices into a piece you can hear, inspect in the piano roll or score, and publish.</p>
+    <label><input type="checkbox" id="hide-help-on-startup"> Don't show this again</label>
+  </header>
+
+  <aside class="notice" aria-labelledby="first-play-heading">
+    <h2 id="first-play-heading">First playback can take a minute or two</h2>
+    <p>Composer needs to download and prepare the instrument samples for each new sound you use. <strong>Messages</strong> shows progress. If a download is interrupted, click <strong>Retry samples</strong> in the Brief pane. Composer keeps the samples it has already verified.</p>
+    <p>With <strong>Humanise</strong> on, the first <strong>Play</strong> for a piece may also wait for REAPER to render the performance. Composer reuses the audio for later plays of that run.</p>
+  </aside>
+
+  <nav aria-label="Help sections">
+    <a href="#brief">Brief</a>
+    <a href="#tweaks">Tweaks</a>
+    <a href="#performance">Performance and output</a>
+    <a href="#actions">Actions</a>
+  </nav>
+
+  <section id="brief">
+    <h2>Brief</h2>
+    <dl>
+      <dt>Genre</dt>
+      <dd>Choose the kind of piece to write. The genre determines how the music develops and which variants, voice counts, instruments, and time signatures are available.</dd>
+
+      <dt>Variant</dt>
+      <dd>Choose a treatment within the genre. For example, <strong>Prelude → Arch</strong> changes how the piece unfolds. <strong>Auto</strong> picks a variant from the seed. An explicit choice stays selected when you change the seed.</dd>
+
+      <dt>Consort</dt>
+      <dd>Choose the instruments. This changes the sound and the playable ranges Composer writes for. Available consorts depend on the genre, variant, and number of voices. Leave it blank to use the genre's default.</dd>
+
+      <dt>Affekt</dt>
+      <dd>Choose the expressive character, such as <em>Freude</em> (Joy) or <em>Klage</em> (Lament). It shapes the default tempo, eligible keys and modes, and phrasing. Use <strong>Key</strong>, <strong>Mode</strong>, and <strong>Tempo</strong> to set those choices directly.</dd>
+
+      <dt>Seed</dt>
+      <dd>Use a number from 1000 to 9999 to explore another piece from the same brief. The same seed and settings reproduce the composition. Changing <strong>Genre</strong> or <strong>Consort</strong> draws a fresh seed. Check the seed after changing those fields if you mean to keep it.</dd>
+
+      <dt>Tune</dt>
+      <dd>Choose a MIDI tune when the form builds variations on an existing melody. The file supplies the melody and its length, and its time signature when one is present.</dd>
+
+      <dt>Subject</dt>
+      <dd>The subject is the main musical idea the voices repeat and develop. The field previews the first automatic candidate. Open the <strong>Subject</strong> tab to hear a candidate, see which devices it supports, and click <strong>Select</strong> to pin it. <strong>Custom</strong> imports a single-line MIDI file. The completed <strong>Brief</strong> names the subject actually used.</dd>
+
+      <dt>Retry samples</dt>
+      <dd>Resume preparing the current consort's samples after a download or preparation error. Check <strong>Messages</strong> for progress.</dd>
+    </dl>
+  </section>
+
+  <section id="tweaks">
+    <h2>Tweaks</h2>
+    <p>These controls follow the Brief. The genre, voices, and scoring can change which options are available.</p>
+    <dl>
+      <dt>Voices</dt>
+      <dd>Choose the number of independent musical parts. One player can carry several parts. Invention supports two, three, or four voices, and the count affects which subjects and countersubjects can be used.</dd>
+
+      <dt>Layout</dt>
+      <dd>Choose how the parts are assigned to hands, manuals, pedals, or players. The layout changes where each part can sit and which assignments are playable for the chosen voice count.</dd>
+
+      <dt>Key</dt>
+      <dd>Choose the home tonic, where the piece settles. For imitative forms, <strong>Auto</strong> lets Composer choose an eligible key. A named key fixes the tonic and can narrow the available subjects.</dd>
+
+      <dt>Mode</dt>
+      <dd>Choose major or minor for an explicit key. This changes the scale, harmony, and available subjects. With <strong>Key</strong> set to <strong>Auto</strong>, Composer can choose the mode with the key.</dd>
+
+      <dt>Title</dt>
+      <dd>Name the piece on the engraved score and in the published bundle.</dd>
+
+      <dt>Intricacy</dt>
+      <dd>Guide the automatic subject choice. <strong>Solo</strong> generates a fresh theme without a certified countersubject. <strong>Ordinary</strong> admits a broad choice. Where offered, <strong>Rich</strong> selects subjects that can swap vertical positions with a countersubject at the tenth and twelfth. <strong>Tour de force</strong> adds self-stretto, where two statements overlap. <strong>Grail</strong> adds mirror stretto, where the subject overlaps its melodic inversion. A pinned subject overrides this filter. Invention uses the devices the chosen subject supports.</dd>
+
+      <dt>Tempo</dt>
+      <dd>Set the playback speed in quarter-note beats per minute. At a fixed duration, a faster tempo gives the form room for more bars.</dd>
+
+      <dt>Time signature</dt>
+      <dd>Set how beats are grouped and accented. This changes how figures and subject entries fit the bar. The form, consort, mode, and eligible subject frames can limit the choices.</dd>
+
+      <dt>Duration</dt>
+      <dd>Enter a target playing time such as <code>2:30</code>, including the close. Composer fits complete musical sections at the chosen tempo, so the result can run a little shorter or longer. Leave it blank for the form's natural length.</dd>
+
+      <dt>Ornament</dt>
+      <dd><strong>Plain</strong> leaves out optional ornaments. <strong>Moderate</strong> and <strong>Ornate</strong> allow more embellishment where the musical line supports it.</dd>
+    </dl>
+  </section>
+
+  <section id="performance">
+    <h2>Performance and output</h2>
+    <dl>
+      <dt>Humanise</dt>
+      <dd>Shape timing and dynamics in playback while keeping the written score intact. On by default. With Humanise off, Play uses the browser's sampled MIDI playback.</dd>
+
+      <dt>Render</dt>
+      <dd>Save a rendered audio file in the run directory. Requires <strong>Humanise</strong>. The piano roll reuses the resulting audio for playback.</dd>
+
+      <dt>Video</dt>
+      <dd>Request a scrolling score video when you publish this run.</dd>
+
+      <dt>Score</dt>
+      <dd>Engrave a PDF and show it in the <strong>Score</strong> tab. The <strong>MusicXML</strong> tab remains available with Score off.</dd>
+
+      <dt>Annotate</dt>
+      <dd>Add analytical marks to the engraving. Turn on <strong>Score</strong> to see them in the PDF.</dd>
+    </dl>
+  </section>
+
+  <section id="actions">
+    <h2>Actions</h2>
+    <dl>
+      <dt>Compose</dt>
+      <dd>Write a new piece from the current settings. <strong>Messages</strong> shows progress, and the output tabs fill as the run finishes.</dd>
+
+      <dt>Play</dt>
+      <dd>Hear the last successful run in the piano roll. Compose again to hear changes to the brief.</dd>
+
+      <dt>Publish</dt>
+      <dd>Publish the last successful run using the settings captured when it was composed. Compose again before publishing if you have changed the output options.</dd>
+    </dl>
+  </section>
+</main>
+<script>
+  const hideHelp = document.getElementById("hide-help-on-startup");
+  const helpPreference = "serenda.composer.hideHelpOnStartup";
+  try {
+    hideHelp.checked = localStorage.getItem(helpPreference) === "true";
+    hideHelp.addEventListener("change", () => {
+      try {
+        localStorage.setItem(helpPreference, String(hideHelp.checked));
+      } catch (error) {
+        if (error.name !== "QuotaExceededError" && error.name !== "SecurityError") throw error;
+      }
+    });
+  } catch (error) {
+    if (error.name !== "SecurityError") throw error;
+    hideHelp.disabled = true;
+  }
+</script>
+</body>
+</html>
