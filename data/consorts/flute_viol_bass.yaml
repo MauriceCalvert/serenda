@@ -1,0 +1,4 @@
+formation: duo_2
+voices:
+  - {index: 0, part: line_1, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 1, part: line_2, instrument: viol_bass, profile: viol_bass, mix: viol_bass, send: 0.22}
