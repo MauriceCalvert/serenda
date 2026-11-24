@@ -1,0 +1,6 @@
+# Three independent parts for accompanied canons.
+formation: trio_3
+voices:
+  - {index: 0, part: line_1, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 1, part: line_2, instrument: violin, profile: violin, mix: violin, send: 0.18}
+  - {index: 2, part: line_3, instrument: viol_bass, profile: viol_bass, mix: viol_bass, send: 0.22}
