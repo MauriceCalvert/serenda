@@ -1,0 +1,44 @@
+=== violin_prelude / majestaet / D / 62 bpm ===
+L1 Frame draw: violin_prelude seed 5 major, 3/4, timing early, head 1; head 1 | statement 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 2 | return 1 | final 1; 22 bars
+L1 Frame placed: violin_prelude seed 5 in D, T D4 D A3 apex F#6; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: I D bars 1-6 | V A bars 7-14 | I D bars 15-22
+L1 Frame pedals: I bars 2-6 | V bars 15-18 block apex | I bars 19-20
+L1 Frame passages: statement bars 2-6 fall over D4 | M1 bars 7-9 fall over a free bass | M2 bars 10-14 pin open E5, walker below C#5 B4 A4 G#4 F#4 | approach bars 15-17 fall over A3 | arrival bars 19-20 fall over D4
+L1 SeedForm: bars=22 close=0 journey=D-A-D jitter=on
+L1 Spans: 1 D head | 2-6 D statement | 7-9 A M1 | 10-14 A M2 | 15-17 D approach | 18 D summit | 19-20 D arrival | 21 D return | 22 D final
+L1 Surface: 2 D4-G4-B4-D5 | 3 D4-E4-A4-C#5 | 4 D4-E4-A4-C#5 | 5 D4-F#4-A4-D5 | 6 D4-G4-B4-E5 | 7 E5-G#5-B5-E6 | 8 E5-A5-C#6-E6 | 9 E5-A5-C#6-E6 | 10 A5 | 11 G#5 | 12 A5 | 13 G#5 | 14 F#5 | 15 A3-C#4-E4-A4 | 16 A3-D4-F#4-A4 | 17 A3-D4-F#4-A4 | 19 D4-F#4-A4-D5 | 20 D4-G4-B4-E5
+L1 KeyJourney: D@1 A@7 D@15
+L2h Harmony bar 1 D I T
+L2h Harmony bar 2 D IV PD
+L2h Harmony bar 3 D V D
+L2h Harmony bar 4 D V D
+L2h Harmony bar 5 D I T
+L2h Harmony bar 6 D ii PD
+L2h Harmony bar 7 A V D
+L2h Harmony bar 8 A I T
+L2h Harmony bar 9 A I T
+L2h Harmony bar 10 A I T
+L2h Harmony bar 11 A V D
+L2h Harmony bar 12 A I T
+L2h Harmony bar 13 A V D
+L2h Harmony bar 14 A ii PD
+L2h Harmony bar 15 D V D
+L2h Harmony bar 16 D I T
+L2h Harmony bar 17 D I T
+L2h Harmony bar 18 D V D
+L2h Harmony bar 19 D I T
+L2h Harmony bar 20 D ii PD
+L2h Harmony bar 21 D I T
+L2h Harmony bar 22 D I T
+L1 Plan: 22 bars (22 body + 0 close) | 0 entries | 0 episodes | 0 cadences | 3/4 | tempo=62
+L3 Total: 259 notes
+Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.1395
+  mean_interval_st: 5.1008
+  harmonic_quality: 1.0000
+  key_correlation: 0.6698
+  tension_dtw: 5.5289
+  smoothness_v0: 0.1395
+Breath report (report, never gating): q=62; 1 stretches; longest 62.4 s = 21.5 bars = 64.5 crotchets, b1.1-b22.2.5; past 30 s: b1.1-b22.2.5 62.4 s (+32.4 s); planned breaths 0, missed none

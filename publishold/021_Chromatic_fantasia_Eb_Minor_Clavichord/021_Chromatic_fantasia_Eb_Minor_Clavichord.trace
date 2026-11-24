@@ -1,0 +1,79 @@
+=== chromatic_fantasia / Sehnsucht / Ebm / 100 bpm ===
+L1 SeedForm: bars=37 close=2 journey=Ebm jitter=on
+L2h Harmony: no episode bar before PAC at bar 39 (or an authored arc owns it, #0527) -- dominant prep skipped
+Chromatic hinge before bar 11: Cm vii diminished -> Am V7b9
+Chromatic hinge before bar 27: F#m vii diminished -> Ebm V7b9
+Itinerary interrupted: [(1, 'recitative', 'Ebm'), (5, 'sweep', 'Ebm'), (11, 'reply', 'Am'), (19, 'cascade', 'Am'), (27, 'recitative', 'Ebm'), (33, 'sweep', 'Ebm')]
+L1 KeyJourney: Ebm@1 Am@11 Ebm@27
+L2h Harmony bar 1 Ebm i T
+L2h Harmony bar 2 Ebm VI T
+L2h Harmony bar 3 Ebm ii PD
+L2h Harmony bar 4 Ebm V D
+L2h Harmony bar 5 Ebm i T
+L2h Harmony bar 6 Ebm V D
+L2h Harmony bar 7 Ebm VI T
+L2h Harmony bar 8 Ebm iv PD
+L2h Harmony bar 9 Ebm ii PD
+L2h Harmony bar 10 Cm viio7 D
+L2h Harmony bar 11 Am V7 D
+L2h Harmony bar 12 Am i T
+L2h Harmony bar 13 Am iv PD
+L2h Harmony bar 14 Am VII D
+L2h Harmony bar 15 Am III T
+L2h Harmony bar 16 Am VI T
+L2h Harmony bar 17 Am ii PD
+L2h Harmony bar 18 Am V D
+L2h Harmony bar 19 Am i T
+L2h Harmony bar 20 Am III T
+L2h Harmony bar 21 Am VI T
+L2h Harmony bar 22 Am ii PD
+L2h Harmony bar 23 Am V D
+L2h Harmony bar 24 Am VI T
+L2h Harmony bar 25 Am iv PD
+L2h Harmony bar 26 F#m viio7 D
+L2h Harmony bar 27 Ebm V7 D
+L2h Harmony bar 28 Ebm i T
+L2h Harmony bar 29 Ebm VI T
+L2h Harmony bar 30 Ebm iv PD
+L2h Harmony bar 31 Ebm ii PD
+L2h Harmony bar 32 Ebm V D
+L2h Harmony bar 33 Ebm i T
+L2h Harmony bar 34 Ebm III T
+L2h Harmony bar 35 Ebm VI T
+L2h Harmony bar 36 Ebm iv PD
+L2h Harmony bar 37 Ebm V D
+L2h Harmony bar 38 Ebm iv PD
+L2h Harmony bar 38+1/2 Ebm V D
+L2h Harmony bar 39 Ebm V D
+L2h Harmony bar 39+1/2 Ebm i T
+L1 Plan: 39 bars (37 body + 2 close) | 0 entries | 0 episodes | 1 cadences | 4/4 | tempo=100
+L2 Cadence bar 39 Ebm PAC [final s5 None tells=-]
+L2v chordal bars 1-4 in Ebm (interrupted: recitative): 27 notes, suspensions none
+L2v chordal bars 5-10 in Ebm (interrupted: sweep): 86 notes, suspensions none
+L2v chordal bars 11-18 in Am (interrupted: reply): 61 notes, suspensions none
+L2v chordal bars 19-26 in Am (interrupted: cascade): 120 notes, suspensions none
+L2v chordal bars 27-32 in Ebm (interrupted: recitative): 42 notes, suspensions none
+L2v chordal bars 33-37 in Ebm (interrupted: sweep): 77 notes, suspensions none
+L3 Cadence bar 39 -> 4 notes v0 | 11 notes v1
+L3 Total: 428 notes
+Optional ornaments: moderate, 6 placed
+Optional ornament: Springer, part 0, onset 19/8
+Optional ornament: Springer, part 0, onset 11/2
+Optional ornament: Springer, part 0, onset 21/2
+Optional ornament: Springer, part 0, onset 75/4
+Optional ornament: Springer, part 0, onset 53/2
+Optional ornament: Springer, part 0, onset 67/2
+Faults: 0 error(s), 3 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 19: [warning] parallel_perfect -- soprano and bass: parallel octaves/unisons: E4/E2 -> A5/A2
+  bar 26: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (similar): D5/D2 -> F5/F2
+  bar 34 beat 4: [warning] parallel_perfect -- soprano and bass: parallel octaves/unisons: F#5/F#2 -> A#5/A#2
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.3434
+  mean_interval_st: 4.3670
+  harmonic_quality: 0.6611
+  key_correlation: 0.4299
+  tension_dtw: 6.1139
+  smoothness_v0: 0.3566
+  smoothness_v1: 0.2000
+Breath report (report, never gating): q=100; 33 stretches; longest 17.7 s = 7.4 bars = 29.5 crotchets, b18.3.5-b26.1; past 30 s: none; planned breaths 0, missed none

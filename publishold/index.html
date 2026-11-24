@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sérenda — published pieces</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.10.0/video-js.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.10.0/video.min.js" defer></script>
+<style>
+  :root { --ink: #1f1d1a; --muted: #6b655c; --rule: #ddd6ca; --paper: #fbf8f2; --accent: #7a3e12; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 16px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width: 64rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+  h1 { font-weight: normal; font-size: 2.2rem; margin: 0 0 .25rem; }
+  h2 { font-weight: normal; font-size: 1.35rem; margin: 2.5rem 0 .5rem; }
+  p { max-width: 44rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th { text-align: left; font-weight: normal; color: var(--muted); font-size: .85rem;
+       letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid var(--rule); padding: .4rem .5rem; }
+  td { border-bottom: 1px solid var(--rule); padding: .55rem .5rem; vertical-align: middle; }
+  td.player { width: 22rem; }
+  td.player .video-js { width: 21rem; height: 2.6rem; }
+  a { color: var(--accent); }
+  @media (max-width: 40rem) { td.player, td.player .video-js { width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Sérenda</h1>
+<p>Pieces composed by Sérenda, a generative engine for Baroque music (not AI). Every note was planned and
+written by the program, according to the .brief file. Each piece is rendered through sampled period instruments in Werckmeister III temperament at A = 415 Hz, the room impulse response for chamber music is 
+St Margarets church in York; the organ, Lady chapel in St Albans.
+</p>
+
+<h2>Pieces</h2>
+<table>
+<thead><tr><th>Listen</th><th>Piece</th><th>Score</th><th>MusicXML</th><th>Brief</th></tr></thead>
+<tbody>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="001_Essercizio_G_Minor_Harpsichord/001_Essercizio_G_Minor_Harpsichord.flac" type="audio/flac"></audio></td><td>Essercizio G Minor Harpsichord</td><td><a href="001_Essercizio_G_Minor_Harpsichord/001_Essercizio_G_Minor_Harpsichord.pdf">PDF</a></td><td><a href="001_Essercizio_G_Minor_Harpsichord/001_Essercizio_G_Minor_Harpsichord.mxl">MusicXML</a></td><td><a href="001_Essercizio_G_Minor_Harpsichord/001_Essercizio_G_Minor_Harpsichord.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="004_Duetto_A_Minor_Organ/004_Duetto_A_Minor_Organ.flac" type="audio/flac"></audio></td><td>Duetto A Minor Organ</td><td><a href="004_Duetto_A_Minor_Organ/004_Duetto_A_Minor_Organ.pdf">PDF</a></td><td><a href="004_Duetto_A_Minor_Organ/004_Duetto_A_Minor_Organ.mxl">MusicXML</a></td><td><a href="004_Duetto_A_Minor_Organ/004_Duetto_A_Minor_Organ.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="005_Invention_F_Major_Recorder_Duo/005_Invention_F_Major_Recorder_Duo.flac" type="audio/flac"></audio></td><td>Invention F Major Recorder Duo</td><td><a href="005_Invention_F_Major_Recorder_Duo/005_Invention_F_Major_Recorder_Duo.pdf">PDF</a></td><td><a href="005_Invention_F_Major_Recorder_Duo/005_Invention_F_Major_Recorder_Duo.mxl">MusicXML</a></td><td><a href="005_Invention_F_Major_Recorder_Duo/005_Invention_F_Major_Recorder_Duo.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="006_Prelude_B_Minor_Organ/006_Prelude_B_Minor_Organ.flac" type="audio/flac"></audio></td><td>Prelude B Minor Organ</td><td><a href="006_Prelude_B_Minor_Organ/006_Prelude_B_Minor_Organ.pdf">PDF</a></td><td><a href="006_Prelude_B_Minor_Organ/006_Prelude_B_Minor_Organ.mxl">MusicXML</a></td><td><a href="006_Prelude_B_Minor_Organ/006_Prelude_B_Minor_Organ.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="008_Pour_Albane_D_Major/008_Pour_Albane_D_Major.flac" type="audio/flac"></audio></td><td>Pour Albane D Major</td><td><a href="008_Pour_Albane_D_Major/008_Pour_Albane_D_Major.pdf">PDF</a></td><td><a href="008_Pour_Albane_D_Major/008_Pour_Albane_D_Major.mxl">MusicXML</a></td><td><a href="008_Pour_Albane_D_Major/008_Pour_Albane_D_Major.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="009_Cello_prelude_D_Minor_Cello_solo/009_Cello_prelude_D_Minor_Cello_solo.flac" type="audio/flac"></audio></td><td>Cello prelude D Minor Cello solo</td><td><a href="009_Cello_prelude_D_Minor_Cello_solo/009_Cello_prelude_D_Minor_Cello_solo.pdf">PDF</a></td><td><a href="009_Cello_prelude_D_Minor_Cello_solo/009_Cello_prelude_D_Minor_Cello_solo.mxl">MusicXML</a></td><td><a href="009_Cello_prelude_D_Minor_Cello_solo/009_Cello_prelude_D_Minor_Cello_solo.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="010_Sinfonia_C_Minor_Wind_trio/010_Sinfonia_C_Minor_Wind_trio.flac" type="audio/flac"></audio></td><td>Sinfonia C Minor Wind Trio</td><td><a href="010_Sinfonia_C_Minor_Wind_trio/010_Sinfonia_C_Minor_Wind_trio.pdf">PDF</a></td><td><a href="010_Sinfonia_C_Minor_Wind_trio/010_Sinfonia_C_Minor_Wind_trio.mxl">MusicXML</a></td><td><a href="010_Sinfonia_C_Minor_Wind_trio/010_Sinfonia_C_Minor_Wind_trio.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="012_Organ_trio_C_Major_Organ_trio/012_Organ_trio_C_Major_Organ_trio.flac" type="audio/flac"></audio></td><td>Organ trio C Major Organ trio</td><td><a href="012_Organ_trio_C_Major_Organ_trio/012_Organ_trio_C_Major_Organ_trio.pdf">PDF</a></td><td><a href="012_Organ_trio_C_Major_Organ_trio/012_Organ_trio_C_Major_Organ_trio.mxl">MusicXML</a></td><td><a href="012_Organ_trio_C_Major_Organ_trio/012_Organ_trio_C_Major_Organ_trio.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="015_Capriccio_and_Fugue_A_Minor/015_Capriccio_and_Fugue_A_Minor.flac" type="audio/flac"></audio></td><td>Capriccio and Fugue A Minor</td><td><a href="015_Capriccio_and_Fugue_A_Minor/015_Capriccio_and_Fugue_A_Minor.pdf">PDF</a></td><td><a href="015_Capriccio_and_Fugue_A_Minor/015_Capriccio_and_Fugue_A_Minor.m1.mxl">Movement 1</a> <a href="015_Capriccio_and_Fugue_A_Minor/015_Capriccio_and_Fugue_A_Minor.m2.mxl">Movement 2</a></td><td><a href="015_Capriccio_and_Fugue_A_Minor/015_Capriccio_and_Fugue_A_Minor.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="016_Standard_prelude_C_Major_Harpsichord/016_Standard_prelude_C_Major_Harpsichord.flac" type="audio/flac"></audio></td><td>Standard prelude C Major Harpsichord</td><td><a href="016_Standard_prelude_C_Major_Harpsichord/016_Standard_prelude_C_Major_Harpsichord.pdf">PDF</a></td><td><a href="016_Standard_prelude_C_Major_Harpsichord/016_Standard_prelude_C_Major_Harpsichord.mxl">MusicXML</a></td><td><a href="016_Standard_prelude_C_Major_Harpsichord/016_Standard_prelude_C_Major_Harpsichord.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="017_Canon_G_Major_Harpsichord/017_Canon_G_Major_Harpsichord.flac" type="audio/flac"></audio></td><td>Canon G Major Harpsichord</td><td><a href="017_Canon_G_Major_Harpsichord/017_Canon_G_Major_Harpsichord.pdf">PDF</a></td><td><a href="017_Canon_G_Major_Harpsichord/017_Canon_G_Major_Harpsichord.mxl">MusicXML</a></td><td><a href="017_Canon_G_Major_Harpsichord/017_Canon_G_Major_Harpsichord.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="018_Toccata_A_Minor_Organ/018_Toccata_A_Minor_Organ.flac" type="audio/flac"></audio></td><td>Toccata A Minor Organ</td><td><a href="018_Toccata_A_Minor_Organ/018_Toccata_A_Minor_Organ.pdf">PDF</a></td><td><a href="018_Toccata_A_Minor_Organ/018_Toccata_A_Minor_Organ.mxl">MusicXML</a></td><td><a href="018_Toccata_A_Minor_Organ/018_Toccata_A_Minor_Organ.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="019_Fugue_A_Minor/019_Fugue_A_Minor.flac" type="audio/flac"></audio></td><td>Fugue A Minor</td><td><a href="019_Fugue_A_Minor/019_Fugue_A_Minor.pdf">PDF</a></td><td><a href="019_Fugue_A_Minor/019_Fugue_A_Minor.mxl">MusicXML</a></td><td><a href="019_Fugue_A_Minor/019_Fugue_A_Minor.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="020_Passacaglia_D_Minor_Organ_ground/020_Passacaglia_D_Minor_Organ_ground.flac" type="audio/flac"></audio></td><td>Passacaglia D Minor Organ ground</td><td><a href="020_Passacaglia_D_Minor_Organ_ground/020_Passacaglia_D_Minor_Organ_ground.pdf">PDF</a></td><td><a href="020_Passacaglia_D_Minor_Organ_ground/020_Passacaglia_D_Minor_Organ_ground.mxl">MusicXML</a></td><td><a href="020_Passacaglia_D_Minor_Organ_ground/020_Passacaglia_D_Minor_Organ_ground.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="021_Chromatic_fantasia_Eb_Minor_Clavichord/021_Chromatic_fantasia_Eb_Minor_Clavichord.flac" type="audio/flac"></audio></td><td>Chromatic fantasia Eb Minor Clavichord</td><td><a href="021_Chromatic_fantasia_Eb_Minor_Clavichord/021_Chromatic_fantasia_Eb_Minor_Clavichord.pdf">PDF</a></td><td><a href="021_Chromatic_fantasia_Eb_Minor_Clavichord/021_Chromatic_fantasia_Eb_Minor_Clavichord.mxl">MusicXML</a></td><td><a href="021_Chromatic_fantasia_Eb_Minor_Clavichord/021_Chromatic_fantasia_Eb_Minor_Clavichord.brief">.brief</a></td></tr>
+</tbody>
+</table>
+
+<h2>Variations on tunes</h2>
+<p>In a lighter vein, the engine can improvise on an existing tune. Here's what Bach might
+have composed having heard
+<a href="https://www.youtube.com/watch?v=-Jj4s9I-53g">Simon and Garfunkel's Scarborough Fair</a> 
+or the russian folk tune 
+<a href="https://www.youtube.com/watch?v=yHqiPqDvMDs">Korobeiniki (The Peddlers)</a>.</p>
+<table>
+<thead><tr><th>Listen</th><th>Piece</th><th>Score</th><th>MusicXML</th><th>Brief</th></tr></thead>
+<tbody>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="013_scarborough_fair_partite_D_Minor/013_scarborough_fair_partite_D_Minor.flac" type="audio/flac"></audio></td><td>scarborough fair partite D Minor</td><td><a href="013_scarborough_fair_partite_D_Minor/013_scarborough_fair_partite_D_Minor.pdf">PDF</a></td><td><a href="013_scarborough_fair_partite_D_Minor/013_scarborough_fair_partite_D_Minor.mxl">MusicXML</a></td><td><a href="013_scarborough_fair_partite_D_Minor/013_scarborough_fair_partite_D_Minor.brief">.brief</a></td></tr>
+<tr><td class="player"><audio class="video-js" controls preload="none" data-setup='{"audioOnlyMode": true, "controlBar": {"pictureInPictureToggle": false}}'><source src="014_korobeiniki_partite_A_Minor/014_korobeiniki_partite_A_Minor.flac" type="audio/flac"></audio></td><td>korobeiniki partite A Minor</td><td><a href="014_korobeiniki_partite_A_Minor/014_korobeiniki_partite_A_Minor.pdf">PDF</a></td><td><a href="014_korobeiniki_partite_A_Minor/014_korobeiniki_partite_A_Minor.mxl">MusicXML</a></td><td><a href="014_korobeiniki_partite_A_Minor/014_korobeiniki_partite_A_Minor.brief">.brief</a></td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

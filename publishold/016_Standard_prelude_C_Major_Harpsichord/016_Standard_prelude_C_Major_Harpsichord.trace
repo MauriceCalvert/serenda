@@ -1,0 +1,63 @@
+bars: 16
+compatible_parts:
+  bassoon:
+  - 1
+  cello:
+  - 1
+  clavichord:
+  - 0
+  - 1
+  flute_concert:
+  - 0
+  harp:
+  - 0
+  - 1
+  harpsichord:
+  - 0
+  - 1
+  oboe:
+  - 0
+  organ:
+  - 0
+  - 1
+  organ_two_manual:
+  - 0
+  - 1
+  piano:
+  - 0
+  - 1
+  recorder_alto:
+  - 0
+  recorder_bass:
+  - 1
+  recorder_great_bass:
+  - 1
+  recorder_soprano:
+  - 0
+  recorder_tenor:
+  - 0
+  viol_bass:
+  - 1
+  viol_tenor:
+  - 0
+  - 1
+  viol_treble:
+  - 0
+  - 1
+  viola:
+  - 0
+  - 1
+  violin:
+  - 0
+  violone:
+  - 1
+errors: 0
+notes: 96
+part_tessituras:
+  0:
+  - 72
+  - 79
+  1:
+  - 53
+  - 60
+warnings: 1

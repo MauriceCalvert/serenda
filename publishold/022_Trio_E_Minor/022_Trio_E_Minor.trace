@@ -1,0 +1,193 @@
+=== trio / Seufzer / Em / 65 bpm ===
+L1 Subject: library row prize_Am_1363_261 (seed draw), sounding in Em
+L2 Cadence bar 16 G span-end demoted: passing modulation (budget 2, tension 0.43)
+L2 Cadence bar 11 Bm span-end demoted: passing modulation (budget 2, tension 0.59)
+L1 SeedForm: bars=30 close=2 journey=Em-Bm-G-D-Em jitter=on
+L1 Development: walk=[D.trade, D.sequence.down] attempts=1 rejected={} spans=[D.sequence.down:3] quota=[0, 0, 0, 0, 1] links=[BWV 777 0.32, BWV 781 0.48, BWV 783 0.19] pile=2@bar 13 waves=[2] travel=[] ruler=W1 2/2 journey 2
+L1 Development blocks=[D.trade:3@4, D.trade:4@8, D.trade:5@12, D.trade:3@17, D.trade:3@21, D.sequence.down:4@24]
+L2 Cause bar 4 trade block=0 D.trade station=middle
+L2 Cause bar 8 arrival block=1 D.trade station=middle
+L2 Cause bar 12 arrival block=2 D.trade station=far_point
+L2 Cause bar 13 pile block=2 D.trade station=far_point
+L2 Cause bar 17 arrival block=3 D.trade station=middle
+L2 Cause bar 21 arrival block=4 D.trade station=return
+L2 Cause bar 24 panel_start block=5 D.sequence.down station=return
+L1 Exhibition: [inversion@None bar 8, stretto@3/8 bar 13, stretto@1/4 bar 28]
+L1 SeamTable sinfonias: exposition=floor middle=light:2,approach:6,dwell:3,deceptive:1 far_point=approach:3,dwell:2 return=dwell:2
+L1 SeamGrades sinfonias: Bm@8 dwell (middle), G@12 dwell (far_point), D@17 approach (middle), Em@21 dwell (return) [woven: every seam stamps light until W8 S5]
+L2h Harmony: PAC at bar 32 is self-prepared (final_neighbour) -- dominant prep skipped (would deflate V -> IV, #0053)
+L2h Harmony: imitative seam bar 7 into Bm at bar 8: the comma_cantizans cadence in Em on the bar before is the joint; drawn dwell (middle), not stamped
+L2h Harmony: imitative seam bar 11 elides a pivot into G (V/bVI -> I at bar 12, grade=dwell->light, station=far_point, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 16 elides a pivot into D (V/V -> I at bar 17, grade=approach->light, station=middle, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 20 into Em at bar 21: the comma_puntata cadence in D on the bar before is the joint; drawn dwell (return), not stamped
+L1 KeyJourney: Em@1 Bm@8 G@12 D@17 Em@21
+L2h Harmony bar 1 Em i T
+L2h Harmony bar 2 Bm i T
+L2h Harmony bar 3 Em i T
+L2h Harmony bar 4 Em i T
+L2h Harmony bar 5 Em i T
+L2h Harmony bar 5+1/2 Em iv PD
+L2h Harmony bar 6 Em V D
+L2h Harmony bar 6+1/2 Em V D
+L2h Harmony bar 7 Em V D
+L2h Harmony bar 7+1/2 Em i T
+L2h Harmony bar 8 Bm i T
+L2h Harmony bar 9 Bm i T
+L2h Harmony bar 9+1/2 Bm III T
+L2h Harmony bar 10 Bm ii PD
+L2h Harmony bar 10+1/2 Bm iv PD
+L2h Harmony bar 11 Bm III T
+L2h Harmony bar 11+1/2 Bm V/bVI D seam=light
+L2h Harmony bar 12 G I T
+L2h Harmony bar 13 G I T
+L2h Harmony bar 14 G I T
+L2h Harmony bar 14+1/2 G ii PD
+L2h Harmony bar 15 G IV PD
+L2h Harmony bar 15+1/2 G V D
+L2h Harmony bar 16 G vii D
+L2h Harmony bar 16+1/2 G V/V D seam=light
+L2h Harmony bar 17 D I T
+L2h Harmony bar 18 D I T
+L2h Harmony bar 18+1/2 D vi T
+L2h Harmony bar 19 D ii PD
+L2h Harmony bar 19+1/2 D V D
+L2h Harmony bar 20 D V D
+L2h Harmony bar 20+1/2 D I T
+L2h Harmony bar 21 Em i T
+L2h Harmony bar 22 Em i T
+L2h Harmony bar 22+1/2 Em VII D
+L2h Harmony bar 23 Em iv PD
+L2h Harmony bar 23+1/2 Em V D
+L2h Harmony bar 24 Em i T
+L2h Harmony bar 25 Em i T
+L2h Harmony bar 25+1/2 Em V D
+L2h Harmony bar 26 Em VII D
+L2h Harmony bar 26+1/2 Em iv PD
+L2h Harmony bar 27 Em VI T
+L2h Harmony bar 27+1/2 Em III T
+L2h Harmony bar 28 Em i T
+L2h Harmony bar 29 Em i T
+L2h Harmony bar 29+1/2 Em III T
+L2h Harmony bar 30 Em ii PD
+L2h Harmony bar 30+1/2 Em iv PD
+L2h Harmony bar 31 Em iv PD
+L2h Harmony bar 31+1/2 Em V D
+L2h Harmony bar 32 Em i T
+L1 Plan: 32 bars (30 body + 2 close) | 11 entries | 7 episodes | 3 cadences | 4/4 | tempo=65
+L2 Entry   bar 1 Em statement voice=0 cause=exposition
+L2 Entry   bar 2 Bm statement voice=1 cause=exposition
+L2 Entry   bar 3 Em statement voice=2 cause=exposition
+L2 Entry   bar 4 Em statement voice=0 cause=trade
+L2 Episode bars 5-6 Em -> Em device=link band v0=(72,84) v1=(65,77) v2=(58,70) sequence step=-3 roots=1455
+L2 Cadence bar 7 Em PAC [span-end s3 comma_cantizans tells=-]
+L2 Entry   bar 8 Bm inversion voice=1 cause=arrival
+L2 Episode bars 9-11 Bm -> Bm device=link band v0=(71,85) v1=(65,77) v2=(58,70) sequence step=+1 roots=132435
+L2 Entry   bar 12 G statement voice=1 cause=arrival
+L2 Entry   bar 13 G stretto voice=2 cause=pile
+L2 Episode bars 14-16 G -> G device=link band v0=(72,84) v1=(66,76) v2=(59,69) sequence step=+3 roots=124571
+L2 Entry   bar 17 D statement voice=0 cause=arrival
+L2 Episode bars 18-19 D -> D device=link band v0=(72,84) v1=(66,76) v2=(59,69) sequence step=+1 roots=1625
+L2 Cadence bar 20 D PAC [span-end s3 comma_puntata tells=-]
+L2 Entry   bar 21 Em statement voice=1 cause=arrival
+L2 Episode bars 22-23 Em -> Em device=link band v0=(71,85) v1=(65,77) v2=(58,70) sequence step=+3 roots=1745
+L2 Entry   bar 24 Em statement voice=0 cause=panel_start
+L2 Episode bars 25-27 Em -> Em device=D.sequence.down band v0=(71,85) v1=(65,77) v2=(58,70) sequence step=-1 roots=157463
+L2 Entry   bar 28 Em stretto voice=2 cause=peroration
+L2 Episode bars 29-30 Em -> Em device=dominant_prep band v0=(72,84) v1=(66,76) v2=(59,69) sequence step=+1 roots=1324
+L2 Cadence bar 32 Em PAC [final s5 final_neighbour tells=suspension-4-3+cadential-trill susp=7-6]
+L2w Stretto bar 13: the subject sounded in v2 and, 3/8 later, in v0
+L2w Stretto bar 28: the subject sounded in v2 and, 1/4 later, in v0
+L3 Cadence bar 32 -> 3 notes v0 | 0 notes v1 | 3 notes v2
+L3 Total: 619 notes
+L2a Fidelity BREACH LEVEL_SUBSTITUTED unlawful: E4 bar 24 part 0: level 1 sounds, the plan's +0; LEVEL_SUBSTITUTED recorded
+L2a Fidelity BREACH UNRECORDED unrecorded: E16 bar 8 part 0: CS2 breath (0, 0) displaced 3/4: note 0 off the contour, note 1 sounds where the record rests it, note 7 sounds where the record rests it, level -1, the entry's +0
+L2a Fidelity BREACH UNRECORDED unrecorded: C5 bar 32 part -: PAC in Em arriving bar 32 +0: the tonic's minor third 7 is missing
+L2a Fidelity BREACH UNRECORDED unrecorded: C5 bar 32 part -: PAC in Em arriving bar 32 +0: no 7-6 suspension sounds before the arrival
+L2a Fidelity REPORT: H3 bar 2 part 0: (R15) unwarranted_chromatic [error]: the chromatic A#4 is unwarranted in the i (T) slot of B minor: it is not diatonic, the slot declares neither a raise of A nor a lowering of B, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity REPORT: H3 bar 3 part 1: (R15) unwarranted_chromatic [error]: the chromatic D#4 is unwarranted in the i (T) slot of E minor: it is not diatonic, the slot declares neither a raise of D nor a lowering of E, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity REPORT: H3 bar 4 part 1: (R15) unwarranted_chromatic [error]: the chromatic D#4 is unwarranted in the i (T) slot of E minor: it is not diatonic, the slot declares neither a raise of D nor a lowering of E, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity REPORT: H3 bar 8 part 2: (R15) unwarranted_chromatic [error]: the chromatic A#3 is unwarranted in the i (T) slot of B minor: it is not diatonic, the slot declares neither a raise of A nor a lowering of B, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity REPORT: H3 bar 16 part -: (R15) chord_not_stated [warning]: the vii of G major plans C F# A, but F# never sounds in bar 16 beats 1-2 -- the planned chord is not the chord heard
+L2a Fidelity REPORT: H3 bar 16 part -: (R15) chord_not_stated [warning]: the V/V of G major plans C# E A, but A never sounds in bar 16 beats 3-4 -- the planned chord is not the chord heard
+L2a Fidelity BREACH UNRECORDED unrecorded: P1 bar 13 part 2: entry stretto S tops at 74, 3 above the planned apex 71
+L2a Fidelity REPORT: R4 bar 0 part -: FormalPlan.coverage_validated populated at the plan: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12))
+L2a Fidelity REPORT: R4 bar 0 part -: FormalPlan.rotation_owners populated at the plan: pending R10 (a hard per-turn owner (R10/R18))
+L2a Fidelity REPORT: R4 bar 0 part -: DramaturgicArc.climax_bar populated at the plan: pending R11 (arc.climax_bar has no consumer)
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 0 part -: ResolvedBrief.ornamentation populated at the plan: no woven reader, not empty, not pending
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 0 part -: ResolvedBrief.playback_tempo_bpm populated at the plan: no woven reader, not empty, not pending
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 0 part -: ResolvedBrief.duration_seconds populated at the plan: no woven reader, not empty, not pending
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 0 part -: ResolvedBrief.subject_prizes_only populated at the plan: no woven reader, not empty, not pending
+L2a Fidelity REPORT: R4 bar 0 part -: ResolvedBrief.opening_octave populated at the plan: pending S7 (the block exposition's octave; the weave seats homes)
+L2a Fidelity REPORT: R4 bar 1 part -: EntrySpec.register populated at bars [1, 2, 3, 4, 8, 12, 13, 17, 21, 24, 28]: pending S7 (the weave seats by part homes, never the entry's register)
+L2a Fidelity BREACH UNREAD_EPISODE_PAIR pending R18: R4 bar 5 part -: EpisodeSpec.lead_voice populated at bars [5, 9, 14, 18, 22, 25, 29]: pending R18 (FRAGEN draws its own roles)
+L2a Fidelity BREACH UNREAD_EPISODE_PAIR pending R18: R4 bar 5 part -: EpisodeSpec.follower_voice populated at bars [5, 9, 14, 18, 22, 25, 29]: pending R18 (FRAGEN draws its own roles)
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.skeleton populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.transposition_interval populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.repetition_count populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.fragmentation_schedule populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.transform_schedule populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.follower_transform_schedule populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.register populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.opening_octave populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.target_pitch_level populated at bars [5, 9, 14, 18, 22, 25, 29]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 5 part -: EpisodeSpec.device populated at bars [5, 9, 14, 18, 22, 25]: pending S7 (no woven module reads it (D.modulate contradicts H7))
+L2a Fidelity BREACH ROOT_PIN_SUPERSEDED pending R14: R4 bar 5 part -: EpisodeSpec.root_pin populated at bars [5, 9, 14, 18, 22, 25, 29]: pending R14 (root_pin against W1's third seat)
+L2a Fidelity REPORT: R4 bar 25 part -: EpisodeSpec.exchange_at populated at bars [25]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 7 part -: CadenceSpec.slot populated at bars [7, 20, 32]: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12); read only by the plan invariants and the trace)
+L2a Fidelity REPORT: R4 bar 7 part -: CadenceSpec.strength populated at bars [7, 20, 32]: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12); legacy, superseded by weight, read by the trace)
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 32 part -: CadenceSpec.soprano_close populated at bars [32]: no woven reader, not empty, not pending
+Optional ornaments: ornate, 11 placed
+Optional ornament: long upper appoggiatura, part 2, onset 9/2
+Optional ornament: short upper appoggiatura, part 0, onset 23/4
+Optional ornament: long upper appoggiatura, part 0, onset 129/16
+Optional ornament: short upper appoggiatura, part 2, onset 85/8
+Optional ornament: long upper appoggiatura, part 0, onset 55/4
+Optional ornament: short upper appoggiatura, part 2, onset 115/8
+Optional ornament: long upper appoggiatura, part 0, onset 35/2
+Optional ornament: short upper appoggiatura, part 2, onset 145/8
+Optional ornament: short upper appoggiatura, part 2, onset 169/8
+Optional ornament: short upper appoggiatura, part 2, onset 193/8
+Optional ornament: short upper appoggiatura, part 0, onset 115/4
+Faults: 0 error(s), 31 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 5 beat 2: [warning] parallel_seconds -- soprano and bass: F#5/E4 -> E5/D4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 5 beat 4.75: [warning] exposed_second_over_sustain -- alto and bass: E5 against D5: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 6 beat 2: [warning] exposed_second -- soprano and alto: exposed vertical 2nd (B4 against A4) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062)
+  bar 6 beat 2: [warning] parallel_seconds -- soprano and alto: C#5/B4 -> B4/A4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 8 beat 3: [warning] parallel_seconds -- alto and bass: C#5/B3 -> A4/A#3: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 8 beat 3.5: [warning] parallel_seconds -- alto and bass: A4/A#3 -> C#5/D4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 8 beat 4.5: [warning] exposed_second_over_sustain -- soprano and alto: C#5 against B4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 9 beat 2.25: [warning] parallel_seconds -- soprano and alto: C#6/D5 -> A5/B4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 9 beat 2.5: [warning] parallel_seconds -- soprano and alto: A5/B4 -> B5/C#5: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 9 beat 4.25: [warning] parallel_seconds -- alto and bass: F#5/E4 -> D5/C#4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 9 beat 4.5: [warning] parallel_seconds -- alto and bass: D5/C#4 -> E5/D4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 10 beat 2.25: [warning] parallel_seconds -- alto and bass: E5/D4 -> C#5/B3: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 10 beat 2.5: [warning] parallel_seconds -- alto and bass: C#5/B3 -> D5/C#4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 10 beat 3: [warning] parallel_seconds -- alto and bass: D5/C#4 -> G5/F#4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 10 beat 4.25: [warning] parallel_seconds -- alto and bass: G5/F#4 -> E5/D4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 10 beat 4.5: [warning] parallel_seconds -- alto and bass: E5/D4 -> F#5/E4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 13 beat 4: [warning] metric_parallels -- soprano and bass: fifths on consecutive beats (similar): F#5/B4 -> A5/D5
+  bar 16 beat 1.5: [warning] metric_parallels -- soprano and bass: fifths on consecutive subdivisions (similar): B5/E4 -> G5/C4
+  bar 16 beat 3.5: [warning] metric_parallels -- alto and bass: fifths on consecutive subdivisions (similar): D5/G4 -> B4/E4
+  bar 18 beat 2.5: [warning] parallel_seconds -- soprano and bass: C#5/D4 -> F#5/E4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 18 beat 3: [warning] parallel_seconds -- soprano and bass: F#5/E4 -> C#5/B3: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 18 beat 3.5: [warning] parallel_seconds -- soprano and bass: C#5/B3 -> B4/A3: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 18 beat 4.5: [warning] parallel_seconds -- soprano and bass: A4/B3 -> D5/C#4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 19 beat 2.5: [warning] parallel_seconds -- soprano and bass: D5/E4 -> G5/F#4: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 19 beat 4.5: [warning] parallel_seconds -- soprano and bass: G4/A3 -> C#5/B3: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 22 beat 4.75: [warning] exposed_second_over_sustain -- alto and bass: F#4 against E4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 23 beat 3: [warning] parallel_seconds -- alto and bass: B4/C5 -> G4/A3: two voices move together a second (or seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)
+  bar 28 beat 4.5: [warning] exposed_second_over_sustain -- alto and bass: G4 against F#4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 29 beat 4.75: [warning] exposed_second_over_sustain -- alto and bass: exposed_second: exposed vertical 2nd (C5 against B4) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: C5 against B4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 30 beat 3: [warning] parallel_perfect -- soprano and bass: parallel octaves/unisons: E5/E4 -> B5/B4
+  bar 30 beat 4.75: [warning] exposed_second_over_sustain -- alto and bass: exposed_second: exposed vertical 2nd (D5 against C5) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: D5 against C5: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.6123
+  mean_interval_st: 3.0906
+  harmonic_quality: 0.5711
+  key_correlation: 0.8441
+  tension_dtw: 1.9896
+  smoothness_v0: 0.6176
+  smoothness_v1: 0.5437
+  smoothness_v2: 0.6649
+Breath report (report, never gating): q=53; 17 stretches; longest 19.2 s = 4.2 bars = 17.0 crotchets, b3.2-b7.3; past 30 s: none; planned breaths 0, missed none

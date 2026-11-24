@@ -204,6 +204,8 @@ a stage record or a measurement a design cites lives under `docs\` (a topic's wo
 `docs\Tier3_Design\<topic>\`), never under `output\` — not even with `git add -f`;
 `workflow/tools/validate.py` refuses any tracked path there.
 
+When writing or modifying documentation, follow the rules in D:\projects\Brava\docs\prose_style.txt.
+
 ## Testing
 
 - Respect **E008** strictly (no comparison with past output; no golden files).
