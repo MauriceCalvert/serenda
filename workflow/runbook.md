@@ -807,11 +807,10 @@ print("wrote", out)
 ```
 
 `dump_brief(brief, path, drawn_subject=...)` serialises the resolved `ResolvedBrief`
-(Fraction→str, tuple→list) to YAML: genre/seed/key/scope + the schedule knobs — the exact spec
-that produced the piece. `drawn_subject`, written directly after `subject_stem`, names the
-committed library subject the piece played (`ComposeResult.drawn_subject`). `subject_stem` is
-only the pin you asked for (`--subject`), so it is null for a seed draw. A compose fills
-`drawn_subject` in; this recipe composes nothing, so it writes null.
+to YAML with alphabetical keys. Fractions are written as strings and tuples as lists.
+`drawn_subject` names the committed library subject the piece played (`ComposeResult.drawn_subject`).
+`subject_stem` records the pin requested with `--subject` and is null for a seed draw.
+This recipe resolves the brief alone, so `drawn_subject` is null.
 
 ---
 

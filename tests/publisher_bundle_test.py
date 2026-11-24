@@ -50,17 +50,15 @@ def check_brief_dump_roundtrip(tmp_path: Path) -> None:
     assert loaded["drawn_subject"] is None
 
 
-def check_brief_dump_names_the_drawn_subject_beside_the_pin(tmp_path: Path) -> None:
-    """The .brief names the library subject the piece PLAYED (`drawn_subject`), directly after
-    `subject_stem` -- which stays null for an unpinned seed draw, the case a reader could not
-    recover from the old .brief."""
+def check_brief_dump_sorts_keys_and_names_the_drawn_subject(tmp_path: Path) -> None:
+    """The .brief lists keys alphabetically and records the played library row for an unpinned draw."""
     rb = _resolve_prelude(a_composable_genre())
     out = brief_dump.dump_brief(rb, tmp_path / "x.brief", drawn_subject="prize_C_1022_24")
     loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
     assert loaded["subject_stem"] is None
     assert loaded["drawn_subject"] == "prize_C_1022_24"
     keys: list[str] = list(loaded)
-    assert keys[keys.index("subject_stem") + 1] == "drawn_subject"
+    assert keys == sorted(keys)
 
 
 def check_brief_dump_rejects_a_drawn_subject_that_contradicts_the_pin(tmp_path: Path) -> None:
