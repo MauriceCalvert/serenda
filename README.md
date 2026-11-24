@@ -102,6 +102,12 @@ python tools/compose.py briefs/v1_2_klage_am.yaml --seed 99 --seed 2026 --out ou
 You get a `.mid`, a `.note` (readable CSV), and a `.trace` per piece,
 plus a one-line-per-piece dashboard of fault counts and scores.
 
+### Composer
+
+On Windows, run `.\server.ps1` from the checkout to start the production
+Composer. Open [Composer on port 8793](http://127.0.0.1:8793/) to compose,
+play, and publish a piece. See the [Composer UI guide](docs/Tier4_Specs/composer_ui.md).
+
 ### The lab
 
 There is a small browser studio for turning the guesswork knobs and

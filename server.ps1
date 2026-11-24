@@ -1,28 +1,35 @@
-# Sérenda lab launcher — frees the port, starts the server, verifies it.
-# Run from anywhere: powershell -ExecutionPolicy Bypass -File server.ps1
+# Composer launcher for Windows. Run from any working directory.
+# powershell -ExecutionPolicy Bypass -File server.ps1
 
-$port = 8765
+$port = 8793
 $root = $PSScriptRoot
+$python = Join-Path $root '.venv\Scripts\python.exe'
 
-# Kill exactly the process holding the port (old lab instance) — not
-# every pythonw on the machine.
+if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
+    Write-Error "Composer needs the checkout's virtual environment. Run setup.cmd in $root."
+    exit 1
+}
+
+# Stop the previous instance listening on the Composer port.
 Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
-    ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+    Select-Object -ExpandProperty OwningProcess -Unique |
+    ForEach-Object { Stop-Process -Id $_ -Force }
 Start-Sleep -Milliseconds 500
 
-Start-Process pythonw -ArgumentList "tools/lab/serve.py", "--port", "$port" -WorkingDirectory $root
+Start-Process -FilePath $python -ArgumentList 'tools/composer/serve.py', '--port', "$port" `
+    -WorkingDirectory $root -WindowStyle Hidden -ErrorAction Stop
 
-# Health check: poll up to ~5 s for the API to answer.
-$ok = $false
+$url = "http://127.0.0.1:$port"
 foreach ($i in 1..10) {
     Start-Sleep -Milliseconds 500
     try {
-        $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$port/api/meta" -TimeoutSec 2
-        if ($r.StatusCode -eq 200) { $ok = $true; break }
+        $response = Invoke-WebRequest -UseBasicParsing "$url/genres" -TimeoutSec 2
+        if ($response.StatusCode -eq 200) {
+            Write-Host "Composer running: $url/" -ForegroundColor Green
+            exit 0
+        }
     } catch {}
 }
-if ($ok) {
-    Write-Host "Sérenda lab running: http://127.0.0.1:$port/" -ForegroundColor Green
-} else {
-    Write-Host "Server did not answer on port $port - run 'python tools/lab/serve.py' in a console to see the error." -ForegroundColor Red
-}
+
+Write-Error "Composer did not answer on port $port. From '$root', run '.\.venv\Scripts\python.exe tools\composer\serve.py' in a console."
+exit 1
