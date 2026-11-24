@@ -127,6 +127,7 @@ def preview(data: dict) -> dict:
         "metre": "/".join(map(str, resolved.metre)),
         "metres": _eligible_metres(brief, resolved),
         "ornament": resolved.ornamentation,
+        "consort": selected_consort,
         "consorts": sorted({name for options in scoring_by_count.values() for name in options}),
         "consort_voice_counts": {name: [count for count, options in scoring_by_count.items() if name in options]
                                  for options in scoring_by_count.values() for name in options},

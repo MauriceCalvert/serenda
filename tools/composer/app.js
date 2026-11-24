@@ -80,6 +80,7 @@ for (const [id,label,tip] of [
 }
 const settingsFields = Object.keys(controls).filter(id => id !== "subject");
 const briefFields = ["genre", "consort", "seed"];
+const resolvedBindingFields = new Set(["consort","voices","consort_layout"]);
 
 function readSetting(key) {
   try { return JSON.parse(localStorage.getItem(key)); }
@@ -103,7 +104,7 @@ function restoreSettings(saved) {
     const input = controls[id], value = saved[id];
     if (input.type === "checkbox") {
       if (typeof value === "boolean") input.checked = value;
-    } else if (typeof value === "string" && id !== "genre" && id !== "consort") {
+    } else if (typeof value === "string" && id !== "genre" && !resolvedBindingFields.has(id)) {
       if (input.tagName !== "SELECT" || [...input.options].some(option => option.value === value))
         input.value = value;
     }
@@ -189,7 +190,8 @@ function labelAutoKey(data) {
   if (option) option.textContent = "Auto (starts at " + data.key + " " + data.mode + ")";
 }
 
-function applyPreview(data, consort, tune) {
+function applyPreview(data, tune) {
+  const consort = data.consort || "";
   defaults = data;
   preparePreview(data.instruments);
   const variants = data.variants ?? ["standard"];
@@ -249,7 +251,7 @@ async function refresh(reroll, saved = null, selection = {}) {
   try {
     const data = await api("/preview",input);
     if (version !== previewVersion) return;
-    applyPreview(data, data.consort_reset ? "" : input.consort, input.tune);
+    applyPreview(data, input.tune);
     if (saved) restoreSettings(saved);
     if (saved && data.consort_reset) {
       message(data.warning);
