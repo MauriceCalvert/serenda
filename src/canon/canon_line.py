@@ -19,8 +19,12 @@ from common.domain import HarmonicGrid, Note
 from common.domain_canon import CanonLock
 from realizer.realize_degree import degree_in_key
 from theory.grid_harmony import slot_at
+from theory.metre import beat_length
 
-from canon.canon_cells import Cell, cell_for_bar
+from tracer import NULL_TRACER, Tracer
+
+from canon.canon_cells import Cell
+from canon.canon_form import plan_canon_cells, trace_canon_departures
 from canon.canon_gate import seat_penalty
 from canon.canon_seat import (
     band_ladder,
@@ -150,7 +154,7 @@ def _build_coda(
 def build_canon(
     *, cells: tuple[Cell, ...], grid: HarmonicGrid, lock: CanonLock,
     band: tuple[int, int], metre: tuple[int, int], bar_length: Fraction,
-    total_bars: int,
+    total_bars: int, seed: int = 0, tracer: Tracer = NULL_TRACER,
 ) -> list[Note] | None:
     """The whole two-voice canon, or None when this subject admits none. The strict
     canon fills the BODY (the first total-CODA_BARS bars: dux bars 1..body-distance,
@@ -167,10 +171,13 @@ def build_canon(
     dux: list[Note] = []
     comes: list[Note] = []
     prev: int = (band[0] + band[1]) // 2
-    for bar in range(1, last_bar + 1):
-        cell: Cell = cell_for_bar(
-            cells=cells, bar=bar, distance_bars=lock.distance_bars,
-        )
+    form: tuple[Cell, ...] | None = plan_canon_cells(
+        cells=cells, distance_bars=lock.distance_bars, last_bar=last_bar,
+        beat=beat_length(metre=metre), seed=seed,
+    )
+    if form is None:
+        return None
+    for bar, cell in enumerate(form, start=1):
         onset: Fraction = (bar - 1) * bar_length
         for index, (duration, degree) in enumerate(cell):
             note: Note | None = _place_note(
@@ -190,5 +197,9 @@ def build_canon(
     coda: list[Note] = _build_coda(
         grid=grid, band=band, bar_length=bar_length, dux=dux, comes=comes,
         body_bars=body_bars, total_bars=total_bars, lock=lock,
+    )
+    trace_canon_departures(
+        tracer=tracer, cells=cells, form=form, dux=dux, comes=comes,
+        distance=lock.distance_bars, bar_length=bar_length,
     )
     return dux + comes + coda

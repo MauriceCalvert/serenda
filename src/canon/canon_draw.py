@@ -63,7 +63,7 @@ def rehearse(
     )
     return build_canon(
         cells=cells, grid=grid, lock=lock, band=band, metre=brief.metre,
-        bar_length=bl, total_bars=total_bars,
+        bar_length=bl, total_bars=total_bars, seed=brief.seed,
     )
 
 
@@ -90,7 +90,7 @@ def draw_canon_pair(
     assert False, (
         f"no subject admits a strict canon at {lock.distance_bars} bars' distance "
         f"and {lock.interval_semitones} semitones in {brief.home_key} after "
-        f"{_DRAW_ATTEMPTS} draws. The canon is NOT relaxed to make one fit. Fix "
+        f"{_DRAW_ATTEMPTS} draws. The canon needs room for a form departure and its answer. Fix "
         f"the co-design: shorten the distance (and the ground with it), widen the "
         f"dux band by choosing a consort with more shared register, or loosen the "
         f"motive tolerance in canon_seat -- and re-audition, because each of those "

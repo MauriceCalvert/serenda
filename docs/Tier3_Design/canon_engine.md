@@ -60,6 +60,13 @@ cannot inherit:
    dux is a random walk within ±2 scale steps of a chord-sequenced target, so the listener never
    hears a subject; the comes strictly imitates a line that was never a melody.
 
+The contrary-accompanied variant uses its planned key journey for the strict pair and chord inference, with a return to the home key before the close. The bass checks realised parallels, spacing, overlap and similar-motion runs against both images. The trace records selected cells and the harmonic coverage of sustained notes.
+
+The standard strict canon plans D022 departures from recurring moving openings. Its seed
+prefers a profile of one or more holds. A single hold spans at least two beats, while
+one-beat departures occur in pairs or alongside a stronger hold. The other voice keeps
+moving at each departure and its answer. The subject must admit a profile to seat.
+
 The general engine (§3–§9) replaces the *treatment* while keeping the *material* seam (the
 subject library), the *gate* (the checker's own authorities), the *invariant* (as a special case)
 and the *draw-time feasibility* principle (L021). It models a canon as **one or more generator

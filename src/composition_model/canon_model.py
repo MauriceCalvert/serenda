@@ -180,7 +180,8 @@ class CanonModel(ImitativeModel):
             ),
             grid=plan.harmonic_grid, lock=lock, metre=brief.metre,
             band=dux_band(scoring=scoring, lock=lock, home_key=brief.home_key),
-            bar_length=bar_length, total_bars=plan.total_bars,
+            bar_length=bar_length, total_bars=plan.total_bars, seed=brief.seed,
+            tracer=tracer,
         )
         assert notes is not None, (
             f"the subject that ADMITTED a canon at the draw no longer does at "
