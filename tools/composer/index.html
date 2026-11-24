@@ -5,7 +5,7 @@
 <style>
 :root{font:15px "Segoe UI",sans-serif;color:#242821;background:#f4f4eb;--width:330px}
 *{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:var(--width) 8px minmax(0,1fr);height:100dvh}
-aside{overflow:auto;background:#fbfaf1;padding:18px}h1{font:30px Georgia;margin:0 0 15px}fieldset{border:0;border-top:1px solid #d7d9ca;margin:0 0 15px;padding:9px 0 0}legend{font:20px Georgia;padding-right:8px}
+aside{overflow:auto;background:#fbfaf1;padding:18px}h1{font:30px Georgia;margin:0 0 15px}fieldset{border:0;border-top:1px solid #d7d9ca;margin:0 0 15px;padding:9px 0 0}legend{padding-right:8px}legend:not(.brief-legend),.brief-caption{font:20px Georgia}
 .field{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;margin:6px 0}.inline{display:flex;gap:5px;min-width:0}.inline input{min-width:0}.field:has(#subject){grid-template-columns:minmax(0,1fr);gap:4px}
 input:not([type=checkbox]),select,button{font:inherit;padding:6px 8px;border:1px solid #b5bcaa;border-radius:4px;background:#fffef9;color:inherit;min-width:0}input:not([type=checkbox]),select{width:100%}button{cursor:pointer}button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}
 #compose{background:#25483c;color:white}.checks{display:grid;grid-template-columns:1fr 1fr;gap:5px}.checks label{display:flex;align-items:center;gap:6px}
@@ -48,7 +48,7 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 <body>
 <aside>
 <h1>Sérenda Composer</h1>
-<fieldset class="brief-group"><legend class="brief-legend"><span>Brief</span><span class="brief-rule" aria-hidden="true"></span><button id="load-brief" type="button">Load</button></legend><input id="brief-file" type="file" accept=".brief,.yaml,.yml" hidden><div id="brief-fields"></div><p id="pack-status" role="status" hidden></p><button id="retry-packs" hidden>Retry samples</button></fieldset>
+<fieldset class="brief-group"><legend class="brief-legend"><span class="brief-caption">Brief</span><span class="brief-rule" aria-hidden="true"></span><button id="load-brief" type="button">Load</button></legend><input id="brief-file" type="file" accept=".brief,.yaml,.yml" hidden><div id="brief-fields"></div><p id="pack-status" role="status" hidden></p><button id="retry-packs" hidden>Retry samples</button></fieldset>
 <fieldset><legend>Tweaks</legend><div id="tweak-fields"></div><div id="checks" class="checks"></div></fieldset>
 <fieldset><legend>Actions</legend><div class="inline" id="actions"></div></fieldset>
 </aside>
