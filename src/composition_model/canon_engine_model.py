@@ -124,7 +124,7 @@ class CanonEngineModel(ImitativeModel):
         assert brief.canon_spec is not None, "canon_engine genre declares no canon: spec"
         minimum = minimum_total_bars(arrivals=arrival_count(keys=brief.subject_key_path),
                                     **_canon_journey_bounds(brief))
-        return max(minimum, body_bars_for(brief=brief, spec=brief.canon_spec))
+        return max(minimum, brief.schedule_bars or body_bars_for(brief=brief, spec=brief.canon_spec))
 
     def final_frame_authentic(self) -> bool:
         """False: the canons are closed (operator 2026-09-14), and the 2026-09-29 ruling scoped the

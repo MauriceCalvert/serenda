@@ -125,7 +125,9 @@ def _bass_counterpoint_gate(
             for pitch, onset, duration, level in zip(pitches, times, durations[:len(levels)], levels, strict=True)
         ]
         release = times[-1] + durations[len(bass) - 1]
-        settled = HarmonicGrid(slots=tuple(slot for slot in slots if slot.end <= release))
+        # Spelling can revise the two preceding notes through the melodic-minor lookahead.
+        start = times[0] if len(bass) == len(onsets) else times[max(0, len(bass) - 3)]
+        settled = HarmonicGrid(slots=tuple(slot for slot in slots if start < slot.end <= release))
         if check_chord_stated(notes=fixed + bass, grid=settled, metre=metre):
             return False
         closed = len(bass) == len(onsets)

@@ -40,6 +40,7 @@ def _draw_length(*, room: Fraction, lengths: tuple[Fraction, ...], rng: RngSourc
 def span_schedule(
     *, keys: tuple[SpanSlot, ...], opening_end: Fraction, body_end: Fraction,
     bar_length: Fraction, families: tuple[str, ...], rng: RngSource,
+    opening_sequences: tuple[Fraction, ...] = (),
 ) -> tuple[SpanSlot, ...]:
     """Tile `[opening_end, body_end)` with material spans on the whole-bar / half-bar grid, each
     inside ONE key station of `keys` (so a span never straddles a modulation) and each carrying a
@@ -55,9 +56,11 @@ def span_schedule(
     for station in keys:
         while cursor < min(station.end, body_end):
             room: Fraction = min(station.end, body_end) - cursor
-            step: Fraction = _draw_length(room=room, lengths=lengths, rng=rng)
-            out.append(SpanSlot(start=cursor, end=cursor + step, key=station.key,
-                                family=rng.choice(families)))
+            sequence = max((length for length in opening_sequences if length <= room),
+                           default=Fraction(0)) if cursor == opening_end else Fraction(0)
+            step = sequence or _draw_length(room=room, lengths=lengths, rng=rng)
+            family = "seq" if sequence else rng.choice(families)
+            out.append(SpanSlot(start=cursor, end=cursor + step, key=station.key, family=family))
             cursor += step
     assert out and out[0].start == opening_end and out[-1].end == body_end, (
         f"the span schedule must tile [{opening_end}, {body_end}); got "

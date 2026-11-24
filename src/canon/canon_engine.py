@@ -157,6 +157,9 @@ def build_ctx(
         schedule=span_schedule(
             keys=keys, opening_end=subject.total, body_end=body_end, bar_length=bar_length_,
             families=_families_with_material(spec=spec, vocab=vocab),
+            opening_sequences=tuple(cell.total for cell in vocab if cell_family(cell.name) == "seq")
+            if any(voice.kind == "free" for voice in spec.voices)
+            and not any(voice.map.inversion for voice in spec.voices if voice.kind == "image") else (),
             rng=random.Random(seed + _SPAN_SALT)))
 
 

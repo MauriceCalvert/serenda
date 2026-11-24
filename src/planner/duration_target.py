@@ -23,7 +23,7 @@ def schedule_length(*, brief: ResolvedBrief, model: CompositionModel, scoring: S
     MIN_BODY_BARS, or None where no total was asked (the Form schedules its own)."""
     duration = brief.duration_seconds
     assert total_bars is None or duration is None, "choose --bars or a duration target, not both"
-    if total_bars is None and (duration is None or model.name != "device_schedule"):
+    if total_bars is None and (duration is None or model.name not in {"device_schedule", "canon_engine"}):
         return replace(brief, schedule_bars=None)
     close_span: int = appended_close_bars(
         request=model.final_cadence_request(brief=brief, scoring=scoring),
