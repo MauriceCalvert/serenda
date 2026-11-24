@@ -65,11 +65,7 @@ in **Removed** below.
 ### Read by no production reader
 
 - `name` — the affect's display name. The loader keys off the filename stem, not this, and
-  nothing under `src/` reads it. The lab's toolbar (`tools/lab/lab_core.meta`) keys its affect
-  menu off it, so it is not provably unread and stays legal.
-
-### Removed
-
+  the resolver accepts it as metadata. Composer supplies its own translated display labels.
 - `notes_per_bar`, `contour`, `sequenceability_weight` and the whole `interval_vocabulary:`
   block (`step_bias`, `max_leap_semitones`, `ascending_bias`, `chromaticism`,
   `min_characteristic_leap_semitones`) were **removed from all eight files 2026-09-21**

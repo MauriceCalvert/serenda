@@ -108,20 +108,6 @@ On Windows, run `.\server.ps1` from the checkout to start the production
 Composer. Open [Composer on port 8793](http://127.0.0.1:8793/) to compose,
 play, and publish a piece. See the [Composer UI guide](docs/Tier4_Specs/composer_ui.md).
 
-### The lab
-
-There is a small browser studio for turning the guesswork knobs and
-hearing the result -- twiddle a weight, click compose, watch the piano
-roll, A/B two runs at the same playhead. It never writes the live tree
-(every compose runs in a shadow copy), and it can audition raw subject
-pairs without rendering a whole piece.
-
-```bash
-python tools/lab/serve.py     # http://127.0.0.1:8765/
-```
-
-![The Sérenda lab](serendalab.png)
-
 ## How the repo is organised (warts and all)
 
 I have left the workings in. This is research code with a paper trail,

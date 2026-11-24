@@ -7,13 +7,7 @@ install (setup.cmd / wt.cmd). Nothing in the repo puts it on sys.path any more: 
 The rule for a tools/ script is NOT "no sys.path.insert" -- an earlier version of this
 docstring said that, and it was false of the tree it described (#0216). The rule is **no
 bootstrap that re-adds THIS checkout's src/**, because the install already provides it.
-Two lab entry points bootstrap a DIFFERENT tree -- the shadow build under output/lab/,
-which the install cannot name -- and are load-bearing: `run_compose` invokes them BY PATH
-with cwd at the shadow root, so sys.path[0] is the shadow's tools/lab and nothing else
-would put the shadow's src/ in front of the real one. Deleting either line silently makes
-the lab compose from THIS checkout while reporting on the shadow's patched data
-(#0216 "a NINTH file"); tests/shadow_engine_test.py pins that half.
-`tools/weave_capture_frames.py` is sanctioned on the same ground outside the lab: it puts the
+`tools/weave_capture_frames.py` puts the
 vendored prototype dir named by `--proto` on sys.path to import its builders by bare name, and
 the tools/fortspinnung/ scripts on the same ground: they put a flat tool dir (their own, or tools/)
 on it, never src/.
@@ -64,19 +58,15 @@ _RESOLVE = ("common.domain", "analysis.io.selection", "corpus.pipeline.opening",
 _REFUSE = ("src", "src.common.domain", "gestures", "rtsf", "tools", "pipeline", "source")
 
 _BOOTSTRAP: str = "sys.path.insert"
-# The lab entry points, and ONLY these, may bootstrap: each puts the shadow build's own
-# src/ in front of the install (see the module docstring). Repo-relative, posix form.
-_SHADOW_ENTRY_POINTS: frozenset[str] = frozenset({
-    "tools/lab/shadow_runner.py", "tools/lab/subject_runner.py",
-})
-# Tools entry points that bootstrap a DIFFERENT tree the install cannot provide, outside the
-# lab shadow contract. weave_capture_frames.py puts the vendored prototype dir named by
+# weave_capture_frames.py puts the vendored prototype dir named by
 # --proto on sys.path so it can __import__ exa_build/exb_build/exc_build by bare name.
 # The tools/fortspinnung/ scripts put a FLAT TOOL DIR on sys.path, never src/: their own dir,
 # so a sibling (bach_episodes, our_episodes, ...) resolves when the module is imported by
 # package path (tests/episode_texture_reads_test.py), and tools/ itself for compose /
 # compose_run, which the install does not name. Repo-relative, posix form.
 _OTHER_TREE_ENTRY_POINTS: frozenset[str] = frozenset({
+    # Composer pack builders import flat tools from composer/ and tools/.
+    "tools/composer/build_reaper_pack.py", "tools/composer/cello_pack.py",
     "tools/weave_capture_frames.py",
     "tools/fortspinnung/blocks_capture.py", "tools/fortspinnung/blocks_compose.py",
     "tools/fortspinnung/episode_bass.py", "tools/fortspinnung/episode_bass_mine.py",
@@ -84,11 +74,6 @@ _OTHER_TREE_ENTRY_POINTS: frozenset[str] = frozenset({
     "tools/fortspinnung/episode_texture_reads.py", "tools/fortspinnung/episode_transforms.py",
     "tools/fortspinnung/our_episodes.py", "tools/fortspinnung/spin_measures.py",
 })
-# Dead bootstraps not yet deleted (finding #0216). Each merely re-adds this checkout's
-# src/. lab_core.py's is blocked on the five L001 in the same file -- one of them wraps
-# subprocess.run's TimeoutExpired, which has no non-raising equivalent -- so touching the
-# file would stage a lawcheck failure. This set must only ever SHRINK; empty closes #0216.
-_KNOWN_DEAD_BOOTSTRAPS: frozenset[str] = frozenset({"tools/lab/lab_core.py"})
 
 
 def _import_in_clean_interpreter(*, module: str, tmp: Path) -> subprocess.CompletedProcess:
@@ -149,25 +134,13 @@ def _scripts_with_bootstrap(*, root: Path) -> set[str]:
 
 
 def check_only_the_sanctioned_bootstraps_survive() -> None:
-    """Both directions of the real rule, over the live tree.
-
-    Falsified by a deleted shadow bootstrap (the #0216 "ninth file" defect) and by a new
-    one re-adding this checkout's src/. Neither assert is one-sided: the first is what
-    caught the silent lab regression, the second is what stops the creep back.
-    """
+    """Catch scripts that re-add the installed src/ directory."""
     found: set[str] = _scripts_with_bootstrap(root=_REPO)
-    missing: set[str] = set(_SHADOW_ENTRY_POINTS) - found
-    assert not missing, (
-        f"{sorted(missing)} lost the sys.path bootstrap that puts the SHADOW tree in "
-        f"front of the install. Without it the lab composes from this checkout and its "
-        f"patched data is never read -- restore the line (see the module docstring)."
-    )
-    stray: set[str] = (found - set(_SHADOW_ENTRY_POINTS) - set(_OTHER_TREE_ENTRY_POINTS)
-                       - set(_KNOWN_DEAD_BOOTSTRAPS))
+    stray: set[str] = found - _OTHER_TREE_ENTRY_POINTS
     assert not stray, (
         f"{sorted(stray)} bootstrap sys.path. A tools/ script must not re-add this "
         f"checkout's src/ -- the editable install already provides it; delete the line. "
-        f"Only the lab shadow entry points and _OTHER_TREE_ENTRY_POINTS may bootstrap, "
+        f"Only _OTHER_TREE_ENTRY_POINTS may bootstrap, "
         f"and they name another tree."
     )
 
@@ -176,7 +149,7 @@ def check_the_bootstrap_scan_sees_a_stray_insert(tmp_path) -> None:
     """The reject fixture for the scan above: it must SEE a planted bootstrap, ignore a
     clean script, and exempt a tools/ test. A scan that returns nothing would let
     check_only_the_sanctioned_bootstraps_survive pass over any tree at all."""
-    tools: Path = tmp_path / "tools" / "lab"
+    tools: Path = tmp_path / "tools" / "example"
     tools.mkdir(parents=True)
     (tools / "stray.py").write_text(
         'import sys\nsys.path.insert(0, "src")\n', encoding="utf-8")
@@ -184,7 +157,7 @@ def check_the_bootstrap_scan_sees_a_stray_insert(tmp_path) -> None:
     (tools / "flat_test.py").write_text(
         'import sys\nsys.path.insert(0, "tools")\n', encoding="utf-8")
     found: set[str] = _scripts_with_bootstrap(root=tmp_path)
-    assert found == {"tools/lab/stray.py"}, (
+    assert found == {"tools/example/stray.py"}, (
         f"the bootstrap scan reported {sorted(found)}; it must report exactly the "
         f"planted stray, so a real one cannot hide from it"
     )

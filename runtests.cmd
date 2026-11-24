@@ -5,7 +5,7 @@ REM Four roots. The engine root needs no path setup at all: the import root come
 REM the editable install in THIS checkout's .venv (pyproject.toml). That is why every
 REM suite runs on that interpreter rather than on whatever `python` happens to resolve
 REM to -- a global interpreter would either fail to import the engine or, worse, import
-REM a different checkout's. The three tool roots additionally put their OWN directory on
+REM a different checkout's. The two flat tool roots additionally put their OWN directory on
 REM the path (their modules import each other as flat siblings), so each must run with
 REM that directory as cwd.
 REM
@@ -14,9 +14,8 @@ REM                             also the analysis\, chromatic\ and corpus\ subpa
 REM                             that used to be four separate roots
 REM   tools\                 -> the tools' own *_test.py (each bootstraps its own
 REM                             sys.path), run from the repo root like the engine;
-REM                             lab\ and callgraph\ are ignored here, run below
+REM                             callgraph\ is ignored here, run below
 REM   workflow\tools\        -> flat script dir (includes lawcheck\)
-REM   tools\lab\             -> flat script dir
 REM   tools\callgraph\       -> flat script dir
 REM
 REM Until 2026-07-29 this ran 2 of the then 7 roots, so 45 test files were never
@@ -44,9 +43,8 @@ if not exist "%PY%" (
 )
 
 call :suite "engine"    "%~dp0."                tests  %*
-call :suite "tools"     "%~dp0."                tools  --ignore=tools\lab --ignore=tools\callgraph %*
+call :suite "tools"     "%~dp0."                tools  --ignore=tools\callgraph %*
 call :suite "workflow" "%~dp0workflow\tools"   .      %*
-call :suite "lab"       "%~dp0tools\lab"        .      %*
 call :suite "callgraph" "%~dp0tools\callgraph"  .      %*
 
 echo.

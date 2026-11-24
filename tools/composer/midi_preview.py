@@ -2,19 +2,26 @@
 
 from collections import defaultdict, deque
 from pathlib import Path
-from sys import path as module_path
 
 from mido import MidiFile
 
-from composer_inputs import ROOT, read_yaml, preview_instruments
+from composer_inputs import read_yaml, preview_instruments
 from mix.consort import load_consort
 from composer_jobs import dashboard
 from common.constants import KEYSWITCH_VELOCITY, RENDER_TARGET_LUFS
+from common.note_parse import parse_note
 from theory.metre import bar_length
 from theory.tempo_seconds import seconds_of
 
-module_path.insert(0, str(ROOT / "tools" / "lab"))
-from lab_core import parse_note_file
+def score_notes(path: Path) -> list[dict[str, int | float | str]]:
+    """Convert written score rows to piano-roll JSON."""
+    _, rows = parse_note(path)
+    return [
+        {"offset": float(row["offset"]), "midi": int(row["midi"]),
+         "duration": float(row["duration"]), "track": int(row["track"]),
+         "bar": int(row["bar"]), "beat": float(row["beat"]), "pitch": row["pitch"]}
+        for row in rows
+    ]
 
 
 def playback_events(path: Path, *, humanised: bool) -> tuple[list[dict], dict]:
@@ -60,7 +67,7 @@ def roll_data(folder: Path) -> dict | None:
     mix = load_consort(consort, **binding)[1] if consort else None
     levels = mix.levels if mix else (0.0,) * brief["voice_count"]
     instruments = tuple(patch.name for patch in mix.mixes) if mix else preview_instruments(consort=None, **binding)
-    return {"humanised": humanised, "rendered": path.with_suffix(".flac").is_file(), "notes": parse_note_file(path), "tempo_bpm": tempo, "total_bars": bars,
+    return {"humanised": humanised, "rendered": path.with_suffix(".flac").is_file(), "notes": score_notes(path), "tempo_bpm": tempo, "total_bars": bars,
             "metre": metre, "seconds": float(elapsed), "errors": errors, "render_lufs": RENDER_TARGET_LUFS,
             "midi_notes": notes, "controls": controls, "levels": levels,
             "instruments": instruments}

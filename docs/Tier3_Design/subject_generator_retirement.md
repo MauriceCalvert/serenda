@@ -11,13 +11,7 @@ variety-first draw, ear-approved). **Phases 4 + 5b + 6** (this final commit): th
 the original plan by three rulings this session (see the callout).** Verified: the live tree composes
 prelude + invention with ZERO OLD modules at runtime; DCP build byte-identical; lawcheck + tests green.
 
-> **OUTSTANDING (flagged, not done):** the lab "Subjects" audition tab (`tools/lab/subject_runner.py`
-> + its `tools/lab/lab_core.py` spawn) still imports the deleted OLD generator, so that tab will fail.
-> Moot as of the operator's 2026-09-03 ruling that **the lab will be rewritten from scratch** — the
-> whole `tools/lab/*` tree is left untouched until then. Nothing on the compose/render pipeline
-> depends on it. Minor: a handful of provenance
-> docstrings in the keep-modules and reference docs (`corpus/reference/subject_gestures.md`,
-> `gesture_design.md`, `gesture_extraction.md`) still name retired modules as history.
+> The old calibration lab and its subject audition tab have been removed. Composer uses the shared note reader for its piano roll.
 
 > **Two premises the live code refuted (2026-08-19):**
 > 1. *Phase 4* — `theory/gestures*` is NOT gesture-vocabulary-only: it exports `GestureSeed`

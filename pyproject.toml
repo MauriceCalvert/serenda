@@ -28,12 +28,11 @@ requires-python = ">=3.11"
 # against, so an exact pin is the honest constraint.
 dependencies = [
     "ortools==9.15.6755",   # CP-SAT solver behind the realisation layer
-    "mido==1.3.3",          # MIDI read/write (lab HQ render, .mid emission)
-    "PyYAML==6.0.3",        # the rule/data loader (data/**.yaml) and lab shadow writer
+    "mido==1.3.3",          # MIDI read/write (.mid emission)
+    "PyYAML==6.0.3",        # the rule/data loader (data/**.yaml)
     "numpy==2.4.2",         # peak measurement / gain for the post-render normalise
     "soundfile==0.14.0",    # FLAC read/write (libsndfile) for the post-render normalise
     "pyloudnorm==0.2.0",    # ITU-R BS.1770-4 integrated loudness (LUFS-I) for the post-render normalise (pulls scipy)
-    "ruamel.yaml==0.19.1",  # comment-preserving round-trip writer (tools/lab/yaml_editor.py)
     "pillow==12.1.0",       # score images for the vendored ly2video (publish --video)
     "imageio-ffmpeg==0.6.0",  # the ffmpeg binary behind publish --video (crop detect, mp4 mux)
 ]

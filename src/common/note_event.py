@@ -32,7 +32,7 @@ def midi_name(midi: int) -> str:
 def note_decimal(value: Fraction) -> str:
     """Exact decimal string for a `.note` offset/duration, so a reader's
     `Fraction(text)` (`checker.note_stream_reader`) recovers it exactly and `float(text)`
-    (lab_core) parses it. A fixed `%.4f` truncated 1/32 = 0.03125 to '0.0312'
+    (Composer) parses it. A fixed `%.4f` truncated 1/32 = 0.03125 to '0.0312'
     (finding 0147); this is the writer, so it must never forbid a finer grid.
 
     The engraving grid is dyadic (`constants_duration.LEGAL_GRID`, 1/32 since the

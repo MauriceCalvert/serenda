@@ -384,43 +384,6 @@ engrave with zero beams), making the rows speculative and unverifiable end-to-en
 no prelude figure is in 3/2, so no prelude draws it -- the trigger is still a figure pool that attests
 3/2, or another 3/2 genre with beamable eighths.)
 
-## YAML editor commit-path defects — requirements for the lab rewrite (parked 2026-07-05, was finding #0109)
-
-The lab is being rewritten from scratch (operator 2026-09-03), so this is the list of defects the
-rewrite must not reintroduce, not a patch queue for today's tree.
-
-Parked from the findings queue by operator ruling 2026-07-05. The
-structure-inferred YAML editor (tools/lab/yaml_editor.py + tools/lab/serve.py
-/api/yaml/* routes) is byte-clean on today's corpus, but an adversarial review
-found defects on valid YAML scalars the corpus does not yet contain, plus a
-Windows scope bypass (rule D010). Deferred, not scheduled. Severity was HIGH.
-
-Root cause of most: a dialect split -- build_model resolves scalars with ruamel
-round-trip (YAML 1.2) while the proof gate and the real consumer
-(lab_core.load_yaml = yaml.safe_load) use PyYAML (YAML 1.1).
-
-- **A. Silent source corruption** -- _coerce_scalar re-synthesises a plain
-  int/float for every surviving scalar, dropping ruamel's Hex/Octal/Binary/
-  underscored subtype (0xFF->255, 0o17->15, 1_000_000->1000000) on an unrelated
-  structural edit; the proof gate agrees on the wrong bytes and does not abort.
-- **B. Spurious abort** -- same split, opposite direction: values PyYAML reads as
-  bool/int/float but ruamel reads as string (country: no; ratio: 3:2; exponent
-  floats 1e-05) make the gate reject a clean edit with a misleading 500.
-- **C. Case-insensitive scope bypass** -- is_editable_rel lower-cases only the
-  .yaml suffix test; EXCLUDE_SEGMENTS/PREFIXES stay case-sensitive, so on NTFS
-  'Output/secret.yaml' / '.GIT/evil.yaml' resolve into the real excluded trees
-  and commit_to_source writes there (reachable over /api/yaml/*).
-- **D. .inf/.nan break file load** (read path only; json.dumps emits bare
-  Infinity/NaN which the browser's Response.json() rejects).
-
-Canonical fix set: align the model's scalar VALUES to yaml.safe_load (the
-consumer) while keeping ruamel's round-trip tree for structure; preserve
-representation of unchanged survivors in _coerce_scalar; dot-inject exponent
-mantissas + map inf/nan in _fmt_float; casefold the scope predicate (re-derive
-the ROOT-relative path from the resolved on-disk Path); assert math.isfinite in
-to_widget_model. Each fix ships a falsifiable rejecting fixture. Full write-up
-was finding #0109 (recover from git history if reactivated).
-
 ## Analysis harness — the one live debt (docs/Tier3_Design/analysis_harness.md, opened 2026-07-10)
 
 The A–D harness + `banalyser` skill landed @507b2d2 (`src/analysis/`). Phase E, the ritornello

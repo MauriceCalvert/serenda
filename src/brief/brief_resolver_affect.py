@@ -34,11 +34,9 @@ _READ_BY_PARSER: frozenset[str] = frozenset({
 })
 # driver_scoring.resolve_tension_curve: the arc when the brief names no `tension_curve` (v1_plan ruling 4).
 _READ_BY_TENSION_CURVE: frozenset[str] = frozenset({"default_tension_curve"})
-# Read by no production reader: only the lab's toolbar (tools/lab/lab_core.meta) keys its affect menu off
-# it, so it is not provably unread and stays legal. `key_character` was read by nothing at all and was
-# removed from the eight files (#0397).
-_READ_BY_LAB: frozenset[str] = frozenset({"name"})
-AFFECT_KEYS: frozenset[str] = _READ_BY_PARSER | _READ_BY_TENSION_CURVE | _READ_BY_LAB
+# Existing affect presets carry a display name as metadata.
+_AFFECT_METADATA: frozenset[str] = frozenset({"name"})
+AFFECT_KEYS: frozenset[str] = _READ_BY_PARSER | _READ_BY_TENSION_CURVE | _AFFECT_METADATA
 
 
 @dataclass(frozen=True)
