@@ -1,5 +1,9 @@
 """Parse saved YAML briefs uploaded through Composer."""
 
+from pathlib import Path
+import tkinter
+from tkinter import filedialog
+
 import yaml
 
 from composer_inputs import genres
@@ -19,3 +23,23 @@ def load_brief(data: dict) -> dict:
     seed = brief.get("seed")
     assert type(seed) is int and 1000 <= seed <= 9999, "Brief seed must be between 1000 and 9999."
     return brief
+
+
+def choose_brief(_: dict) -> dict | None:
+    """Open the local file picker in Composer's run directory."""
+    from composer_jobs import RUNS
+
+    RUNS.mkdir(parents=True, exist_ok=True)
+    window = tkinter.Tk()
+    window.withdraw()
+    window.attributes("-topmost", True)
+    try:  # lawcheck: L001 destroy the dialog owner even when the picker fails
+        name = filedialog.askopenfilename(
+            parent=window, title="Load Composer brief", initialdir=str(RUNS),
+            filetypes=[("Composer briefs", ("*.brief", "*.yaml", "*.yml")), ("All files", "*")],
+        )
+    finally:
+        window.destroy()
+    if not name:
+        return None
+    return load_brief({"yaml": Path(name).read_text(encoding="utf-8-sig")})

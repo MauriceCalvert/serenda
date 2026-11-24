@@ -7,7 +7,7 @@ from brief.brief_prize_frames import PrizeOption, draws_prizes
 from common.constants import KEY_PC
 from common.domain_brief import ResolvedBrief
 from composer_affekts import affect_options
-from composer_brief_load import load_brief
+from composer_brief_load import choose_brief, load_brief
 from composer_inputs import _automatic_prize, _resolve, preview, preview_instruments, read_yaml, resolve_input
 from composer_options import consort_options, preview_binding
 from composer_subject_import import subject_frame
@@ -106,4 +106,4 @@ def preview_subject(data: dict) -> dict:
     }
 
 
-PREVIEW_ROUTES = {"/load-brief": load_brief, "/preview": preview, "/preview-controls": preview_controls, "/preview-subject": preview_subject}
+PREVIEW_ROUTES = {"/choose-brief": choose_brief, "/load-brief": load_brief, "/preview": preview, "/preview-controls": preview_controls, "/preview-subject": preview_subject}

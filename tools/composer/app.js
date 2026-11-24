@@ -287,13 +287,12 @@ async function refresh(reroll, saved = null, selection = {}) {
     await refreshSubject({keepCustom:!!saved, preferredMetre:saved?.metre || data.metre});
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
-$("load-brief").onclick = () => $("brief-file").click();
-$("brief-file").onchange = async event => {
-  const file = event.target.files[0];
-  event.target.value = "";
-  if (!file) return;
+$("load-brief").onclick = async () => {
+  const button = $("load-brief");
+  button.disabled = true;
   try {
-    const data = await api("/load-brief", {yaml:await file.text()});
+    const data = await api("/choose-brief", {});
+    if (!data) return;
     if (![...$("genre").options].some(option => option.value === data.genre))
       throw new Error("This brief uses an unavailable genre.");
     const key = data.home_key || "";
@@ -318,6 +317,7 @@ $("brief-file").onchange = async event => {
       await validateSubjectName();
     }
   } catch (error) { message(error.message); }
+  finally { button.disabled = false; }
 };
 $("genre").onchange = () => { choices("variant",[]); choices("consort",[]); choices("affect",[]); choices("tune",[]); refresh(true); };
 $("variant").onchange = () => refresh(false, null, {consort:"", affect:""});
