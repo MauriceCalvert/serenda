@@ -3,9 +3,10 @@ const $ = id => document.getElementById(id);
 const controls = {};
 const settingsKey = "serenda.composer.settings";
 const widthKey = "serenda.composer.width";
+const helpPreference = "serenda.composer.hideHelpOnStartup";
 const minimumSeed = 1000, maximumSeed = 9999;
 let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options;
-const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",musicxml:"MusicXML",brief:"Brief",note:"Note",trace:"Trace"};
+const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",musicxml:"MusicXML",brief:"Brief",note:"Note",trace:"Trace",help:"Help"};
 
 const helpHoverDelayMs = 900;
 
@@ -127,7 +128,7 @@ for (const [id,label] of Object.entries(tabs)) {
   button.setAttribute("aria-controls",id+"-panel");
   button.onclick = () => activate(id);
   document.querySelector("nav").append(button);
-  help(button, "Show "+label.toLowerCase()+" for the current composition.");
+  help(button, id === "help" ? "Open the Composer guide." : "Show "+label.toLowerCase()+" for the current composition.");
 }
 function activate(tab) {
   for (const id of Object.keys(tabs)) {
@@ -457,7 +458,7 @@ async function preparePreview(instruments) {
     const active = checks.filter(check => check.active).map(check => check.text);
     if (!active.length) return;
     report([...new Set(active)].join("\n"));
-    if (!visible) activate("messages");
+    if (!visible && $("help-panel").hidden) activate("messages");
     visible = true;
   }, 250);
   try {
@@ -500,7 +501,7 @@ divider.onkeydown = event => {
   event.preventDefault(); resize(divider.offsetLeft+(event.key === "ArrowLeft" ? -15 : 15), true);
 };
 new ResizeObserver(() => { if (!$("piano-panel").hidden) drawRoll(currentPosition()); }).observe($("roll"));
-activate("messages");
+activate(readSetting(helpPreference) === true ? "messages" : "help");
 update();
 const savedWidth = readSetting(widthKey);
 if (Number.isFinite(savedWidth)) resize(savedWidth);

@@ -2,6 +2,8 @@
 
 Run `.\server.ps1` from the Windows checkout and open [Composer on port 8793](http://127.0.0.1:8793/). For a foreground launch or an isolated test instance, run `.venv\Scripts\python.exe tools\composer\serve.py` and pass `--port` to override the port. Each composition has a separate directory under `output/composer`. The directory is named from its title, such as `capriccio_001`, followed by `capriccio_002` on the next run with that title.
 
+Composer opens Help at startup. Select **Don't show this again** to start in Messages on future visits in the same browser. Help stays available after Trace, and you can clear the checkbox there to restore the startup guide.
+
 ## Command pane
 
 The full-height left pane has a draggable divider and three groups. Every control supplies detailed help after 900 ms of hovering or immediately on keyboard focus, including when unavailable. The browser remembers the command-pane width, selections, text and checkbox values, and the accepted Custom subject for this local address. A reload restores those settings without drawing a new seed. Custom subjects remain registered while their local upload files are available.
