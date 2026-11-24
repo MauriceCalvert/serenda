@@ -37,8 +37,8 @@ def launch(options: dict, folder: Path, *, publish: bool = False) -> subprocess.
                     "--annotate" if options["annotate"] else "--no-annotate"))
     if publish:
         command.append("--publish")
-        if options["video"]:
-            command.append("--video")
+        if not options["video"]:
+            command.append("--no-video")
     else:
         command.extend(("--out", str(folder)))
         if not options["humanise"]:
@@ -62,7 +62,7 @@ class Jobs:
 
     def compose(self, data: dict) -> str:
         brief, title = compose_brief(data, UPLOADS)
-        options = {key: data.get(key, key == "humanise") for key in OPTION_KEYS}
+        options = {key: data.get(key, key in {"humanise", "video", "score"}) for key in OPTION_KEYS}
         assert all(type(value) is bool for value in options.values()), "Expected checkbox values."
         assert not options["render"] or options["humanise"], "Render requires Humanise."
         run = uuid4().hex

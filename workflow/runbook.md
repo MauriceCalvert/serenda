@@ -637,20 +637,20 @@ folder's byte for byte, so it never ships a different piece under that name. The
 and FLAC are re-humanised at the publish condition (0.4).
 
 - Writes `publish/NNN_Title_Key_Mode_Ensemble/` (auto-indexed; `--index N` to force
-  a slot, refuses to overwrite). Bundle (nine files, ten with `--video`; a declared allow-list —
+  a slot, refuses to overwrite). Bundle (ten files by default, nine with `--no-video`; a declared allow-list —
   `publish._BUNDLE_SUFFIXES`): `.note`, `.formation` (the FORMATION line `tools/bob_sheet.py`
   reads beside a published multi-part `.note`, §5), `.lines` (only where the piece writes one, §1 and §5
   *Reading a chord*), `.mid`, `.human.mid`, `.flac`
   (Werckmeister-III/415, rendered through the ensemble), `.mxl`, `.pdf`, resolved
-  `.brief`, `.trace` -- plus `.mp4` when `--video` is given (below). The REAPER `.rpp` is a build intermediate carrying absolute
+  `.brief`, `.trace` -- plus `.mp4` by default (below). The REAPER `.rpp` is a build intermediate carrying absolute
   machine paths and is **never bundled** (unlike the manual audition path in §5, which
   drops it by hand); the `.ly` is compiled but not kept. This differs from §5's manual
   audition bundle, which renders via `reaper_render` and keeps no `.human.mid` (the
   `.flac` supersedes it, §1).
-- **`--video` (opt-in, off by default)** adds a tenth file, `<stem>.mp4`: the PDF's engraved
+- **Score video (on by default)** adds a tenth file, `<stem>.mp4`: the PDF's engraved
   score scrolling under a cursor that follows the bundle's own `.flac`, letterboxed to the band
   the staves use (1920 wide; the height fits any staff count), the last frame held through the
-  reverb tail. On both routes: `compose.py ... --publish --video`, `publish.cmd <folder> --video`;
+  reverb tail. Use `--no-video` to omit it on either route. Explicit
   `--video` without `--publish` is refused before anything composes. The cursor is synced by a
   ly2video beatmap built from the bundle's `.mid` (score time) and `.human.mid` (the FLAC's
   performance time), one tempo per score quarter. The video is rendered by the vendored

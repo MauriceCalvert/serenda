@@ -44,10 +44,10 @@ def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
              "trace); the .ly is compiled but not kept",
     )
     parser.add_argument(
-        "--video", action="store_true",
+        "--video", action=argparse.BooleanOptionalAction, default=None,
         help="with --publish: also bundle <stem>.mp4, the engraved score scrolling under a "
              "cursor synced to the .flac, letterboxed (publisher/score_video.py, the vendored "
-             "ly2video). Off by default; when asked for, a video failure refuses the publish",
+             "ly2video). On by default when publishing; use --no-video to omit it. A video failure refuses the publish",
     )
     parser.add_argument(
         "--index", type=int, default=None, metavar="N",

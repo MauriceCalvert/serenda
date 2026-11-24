@@ -272,7 +272,7 @@ def main() -> int:
         render=args.render, publish=args.publish, mechanical=args.mechanical,
         assembly=vectors.form == "assembly",
     )
-    assert_video_request(video=args.video, publish=args.publish)
+    assert_video_request(video=args.video is True, publish=args.publish)
     if vectors.form == "assembly":
         assert "metre" not in brief_dict and "duration_seconds" not in brief_dict, (
             "an assembly has movement-specific metres and durations; compose an individual movement")

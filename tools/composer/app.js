@@ -70,12 +70,12 @@ tweak("ornament","Ornament","select","Plain adds no optional ornaments. Moderate
 for (const [id,label,tip] of [
   ["humanise","Humanise","Apply performance timing and dynamics. The written score remains mechanical."],
   ["render","Render","Render the performance as audio in the run directory. Requires Humanise. The piano roll reuses this audio when available."],
-  ["video","Video","Request a scrolling score video when publishing the run."],
+  ["video","Video","Include a scrolling score video when publishing the run."],
   ["score","Score","Engrave a PDF and display it in Score."],
   ["annotate","Annotate","Add analysis marks to the engraved score. Enable Score to display them in the PDF."]
 ]) {
   const text = document.createElement("label"), box = document.createElement("input");
-  box.type = "checkbox"; box.id = id; box.checked = id === "humanise"; box.disabled = true;
+  box.type = "checkbox"; box.id = id; box.checked = ["humanise", "video", "score"].includes(id); box.disabled = true;
   text.append(box,label); $("checks").append(text); controls[id] = box; help(text,tip);
 }
 const settingsFields = Object.keys(controls).filter(id => id !== "subject");

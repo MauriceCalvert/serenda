@@ -85,13 +85,13 @@ def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
 
 
 def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE,
-                   video: bool = False) -> int:
+                   video: bool = True) -> int:
     """Re-compose the folder's piece through publish_piece and bundle it. ``humanise`` is the
     PERFORMANCE style (#0488): a ``.brief`` does not record it -- it lives past the engraved
     surface -- so a folder humanised in another style must re-state it here. Each voice's MIDI
     dialect needs no re-stating: it is the consort mix's (`target:`), carried by the brief's
     consort. Neither touches the notes, so the byte-identity check below holds either way.
-    ``video`` (``--video``) adds the bundle's score video (``<stem>.mp4``), as on compose."""
+    ``video`` defaults to true and adds the bundle's score video (``<stem>.mp4``), as on compose."""
     brief_path, note = _piece(folder)
     brief, seed, bars = _brief_dict(brief_path)
     logger.info("publishing %s: %s seed %d (humanise %s, video %s)", folder, brief, seed, humanise, video)
@@ -122,7 +122,7 @@ def main() -> int:
                              f"a consort only its STYLE is read, the instrument being each part's consort "
                              f"row profile; with none an explicit INSTRUMENT/STYLE is taken verbatim); the "
                              f".note stays mechanical")
-    parser.add_argument("--video", action="store_true",
+    parser.add_argument("--video", action=argparse.BooleanOptionalAction, default=True,
                         help="also bundle <stem>.mp4, the engraved score scrolling under a cursor synced "
                              "to the .flac (publisher/score_video.py); a video failure refuses the publish")
     add_retired_target(parser)

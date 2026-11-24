@@ -11,7 +11,7 @@ A4=415 ``.flac`` render (the audition condition, at 0.4 humanisation), the
 engraved compressed ``.mxl``, and a branded LilyPond ``.pdf`` ("Serenda",
 Roman-month date). The ``.ly`` is compiled but not kept; ``--no-pdf`` skips the
 PDF (the ``.mxl`` and timeline still ship). The replay ``.humanise.json`` is not
-bundled (operator 2026-07-09). Opt-in ``--video`` adds ``<stem>.mp4``: the engraved
+bundled (operator 2026-07-09). Publishing by default includes ``<stem>.mp4``: the engraved
 score scrolling under a cursor synced to the ``.flac`` (``publisher.score_video``); when
 asked for, a video failure refuses the whole publish like a PDF failure.
 
@@ -52,7 +52,7 @@ PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII
 # meaningless off this machine); an allow-list keeps every such intermediate --
 # present or future -- out of the bundle by construction (finding 0303). Kept in
 # sync with this module's docstring; the runbook's publish section mirrors it. `.mp4` is
-# staged only by an opt-in `--video` publish, `.lines` only by a piece whose chord's line note
+# staged only by a video-enabled publish, `.lines` only by a piece whose chord's line note
 # is not its lowest member (G3d design S7.1). A multi-movement WORK (`publisher.publish_work`) ships one
 # MusicXML a movement, `.m1.mxl` .. (`output.engrave_book`), in place of the one `.mxl`.
 MAX_MOVEMENTS: int = 9                     # the movements a published work may carry
@@ -136,7 +136,7 @@ def publish_piece(
     humanise_profile: str = HUMANISATION_DEFAULT_STYLE,
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,
-    video: bool = False,
+    video: bool = True,
 ) -> Published:
     """Compose ``brief_dict`` at ``seed`` and publish the bundle. ``reverb`` on
     (default) renders the FLAC through the shared convolution room; ``reverb=False``
@@ -145,7 +145,7 @@ def publish_piece(
     (default) engraves a clean urtext PDF -- a publication carries no analysis marks;
     ``annotate=True`` (``--annotate``) makes the published PDF self-describing.
     ``index`` picks the bundle's ordinal slot (default: the next free one).
-    ``video`` (``--video``, default off) adds ``<stem>.mp4``, the PDF's score scrolling under a
+    ``video`` (default on) adds ``<stem>.mp4``, the PDF's score scrolling under a
     cursor synced to the ``.flac`` (``publisher.score_video``); a video failure refuses the
     publish and writes no bundle, never a bundle without the video it was asked for.
 
