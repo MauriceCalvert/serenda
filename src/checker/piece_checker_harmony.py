@@ -125,6 +125,11 @@ def _omissible_third(slot: HarmonicSlot) -> int | None:
     )
 
 
+def required_chord_pcs(slot: HarmonicSlot) -> frozenset[int]:
+    """The chord tones a polyphonic slot must state."""
+    return slot.chord_pcs - {_omissible_fifth(slot), _omissible_third(slot)}
+
+
 def check_chord_stated(
     *, notes: list[Note], grid: HarmonicGrid, metre: tuple[int, int],
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
@@ -163,15 +168,7 @@ def check_chord_stated(
     for slot in grid.slots:
         if _in_spans(slot.start, retrieved_spans) or _monophonic(slot, notes):
             continue
-        gap: frozenset[int] = _missing(slot, notes)
-        # The root and any quality-naming tone (a dim/aug fifth) must sound; the perfect
-        # fifth AND the perfect third are omissible -- the tonal line implies them
-        # (corpus: Bach omits the third 11-18% in 2-voice, the root 0%). The report lists only missing required tones.
-        omissible: set[int] = {_omissible_fifth(slot)}
-        third: int | None = _omissible_third(slot)
-        if third is not None:
-            omissible.add(third)
-        missing_required = gap - omissible
+        missing_required = required_chord_pcs(slot) & _missing(slot, notes)
         if not missing_required:
             continue
         faults.append(PieceFault(

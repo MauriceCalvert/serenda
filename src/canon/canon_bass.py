@@ -29,7 +29,6 @@ from collections.abc import Callable
 from fractions import Fraction
 from functools import lru_cache
 
-from checker.piece_checker_harmony import check_chord_stated
 from common.domain import HarmonicGrid, Note
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER, CounterpointSolver
 from register.skeleton import key_pos_midi
@@ -40,6 +39,7 @@ from theory.metre import bar_length as bar_length_for
 from tracer import NULL_TRACER, Tracer
 from weave.weave_note import Placed, to_notes
 
+from canon.canon_bass_chord_coverage import chord_coverage_checker
 from canon.canon_bass_dissonance import UNRESOLVED, bass_overlaps
 from canon.canon_bass_pair_gate import bass_pair_checker
 from canon.canon_bass_plan import mixed_grid, sustained_chord_costs
@@ -129,8 +129,7 @@ def _bass_counterpoint_gate(
         voice=voice, grid=grid, metre=metre,
     ) for index in sorted({note.voice for note in fixed})]
 
-    slots = tuple(slot for slot in grid.slots
-                  if slot.end > onsets[0] and slot.start < onsets[-1] + durations[-1])
+    chord_complete = chord_coverage_checker(grid=grid, fixed=fixed, onsets=onsets, durations=durations)
 
     starts = _bass_history_start(onsets=onsets, durations=durations, fixed=fixed, grid=grid, metre=metre)
 
@@ -139,16 +138,12 @@ def _bass_counterpoint_gate(
         first = starts[stop - 1]
         times = onsets[first:stop]
         pitches = spell_line(midis=[pm(base + level) for level in levels], onsets=times, grid=grid)
+        if not chord_complete(first, stop, pitches):
+            return False
         bass = [
             Note(pitch=pitch, onset=onset, duration=duration, voice=voice, local_key=key, degree=(base + level) % _DEGREES_PER_OCTAVE + 1)
             for pitch, onset, duration, level in zip(pitches, times, durations[first:stop], levels, strict=True)
         ]
-        release = times[-1] + durations[stop - 1]
-        # Spelling can revise the two preceding notes through the melodic-minor lookahead.
-        start = times[0] if stop == len(onsets) else times[max(0, len(bass) - 3)]
-        settled = HarmonicGrid(slots=tuple(slot for slot in slots if start < slot.end <= release))
-        if check_chord_stated(notes=fixed + bass, grid=settled, metre=metre):
-            return False
         closed = stop == len(onsets)
         end = len(bass) if closed else len(bass) - 1
         overlaps = bass_overlaps(grid=grid, bass=bass, upper=fixed,
