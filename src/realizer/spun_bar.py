@@ -28,7 +28,7 @@ from fractions import Fraction
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot, Instrument
 from common.domain_line_plan import RawNote
 from register.chord_window import ChordWindow
-from register.chord_snap import chord_snap_offsets
+from register.chord_snap import chord_snap_offsets, consonant_snap_offsets
 from realizer.spun_cell import (
     figure_opening_offset,
     rotation_anchors,
@@ -146,10 +146,12 @@ def bar_fig_notes(
     # The slot's owed quality tones (a seventh, a dim/aug fifth) take one WEAK figure onset
     # each, BEFORE the second voice seats against these notes -- statement by construction,
     # never a post-checker repair (spun_weave, root_pin.md Stage 3).
+    # On a sectional-rhythm span a held note is a consonant chord member (the held clause), so the weave
+    # gives a quality tone only to a short note.
     return weave_quality_tones(
         notes=fig, slot=slot, base_pos=fig_base, metre=metre, pos_midi=pos_midi,
         figure_below=figure_below,
-        inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
+        inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, short_only=bool(spec.figure_rhythm),
     )
 
 
@@ -205,12 +207,16 @@ def _raw_fig_notes(
         # `_UPPER_FIGURE_OPENING` forbids), and on a diminished chord the cell then marched into the
         # b5 (the 'turkish' bar 6, planner_authority.md S12.6). The register lift already sits
         # `fig_base` where the march wants it; this only fixes which chord tone the first note is.
+        # A sectional-rhythm span's march holds some notes longer than a sixteenth: those are chord tones (the held
+        # clause, `register.chord_snap.held_position`); the march's sixteenths keep their literal positions.
+        held = ((fig_base, consonant_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi))
+                if snap and bf.spec.figure_rhythm else None)
         return rosalia(
             cell=bf.cell,
             start_anchor=fig_base + bf.opening_offset,
             bar_start=bf.bar_start, bar_end=bf.bar_end,
             pos_midi=bf.pos_midi, up_reach=bf.up, down_reach=bf.down,
-            inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, window=window,
+            inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, window=window, held=held,
         )
     # BOTH of the figure's ladders now read the BAR CHORD's own degrees rather than a triad
     # (spun_cell.chord_snap_offsets): the planner plans four-note chords, the triad set deleted
@@ -229,7 +235,8 @@ def _raw_fig_notes(
         bar_end=bf.bar_end, metre=bf.metre, pos_midi=bf.pos_midi,
         snap_offsets=(
             chord_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi) if snap else None),
-        window=window,
+        window=window, held_offsets=(consonant_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi)
+                                     if snap and bf.spec.figure_rhythm else None),
     )
 
 
@@ -257,7 +264,9 @@ def _refitted_tail(
     return refit_tail(
         literal=literal, cell=bf.cell, stmt_start=begun, bar_start=bf.bar_start, base_pos=fig_base,
         chord_offsets=chord, snap_offsets=chord if bf.spec.elaborate else None, metre=bf.metre,
-        pos_midi=bf.pos_midi, inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high)
+        pos_midi=bf.pos_midi, inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high,
+        held_offsets=(consonant_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi)
+                      if bf.spec.elaborate and bf.spec.figure_rhythm else None))
 
 
 # ``_thread_bar_octave`` lived here: it measured the gap to the previous bar's closing pitch in

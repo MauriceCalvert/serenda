@@ -897,7 +897,10 @@ A preset's optional `figure_rhythm` names the running figure's SECTIONAL RHYTHM 
 the other two none. The device walk's blocks group into sections of at least `min_section_bars`. The first section
 states the cell as `opening`. Each later section draws, by weight, one treatment the head cell can carry, never the
 cell the previous section played; a weight-0 treatment plays only as the opening (`sectional` opens on the cell as
-drawn and never returns to it). The currency may change wherever `serves_figure` admits it. A treatment is one beat of note values: each beat of the cell keeps that many
+drawn and never returns to it). The currency may change wherever `serves_figure` admits it. On a span carrying a
+treatment, a figure note held longer than a sixteenth is a CONSONANT member of the bar chord (root, third or fifth,
+`register.chord_snap.consonant_snap_offsets`), on every figure path (rotation, rosalia, chord-window refit), and the
+quality-tone weave places a seventh or altered fifth only on a sixteenth (`spun_weave`, `short_only`). A treatment is one beat of note values: each beat of the cell keeps that many
 notes, its first and last always and its passing tones dropped first, and plays them in that rhythm
 (`planner.cell_beat_rhythm`).
 

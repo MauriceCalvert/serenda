@@ -30,7 +30,7 @@ PIECE_WARNING_KINDS). The Stage-5 checker-throw is ABANDONED, not deferred (oper
 
 Determinism (A005): a pure function of the drawn cell's notes and the slot; no RNG.
 """
-from common.constants import PIECE_STEP_MAX_SEMITONES
+from common.constants import PIECE_STEP_MAX_SEMITONES, PIECE_VERTICAL_MIN_DURATION
 from common.domain import HarmonicSlot
 from register.skeleton import PosMidi
 from common.domain_line_plan import RawNote
@@ -119,15 +119,18 @@ def _guarded(*, out: list[RawNote], idx: int, target: int, pc: int, slot: Harmon
 def _best_candidate(*, out: list[RawNote], woven: set[int], pc: int, degrees: list[int],
                     slot: HarmonicSlot, base_pos: int, metre: tuple[int, int],
                     pos_midi: PosMidi, lo: int, hi: int, figure_below: bool,
-                    inst_low: int, inst_high: int) -> "tuple | None":
+                    inst_low: int, inst_high: int, short_only: bool = False) -> "tuple | None":
     """The minimal ranking tuple over every eligible (note, realization) pair for one owed
     tone -- a non-opening note (never index 0), attacked on a WEAK onset, inside the slot's
-    own window (a sub-bar slot weaves only its own half), at most one weave per note; the
-    two nearest position-realizations of each sounding degree are offered to `_guarded`."""
+    own window (a sub-bar slot weaves only its own half), at most one weave per note, and where
+    *short_only* no longer than a sixteenth; the two nearest position-realizations of each sounding
+    degree are offered to `_guarded`."""
     best: "tuple | None" = None
     for idx in range(1, len(out)):
         onset = out[idx][0]
         if idx in woven or not slot.start <= onset < slot.end:
+            continue
+        if short_only and out[idx][1] > PIECE_VERTICAL_MIN_DURATION:
             continue
         if is_strong_beat_onset(onset=onset, metre=metre):
             continue
@@ -146,13 +149,16 @@ def _best_candidate(*, out: list[RawNote], woven: set[int], pc: int, degrees: li
 
 def weave_quality_tones(
     *, notes: list[RawNote], slot: HarmonicSlot, base_pos: int, metre: tuple[int, int],
-    pos_midi: PosMidi, figure_below: bool, inst_low: int, inst_high: int,
+    pos_midi: PosMidi, figure_below: bool, inst_low: int, inst_high: int, short_only: bool = False,
 ) -> list[RawNote]:
     """One bar's figure notes with the slot's still-unstated quality tones woven onto weak
     onsets -- or byte-identical where the slot is a plain triad, the figure already states
     them, or no candidate passes the guards (`_best_candidate` / `_guarded`). *figure_below* is the
     envelope's side: the figure sounds BELOW its second voice (the planned texture's runner does not sit
-    above its principal, `SpanTexture.runner_above`), so its free side is down."""
+    above its principal, `SpanTexture.runner_above`), so its free side is down. *short_only* (a
+    sectional-rhythm span): a quality tone goes only onto a note no longer than a sixteenth -- a held
+    note is a consonant chord member (`register.chord_snap.figure_note_position`), so a seventh never
+    rings for an eighth against the bass; with no short candidate it stays owed (`chord_not_stated`, a warning)."""
     quality: frozenset[int] = quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
     if not quality or len(notes) < 2:
         return notes
@@ -182,7 +188,7 @@ def weave_quality_tones(
         best: "tuple | None" = _best_candidate(
             out=out, woven=woven, pc=pc, degrees=[d for d, p in reached.items() if p == pc],
             slot=slot, base_pos=base_pos, metre=metre, pos_midi=pos_midi, lo=lo, hi=hi,
-            figure_below=figure_below, inst_low=inst_low, inst_high=inst_high)
+            figure_below=figure_below, inst_low=inst_low, inst_high=inst_high, short_only=short_only)
         if best is None:
             continue        # the honest ceiling: this tone stays owed and the bar unchanged
         idx: int = best[4]

@@ -15,7 +15,10 @@ it from the figure that day (option 2, quoted in `_cell_positions`): snapping a 
 cell flattened the subject into a chord-tone arpeggio and collided adjacent notes into a
 stutter. What survives is ONE clause of it -- `spin_bar_figure` snaps a note that is on a
 STRONG beat and at least a sixteenth long (``PIECE_VERTICAL_MIN_DURATION``, lowered from the
-eighth on 2026-08-19), on the device_schedule elaboration path alone.
+eighth on 2026-08-19), on the device_schedule elaboration path alone. A second clause binds only a
+span carrying a sectional rhythm (`FigurationSpec.figure_rhythm`): a note HELD longer than a
+sixteenth is a consonant chord member wherever it falls (`register.chord_snap.figure_note_position`,
+operator 2026-11-25 after the held clashes he heard as "horrible cacophony"). The fast notes stay literal.
 
 That clause is structurally inert on the running figure, which is why the module docstring
 said otherwise for 71 days and #0404 took three sessions to localise. A statement opening is
@@ -46,12 +49,10 @@ Determinism (A005): every pitch is a function of the drawn cell and the grid; no
 
 from fractions import Fraction
 
-from common.constants import PIECE_VERTICAL_MIN_DURATION
 from common.domain import GestureCell, HarmonicSlot
 from common.domain_line_plan import RawNote
-from register.chord_snap import chord_snap_offsets, snap_to_chord_tone
+from register.chord_snap import chord_snap_offsets, figure_note_position
 from register.skeleton import PosMidi
-from theory.metre import is_strong_beat_onset
 
 # The chord tones the SECOND voice draws from, as diatonic offsets above its root base
 # (root, third, fifth).
@@ -209,6 +210,7 @@ def spin_bar_figure(
     bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi,
     snap_offsets: frozenset[int] | None = None,
     window: "tuple[Fraction, Fraction] | None" = None,
+    held_offsets: frozenset[int] | None = None,
 ) -> list[RawNote]:
     """Tile the drawn cell across [bar_start, bar_end): each statement opens on the NEXT
     rotation anchor, rolling over, the last statement truncated at the bar line. The bar's FIRST
@@ -231,6 +233,10 @@ def spin_bar_figure(
     it snaps to: the caller that wants the rule must supply the harmony that defines it, and there is
     no state in which this function must guess a chord (S3.1, a gate that cannot check must refuse).
     ``None`` is the non-elaborate path -- no snap at all, byte-unchanged.
+
+    ``held_offsets`` (a span carrying a sectional rhythm, `FigurationSpec.figure_rhythm`: the bar chord's consonant
+    members, `register.chord_snap.consonant_snap_offsets`): a note longer than a sixteenth is snapped to one of them
+    wherever it falls (`register.chord_snap.figure_note_position`, the held clause). None: no held clause.
 
     ``window`` is ONE CHORD WINDOW of the bar (prelude_break_plan.md S5.3 B3), None for the whole
     bar. The cell still tiles from the BARLINE, so its rhythm is the bar's; only the statements that
@@ -258,12 +264,8 @@ def spin_bar_figure(
             intervals=cell.intervals, anchor_pos=anchors[s % len(anchors)],
             onsets=[o for o, _d in inside])
         for (onset, dur), p in zip(inside, positions):
-            q: int = (
-                snap_to_chord_tone(pos=p, base_pos=base_pos, offsets=snap_offsets)
-                if snap_offsets is not None and dur >= PIECE_VERTICAL_MIN_DURATION
-                and is_strong_beat_onset(onset=onset, metre=metre)
-                else p
-            )
+            q: int = figure_note_position(pos=p, onset=onset, duration=dur, metre=metre, base_pos=base_pos,
+                                          offsets=snap_offsets, held_offsets=held_offsets)
             notes.append((onset, dur, pos_midi(q), (q % 7) + 1))
         s += 1
     return notes
