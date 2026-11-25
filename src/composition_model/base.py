@@ -203,6 +203,8 @@ class CompositionModel(ABC):
         """Brief-time advisory warnings (e.g. L021 stretto/inversion geometry).
         No-op for models without subject geometry."""
 
+    required_home_mode: str | None = None
+
     def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int] | None:
         """The metre this Form composes in whatever the genre declares, or None to let the resolver
         draw it from the genre's palette (`brief_resolver_metre`). Asked once at resolve time, before

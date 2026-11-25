@@ -10,6 +10,7 @@ from common.domain_brief import ResolvedBrief
 from composer_affekts import affect_options
 from composer_brief_load import choose_brief, load_brief
 from composer_inputs import _automatic_prize, _resolve, preview, preview_instruments, read_yaml, resolve_input
+from composition_model import get_model
 from composer_options import consort_options, preview_binding
 from composer_subject_import import subject_frame
 from composer_subject_library import library_frames
@@ -50,6 +51,7 @@ def preview_controls(data: dict) -> dict:
     scoring_by_count = {count: consort_options(brief, count, resolve=_resolve) for count in counts}
     consorts = scoring_by_count[resolved.voice_count]
     selected_consort = resolved.consort
+    required_mode = get_model(resolved.composition_model).required_home_mode
     return {
         "variants": variant_names(brief["genre"], GENRES_DIR),
         "variant": data.get("variant") or "standard",
@@ -58,6 +60,7 @@ def preview_controls(data: dict) -> dict:
         "affekts": affect_options(),
         "key": resolved.home_key.removesuffix("m"),
         "keys": sorted(KEY_PC),
+        "modes": [required_mode] if required_mode else ["major", "minor"],
         "mode": "minor" if resolved.home_key.endswith("m") else "major",
         "title": resolved.title or public_genre_name(resolved.genre).replace("_", " ").title(),
         "intricacy": resolved.intricacy,

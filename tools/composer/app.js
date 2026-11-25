@@ -184,6 +184,7 @@ function update() {
   $("tune").closest(".field").hidden = defaults?.form !== "cantus_variation";
   $("compose").disabled = busy || subjectDraft || checkingMetre || !defaults || !$("metre").value || (defaults.form === "cantus_variation" && !$("tune").value);
   $("consort").disabled ||= !defaults?.consorts.length;
+  $("mode").disabled ||= defaults?.modes.length === 1;
   const unavailableTweaks = {
     consort_layout:(defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2,
     mode:$("key").value === "auto",
@@ -245,7 +246,8 @@ function applyPreview(data, tune) {
   choices("key",automaticKey ? ["auto",...data.keys] : data.keys,automaticKey ? "auto" : data.key);
   if ($("key").options[0]?.value === "") $("key").options[0].remove();
   labelAutoKey(data);
-  choices("mode",["major","minor"],data.mode);
+  choices("mode",data.modes,data.mode);
+  $("mode").options[0].remove();
   choices("metre",[data.metre],data.metre);
   choices("intricacy",data.intricacy_choices,data.intricacy);
   $("intricacy").options[0].remove();

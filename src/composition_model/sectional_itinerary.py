@@ -23,6 +23,10 @@ from tracer import NULL_TRACER, Tracer
 
 class SectionalItineraryModel(SectionalModel):
     name = "sectional_itinerary"
+    required_home_mode = "minor"
+
+    def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int]:
+        return (4, 4)
 
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         assert brief.schedule_bars is None, "the itinerary determines its own length; drop --bars"

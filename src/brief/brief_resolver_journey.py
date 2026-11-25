@@ -164,9 +164,16 @@ def resolve_journey(
     """Resolve Step 3 (keys), the exordium, and Step 4 (archetype)."""
     # Step 3 -- Choose home_key and build subject_key_path.
     seed = int(brief.get("seed", DEFAULT_SEED))
+    required_mode = model.required_home_mode
+    if required_mode is not None:
+        mode = required_mode
+        suffix = "m" if mode == "minor" else ""
+        key_set = [key.removesuffix("m") + suffix for key in key_set]
     home_key, mode = _resolve_home_key(
         brief=brief, seed=seed, mode=mode, key_set=key_set,
     )
+    assert required_mode is None or mode == required_mode, (
+        f"{brief.get('genre', model.name)} requires a {required_mode} home key; got {home_key!r}")
     answer_interval: int = int(merged.get("answer_interval", 5))
     assert answer_interval in VALID_ANSWER_INTERVALS, (
         f"answer_interval must be in {VALID_ANSWER_INTERVALS}, got {answer_interval}"
