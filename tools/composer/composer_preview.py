@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from brief.brief_genre_names import public_genre_name
 from brief.brief_intricacy import intricacy_choices
 from brief.brief_prize_frames import PrizeOption, draws_prizes
 from common.constants import KEY_PC
@@ -58,7 +59,7 @@ def preview_controls(data: dict) -> dict:
         "key": resolved.home_key.removesuffix("m"),
         "keys": sorted(KEY_PC),
         "mode": "minor" if resolved.home_key.endswith("m") else "major",
-        "title": resolved.title or resolved.genre.replace("_", " ").title(),
+        "title": resolved.title or public_genre_name(resolved.genre).replace("_", " ").title(),
         "intricacy": resolved.intricacy,
         "intricacy_choices": intricacy_choices(invertible=resolved.invertible),
         "tempo": resolved.playback_tempo_bpm or resolved.tempo_bpm,

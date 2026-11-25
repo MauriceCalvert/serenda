@@ -206,6 +206,7 @@ class FigurationSpec:
     chordal:      "ChordalPlan | None" = None
     # The VM pedal material, spelled before register admission and read verbatim at emission.
     pedal_notes: tuple["Note", ...] = ()
+    arranged_notes: tuple["Note", ...] | None = None
     gather_seats: tuple[GatherBarSeat, ...] = ()
     # `sequence` stood here: the Adagio's sequence body (toccata.md S6q.2), deleted with its idiom 2026-10-09
     # (toccata_implement.md S4i).

@@ -6,6 +6,7 @@ from tkinter import filedialog
 
 import yaml
 
+from brief.brief_genre_names import public_genre_name
 from composer_inputs import genres
 
 
@@ -19,7 +20,8 @@ def load_brief(data: dict) -> dict:
         brief = None
     assert isinstance(brief, dict), "The file must contain a YAML brief mapping."
     genre = brief.get("genre")
-    assert isinstance(genre, str) and genre in genres(), "Choose a brief with an enabled genre."
+    assert isinstance(genre, str) and public_genre_name(genre) in genres(), "Choose a brief with an enabled genre."
+    brief["genre"] = public_genre_name(genre)
     seed = brief.get("seed")
     assert type(seed) is int and 1000 <= seed <= 9999, "Brief seed must be between 1000 and 9999."
     return brief

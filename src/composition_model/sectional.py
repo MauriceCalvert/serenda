@@ -19,11 +19,12 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.constants import FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP
-from common.domain import (CadenceSpec, DramaturgicArc, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief,
+from common.domain import (CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan, GeneratedSubjectPair, HarmonicGrid, Note, ResolvedBrief,
                            Scoring)
 from common.domain_register import RegisterFrame
 from common.range_guard import assert_in_range
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
+from composition_model.sectional_arrangement import arrange_section, native_sectional_scoring, sectional_reference_scoring
 from composition_model.sectional_close import seat_close
 from composition_model.sectional_layout import piece_layout
 from composition_model.sectional_plan import build_sections
@@ -39,6 +40,19 @@ _INERT_INVERSION: int = 7
 # Which realizer renders a span of each section family (registry dispatch, A001).
 _REALIZERS = {FIGURE_FAMILY_SWEEP: realize_sweep, FIGURE_FAMILY_STRUCK_SUPPORT: realize_support,
               FIGURE_FAMILY_CHORDAL: realize_chordal}
+
+
+def _section_notes(
+    *, spec: FigurationSpec, grid: HarmonicGrid, scoring: Scoring, metre: tuple[int, int], tracer: Tracer,
+) -> list[Note]:
+    """Realise one section in its own scoring before any arrangement."""
+    assert spec.figure_family in _REALIZERS, (
+        f"the span at bar {spec.start_bar} runs {spec.figure_family!r}; the sectional Form renders "
+        f"{sorted(_REALIZERS)}")
+    raw: RawVoices = _REALIZERS[spec.figure_family](
+        spec=spec, grid=grid, scoring=scoring, metre=metre, tracer=tracer)
+    return [replace(n, local_key=slot_at(grid=grid, onset=n.onset).local_key)
+            for n in spell_and_emit(raw=raw, harmonic_grid=grid)]
 
 
 class SectionalModel(CompositionModel):
@@ -108,8 +122,16 @@ class SectionalModel(CompositionModel):
         cadences: list[CadenceSpec], key_journey: list[tuple[int, str]], total_bars: int, content_rng: RngSource,
         tracer: Tracer = NULL_TRACER, register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
-        figurations, grid = build_sections(brief=brief, scoring=scoring, cadences=cadences, key_journey=key_journey,
+        arranged = brief.genre == "capriccio" and not native_sectional_scoring(scoring)
+        reference = sectional_reference_scoring() if arranged else scoring
+        figurations, grid = build_sections(brief=brief, scoring=reference, cadences=cadences, key_journey=key_journey,
                                            total_bars=total_bars, content_rng=content_rng, tracer=tracer)
+        if arranged:
+            figurations = [replace(spec, arranged_notes=arrange_section(
+                notes=_section_notes(spec=spec, grid=grid, scoring=reference, metre=brief.metre, tracer=tracer),
+                scoring=scoring, reference=reference,
+            )) for spec in figurations]
+            return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid)
         seated: list[CadenceSpec] = seat_close(
             cadences=cadences, figurations=figurations, scoring=scoring,
             request=self.final_cadence_request(brief=brief, scoring=scoring), tracer=tracer)
@@ -122,13 +144,8 @@ class SectionalModel(CompositionModel):
         """Each section span through its realizer, spelled once per span, every note keyed to its own slot (#0179)."""
         notes: list[Note] = []
         for spec in sorted(plan.figurations, key=lambda f: f.start_bar):
-            assert spec.figure_family in _REALIZERS, (
-                f"the span at bar {spec.start_bar} runs {spec.figure_family!r}; the sectional Form renders "
-                f"{sorted(_REALIZERS)}")
-            raw: RawVoices = _REALIZERS[spec.figure_family](
+            spelled = list(spec.arranged_notes) if spec.arranged_notes is not None else _section_notes(
                 spec=spec, grid=plan.harmonic_grid, scoring=scoring, metre=brief.metre, tracer=tracer)
-            spelled: list[Note] = [replace(n, local_key=slot_at(grid=plan.harmonic_grid, onset=n.onset).local_key)
-                                   for n in spell_and_emit(raw=raw, harmonic_grid=plan.harmonic_grid)]
             assert_in_range(notes=spelled, scoring=scoring,
                             where=f"sectional span bars {spec.start_bar}-{spec.start_bar + spec.bars - 1}")
             notes.extend(spelled)

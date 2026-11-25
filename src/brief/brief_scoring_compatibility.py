@@ -16,10 +16,12 @@ class IncompatibleScoring(AssertionError):
 
 
 def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding | None) -> None:
+    if brief.genre == "violin_prelude":
+        _assert_solo_sonata(binding)
     if binding is None:
         return
     grips = brief.surface is not None and brief.surface.grip == "lockstep"
-    sectional = brief.composition_model == "sectional"
+    sectional = brief.composition_model == "sectional" and brief.genre != "capriccio"
     if brief.composition_model == "manual_pedal" and not _has_manual_pedal_roles(binding):
         raise IncompatibleScoring("This form needs distinct actuators for the two manual lines and an assigned bass actuator.")
     if brief.composition_model == "ground_variation" and brief.voice_count == 4:
@@ -71,3 +73,12 @@ def _assert_four_part_ground(binding: FormationBinding) -> None:
     )
     if shared:
         raise IncompatibleScoring("A four-voice ground needs its own player or actuator for the repeating bass.")
+
+
+def _assert_solo_sonata(binding: FormationBinding | None) -> None:
+    """A solo sonata uses one instrument and excludes keyboards and harp."""
+    if binding is not None and len(binding.rows) == 1:
+        reach = load_instrument_reach(INSTRUMENTS_DIR / f"{binding.rows[0].instrument}.yaml")
+        if len(reach.actuators) == 1 and reach.actuators[0].span is None:
+            return
+    raise IncompatibleScoring("Solo Sonata requires one solo instrument other than keyboard or harp.")

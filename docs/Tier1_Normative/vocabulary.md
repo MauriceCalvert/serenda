@@ -335,7 +335,7 @@ are follower-transform values; the rest are voice-configuration presets.
   `build_spans` / `PieceSpan` / `span_boundary`). See `definitions.md` §17.
 - **range** — avoid in normative text; say compass / ambitus / tessitura (§6).
 - **toccata** — the organ genre (operator ruling 2026-10-09: *"to me, toccata is
-  an organ work"*). Our harpsichord genre of a free opening, a slow body and a fugue is the **capriccio**
+  an organ work"*). Our keyboard work of a free opening, a slow body and a fugue is the **capriccio**. Composer calls its standalone movement **Fantasia**
   (`data/genres/capriccio.yaml`; suites `capriccio_fugue`, `capriccio_work`, `capriccio_arioso_fugue`,
   `capriccio_fast_arioso_fugue`, `capriccio_imitation_fugue`; `tools/capriccio_fugue.py`), modelled on Bach's
   manualiter toccatas BWV 910-916. Its body's sections, in Bach's order where it has several: the **fast section** (a

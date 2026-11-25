@@ -5,6 +5,7 @@ from pathlib import Path
 from common.yaml_cache import read_yaml as read_cached_yaml
 
 from brief.brief_resolver import resolve
+from brief.brief_genre_names import public_genre_name
 from brief.brief_genre_variants import genre_variants
 from composer_affekts import affect_options
 from composer_options import resolve_binding
@@ -33,11 +34,13 @@ def genres() -> list[str]:
     presets = {path.stem: read_yaml(path) for path in GENRES_DIR.glob("*.yaml")}
     backing = {target for name, data in presets.items()
                for target in genre_variants(preset=name, data=data).values() if target != name}
-    return sorted(name for name, data in presets.items() if name not in backing and not data.get("disabled"))
+    return sorted(public_genre_name(name) for name, data in presets.items() if name not in backing and not data.get("disabled"))
 
 
 def resolve_input(data: dict) -> dict:
     brief = {key: value for key, value in data.items() if key in BRIEF_KEYS and value not in (None, "")}
+    if isinstance(brief.get("genre"), str):
+        brief["genre"] = public_genre_name(brief["genre"])
     assert brief.get("genre") in genres(), "Choose an enabled genre."
     affect = brief.get("affect")
     assert affect is None or isinstance(affect, str) and affect in affect_options(), "Choose an available Affekt."

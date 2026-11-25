@@ -4,6 +4,7 @@ from pathlib import Path
 
 from common.yaml_cache import read_yaml
 
+from brief.brief_genre_names import musical_preset_name
 from brief.brief_voice_count import voice_count_of
 
 
@@ -13,7 +14,7 @@ _STANDARD = "standard"
 def read_genre(*, preset: str, genres_dir: Path, required: bool = True) -> dict:
     assert preset and "/" not in preset and "\\" not in preset and preset not in (".", ".."), (
         f"genre {preset!r} must be a bare preset name")
-    path = genres_dir / f"{preset}.yaml"
+    path = genres_dir / f"{musical_preset_name(preset)}.yaml"
     if not required and not path.exists():
         return {}
     data = read_yaml(path)

@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from random import Random
 
+from brief.brief_genre_names import musical_preset_name
 from brief.brief_genre_variants import read_genre, select_genre_variant
 from brief.legality_matrix import Legality, load_legality
 from common.constants import LEGALITY_PATH, VALID_IDIOMS
@@ -118,7 +119,7 @@ def resolve_vectors(
     # `genre` must resolve to an existing file; a bare `occasion` uses that
     # occasion's preset (which may not be built yet -> legality-only defaults).
     if has_genre:
-        preset: str = str(brief["genre"])
+        preset: str = musical_preset_name(str(brief["genre"]))
         pf: dict = read_genre(preset=preset, genres_dir=genres_dir, required=True)
     else:
         preset = legality.preset(str(brief["occasion"]))

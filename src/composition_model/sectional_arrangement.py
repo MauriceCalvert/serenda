@@ -1,0 +1,79 @@
+"""Seat the sectional work's existing material in an alternate formation."""
+
+from dataclasses import replace
+from functools import lru_cache
+
+from common.constants_formation import HOME_KINDS_DRAWN
+from common.domain import Note, Scoring
+from common.range_guard import assert_in_range
+from common.section_parts import section_parts
+from common.yaml_cache import read_yaml
+from driver_scoring import GENRES_DIR, scoring_from_formation
+from mix.consort_loader import load_consort_binding
+from playability.playability_hand_reach import reach_bodies
+
+_OCTAVE = 12
+
+
+def native_sectional_scoring(scoring: Scoring) -> bool:
+    """The original four-part realisation on one hand-spanned keyboard."""
+    if len(scoring.assignments) != 4 or scoring.formation is None:
+        return False
+    roles = section_parts(scoring=scoring)
+    homes = all(scoring.formation.parts[part].home.kind in HOME_KINDS_DRAWN
+                for part in (roles.lead, *roles.inner))
+    return homes and any(
+        set(body.voices) == set(scoring.assignments) for body in reach_bodies(scoring)
+    )
+
+
+@lru_cache(maxsize=1)
+def sectional_reference_scoring() -> Scoring:
+    """The original four-part sectional instrument and layout."""
+    preset = read_yaml(GENRES_DIR / "capriccio.yaml")
+    return scoring_from_formation(load_consort_binding(
+        preset["consort"], voice_count=max(preset["voice_counts"]), layout=preset["consort_layout"]))
+
+
+def _seat_line(*, notes: list[Note], voice: int, scoring: Scoring) -> list[Note]:
+    """Keep the pitch classes and rhythms, using octave transport for compass."""
+    if not notes:
+        return []
+    lo, hi = scoring.voice_compass()[voice]
+    low = max((lo - note.pitch + _OCTAVE - 1) // _OCTAVE for note in notes)
+    high = min((hi - note.pitch) // _OCTAVE for note in notes)
+    if low <= high:
+        shift = min(max(0, low), high) * _OCTAVE
+        return [replace(note, voice=voice, pitch=note.pitch + shift) for note in notes]
+    out: list[Note] = []
+    previous = (lo + hi) // 2
+    for note in notes:
+        candidates = range(lo + (note.pitch - lo) % _OCTAVE, hi + 1, _OCTAVE)
+        assert candidates, (
+            f"Fantasia part {voice + 1} cannot sound pitch class {note.pitch % _OCTAVE} "
+            f"in its compass {lo}-{hi} at offset {note.onset}."
+        )
+        pitch = min(candidates, key=lambda midi: (abs(midi - previous), abs(midi - note.pitch)))
+        out.append(replace(note, voice=voice, pitch=pitch))
+        previous = pitch
+    return out
+
+
+def arrange_section(
+    *, notes: list[Note], scoring: Scoring, reference: Scoring,
+) -> tuple[Note, ...]:
+    """Keep both outer lines, retaining the first inner line in a trio."""
+    source = section_parts(scoring=reference)
+    target = section_parts(scoring=scoring)
+    roles = {source.lead: target.lead, source.foundation: target.foundation}
+    roles.update(zip(source.inner, target.inner))
+    if len(roles) == len(reference.assignments):
+        exact = [replace(note, voice=roles[note.voice]) for note in notes]
+        assert_in_range(notes=exact, scoring=scoring, where="the unchanged four-part Fantasia")
+        return tuple(exact)
+    return tuple(
+        note
+        for part, voice in roles.items()
+        for note in _seat_line(
+            notes=[note for note in notes if note.voice == part], voice=voice, scoring=scoring)
+    )

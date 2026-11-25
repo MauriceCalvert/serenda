@@ -20,10 +20,11 @@ plan_models:         manualiter_toccata
 # The sequence body remains retired (toccata_implement.md S4i).
 # 4/4 only (S6c, S7 ruling 4): the witnesses' own metre. 915/1 (3/2) and 914 (3/4) are refused by the metre gates.
 metre:               [4, 4]
-# Four parts on one keyboard (S6e): the runner (soprano, right hand), the alto and the tenor (either hand), the bass
+# The original four-part Fantasia is on one keyboard (S6e): the runner (soprano, right hand), the alto and the tenor (either hand), the bass
 # (left hand). Bach's Adagio openings carry one or two inner parts under the runner (911, 910, 915: 3/3); the inner
 # parts rest through the free line.
-voice_count:         4
+# Two- and three-part arrangements retain the outer lines and the same harmonic plan.
+voice_counts:        [2, 3, 4]
 consort: harpsichord
 consort_layout: four_hands
 # The Adagio opening changes harmony 1.5-2.75 times a bar (S6b rule 4): the half-bar clock. The sweep's bars hold
