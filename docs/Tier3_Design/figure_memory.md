@@ -590,6 +590,8 @@ not replace its geometry** (A.0 R13). On the praeludium's approved rows it IS th
     (`root_pin.py:69-75`, read through a public accessor). On M1's presets only the praeludium's leaping bass meets a
     fifth row. The peer's and the suspension's fifth conditions are M1p's (S3.6).
 - **No restatement inside a window.** Among any three consecutive statements of one window, no two share an anchor.
+  If the rotation offers fewer rungs than this requires, LINE also admits chord tones within its octave
+  envelope whose actual statement and continuation fit the instrument's compass.
   Today's rotation opens them on distinct rungs by construction; a restated statement wriggles in place
   (`workflow/bob.md:39`).
 - **No hard literal loop** in the raw notes of three consecutive statements of joined bars (`find_loops_in_notes`,

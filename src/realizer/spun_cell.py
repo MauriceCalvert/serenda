@@ -137,6 +137,12 @@ def _cell_positions(
     return positions
 
 
+def chord_anchor_positions(*, base_pos: int, pos_midi: PosMidi, slot: HarmonicSlot) -> tuple[int, ...]:
+    """Chord-tone positions in the rotation's octave envelope, before compass screening."""
+    rungs = chord_snap_offsets(slot=slot, base_pos=base_pos, pos_midi=pos_midi)
+    return tuple(base_pos + o + _DIATONIC_DEGREES * oc for oc in _ROTATION_OCTAVES for o in sorted(rungs))
+
+
 def rotation_anchors(
     *, base_pos: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
     pos_midi: PosMidi, opening_offset: int, slot: HarmonicSlot,
@@ -182,17 +188,11 @@ def rotation_anchors(
     TRIAD the derivation returns exactly {0, 2, 4} and the ladder is byte-identical; only a
     four-note chord gains a rung. The opening is unaffected by construction -- it targets a VALUE
     (`base_pos + opening_offset`), not an index, so a new candidate cannot displace it."""
-    rungs: frozenset[int] = chord_snap_offsets(
-        slot=slot, base_pos=base_pos, pos_midi=pos_midi)
-    cands: list[int] = []
-    for oc in _ROTATION_OCTAVES:
-        for o in sorted(rungs):
-            pos: int = base_pos + o + _DIATONIC_DEGREES * oc
-            if pos_midi(pos - down_reach - _SNAP_CUSHION) < inst_low:
-                continue
-            if pos_midi(pos + up_reach + _SNAP_CUSHION) > inst_high:
-                continue
-            cands.append(pos)
+    cands: list[int] = [
+        pos for pos in chord_anchor_positions(base_pos=base_pos, pos_midi=pos_midi, slot=slot)
+        if pos_midi(pos - down_reach - _SNAP_CUSHION) >= inst_low
+        and pos_midi(pos + up_reach + _SNAP_CUSHION) <= inst_high
+    ]
     nearest: list[int] = sorted(set(cands), key=lambda p: (abs(p - base_pos), p))
     if not nearest:
         return [base_pos]

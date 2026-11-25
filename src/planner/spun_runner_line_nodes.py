@@ -19,7 +19,8 @@ from fractions import Fraction
 
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from planner.figure_register_trajectory import BarSeat, admitted_shifts
-from planner.spun_runner_geometry import RunnerWindow, rotation
+from planner.spun_runner_geometry import RunnerWindow, rotation, seat
+from realizer.spun_cell import chord_anchor_positions
 from planner.spun_runner_line import FIFTH, MEMBER_TIE, SHIFT_TIE, WINDOW_MEMORY, approved_heads, as_cost, line_step
 from planner.spun_runner_raw import node_raw
 from planner.spun_runner_solve import Choice, choice, node_of, solve
@@ -46,11 +47,18 @@ def heads(*, bar_rws: tuple[RunnerWindow, ...], rw: RunnerWindow, row: tuple[int
 def later(*, bar_rws: tuple[RunnerWindow, ...], rw: RunnerWindow, firsts: tuple[Choice, ...],
           s: int) -> list[Choice | None]:
     """Statement *s*'s candidates: per (member, shift) of the window's first statement, today's kept rungs in its
-    rotation order from today's anchor for *s*."""
+    rotation order from today's anchor for *s*. A short ladder also offers the chord tones
+    in the same octave envelope, checked on the actual statement and its continuation."""
     out: list[Choice | None] = []
     for m, h in dict.fromkeys((c.member, c.shift) for c in firsts):
         rot = rotation(rw, h, m)
-        for a in (rot[(s + j) % len(rot)] for j in range(len(rot))):
+        anchors = rot[s % len(rot):] + rot[:s % len(rot)]  # lawcheck: L028 cycle the statement's rungs
+        if len(rot) < min(len(rw.starts), WINDOW_MEMORY + 1):
+            base = seat(rw, h)
+            positions = chord_anchor_positions(base_pos=base, pos_midi=rw.frame.pos_midi,
+                                               slot=rw.windows[rw.w].slot)
+            anchors.extend(sorted(set(positions) - set(rot), key=lambda pos: (abs(pos - base), pos)))
+        for a in anchors:
             raw = node_raw(bar_rws=bar_rws, w=rw.w, shift=h, starts=(rw.starts[s],), anchors=(a,))
             out.append(choice(rw=rw, head=False, member=m, shift=h, anchors=(a,), raw=raw, own=0))
     return out
