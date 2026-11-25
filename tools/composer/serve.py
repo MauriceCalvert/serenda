@@ -55,11 +55,10 @@ class ComposerHandler(BaseHTTPRequestHandler):
         if self.path == "/compose":
             self.reply({"run": self.jobs.compose(data)})
             return
-        if self.path in {"/audition", "/publish"}:
+        if self.path == "/audition":
             run = data.get("run")
             assert isinstance(run, str), "Choose a completed run."
-            action = self.jobs.audition if self.path == "/audition" else self.jobs.publish
-            action(run)
+            self.jobs.audition(run)
             self.reply({"run": run})
             return
         self.reply({"error": "Unknown command."}, 404)

@@ -39,7 +39,7 @@
 <main>
   <header>
     <h1>Composer Help</h1>
-    <p>Sérenda composes original music in Baroque forms. Start with a genre, then choose the instruments and musical character. Composer turns those choices into a piece you can hear, inspect in the piano roll or score, and publish.</p>
+    <p>Sérenda composes original music in Baroque forms. Start with a genre, then choose the instruments and musical character. Composer turns those choices into a piece you can hear, and inspect in the piano roll or score.</p>
     <label><input type="checkbox" id="hide-help-on-startup"> Don't show this again</label>
   </header>
 
@@ -141,9 +141,6 @@
       <dt>Render</dt>
       <dd>Save a rendered audio file in the run directory. Requires <strong>Humanise</strong>. The piano roll reuses the resulting audio for playback.</dd>
 
-      <dt>Video</dt>
-      <dd>Include a scrolling score video when you publish this run.</dd>
-
       <dt>Score</dt>
       <dd>Engrave a PDF and show it in the <strong>Score</strong> tab. The <strong>MusicXML</strong> tab remains available with Score off.</dd>
 
@@ -160,10 +157,8 @@
 
       <dt>Play</dt>
       <dd>Hear the last successful run in the piano roll. Compose again to hear changes to the brief.</dd>
-
-      <dt>Publish</dt>
-      <dd>Publish the last successful run using the settings captured when it was composed. Compose again before publishing if you have changed the output options.</dd>
     </dl>
+    <p>To publish, run <code>publish.cmd</code> with the completed run folder. The run needs <strong>Humanise</strong> enabled. The standalone publisher includes the PDF and score video by default.</p>
   </section>
 </main>
 <script>

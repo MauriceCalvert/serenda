@@ -18,7 +18,7 @@ from output.musicxml_file import read_mxl_document
 RUNS = ROOT / "output" / "composer"
 UPLOADS = RUNS / "uploads"
 ARTIFACTS = {"brief", "note", "trace", "pdf", "mid", "flac", "mxl"}
-OPTION_KEYS = ("score", "annotate", "humanise", "render", "video")
+OPTION_KEYS = ("score", "annotate", "humanise", "render")
 
 
 def dashboard(folder: Path) -> tuple[int, int]:
@@ -27,7 +27,7 @@ def dashboard(folder: Path) -> tuple[int, int]:
     return int(columns[1]), int(columns[3])
 
 
-def launch(options: dict, folder: Path, *, publish: bool = False) -> subprocess.Popen:
+def launch(options: dict, folder: Path) -> subprocess.Popen:
     input_file = folder / "input.yaml"
     command = [sys.executable, "-u", str(ROOT / "tools" / "compose.py"), str(input_file)]
     brief = yaml.safe_load(input_file.read_text(encoding="utf-8"))
@@ -35,18 +35,12 @@ def launch(options: dict, folder: Path, *, publish: bool = False) -> subprocess.
         command.extend(("--metre", "/".join(map(str, brief["metre"]))))
     command.extend(("--pdf" if options["score"] else "--no-pdf",
                     "--annotate" if options["annotate"] else "--no-annotate"))
-    if publish:
-        command.append("--publish")
-        if not options["video"]:
-            command.append("--no-video")
-    else:
-        command.extend(("--out", str(folder)))
-        if not options["humanise"]:
-            command.append("--mechanical")
-        if options["render"]:
-            command.append("--render")
-    log_name = "publish.log" if publish else "compose.log"
-    with (folder / log_name).open("wb") as log:
+    command.extend(("--out", str(folder)))
+    if not options["humanise"]:
+        command.append("--mechanical")
+    if options["render"]:
+        command.append("--render")
+    with (folder / "compose.log").open("wb") as log:
         return subprocess.Popen(
             command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
             env={**os.environ, "SERENDA_NOTATION": "1",
@@ -57,12 +51,11 @@ class Jobs:
     def __init__(self) -> None:
         self.processes: dict[tuple[str, str], subprocess.Popen] = {}
         self.folders: dict[str, Path] = {}
-        self.publish_lock = Lock()
         self.audition_lock = Lock()
 
     def compose(self, data: dict) -> str:
         brief, title = compose_brief(data, UPLOADS)
-        options = {key: data.get(key, key in {"humanise", "video", "score"}) for key in OPTION_KEYS}
+        options = {key: data.get(key, key in {"humanise", "score"}) for key in OPTION_KEYS}
         assert all(type(value) is bool for value in options.values()), "Expected checkbox values."
         assert not options["render"] or options["humanise"], "Render requires Humanise."
         run = uuid4().hex
@@ -72,18 +65,6 @@ class Jobs:
         self.processes[run, "compose"] = launch(options, folder)
         self.folders[run] = folder
         return run
-
-    def publish(self, run: str) -> None:
-        with self.publish_lock:
-            composed = self.processes.get((run, "compose"))
-            assert composed is not None and composed.poll() == 0, "Compose a piece first."
-            previous = self.processes.get((run, "publish"))
-            assert previous is None or previous.poll() not in {0, None}, (
-                "This run already has a publish job.")
-            folder = self.folders[run]
-            options = json.loads((folder / "options.json").read_text(encoding="utf-8"))
-            assert dashboard(folder)[1] == 0, "Publishing requires a checker-clean composition."
-            self.processes[run, "publish"] = launch(options, folder, publish=True)
 
     def audition(self, run: str) -> None:
         with self.audition_lock:

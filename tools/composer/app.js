@@ -70,12 +70,11 @@ tweak("ornament","Ornament","select","Plain adds no optional ornaments. Moderate
 for (const [id,label,tip] of [
   ["humanise","Humanise","Apply performance timing and dynamics. The written score remains mechanical."],
   ["render","Render","Render the performance as audio in the run directory. Requires Humanise. The piano roll reuses this audio when available."],
-  ["video","Video","Include a scrolling score video when publishing the run."],
   ["score","Score","Engrave a PDF and display it in Score."],
   ["annotate","Annotate","Add analysis marks to the engraved score. Enable Score to display them in the PDF."]
 ]) {
   const text = document.createElement("label"), box = document.createElement("input");
-  box.type = "checkbox"; box.id = id; box.checked = ["humanise", "video", "score"].includes(id); box.disabled = true;
+  box.type = "checkbox"; box.id = id; box.checked = ["humanise", "score"].includes(id); box.disabled = true;
   text.append(box,label); $("checks").append(text); controls[id] = box; help(text,tip);
 }
 const settingsFields = Object.keys(controls).filter(id => id !== "subject");
@@ -200,7 +199,6 @@ function update() {
   $("play").disabled = busy || !ready;
   $("roll-play").disabled = busy || !ready;
   $("seek").disabled = busy || !ready;
-  $("publish").disabled = busy || !ready;
 }
 const selected = () => ({genre:$("genre").value,variant:$("variant").value,consort:$("consort").value,affect:$("affect").value,seed:Number($("seed").value)});
 const drawSeed = () => minimumSeed + Math.floor(Math.random() * (maximumSeed - minimumSeed + 1));
@@ -395,7 +393,7 @@ function request() {
     playback_tempo_bpm:Number($("tempo").value), metre:$("metre").value.split("/").map(Number),
     ornamentation:$("ornament").value, ...options,
     duration_seconds:match ? Number(match[1])*60+Number(match[2]) : null,
-    ...Object.fromEntries(["humanise","render","video","score","annotate"].map(id => [id,$(id).checked]))};
+    ...Object.fromEntries(["humanise","render","score","annotate"].map(id => [id,$(id).checked]))};
 }
 function showSubjectInTextbox(selection, preview) {
   subjectDraft = false;
@@ -480,32 +478,28 @@ async function results(files) {
     $("score-panel").replaceChildren(frame);
   }
 }
-async function job(kind) {
+async function compose() {
   let payload;
-  try { payload = kind === "compose" ? request() : {run}; }
+  try { payload = request(); }
   catch (error) { message(error.message); return; }
   busy = true;
-  if (kind === "compose") {
-    ready = false; run = undefined; setRoll(); $("render-download")?.remove();
-    for (const id of ["score","musicxml","brief","note","trace"]) $(id+"-panel").textContent = "";
-  }
-  update(); message(kind === "compose" ? "Starting compose\u2026" : "Starting publish\u2026");
+  ready = false; run = undefined; setRoll(); $("render-download")?.remove();
+  for (const id of ["score","musicxml","brief","note","trace"]) $(id+"-panel").textContent = "";
+  update(); message("Starting compose\u2026");
   try {
-    ({run} = await api("/"+kind,payload));
+    ({run} = await api("/compose",payload));
     let previous;
     for (;;) {
-      const progress = await api("/"+run+"/"+kind);
+      const progress = await api("/"+run+"/compose");
       if (progress.log !== previous && progress.log) { message(progress.log, false); previous = progress.log; }
       if (progress.status !== null) {
-        if (kind === "compose") {
-          await results(progress.files);
-          if (progress.status === 0 && progress.files.includes("note")) {
-            const written = await api("/"+run+"/roll");
-            ready = written.errors === 0;
-            if (ready) setRoll(written);
-            message(progress.log+(ready ? "" : "\nPlayback and publishing are unavailable because the checker reported errors.\n")+"\nWritten duration: "+formatTime(written.seconds)
-              +(payload.duration_seconds ? " (target "+formatTime(payload.duration_seconds)+")" : ""), false);
-          }
+        await results(progress.files);
+        if (progress.status === 0 && progress.files.includes("note")) {
+          const written = await api("/"+run+"/roll");
+          ready = written.errors === 0;
+          if (ready) setRoll(written);
+          message(progress.log+(ready ? "" : "\nPlayback is unavailable because the checker reported errors.\n")+"\nWritten duration: "+formatTime(written.seconds)
+            +(payload.duration_seconds ? " (target "+formatTime(payload.duration_seconds)+")" : ""), false);
         }
         if (progress.status !== 0) message((progress.log || "")+"\nProcess exited with status "+progress.status+".", false);
         break;
@@ -579,9 +573,8 @@ function formatTime(seconds) {
   const rounded = Math.round(seconds);
   return Math.floor(rounded/60)+":"+String(rounded%60).padStart(2,"0");
 }
-action("compose","Compose","Run the production composer with the current brief and show its progress in Messages.",() => job("compose"));
+action("compose","Compose","Run the production composer with the current brief and show its progress in Messages.",compose);
 action("play","Play","Open the piano roll and play the completed composition.",() => { activate("piano"); playRoll(0); });
-action("publish","Publish","Publish the completed composition using its saved brief and options.",() => job("publish"));
 help($("roll-play"),"Start or stop the MIDI preview.");
 help($("seek"),"Move the playback position within the piece.");
 const divider = $("divider");

@@ -623,7 +623,7 @@ fugue seed and consort, and each movement's genre, seed, consort and subject). `
 no `--video` for a work, and `publish.cmd <folder>` does not take one: re-publish a work with the tool, from its
 `.brief`'s inputs.
 
-To publish a piece already composed to a folder (the one you auditioned), give the folder:
+To publish a piece from Composer or another completed run, give its folder to the standalone publisher:
 
 ```
 publish.cmd d:\downloads\serenda\duetto
