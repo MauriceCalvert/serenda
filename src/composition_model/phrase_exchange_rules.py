@@ -19,9 +19,9 @@ _THIRDS = ("major", "minor")
 _OCTAVE = 12
 
 
-def _file(directory: Path, name: str, keys: set[str]) -> dict:
+def _file(directory: Path, name: str, keys: set[str], *, optional: frozenset[str] | set[str] = frozenset()) -> dict:
     data = read_yaml(directory / f"{name}.yaml")
-    assert isinstance(data, dict) and set(data) == keys, f"{directory / name}.yaml: state exactly {sorted(keys)}"
+    assert isinstance(data, dict) and keys <= set(data) <= keys | optional, f"{directory / name}.yaml: state exactly {sorted(keys)}"
     return data
 
 
@@ -68,10 +68,12 @@ def load_exchange_dir(d: Path) -> ExchangeRules:
     slice_name = d.name
     rhythm = _file(d, "rhythm", {"unit", "window_units", "cells"})
     cells = {n: parse.cell(n, r, window_units=rhythm["window_units"]) for n, r in rhythm["cells"].items()}
-    phrases = _file(d, "phrases", {"calls", "kinds"})
+    phrases = _file(d, "phrases", {"calls", "kinds"}, optional={"expansion"})
     kinds = {n: parse.kind(n, r, cells=set(cells)) for n, r in phrases["kinds"].items()}
     calls = tuple(phrases["calls"])
     assert calls and set(calls) <= set(kinds), "phrases.yaml calls: name phrase kinds"
+    expansion = tuple(phrases.get("expansion", ()))
+    assert all(k in kinds and not kinds[k].inherits for k in expansion), "expansion needs self-contained phrase kinds"
     form = _file(d, "form", {"goals", "plans", "key_shift", "final_third"})
     goals, plans, shift = _per_mode(form, tokens={CALL_TOKEN, *kinds})
     last = {s[-1].phrases[-1] for m in _MODES for s in plans[m]}
@@ -89,4 +91,4 @@ def load_exchange_dir(d: Path) -> ExchangeRules:
         "departures.yaml counts: each alternative plans one strong departure or at least two subtle ones")
     return ExchangeRules(slice=slice_name, unit=Fraction(*rhythm["unit"]), window_units=rhythm["window_units"],
                          cells=cells, calls=calls, kinds=kinds, goals=goals, plans=plans, departures=departures,
-                         counts=counts, key_shift=shift, final_major=third["value"] == "major")
+                         counts=counts, key_shift=shift, final_major=third["value"] == "major", expansion=expansion)

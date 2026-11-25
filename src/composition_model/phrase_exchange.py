@@ -18,6 +18,7 @@ from composition_model.phrase_exchange_rules import load_exchange_rules
 from composition_model.phrase_exchange_spans import chordal_spans, phrase_specs, write_lines
 from composition_model.phrase_exchange_trace import trace_plan
 from composition_model.sectional import SectionalModel
+from planner.duration_target import duration_body_bars
 from rng import RngSource
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
@@ -31,8 +32,10 @@ def _window_bars(brief: ResolvedBrief) -> int:
 
 
 def _plan(brief: ResolvedBrief) -> ExchangePlan:
+    target = (duration_body_bars(brief=brief, duration=brief.duration_seconds, close_span=0)
+              if brief.duration_seconds is not None else None)
     return cached_plan(slice_name=brief.plan_models, seed=brief.seed, home=brief.home_key,
-                       window_bars=_window_bars(brief))
+                       window_bars=_window_bars(brief), target_bars=target)
 
 
 class PhraseExchangeModel(SectionalModel):

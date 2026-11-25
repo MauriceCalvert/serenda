@@ -105,7 +105,8 @@ def draw_phrases(*, rules: ExchangeRules, seed: int, home: str) -> tuple[int, li
     return index, phrases, rng
 
 
-def check_plausible(*, rules: ExchangeRules, phrases: tuple[PlannedPhrase, ...], home: str, window_bars: int) -> None:
+def check_plausible(*, rules: ExchangeRules, phrases: tuple[PlannedPhrase, ...], home: str, window_bars: int,
+                    target_bars: int | None = None) -> None:
     """The plan can be written: a tie holds a tone both chords share, carried by one part; the piece ends on V."""
     for p in phrases:
         for i, (row, name) in enumerate(zip(p.kind.rows, p.cells, strict=True)):
@@ -117,5 +118,6 @@ def check_plausible(*, rules: ExchangeRules, phrases: tuple[PlannedPhrase, ...],
             assert shared, f"{p.kind.name} row {i + 1}: degrees {p.degrees[i - 1]}->{p.degrees[i]} share no tone to tie"
     assert phrases[-1].key == home and phrases[-1].degrees[-2:] == (1, 1), "the piece ends holding the home tonic"
     windows = sum(p.windows for p in phrases)
-    assert BODY_BARS_RANGE[0] * window_bars <= windows <= BODY_BARS_RANGE[1] * window_bars, (
-        f"{rules.slice}: a body of {windows} windows lies outside {BODY_BARS_RANGE} bars")
+    ceiling = max(BODY_BARS_RANGE[1], target_bars or 0)
+    assert BODY_BARS_RANGE[0] * window_bars <= windows <= ceiling * window_bars, (
+        f"{rules.slice}: a body of {windows} windows lies outside {BODY_BARS_RANGE[0]}..{ceiling} bars")

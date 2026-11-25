@@ -83,6 +83,8 @@ class ExchangeRules:
     key_shift: dict[str, dict[int, str]]            # home mode -> related-key offset -> its mode
     final_major: bool                               # the last chord is a major tonic in either mode (Picardy)
 
+    expansion: tuple[str, ...] = ()             # self-contained phrase kinds for a duration target
+
     @property
     def window(self) -> Fraction:
         return self.unit * self.window_units

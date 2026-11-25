@@ -69,3 +69,11 @@ cells:
     weights: [1, 1, 1, 1, 2, 2]
     steps: [-1, -1, -2, -1, -2, 0]
     source: {basis: ruling, witnesses: ["Operator: the trumpet leads as a virtuoso soloist."]}
+  vault:
+    weights: [1, 1, 1, 1, 1, 1, 2]
+    steps: [0, 3, -1, 2, -2, 3, -1]
+    source: {basis: ruling, witnesses: ["The trumpet leads with wide leaps and fast changes of direction."]}
+  cascade:
+    weights: [1, 1, 1, 1, 1, 1, 1, -1]
+    steps: [2, -1, -1, -2, 1, -1, -2]
+    source: {basis: ruling, witnesses: ["A semiquaver descent makes space for a breath."]}

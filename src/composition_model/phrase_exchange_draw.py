@@ -7,6 +7,7 @@ from functools import lru_cache
 from typing import Callable
 
 from composition_model.phrase_exchange_departures import OPERATIONS
+from composition_model.phrase_exchange_expansion import expand_phrases
 from composition_model.phrase_exchange_plan import (ExchangePlan, PlannedDeparture, PlannedPhrase, check_plausible,
                                                     draw_phrases)
 from composition_model.phrase_exchange_records import STRENGTHS, ExchangeRules
@@ -40,7 +41,8 @@ def _what(name: str, phrases: list[PlannedPhrase]) -> str:
     return _WHAT[name](phrases[marks[0]], after)
 
 
-def plan_piece(*, rules: ExchangeRules, seed: int, home: str, window_bars: int) -> ExchangePlan:
+def plan_piece(*, rules: ExchangeRules, seed: int, home: str, window_bars: int,
+               target_bars: int | None = None) -> ExchangePlan:
     assert set(rules.departures) <= set(OPERATIONS) & set(_WHAT), (
         f"{rules.slice}: departures {sorted(set(rules.departures) - set(OPERATIONS))} have no operation; "
         f"the built ones are {sorted(OPERATIONS)}")
@@ -56,7 +58,11 @@ def plan_piece(*, rules: ExchangeRules, seed: int, home: str, window_bars: int) 
             assert placed is not None, f"{rules.slice} seed {seed}: no {strength} departure has room; widen the slice"
             taken.append(placed[0])
             phrases = placed[1]
-    check_plausible(rules=rules, phrases=tuple(phrases), home=home, window_bars=window_bars)
+    if target_bars is not None and rules.expansion:
+        phrases = expand_phrases(rules=rules, phrases=phrases, target_bars=target_bars,
+                                 windows_per_bar=window_bars, rng=rng)
+    check_plausible(rules=rules, phrases=tuple(phrases), home=home, window_bars=window_bars,
+                    target_bars=target_bars if rules.expansion else None)
     departures = tuple(PlannedDeparture(name=n, strength=rules.departures[n].strength,
                                         phrase=next(i for i, p in enumerate(phrases) if p.marked == n),
                                         what=f"{_what(n, phrases)}, {_bars(phrases, n, window_bars)}") for n in taken)
@@ -65,6 +71,8 @@ def plan_piece(*, rules: ExchangeRules, seed: int, home: str, window_bars: int) 
 
 
 @lru_cache(maxsize=32)
-def cached_plan(*, slice_name: str, seed: int, home: str, window_bars: int) -> ExchangePlan:
+def cached_plan(*, slice_name: str, seed: int, home: str, window_bars: int,
+                target_bars: int | None = None) -> ExchangePlan:
     """The plan, drawn once per piece: `body_bars` and `build_spans` read the same one."""
-    return plan_piece(rules=load_exchange_rules(slice_name), seed=seed, home=home, window_bars=window_bars)
+    return plan_piece(rules=load_exchange_rules(slice_name), seed=seed, home=home, window_bars=window_bars,
+                      target_bars=target_bars)

@@ -183,6 +183,7 @@ with semiquaver flourishes over organ harmony. Brief manual-and-pedal replies an
 - `plan_models` — the SLICE the Form plans from, `data/grammars/<slice>/` holding `rhythm.yaml`, `phrases.yaml`,
   `form.yaml` and `departures.yaml` (`composition_model/phrase_exchange_rules.py`). Required. One directory name.
 - The Form writes its own final close and appends none; `--bars` is refused, since the drawn strains set the length.
+  At a duration target, a slice with `expansion` draws extra whole-bar phrases before the strain closes.
   It writes four parts (an upper, two inner, a foundation) and reads their roles from the consort's formation.
 
 ### Imitative Form (`form: imitative`) — the subject/answer geometry

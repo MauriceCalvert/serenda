@@ -36,6 +36,8 @@ plans:
     source: *id001
 key_shift:
   major:
+    2: minor
+    5: major
     7: major
   minor:
     7: minor
