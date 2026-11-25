@@ -4,7 +4,7 @@ ly2video times its cursor from LilyPond's MIDI of the engraving, which plays at 
 metronome mark. The bundle's FLAC is the PERFORMANCE: it is rendered from the ``.human.mid``
 (humanised timing, the cadential slow-down). A ly2video BEATMAP (upstream
 ``doc/beatmap-files.md``: one line per beat, each with its own tempo) re-times LilyPond's MIDI so
-that every score quarter falls where the performance plays it. It is built from the two MIDI
+that every score quarter and the first attack fall where the performance plays them. It is built from the two MIDI
 files the bundle already carries, never from the audio:
 
 - the ``.mid`` gives each played note's SCORE position in quarters (tick / ticks per quarter);
@@ -15,9 +15,8 @@ pitch never trade places, while a rolled or jittered chord may reorder its notes
 the pairing never reads the order of a chord. Counts must match exactly, key by key: anything
 else means the files are not one compose's score and performance, and the video is refused.
 Each distinct score onset's performance time is the median of its notes'; a quarter with no
-onset is interpolated between its neighbours. Quarter 0 is the common origin: ly2video's video
-starts at the first note and the FLAC at the performance's zero, so the score must sound at
-quarter 0 and the performance must start there too.
+onset is interpolated between its neighbours. Quarter 0 is the common origin of the score,
+video and FLAC. An opening rest is timed from that origin to the first performed attack.
 
 Readers keep Serenda's played-note contract (``midi.midi_played``): a keyswitch arm in the
 ``.human.mid`` is not a note. LilyPond's MIDI is foreign, so its reader keeps ``velocity > 0``.
@@ -35,9 +34,8 @@ import mido
 
 from midi.midi_played import is_played_note_on
 
-# How late the performance may start sounding after its zero. The FLAC is rendered from the
-# .human.mid with its first sound at its zero (measured within 15 ms, 2026-10-05); a later start
-# would put the cursor ahead of the sound for the whole piece.
+# A score that sounds at quarter zero tolerates a small delay in its opening attack
+# (measured within 15 ms, 2026-10-05). A scored rest uses the performance's own timing.
 _MAX_LEAD_S: float = 0.1
 _SECONDS_PER_MINUTE: float = 60.0
 _MINUTES_PER_HOUR: int = 60
@@ -102,13 +100,18 @@ def quarter_anchors(score: list[Onset], performance: list[Played]) -> list[Ancho
         for quarter, when in zip(quarters, by_played[key]):
             seconds[quarter].append(when)
     anchors: list[Anchor] = [(q, statistics.median(seconds[q])) for q in sorted(seconds)]
-    assert len(anchors) >= 2 and anchors[0][0] == 0, (
-        f"the score's first onset is at quarter {anchors[0][0]} ({len(anchors)} onsets): the video "
-        f"starts at the first note and the FLAC at zero, so the score must sound at quarter 0")
-    assert anchors[0][1] <= _MAX_LEAD_S, (
-        f"the performance first sounds {anchors[0][1]:.3f} s after its zero (limit {_MAX_LEAD_S} s): the "
-        f"cursor would run ahead of the FLAC -- the .human.mid must start at its zero")
-    return [(Fraction(0), 0.0)] + anchors[1:]
+    assert len(anchors) >= 2, f"the score has {len(anchors)} onsets: video sync needs at least two"
+    first_quarter, first_seconds = anchors[0]
+    origin: Anchor = (Fraction(0), 0.0)
+    if first_quarter > 0:
+        assert min(seconds[first_quarter]) > 0, (
+            f"the score rests until quarter {first_quarter}, but its first notes already sound at "
+            "the performance's zero")
+        return [origin, *anchors]
+    assert first_seconds <= _MAX_LEAD_S, (
+        f"the performance first sounds {first_seconds:.3f} s after its zero (limit {_MAX_LEAD_S} s): the "
+        "cursor would run ahead of the FLAC -- the .human.mid must start at its zero")
+    return [origin, *anchors[1:]]
 
 
 def performance_time(quarter: Fraction, anchors: list[Anchor]) -> float:
@@ -126,27 +129,28 @@ def _timestamp(seconds: float) -> str:
     return f"{hours}:{minutes:02d}:{secs:06.3f}"
 
 
-def beatmap_lines(anchors: list[Anchor], end: Fraction) -> list[str]:
-    """One beatmap line per score quarter 0..ceil(end): every beat a quarter (beat value 1/1), its
-    tempo the quarters per minute the performance takes over it; the last line has none."""
-    beats: int = math.ceil(end)
-    at: list[float] = [performance_time(Fraction(k), anchors) for k in range(beats + 1)]
+def beatmap_lines(anchors: list[Anchor], end: Fraction, *, first_onset: Fraction) -> list[str]:
+    """Tempo spans between score quarters, split at the first attack if it falls between quarters.
+    The tempo is spans per minute. The last line marks the end without a tempo."""
+    quarters: list[Fraction] = sorted({Fraction(k) for k in range(math.ceil(end) + 1)} | {first_onset})
+    at: list[float] = [performance_time(q, anchors) for q in quarters]
     lines: list[str] = []
-    for k in range(beats + 1):
-        line: str = f"Q{k + 1} 1 {k + 1} 1 {_timestamp(at[k])} 1 1"
-        if k < beats:
-            span: float = at[k + 1] - at[k]
-            assert span > 0, f"quarter {k} lasts {span:.4f} s in the performance: no tempo can play it"
-            line += f" {_SECONDS_PER_MINUTE / span:.6f}"
-        lines.append(line)
-    return lines
+    for k, (quarter, next_quarter) in enumerate(zip(quarters, quarters[1:]), start=1):
+        span: float = at[k] - at[k - 1]
+        assert span > 0, f"span from quarter {quarter} lasts {span:.4f} s in the performance: no tempo can play it"
+        length: Fraction = next_quarter - quarter
+        lines.append(f"Q{k} 1 {k} 1 {_timestamp(at[k - 1])} "
+                     f"{length.numerator} {length.denominator} {_SECONDS_PER_MINUTE / span:.6f}")
+    last: int = len(quarters)
+    return [*lines, f"Q{last} 1 {last} 1 {_timestamp(at[-1])} 1 1"]
 
 
 def write_beatmap(*, mid: Path, human_mid: Path, out: Path) -> None:
     """Write ``out``, the beatmap syncing the engraving's MIDI to ``human_mid``'s performance."""
     score, end = score_onsets(mid)
     anchors: list[Anchor] = quarter_anchors(score, performance_onsets(human_mid))
-    out.write_text("\n".join(beatmap_lines(anchors, end)) + "\n", encoding="utf-8")
+    lines: list[str] = beatmap_lines(anchors, end, first_onset=score[0][2])
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def assert_same_timeline(*, mid: Path, lilypond_midi: Path,

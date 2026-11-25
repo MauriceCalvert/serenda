@@ -54,6 +54,11 @@ These files are MODIFIED versions of upstream, changed by Serenda on 2026-10-05:
    input unchanged; the single-video output is moved with `shutil.move` (works across drives); the
    run leaves its temp directory before deleting it (Windows cannot delete the current directory).
 
+6. **Opening rests (2026-11-25)**: the frame timeline starts at MIDI tick zero. During a
+   written opening rest the first score view is shown without a cursor. Fractional beat
+   boundaries are accumulated as exact quarters and converted to absolute ticks. Each
+   frame interval is timed using the tempo active in each of its spans.
+
 Not copied: upstream's tests, Docker files, `setup.py`, `scripts/xsc2beatmap` and docs (the beatmap
 format is in upstream `doc/beatmap-files.md`; `midi_rubato.py`'s docstring states the fields).
 

@@ -657,7 +657,9 @@ and FLAC are re-humanised at the publish condition (0.4).
   reverb tail. Use `--no-video` to omit it on either route. Explicit
   `--video` without `--publish` is refused before anything composes. The cursor is synced by a
   ly2video beatmap built from the bundle's `.mid` (score time) and `.human.mid` (the FLAC's
-  performance time), one tempo per score quarter. The video is rendered by the vendored
+  performance time), with tempo boundaries at each score quarter and at the first attack.
+  During a written opening rest the score is visible and the cursor appears at the first
+  performed attack. The video is rendered by the vendored
   **ly2video** (`src/vendor/ly2video/`, a GPL-3 fork run as a separate process, never imported),
   through the `imageio-ffmpeg` binary and the installed LilyPond (TiMidity++ is not needed).
   **When asked for, a video failure REFUSES the publish** (no bundle is written, as for a

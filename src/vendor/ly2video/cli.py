@@ -1680,6 +1680,13 @@ def main():
                                  pitchBends)
     output_divider_line()
 
+    # Keep the scored silence before the first note in the video timeline.
+    # Reuse the first note's score position to frame the opening without a cursor.
+    openingRest = midiTicks[0] > 0
+    if openingRest:
+        midiTicks.insert(0, 0)
+        noteIndices.insert(0, noteIndices[0])
+
     # frame rate of output video
     fps = options.fps
 
@@ -1692,7 +1699,7 @@ def main():
         options.width, options.height,
         Image.open(notesImage), noteIndices, measuresXpositions,
         int(leftMargin), int(rightMargin),
-        options.scrollNotes, options.noteCursor)
+        options.scrollNotes, options.noteCursor, openingRest=openingRest)
     if options.slideShow:
         lastOffset = midiTicks[-1] / midiResolution
         frameWriter.push(

@@ -67,16 +67,6 @@ class TimeCode (Observable):
         if not DEBUG:
             progress("A dot is displayed for every 10 frames generated.")
 
-        initialTick = self.__miditicks[self.__currentTickIndex]
-        if initialTick > 0:
-            #self.__miditicks = [0] + self.__miditicks
-            debug("\ncalculating wall-clock start for first audible MIDI event")
-            # This duration isn't used, but it's necessary to
-            # calculate it like this in order to ensure tempoIndex is
-            # correct before we start writing frames.
-            silentPreludeDuration = \
-                self.secsElapsedForTempoChanges(0, initialTick)
-
         self.__currentTick = self.__miditicks[self.__currentTickIndex]
         self.__nextTick = self.__miditicks[self.__currentTickIndex + 1]
         self.currentOffset = float(self.__currentTick)/self.midiResolution
@@ -148,16 +138,9 @@ class TimeCode (Observable):
                 break
 
             self.tempoIndex += 1
-            self.tempo = tempo
-
-            if tempoTick == startTick:
-                continue
-
-            # startTick < tempoTick < endTick
+            # Charge the preceding span at its own tempo before applying the change.
             secsSinceStartIndex += self.ticksToSecs(lastTick, tempoTick)
-            debug("        last %d tempo %d" % (lastTick, tempoTick))
-            debug("        secs : %f" %
-                  (secsSinceStartIndex))
+            self.tempo = tempo
             lastTick = tempoTick
 
         # Add on the time elapsed between the final tempo change

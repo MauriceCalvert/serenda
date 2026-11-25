@@ -208,9 +208,8 @@ class VideoFrameWriter(object):
                     self.firstFrame = frame
 
                 self.frameNum += 1
-                yield frame
-            else:
                 self.lastFrame = frame
+                yield frame
 
             self.__timecode.goToNextNote()
 
@@ -281,7 +280,7 @@ class ScoreImage (Media):
     This class handles the 'measure cursor', a new type of cursor.
     """
 
-    def __init__ (self, width, height, picture, notesXpostions, measuresXpositions, leftMargin = 50, rightMargin = 50, scrollNotes = None, noteCursor = True):
+    def __init__ (self, width, height, picture, notesXpostions, measuresXpositions, leftMargin = 50, rightMargin = 50, scrollNotes = None, noteCursor = True, *, openingRest=False):
         """
         Params:
           - width:             pixel width of frames (and video)
@@ -313,6 +312,7 @@ class ScoreImage (Media):
         self.__cropTop = None
         self.__cropBottom = None
         self.__noteCursor = noteCursor
+        self.__openingRest = openingRest
         self.scrollNotes = scrollNotes
         self.cursorLineColor = (255,0,0)
 
@@ -455,6 +455,10 @@ class ScoreImage (Media):
         index = startIndex + int(round(numFrame * travelPerFrame))
 
         scoreFrame, cursorX = self.__cropFrame(index)
+
+        # The first score image is visible during the opening rest.
+        if self.__openingRest and self.__currentNotesIndex == 0:
+            return scoreFrame
 
         # Cursors
         if self.__measuresXpositions :

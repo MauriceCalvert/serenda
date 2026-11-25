@@ -43,6 +43,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import sys
 
+from fractions import Fraction
 from optparse import OptionParser
 
 import mido
@@ -87,19 +88,20 @@ def make_time_rel(midiFile):
 
 def get_tempos_from_beatmap(filename, resolution):
     qpms = [ ]  # quarter-notes per minute
-    tick = 0
+    quarter = Fraction(0)
     with open(filename, encoding="utf-8") as beatmap:
         for line in beatmap.readlines():
             fields = line.split()
             label, section, measure, beat, timestamp = fields[0:5]
-            beat_value = float(fields[5]) / int(fields[6])
+            beat_value = Fraction(int(fields[5]), int(fields[6]))
 
             # There is no tempo for the final beat
             if len(fields) == 8:
                 bpm = float(fields[7])
                 qpm = bpm * beat_value
+                tick = round(resolution * quarter)
                 qpms.append((tick, bpm, qpm, int(section), int(measure), int(beat)))
-                tick += int(resolution * beat_value)
+                quarter += beat_value
             else:
                 break
     return qpms

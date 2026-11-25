@@ -4,7 +4,7 @@ cursor to the FLAC (publisher.video_beatmap), the letterbox's crop parsing and b
 midi-rubato port (run as a separate process, as the publisher runs ly2video: never imported).
 
 Every validator ships fixtures it must REJECT: a performance with a note missing, a performance
-playing another pitch, a score that does not sound at quarter 0, a late-starting performance, an
+playing another pitch, a performance missing the score's opening rest, a late-starting performance, an
 engraving whose MIDI moves an onset, a cropdetect log with no report or a band off the frame.
 Nothing here runs LilyPond, ffmpeg or REAPER.
 """
@@ -134,10 +134,36 @@ def check_rejects_a_performance_playing_another_pitch(tmp_path: Path) -> None:
         _anchors(tmp_path, performed=performed)
 
 
-def check_rejects_a_score_silent_at_quarter_zero(tmp_path: Path) -> None:
-    """MUST-REJECT: ly2video's video starts at the first note, the FLAC at zero."""
+def check_opening_rest_keeps_zero_and_the_performed_attack(tmp_path: Path) -> None:
+    score = tuple((c, p, s + 1, e + 1) for c, p, s, e in _SCORE)
+    performed = tuple((c, p, s + 0.7, e + 0.7) for c, p, s, e in _PERFORMED)
+    anchors = _anchors(tmp_path, score=score, performed=performed)
+    assert anchors[0] == (0, 0.0)
+    assert anchors[1][0] == 1
+    assert anchors[1][1] == pytest.approx(0.71, abs=1e-3)
+
+
+def check_fractional_opening_rest_sets_the_tempo_at_the_first_attack(tmp_path: Path) -> None:
+    score = ((0, 72, 0.5, 1), (0, 74, 1, 2))
+    performed = ((0, 72, 0.2, 0.6), (0, 74, 0.6, 1.4))
+    src = _score(tmp_path, score)
+    midi = mido.MidiFile(src)
+    midi.tracks.insert(0, mido.MidiTrack([midi.tracks[0].pop(0)]))
+    midi.save(src)
+    beatmap = tmp_path / "x.beatmap"
+    video_beatmap.write_beatmap(mid=src, human_mid=_performance(tmp_path, performed), out=beatmap)
+    dst = tmp_path / "adjusted.mid"
+    proc = subprocess.run([sys.executable, "-m", "vendor.ly2video.midi_rubato", str(src), str(beatmap),
+                           str(dst)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    attacks = [s for _c, _p, s in video_beatmap.performance_onsets(dst)]
+    assert attacks == pytest.approx([0.2, 0.6], abs=1e-3)
+
+
+def check_rejects_a_performance_that_drops_the_opening_rest(tmp_path: Path) -> None:
+    """MUST-REJECT: the scored rest has no duration in the performance."""
     late = tuple((c, p, s + 1, e + 1) for c, p, s, e in _SCORE)
-    with pytest.raises(AssertionError, match="must sound at quarter 0"):
+    with pytest.raises(AssertionError, match="already sound at the performance's zero"):
         _anchors(tmp_path, score=late)
 
 
