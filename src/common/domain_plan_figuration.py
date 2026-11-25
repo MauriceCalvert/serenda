@@ -144,6 +144,10 @@ class FigurationSpec:
     # planner fault and must never read as "no relief" (A005).
     # A Form may also schedule rhythmic relief independently of full elaboration.
     relief_bars:  "frozenset[int] | None" = None
+    # The SECTIONAL RHYTHM treatment this span's head cell is restated in (planner.figure_rhythm_sections): the
+    # name of a treatment of the texture preset's `figure_rhythm` grammar, its cell already in `spun_cell`. "" (the
+    # default) for every span of a texture naming no grammar, and for a span carrying another cell than the head.
+    figure_rhythm: str = ""
     # Corrected 2026-09-15 -- the four fields below (anchor_root, subject_line, register_octave,
     # breathe) are a kept render capability with no producer: the rondo_perpetuo Form that set
     # subject_line/register_octave/breathe was excised with its genre at 5fc1bbd9 (2026-08-25), and

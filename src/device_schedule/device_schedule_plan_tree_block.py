@@ -141,7 +141,7 @@ def block_node(
     prev_lead: "str | None" = None
     for i, bar in enumerate(range(start, start + bars)):
         spec: FigurationSpec = _spec_at(figurations=figurations, bar=bar)
-        figure: str = (cell_figure_label(cell=spec.spun_cell, head=head)
+        figure: str = (cell_figure_label(cell=spec.spun_cell, head=head, rhythm=spec.figure_rhythm)
                        if head is not None and spec.spun_cell is not None else figures[i])
         lead: str = lead_label(spec=spec, formation=formation)
         bar_nodes.append(_bar_leaf(

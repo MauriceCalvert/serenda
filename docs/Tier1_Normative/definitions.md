@@ -892,6 +892,14 @@ A preset's optional `co_run_causes` (A3b) lists the owner causes whose turn runs
 principal becomes the co-runner (`output/nvoice_parts/a3b/design.md`) -- and the other two list none, so their swells
 keep the legacy placement, unrealised.
 
+A preset's optional `figure_rhythm` names the running figure's SECTIONAL RHYTHM grammar
+(`data/grammars/device_schedule/figure_rhythms/`, `planner.figure_rhythm_sections`): `leaping_bass_2v` names `sectional`,
+the other two none. The device walk's blocks group into sections of at least `min_section_bars`. The first section
+states the cell as `opening`. Each later section draws, by weight, one treatment the head cell can carry, never the
+cell the previous section played. A treatment is one beat of note values: each beat of the cell keeps that many
+notes, its first and last always and its passing tones dropped first, and plays them in that rhythm
+(`planner.cell_beat_rhythm`).
+
 ### Tenure Laws
 
 `clock.law`: how the body's bars are dealt to OWNERS (the register carrying the running figure).

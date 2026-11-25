@@ -310,3 +310,10 @@ def check_a_malformed_onset_is_refused() -> None:
         BassOnset(slot=-1, detached=False, move=None)
     with pytest.raises(AssertionError):
         BassOnset(slot=True, detached=False, move=2)
+
+
+def check_the_committed_artefact_admits_9_8_by_ruling_and_still_refuses_6_8():
+    """The operator's floor ruling of 2026-11-25: a 9/8 praeludium draws its bass from the five 9/8 models; 6/8
+    (unruled) keeps BWV 850's strike."""
+    assert population(metre=(9, 8)) is not None
+    assert population(metre=(6, 8)) is None

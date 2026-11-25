@@ -5,11 +5,11 @@
 # migration ban, ruled 2026-09-28; the one exception a D.solo drawn onto the bass, alone): the opening dossier's
 # "fixed-division leaping-bass toccata", the sharpest gap of the three it named, and the one
 # fixed-division piece of the 20 motion preludes (data/mined/motion_preludes/break_grammar.yaml).
-# That 850 strike is LIVE on every praeludium. The parts core's M1w (figure_memory.md S4.2 "M1w") BUILT a
-# drawn bass -- per piece a hull of three Bach keyboard-prelude bass models under a running figure
-# (data/mined/_corpus/leapbass_bar_rhythm.yaml, planner.leapbass_rhythm), per bar one model bar, its contour
-# priced -- and did NOT enable it: Bob refused both blind reads (2026-10-01: a bar-by-bar patchwork of three
-# models' rhythms; contours re-fitted into see-saws), so nothing stamps it, pending its own redesign.
+# The bass is a DRAWN Bach bar on every 2/4, 3/4, 4/4 and 9/8 praeludium (design C, realizer.spun_leapbass: one Bach
+# keyboard-prelude bass model per run of bars, data/mined/_corpus/leapbass_bar_rhythm.yaml, planner.leapbass_rhythm;
+# 9/8 under the hull floor, admitted by the operator's `floor_exceptions` ruling of 2026-11-25). 6/8 and 12/8 stay
+# under the floor, unruled, and keep 850's every-beat strike. The figure's rhythm is the texture preset's
+# `figure_rhythm` (leaping_bass_2v.yaml).
 #
 # NAMED `praeludium` 2026-09-29 (operator: "rename it Praeludium"). It was `toccata_prelude`, after that dossier
 # class, but nothing in it is a toccata's -- no sections, no free passagework, no fugue -- and Bach calls BWV 850

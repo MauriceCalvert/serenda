@@ -20,6 +20,7 @@ from common.domain_register import RegisterFrame
 from common.domain_seat_targets import SeatTargets
 from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
 from common.seat_targets_load import load_seat_target_table, piece_seat_targets
+from planner.figure_rhythm_load import load_figure_rhythm
 from planner.texture_preset_handoffs import handoffs
 
 _TEXTURES_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "textures"
@@ -33,6 +34,8 @@ _REFERENCE_KEYS = frozenset({"reference"})
 _ROWS_KEYS = frozenset({"rows"})
 # The OPTIONAL key: the owner causes whose turn runs two parts at once (A3b); absent, the preset plans no co-run.
 _CO_RUN_KEY: str = "co_run_causes"
+# The OPTIONAL key: the running figure's sectional-rhythm grammar, loaded (so validated) here; absent, none.
+_FIGURE_RHYTHM_KEY: str = "figure_rhythm"
 _CACHE: dict[str, TexturePreset] = {}
 
 
@@ -80,7 +83,7 @@ def _load(*, name: str) -> TexturePreset:
         f"{sorted(p.stem for p in _TEXTURES_DIR.glob('*.yaml'))}")
     src: str = str(path)
     raw: dict = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=src), keys=_TOP_KEYS,
-                           optional=frozenset({_CO_RUN_KEY}),
+                           optional=frozenset({_CO_RUN_KEY, _FIGURE_RHYTHM_KEY}),
                            source=src)
     assert raw["schema"] == _SCHEMA and raw["name"] == name, (
         f"{src}: schema {raw['schema']!r} / name {raw['name']!r} must be {_SCHEMA!r} / {name!r} (the file's own name)")
@@ -96,7 +99,9 @@ def _load(*, name: str) -> TexturePreset:
         seat_targets=load_seat_target_table(name=_text(raw=raw, key="seat_targets", source=src)).name,
         provenance=_text(raw=raw, key="provenance", source=src).strip(),
         handoffs=handoffs(raw=raw["handoffs"], voice_count=raw["voice_count"], source=f"{src} handoffs"),
-        co_run_causes=_co_run_causes(raw=raw.get(_CO_RUN_KEY, []), source=src))
+        co_run_causes=_co_run_causes(raw=raw.get(_CO_RUN_KEY, []), source=src),
+        figure_rhythm=(load_figure_rhythm(name=_text(raw=raw, key=_FIGURE_RHYTHM_KEY, source=src)).name
+                       if _FIGURE_RHYTHM_KEY in raw else ""))
 
 
 def _owners(*, raw: object, source: str) -> OwnerSelectors:

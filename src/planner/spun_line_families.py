@@ -8,7 +8,7 @@ moving PEER (`spun_dialogue`, `spun_peer`), the HELD support
 (`spun_support`) and the LEAPING bass (`spun_leapbass`). Since stage M1w (S4.2 "M1w") the peer's adapter is the SOLVED
 peer, built in `planner.spun_line_peer` and passed in (`families`' *peer*). The leaping bass is *drawn_bass*
 (`planner.spun_line_bass`, the bass under a drawn Bach bar) where the piece's leaping-bass spans carry one -- every
-2/4, 3/4 and 4/4 praeludium since design C -- else BWV 850's every-beat adapter here (a 6/8 praeludium, under the hull
+2/4, 3/4 and 4/4 praeludium since design C, and 9/8 by the floor ruling of 2026-11-25 -- else BWV 850's every-beat adapter here (a 6/8 praeludium, under the hull
 floor: `spun_lines._lines` passes None).
 
 Two families are FIXED (S4.3 "Fixed layers"): G is their whole line, so they are no adapter. Each is its own window

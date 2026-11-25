@@ -3,10 +3,10 @@
 # carrier swap and no migration (its contract, device_schedule_contract; the migration ban, ruled
 # 2026-09-28) -- except a D.solo drawn onto the foundation, which runs it there alone. Each
 # field NAMES its value's home and restates nothing (RQ2, ruled 2026-09-23; L017).
-# The bass's RHYTHM is no field here: it is BWV 850's every-beat strike (realizer.spun_leapbass) on every
-# piece. The parts core's M1w built a per-piece draw from three Bach keyboard-prelude bass models
-# (data/mined/_corpus/leapbass_bar_rhythm.yaml, planner.leapbass_rhythm; figure_memory.md S4.2 "M1w") and did
-# NOT enable it (Bob refused it: a patchwork of models' rhythms, contours re-fitted into see-saws).
+# The bass's RHYTHM is no field here: it is a drawn Bach bar in 2/4, 3/4, 4/4 and 9/8 (design C, realizer.spun_leapbass,
+# planner.leapbass_rhythm; 9/8 by the operator's floor ruling of 2026-11-25) and BWV 850's every-beat strike in 6/8 and
+# 12/8, under that hull's floor.
+# The FIGURE's rhythm is `figure_rhythm` below.
 schema: texture_preset
 name: leaping_bass_2v
 voice_count: 2
@@ -64,3 +64,9 @@ seat_targets: ear_approved_2v
 provenance: >-
   S1.0 C4 (2026-09-23). The fixed-division contract (prelude_break_plan.md B1a), ear-approved as
   praeludium (P4 baseline 2026-09-18). Every value is referenced from its home.
+# The running figure's SECTIONAL RHYTHM (planner.figure_rhythm_sections): the device walk's blocks group into
+# sections of a few bars, and each section after the first restates the drawn cell in its own one-beat rhythm --
+# the rules in data/grammars/device_schedule/figure_rhythms/<name>.yaml. Without it the line ran one cell at one
+# division end to end: praeludium_003 (C, 9/8, seed 4099) played 16 straight bars of 18 sixteenths over three
+# strikes, which the operator heard as "boring, no rhythmic variety" (2026-11-25).
+figure_rhythm: sectional

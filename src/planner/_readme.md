@@ -311,6 +311,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 
 **Material and entries**
 
+- `figure_rhythm_sections.py`, `cell_beat_rhythm.py`, `figure_rhythm_load.py` — the running figure's SECTIONAL
+  RHYTHM: the device walk's blocks grouped into sections, each after the first restating the head cell in a drawn
+  one-beat rhythm from the texture preset's `figure_rhythm` grammar (`data/grammars/device_schedule/figure_rhythms/`).
 - `cell_transforms.py`, `thematic_transform.py` — the transformation vocabulary of baroque
   motivic development. (The derivation ledger that once consumed it -- `material_ledger.py`,
   `derivation_pool.py`, `derivation_scheduler.py`, `derivation_regions.py`, test-only since their

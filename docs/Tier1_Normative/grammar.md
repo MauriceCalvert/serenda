@@ -421,8 +421,21 @@ texture_preset  ::= schema: "texture_preset"
                     seat_targets: STRING                  # a data/seat_targets/ stem, loaded (and so
                                                           # checked) with the preset (K4)
                     [co_run_causes: [CO_RUN_CAUSE*]]      # OPTIONAL, distinct; absent = none (A3b)
+                    [figure_rhythm: STRING]               # OPTIONAL, a figure_rhythms/ stem, loaded (and so
+                                                          # checked) with the preset; absent = none
                     provenance: STRING                    # non-empty
 CO_RUN_CAUSE    ::= "swell"                               # constants_texture.CO_RUN_CAUSES
+
+# data/grammars/device_schedule/figure_rhythms/*.yaml (planner.figure_rhythm_load; exact keys)
+figure_rhythm   ::= schema: "figure_rhythm"
+                    name: STRING                          # the file stem
+                    min_section_bars: INT                 # >= 1
+                    opening: STRING                       # one of the treatments
+                    treatments: {NAME: treatment}+        # >= 2, file order is the draw order
+treatment       ::= weight: INT                           # > 0
+                    [beats: {BEAT: [VALUE+]}]             # absent = the cell as drawn; each list fills its BEAT
+BEAT            ::= "3/8" | "1/4" | ...                   # theory.metre.beat_length of the piece's metre
+VALUE           ::= a VALID_DURATIONS fraction string     # e.g. "1/16", "3/16"
 
 handoffs_block  ::= palette: [MARK+]                      # distinct
                     marks: marks_block

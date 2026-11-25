@@ -1,0 +1,50 @@
+# The figure's SECTIONAL RHYTHM (planner.figure_rhythm_sections): the running figure keeps its drawn cell's
+# pitches and currency, but each SECTION of the device walk states it in its own rhythm.
+#
+# Why (operator, praeludium_003, 2026-11-25: "boring, no rhythmic variety"). The praeludium spun one cell at one
+# division for 16 straight bars -- 18 sixteenths a bar over three dotted-eighth strikes -- because nothing in the
+# device walk carried a rhythm: the per-block cell transforms (far-point diminution, liquidation augment) are both
+# declined on most pieces, and a third of pieces draw no relief bar at all. Bach's motion preludes cover the whole
+# range here: 846 and 850 hold one surface pattern for 32-34 bars, 856/861/865/866 change it bar to bar, and the
+# median longest run is about 13 bars (measured 2026-11-25 over the 20 movements of break_grammar.yaml). So the
+# change lives at the SECTION, a few bars at a time, not bar by bar -- a bar-by-bar patchwork is what Bob refused
+# for the drawn bass (2026-10-01).
+#
+# The rules:
+# * Sections are runs of whole device blocks: a new section opens at a block start once the current section holds
+#   at least `min_section_bars` bars.
+# * The first section states the cell `opening` (as drawn: the exposition establishes the figure).
+# * Every later section draws one treatment among those the cell can carry, by `weight`, never the cell the
+#   previous section played (a repeat is no section).
+# * A treatment is a pattern of note values filling ONE BEAT, keyed by the beat (3/8 the compound beat, 1/4 the
+#   simple one). Each beat of the cell keeps as many notes as the pattern has values and plays them in its rhythm:
+#   the beat's first and last notes always stay, and the passing tones go first (planner.cell_beat_rhythm). A cell
+#   whose beat holds fewer notes than the pattern cannot carry it. `as_drawn` (no `beats`) is the cell itself.
+# * Every pattern keeps a sixteenth, so the running currency (and with it every currency ruling) holds.
+schema: figure_rhythm
+name: sectional
+min_section_bars: 4
+opening: as_drawn
+treatments:
+  as_drawn:
+    weight: 2
+  long_head:          # eighth, then running sixteenths
+    weight: 3
+    beats:
+      "3/8": [1/8, 1/16, 1/16, 1/16, 1/16]
+      "1/4": [1/8, 1/16, 1/16]
+  long_tail:          # running sixteenths into an eighth
+    weight: 3
+    beats:
+      "3/8": [1/16, 1/16, 1/16, 1/16, 1/8]
+      "1/4": [1/16, 1/16, 1/8]
+  dotted:             # the dotted lilt: dotted eighth, sixteenth, eighth (simple: dotted eighth, sixteenth)
+    weight: 2
+    beats:
+      "3/8": [3/16, 1/16, 1/8]
+      "1/4": [3/16, 1/16]
+  snap:               # the short-long: sixteenth-eighth twice / sixteenth, dotted eighth
+    weight: 1
+    beats:
+      "3/8": [1/16, 1/8, 1/16, 1/8]
+      "1/4": [1/16, 3/16]

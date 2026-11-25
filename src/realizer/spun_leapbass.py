@@ -4,7 +4,7 @@
 D.solo, the one span where the bass runs the figure ALONE, unaccompanied (praeludium seeds 75 and 86 of
 1-90; nvoice_parts.md S10.6, Q3, not extended). No migration runs under its contract (M2).
 
-LIVE on every 2/4, 3/4 and 4/4 praeludium since design C (`output/nvoice_parts/bass/design_c.md`, 2026-10-02; Bob
+LIVE on every 2/4, 3/4 and 4/4 praeludium since design C, and on 9/8 by the operator's floor ruling (2026-11-25) (`output/nvoice_parts/bass/design_c.md`, 2026-10-02; Bob
 preferred it to 850's strike on D_7, G_4 and D_1, blind, each "by a wide/clear margin"): **a DRAWN Bach bar** -- a
 hull of three Bach keyboard-prelude bass models per piece, ONE model per run of leaping-bass bars, each bar one of its
 slower units with the previous bar's rhythm restated at the model's own rate (`common.domain_leapbass`,
@@ -14,7 +14,7 @@ sounding half its gap (``drawn_onset``), each carrying its model's contour (``dr
 holding through the bar, carries none), its pitches the planner's SOLVED line (`planner.spun_line_bass`, whose
 `seesaw` tier prices a rocking bass).
 
-On a 6/8 praeludium (the drawn bass's metre is under the hull floor): **BWV 850's every-beat strike**, described below.
+On a 6/8 or 12/8 praeludium (the drawn bass's metre is under the hull floor, no ruling admitting it): **BWV 850's every-beat strike**, described below.
 
 The 850 strike is the fifth spun second voice (A007). It differs from the held support
 (spun_support) on exactly two axes: it attacks on EVERY beat, not the strong beats, and each

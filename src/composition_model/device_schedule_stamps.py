@@ -3,6 +3,9 @@ order (prelude_voices.md S4.1 stage 5, S10 S1.0 C1).
 
 Split out of device_schedule_model (M008). It is one function because the ORDER is the contract:
 
+0. the figure's SECTIONAL RHYTHM (`planner.figure_rhythm_sections`, the texture preset's `figure_rhythm`): each section
+   of blocks restates the head cell in its drawn one-beat rhythm, FIRST, so every stamp below reads the final cell.
+   It consumes its own stream only, never ``content_rng``; a genre naming no grammar is untouched;
 1. the HAND-OVER bars (#0333 Part 2) -- a function of the span structure (lead_part +
    spun_cell), which the stamps below do not change, so they are read off the PRE-stamp spans
    and carried onto the peer grammar for the seam-approach gesture (`span_frame.handover_bars`);
@@ -50,6 +53,7 @@ from common.domain_owner_schedule import OwnerSchedule
 from composition_model.device_schedule_break import seam_bars
 from common.domain_break_plan import BreakPlan
 from planner.figure_register_trajectory import stamp_figure_register
+from planner.figure_rhythm_sections import stamp_figure_rhythm
 from planner.leapbass_rhythm import stamp_leapbass_grammar
 from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.phrase_breath_ends import device_phrase_ends, interior_phrase_bars
@@ -59,7 +63,7 @@ from planner.relief_schedule import stamp_relief_bars
 from planner.spun_runner_plan import plan_spun_runners
 from planner.texture_corun import stamp_corun
 from planner.texture_plan import plan_texture
-from planner.texture_preset_load import texture_seat_targets
+from planner.texture_preset_load import load_texture_preset, texture_seat_targets
 from register.span_frame import handover_bars
 from rng import RngSource
 from theory.metre import bar_length
@@ -75,6 +79,10 @@ def stamp_spans(
     """Stamp the hand-over, register, relief, peer, leaping-bass and texture passes onto *figurations*, in that order, plan the
     phrase breaths over the body's *phrases*, *blocks* and the texture's turns (traced to *tracer*), and fill 1 of the
     line plan last; the spans and the breath plan."""
+    figurations = stamp_figure_rhythm(
+        spans=figurations, blocks=blocks, grammar=load_texture_preset(name=brief.texture).figure_rhythm,
+        metre=brief.metre, seed=brief.seed,
+        grid=harmonic_grid)
     handover: frozenset[int] = handover_bars(figurations=figurations)
     seats = texture_seat_targets(texture=brief.texture, scoring=scoring, frame=register_frame)
     spans, bar_seats = stamp_figure_register(

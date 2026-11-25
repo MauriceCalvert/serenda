@@ -32,7 +32,10 @@ The artefact is `data/mined/_corpus/leapbass_bar_rhythm.yaml` (`tools/mine_leapb
 THE FLOOR (S6.2, Q1): a metre whose population is under `HULL_MIN_POPULATION` is NOT drawn from unless the artefact
 stamps a `floor_exceptions` ruling for it -- an operator ruling, never the session's. 6/8 holds 6 slower models (9 in
 all), so until he rules a 6/8 praeludium (G_3, G_8) draws nothing (`draw_leapbass` returns None) and keeps BWV 850's
-bass. 2/4 (47), 3/4 (18) and 4/4 (45) clear the floor.
+bass. 2/4 (47), 3/4 (18) and 4/4 (45) clear the floor. 9/8 holds 5 slower models from 5 works (865, 942, 811, 873,
+876) and is ADMITTED by his ruling of 2026-11-25 ("yes, allow the 9/8 exception", after praeludium_003's bass struck
+three dotted eighths in every bar), stamped in the artefact; a re-mine keeps it only when passed back as
+`--floor-exception 9/8=<the stamped ruling>`.
 
 A piece with no leaping-bass span draws nothing and touches no file. The realizer reads the stamped `LeapBassGrammar`
 off the span and imports nothing from here (A009).

@@ -1,7 +1,8 @@
 """The praeludium's drawn BASS (design_c3.md S6.4; design C, `output/nvoice_parts/bass/design_c.md`): the per-piece
 leaping-bass grammar, resolved in the planner and carried to the executor.
 
-A fixed-division piece's bass (2/4, 3/4, 4/4; 6/8 stays under the hull floor) no longer strikes BWV 850's leap a beat:
+A fixed-division piece's bass (2/4, 3/4, 4/4, and 9/8 by the operator's floor ruling of 2026-11-25; 6/8 and 12/8 stay
+under the hull floor) no longer strikes BWV 850's leap a beat:
 the planner draws a HULL of `HULL_BLEND_K` Bach bass models (every keyboard prelude-type movement whose bass runs
 slower than a running figure, mined by `tools/mine_leapbass_bar_rhythm.py`), weighted by bounded simplex weights, then
 per RUN of contiguous leaping-bass bars ONE model, each bar one of its units -- its onsets on the 16th grid, each with

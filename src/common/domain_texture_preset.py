@@ -116,6 +116,7 @@ class TexturePreset:
     provenance: str
     handoffs: HandoffPolicy  # the hand-off marks the plan may stamp, and their policy
     co_run_causes: frozenset[str] = frozenset()  # the owner causes whose turn runs two parts at once (A3b)
+    figure_rhythm: str = ""  # the running figure's sectional-rhythm grammar (figure_rhythms/<name>.yaml); "" = none
 
     def __post_init__(self) -> None:
         assert self.name and self.provenance and self.seat_targets, (
