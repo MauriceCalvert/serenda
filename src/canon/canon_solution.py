@@ -24,3 +24,4 @@ class CanonSolution:
     seats: dict[int, int]
     placed: tuple[Placed, ...]
     nodes: int
+    bass: tuple[Placed, ...] = ()

@@ -171,6 +171,7 @@ def solve_free_voice(
     metre: tuple[int, int], bar_length: Fraction, body_end: Fraction, seed: int, bass_band: Band,
     bass_voice: int, enter_bar: int, solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
     tracer: Tracer = NULL_TRACER, complementary: bool = False,
+    rhythm_rank: int = 0, refusal: list[str] | None = None,
 ) -> list[Placed]:
     """Compose the free bass under the fixed canonic pair, over the piece's own `grid` --
     ALTERNATING motivic subject statements with free running passagework
@@ -187,11 +188,12 @@ def solve_free_voice(
     onsets_abs, grid_durs, figs = mixed_grid(
         subject=subject, grid=grid, key=key, span_start=span_start, body_end=body_end,
         bar_length=bar_length, bass_base0=bass_base0, pm=pm, seed=seed, band=bass_band,
-        upper_attacks=frozenset(note.onset for note in pair_placed) if complementary else frozenset())
+        upper_attacks=frozenset(note.onset for note in pair_placed) if complementary else frozenset(),
+        rhythm_rank=rhythm_rank)
     compass = unraised_compass(compass=bass_band, grid=grid, onsets=tuple(onsets_abs))
     progress(tracer=tracer, line=f"Canon bass: seating {len(onsets_abs)} attacks from bar {enter_bar}")
     placed = solve_free_line(
-        fixed=pair_placed, grid=grid, metre=metre, solver=solver,
+        fixed=pair_placed, grid=grid, metre=metre, solver=solver, refusal=refusal,
         history_gate=_bass_counterpoint_gate(pair=pair_placed, grid=grid, key=key, onsets=onsets_abs,
                                          durations=grid_durs, base=bass_base0, voice=bass_voice, metre=metre,
                                          report=_bass_progress(tracer=tracer, total=len(onsets_abs))),
@@ -199,5 +201,9 @@ def solve_free_voice(
                       avoid=sustained_chord_costs(grid=grid, key=key, onsets=onsets_abs, durations=grid_durs)),
         line=FreeLine(voice=bass_voice, prov="free.bass", key=key, base0=bass_base0,
                       open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, soft_close=True, soft_open=True, common_tones=True, no_loops=True, compass=compass))
+    if not placed:
+        assert refusal is not None
+        progress(tracer=tracer, line=f"Canon bass rhythm {rhythm_rank + 1} refused: {refusal[-1]}")
+        return []
     progress(tracer=tracer, line=f"Canon bass: seated and verified {len(placed)} notes")
     return placed

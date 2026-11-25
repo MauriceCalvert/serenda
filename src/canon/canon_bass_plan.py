@@ -79,6 +79,7 @@ def _root_pos(*, pm, degree: int, near_midi: int, band: tuple[int, int]) -> int:
 def _append_run(
     *, rng: random.Random, t: Fraction, seg_end: Fraction, bar_length: Fraction,
     onsets: list[Fraction], durs: list[Fraction], figs: list[int | None], upper_attacks: frozenset[Fraction] = frozenset(),
+    rhythm_rank: int = 0,
 ) -> Fraction:
     """Append a free RUNNING span [t, seg_end) of drawn walking cells (no figure target); return
     the new time cursor."""
@@ -86,9 +87,12 @@ def _append_run(
         patterns = [rng.choices(_BAR_PATTERNS, weights=_PATTERN_WEIGHTS, k=1)[0]]
         if upper_attacks:
             patterns.extend(pattern for pattern, weight in zip(_BAR_PATTERNS, _PATTERN_WEIGHTS) if weight)
-        pattern = min(patterns, key=lambda cell: sum(
+        if rhythm_rank:
+            patterns.extend(pattern for pattern, weight in zip(_BAR_PATTERNS, _PATTERN_WEIGHTS) if weight)
+        ordered = sorted(dict.fromkeys(patterns), key=lambda cell: sum(
             t + offset * bar_length in upper_attacks for offset in accumulate(cell[:-1])
         ))
+        pattern = ordered[rhythm_rank % len(ordered)]
         for frac in pattern:
             if t >= seg_end:
                 break
@@ -120,7 +124,7 @@ def sustained_chord_costs(
 def mixed_grid(
     *, subject: WeaveLine, grid: HarmonicGrid, key: str, span_start: Fraction,
     body_end: Fraction, bar_length: Fraction, bass_base0: int, pm, seed: int,
-    band: tuple[int, int], upper_attacks: frozenset[Fraction] = frozenset(),
+    band: tuple[int, int], upper_attacks: frozenset[Fraction] = frozenset(), rhythm_rank: int = 0,
 ) -> tuple[list[Fraction], list[Fraction], list[int | None]]:
     """The ALTERNATING bass grid: odd units STATE the subject (its rhythm, its contour anchored to
     the inferred grid's own root at the unit's start -> a `figure_target` per note), even units RUN
@@ -151,10 +155,10 @@ def mixed_grid(
             if upper_attacks:
                 t = _append_run(rng=rng, t=t, seg_end=min(span_start + (unit + 1) * subj_dur, body_end),
                                 bar_length=bar_length, onsets=onsets, durs=durs, figs=figs,
-                                upper_attacks=upper_attacks)
+                                upper_attacks=upper_attacks, rhythm_rank=rhythm_rank)
         else:                                                # RUN freely (walking passagework)
             t = _append_run(rng=rng, t=t, seg_end=min(t + subj_dur, body_end),
                             bar_length=bar_length, onsets=onsets, durs=durs, figs=figs,
-                            upper_attacks=upper_attacks)
+                            upper_attacks=upper_attacks, rhythm_rank=rhythm_rank)
         unit += 1
     return onsets, durs, figs

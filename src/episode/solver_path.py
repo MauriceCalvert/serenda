@@ -368,6 +368,7 @@ def _find_path(
         # cost or choice, so the solved path is byte-identical.
         n_leap: int = 0
         n_repeat: int = 0
+        n_history: int = 0
         n_resolution: int = 0
         n_spacing: int = 0
         n_parallel: int = 0
@@ -807,7 +808,7 @@ def _find_path(
                 if new_state not in curr_cost_map or cum < curr_cost_map[new_state]:
                     if history_gate is not None and not history_gate(
                             recent_pitch_levels(pred_map=pred_map, t=t, state=prev_state, depth=t) + [cpl]):
-                        n_repeat += 1
+                        n_history += 1
                         continue
                     curr_cost_map[new_state] = cum
                     curr_pred_map[new_state] = prev_state
@@ -840,7 +841,7 @@ def _find_path(
                     leap_beyond_octave=n_leap, repeat=n_repeat,
                     suspension_resolution=n_resolution, spacing=n_spacing,
                     parallel_perfect=n_parallel, similar_leap_to_perfect=n_similar,
-                    cadence_dissonance=n_cadence,
+                    cadence_dissonance=n_cadence, history_gate=n_history,
                 ))
             return None
 

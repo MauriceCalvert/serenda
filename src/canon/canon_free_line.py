@@ -99,7 +99,8 @@ def _solve_range(*, span: list[int], line: FreeLine) -> tuple[int, int]:
 
 def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid: HarmonicGrid,
                     metre: tuple[int, int], solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
-                    history_gate: Callable[[list[int]], bool] | None = None) -> list[Placed]:
+                    history_gate: Callable[[list[int]], bool] | None = None,
+                    refusal: list[str] | None = None) -> list[Placed]:
     """The free line under/among *fixed* (all of it gate-checked by `solve_voice`); an unsolvable line is a loud
     refusal (A005/D008, no fallback)."""
     pm = key_pos_midi(line.key)
@@ -133,10 +134,14 @@ def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid
         **({} if history_gate is None else {"history_gate": history_gate}),
         **({} if free.avoid is None else {"forbidden_degrees": list(free.avoid)}),
         **({} if free.beats is None else {"beat_octaves": list(free.beats)}))
-    assert result is not None and len(result.pitch_levels) == len(rhythm), (
+    message: str = (
         f"no {line.prov} line solves against the fixed lines over {onsets[0]}..{onsets[-1]} in {line.key}; widen "
         f"the register or the progression -- no fallback (fix at source, A005/D008). The search emptied at "
         f"{deaths[0] if deaths else 'no reported column'}")
+    if result is None and refusal is not None:
+        refusal.append(message)
+        return []
+    assert result is not None and len(result.pitch_levels) == len(rhythm), message
     positions: list[int] = [line.base0 + pl for pl in result.pitch_levels]
     spelled: list[int] = spell_line(midis=[pm(pos) for pos in positions], onsets=onsets, grid=grid)
     return [Placed(pitch=spelled[i], onset=onsets[i], duration=free.durations[i], voice=line.voice,

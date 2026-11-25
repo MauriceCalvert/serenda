@@ -13,6 +13,7 @@ render-time re-solve can no longer disagree with the grid the plan was built on.
 """
 
 import random
+from dataclasses import replace
 from common.domain_register import RegisterFrame
 from fractions import Fraction
 from pathlib import Path
@@ -40,7 +41,7 @@ from canon.canon_harmonic_coverage import trace_harmonic_coverage
 from canon.canon_map import planned_crossing_pairs
 from canon.canon_schedule import key_spans
 from canon.canon_solution import CanonSolution
-from weave.weave_note import to_notes
+from weave.weave_note import Placed, to_notes
 
 def _canon_journey_bounds(brief: ResolvedBrief) -> JourneyBounds:
     """Leave time for a subject and its delayed answer in the middle key."""
@@ -140,6 +141,11 @@ class CanonEngineModel(ImitativeModel):
         grid = self._grid(
             brief=brief, spec=spec, sol=sol, cadences=cadences, key_journey=key_journey,
             body_end=body_end, total_bars=total_bars, bl=bl, tracer=tracer)
+        if any(v.kind == "free" for v in spec.voices):
+            bass = self._plan_bass(
+                brief=brief, pair=pair, scoring=scoring, sol=sol, grid=grid,
+                body_end=body_end, bl=bl, tracer=tracer)
+            sol = replace(sol, bass=tuple(bass))
         # Keep the body's span boundaries for checker and phrasing. The grid already
         # carries the actual harmony, including chromatic roots and changing local keys.
         figs = [FigurationSpec(
@@ -177,6 +183,28 @@ class CanonEngineModel(ImitativeModel):
             metre=brief.metre, body_end=body_end, cadences=cadences, total=total_bars * bl,
             stations=tuple(((bar - 1) * bl, key) for bar, key in key_journey))
 
+    def _plan_bass(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair, scoring: Scoring,
+        sol: CanonSolution, grid: HarmonicGrid, body_end: Fraction, bl: Fraction, tracer: Tracer,
+    ) -> list[Placed]:
+        spec = brief.canon_spec
+        assert spec is not None
+        (bass_voice,) = (voice.voice for voice in spec.voices if voice.kind == "free")
+        images = [voice.map for voice in spec.voices if voice.kind == "image"]
+        delays = [int(mapping.delay / bl) for mapping in images]
+        refusals: list[str] = []
+        for rhythm_rank in range(3):
+            bass = solve_free_voice(
+                pair_placed=list(sol.placed), subject=subject_line(pair), grid=grid, key=brief.home_key,
+                metre=brief.metre, bar_length=bl, body_end=body_end, seed=brief.seed,
+                bass_band=scoring.voice_compass()[bass_voice], bass_voice=bass_voice,
+                enter_bar=max(delays) + 1, tracer=tracer,
+                complementary=not any(mapping.inversion for mapping in images),
+                rhythm_rank=rhythm_rank, refusal=refusals)
+            if bass:
+                return bass
+        assert False, f"Canon bass planning exhausted its rhythms: {' | '.join(refusals)}"
+
     def render_model_body(
         self, *, brief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
         scoring: Scoring, bar_length: Fraction, tracer: Tracer,
@@ -191,26 +219,10 @@ class CanonEngineModel(ImitativeModel):
         assert isinstance(sol, CanonSolution), (
             f"the plan carries no solved canon ({sol!r}); `build_spans` rehearses the pair once and "
             f"stores it, because the harmonic grid is inferred from the notes it sounds")
-        placed = list(sol.placed)
-        # The free bass (accompanied canon, R-5): composed under the fixed pair by the episode
-        # counterpoint solver, carrying the planned harmonic journey the octave pair cannot
-        # (canon_bass). It is a FREE voice -- gate-checked, not derived -- so the strict
-        # derivation invariant below (image voices only) is untouched.
-        free = [v.voice for v in spec.voices if v.kind == "free"]
-        if free:
-            assert len(free) == 1, "Stage 4 composes exactly one free bass"
-            image_delay_bars = [int(v.map.delay / bar_length)
-                                for v in spec.voices if v.kind == "image"]
-            placed += solve_free_voice(
-                pair_placed=list(sol.placed), subject=subject_line(pair),
-                grid=plan.harmonic_grid, key=brief.home_key,
-                metre=brief.metre, bar_length=bar_length, body_end=body_end, seed=brief.seed,
-                bass_band=scoring.voice_compass()[free[0]], bass_voice=free[0],
-                enter_bar=max(image_delay_bars) + 1, tracer=tracer,
-                complementary=not any(v.map.inversion for v in spec.voices if v.kind == "image"))
-        notes = to_notes(placed, brief.home_key)
-        if free:
-            trace_harmonic_coverage(notes=notes, grid=plan.harmonic_grid, tracer=tracer, bass_voice=free[0])
+        notes = to_notes([*sol.placed, *sol.bass], brief.home_key)
+        if sol.bass:
+            trace_harmonic_coverage(
+                notes=notes, grid=plan.harmonic_grid, tracer=tracer, bass_voice=sol.bass[0].voice)
         # Re-derive per journey station: the same schedule the solve keyed by (built from the same
         # aligned key journey and body_end), so the invariant re-mints each span in its local key and
         # a mismatched seam fails LOUDLY here rather than shipping (design section 11.3).
@@ -223,5 +235,5 @@ class CanonEngineModel(ImitativeModel):
             f"the solver minted every image voice via canon_image, so a breach is a seam bug")
         tracer.trace_decision(
             f"canon_engine: solved {len(sol.generators['dux'].degrees)}-note generator, "
-            f"{sol.nodes} nodes, {len(notes)} notes ({len(free)} free bass)")
+            f"{sol.nodes} nodes, {len(notes)} notes ({int(bool(sol.bass))} free bass)")
         return notes

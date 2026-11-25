@@ -1621,6 +1621,8 @@ seam from the fixed lines. A delayed image crossing the seam uses pitches common
 and sounding keys. The bass can choose a nearby opening chord tone and must satisfy the same
 chromatic warrant as the piece checker. The canon body span records its extent, with the harmonic
 grid carrying its local keys and chord roots.
+The planner tests the bass rhythm and pitch together against the fixed images, keeping the
+first complete legal accompaniment on the canon plan. Rendering reads that accompaniment.
 
 **The corpus** (`canonical.db`, leaders of BWV 988/9, 12, 15, 21, 1080 *per augmentationem in
 contrario motu* and 1086, measured 2026-11-25):
