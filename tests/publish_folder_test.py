@@ -71,6 +71,13 @@ def check_the_brief_passes_back_the_subject_library_its_pin_came_from(tmp_path: 
     assert (brief["subject_stem"], brief["subject_library"]) == ("import_x_00", "imported")
 
 
+def check_the_brief_passes_back_the_named_tune(tmp_path: Path) -> None:
+    path = tmp_path / "x.brief"
+    path.write_text(_BRIEF + "tune: scarborough4\n", encoding="utf-8")
+    brief, _, _ = pf._brief_dict(path)
+    assert brief["tune"] == "scarborough4"
+
+
 def _resolved_length(tmp_path: Path, text: str) -> int:
     """The subject length the REAL resolver gives the brief ``_brief_dict`` projects from ``text``."""
     from brief.brief_resolver import resolve
