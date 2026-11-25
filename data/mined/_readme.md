@@ -244,6 +244,11 @@ a slice across a rebuild. (Earlier wording here — "re-running a slice overwrit
 
 ## Tools that write into a slice folder
 
+(Outside the pipeline and its `mine_*.py` family: `chaconne/source_fingerprint.yaml` is written by
+`tools/corpus/mine_source_fingerprint.py`, hashed runs of the study source's top line for the `source_copy` gate,
+no notes. Its slice is the grammar slice that names it, `data/grammars/chaconne/similarity.yaml`;
+`docs/Tier3_Design/chaconne/_readme.md` §8.10.)
+
 Beside the pipeline's own twelve phases, these `tools/mine_*.py` write one file each into
 `data/mined/<slice>/`. Every one but the last row takes `--slice` as an ARGUMENT and names no genre (M010),
 and every one stamps its corpus through `analysis.io.corpus_provenance` (`stamp_of`). Most write their head

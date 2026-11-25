@@ -1,0 +1,118 @@
+# The GROUND of a chaconne statement (docs/Tier3_Design/chaconne/_readme.md S3.2).
+#
+# A ground is a BASS PATH: eight windows per statement, each value the bass's semitones above the tonic of the
+# statement's mode. Even windows are beats 2-3 of a bar, odd windows the downbeat after them, so window 7 is the
+# cadence downbeat. The path is the bass the line implies: harmony.yaml derives the chord over each window, and
+# the line sounds each window's bass as its lowest note (figure.yaml `bass_onset`).
+#
+# Each family is a POOL of measured paths, each option the path of one statement of the source (its witness)
+# or, where ruling C4 admits it, a path the inspiration sources suggest. `modes` names the modes an option
+# serves: a path that uses the third, sixth or seventh of one mode serves that mode alone; a path built on the
+# tonic, the dominant and chromatic steps serves both.
+#
+# Every option ends on the tonic: the source cadences on it in 54 of 64 statements, and the ten others hand
+# their cadence to the next statement, which a sixteen-statement plan has no room to do.
+schema_version: 1
+
+rulings:
+  C4:
+    date: '2026-11-25'
+    ruling: >-
+      "use 2nd sources for inspiriation" -- the form, the ground families and the arc rest on the one
+      solo-string chaconne; the choral chaconne and the organ passacaglia may suggest variants
+  C-arc:
+    date: '2026-11-25'
+    ruling: >-
+      "Yes, start S1", answering "Is the 16-statement arc right, so S1 can start?" -- the arc of
+      chaconne/_readme.md S7 as proposed
+
+windows:
+  value: 8
+  witnesses: ["BWV 1004/5, the half-bar windows of chaconne/_readme.md S2"]
+  door: ruling
+  ruled: C4
+
+cadence:
+  value: {window: 7, degree: 0}
+  witnesses: ["BWV 1004/5, tonic on the cadence downbeat in 54 of 64 statements"]
+  door: ruling
+  ruled: C4
+
+families:
+  # T, the theme bass: the tonic held, the leading tone back to it, then down to the dominant.
+  T:
+    - value: {modes: [minor], path: [0, 0, 11, 0, 8, 5, 7, 0]}
+      witnesses: ["BWV 1004/5 statements 1, 2, 32 and 63"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [minor], path: [3, 0, 11, 0, 5, 7, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 3 bars 9-13"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [major], path: [0, 11, 7, 9, 5, 7, 11, 0]}
+      witnesses: ["BWV 1004/5 statement 34 bars 133-137, the major section's own theme"]
+      door: ruling
+      ruled: C4
+  # L, the lament on the downbeats: the descending tetrachord from the tonic to the dominant.
+  L:
+    - value: {modes: [minor], path: [0, 10, 10, 8, 8, 7, 11, 0]}
+      witnesses: ["BWV 1004/5 statement 53 bars 209-213"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [minor], path: [0, 10, 10, 8, 8, 10, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 18 bars 69-73"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [major], path: [0, 11, 7, 9, 5, 7, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 36 bars 141-145"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [major], path: [0, 11, 2, 9, 9, 7, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 40 bars 157-161"]
+      door: ruling
+      ruled: C4
+  # C, the chromatic descent from the tonic to the dominant.
+  C:
+    - value: {modes: [minor, major], path: [0, 11, 10, 9, 8, 7, 11, 0]}
+      witnesses: ["BWV 1004/5 statement 5 bars 17-21"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [minor, major], path: [0, 11, 10, 9, 8, 7, 5, 0]}
+      witnesses: ["BWV 1004/5 statement 9 bars 33-37"]
+      door: ruling
+      ruled: C4
+  # R, the rising ground: from the tonic up to the dominant.
+  R:
+    - value: {modes: [minor], path: [0, 0, 0, 3, 4, 6, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 28 bars 109-113"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [minor], path: [0, 2, 2, 3, 3, 5, 7, 0]}
+      witnesses: ["BWV 150/7 bars 1-4, the rising ground 1-2-3-4-5"]
+      door: ruling
+      ruled: C4
+      note: the inspiration source's rising ground, set in this file's eight windows; ruling C4 admits it
+    - value: {modes: [major], path: [0, 2, 4, 5, 6, 7, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 49 bars 193-197"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [major], path: [0, 7, 0, 5, 6, 7, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 50 bars 197-201"]
+      door: ruling
+      ruled: C4
+  # P, the pedal: one degree held under a moving voice.
+  P:
+    - value: {modes: [minor, major], path: [7, 7, 7, 7, 7, 7, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 43 bars 169-173, the dominant pedal"]
+      door: ruling
+      ruled: C4
+    - value: {modes: [major], path: [0, 0, 0, 0, 0, 2, 4, 0]}
+      witnesses: ["BWV 1004/5 statement 44 bars 173-177, the tonic pedal"]
+      door: ruling
+      ruled: C4
+  # H, the hinge: the chromatic descent from the flat seventh to the dominant that turns into the parallel mode.
+  H:
+    - value: {modes: [minor, major], path: [10, 9, 8, 7, 7, 6, 7, 0]}
+      witnesses: ["BWV 1004/5 statement 33 bars 129-133"]
+      door: ruling
+      ruled: C-arc

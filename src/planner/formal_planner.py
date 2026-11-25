@@ -303,6 +303,7 @@ def _finalize_plan(
         canon=spans.canon,
         crossing_exempt_pairs=spans.crossing_exempt_pairs,
         line=spans.line,
+        line_grips=spans.line_grips,
         owner_schedule=spans.owner_schedule,
         presence_rests=spans.presence_rests,
         metric_groupings=spans.metric_groupings,

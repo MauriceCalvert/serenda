@@ -98,6 +98,9 @@ class FormalPlan:
     # planned it with the grid so the grid can carry what it sounds, and the render only emits it. Empty
     # for every Form whose render lays its own surface.
     line:               tuple[LineNote, ...] = ()
+    # The planned line's GRIP tones, carried from `PlanSpans.line_grips`: each struck with the line note at its onset
+    # and duration (`emission.grip_emit`). Empty for every line that stops no string.
+    line_grips:         tuple[LineNote, ...] = ()
     # WHO carries the running figure in every body bar, and why (prelude_voices.md S4.4), carried
     # from `PlanSpans.owner_schedule`: the spun-path Forms plan it before any span exists, and every
     # span's `lead_part` is its owner. None for every Form that plans none (RQ4).

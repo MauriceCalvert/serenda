@@ -44,6 +44,10 @@ Florentine, Mary, Søren Buus, and Torben Poulsen. 1996. “Temporal Integration
 
 Fletcher, Neville H. 1976. “Transients in the Speech of Organ Flue Pipes – A Theoretical Study.” *Acustica* 34, 224–233. [Author's copy](https://www.phys.unsw.edu.au/music/people/publications/Fletcher1976c.pdf)
 
+## gjerdingen-2007-galant-style
+
+Gjerdingen, Robert O. 2007. *Music in the Galant Style*. New York: Oxford University Press. The partimento rules, the rule of the octave among them, are summarised for this project in [partimenti_rule_of_octave.md](partimenti_rule_of_octave.md).
+
 ## itu-2023-bs1770-true-peak
 
 International Telecommunication Union. 2023. *Algorithms to Measure Audio Programme Loudness and True-Peak Audio Level*. Recommendation ITU-R BS.1770-5, annexes 1 and 2. [Recommendation](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I)
@@ -55,3 +59,7 @@ Lampis, Alessio, Alexander Mayer, and Vasileios Chatziioannou. 2024. “Assessin
 ## linuxsampler-sfz-opcodes
 
 LinuxSampler Project. *SFZ support and opcode reference*. [Opcode implementation table](https://linuxsampler.org/sfz/) and [sequence position](https://doc.linuxsampler.org/sfz/seq_position_Opcode/).
+
+## rosand-1979-descending-tetrachord
+
+Rosand, Ellen. 1979. “The Descending Tetrachord: An Emblem of Lament.” *The Musical Quarterly* 65, no. 3, 346–359.

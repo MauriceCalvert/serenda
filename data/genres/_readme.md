@@ -141,10 +141,12 @@ block, the key and the legal set:
 
 ### Solo-line Form (`form: solo_line`)
 
-Two genres stand on it, both on the `passage` line engine: `violin_prelude` (V1 of
+Three genres stand on it. Two take the `passage` line engine: `violin_prelude` (V1 of
 `docs/Tier3_Design/violin_prelude.md` S11, its four gate seeds pre-registered by S11.12) and `suite_solo` (the `cello_prelude` preset, C1 of
 `docs/Tier3_Design/cello_prelude_passage.md`, its four gate seeds pre-registered by §7.13). The cello's first engine,
-the weave, was deleted when the cello moved onto the passage engine (§5.5).
+the weave, was deleted when the cello moved onto the passage engine (§5.5). The third, `chaconne`, takes the
+`ground_line` engine: sixteen statements over an implied harmonic ground, planned from the slice `chaconne`
+(`docs/Tier3_Design/chaconne/_readme.md` §8). It derives its harmony from its own slice and names no `walk_grammar`.
 
 - `plan_models` — the SLICE the line engine plans from: its AUTHORED rule files under `data/grammars/<slice>/`,
   `frame.yaml` and `passages.yaml`, every value a record with witnesses from two pieces or a door tagged with its
@@ -162,7 +164,7 @@ the weave, was deleted when the cello moved onto the passage engine (§5.5).
   family may walk on another family's grammar while its plan stays its own
   (`docs/Tier3_Design/violin_prelude.md` S11.7): both preludes name the shared `bowed_prelude` slice
   (`docs/Tier3_Design/cello_prelude_passage.md` S5.3), PROVISIONAL for the violin (it carries no violin-mined
-  number). Required by the engine, which refuses without it. One directory name, refused if it is a path
+  number). Required by the passage engine, which refuses without it. One directory name, refused if it is a path
   (`brief/brief_slice.py`).
 - The weave's hold dial, the genre key that named how many consecutive figure windows its line held its principal
   figure (#0513), is RETIRED with the weave: a genre file or a stale brief that still sets it is refused with the

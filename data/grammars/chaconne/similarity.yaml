@@ -1,0 +1,31 @@
+# The SIMILARITY GATE against the source (docs/Tier3_Design/chaconne/_readme.md S8.6).
+#
+# A token is one move of the line's top note from one onset to the next: (semitones, inter-onset time in
+# quarters), defined once in `checker/source_similarity.py`. A composed chaconne whose token sequence shares `run` consecutive tokens with the
+# source's is refused as a checker ERROR. The length is CALIBRATED on the source's own family: across the 72
+# other movements of the twelve solo-string works, the longest run any of them shares with the source is 11
+# tokens (one movement reaches 11, seven reach 9), the scales and arpeggios the idiom holds in common. Twelve is
+# the shortest run that only a copy reaches.
+#
+# The gate reads a FINGERPRINT of the source (S8.6: hashed runs of twelve tokens, built and re-calibrated by
+# tools/corpus/mine_source_fingerprint.py), never the source's notes. Its `run` must equal this file's.
+schema_version: 1
+
+rulings:
+  C4:
+    date: '2026-11-25'
+    ruling: >-
+      "use 2nd sources for inspiriation" -- the form, the ground families and the arc rest on the one
+      solo-string chaconne; the choral chaconne and the organ passacaglia may suggest variants
+
+run:
+  value: 12
+  witnesses: ["BWV 1002/4 shares 11 tokens", "BWV 1003/1 shares 9", "BWV 1006/5 shares 9", "BWV 1008/7 shares 9"]
+  note: the longest shared run over every other solo-string movement is 11; the gate's run is one more
+
+# Where the fingerprint lives, relative to the repository root.
+fingerprint:
+  value: data/mined/chaconne/source_fingerprint.yaml
+  witnesses: ["BWV 1004/5 2314 tokens, 2249 distinct runs of twelve"]
+  door: ruling
+  ruled: C4

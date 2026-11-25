@@ -85,6 +85,10 @@ check that has never rejected anything is visibly untested.
 - `repetition.py`, `repetition_scan.py` — the repetition gate: warn before an audition when a
   piece collapses into a literal loop. An identical note-set recurring three or more times is
   an error, not a texture; pedals are exempt.
+- `source_similarity.py` — the `source_copy` ERROR (`docs/Tier3_Design/chaconne/_readme.md` §8.6, §8.10): a
+  composed top line may not sound a run of its genre's study source. Holds the one token (interval, inter-onset time
+  in quarters) and run hash the fingerprint tool shares, the fingerprint loader, and `similarity_faults`, which the
+  final gate appends beside the hand-reach faults (`driver_similarity` finds the fingerprint a slice names).
 - `repetition_pedal.py` — P1 (D019, violin_prelude.md S11.8): in an unaccompanied BOWED line, a
   literal run that re-strikes an open string on one fixed onset of every beat, over a chain of
   at least `_MIN_LOOP_BARS` whole bars, and holds fewer than two whole bars itself, is Bach's

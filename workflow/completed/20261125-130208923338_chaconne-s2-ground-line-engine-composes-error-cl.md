@@ -1,0 +1,7 @@
+## 2026-11-25 (13:02) — Chaconne S2: ground_line engine composes error-clean
+
+S2 of the solo string chaconne on s/chaconne: the ground_line line engine (8 modules, each within M008), registered beside passage; genre data/genres/chaconne.yaml and occasion chaconne; PlanSpans/FormalPlan gain line_grips so double stops ride the grip channel (empty for every other genre).
+Compose Dm seed 1000 violin: 65 bars, 640 notes, 0 errors, 1 warning (bar_shape_repeat bar 33). Predictions held: sections Dm 1-33 / D 33-53 / Dm 53-65, statement 16 = statement 1, high points G6 (st 6) and F#6 (st 11), every cadence on D, range G3-G6, 64 double stops, all durations legal. No reprise exemption needed.
+Changed at cause: sextuplets have no legal duration (L006) -> statement 15 in demisemiquavers, loader refuses illegal rates; ordinary ceiling now +6 over the top open string (viola room); harmony rule order (leading tone before chromatic descent, descent stops at the dominant); arpeggiation top moves per beat (first compose tripped literal_repeat bars 26-27).
+Tests: 35 pass (loader, harmony incl. hand-derived theme and lament, piece-free valve; valve now counts a walk slice only where a genre names one).
+Delivered d:\downloads\serenda\chaconne_Dm_1000.mid (unhumanised). Owed: rolled triple/quad stops, similarity fingerprint gate, a solo viola consort, and the plan question of repeated lament paths (st 3-5, 7 drew the same bass).

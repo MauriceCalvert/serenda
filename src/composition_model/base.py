@@ -105,6 +105,9 @@ class PlanSpans:
     # The planned line (cello_prelude.md S8.14), handed to `FormalPlan.line`. Empty for every Form
     # that lays its surface at render time instead of planning it.
     line: tuple[LineNote, ...] = ()
+    # The planned line's GRIP tones (chaconne/_readme.md S8.3): a double stop's second note, struck and released with
+    # the line note at its onset. Handed to `FormalPlan.line_grips`; empty for every line that stops no string.
+    line_grips: tuple[LineNote, ...] = ()
     # WHO carries the running figure in every body bar, and why (prelude_voices.md S4.4), handed to
     # `FormalPlan.owner_schedule`: planned by the spun-path Forms (device_schedule's period_pair,
     # prelude_arch's even_split). None for every Form that plans no owner schedule.

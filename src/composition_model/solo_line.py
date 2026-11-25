@@ -137,7 +137,10 @@ class SoloLineModel(CompositionModel):
         """The planned line, emitted (S8.14): the plan drew every note, so nothing is decided here (A005)."""
         assert plan.line, f"{self.name}: the plan carries no line; `build_spans` draws it before the render"
         raw: RawVoices = {SOLO_VOICE: [(n.onset, n.duration, n.midi, n.degree) for n in plan.line]}
-        notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=plan.harmonic_grid)
+        # A double stop's second note rides the grip channel, struck with its line note (none on a line with no stop).
+        grips: RawVoices = {SOLO_VOICE: [(n.onset, n.duration, n.midi, n.degree) for n in plan.line_grips]}
+        notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=plan.harmonic_grid,
+                                           grips=grips if plan.line_grips else None)
         # Every note carries the key its degree was read in, stamped off the SAME slot the line was
         # planned against (#0179): the speller reads it and never re-derives a key.
         return [

@@ -1,0 +1,29 @@
+# The solo string chaconne (docs/Tier3_Design/chaconne/_readme.md S8).
+#
+# One sounding line over an implied harmonic ground, sixteen four-bar statements in 3/4 that enter on beat 2: the
+# home mode, the parallel mode, the home mode, the opening statement returning to close. The `solo_line` Form's
+# `ground_line` engine plans every statement's ground and harmony from the rule slice `data/grammars/chaconne/`,
+# holds the plan against the instrument and writes the line left to right. Every musical decision is a record
+# there; nothing musical is decided here.
+#
+# Any key (ruling C3) and any solo string (ruling C2): `--home-key` picks the key and `--consort` the instrument;
+# every pitch rule counts from the instrument file's open strings and compass.
+occasion:            chaconne
+form:                solo_line
+idiom:               broken_chord
+
+voice_count:         1
+harmonic_rhythm:     bar
+# The slice the engine plans from (form, ground, harmony, texture, figure and similarity rules).
+plan_models:         chaconne
+line_engine:         ground_line
+# Unaccompanied violin by default (data/consorts/violin.yaml); `--consort cello` for the cello.
+consort:             violin
+engrave_solo:        true
+# The finest written rate is the demisemiquaver (texture.yaml `demisemiquavers`).
+base_subdivision:    32
+# The slice's own metre (form.yaml `metre`), pinned by the engine.
+metre:               [3, 4]
+scope:               extended
+default_affect:      Klage
+humanisation_intensity: 0.4

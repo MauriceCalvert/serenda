@@ -1,0 +1,119 @@
+# The RATES and TEXTURES of a chaconne statement (docs/Tier3_Design/chaconne/_readme.md S3.3, S3.5, S8.3).
+#
+# A RATE is the beat's rhythm: onset offsets inside one beat, in twelfths of a beat (a sixteenth is 3, a
+# sextuplet sixteenth 2, a demisemiquaver 1.5 and so stated in twenty-fourths). `chords` is the sarabande bar
+# itself, offsets in beats. A TEXTURE is what sounds on those onsets: chords of stopped strings, one running
+# line, chords broken across the strings, or a moving voice against a repeated open string.
+schema_version: 1
+
+rulings:
+  C2:
+    date: '2026-11-25'
+    ruling: '"any solo string."'
+  C4:
+    date: '2026-11-25'
+    ruling: >-
+      "use 2nd sources for inspiriation" -- the form, the ground families and the arc rest on the one
+      solo-string chaconne; the choral chaconne and the organ passacaglia may suggest variants
+  C-S1:
+    date: '2026-11-25'
+    ruling: >-
+      "Yes, start S1" -- the go-ahead to author S1's rule files; a value admitted under it is provisional
+      until the operator's ear, Bob or a second witness replaces it
+
+rates:
+  chords:
+    value: {unit: bar, bar: [0, 1, 2.5]}
+    witnesses: ["BWV 1004/5 statements 1, 2, 32 and 63: a beat, a dotted beat, a half beat"]
+    door: ruling
+    ruled: C4
+  dotted:
+    value: {unit: twelfth, beat: [0, 9]}
+    witnesses: ["BWV 1004/5 statements 3-6 and 53"]
+    door: ruling
+    ruled: C4
+  eighths:
+    value: {unit: twelfth, beat: [0, 6]}
+    witnesses: ["BWV 1004/5 statements 7, 9, 35-37 and 45-46"]
+    door: ruling
+    ruled: C4
+  sixteenths:
+    value: {unit: twelfth, beat: [0, 3, 6, 9]}
+    witnesses: ["BWV 1004/5 statements 10-16, 38-42 and 54-56"]
+    door: ruling
+    ruled: C4
+  demisemiquavers:
+    value: {unit: twentyfourth, beat: [0, 3, 6, 9, 12, 15, 18, 21]}
+    witnesses: ["BWV 1004/5 statements 17-19, 22 and 57"]
+    door: ruling
+    ruled: C4
+# The source's sextuplets (statements 61-62) are not a rate here: every note lasts a legal duration (L006,
+# `common.constants_duration.VALID_DURATIONS`), which holds no third of a beat, and the loader refuses a rate whose
+# notes would last an illegal one. Its last change of texture is sounded in demisemiquavers instead (S8.9).
+
+# The share of a statement's onsets that are multiple stops, by texture (S1 measurement, the modal
+# inter-onset interval of each statement): chords 0.70 over eight statements, dotted 0.46 over four, eighths
+# with chords 0.64, running lines 0.00 in 14 of 29 semiquaver statements, bariolage 0.54 and 0.73.
+stop_share:
+  chordal:
+    value: 0.7
+    witnesses: ["BWV 1004/5 the eight statements whose onsets fall a beat apart"]
+    door: ruling
+    ruled: C4
+  dotted:
+    value: 0.46
+    witnesses: ["BWV 1004/5 statements 3-6"]
+    door: ruling
+    ruled: C4
+  running:
+    value: 0.0
+    witnesses: ["BWV 1004/5 14 of the 29 statements whose modal interval is a sixteenth"]
+    door: ruling
+    ruled: C4
+  bariolage:
+    value: 0.6
+    witnesses: ["BWV 1004/5 statements 43-44 and 60"]
+    door: ruling
+    ruled: C4
+
+# Where a texture's stops fall: on every window's first onset in a chordal statement, on the beat heads of a
+# dotted statement, on the downbeats of a running statement's first and last bars.
+stop_places:
+  value: {chordal: window_onsets, dotted: beat_heads, running: [first_downbeat, cadence]}
+  witnesses: ["BWV 1004/5 chaconne/_readme.md S3.5"]
+  door: ruling
+  ruled: C4
+
+# The size of a stop: shares of 2, 3 and 4 notes among the source's 458 multiple stops, capped by what the
+# instrument file admits (its `max_simultaneous`, and the rolled chord S8.5 owes the instrument model).
+stop_sizes:
+  value: {2: 0.48, 3: 0.37, 4: 0.15}
+  witnesses: ["BWV 1004/5 218 double, 168 triple and 72 quadruple stops"]
+  door: ruling
+  ruled: C4
+
+# The SPAN of a double stop, in semitones from its lower note: the intervals the source's 218 double stops sound
+# nine or more times (205 of them); the seconds and the two spans past an octave are left out.
+stop_intervals:
+  value: [3, 4, 5, 6, 7, 8, 9, 10, 12]
+  witnesses: ["BWV 1004/5 218 double stops: 3:38 4:33 5:10 6:26 7:9 8:34 9:33 10:12 12:13"]
+  door: ruling
+  ruled: C4
+
+# The ARPEGGIATED texture: each window's chord broken across the strings in sixteenths, rising then falling,
+# its lowest note the window's bass. The source writes the chords and leaves the breaking to the player, so the
+# pattern is authored.
+arpeggiation:
+  value: {rate: sixteenths, cycle: [low, middle, high, middle]}
+  door: provisional
+  ruled: C-S1
+
+# The BARIOLAGE texture: a repeated open string against a voice moving by step, the pedal on every other onset.
+bariolage:
+  value: {rate: sixteenths, pedal_every: 2, pedal: bass, voice: step}
+  witnesses: ["BWV 1004/5 statements 43-44 bars 169-177"]
+  door: ruling
+  ruled: C4
+  note: >-
+    the pedal is the window's bass, sounded on every other onset; the moving voice walks by step above it. The
+    bass rings as an open string wherever the instrument has one at that pitch, as the source's A and D do

@@ -57,6 +57,8 @@ from driver_spans import (
 from episode.render_seam_clash import seam_neighbours
 from driver_foreground_recurrence import trace_foreground_recurrence
 from driver_reprise import _faults_to_trace
+from driver_similarity import source_fingerprint
+from checker.source_similarity import similarity_faults
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -343,9 +345,11 @@ def _gate_and_score(
     )
     # One player's hands (lane C 2026-10-03): the same reading the woven veto refuses blocks by, on the final surface;
     # and each part's own hand on a keyboard body stating no hand_span (G3d per-part reach, design S5.3).
+    # And the study source, where the genre's slice names one (chaconne/_readme.md S8.6): a copied run is an ERROR.
     faults = group_overlapping_warnings(faults + hand_reach_faults(
         notes=all_notes, metre=brief.metre, bodies=reach_bodies(scoring),
-        parts=part_reaches(scoring)))
+        parts=part_reaches(scoring))) + similarity_faults(
+        notes=all_notes, fingerprint=source_fingerprint(plan_models=brief.plan_models))
     names: VoiceNames = pairs.names(present=scoring.assignments)   # the faults' names: the parts' labels (S10.6 item 87)
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre, names=names,

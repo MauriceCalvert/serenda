@@ -1,0 +1,108 @@
+# The HARMONY over a ground window (docs/Tier3_Design/chaconne/_readme.md S8.2).
+#
+# The chord over each window is DERIVED from the bass path by the rules below, never copied from the source:
+# the source's own harmonisation is one witness of what these rules produce, and S8.2 shows the rules
+# reproducing its theme (i, V6/5, i, VI, iv, V7, i) and its chromatic lament (i, V6, v6, IV6, iv6, V) from the
+# bass alone. The tables are the RULE OF THE OCTAVE, a common figured-bass norm of the period (Gjerdingen's
+# partimento reading, docs/Tier6_Reference/partimenti_rule_of_octave.md).
+#
+# A FIGURE names intervals above the bass, read in the statement's mode on its natural scale (minor: natural
+# minor), counted from the bass's scale degree; `#` raises that interval by a semitone. An APPLIED chord is
+# a set of semitones above the bass, the dominant seventh of the next window's bass in first inversion.
+#
+# The rules apply IN ORDER; the first that matches a window decides it.
+schema_version: 1
+
+rulings:
+  C-S1:
+    date: '2026-11-25'
+    ruling: >-
+      "Yes, start S1" -- the go-ahead to author S1's rule files; a value admitted under it is provisional
+      until the operator's ear, Bob or a second witness replaces it
+
+# Where each semitone of a bass path sits on the mode's natural scale: [degree, alteration of the bass].
+# A raised degree keeps its scale position for the intervals above it.
+degrees:
+  minor:
+    value: {0: [1, 0], 1: [2, -1], 2: [2, 0], 3: [3, 0], 4: [3, 1], 5: [4, 0], 6: [4, 1], 7: [5, 0],
+            8: [6, 0], 9: [6, 1], 10: [7, 0], 11: [7, 1]}
+    door: provisional
+    ruled: C-S1
+  major:
+    value: {0: [1, 0], 1: [1, 1], 2: [2, 0], 3: [3, -1], 4: [3, 0], 5: [4, 0], 6: [4, 1], 7: [5, 0],
+            8: [6, -1], 9: [6, 0], 10: [7, -1], 11: [7, 0]}
+    door: provisional
+    ruled: C-S1
+
+rules:
+  # 1. The cadence: the tonic on the cadence downbeat, in the mode of the statement that FOLLOWS when the
+  #    section changes there (the hinge's cadence is already the parallel mode's tonic).
+  cadence:
+    value: {window: 7, figure: 5/3, mode: following}
+    witnesses: ["BWV 1004/5 statement 33 bar 133, D major after a D minor section"]
+    door: provisional
+    ruled: C-S1
+  # 2. The window before the cadence, by its scale degree: the dominant takes its seventh, the fourth degree
+  #    6/5/3 and the second #6/4/3. Any other degree falls through to the rules below.
+  approach:
+    value:
+      window: 6
+      by_degree:
+        minor: {5: 7/5/#3, 4: 6/5/3, 2: '#6/4/3'}
+        major: {5: 7/5/3, 4: 6/5/3, 2: 6/4/3}
+    door: provisional
+    ruled: C-S1
+  # 3. A pedal: four or more equal windows alternate the root position and the 6/4 above it, starting in
+  #    root position; the dominant's root position in minor raises its third.
+  pedal:
+    value: {run: 4, alternate: [5/3, 6/4], dominant: {minor: 5/#3, major: 5/3}}
+    witnesses: ["BWV 1004/5 statements 43-44 bars 169-177"]
+    door: provisional
+    ruled: C-S1
+  # 4. A leading tone: a RAISED bass, or the major mode's seventh, a semitone below the next window's bass,
+  #    takes the applied dominant seventh of the next bass in first inversion. It precedes the chromatic
+  #    descent, so the raised fourth of a descent that turns back up to the dominant is applied, not a 6/3.
+  leading_tone:
+    value: {applied: [0, 3, 6, 8]}
+    witnesses: ["BWV 1004/5 statement 1 bar 2 beats 2-3, V6/5 on the leading tone"]
+    door: provisional
+    ruled: C-S1
+  # 5. A chromatic descent: after its first window, every window of a run of descending semitone steps (repeats
+  #    allowed) takes 6/3, up to and including the first window on the dominant, which takes its root position.
+  #    A run needs `run` semitone moves; a window the run leaves on a repeat of the dominant holds it.
+  chromatic_descent:
+    value: {run: 2, figure: 6/3, dominant: {minor: 5/#3, major: 5/3}}
+    witnesses: ["BWV 1004/5 statements 5, 9 and 33"]
+    door: provisional
+    ruled: C-S1
+  # 6. A step: the rule of the octave, by direction and degree.
+  octave:
+    major:
+      ascending:
+        value: {1: 5/3, 2: 6/4/3, 3: 6/3, 4: 6/5/3, 5: 5/3, 6: 6/3, 7: 6/5/3}
+        door: provisional
+        ruled: C-S1
+      descending:
+        value: {1: 5/3, 2: 6/4/3, 3: 6/3, 4: 6/4/2, 5: 5/3, 6: '#6/4/3', 7: 6/3}
+        door: provisional
+        ruled: C-S1
+    minor:
+      ascending:
+        value: {1: 5/3, 2: '#6/4/3', 3: 6/3, 4: 6/5/3, 5: 5/#3, 6: 6/3, 7: 6/5/3}
+        door: provisional
+        ruled: C-S1
+      descending:
+        value: {1: 5/3, 2: '#6/4/3', 3: 6/3, 4: 6/#4/2, 5: 5/#3, 6: '#6/4/3', 7: 6/3}
+        door: provisional
+        ruled: C-S1
+  # 7. A leap: the stable degrees and the degrees that may take a simple triad after a leap take 5/3, the
+  #    second and seventh 6/3. A window that opens a statement counts as a leap from the previous cadence.
+  leap:
+    value: {by_degree: {1: 5/3, 2: 6/3, 3: 5/3, 4: 5/3, 5: 5/3, 6: 5/3, 7: 6/3}, dominant: {minor: 5/#3, major: 5/3}}
+    door: provisional
+    ruled: C-S1
+  # 8. A repeat: a window equal to the one before it, inside no pedal, holds that window's chord.
+  repeat:
+    value: hold
+    door: provisional
+    ruled: C-S1

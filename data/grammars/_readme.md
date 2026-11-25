@@ -7,13 +7,19 @@ mined file here) is a separate, deliberate act: re-mining a file here moves the 
 decision for *every* piece, so each file re-asserts its own published statistics at load and
 rejects a re-mine against a different population rather than adopting it silently.
 
-Three files sit at this root (two promoted grammars and one ruling); four subfolders hold their own stacks: two
-promoted (`device_schedule/`, `bowed_prelude/`) and two authored (`cello_prelude/`, `violin_prelude/`).
+Six files sit at this root; this map describes three of them (two promoted grammars and one ruling), and
+`chromatic_routes.yaml`, `organ_opening_handoffs.yaml` and `organ_prize_toccata.yaml` are described by the designs
+that read them. Five subfolders hold their own stacks: two promoted (`device_schedule/`, `bowed_prelude/`) and three
+authored (`cello_prelude/`, `violin_prelude/`, `chaconne/`).
 
 ## Map
 
 - **`device_schedule/`** — the live device-schedule grammars, figure-realisation recipes and cell
   vocabularies for the schedule Forms (preludes, motion_preludes, inventions). See its `_readme.md`.
+- **`chaconne/`** — the solo string chaconne's FORM, GROUND, HARMONY, TEXTURE, FIGURE and SIMILARITY rules,
+  for the `solo_line` Form's `ground_line` engine (`docs/Tier3_Design/chaconne/_readme.md` §8). AUTHORED from
+  the one solo-string chaconne in the corpus, every value a record through a door tagged with the operator's
+  ruling; loaded and cross-checked by `composition_model/ground_line_rules.py`. See its `_readme.md`.
 - **`bowed_prelude/`** — the bowed solo preludes' SHARED harmony, `walk_free.yaml` (the hand-read free walk
   and applied-dominant shares of BWV 1007/1-1009/1), which every `solo_line` genre names as its
   `walk_grammar:`; promoted verbatim from `data/mined/cello_preludes/census.yaml` and re-proved by

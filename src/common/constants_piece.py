@@ -111,6 +111,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "range",                  # voice outside instrument range
     "ground_mismatch",       # the realised ground disagrees with the formal plan
     "literal_repeat",         # same set of notes repeated identically 3+x (ruling 2026-07-11)
+    "source_copy",            # a run of the line matches the genre's study source (chaconne/_readme.md S8.6)
     "span_boundary",       # R016
     "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
     "cross_relation",         # R014 class 4 (v1_3_plan item 6)
@@ -176,6 +177,10 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "final_sonority",
     "ground_mismatch", # a planned ground did not sound exactly
     "literal_repeat",   # a set of notes played identically 3+x in a row (ruling 2026-07-11)
+    # A run of the top line's moves that the genre's study source also sounds (chaconne/_readme.md S8.6): the run
+    # is one token longer than any the source shares with the 72 other solo-string movements, so only a copy
+    # reaches it. Composing from a named piece is what R10 forbids.
+    "source_copy",
     # #0491. CATEGORICAL over the rule's own spec family (BWV 1007/1008/1009): a stopped pitch
     # sounds three times running 0 of 2283 onsets, and no pitch sounds four times running 0 of
     # 2283. An error tier is what this checker reserves for what Bach essentially never does, and

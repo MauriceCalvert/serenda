@@ -1,0 +1,149 @@
+# The FORM of a chaconne on the solo line (docs/Tier3_Design/chaconne/_readme.md S3.1, S7, S8).
+#
+# AUTHORED from the S0 measurement of one movement. Every decision is a RECORD -- a `value` with its
+# provenance -- held by `composition_model/solo_line_frame_records.py`: a single-movement value enters
+# through `door: ruling`, tagged with the operator's ruling that admitted it, and every ruling is quoted with
+# its date in the `rulings:` header below. `witnesses`, `rulings` and `note` are PROVENANCE: a generator draws
+# from `value` alone (the piece-free valve, tests/analysis/solo_line_rules_piece_free_test.py).
+#
+# A STATEMENT is four bars of 3/4 that enter on beat 2 and cadence on the next downbeat. Statement k spans
+# beat 2 of bar 4k-3 to beat 1 of bar 4k+1; the last statement's cadence is the final chord.
+schema_version: 1
+
+rulings:
+  C1:
+    date: '2026-11-25'
+    ruling: '"64 bars." -- the chaconne is sixteen statements long'
+  C2:
+    date: '2026-11-25'
+    ruling: '"any solo string."'
+  C3:
+    date: '2026-11-25'
+    ruling: '"any key."'
+  C4:
+    date: '2026-11-25'
+    ruling: >-
+      "use 2nd sources for inspiriation" -- the form, the ground families and the arc rest on the one
+      solo-string chaconne; the choral chaconne and the organ passacaglia may suggest variants
+  C-arc:
+    date: '2026-11-25'
+    ruling: >-
+      "Yes, start S1", answering "Is the 16-statement arc right, so S1 can start?" -- the arc of
+      chaconne/_readme.md S7 as proposed
+
+metre:
+  value: [3, 4]
+  witnesses: ["BWV 1004/5"]
+  door: ruling
+  ruled: C4
+  note: the sarabande metre, the second beat stressed; the choral chaconne's 3/2 is the same pulse at twice the length
+
+statement:
+  bars:
+    value: 4
+    witnesses: ["BWV 1004/5 bars 1-257, all 64 statements"]
+    door: ruling
+    ruled: C4
+  entry_beat:
+    value: 2
+    witnesses: ["BWV 1004/5 bar 1 beat 2, the theme's first onset"]
+    door: ruling
+    ruled: C4
+  count:
+    value: 16
+    door: ruling
+    ruled: C1
+    note: sixteen statements of four bars, beat 2 of bar 1 to the final downbeat of bar 65
+
+# The three sections by MODE: the home mode, the parallel mode, the home mode again. The counts are the
+# measured shares 52/30/19 of sixty-four statements, scaled to sixteen.
+sections:
+  value:
+    - {mode: home, statements: 8}
+    - {mode: parallel, statements: 5}
+    - {mode: home, statements: 3}
+  witnesses: ["BWV 1004/5 statements 1-33 minor, 34-52 major, 53-64 minor"]
+  door: ruling
+  ruled: C-arc
+
+# The last statement sounds the first again, note for note, and its cadence is the piece's last chord.
+reprise:
+  value: {statement: 16, sounds: 1}
+  witnesses: ["BWV 1004/5 statement 63 bars 249-253 = statement 1 bars 1-5, Jaccard 1.00"]
+  door: ruling
+  ruled: C-arc
+
+# The ARC, one row per statement: its section's rate of motion, its texture, and the ground family it is
+# drawn from (ground.yaml), in the statement's own mode. The rows pair (S3.4: rhythm
+# shared 0.93 within a pair, 0.76 across), each section opening in chords and returning to them.
+arc:
+  value:
+    - {statement: 1, rate: chords, texture: chordal, family: T}
+    - {statement: 2, rate: chords, texture: chordal, family: T}
+    - {statement: 3, rate: dotted, texture: chordal, family: L}
+    - {statement: 4, rate: eighths, texture: running, family: L}
+    - {statement: 5, rate: sixteenths, texture: running, family: L}
+    - {statement: 6, rate: demisemiquavers, texture: running, family: C, high_point: first}
+    - {statement: 7, rate: chords, texture: arpeggiated, family: L}
+    - {statement: 8, rate: chords, texture: chordal, family: H}
+    - {statement: 9, rate: chords, texture: chordal, family: T}
+    - {statement: 10, rate: eighths, texture: chordal, family: L}
+    - {statement: 11, rate: sixteenths, texture: running, family: R, high_point: second}
+    - {statement: 12, rate: sixteenths, texture: bariolage, family: P}
+    - {statement: 13, rate: chords, texture: chordal, family: L}
+    - {statement: 14, rate: sixteenths, texture: running, family: L}
+    - {statement: 15, rate: demisemiquavers, texture: running, family: L}
+    - {statement: 16, rate: chords, texture: chordal, family: T}
+  witnesses: ["BWV 1004/5 statements 1-64, the rate ladder of chaconne/_readme.md S3.3"]
+  door: ruling
+  ruled: C-arc
+  note: >-
+    statement 8 is the HINGE (family H), the chromatic descent to the dominant that turns into the parallel
+    mode, as the source's statement 33; statement 16 is the reprise, so its family is T by construction
+
+# The HIGH POINTS: the apex pitch of each, as semitones BELOW the top of the instrument's compass (its
+# instrument file's `range`). The source peaks at G6 at the end of its first acceleration (statement 22) and at
+# F#6 in the major (statement 40), against a violin compass topped at C7. Measured from the ceiling, the rule
+# lands inside every string's compass (S8.5); measured from the highest open string it overshoots the viola's.
+high_points:
+  first:
+    value: 5
+    witnesses: ["BWV 1004/5 statement 22 bars 85-89, G6"]
+    door: ruling
+    ruled: C2
+  second:
+    value: 6
+    witnesses: ["BWV 1004/5 statement 40 bars 157-161, F#6"]
+    door: ruling
+    ruled: C2
+
+# Where a high point sounds inside its statement: on the first beat of this window, the note after the bass.
+apex_window:
+  value: 4
+  door: provisional
+  ruled: C-arc
+  note: window 4 opens the statement's third bar, the middle of its rise to the cadence
+
+# The lowest pitch of the piece is the instrument's lowest open string (the source's G3 throughout).
+floor:
+  value: lowest_open_string
+  witnesses: ["BWV 1004/5, G3 = 55 in statements 1-64"]
+  door: ruling
+  ruled: C2
+
+# The CEILING of a statement with no high point, as semitones ABOVE the instrument's highest open string: the
+# median of the source's 64 statement maxima is A#5 (82), six above its E string. Measured from the compass top
+# instead, it would leave a viola (compass topped at A5) too little room above its bass.
+ceiling:
+  value: 6
+  witnesses: ["BWV 1004/5 the 64 statement maxima, median 82"]
+  door: ruling
+  ruled: C2
+
+# The BASS REGISTER: every window's bass sits in the octave above the floor, so the implied bass keeps one register
+# while the line above it ranges (the source's window minima lie in G3-F#4 in 421 of its 512 windows).
+bass_octave:
+  value: 12
+  witnesses: ["BWV 1004/5 the 512 window minima, 421 in G3-F#4"]
+  door: ruling
+  ruled: C2

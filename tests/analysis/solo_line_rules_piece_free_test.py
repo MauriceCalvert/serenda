@@ -86,15 +86,18 @@ def _hits(slice_name: str, name: str) -> list[str]:
     return list(_named_pieces(doc, trail=f"{slice_name}/{name}", inside_a_value=False, piece=_piece(slice_name)))
 
 
-# The genre keys that name a grammar slice a solo line reads: its plan's and its walk's.
+# The genre keys that name a grammar slice a solo line reads: its plan's, which every solo line has, and its
+# walk's, which only an engine that walks the harmony reads (the passage engine refuses a genre without one; the
+# ground-line engine derives its harmony from its own slice and names none).
 _SLICE_KEYS: tuple[str, ...] = ("plan_models", "walk_grammar")
+_PLAN_KEY = "plan_models"
 
 
 def _read_slices(genres: list[Any]) -> set[str]:
-    """Every grammar slice the roster's `solo_line` genres read (a key a genre omits reads as 'None', which no
-    slice declares)."""
+    """Every grammar slice the roster's `solo_line` genres read. A genre that omits its plan slice reads as 'None',
+    which no slice declares; a walk slice counts where a genre names one."""
     return {str(g.get(key)) for g in genres if isinstance(g, dict) and g.get("form") == "solo_line"
-            for key in _SLICE_KEYS}
+            for key in _SLICE_KEYS if key == _PLAN_KEY or key in g}
 
 
 def _undeclared(genres: list[Any], declared: set[str]) -> list[str]:
@@ -120,8 +123,10 @@ def check_a_genre_reading_an_undeclared_slice_is_caught() -> None:
     walks = {"form": "solo_line", "plan_models": "declared_slice", "walk_grammar": "undeclared_slice"}
     assert _undeclared([plans], declared) == ["undeclared_slice"], "an undeclared plan slice must be caught"
     assert _undeclared([walks], declared) == ["undeclared_slice"], "an undeclared walk slice must be caught"
-    bare = {"form": "solo_line", "plan_models": "declared_slice"}
-    assert _undeclared([bare], declared) == ["None"], "a solo line naming no walk slice must be caught"
+    planless = {"form": "solo_line", "walk_grammar": "declared_slice"}
+    assert _undeclared([planless], declared) == ["None"], "a solo line naming no plan slice must be caught"
+    walkless = {"form": "solo_line", "plan_models": "declared_slice"}
+    assert _undeclared([walkless], declared) == [], "a solo line that walks no harmony names no walk slice"
     other = {"form": "imitative", "plan_models": "undeclared_slice", "walk_grammar": "undeclared_slice"}
     assert _undeclared([other, None], declared) == [], "only a solo line's slices are the valve's"
 

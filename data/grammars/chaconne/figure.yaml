@@ -1,0 +1,84 @@
+# The FIGURES of a moving chaconne statement (docs/Tier3_Design/chaconne/_readme.md S8.4).
+#
+# A figure is GENERATED beat by beat, never copied. Each beat of a moving texture draws a CONTOUR, the signed
+# moves of its successive notes: `s` a step (1-2 semitones), `t` a third (3-4), `L` a leap (5 or more), `0` a
+# repeat, each with its direction. The executor realises the contour on the window's chord: a `t` or `L` lands
+# on a chord member, an `s` on the scale step, and the window's bass is the lowest note it sounds. The pools
+# are the measured contours of the source's moving beats, top note at each onset, weighted by their counts.
+schema_version: 1
+
+rulings:
+  C4:
+    date: '2026-11-25'
+    ruling: >-
+      "use 2nd sources for inspiriation" -- the form, the ground families and the arc rest on the one
+      solo-string chaconne; the choral chaconne and the organ passacaglia may suggest variants
+  C-S1:
+    date: '2026-11-25'
+    ruling: >-
+      "Yes, start S1" -- the go-ahead to author S1's rule files; a value admitted under it is provisional
+      until the operator's ear, Bob or a second witness replaces it
+
+# A contour never holds into the next beat of a moving texture: the source repeats one in 7 of 280 holds.
+# Its 25 moving statements sound 5 to 11 distinct contours in twelve beats.
+fresh_each_beat:
+  value: true
+  witnesses: ["BWV 1004/5 the 25 statements with eight or more moving beats: 273 of 280 contours last one beat"]
+  door: ruling
+  ruled: C4
+
+# The window's bass is its lowest note. The source places that minimum on the beat's first onset in 111 of 274
+# moving beats, so the executor may sound it anywhere in the window's first beat.
+bass_in_window:
+  value: first_beat
+  witnesses: ["BWV 1004/5 the window bass read as the lowest note in 40 of 64 statements"]
+  door: ruling
+  ruled: C4
+
+pools:
+  sixteenths:
+    value:
+      - {contour: [-s, -s, -s], weight: 10}
+      - {contour: [+t, +t, +t], weight: 7}
+      - {contour: [-t, +t, +t], weight: 7}
+      - {contour: [+L, -L, -s], weight: 7}
+      - {contour: [-L, +L, +t], weight: 6}
+      - {contour: [+L, -s, -s], weight: 5}
+      - {contour: [+t, +L, -s], weight: 5}
+      - {contour: [-t, -t, -s], weight: 5}
+      - {contour: [+L, +s, +s], weight: 5}
+      - {contour: [+t, -s, -s], weight: 5}
+      - {contour: [-s, -s, +s], weight: 4}
+      - {contour: [+L, -s, +s], weight: 4}
+    witnesses: ["BWV 1004/5 193 moving semiquaver beats, the twelve commonest of their contours"]
+    door: ruling
+    ruled: C4
+  demisemiquavers:
+    value:
+      - {contour: [+s, +s, +s, +s, +s, +s, +s], weight: 5}
+      - {contour: [+L, -s, -s, -s, -s, -s, -s], weight: 3}
+      - {contour: [-s, -s, -s, -s, -s, -s, -s], weight: 3}
+      - {contour: [-s, +s, -s, -s, +s, -s, -s], weight: 3}
+      - {contour: [+s, +s, -s, -s, -s, -s, -s], weight: 2}
+      - {contour: [-t, +s, +s, +s, +s, +s, +s], weight: 2}
+      - {contour: [-L, +s, +s, +s, +s, +s, +s], weight: 2}
+      - {contour: [+t, +s, +s, +s, -s, -s, -s], weight: 2}
+      - {contour: [-s, -s, -s, +s, +s, +s, +s], weight: 2}
+    witnesses: ["BWV 1004/5 37 moving demisemiquaver beats"]
+    door: ruling
+    ruled: C4
+  eighths:
+    value:
+      - {contour: [-L], weight: 4}
+      - {contour: [-s], weight: 3}
+      - {contour: [+L], weight: 2}
+      - {contour: [+t], weight: 1}
+      - {contour: [-t], weight: 1}
+    witnesses: ["BWV 1004/5 11 moving quaver beats"]
+    door: ruling
+    ruled: C4
+  dotted:
+    value: eighths
+    door: provisional
+    ruled: C-S1
+    note: the dotted beat has two notes, as the quaver beat has, and draws from the quavers' pool

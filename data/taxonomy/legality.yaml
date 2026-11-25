@@ -151,6 +151,9 @@ occasions:
     legal_forms: [manual_pedal]
     draw_idioms: [call, sweep]
   passacaglia: {group: ground, default_form: ground_variation, legal_forms: [ground_variation]}
+  # The solo string chaconne (docs/Tier3_Design/chaconne/_readme.md): an implied ground on one line, the
+  # `solo_line` Form's `ground_line` engine.
+  chaconne: {group: ground, default_form: solo_line, legal_forms: [solo_line]}
   capriccio:
     group: free
     default_form: sectional
