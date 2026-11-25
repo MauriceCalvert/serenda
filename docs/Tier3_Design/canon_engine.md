@@ -1600,6 +1600,133 @@ binding constraint, and what remains are the scope ruling's own cuts. **No new c
 operator asking.** The open canon findings stay in the queue, and the canon-breathing audition set
 (`canon_breathing_solution.md`) is closed by this ruling rather than listened to.
 
+### 11.14 · The phrased dux — a long contrary canon planned as phrases (2026-11-25)
+
+The operator reopened canons by asking for them (the 2026-11-24 journey and duration work), then
+heard `output\composer\canon_017` (contrary_accompanied, Gm, seed 4229, 33 bars) as *"barely a
+canon, more like a dirge"*, and approved this design on 2026-11-25.
+
+**Diagnosis.** Two 2026-11-24 changes stretched the contrary canon from its 8-bar body to 31 bars:
+the journey (`f626ea7d0`) and the duration target (`70be82cd0`). The span schedule that fills the
+body was built for 8 bars. Past the 2-bar subject it draws a cell family for every half bar or bar
+and lets the cheapest cell win. The result in canon_017 is 124 cells, each 2 to 5 subject notes,
+with no phrase, no cadence and no return of the subject. The arch cost pulls every span back to the
+subject's own level, so the dux stays within F3 to G4 throughout. That is the §0.3 condition,
+*"the listener never hears a subject"*, reached again by length rather than by the old walk. The
+octave canon gained head sequences, cadential stations and a complementary bass for its long
+form, but each of those is gated `not inversion`, so the contrary canon never received them.
+
+**The corpus** (`canonical.db`, leaders of BWV 988/9, 12, 15, 21, 1080 *per augmentationem in
+contrario motu* and 1086, measured 2026-11-25):
+
+| | Bach's canon leaders | canon_017's dux |
+|---|---|---|
+| phrase cadence | a thinned bar of 1-3 notes every 4-8 bars (988/9: bars 8, 16, 22, 30; 988/12: 8, 17, 22; 1086: 8) | none; 4-6 notes in every bar |
+| exact head return | at the section start (988/9 bar 9, 988/12 bar 18, 988/15 bar 17, 1086 bar 9) | never after bar 2 |
+| register by 4-bar phrase | means move 3-9 semitones (1080 rises +9 into its second phrase, 988/12 +6 at its second half) | means within 58-62 throughout |
+| pace (median inter-onset interval) | a 16th in 10 of 19 detected canons, an eighth in 5; interquartile band 1/16-1/8 (`canon_register.yaml` `leader_pace`) | a quarter (8-note subject of quarters and eighths) |
+
+**The design.** It is a plan, not a search, and it changes only the schedule's content and the
+draw's order. The solver, the gate and the derivation invariant are untouched. A preset opts in
+with a `phrasing:` block, so every other preset composes byte-identically.
+
+1. **Phrases.** Each key station is tiled into `round(bars / phrase_bars)` phrases (at least one),
+   their lengths as even as the station allows. With `phrase_bars: 6`, the centre of Bach's 4-8,
+   canon_017's stations of 9, 17 and 5 bars become phrases of 5+4, 6+6+5 and 5.
+2. **Roles.** A span may carry a ROLE, which fixes its domain:
+   - `subject`: the whole subject restated at every station arrival after the first. This is the
+     section-start head return, in the new key.
+   - `cadence`: the last bar of every phrase except the final one, whose cadence is the appended
+     close. One cell is followed by a held arrival of at least `cadence.hold` of the bar (half),
+     reached by a step and landing on a `cadence.degrees` degree of the local key (1, 3 or 5).
+     This makes Bach's thinned bar. The inverted follower thins two bars later, so the texture
+     thins rather than halts.
+   Every other span keeps the drawn family. The span after a phrase's head is `seq`, so the head
+   is spun at once; a phrase that opens on neither a station nor the opening starts on `head`.
+3. **Register by formal role.** Each span carries a diatonic target offset that the arch and the
+   seat cost read in place of the fixed 0. The first and last stations sit at `register.home`,
+   the middle stations at `register.away`, and the middle's last phrase (the one before the
+   return) at `register.climax`. This is set by role, never interpolated over the piece (L028).
+4. **Pace at the draw.** A phrased canon's dux is built from its subject's cells, so the dux moves
+   at the subject's pace. `canon_select.rank_key` therefore gains a third term: the subject's
+   median inter-onset interval inside the mined `leader_pace` band. It is an order statistic of
+   durations, so it stays within one unit (L028); a notes-per-time density would cross two. As
+   with the other two terms, this is selection and not repair. It orders the admitted candidates,
+   and the first that solves still wins. An unphrased preset reads 0 on it, so its order holds.
+
+**Prediction (canon_017's brief).** The stations stay Gm@1, B♭@10, Gm@27. The subject sounds
+whole at bars 10 and 27. The dux holds a note of at least a half bar in bars 5, 9, 15, 21 and 26,
+and the follower does the same in bars 7, 11, 17, 23 and 28. The dux's phrase register rises
+through bars 10-26 and peaks in bars 22-26 before the return. If any admitted subject falls in
+the pace band, a different subject is drawn and every note moves. Hard stops: a refused solve, any
+checker error, or a cadence bar that does not thin.
+
+**As built, measured on the one confirming compose (2026-11-25).** canon_017's exact brief composes
+33 bars and 609 notes with 0 checker errors and 15 warnings, all parallel kinds, which are costs.
+The draw ranked draw 4 first, a 13-note subject at Bach's pace, and it solved in 71 nodes.
+
+| prediction | measured |
+|---|---|
+| pace in band, every note moves | held: the dux runs 6-10 notes a bar in eighths and 16ths (153 eighths, 38 16ths, 21 quarters) |
+| subject whole at bars 10 and 27 | held: the exact interval sequence in both, entering on degree 2 of B♭ and degree 3 of G minor |
+| dux thins in bars 5, 9, 15, 21, 26 | held: 3, 3, 4, 3 and 3 notes, each ending on a held arrival |
+| follower thins in bars 7, 11, 17, 23, 28 | held: 3, 3, 4, 3 and 3 notes |
+| register rises through 10-26, peaks in 22-26 | **not held**: 4-bar phrase means stay within 57.6-61.8 |
+
+Two gaps remain, and they share one cause. A role span's line is placed a link step (±1 or ±2)
+from the previous note, so the plan decides what sounds but not where. As a result, the subject
+returns on whichever degree that step reaches, rather than on its own opening degree in the new
+key. The register target is only a 0.25-per-step pull on each cell's first note, against a clash
+weight of 1.0, and the sequences then carry the line back down. The cure is to let the plan seat
+the subject return and each phrase head: the entry degree and octave are planned, and the entry is
+reached by a leap, as Bach's phrase entries are. That is a second design pass, held for the
+operator's word under the one-compose rule.
+
+**Second pass — planned entries (operator's word, 2026-11-25: "fix gaps first").** A phrase's
+ENTRY is placed by the plan; the line between entries still flows by step, as before.
+
+- A `subject` span enters on the subject's own opening degree in the local key, so the return
+  sounds in the new key as the opening sounded in the home key. It takes the octave of that degree
+  nearest the span's register target, with the other side's octave as the second candidate.
+- An interior phrase's first span becomes a `head` role. It takes the head-family cells only, and
+  it enters on a `stable_degrees` degree (the tonic triad) within `entry_reach` diatonic steps of
+  the target, the exact target first. With targets of 0, 2 and 4 the entry lands on degrees 1, 3
+  and 5 respectively, so the target is itself a triad tone.
+- An entry is reached by whatever interval those conditions require, at most an octave and a half
+  (the arch about the target bounds it), and the gate judges it like any other note. The schema
+  gains `stable_degrees` (shared by the cadence arrival and the entries) and `entry_reach`.
+
+*Prediction.* The draw is unchanged (draw 4). The subject returns at bar 10 starting on B♭ and at
+bar 27 starting on G. Interior phrase heads enter at bar 6 (home), bar 16 (away) and bar 22
+(climax). The dux's 4-bar phrase means rise to about +3 semitones over home in bars 10-21 and to
++5 to +7 in bars 21-26, then return. Cadence bars stay thin. Hard stops: a refused solve, a checker
+error, or a phrase mean that does not move.
+
+*Measured (one compose).* 33 bars, 603 notes, 0 errors, 11 warnings (from 15); draw 4, solved in
+77 nodes. Cadence bars stay thin (3-4 notes in 5, 9, 15, 21, 26; the follower in 7, 11, 17, 23,
+28). The phrase means rise to +4.5 semitones over home in bars 13-16 and +3.4 in 21-24, against
++5 to +7 predicted. **The surprise:** the bar-10 return sounds G3 B♭3 D4, the opening itself, in G
+minor. A station inflects the home lattice and never re-roots it (`canon_image._region_tables`),
+so a dux degree is a HOME degree, and in a B♭ station home degree 1 is still G. The entry, head and
+cadence degrees were read in the home frame, so in B♭ the "tonic triad" was G minor's. The same
+error drew the B♭ heads and cadences toward G minor's triad, which accounts for part of the
+register shortfall: B♭'s triad sits a third higher on the lattice. The fix is to count a local
+degree from the station tonic's own home degree (`theory.chord_letters.letter_degree`), tested in
+`canon_phrase_plan_test`. The compose that confirms it is held for the operator's word, since this
+compose was a surprise and the next is the change's second (way_of_working.md, Hard stops).
+
+*Confirmed on the operator's word (2026-11-25).* 33 bars, 603 notes, 0 errors, 8 warnings; draw 4
+solved in 74 nodes. The subject returns at bar 10 as B♭3 D4 F4 D4 E♭4 A3 C4, the subject in B♭,
+and at bar 27 as the opening in G minor. The B♭ phrase heads enter on D4 (bars 16 and 22), and
+the B♭ cadences hold D4 (bar 15), F4 (bar 21) and F3 (bar 26), all on B♭'s triad. Cadence bars stay
+thin: the dux plays 3, 3, 3, 5 and 3 notes there, and the follower 3, 3, 3, 5 and 3 two bars later.
+The register prediction is not met. Phrase means sit 2-3.4 semitones above home through bars 9-24
+(60.2, 61.2, 58.7, 61.6 against 58.2) and return to 57.9, a rise at the low end of Bach's 3-9.
+The climax head took its second entry (D4, not F4), and the line between entries drifts back
+toward the previous level. The register target still binds only at entries, not through the
+phrase. That is recorded here and not pursued: a third compose on this change is outside the
+process, and the change answers the complaint it was made for.
+
 ---
 
 ## 12 · Rulings — RULED by the operator, 2026-09-02

@@ -14,9 +14,12 @@
 # `subject_median_offset` is the SUBJECT's own shape: median minus opening, in semitones,
 # over the leader's material through one lag. It is the corpus counterpart of a composed
 # subject's median pitch level (pitch levels are stated against the opening degree).
+#
+# `leader_pace` is the leader's median interval between attacks, in whole notes, over its
+# whole line. The band is the interquartile range: Bach's typical canon leader.
 # Regenerable: python tools/mine_canon_register.py
 meta:
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-21T16:14:30", "load@2.0.0@2026-09-21T16:14:30", "pin@2.0.0@2026-09-21T16:14:30", "quantise@2.0.0@2026-09-21T16:14:30", "select@2.0.0@2026-09-21T16:14:30"]}
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.1.0@2026-11-22T14:24:40", "inputs@1.1.0@2026-11-22T14:24:40", "load@2.4.0@2026-11-22T14:24:40", "pin@2.2.0@2026-11-22T14:24:40", "quantise@2.0.0@2026-11-22T14:24:40", "select@2.2.0@2026-11-22T14:24:40"]}
   movements: 23
   detected: 19
   population: "SELECT ID FROM vMovement WHERE genre = 'canon' AND actuators IN (2, 3) ORDER BY ID"
@@ -35,3 +38,8 @@ subject_median_offset:
   zero_share: 0.0667
   mean_abs: 2.8667
   abs_band: [1, 7]
+leader_pace:
+  movements: 19
+  values: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/8', '1/8', '1/8', '1/4', '1/4', '1/4', '1/4']
+  median: '1/16'
+  band: ['1/16', '1/8']

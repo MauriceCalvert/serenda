@@ -228,6 +228,18 @@ def _subject(*, streams: dict[int, dict[Fraction, list[int]]], found: dict) -> t
     return len(pitches), max(pitches) - min(pitches), _median(pitches) - max(lead[start])
 
 
+def _pace(lead: dict[Fraction, list[int]]) -> Fraction:
+    """The leader's PACE: the median interval between its consecutive attacks, in whole notes. An
+    order statistic of one unit (time), so no note count is divided by a duration (L028). It is
+    read over the whole leader, not the subject's first lag: a short-lag canon's first lag is a
+    held note or two (BWV 1086, Goldberg 18 open on one), which says nothing of the line's pace,
+    while the whole leader is the line the dux continuation must match."""
+    onsets: list[Fraction] = sorted(lead)
+    assert len(onsets) >= 2, "a canon leader with fewer than two attacks has no pace"
+    gaps: list[Fraction] = sorted(b - a for a, b in zip(onsets, onsets[1:]))
+    return gaps[len(gaps) // 2]
+
+
 def _emit(*, rows: list[dict], stamp_json: str, movements: int, detected: int) -> str:
     """The mined bands as YAML: what the engine's selection layer DRAWS from (A003/D018 -- a band
     is data, never a constant). Hand-written rather than dumped so the header states what each
@@ -245,6 +257,7 @@ def _emit(*, rows: list[dict], stamp_json: str, movements: int, detected: int) -
     smeds = sorted(r["s_med"] for r in shaped)
     zero = sum(1 for v in smeds if v == 0)
     non_zero = [abs(v) for v in smeds if v != 0]
+    paces = sorted(r["pace"] for r in rows)
     return (
         "# Canon REGISTER bands, mined by tools/mine_canon_register.py over the canon movements of\n"
         "# the canonical corpus (2 or 3 actuators). The canonic pair is DETECTED from the notes --\n"
@@ -262,6 +275,9 @@ def _emit(*, rows: list[dict], stamp_json: str, movements: int, detected: int) -
         "# `subject_median_offset` is the SUBJECT's own shape: median minus opening, in semitones,\n"
         "# over the leader's material through one lag. It is the corpus counterpart of a composed\n"
         "# subject's median pitch level (pitch levels are stated against the opening degree).\n"
+        "#\n"
+        "# `leader_pace` is the leader's median interval between attacks, in whole notes, over its\n"
+        "# whole line. The band is the interquartile range: Bach's typical canon leader.\n"
         "# Regenerable: python tools/mine_canon_register.py\n"
         "meta:\n"
         f"  corpus: {stamp_json}\n"
@@ -283,7 +299,12 @@ def _emit(*, rows: list[dict], stamp_json: str, movements: int, detected: int) -
         f"  values: {smeds}\n"
         f"  zero_share: {zero / len(smeds):.4f}\n"
         f"  mean_abs: {sum(abs(v) for v in smeds) / len(smeds):.4f}\n"
-        f"  abs_band: [{min(non_zero)}, {max(non_zero)}]\n")
+        f"  abs_band: [{min(non_zero)}, {max(non_zero)}]\n"
+        "leader_pace:\n"
+        f"  movements: {len(paces)}\n"
+        f"  values: {[str(v) for v in paces]}\n"
+        f"  median: '{paces[len(paces) // 2]}'\n"
+        f"  band: ['{paces[len(paces) // 4]}', '{paces[3 * len(paces) // 4]}']\n")
 
 
 def main(argv: list[str]) -> int:
@@ -318,12 +339,13 @@ def main(argv: list[str]) -> int:
         l_sp, f_sp, ovl = _spans(streams=streams, found=found)
         s_n, s_amb, s_med = _subject(streams=streams, found=found)
         rows.append({"mvt": mid, "kind": kind, "gap": whole, "s_n": s_n, "s_med": s_med,
+                     "pace": _pace(streams[found["leader"]]),
                      "interval": int(value.split("/")[0]) if "direct" in kind else 0})
         print(f"{mid:>5} {str(num) + '/' + str(ordinal):>9} "
               f"{str(found['lag']):>6} {str(found['scale']):>4} {found['match']:>5.2f} "
               f"{found['leader']}>{found['follower']:<3} {kind:>15} {value:>9} {share:>5.2f} "
               f"{whole:>+5d} {window:>+5d} {l_sp:>4d} {f_sp:>4d} {ovl:>4d} "
-              f"{s_n:>4d} {s_amb:>5d} {s_med:>+5d}  {title}")
+              f"{s_n:>4d} {s_amb:>5d} {s_med:>+5d} {str(rows[-1]['pace']):>6}  {title}")
     for mid, best, label in undetected:
         # A sub-threshold hypothesis is REPORTED, not swallowed: "undetected" without the number
         # that fell short reads as "there is no canon here", which for 988/25 -- the very movement

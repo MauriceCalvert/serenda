@@ -26,7 +26,7 @@ from canon.canon_schedule import key_spans
 from canon.canon_select import load_bands, rank_key
 from canon.canon_solution import CanonSolution
 from canon.canon_solver import solve
-from canon.canon_span_plan import span_schedule
+from canon.canon_phrase_plan import material_schedule
 from canon.canon_vocab import cell_family, cell_vocabulary
 from common.constants import CANON_LINK_MAX_BEATS, CANON_LINK_STEPS, CANON_SEQUENCE_SHAPES
 from common.domain import GeneratedSubjectPair, ResolvedBrief
@@ -153,13 +153,10 @@ def build_ctx(
         lookback=_LOOKBACK_BARS * bar_length_, body_end=body_end,
         node_budget=spec.solver.node_budget, target_pl=0, arch_span=_DUX_ARCH_SPAN,
         spans=keys, link_max=CANON_LINK_MAX_BEATS * Fraction(1, metre[1]),
-        link_steps=CANON_LINK_STEPS,
-        schedule=span_schedule(
-            keys=keys, opening_end=subject.total, body_end=body_end, bar_length=bar_length_,
-            families=_families_with_material(spec=spec, vocab=vocab),
-            opening_sequences=tuple(cell.total for cell in vocab if cell_family(cell.name) == "seq")
-            if any(voice.kind == "free" for voice in spec.voices)
-            and not any(voice.map.inversion for voice in spec.voices if voice.kind == "image") else (),
+        link_steps=CANON_LINK_STEPS, subject=subject,
+        schedule=material_schedule(
+            spec=spec, keys=keys, subject=subject, vocab=vocab, body_end=body_end,
+            bar_length=bar_length_, families=_families_with_material(spec=spec, vocab=vocab),
             rng=random.Random(seed + _SPAN_SALT)))
 
 
@@ -247,7 +244,7 @@ def draw_engine_pair(
                               centres=centres)))
     progress(tracer=tracer, line=(
         f"L1 CanonSelect: {len(admitted)}/{_DRAW_ATTEMPTS} admitted, ranked by the corpus bands "
-        f"(shape {bands.shape_abs}, direct gap error {bands.gap_error}); solving in that order"))
+        f"(shape {bands.shape_abs}, direct gap error {bands.gap_error}, pace {bands.pace[0]}-{bands.pace[1]}); solving in that order"))
     for pair, subject, label in ranked:
         ctx = build_ctx(spec=spec, subject=subject, extras=countersubject_lines(pair),
                         key=brief.home_key, key_journey=key_journey, metre=brief.metre,
@@ -256,7 +253,7 @@ def draw_engine_pair(
         rank = rank_key(line=subject, key=brief.home_key, spec=spec, bands=bands, seats=ctx.seats)
         progress(tracer=tracer, line=(
             f"{label}: solving {len(subject.degrees)} notes, {len(ctx.vocab)} cells, "
-            f"{len(ctx.schedule)} spans, rank (shape, gap) = {rank}, budget {ctx.node_budget}"))
+            f"{len(ctx.schedule)} spans, rank (shape, gap, pace) = {rank}, budget {ctx.node_budget}"))
         sol = solve(ctx=ctx, subject=subject, tracer=tracer)
         if sol is not None:
             progress(tracer=tracer, line=f"{label}: SOLVED in {sol.nodes} nodes")

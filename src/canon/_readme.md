@@ -56,13 +56,22 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   cell family — the engine's one RNG use, A005). Deferred at Stage 2 and built 2026-09-04: without
   it the continuation is a memoryless walk over a constraint field periodic in the canon distance,
   so the dux enters a limit cycle and repeats itself verbatim (design §11.7/§11.8).
+  `canon_phrase_plan.py` is the PHRASED schedule a preset's `phrasing:` block selects (design
+  §11.14; parse `canon_spec_phrasing.py`, type `common/domain_canon_phrasing.py`): each key station
+  tiled into phrases, the whole subject restated at each later arrival, a cadence bar closing every
+  phrase but the last, and a register target per span by formal role. `material_schedule` chooses
+  between the two.
 - **The solver** — `canon_generator.py` (the growing dux), `canon_vocab.py` (subject- and
   countersubject-slice cells + their family) with `canon_vocab_seq.py` (SEQUENCED cells: a head
   restated a fixed diatonic step down, two or three times — Fortspinnung as vocabulary, so the idea
   can RETURN transposed instead of disappearing), `canon_order.py`/`canon_cost.py`/`canon_window.py`/
   `canon_parallel.py`, `canon_candidate.py` (the solve context + the anchor-corrected cell-image
-  fast path — its contour anchor flips sign under inversion), `canon_span_domain.py` (one span's
-  candidates: cells, link notes, true cost), `canon_solver.py` (forward-checking DFS over the
+  fast path — its contour anchor flips sign under inversion), `canon_span_lines.py` (one span's
+  DOMAIN: cells and link notes, or a role span's fixed domain -- the subject whole, a head cell, or
+  a cell and a held cadence arrival -- inside the arch around the span's target; the subject and
+  head roles are ENTRIES the plan places on a local-key degree rather than a step from the last
+  note, and a local degree is counted from the station tonic's home degree), `canon_span_domain.py` (that
+  domain ordered by true cost), `canon_solver.py` (forward-checking DFS over the
   spans), `canon_admit.py` (draw-time feasibility).
 - **Register** — `canon_compass.py`, TWO decisions from the brief so the draw and the render agree:
   `notional_compass` (the hard GATE compass — on a keyboard the INSTRUMENT's own, read off the very
@@ -111,6 +120,9 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   image is not judged on a gap at all — `gap = axis - 2 * median(leader)`, so a pitch sets the
   register and his eight inverted canons scatter across 27 semitones; the mine records
   `target: none` and selecting toward one would be aiming at a number he does not observe.
+  A third term ranks a PHRASED canon only: the subject's median inter-onset interval inside the
+  mined `leader_pace` band (1/16-1/8), since a phrased dux is built from its subject's cells and
+  moves at their pace (design §11.14).
 - **The engine + free bass** — `canon_engine.py` (the orchestrator: the draw, the RANKING, and the
   ONE deterministic solve the plan stores; `image_seats` is the single seat definition its solve
   context, `canon_admit`'s screen and the ranking all read), `canon_bass_plan.py`/`canon_bass.py`

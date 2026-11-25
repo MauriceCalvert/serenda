@@ -1,0 +1,5 @@
+## 2026-11-25 (09:54) — Plan the canon's phrase entries on local degrees
+
+Second pass on the phrased contrary canon (canon_engine.md S11.14): subject returns and interior phrase heads are now ENTRIES the plan places on a local-key degree at the span's register target, instead of a step from the previous note. The schema gained stable_degrees and entry_reach.
+
+The one confirming compose of canon_017's brief (Gm 4229): 33 bars, 603 notes, 0 errors, 11 warnings (from 15). Cadence bars stay thin, and phrase means rose +3.4 to +4.5 semitones in the middle against a +5 to +7 prediction. Surprise: the bar-10 return restated the subject in G minor. A journey station inflects the home lattice and never re-roots it, so dux degrees are home degrees, and the entry, head and cadence degrees had been read in the home frame. Fixed: a local degree is now counted from the station tonic's home degree (theory.chord_letters.letter_degree), with tests. The confirming compose is held for the operator, as a hard stop (surprise, and it would be the second compose).

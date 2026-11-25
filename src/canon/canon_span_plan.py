@@ -23,13 +23,13 @@ from rng import RngSource
 from canon.canon_schedule import SpanSlot
 
 
-def _grid_lengths(*, bar_length: Fraction) -> tuple[Fraction, ...]:
+def grid_lengths(*, bar_length: Fraction) -> tuple[Fraction, ...]:
     """The span-length grid in whole-note units, longest first (a longer span is preferred, so a
     body is articulated in bars rather than minced into half-bars)."""
     return tuple(sorted((f * bar_length for f in CANON_SPAN_GRID), reverse=True))
 
 
-def _draw_length(*, room: Fraction, lengths: tuple[Fraction, ...], rng: RngSource) -> Fraction:
+def draw_length(*, room: Fraction, lengths: tuple[Fraction, ...], rng: RngSource) -> Fraction:
     """A span length that fits `room` exactly or leaves another whole grid step behind it, so the
     tiling never strands a remainder shorter than the smallest grid step. All of `room` when it is
     already shorter than the smallest step (the last span of a key station)."""
@@ -50,7 +50,7 @@ def span_schedule(
         f"the opening ({opening_end}) must end before the body ({body_end}); a canon whose "
         f"subject fills the whole body has no continuation to schedule"
     )
-    lengths = _grid_lengths(bar_length=bar_length)
+    lengths = grid_lengths(bar_length=bar_length)
     out: list[SpanSlot] = []
     cursor: Fraction = opening_end
     next_sequence: Fraction = opening_end
@@ -59,7 +59,7 @@ def span_schedule(
             room: Fraction = min(station.end, body_end) - cursor
             sequence = max((length for length in opening_sequences if length <= room),
                            default=Fraction(0)) if cursor >= next_sequence else Fraction(0)
-            step = sequence or _draw_length(room=room, lengths=lengths, rng=rng)
+            step = sequence or draw_length(room=room, lengths=lengths, rng=rng)
             family = "seq" if sequence else rng.choice(families)
             out.append(SpanSlot(start=cursor, end=cursor + step, key=station.key, family=family))
             cursor += step

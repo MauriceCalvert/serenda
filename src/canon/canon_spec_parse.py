@@ -10,6 +10,7 @@ from fractions import Fraction
 
 from common.constants import CANON_CELL_FAMILIES
 from common.domain_canon import CanonSpec, GeneratorSpec, TransportMap, VoiceSpec
+from canon.canon_spec_phrasing import phrasing_from_block
 from canon.canon_spec_time import solver_from_block, time_structure_from_block
 
 
@@ -98,4 +99,5 @@ def parse_v2(*, mapping: dict) -> CanonSpec:
         solver=solver_from_block(raw=mapping.get("solver")),
         cell_families=_cell_families(mapping.get("cell_families")),
         crossing_exempt=bool(mapping.get("crossing_exempt", False)),
+        phrasing=phrasing_from_block(mapping.get("phrasing")),
     )

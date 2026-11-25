@@ -51,6 +51,8 @@ class SolveCtx:
     # a pure function, so it changes no result -- only how often that function runs. Per solve, so
     # nothing leaks between two solves of different material.
     image_cache: dict = field(default_factory=dict)
+    # The subject itself, which a phrased canon's `subject` span restates whole (section 11.14).
+    subject: WeaveLine | None = None
 
     def key_at(self, onset: Fraction) -> str:
         """The local key minting a generator-time onset -- the journey's per-span station key, or the

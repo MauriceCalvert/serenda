@@ -35,6 +35,12 @@ class SpanSlot:
     # below tiles the body into key stations; `canon_span_plan.span_schedule` subdivides those into
     # the MATERIAL spans the solver walks, each carrying its station's key and a drawn family.
     family: str = ""
+    # A phrased canon's span ROLE (canon_engine.md section 11.14), which fixes the span's domain:
+    # "subject" restates the whole subject, "cadence" holds a phrase's arrival; "" is a drawn span.
+    role: str = ""
+    # The span's register target, diatonic steps from the subject's opening level; the arch and
+    # the seat cost read it. 0 everywhere on a drawn schedule, which is the fixed target it was.
+    target_pl: int = 0
 
 
 def key_spans(

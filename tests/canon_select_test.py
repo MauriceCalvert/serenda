@@ -7,6 +7,7 @@ parses and that a malformed one is refused. Falsifiable: every predicate ships t
 reject. Pure -- no solve, no compose.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -14,16 +15,17 @@ import pytest
 
 from canon.canon_image import image_midis
 from canon.canon_select import (
-    _IDENTITY, BANDS_PATH, RegisterBands, in_gap_band, in_shape_band, load_bands, rank_key,
-    shape_offset)
+    _IDENTITY, BANDS_PATH, RegisterBands, in_gap_band, in_pace_band, in_shape_band, load_bands,
+    rank_key, shape_offset)
 from common.domain_canon import (
-    CanonSpec, GeneratorSpec, SolverWeights, TimeStructure, TransportMap, VoiceSpec)
+    CanonPhrasing, CanonSpec, GeneratorSpec, SolverWeights, TimeStructure, TransportMap, VoiceSpec)
 from weave.weave_line import WeaveLine
 
 _KEY = "C"
 # A band with the shape of the mined one, authored here so a re-mine cannot silently change what
 # these fixtures assert. The mined values are asserted to PARSE, below, and nowhere else.
-_BANDS = RegisterBands(shape_abs=(1, 7), gap_error=(-2, 2))
+_BANDS = RegisterBands(shape_abs=(1, 7), gap_error=(-2, 2),
+                       pace=(Fraction(1, 16), Fraction(1, 8)))
 
 
 def _line(*levels: int) -> WeaveLine:
@@ -151,6 +153,38 @@ def check_mined_bands_parse():
         f"the shape band's floor must exclude zero -- that IS the criterion -- got {bands.shape_abs}")
     assert bands.gap_error[0] <= 0 <= bands.gap_error[1], (
         f"Bach's own gap residue must contain zero, got {bands.gap_error}")
+    assert 0 < bands.pace[0] <= bands.pace[1], f"the pace band must run low-to-high: {bands.pace}"
+
+
+# --- the pace term (canon_engine.md section 11.14) -------------------------------------------
+
+def _paced(*durations: Fraction) -> WeaveLine:
+    levels = tuple(range(len(durations)))
+    return WeaveLine(tuple((lv % 7) + 1 for lv in levels), durations, levels, "S", None)
+
+
+def check_pace_band_admits_bachs_pace_and_refuses_a_quarter_note_subject():
+    q, e, s = Fraction(1, 4), Fraction(1, 8), Fraction(1, 16)
+    assert in_pace_band(line=_paced(e, e, s, s, q, e), bands=_BANDS)
+    # canon_017's subject: eight notes, median a quarter -- the pace this term exists to outrank.
+    assert not in_pace_band(line=_paced(q, q, q, q, e, e, q, Fraction(3, 8)), bands=_BANDS), (
+        "a subject moving in quarters is slower than every quartile of Bach's canon leaders")
+
+
+def check_pace_ranks_only_a_phrased_canon():
+    spec = _spec(_map(level=4, inversion=True), _map(level=0))
+    phrased = replace(spec, phrasing=CanonPhrasing(
+        phrase_bars=6, stable_degrees=(1, 3, 5), cadence_hold=Fraction(1, 2), entry_reach=2,
+        register_home=0, register_away=2, register_climax=4))
+    seats = {0: 5, 1: 5}
+    quick = _paced(*(Fraction(1, 8),) * 6)
+    slow = _paced(*(Fraction(1, 4),) * 6)
+    keys = [rank_key(line=ln, key=_KEY, spec=phrased, bands=_BANDS, seats=seats)
+            for ln in (slow, quick)]
+    assert keys[1] > keys[0], f"a phrased canon must rank Bach's pace first: {keys}"
+    flat = [rank_key(line=ln, key=_KEY, spec=spec, bands=_BANDS, seats=seats)[2]
+            for ln in (slow, quick)]
+    assert flat == [0, 0], f"an unphrased preset must not be reordered by pace: {flat}"
 
 
 def check_load_bands_refuses_a_malformed_file(tmp_path: Path):

@@ -8,6 +8,7 @@ last note, and -- when one link note would exactly complete the span -- that lin
 4.2: "a cell may be padded with one link note, never truncated mid-note"). A cell that OVERRUNS the
 span is not in the domain; a cell that merely falls short is, and the span takes another after it
 (a span is a region, not a one-cell slot -- `canon_span_plan.span_at` carries the measurement).
+The domain itself, a phrased canon's role spans included, is `canon_span_lines.domain`.
 
 Cost is the spec's own (`canon_cost.candidate_cost`) with its soft counts actually measured, which
 the Stage-2 engine hardcoded to zero -- so `w_clash`, the largest weight, ordered nothing. Ordering
@@ -35,58 +36,11 @@ from canon.canon_candidate import GenAnchor, SolveCtx, anchor_of, cell_images
 from canon.canon_cost import candidate_bound, candidate_cost
 from canon.canon_gate import VerticalWindow, soft_counts, vertical_window
 from canon.canon_generator import Generator
-from canon.canon_rhythm import leading_fast, trailing_fast
 from canon.canon_schedule import SpanSlot
+from canon.canon_span_lines import breathes, domain, linked, within_arch  # noqa: F401  (re-exported)
 from canon.canon_span_order import ordered_candidates
-from canon.canon_vocab import cell_family
-
-_DEGREES_PER_OCTAVE: int = 7
 
 Candidate = tuple[float, WeaveLine, int, list[Placed]]
-
-
-def linked(*, cell: WeaveLine, step: int, pad: Fraction) -> WeaveLine:
-    """`cell` extended by one link note a diatonic `step` from its last, lasting `pad`. The link is
-    what lets a repeated cell re-enter at a NEW pitch level next span -- a figure SEQUENCED rather
-    than merely restated, which is what the corpus separates a real canon leader by (11.7)."""
-    pl: int = cell.pitch_levels[-1] + step
-    # The link note itself is LEGATO -- it exists to carry the line into the next span, and a link
-    # that stopped short would put a rest where the cell's own breath is not (Stage A2).
-    sounding = None if cell.sounding is None else cell.sounding + (pad,)
-    return WeaveLine(
-        cell.degrees + (((cell.degrees[0] - 1 + pl) % _DEGREES_PER_OCTAVE) + 1,),
-        cell.durations + (pad,), cell.pitch_levels + (pl,), f"{cell.name}~{step:+d}", sounding)
-
-
-def within_arch(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine, step: int) -> bool:
-    """True iff appending `cell` a diatonic `step` on keeps the dux inside its register ARCH (design
-    section 6): no note drifts beyond +-arch_span of the target register. Without it the cell-walk
-    wanders monotonically to the compass extreme -- and, mirrored, drives an inversion follower to
-    the instrument's shrill top (the root of the too-high follower, not a post-hoc clamp)."""
-    off: int = gen.pitch_levels[-1] + step
-    return (ctx.target_pl - ctx.arch_span <= off + min(cell.pitch_levels)
-            and off + max(cell.pitch_levels) <= ctx.target_pl + ctx.arch_span)
-
-
-def breathes(*, ctx: SolveCtx, gen: Generator, cell: WeaveLine) -> bool:
-    """True iff appending `cell` keeps the dux's fast run within the breathing cap (design 11.5): a
-    run of more than `max_fast_run` consecutive fast notes across the seam is refused, so a longer
-    note must break every fast passage and the offset voices attack apart. Cap 0 disables it."""
-    cap: int = ctx.spec.solver.max_fast_run
-    return not cap or trailing_fast(gen.durations) + leading_fast(cell.durations) <= cap
-
-
-def _lines_for(*, ctx: SolveCtx, cell: WeaveLine, budget: Fraction) -> list[WeaveLine]:
-    """The cell as it may fill `budget`, the room left in its span. Bare whenever it fits; ALSO
-    padded by one link note per admissible link step when the link is exactly what completes the
-    span (design section 4.2: "a cell may be padded with one link note, never truncated
-    mid-note"). Empty when the cell overruns the span."""
-    pad: Fraction = budget - cell.total
-    if pad < 0:
-        return []
-    if pad == 0 or pad > ctx.link_max:
-        return [cell]
-    return [cell, *(linked(cell=cell, step=s, pad=pad) for s in ctx.link_steps)]
 
 
 def _parallel_cost(
@@ -131,19 +85,10 @@ def span_candidates(
     # nothing and allocated per image note per node.
     near: VerticalWindow = vertical_window(
         _near(ctx=ctx, fixed=fixed, start=anchor.onset, end=span.end))
-    entries: list[tuple[float, str, int, tuple]] = []
-    for cell in ctx.vocab:
-        in_family: bool = cell_family(cell.name) == span.family
-        for line in _lines_for(ctx=ctx, cell=cell, budget=budget):
-            for step in ctx.steps:
-                if not within_arch(ctx=ctx, gen=gen, cell=line, step=step):
-                    continue
-                if not breathes(ctx=ctx, gen=gen, cell=line):
-                    continue
-                seat: int = abs(anchor.last_pl + step - ctx.target_pl)
-                entries.append((
-                    candidate_bound(weights=ctx.weights, seat_distance=seat, in_family=in_family),
-                    line.name, step, (line, step, seat, in_family)))
+    entries: list[tuple[float, str, int, tuple]] = [
+        (candidate_bound(weights=ctx.weights, seat_distance=seat, in_family=in_family),
+         line.name, step, (line, step, seat, in_family))
+        for line, step, seat, in_family in domain(ctx=ctx, gen=gen, span=span, budget=budget)]
 
     def _evaluate(payload: tuple) -> tuple[float, list[Placed]]:
         line, step, seat, in_family = payload

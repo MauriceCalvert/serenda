@@ -14,6 +14,9 @@ from canon.canon_image_cache import cached, local_keys
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
 
+# A body end past every fixture note, so the cache's body-end trim leaves the readings whole.
+_END: Fraction = Fraction(100)
+
 
 def _line() -> WeaveLine:
     return WeaveLine(degrees=(1, 2, 3, 4), durations=(Fraction(1, 4),) * 4,
@@ -54,9 +57,9 @@ def check_the_mint_runs_once_and_the_notes_are_re_onset_per_node():
         calls.append(1)
         return _placed([Fraction(0), Fraction(1, 4)])
 
-    first = cached(store=store, voice=1, cell=_line(), level=3, keys=("C", "C"),
+    first = cached(store=store, voice=1, cell=_line(), offsets=(0, 3), body_end=_END, keys=("C", "C"),
                    mint=mint, shift=Fraction(2))
-    second = cached(store=store, voice=1, cell=_line(), level=3, keys=("C", "C"),
+    second = cached(store=store, voice=1, cell=_line(), offsets=(0, 3), body_end=_END, keys=("C", "C"),
                     mint=mint, shift=Fraction(5, 2))
     assert len(calls) == 1, "the same cell at the same offset was minted twice"
     assert [p.onset for p in first] == [Fraction(2), Fraction(9, 4)]
@@ -66,7 +69,7 @@ def check_the_mint_runs_once_and_the_notes_are_re_onset_per_node():
 
 
 def check_a_difference_the_mint_depends_on_is_a_different_entry():
-    """The rejection half (E007): voice, LINE, level and the local KEYS all change the mint, so each
+    """The rejection half (E007): voice, LINE, contour offset and the local KEYS all change the mint, so each
     must miss. A cache that merged any of them would sound one station's notes in another's -- and
     the last entry is the measured defect: two lines of one NAME whose durations differ, which is
     every link-padded candidate at two different span budgets."""
@@ -79,13 +82,13 @@ def check_a_difference_the_mint_depends_on_is_a_different_entry():
             return _placed([Fraction(0), Fraction(1, 4)])
         return mint
 
-    cached(**base, voice=1, level=3, mint=mint_for("base"))
-    cached(**base, voice=2, level=3, mint=mint_for("voice"))         # another image voice
-    cached(**base, voice=1, level=4, mint=mint_for("level"))         # another contour offset
-    cached(**{**base, "keys": ("C", "G")}, voice=1, level=3, mint=mint_for("keys"))
-    cached(**{**base, "cell": _padded()}, voice=1, level=3, mint=mint_for("cell"))
+    cached(**base, voice=1, offsets=(0, 3), body_end=_END, mint=mint_for("base"))
+    cached(**base, voice=2, offsets=(0, 3), body_end=_END, mint=mint_for("voice"))         # another image voice
+    cached(**base, voice=1, offsets=(0, 4), body_end=_END, mint=mint_for("level"))         # another contour offset
+    cached(**{**base, "keys": ("C", "G")}, voice=1, offsets=(0, 3), body_end=_END, mint=mint_for("keys"))
+    cached(**{**base, "cell": _padded()}, voice=1, offsets=(0, 3), body_end=_END, mint=mint_for("cell"))
     assert minted == ["base", "voice", "level", "keys", "cell"]   # the padded line missed
-    cached(**base, voice=1, level=3, mint=mint_for("repeat"))        # the original, again
+    cached(**base, voice=1, offsets=(0, 3), body_end=_END, mint=mint_for("repeat"))        # the original, again
     assert "repeat" not in minted, "the repeat re-minted instead of hitting the entry it wrote"
 
 
@@ -95,7 +98,7 @@ def check_the_store_is_the_solves_own():
     calls: list[int] = []
     mint = lambda: (calls.append(1), _placed([Fraction(0)]))[1]      # noqa: E731 -- counting mint
     for store in ({}, {}):
-        cached(store=store, voice=1, cell=_line(), level=0, keys=("C",), mint=mint,
+        cached(store=store, voice=1, cell=_line(), offsets=(0, 0), body_end=_END, keys=("C",), mint=mint,
                shift=Fraction(0))
     assert len(calls) == 2
 
@@ -104,7 +107,7 @@ def check_a_cached_entry_is_immutable_across_readings():
     """`replace` on a frozen `Placed` builds a new note, so re-onsetting one node's reading can
     never move another's."""
     store: dict = {}
-    args = dict(store=store, voice=1, cell=_line(), level=0, keys=("C",))
+    args = dict(store=store, voice=1, cell=_line(), offsets=(0, 0), body_end=_END, keys=("C",))
     a = cached(**args, mint=lambda: _placed([Fraction(0)]), shift=Fraction(1))
     with pytest.raises(FrozenInstanceError):
         a[0].onset = Fraction(99)                                   # a note is frozen (L022)

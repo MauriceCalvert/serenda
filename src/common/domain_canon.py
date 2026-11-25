@@ -30,6 +30,7 @@ from fractions import Fraction
 
 from common.constants_canon import CANON_CELL_FAMILIES
 from common.domain_canon_lock import CanonLock  # noqa: F401  (re-exported: see below)
+from common.domain_canon_phrasing import CanonPhrasing
 
 _DEGREES_PER_OCTAVE = 7
 
@@ -209,6 +210,10 @@ class CanonSpec:
     # The pairs it names are `canon_map.planned_crossing_pairs`, which lives with the rest of the
     # crossing-class algebra rather than here (this module is at its M008 cap).
     crossing_exempt: bool = False
+    # The dux's phrase plan (canon_engine.md section 11.14), None when the preset declares none --
+    # the drawn span schedule then fills the body exactly as before. Its type lives in
+    # `common.domain_canon_phrasing` because this module is at its M008 cap.
+    phrasing: CanonPhrasing | None = None
 
     def __post_init__(self) -> None:
         assert self.inferred_unit in _INFERRED_UNITS, (

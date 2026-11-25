@@ -526,6 +526,16 @@ canon_v2        ::= generators: [generator+]
                                                           # Two readers: the load refusal, and the checker, which
                                                           # exempts exactly the IMAGE pairs over the body spans
                                                           # (#0356) -- never a `free` voice's pair with an image.
+                    phrasing:                             # optional; absent keeps the drawn span schedule.
+                      phrase_bars: NAT                    # >= 3; each key station becomes round(bars/N) phrases
+                      stable_degrees: [DEGREE+]           # local-key degrees 1-7 a cadence arrival and a
+                                                          # phrase entry may sound
+                      cadence_hold: FRACTION              # 'a/b' of the bar, strictly inside (0, 1)
+                      entry_reach: NAT                    # 0-6: diatonic steps a phrase entry may land
+                                                          # from its register target
+                      register: { home: INT, away: INT,   # diatonic targets by formal role: first/last
+                                  climax: INT }           # station, middle stations, the middle's last phrase
+                                                          # (canon_engine.md 11.14). Every key is required.
 
 generator       ::= id: STRING
                     material: "subject" | "cantus"        # default "subject"

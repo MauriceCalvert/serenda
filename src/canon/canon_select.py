@@ -66,6 +66,8 @@ class RegisterBands:
 
     shape_abs: tuple[int, int]
     gap_error: tuple[int, int]
+    # The interquartile band of Bach's canon leaders' median inter-onset interval (`leader_pace`).
+    pace: tuple[Fraction, Fraction]
 
 
 def _pair(raw: object, *, field: str, source: Path) -> tuple[int, int]:
@@ -89,9 +91,17 @@ def load_bands(path: Path = BANDS_PATH) -> RegisterBands:
     shape: object = (raw.get("subject_median_offset") or {}).get("abs_band")
     gap: object = (raw.get("direct") or {}).get("gap_error")
     assert isinstance(gap, dict), f"{path}: direct.gap_error must be a mapping, got {gap!r}"
+    pace: object = (raw.get("leader_pace") or {}).get("band")
+    assert isinstance(pace, list) and len(pace) == 2 and all(
+        isinstance(v, str) and "/" in v for v in pace), (
+        f"{path}: leader_pace.band must be two 'a/b' whole-note values, got {pace!r}; regenerate "
+        f"with tools/mine_canon_register.py")
+    lo, hi = Fraction(pace[0]), Fraction(pace[1])
+    assert 0 < lo <= hi, f"{path}: leader_pace.band must run low-to-high, got {pace!r}"
     return RegisterBands(
         shape_abs=_pair(shape, field="subject_median_offset.abs_band", source=path),
-        gap_error=_pair([gap.get("min"), gap.get("max")], field="direct.gap_error", source=path))
+        gap_error=_pair([gap.get("min"), gap.get("max")], field="direct.gap_error", source=path),
+        pace=(lo, hi))
 
 
 def shape_offset(*, line: WeaveLine, key: str) -> int:
@@ -129,13 +139,25 @@ def in_gap_band(*, line: WeaveLine, key: str, spec: CanonSpec, bands: RegisterBa
     return True
 
 
-def rank_key(*, line: WeaveLine, key: str, spec: CanonSpec, bands: RegisterBands,
-             seats: dict[int, int]) -> tuple[int, int]:
-    """The candidate's sort key, HIGHER first: `(shape in band, gap in band)`.
+def in_pace_band(*, line: WeaveLine, bands: RegisterBands) -> bool:
+    """Whether the subject's median inter-onset interval is one Bach's canon leaders move at. A
+    PHRASED dux is built from its subject's cells (canon_engine.md section 11.14), so the subject's
+    pace is the whole canon's; an order statistic of durations, so one unit throughout (L028)."""
+    ordered: list[Fraction] = sorted(line.durations)
+    return bands.pace[0] <= ordered[len(ordered) // 2] <= bands.pace[1]
 
-    Two booleans and no weights, because the corpus supplies two bands and no exchange rate between
-    them -- a weighted sum would be an invented number wearing a measurement's clothes. Ties keep
-    the draw's own attempt order, so a preset whose first solving candidate already satisfies both
-    composes byte-identically."""
+
+def rank_key(*, line: WeaveLine, key: str, spec: CanonSpec, bands: RegisterBands,
+             seats: dict[int, int]) -> tuple[int, int, int]:
+    """The candidate's sort key, HIGHER first, compared in order: `(shape in band, gap in band,
+    pace in band)`.
+
+    Booleans and no weights, because the corpus supplies bands and no exchange rate between them --
+    a weighted sum would be an invented number wearing a measurement's clothes. The pace term
+    ranks only a PHRASED canon, whose length is built from the subject's cells; an unphrased preset
+    reads 0 there for every candidate, so its order is unchanged. Ties keep the draw's own attempt
+    order, so a preset whose first solving candidate already satisfies every term composes
+    byte-identically."""
     return (int(in_shape_band(line=line, key=key, bands=bands)),
-            int(in_gap_band(line=line, key=key, spec=spec, bands=bands, seats=seats)))
+            int(in_gap_band(line=line, key=key, spec=spec, bands=bands, seats=seats)),
+            int(spec.phrasing is not None and in_pace_band(line=line, bands=bands)))
