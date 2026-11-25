@@ -42,7 +42,8 @@ block, the key and the legal set:
 - `occasion` — the social/functional occasion (`minuet`, `invention`, `prelude`, `canon`, …).
   Defaults to the genre stem when absent.
 - `form` — **the composition model**, one of the registered set (`imitative`, `periodic`,
-  `device_schedule`, `canon`, `canon_engine`, `prelude_arch`, `solo_line`). Selects which model composes the body and which
+  `device_schedule`, `canon`, `canon_engine`, `prelude_arch`, `solo_line`, `phrase_exchange`, and the sectional
+  Forms). Selects which model composes the body and which
   knobs below are live. Defaults to `imitative`. The retired spelling `composition_model:` is a
   hard error naming the fix.
 - `idiom` — the surface idiom (`chordal`, `dialogue`, …). Optional; may be `None`. The schedule
@@ -172,6 +173,16 @@ the weave, was deleted when the cello moved onto the passage engine (§5.5). The
   frame's passages and reads no dial.
 - `engrave_solo` — `true` engraves every voice on ONE staff whose clef the part's own register
   chooses (`output/staff_clef.py`: bass for a cello line, treble for a violin). Notation only.
+
+### Phrase-exchange Form (`form: phrase_exchange`)
+
+One genre stands on it, the `intrada` (`docs/Tier3_Design/intrada/_readme.md`): strains of a call, contrasting
+replies and figures traded between four parts, each strain closed by a cadence held a semibreve in every part.
+
+- `plan_models` — the SLICE the Form plans from, `data/grammars/<slice>/` holding `rhythm.yaml`, `phrases.yaml`,
+  `form.yaml` and `departures.yaml` (`composition_model/phrase_exchange_rules.py`). Required. One directory name.
+- The Form writes its own final close and appends none; `--bars` is refused, since the drawn strains set the length.
+  It writes four parts (an upper, two inner, a foundation) and reads their roles from the consort's formation.
 
 ### Imitative Form (`form: imitative`) — the subject/answer geometry
 

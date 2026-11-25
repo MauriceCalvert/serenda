@@ -1,0 +1,49 @@
+# The intrada's DEPARTURES (docs/Tier3_Design/intrada/_readme.md S5): planned moments where a piece leaves the
+# sources' norm. The operator's request (2026-11-25) is the ruling every one stands on: "Plan at least one clearly
+# audible departure or several subtler ones. Vary their number and strength by seed and document them in the
+# trace." The seed draws one `counts` alternative, then that many departures of each strength, each placed on a
+# phrase it can take (no phrase takes two). The trace names every one, its strength and its bars.
+#
+# strong = a listener hears the piece change course; subtle = the norm bends and holds.
+departures:
+  bass_call:        # the bass viol takes the call alone where a later strain restates it
+    strength: strong
+    kind: bass_call
+    source: {basis: ruling, witnesses: ["operator 2026-11-25: give the bass viol occasional thematic entries alongside its harmonic role"]}
+  echo:             # a phrase's last two bars echoed at once by one inner recorder over the viol
+    strength: strong
+    after: [reply, exchange, run]
+    kind: echo
+    source: {basis: ruling, witnesses: ["operator 2026-11-25 (departures)", "sources: echo swaps in Posch II and Schein No. 21 -- this echo repeats, it does not swap"]}
+  deceptive:        # a strain's full close turns V -> VI and the close is made again
+    strength: strong
+    kinds: [cadence]
+    arrival: 6
+    extension: cadence
+    source: {basis: ruling, witnesses: ["operator 2026-11-25 (departures)", "corpus: canonical.db courantes, 7 of 222 cadences deceptive or evaded"]}
+  pause:            # every part breaks off a crotchet before a phrase: a general rest
+    strength: strong
+    before: [run, exchange, echo_swap, approach]
+    rest_units: 8           # sixteenths: a crotchet
+    source: {basis: ruling, witnesses: ["operator 2026-11-25 (departures); no source rests all four parts inside a strain"]}
+  key_shift:        # one phrase moved to a related key (form.yaml key_shift)
+    strength: subtle
+    kinds: [reply, exchange, echo_swap]
+    source: {basis: ruling, witnesses: ["operator 2026-11-25 (departures)", "sources: Posch VIII strain 2 closes on V of V"]}
+  syncopation:      # the carrier's rhythm before a close set off the beat
+    strength: subtle
+    kinds: [cadence, half_close, approach]
+    cell: syncopated
+    source: {basis: ruling, witnesses: ["operator 2026-11-25 (departures)", "corpus: courantes articulate off the beat (rhythm.yaml syncopated)"]}
+  extension:        # a reply of three bars where the sources' phrases are two and four
+    strength: subtle
+    from: reply
+    to: reply_long
+    source: {basis: ruling, witnesses: ["operator 2026-11-25 (departures)"]}
+counts:
+  - {strong: 1}
+  - {subtle: 2}
+  - {strong: 1, subtle: 1}
+  - {subtle: 3}
+  - {strong: 2}
+  - {strong: 1, subtle: 2}

@@ -1,0 +1,108 @@
+# The intrada's RHYTHM CELLS (docs/Tier3_Design/intrada/_readme.md S3, S4). One cell fills one harmonic WINDOW,
+# a half bar of C (the sources' chords change in crotchets and minims, S3 rule 7). Weights count `unit`s, a
+# semiquaver; a negative weight is a rest. `steps` is the diatonic step INTO each sounding note, the first from the
+# part's previous note; `null` ties the previous note across the window line (a dotted minim over beat 3).
+#
+# basis `sources` = read from the notes of the 1617/1621 intradas (Posch, Musicalische Tafelfreudt Nos. 19-41, and
+# Schein, Banchetto musicale No. 21; the per-piece table is in the design doc S3). basis `corpus` = informed by the
+# comparative corpus (courantes, canzonas; S2), never by an intrada.
+unit: [1, 16]
+window_units: 8
+cells:
+  # --- the calls ---------------------------------------------------------------------------------------------
+  call_strike:      # Posch I bar 1: crotchet, quaver, quaver on one chord, all four parts
+    weights: [4, 2, 2]
+    steps: [0, 0, 0]
+    source: {basis: sources, witnesses: ["Posch I (No. 19) bar 1", "Schein No. 21 bar 1 (repeated notes)"]}
+  call_beat:        # the call's two crotchets that follow
+    weights: [4, 4]
+    steps: [0, 1]
+    source: {basis: sources, witnesses: ["Posch I (No. 19) bar 1 beats 3-4", "Schein No. 21 bar 1 beats 3-4"]}
+  call_quavers:     # Schein: four repeated quavers
+    weights: [2, 2, 2, 2]
+    steps: [0, 0, 0, 0]
+    source: {basis: sources, witnesses: ["Schein No. 21 bar 1", "Posch I (No. 19) bar 1 (the quaver pair)"]}
+  call_hold:        # Posch I bar 2: a dotted minim begins ...
+    weights: [8]
+    steps: [1]
+    source: {basis: sources, witnesses: ["Posch I (No. 19) bar 2", "Posch XII (No. 41) bars 1-2 (dotted minims)"]}
+  call_release:     # ... tied over beat 3, then the crotchet
+    weights: [4, 4]
+    steps: [null, -1]
+    source: {basis: sources, witnesses: ["Posch I (No. 19) bar 2", "Posch XII (No. 41) bars 1-2"]}
+  dotted_fall:      # Posch II/V: the upper pair's dotted crotchet and quaver, falling
+    weights: [6, 2]
+    steps: [0, -1]
+    source: {basis: sources, witnesses: ["Posch II (No. 21) bar 1", "Posch V (No. 27) bar 1"]}
+  crotchet_fall:
+    weights: [4, 4]
+    steps: [-1, -1]
+    source: {basis: sources, witnesses: ["Posch II (No. 21) bars 1-2", "Posch V (No. 27) bars 1-2"]}
+  dotted_rise:
+    weights: [6, 2]
+    steps: [1, 1]
+    source: {basis: sources, witnesses: ["Posch VIII (No. 33) bar 1", "Posch II (No. 21) bar 2"]}
+  florid_rise:      # Posch III/IV: the soprano's semiquaver run over slower parts
+    weights: [2, 2, 1, 1, 1, 1]
+    steps: [0, 1, 1, 1, -1, -1]
+    source: {basis: sources, witnesses: ["Posch III (No. 23) bar 1", "Posch IV (No. 25) bar 1"]}
+  florid_turn:
+    weights: [1, 1, 1, 1, 2, 2]
+    steps: [-1, -1, 1, 1, 1, -1]
+    source: {basis: sources, witnesses: ["Posch III (No. 23) bar 2", "Posch IV (No. 25) bars 1-2"]}
+  # --- the plain motion --------------------------------------------------------------------------------------
+  minim:
+    weights: [8]
+    steps: [0]
+    source: {basis: sources, witnesses: ["Posch XII (No. 41) bar 1", "Schein No. 21 bass throughout"]}
+  minim_step:
+    weights: [8]
+    steps: [-1]
+    source: {basis: sources, witnesses: ["Posch IV (No. 25) bass bars 1-5", "Schein No. 21 bass"]}
+  crotchet_step:
+    weights: [4, 4]
+    steps: [1, -1]
+    source: {basis: sources, witnesses: ["Posch II (No. 21) inner parts", "Posch VIII (No. 33) inner parts"]}
+  crotchet_rise:
+    weights: [4, 4]
+    steps: [-1, 1]
+    source: {basis: sources, witnesses: ["Posch V (No. 27) inner parts", "Posch I (No. 19) bar 3"]}
+  # --- the traded figures ------------------------------------------------------------------------------------
+  run_up:           # running quavers, passed between soprano and bass in 5 of 8 sources
+    weights: [2, 2, 2, 2]
+    steps: [1, 1, 1, 1]
+    source: {basis: sources, witnesses: ["Posch I (No. 19) bars 4-5", "Posch VIII (No. 33) bars 8-9"]}
+  run_down:
+    weights: [2, 2, 2, 2]
+    steps: [-1, -1, -1, -1]
+    source: {basis: sources, witnesses: ["Posch III (No. 23) bars 5-8", "Posch IV (No. 25) bars 8-10"]}
+  run_turn:
+    weights: [2, 2, 2, 2]
+    steps: [-1, 1, 1, 1]
+    source: {basis: sources, witnesses: ["Posch V (No. 27) bars 6-7", "Posch I (No. 19) bars 7-8"]}
+  echo_figure:      # Posch II: a quaver rest, a repeated note, then a step -- swapped between alto and bass
+    weights: [-2, 2, 2, 2]
+    steps: [0, 0, 1]
+    source: {basis: sources, witnesses: ["Posch II (No. 21) bars 4, 6, 8", "Schein No. 21 bars 17-22 (swapped figures)"]}
+  echo_fall:
+    weights: [-2, 2, 2, 2]
+    steps: [1, 0, -1]
+    source: {basis: sources, witnesses: ["Posch II (No. 21) bars 10, 16", "Schein No. 21 bars 35-37"]}
+  point_head:       # a short head with a repeated note, the canzona's point (corpus S2.2)
+    weights: [4, 2, 2]
+    steps: [0, 0, 2]
+    source: {basis: corpus, witnesses: ["Purcell, Fairy Queen Z.629 Overture, canzona entries (repeated-note head)", "Bach BWV 588 subject head (upbeat, repeated note)"]}
+  point_tail:
+    weights: [2, 2, 4]
+    steps: [-1, -1, -1]
+    source: {basis: corpus, witnesses: ["Purcell, Fairy Queen Z.629 Overture, canzona entries", "Bach BWV 588 subject (falling quavers after the leap)"]}
+  # --- the cadence -------------------------------------------------------------------------------------------
+  cadence_dotted:   # the approach: dotted crotchet and quaver into the arrival
+    weights: [6, 2]
+    steps: [0, -1]
+    source: {basis: sources, witnesses: ["Posch I (No. 19) bar 9", "Schein No. 21 bars 13, 25"]}
+  syncopated:       # quaver, crotchet, quaver: an accent off the beat before a close. No intrada does it; the
+                    # courantes articulate off the beat (used only by the `syncopation` departure)
+    weights: [2, 4, 2]
+    steps: [0, 1, -1]
+    source: {basis: corpus, witnesses: ["canonical.db courantes: 43 of 43 begin off the barline", "rameau.db Suite in A minor Courante: begins off the barline"]}

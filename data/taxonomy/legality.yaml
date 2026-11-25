@@ -110,6 +110,8 @@ forms:
     legal_idioms: []
   manual_pedal:
     legal_idioms: [call, sweep, pedal_entrance, chord_flourish, running_imitation, prepared_suspension, pedal_ostinato, contrary_expansion, echo_dialogue, manual_sequence, pedal_solo, tonic_pedal, rhetorical_pause, repeated_note, trill_opening, register_opposition, antiphonal_chords, chordal_proclamation, parallel_flourish, fragmented_gestures, cadential_feint, scale_chord_alternation, chromatic_descent, recitative_declamation, abrupt_contrapuntal_entry, harmonic_crescendo, arpeggiated_opening, dissonant_attack]
+  phrase_exchange:
+    legal_idioms: []
   sectional_itinerary:
     legal_idioms: []
   sectional:
@@ -160,6 +162,9 @@ occasions:
     legal_forms: [sectional]
     draw_idioms: [chordal, arioso, fast_arioso]
   chromatic_fantasia: {group: free, default_form: sectional_itinerary, legal_forms: [sectional_itinerary]}
+  # The early-Baroque consort intrada (docs/Tier3_Design/intrada/_readme.md): a call, contrasting replies and traded
+  # figures in held-cadence strains, on the phrase_exchange Form.
+  intrada: {group: free, default_form: phrase_exchange, legal_forms: [phrase_exchange]}
   # The keyboard sonata in two halves (docs/Tier3_Design/scarlatti_genre.md, 2026-10-09): named `essercizio`
   # (Scarlatti's own title; `scarlatti` until 2026-10-11), drawn from its corpus scarlatti.db. The periodic Form
   # with the measured binary key plan its preset names (`binary_plan:`).

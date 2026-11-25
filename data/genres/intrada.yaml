@@ -1,0 +1,21 @@
+# The early-Baroque consort INTRADA (docs/Tier3_Design/intrada/_readme.md): a short four-part piece in C, strains
+# of an opening call, contrasting replies and figures traded between the parts, each strain closed by a cadence
+# held a semibreve in every part. Rules from Posch's Musicalische Tafelfreudt (1621) and Schein's Banchetto
+# musicale (1617), read from the notes; the courantes and canzonas of the corpus inform the traded figures and the
+# departures (the design's S2-S3). Composes on the phrase_exchange Form from the `intrada` slice.
+occasion: intrada
+form: phrase_exchange
+plan_models: intrada
+# Every source is in C (8 of 8); the chords change in crotchets and minims, so the window is the half bar.
+metre: [4, 4]
+voice_count: 4
+# Soprano, alto and bass recorder over the bass viol: the four parts the sources' four clefs hold.
+consort: recorders_viol
+harmonic_rhythm: half_bar
+continuous_flow: false
+default_affect: Freude
+# A minim pulse: crotchet 100 keeps the semiquaver runs playable on the recorders and the duple felt.
+tempo: 100
+humanisation_intensity: 0.4
+scope: short
+opening_octave: 4

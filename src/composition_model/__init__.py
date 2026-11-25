@@ -17,6 +17,7 @@ from composition_model.ground_variation import GroundVariationModel
 from composition_model.imitative import ImitativeModel
 from composition_model.manual_pedal import ManualPedalModel
 from composition_model.periodic import PeriodicModel
+from composition_model.phrase_exchange import PhraseExchangeModel
 from composition_model.prelude_arch import PreludeArchModel
 from composition_model.sectional import SectionalModel
 from composition_model.sectional_itinerary import SectionalItineraryModel
@@ -56,6 +57,9 @@ MODELS: dict[str, CompositionModel] = {
         # sections, each rendered by its own span realizer -- at T1 the capriccio's free opening (a sweep landing
         # by a semitone into a running line over a struck support) and the engine's close.
         SectionalModel(), ManualPedalModel(), GroundVariationModel(), SectionalItineraryModel(),
+        # The phrase exchange (docs/Tier3_Design/intrada/_readme.md): strains of a call answered and short figures
+        # traded between four parts, each strain closed by a held cadence, planned from the genre's slice.
+        PhraseExchangeModel(),
     )
 }
 

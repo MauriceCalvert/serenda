@@ -1,0 +1,141 @@
+# The intrada's PHRASE KINDS (docs/Tier3_Design/intrada/_readme.md S3, S4). A kind is a run of harmonic windows
+# (two to a bar of C), each ROW naming:
+#   [carrier, [cell pool], others, bass, top]
+#   carrier  the role that plays the row's cell: upper / middle / lower (the three recorders, top down) or
+#            foundation (the bass viol); `a+b` adds part b a diatonic third below a; "" = nobody leads (all hold)
+#   pool     the cells the carrier may draw; `call` = the piece's call at this row, `same` = the cell the previous
+#            row drew (an imitation at the window), `echo` = the echoed phrase's cell at this row
+#   others   what the other recorders do: follow (strike with the carrier's chord tones), hold (one note a window,
+#            tied while it stays a chord tone), rest
+#   bass     the viol: harmonic (the chord's bass, one note a window), follow, carry (it is the carrier), rest
+#   top      a scale degree the carrier's last note must take (the clausula), or null
+# `progressions` are the alternatives, one root degree per row, in the phrase's key; `call` / `echo` restate that
+# phrase's own.
+calls: [call_struck, call_quaver, call_thirds, call_florid]
+kinds:
+  # --- the four calls (S3 rule 6: the sources' opening types) --------------------------------------------------
+  call_struck:      # homophonic repeated-note call, all four parts in one rhythm
+    rows:
+      - [upper, [call_strike], follow, follow, null]
+      - [upper, [call_beat], follow, follow, null]
+      - [upper, [call_hold], follow, follow, null]
+      - [upper, [call_release], follow, follow, null]
+    progressions: [[1, 1, 5, 1], [1, 1, 4, 1]]
+    source: {basis: sources, witnesses: ["Posch I (No. 19) bars 1-2", "Schein No. 21 bars 1-2"]}
+  call_quaver:      # Schein's repeated quavers, opening on the dominant chord
+    rows:
+      - [upper, [call_quavers], follow, follow, null]
+      - [upper, [call_beat], follow, follow, null]
+      - [upper, [call_strike], follow, follow, null]
+      - [upper, [minim_step], follow, harmonic, null]
+    progressions: [[5, 5, 1, 1], [5, 5, 1, 4]]
+    source: {basis: sources, witnesses: ["Schein No. 21 bars 1-2 (on the dominant)", "Posch I (No. 19) bar 1 (repeated notes)"]}
+  call_thirds:      # the upper pair in thirds, falling dotted crotchets, over held parts
+    rows:
+      - [upper+middle, [dotted_fall], hold, harmonic, null]
+      - [upper+middle, [crotchet_fall], hold, harmonic, null]
+      - [upper+middle, [dotted_rise], hold, harmonic, null]
+      - [upper+middle, [minim_step], hold, harmonic, null]
+    progressions: [[1, 5, 4, 5], [1, 4, 1, 5], [1, 6, 4, 5]]
+    source: {basis: sources, witnesses: ["Posch II (No. 21) bars 1-2", "Posch V (No. 27) bars 1-2"]}
+  call_florid:      # a florid soprano over slower parts
+    rows:
+      - [upper, [florid_rise], hold, harmonic, null]
+      - [upper, [florid_turn], hold, harmonic, null]
+      - [upper, [florid_rise], hold, harmonic, null]
+      - [upper, [crotchet_fall], hold, harmonic, null]
+    progressions: [[1, 5, 6, 3], [1, 4, 6, 5], [1, 5, 4, 5]]
+    source: {basis: sources, witnesses: ["Posch III (No. 23) bars 1-2", "Posch IV (No. 25) bars 1-2"]}
+  # --- the replies ---------------------------------------------------------------------------------------------
+  reply:            # the contrast: the inner recorders lead in plainer values
+    rows:
+      - [middle, [crotchet_step, dotted_fall], hold, harmonic, null]
+      - [lower, [crotchet_rise, dotted_rise], hold, harmonic, null]
+      - [middle, [dotted_fall, crotchet_step], hold, harmonic, null]
+      - [upper, [minim, minim_step], hold, harmonic, null]
+    progressions: [[4, 1, 2, 5], [6, 2, 5, 1], [4, 5, 6, 5], [6, 4, 1, 5]]
+    source: {basis: sources, witnesses: ["Posch II (No. 21) bars 3-4 (inner parts)", "Schein No. 21 bars 17-20 (upper pair swap)"]}
+  reply_long:       # the reply stretched to three bars (used by the `extension` departure)
+    rows:
+      - [middle, [crotchet_step, dotted_fall], hold, harmonic, null]
+      - [lower, [crotchet_rise, dotted_rise], hold, harmonic, null]
+      - [middle, [same], hold, harmonic, null]
+      - [lower, [crotchet_step, dotted_fall], hold, harmonic, null]
+      - [middle, [dotted_fall, crotchet_step], hold, harmonic, null]
+      - [upper, [minim, minim_step], hold, harmonic, null]
+    progressions: [[4, 1, 6, 2, 4, 5], [6, 2, 4, 1, 2, 5], [4, 5, 6, 3, 4, 5]]
+    source: {basis: ruling, witnesses: ["operator 2026-11-25: several subtler departures (a phrase of three bars where the sources' are two and four)"]}
+  exchange:         # the recorders trade one short figure a window apart, each at its chord's level
+    rows:
+      - [upper, [point_head, run_turn, echo_fall], hold, harmonic, null]
+      - [middle, [same], hold, harmonic, null]
+      - [lower, [same], hold, harmonic, null]
+      - [upper, [point_tail, run_down], hold, harmonic, null]
+      - [middle, [same], hold, harmonic, null]
+      - [lower, [same], hold, harmonic, null]
+      - [upper, [cadence_dotted], follow, harmonic, null]
+      - [upper, [minim], follow, harmonic, null]
+    progressions: [[1, 5, 1, 4, 1, 5, 2, 5], [1, 4, 1, 5, 6, 3, 4, 5], [6, 3, 4, 1, 4, 6, 4, 5]]
+    source: {basis: corpus, witnesses: ["Purcell, Fairy Queen Z.629 Overture canzona: four entries at one constant spacing", "Bach BWV 588: entries alternate tonic and dominant levels", "sources: Schein No. 21 bars 17-22 swap 1-2 bar figures"]}
+  run:              # running quavers passed between the soprano and the bass viol
+    rows:
+      - [upper, [run_down, run_turn], hold, harmonic, null]
+      - [foundation, [run_up, run_turn], hold, carry, null]
+      - [upper, [run_down, run_up], hold, harmonic, null]
+      - [foundation, [run_down, run_turn], hold, carry, null]
+      - [upper, [run_turn, run_down], hold, harmonic, null]
+      - [foundation, [run_up, run_down], hold, carry, null]
+      - [upper, [crotchet_step], follow, harmonic, null]
+      - [upper, [minim], follow, harmonic, null]
+    progressions: [[1, 4, 5, 1, 6, 2, 5, 1], [1, 5, 6, 3, 4, 1, 2, 5], [1, 6, 4, 5, 1, 4, 2, 5]]
+    source: {basis: sources, witnesses: ["Posch I (No. 19) bars 4-5, 7-8", "Posch III (No. 23) bars 5-8", "Posch VIII (No. 33) bars 8-9, 25-29"]}
+  echo_swap:        # a short figure swapped between an inner recorder and the bass viol
+    rows:
+      - [middle, [echo_figure], hold, harmonic, null]
+      - [foundation, [same], hold, carry, null]
+      - [middle, [echo_fall], hold, harmonic, null]
+      - [foundation, [same], hold, carry, null]
+    progressions: [[1, 5, 1, 5], [4, 1, 5, 1], [6, 2, 5, 1]]
+    source: {basis: sources, witnesses: ["Posch II (No. 21) bars 4, 6, 8 (alto and bass)", "Schein No. 21 bars 35-37"]}
+  # --- the closes ----------------------------------------------------------------------------------------------
+  cadence:          # a strain's full close: the approach, V, and the tonic held a semibreve in every part
+    rows:
+      - [upper, [crotchet_step, dotted_fall], follow, harmonic, null]
+      - [upper, [cadence_dotted], follow, harmonic, 2]
+      - [upper, [minim], follow, harmonic, 1]
+      - ["", [], hold, harmonic, null]
+    progressions: [[4, 5, 1, 1], [2, 5, 1, 1], [6, 5, 1, 1]]
+    source: {basis: sources, witnesses: ["every strain of all 8 sources ends on a semibreve in all parts", "bass 5-1 into the final: Schein bars 13-14, 25-26; Posch II, V, VIII, XII"]}
+  half_close:       # a strain that stops on the dominant, held a semibreve
+    rows:
+      - [upper, [crotchet_step], follow, harmonic, null]
+      - [upper, [cadence_dotted], follow, harmonic, null]
+      - [upper, [minim], follow, harmonic, 2]
+      - ["", [], hold, harmonic, null]
+    progressions: [[1, 4, 5, 5], [6, 4, 5, 5], [1, 6, 5, 5]]
+    source: {basis: sources, witnesses: ["Posch V (No. 27) strain 2 ends on E major (V)", "Schein No. 21 strain 2 ends on A major (V)"]}
+  approach:         # the tutti lead-in to the final close: all four parts in one rhythm again
+    rows:
+      - [upper, [crotchet_step, dotted_rise], follow, harmonic, null]
+      - [upper, [crotchet_fall, cadence_dotted], follow, harmonic, null]
+      - [upper, [dotted_fall, crotchet_step], follow, harmonic, null]
+      - [upper, [minim, crotchet_fall], follow, harmonic, null]
+    progressions: [[1, 4, 5, 1], [6, 4, 5, 6], [1, 6, 5, 1], [4, 1, 5, 1]]
+    source: {basis: sources, witnesses: ["Schein No. 21 bars 45-48", "Posch I (No. 19) bars 22-25"]}
+  # --- the departures' kinds -----------------------------------------------------------------------------------
+  bass_call:        # the bass viol states the call alone under held recorders
+    rows:
+      - [foundation, [call], hold, carry, null]
+      - [foundation, [call], hold, carry, null]
+      - [foundation, [call], hold, carry, null]
+      - [foundation, [call], hold, carry, null]
+    progressions: call
+    source: {basis: ruling, witnesses: ["operator 2026-11-25: give the bass viol occasional thematic entries; no source gives it the call"]}
+  echo:             # two bars echoed by one inner recorder over the viol, the other recorders silent
+    rows:
+      - [middle, [echo], rest, harmonic, null]
+      - [middle, [echo], rest, harmonic, null]
+      - [middle, [echo], rest, harmonic, null]
+      - [middle, [echo], rest, harmonic, null]
+    progressions: echo
+    source: {basis: ruling, witnesses: ["operator 2026-11-25: plan at least one clearly audible departure (a thinned echo; the sources' echoes are swaps, Posch II)"]}

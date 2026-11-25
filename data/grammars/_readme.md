@@ -9,8 +9,8 @@ rejects a re-mine against a different population rather than adopting it silentl
 
 Six files sit at this root; this map describes three of them (two promoted grammars and one ruling), and
 `chromatic_routes.yaml`, `organ_opening_handoffs.yaml` and `organ_prize_toccata.yaml` are described by the designs
-that read them. Five subfolders hold their own stacks: two promoted (`device_schedule/`, `bowed_prelude/`) and three
-authored (`cello_prelude/`, `violin_prelude/`, `chaconne/`).
+that read them. Six subfolders hold their own stacks: two promoted (`device_schedule/`, `bowed_prelude/`) and four
+authored (`cello_prelude/`, `violin_prelude/`, `chaconne/`, `intrada/`).
 
 ## Map
 
@@ -20,6 +20,11 @@ authored (`cello_prelude/`, `violin_prelude/`, `chaconne/`).
   for the `solo_line` Form's `ground_line` engine (`docs/Tier3_Design/chaconne/_readme.md` §8). AUTHORED from
   the one solo-string chaconne in the corpus, every value a record through a door tagged with the operator's
   ruling; loaded and cross-checked by `composition_model/ground_line_rules.py`. See its `_readme.md`.
+- **`intrada/`** — the consort intrada's RHYTHM cells, PHRASE kinds, FORM (strain plans, goals, related keys, final
+  third) and DEPARTURES, for the `phrase_exchange` Form (`docs/Tier3_Design/intrada/_readme.md` §4). AUTHORED from
+  seven Posch intradas and one Schein intrada read note by note, with the corpus courantes and canzonas as
+  comparative evidence; every record states its `source` basis and witnesses. Loaded and cross-checked by
+  `composition_model/phrase_exchange_rules.py`.
 - **`bowed_prelude/`** — the bowed solo preludes' SHARED harmony, `walk_free.yaml` (the hand-read free walk
   and applied-dominant shares of BWV 1007/1-1009/1), which every `solo_line` genre names as its
   `walk_grammar:`; promoted verbatim from `data/mined/cello_preludes/census.yaml` and re-proved by

@@ -26,6 +26,17 @@ branch in the pipeline.
 - `ground_variation.py` — freezes a repeating bass, plans successive manual textures above it, and reuses the chordal emitter and terminal cadence. The checker receives the same ground contract.
 - `ground_line_rules.py` — `load_ground_line_rules`: loads a ground-line rule slice (a solo line implying a harmonic ground; `data/grammars/chaconne/`), holds each file to the record discipline of `solo_line_frame_records.py`, and refuses a slice whose form, ground, texture and figure files disagree, or a rate whose notes would last an illegal duration (`docs/Tier3_Design/chaconne/_readme.md` §8); `rate_cycle` reads a rate's onsets.
 - The `ground_line` LINE ENGINE behind the `solo_line` Form (`docs/Tier3_Design/chaconne/_readme.md` §8.1, §8.9), plan then execute: `ground_line_engine.py` (the five hooks, the plausibility check, the natural pitches and grips handed to the render); `ground_line_plan.py` (every statement's ground drawn and windows laid); `ground_line_harmony.py` (the chord over each window, derived from the bass by the slice's rules); `ground_line_grid.py` (the harmonic grid, one slot per window); `ground_line_write.py` (the executor, onset by onset, the reprise a moved copy); `ground_line_textures.py` (the pitch each texture gives an onset); `ground_line_moves.py` (contour moves on the window's chord and scale).
+- `phrase_exchange.py` — `PhraseExchangeModel`: the phrase exchange, the `intrada` genre
+  (`docs/Tier3_Design/intrada/_readme.md`). Plan, check, execute: `phrase_exchange_rules.py` loads the slice the genre
+  names (`phrase_exchange_parse.py` its records, `phrase_exchange_records.py` their types); `phrase_exchange_plan.py`
+  draws the strains, the call and every phrase, `phrase_exchange_departures.py` places the seed's departures and
+  `phrase_exchange_draw.py` assembles the plan and its plausibility check; `phrase_exchange_grid.py` lays one window
+  and grid slot per half bar (the Picardy final where the slice rules it); `phrase_exchange_spans.py` writes the
+  windows left to right into `phrase_exchange_score.py`'s running score, through `phrase_exchange_window.py` (the
+  foundation's bass and the carrier), `phrase_exchange_carrier.py` (a cell fitted to its chord), `phrase_exchange_others.py`
+  and `phrase_exchange_voicing.py` (the other parts' chord tones, every checker warning a price), on
+  `phrase_exchange_pitch.py`'s arithmetic; `phrase_exchange_trace.py` writes the plan and its departures to the trace.
+  Each phrase is emitted as a `ChordalPlan` through the sectional Form's `realize_chordal`.
 - `periodic.py` — `PeriodicModel`: the dances, binary form over a metric gait (minuet, bourree,
   hornpipe, sarabande). Its realizer machinery lives in `src/gait/`.
 - `periodic_heads.py` — the periodic Form's several heads (scarlatti_phrase_design.md S11): one subject per head owner

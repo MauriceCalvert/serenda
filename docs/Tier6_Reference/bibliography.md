@@ -60,6 +60,14 @@ Lampis, Alessio, Alexander Mayer, and Vasileios Chatziioannou. 2024. “Assessin
 
 LinuxSampler Project. *SFZ support and opcode reference*. [Opcode implementation table](https://linuxsampler.org/sfz/) and [sequence position](https://doc.linuxsampler.org/sfz/seq_position_Opcode/).
 
+## posch-1621-musicalische-tafelfreudt
+
+Posch, Isaac. 1621. *Musicalische Tafelfreudt*. Nuremberg. Modern edition by Gil Garty, G&H, 2011 (CC BY 3.0). [IMSLP work page](https://imslp.org/wiki/Musikalische_Tafelfreud_(Posch,_Isaac)) · [Edition](https://imslp.org/wiki/File:PMLP200538-all.PDF). The intradas Nos. 19, 21, 23, 25, 27, 33 and 41 are read in [the intrada design](../Tier3_Design/intrada/_readme.md) S3.
+
 ## rosand-1979-descending-tetrachord
 
 Rosand, Ellen. 1979. “The Descending Tetrachord: An Emblem of Lament.” *The Musical Quarterly* 65, no. 3, 346–359.
+
+## schein-1617-banchetto-musicale
+
+Schein, Johann Hermann. 1617. *Banchetto musicale*. Leipzig. No. 21, Intrada a 4, edited by Ulrich Alpers (CC BY-NC-SA 3.0). [IMSLP](https://imslp.org/wiki/Intrada_%C3%A0_4_(Schein,_Johann_Hermann)). Read in [the intrada design](../Tier3_Design/intrada/_readme.md) S3.

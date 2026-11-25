@@ -1,0 +1,54 @@
+# The intrada's FORM (docs/Tier3_Design/intrada/_readme.md S3, S4): its strains, where each closes, and the related
+# keys a phrase may move to. A strain is a list of phrase kinds (phrases.yaml; `call` = the piece's drawn call,
+# restated where a later strain names it), the last its close, in the strain's GOAL key. The last strain ends with
+# the piece's own full close, held a semibreve in every part: the Form appends no other.
+#
+# Lengths (S3 rule 3): two strains of 10-14 and 11-15 bars, or three of 9-14 / 6-8 / 7-10. Every plan below sums
+# inside those bands; departures add at most four bars.
+goals:
+  major:
+    home: {offset: 0, mode: major, source: {basis: sources, witnesses: ["Posch II, VIII, XII strain 1 on I", "every final strain"]}}
+    dominant: {offset: 7, mode: major, source: {basis: sources, witnesses: ["Posch I, IV strain 1 on V", "Schein No. 21 strain 2 on V; Posch XII strain 2 on V"]}}
+  minor:
+    home: {offset: 0, mode: minor, source: {basis: sources, witnesses: ["Posch V strain 1 on I", "Schein No. 21 strain 1 on I"]}}
+    # One intrada attests it; the courantes confirm it as the commonest first move away from a minor home.
+    relative: {offset: 3, mode: major, source: {basis: corpus, witnesses: ["sources: Posch III (No. 23) strain 1 on B-flat (III)", "canonical.db minor courantes: first PAC away from home is on III in 4 of 9 (v minor 3, V 2)"]}}
+    # A strain that stops on the home dominant: its close is `half_close`, in the home key.
+    half: {offset: 0, mode: minor, source: {basis: sources, witnesses: ["Posch V (No. 27) strain 2 on E major (V)", "Schein No. 21 strain 2 on A major (V)"]}}
+plans:
+  major:
+    - strains:
+        - {phrases: [call, reply, exchange, cadence], goal: dominant}
+        - {phrases: [call, run, echo_swap, approach, cadence], goal: home}
+      source: {basis: sources, witnesses: ["two strains: Posch I-IV", "strain 1 on V: Posch I, IV"]}
+    - strains:
+        - {phrases: [call, exchange, reply, cadence], goal: home}
+        - {phrases: [echo_swap, run, reply, approach, cadence], goal: home}
+      source: {basis: sources, witnesses: ["two strains: Posch I-IV", "strain 1 on I: Posch II"]}
+    - strains:
+        - {phrases: [call, reply, exchange, cadence], goal: home}
+        - {phrases: [echo_swap, reply, cadence], goal: dominant}
+        - {phrases: [call, run, approach, cadence], goal: home}
+      source: {basis: sources, witnesses: ["three strains, the middle shortest: Posch V, VIII, XII, Schein No. 21", "middle strain on V: Posch XII, Schein No. 21"]}
+  minor:
+    - strains:
+        - {phrases: [call, reply, exchange, cadence], goal: relative}
+        - {phrases: [call, run, echo_swap, approach, cadence], goal: home}
+      source: {basis: sources, witnesses: ["two strains: Posch I-IV", "strain 1 on III: Posch III"]}
+    - strains:
+        - {phrases: [call, reply, exchange, cadence], goal: home}
+        - {phrases: [echo_swap, reply, half_close], goal: half}
+        - {phrases: [call, run, approach, cadence], goal: home}
+      source: {basis: sources, witnesses: ["three strains: Posch V, Schein No. 21 (both minor)", "middle strain on V: Posch V, Schein No. 21"]}
+    - strains:
+        - {phrases: [call, exchange, reply, half_close], goal: half}
+        - {phrases: [echo_swap, run, reply, approach, cadence], goal: home}
+      source: {basis: sources, witnesses: ["two strains: Posch I-IV", "a first strain stopping on V: Posch I, IV, Schein"]}
+# The last chord: a MAJOR tonic in either mode, the Picardy third in minor (S3 rule 4).
+final_third:
+  value: major
+  source: {basis: sources, witnesses: ["all 8 sources end on a major tonic triad", "Posch V (A minor) and Schein No. 21 (D minor) raise the third"]}
+# The keys a `key_shift` departure may move one phrase to: semitones above the home tonic -> that key's mode.
+key_shift:
+  major: {5: major, 2: minor, 9: minor}
+  minor: {3: major, 5: minor, 8: major}
