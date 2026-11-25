@@ -2,7 +2,7 @@ departures:
   pause:
     strength: strong
     before:
-    - organ_reply
+    - trumpet_development
     rest_units: 4
     source:
       basis: ruling
@@ -11,11 +11,11 @@ departures:
   echo:
     strength: strong
     after:
-    - organ_reply
+    - trumpet_development
     kind: organ_echo
     source:
       basis: ruling
       witnesses:
-      - An organ reply may echo its own last two bars.
+      - The organ may echo its one-bar reply to the trumpet.
 counts:
 - strong: 1

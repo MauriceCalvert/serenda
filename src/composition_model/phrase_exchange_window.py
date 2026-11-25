@@ -46,7 +46,7 @@ def _tie(score: Score, part: int, w: Window, length: Fraction) -> None:
 def _carry(score: Score, w: Window, nxt: Window | None, rules: ExchangeRules, bass: int | None) -> list[Note]:
     part = score.roles[w.row.carrier]
     foundation = score.roles["foundation"]
-    pair = (None, None) if part == foundation else (score.last(foundation), bass)
+    pair = (None, None) if part == foundation or bass is None else (score.last(foundation), bass)
     cell = rules.cells[w.cell]
     tie, notes = carrier_notes(slot=w.slot, cell=cell, unit=rules.unit, prev=score.last(part),
                                centre=score.centre(part), ask=_ask(score, w, nxt, rules, part, pair))

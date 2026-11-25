@@ -3,17 +3,8 @@ calls:
 kinds:
   trumpet_call:
     rows:
-    - - upper
-      - - fanfare
-        - dotted
-      - hold
-      - harmonic
-      - null
-    - - upper
-      - - release
-      - hold
-      - harmonic
-      - null
+    - [upper, [flourish_up, fanfare], rest, rest, null]
+    - [upper, [release], rest, rest, null]
     - - upper
       - - dotted
         - fanfare
@@ -38,56 +29,16 @@ kinds:
       basis: ruling
       witnesses:
       - 'Trumpet and organ voluntary: natural-trumpet calls exchanged with organ replies.'
-  organ_reply:
+  trumpet_development:
     rows:
-    - - middle
-      - - answer_up
-        - answer_down
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - answer_up
-        - answer_down
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - answer_up
-        - answer_down
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - answer_up
-        - answer_down
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - answer_up
-        - answer_down
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - answer_up
-        - answer_down
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - answer_up
-        - answer_down
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - answer_up
-        - answer_down
-      - rest
-      - harmonic
-      - null
+    - [upper, [flourish_up, fanfare], hold, harmonic, null]
+    - [upper, [release], hold, harmonic, null]
+    - [upper, [flourish_down, flourish_up], hold, harmonic, null]
+    - [upper, [release], hold, harmonic, null]
+    - [upper, [flourish_up, flourish_down], hold, harmonic, null]
+    - [upper, [release], hold, harmonic, null]
+    - [middle, [answer_up, answer_down], rest, harmonic, null]
+    - [middle, [answer_up, answer_down], rest, harmonic, null]
     progressions:
     - - 1
       - 4
@@ -109,8 +60,8 @@ kinds:
   close:
     rows:
     - - upper
-      - - dotted
-        - fanfare
+      - - flourish_up
+        - flourish_down
       - hold
       - harmonic
       - null
@@ -141,26 +92,8 @@ kinds:
     source: *id001
   organ_echo:
     rows:
-    - - middle
-      - - echo
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - echo
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - echo
-      - rest
-      - harmonic
-      - null
-    - - middle
-      - - echo
-      - rest
-      - harmonic
-      - null
+    - [middle, [echo], rest, harmonic, null]
+    - [middle, [echo], rest, harmonic, null]
     progressions: echo
     source:
       basis: ruling

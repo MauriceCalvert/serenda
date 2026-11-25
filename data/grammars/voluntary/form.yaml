@@ -19,7 +19,7 @@ plans:
     - &id002
       phrases:
       - call
-      - organ_reply
+      - trumpet_development
       - close
       goal: home
     - *id002
@@ -29,7 +29,7 @@ plans:
     - &id003
       phrases:
       - call
-      - organ_reply
+      - trumpet_development
       - close
       goal: home
     - *id003

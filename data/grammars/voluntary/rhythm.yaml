@@ -61,3 +61,11 @@ cells:
     steps:
     - 0
     source: *id001
+  flourish_up:
+    weights: [2, 1, 1, 1, 1, 2]
+    steps: [1, 1, 1, 2, 1, 2]
+    source: {basis: ruling, witnesses: ["Operator: the trumpet leads as a virtuoso soloist."]}
+  flourish_down:
+    weights: [1, 1, 1, 1, 2, 2]
+    steps: [-1, -1, -2, -1, -2, 0]
+    source: {basis: ruling, witnesses: ["Operator: the trumpet leads as a virtuoso soloist."]}
