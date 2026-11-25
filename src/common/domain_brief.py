@@ -83,7 +83,7 @@ class ResolvedBrief(BriefGestures):
     figure_family:          str = "arpeggio"
     # The two-voice CONTRACT of a device-schedule piece (common.constants_two_voice_contract;
     # prelude_break_plan.md B1, operator decision 1: a genre PRESET, never a drawn rate). The
-    # `prelude` names the swap dialogue, the praeludium the fixed leaping bass. Read by
+    # `prelude` names the swap dialogue, the one built contract. Read by
     # the device ISA alone; inert on every other Form.
     contract:               str = CONTRACT_SWAP_DIALOGUE
     # The genre's TEXTURE PRESET (prelude_voices.md S4.3; `texture:`, resolved by

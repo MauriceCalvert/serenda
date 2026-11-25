@@ -9,7 +9,7 @@
   (S4.2 change 3): a parallel octave straddling the seam is vetoed, and the same window without its seeds lets it
   through (must-reject: an unseeded veto).
 - MUST-REJECT (the wave-A review's item): every non-dialogue family refuses a window carrying the peer's rhythm --
-  the held support (`support_start`, its own state since M1h), the leaping bass (`held_start`), the shadow and the
+  the held support (`support_start`, its own state since M1h), the shadow and the
   suspension.
 """
 from fractions import Fraction
@@ -19,7 +19,6 @@ import pytest
 from common.constants_figuration import (
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
-    FIGURE_FAMILY_LEAPBASS,
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
     SPUN_FIGURE_FAMILIES,
@@ -29,7 +28,7 @@ from planner.line_kernel import greedy_line
 from planner.spun_line_families import SpunAdapter
 from realizer.spun_parallel import shadow_start
 from realizer.spun_request import PeerWindow, SpunWindow
-from realizer.spun_support import HeldState, held_start, support_start
+from realizer.spun_support import HeldState, support_start
 from realizer.spun_suspension import spin_bar_suspension
 from register.skeleton import key_pos_midi
 from tests.spun_window_fixture import a_spun_window, an_onset, fixture_families
@@ -63,12 +62,12 @@ def check_every_spun_family_has_one_walk() -> None:
     walks = _walks()
     assert set(walks) == SPUN_FIGURE_FAMILIES
     assert {f for f, w in walks.items() if isinstance(w, SpunAdapter)} == {
-        FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS}
+        FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE}
     assert not isinstance(walks[FIGURE_FAMILY_SUSPENSION], SpunAdapter)
     assert not isinstance(walks[FIGURE_FAMILY_PARALLEL], SpunAdapter)
 
 
-@pytest.mark.parametrize("family", [FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS])
+@pytest.mark.parametrize("family", [FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE])
 def check_g_over_an_adapter_takes_the_first_unvetoed_candidate_at_every_onset(family: str) -> None:
     """G walks every onset the family's own onsets name, and at each takes its order's first candidate the veto
     passes (each ranked ahead of it vetoed against the notes G took before)."""
@@ -95,7 +94,7 @@ def _seam_window(*, seeded: bool) -> SpunWindow:
                          prev_runner=seam[:1] if seeded else (), prev_second=seam[1:] if seeded else (), key=(2, 0))
 
 
-@pytest.mark.parametrize("family", [FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS])
+@pytest.mark.parametrize("family", [FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE])
 def check_every_familys_d013_reads_the_seam_seeds_as_a_fault(family: str) -> None:
     """The seam-straddling octave (C4) is a fault G ranks last and a clean sixth (A3) is not; neither is vetoed (a
     warning kind is never a veto, 2026-10-07); must-reject: the same window with no seeds lets the octave through, so
@@ -113,9 +112,9 @@ def check_every_familys_d013_reads_the_seam_seeds_as_a_fault(family: str) -> Non
 
 
 @pytest.mark.parametrize("start", [
-    lambda w: support_start(w, None), lambda w: held_start(w, None), lambda w: shadow_start(w, None),
+    lambda w: support_start(w, None), lambda w: shadow_start(w, None),
     lambda w: spin_bar_suspension(w, HeldState(None))],
-    ids=["support", "leapbass", "shadow", "suspension"])
+    ids=["support", "shadow", "suspension"])
 def check_a_non_dialogue_family_refuses_a_peer_window(start: object) -> None:
     with pytest.raises(AssertionError, match="handed the moving peer's rhythm"):
         start(_window(peer=True))

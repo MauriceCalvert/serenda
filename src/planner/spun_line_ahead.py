@@ -101,7 +101,7 @@ def lead_in(*, sounded: Sounded, part: int, bar: int) -> int | None:
 
 
 def rock_seed(*, sounded: Sounded, part: int, bar: int) -> Rock:
-    """The rock a drawn BASS's span opens on (design C S3, S8): `spun_line_rock.rock_step` folded over *part*'s last
+    """The rock a rocking family's span opens on (design C S3, S8): `spun_line_rock.rock_step` folded over *part*'s last
     `ROCK_SEED_NOTES` planned notes attacked before *bar*, in time order (none: `ROCK_START`), so a see-saw straddling
     a span seam is priced. It reads G's surface: a run's earlier span is walked before this one (`spun_lines._lines`,
     time order)."""

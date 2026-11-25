@@ -11,7 +11,6 @@ from common.constants_figuration import (
     FIGURE_FAMILY_CORUN,
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
-    FIGURE_FAMILY_LEAPBASS,
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_PEDAL,
     FIGURE_FAMILY_SUSPENSION,
@@ -21,7 +20,7 @@ from common.constants_figuration import (
 # per bar; a turn is a maximal run of one (owner, cause).
 #
 # `spin` is the plain state spin: one carrier for the whole device, the soprano (or the drawn solo
-# register), and also a trade whose contract zeroes the swap (`fixed_leaping_bass`). The design's
+# register). The design's
 # first list (S4.3) named `gather` and `opening` as well; neither has a producer -- the arch's
 # GATHER and HEAD are phases, and the device walk has no opening device -- so they are not in the
 # set, and a planner that needs one adds it here with its producer.
@@ -84,16 +83,8 @@ PRE_CADENCE_GATHER_HELD_FOUNDATION: str = "held_foundation"
 PRE_CADENCE_GATHER_NONE: str = "none"
 PRE_CADENCE_GATHERS: frozenset[str] = frozenset({PRE_CADENCE_GATHER_HELD_FOUNDATION, PRE_CADENCE_GATHER_NONE})
 
-# How a preset's running figure ENTERS each bar (docs/Tier3_Design/praeludium_figure_entry.md): `rotation` -- every
-# bar opens on its rotation's member at the register trajectory's octave, as every texture did before 2026-09-29;
-# `voice_led` -- the planner chooses each whole bar's opening member and leash-admitted octave so the figure
-# crosses the barline by the smallest move (fill 1's entry, planner.spun_runner_entry). A texture fact: the figure
-# of a pattern prelude arpeggiates a voice-led chord line, where a figure that restates one cell per chord rotates.
-FIGURE_ENTRY_ROTATION: str = "rotation"
-FIGURE_ENTRY_VOICE_LED: str = "voice_led"
-FIGURE_ENTRIES: frozenset[str] = frozenset({FIGURE_ENTRY_ROTATION, FIGURE_ENTRY_VOICE_LED})
 # How fill 1 CARRIES the running figure's statements (stage M1c, figure_memory.md S3.2-S3.3; A.0 R19: one value per
-# preset): `line` -- every statement chosen over the part, the approved entry programme generalised
+# preset): `line` -- every statement chosen over the part
 # (`planner.spun_runner_line_nodes`); `rotation` -- no carry, today's rotation (the arch: Bob refused CHORALE there,
 # figure_memory.md A.0 R42, and CHORALE was deleted when M1p closed, 2026-10-06).
 FIGURE_CARRY_LINE: str = "line"
@@ -146,7 +137,7 @@ SEAT_MATERIAL_FIGURE: str = "figure"
 # since B3 (planner.register_script_costs_spans.tacet_nodes).
 SEAT_MATERIAL_REST: str = "rest"
 SEAT_MATERIALS: frozenset[str] = frozenset({
-    SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line", "corun",
+    SEAT_MATERIAL_FIGURE, "peer", "held", "suspension", "shadow", "pedal_holder", "line", "corun",
     SEAT_MATERIAL_REST,
 })
 
@@ -158,11 +149,10 @@ SEAT_MATERIALS: frozenset[str] = frozenset({
 # - held support and suspension: every strong beat of the window and the window's start (spun_request);
 # - the peer: every strong-beat runner onset, then its drawn slots, a window starting inside the bar, a
 #   silent bar's downbeat (spun_peer, spun_dialogue);
-# - the leaping bass: every beat; the parallel shadow: locked to the runner;
+# - the parallel shadow: locked to the runner;
 # - the pedal holder: its per-bar holder class (drone or walk, realize_companion_draw).
 STRIKE_HELD: str = "strong_beats_and_window_start"
 STRIKE_PEER: str = "runner_strong_onsets_and_drawn_slots"
-STRIKE_LEAP: str = "every_beat"
 STRIKE_SHADOW: str = "locked_to_runner"
 STRIKE_PEDAL_HOLDER: str = "holder_class_per_bar"
 # - the co-runner: its planned derivation at the turn's pace (output/nvoice_parts/a3b/design.md S3.2-S3.4), a
@@ -174,7 +164,6 @@ PRINCIPAL_BY_FAMILY: dict[str, tuple[str, str, str]] = {
     FIGURE_FAMILY_GESTURE:    (SEAT_ROLE_HELD, "held", STRIKE_HELD),
     FIGURE_FAMILY_SUSPENSION: (SEAT_ROLE_HELD, "suspension", STRIKE_HELD),
     FIGURE_FAMILY_PARALLEL:   (SEAT_ROLE_COMPANION, "shadow", STRIKE_SHADOW),
-    FIGURE_FAMILY_LEAPBASS:   (SEAT_ROLE_COMPANION, "leap", STRIKE_LEAP),
     FIGURE_FAMILY_PEDAL:      (SEAT_ROLE_HELD, "pedal_holder", STRIKE_PEDAL_HOLDER),
 }
 

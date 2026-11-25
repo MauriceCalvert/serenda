@@ -31,7 +31,7 @@ import pytest
 
 from close.close_length import inverse_cdf
 from common.constants_phase_bank_arch import SPIN_SWAP_BARS
-from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.constants_two_voice_texture import CARRIER_SWAP_COPRIME_BARS, TWO_VOICE_UPPER_LOWER_RATIO
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from common.testing.dto_builders import a_scoring
@@ -173,17 +173,6 @@ def check_a_migration_is_clipped_at_the_swap_block_edge() -> None:
     left = _plan(blocks, migration=(3, 4))
     assert _owners(left) == "S S S S B B B S S B S S S S", _owners(left)
     assert _causes(left) == [_SPIN] * 4 + [_MIGRATION] * 2 + [_SWAP] * 4 + [_SPIN] * 4
-
-
-def check_fixed_leaping_bass_never_swaps_and_refuses_a_migration() -> None:
-    """The fixed-division contract zeroes the swap: a trade is one plain soprano run, cause `spin`. Until M2
-    the migration run still applied there and sank the figure into the bass; the contract admits none since
-    (ruled 2026-09-28), so a run handed in under it is REFUSED by name -- the break plan drops it at the draw
-    and production never hands one. The swap dialogue's run (checks above) is unchanged."""
-    plain = _plan([(1, 12, _TRADE)], contract=CONTRACT_FIXED_LEAPING_BASS)
-    assert plain.turns == (OwnerTurn(start=1, bars=12, owner=_S, cause=_SPIN),), plain.turns
-    with pytest.raises(AssertionError, match="admits no migration.*ruled 2026-09-28"):
-        _plan([(1, 12, _TRADE)], contract=CONTRACT_FIXED_LEAPING_BASS, migration=(5, 4))
 
 
 def check_a_solo_block_takes_the_drawn_solo_register_for_every_bar() -> None:
@@ -385,7 +374,7 @@ def check_even_split_refuses_a_spin_that_cannot_trade_hands() -> None:
 
 # ---- owner_parts: a preset's selectors resolved on the piece's formation -------------------------------
 
-_SHIPPED_PRESETS: tuple[str, ...] = ("arch_2v", "leaping_bass_2v", "runner_companions_2v")
+_SHIPPED_PRESETS: tuple[str, ...] = ("arch_2v", "runner_companions_2v")
 
 
 @pytest.mark.parametrize("texture", _SHIPPED_PRESETS)

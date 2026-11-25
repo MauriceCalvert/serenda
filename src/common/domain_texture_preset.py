@@ -15,7 +15,6 @@ from common.constants_texture import (
     DEVICE_TABLE_REFERENCES,
     FIGURE_CARRIES,
     CO_RUN_CAUSES,
-    FIGURE_ENTRIES,
     HANDOFF_MODE_HARD,
     HANDOFF_MODES,
     HOLDER_REFERENCES,
@@ -110,13 +109,11 @@ class TexturePreset:
     holders: str            # where the pedal holder's weights live (HOLDER_REFERENCES)
     owners: OwnerSelectors  # who leads, by selector (S4.1)
     pre_cadence_gather: str  # does the texture close on the held-foundation gather (PRE_CADENCE_GATHERS)
-    figure_entry: str       # how the running figure enters each bar (FIGURE_ENTRIES)
     figure_carry: str       # how fill 1 carries its statements (FIGURE_CARRIES, M1c)
     seat_targets: str       # the Form's seat-target file (data/seat_targets/<name>.yaml, S3.3)
     provenance: str
     handoffs: HandoffPolicy  # the hand-off marks the plan may stamp, and their policy
     co_run_causes: frozenset[str] = frozenset()  # the owner causes whose turn runs two parts at once (A3b)
-    figure_rhythm: str = ""  # the running figure's sectional-rhythm grammar (figure_rhythms/<name>.yaml); "" = none
 
     def __post_init__(self) -> None:
         assert self.name and self.provenance and self.seat_targets, (
@@ -135,8 +132,6 @@ class TexturePreset:
         assert self.pre_cadence_gather in PRE_CADENCE_GATHERS, (
             f"texture preset {self.name!r}: pre_cadence_gather {self.pre_cadence_gather!r} is not one of "
             f"{sorted(PRE_CADENCE_GATHERS)}")
-        assert self.figure_entry in FIGURE_ENTRIES, (
-            f"texture preset {self.name!r}: figure_entry {self.figure_entry!r} is not one of {sorted(FIGURE_ENTRIES)}")
         assert self.figure_carry in FIGURE_CARRIES, (
             f"texture preset {self.name!r}: figure_carry {self.figure_carry!r} is not one of {sorted(FIGURE_CARRIES)}")
         assert self.co_run_causes <= CO_RUN_CAUSES, (

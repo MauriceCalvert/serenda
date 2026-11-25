@@ -3,7 +3,7 @@ points", R-4, and "Yes, count them", R-7): plan facts only, read before fill 1.
 
 A phrase end is the LAST bar of a planned unit; the breath sounds at its end, before the next unit's downbeat.
 
-- **The device schedule** (prelude, praeludium): every interior phrase close (`Phrase.close_name` neither the
+- **The device schedule** (prelude): every interior phrase close (`Phrase.close_name` neither the
   terminal phrase nor one the final prep closes); every device-block seam where the key changes (`block_key`) or,
   failing that, the runner part changes (`block_turn`); every owner-turn hand-over between two spun bars (`turn`).
 - **The phase-bank arch** (BR.0's, restored by his answer 6, 2026-10-07 (survey_2026-10-07_constraints S5): "the arch

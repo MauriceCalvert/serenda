@@ -19,7 +19,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nvoice_plan_blocks as blk  # noqa: E402
 import plan_census_trade_roles as tr  # noqa: E402
-from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE  # noqa: E402
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE  # noqa: E402
 from composition_model.device_schedule_geometry import recipes  # noqa: E402
 
 S, B = "soprano", "bass"
@@ -114,14 +114,6 @@ def check_a_migration_run_masks_the_halving_and_flips_only_the_bars_it_changes()
     assert tr.flipped_bars(blocks=blocks, migration=None, clock=HEAD) == []
 
 
-def check_a_fixed_contract_never_trades_so_nothing_is_affected() -> None:
-    blocks = _swap([(9, 8, "D.trade")], total_bars=20, contract=CONTRACT_FIXED_LEAPING_BASS)
-    assert blocks[0].swap is None
-    assert tr.halving_affected(blocks=blocks, migration=(15, 2), clock=HEAD) == {
-        tr.PRE_MIGRATE: [], tr.POST_MIGRATE: []}
-    assert tr.flipped_bars(blocks=blocks, migration=(15, 2), clock=HEAD) == [15, 16]
-
-
 def check_the_head_row_is_the_plans_schedule() -> None:
     blocks = _swap([(1, 8, "D.trade")], total_bars=8)   # press = round(8 * .65) = 5
     plan = dict(zip(range(1, 9), [S, S, B, S, S, B, S, B]))
@@ -172,11 +164,8 @@ def check_an_empty_block_is_refused() -> None:
 
 
 def check_a_sweep_where_nothing_trades_is_refused() -> None:
-    fixed = _swap([(1, 4, "D.trade")], total_bars=6, contract=CONTRACT_FIXED_LEAPING_BASS)
-    for blocks in (fixed, []):
-        with pytest.raises(AssertionError, match="applies only where the contract trades"):
-            tr.sweep(blocks=blocks, plan_roles={bar: S for bar in range(1, 5)}, spun=_bars(1, 4), migration=None,
-                     clock=HEAD)
+    with pytest.raises(AssertionError, match="applies only where the contract trades"):
+        tr.sweep(blocks=[], plan_roles={bar: S for bar in range(1, 5)}, spun=_bars(1, 4), migration=None, clock=HEAD)
 
 
 def check_two_periods_in_one_piece_are_refused() -> None:

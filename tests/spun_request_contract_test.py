@@ -15,7 +15,7 @@ from fractions import Fraction
 import pytest
 
 from common.constants_figuration import (FIGURE_FAMILY_CORUN, FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE,
-                                         FIGURE_FAMILY_LEAPBASS, SPUN_FIGURE_FAMILIES)
+                                         SPUN_FIGURE_FAMILIES)
 from planner.line_kernel import greedy_line
 from planner.spun_line_families import SpunAdapter
 from tests.spun_window_fixture import fixture_families
@@ -77,7 +77,7 @@ def check_every_family_accepts_the_window_fill_2_builds() -> None:
     table = fixture_families()
     assert set(table) == SPUN_FIGURE_FAMILIES
     adapters = {family for family, walk in table.items() if isinstance(walk, SpunAdapter)}
-    assert adapters == {FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS}, adapters
+    assert adapters == {FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE}, adapters
     for family, walk in table.items():
         window = _window(family=family)
         if isinstance(walk, SpunAdapter):

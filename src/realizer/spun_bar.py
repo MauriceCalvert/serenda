@@ -3,8 +3,8 @@ finally sits in.
 
 Split out of spun_gesture (M008). Since M1 (docs/Tier3_Design/figure_memory.md S3.5) its caller is fill 1 of the
 line plan, the RUNNER plan, which builds every runner window with it before any note is rendered
-(`planner.spun_runner_geometry`) and compares the voice-led entry's candidates by its raw figure
-(`planner.spun_runner_entry`); the render emits what the plan holds. The two decisions that are purely about the
+(`planner.spun_runner_geometry`) and compares LINE's candidates by its raw figure
+(`planner.spun_runner_line`); the render emits what the plan holds. The two decisions that are purely about the
 figure's own bar live here:
 
   * WHICH per-bar builder -- a develop span rides the cell as a rosalia (the marching
@@ -28,7 +28,7 @@ from fractions import Fraction
 from common.domain import FigurationSpec, GestureCell, HarmonicSlot, Instrument
 from common.domain_line_plan import RawNote
 from register.chord_window import ChordWindow
-from register.chord_snap import chord_snap_offsets, consonant_snap_offsets
+from register.chord_snap import chord_snap_offsets
 from realizer.spun_cell import (
     figure_opening_offset,
     rotation_anchors,
@@ -67,7 +67,7 @@ def entry_opening(*, runner_is_foundation: bool, opens_on_root: bool, member: in
     """The offset a bar's figure opens on with a planned entry's *member* (None: the bar has no planned entry):
     `spun_cell.figure_opening_offset`'s rule, or the member where that rule opens an upper figure off the root. The
     root's two cases -- the foundation's figure and the locked parallel sixth, the rule's own root opening -- keep the
-    root, because the member exists to choose among an upper figure's tones (praeludium_figure_entry.md). The runner
+    root, because the member exists to choose among an upper figure's tones. The runner
     plan's windows and the entry plan's candidates both read this, so the entry chooses among the openings the
     runner plan builds."""
     rule: int = figure_opening_offset(runner_is_foundation=runner_is_foundation, opens_on_root=opens_on_root)
@@ -119,7 +119,7 @@ def bar_fig_notes(
 
     The figure's side is two facts (nvoice_parts.md S13/S18): *opening_offset* -- the member the bar OPENS on over
     its seated root, the caller's (`spun_cell.figure_opening_offset`: the root on the formation's foundation part,
-    else the third; or a planned figure entry's member, praeludium_figure_entry.md) -- and *figure_below* -- the
+    else the third) -- and *figure_below* -- the
     figure sounds below its second voice -- which decides the weave's free side.
 
     *anchors* (M1c, the carried statement): each statement starting in the window opens on its PLANNED anchor, in
@@ -146,12 +146,10 @@ def bar_fig_notes(
     # The slot's owed quality tones (a seventh, a dim/aug fifth) take one WEAK figure onset
     # each, BEFORE the second voice seats against these notes -- statement by construction,
     # never a post-checker repair (spun_weave, root_pin.md Stage 3).
-    # On a sectional-rhythm span a held note is a consonant chord member (the held clause), so the weave
-    # gives a quality tone only to a short note.
     return weave_quality_tones(
         notes=fig, slot=slot, base_pos=fig_base, metre=metre, pos_midi=pos_midi,
         figure_below=figure_below,
-        inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, short_only=bool(spec.figure_rhythm),
+        inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
     )
 
 
@@ -164,7 +162,7 @@ def bar_raw_figure(
     """A bar's RAW figure (*window*: the statements starting in one chord window; None: the whole bar): its
     builder's notes with the relief rhythm applied and neither the strong-beat snap nor the weave -- the shared
     geometry LINE compares its candidates by (`planner.spun_runner_line.approved_heads`,
-    `planner.spun_runner_raw`; praeludium_figure_entry.md) and the runner plan reads a develop window's first anchor off
+    `planner.spun_runner_raw`) and the runner plan reads a develop window's first anchor off
     (`planner.spun_runner_geometry.first_anchor`). The runner plan's windows are the same notes snapped and woven
     (`bar_fig_notes`). *anchors* (M1c, the carried statement): the PLANNED anchor of each statement starting in the
     window, in order, in place of today's rotation (`_raw_fig_notes`); None: today's rotation."""
@@ -207,16 +205,12 @@ def _raw_fig_notes(
         # `_UPPER_FIGURE_OPENING` forbids), and on a diminished chord the cell then marched into the
         # b5 (the 'turkish' bar 6, planner_authority.md S12.6). The register lift already sits
         # `fig_base` where the march wants it; this only fixes which chord tone the first note is.
-        # A sectional-rhythm span's march holds some notes longer than a sixteenth: those are chord tones (the held
-        # clause, `register.chord_snap.held_position`); the march's sixteenths keep their literal positions.
-        held = ((fig_base, consonant_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi))
-                if snap and bf.spec.figure_rhythm else None)
         return rosalia(
             cell=bf.cell,
             start_anchor=fig_base + bf.opening_offset,
             bar_start=bf.bar_start, bar_end=bf.bar_end,
             pos_midi=bf.pos_midi, up_reach=bf.up, down_reach=bf.down,
-            inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, window=window, held=held,
+            inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, window=window,
         )
     # BOTH of the figure's ladders now read the BAR CHORD's own degrees rather than a triad
     # (spun_cell.chord_snap_offsets): the planner plans four-note chords, the triad set deleted
@@ -235,8 +229,7 @@ def _raw_fig_notes(
         bar_end=bf.bar_end, metre=bf.metre, pos_midi=bf.pos_midi,
         snap_offsets=(
             chord_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi) if snap else None),
-        window=window, held_offsets=(consonant_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi)
-                                     if snap and bf.spec.figure_rhythm else None),
+        window=window,
     )
 
 
@@ -264,9 +257,7 @@ def _refitted_tail(
     return refit_tail(
         literal=literal, cell=bf.cell, stmt_start=begun, bar_start=bf.bar_start, base_pos=fig_base,
         chord_offsets=chord, snap_offsets=chord if bf.spec.elaborate else None, metre=bf.metre,
-        pos_midi=bf.pos_midi, inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high,
-        held_offsets=(consonant_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi)
-                      if bf.spec.elaborate and bf.spec.figure_rhythm else None))
+        pos_midi=bf.pos_midi, inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high)
 
 
 # ``_thread_bar_octave`` lived here: it measured the gap to the previous bar's closing pitch in

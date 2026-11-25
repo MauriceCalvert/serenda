@@ -2,20 +2,21 @@
 what the exact solve (`planner.spun_line_problem`, `spun_line_tiers`, `spun_line_moves`) reads per family, in place
 of the one `bass` flag M1w branched on.
 
-| field | the peer | the drawn bass | the co-run |
-|---|---|---|---|
-| `pinned` -- a pinned onset's note | `pinned_pick` (the plan's root) | `bass_pinned` | the bar's root at the seat |
-| `drawn` -- each onset's contour move | none | its Bach model's (`drawn_move`) | its derivation's |
-| `max_step` -- the `leap` cost's cap | a sixth | an octave | a sixth |
-| `tritone_change` / `tritone_every` / `tritone_seam` | yes / no / yes | no / no / no | no / yes / yes |
-| `floor` / `lane` | no / yes | yes / no | no / no (its band is the register's reach) |
-| `attack` | no | no | yes |
-| `rocks` -- a rock state, the `seesaw` term | yes (since the weighted sum: Bob's churn) | yes | no |
-| `above_apex` -- the `apex` term | the planned apex of an UPPER part | never | never |
-| `exits` -- a `d013` across the turn's EXIT seam | never | never | into the following shadow (`exit_parallel`) |
-| `binder` -- the walk's order once solved | `solved_order` | `bass_order` | `corun_order` |
+| field | the peer | the co-run |
+|---|---|---|
+| `pinned` -- a pinned onset's note | `pinned_pick` (the plan's root) | the bar's root at the seat |
+| `drawn` -- each onset's contour move | none | its derivation's |
+| `max_step` -- the `leap` cost's cap | a sixth | a sixth |
+| `tritone_change` / `tritone_every` / `tritone_seam` | yes / no / yes | no / yes / yes |
+| `lane` | yes | no (its band is the register's reach) |
+| `attack` | no | yes |
+| `rocks` -- a rock state, the `seesaw` term | yes (since the weighted sum: Bob's churn) | no |
+| `above_apex` -- the `apex` term | the planned apex of an UPPER part | never |
+| `exits` -- a `d013` across the turn's EXIT seam | never | into the following shadow (`exit_parallel`) |
+| `binder` -- the walk's order once solved | `solved_order` | `corun_order` |
 
-The peer's and the drawn bass's rows restate M1w's two branches exactly, so every solve they make is unchanged.
+The peer's row restates M1w's branch exactly, so every solve it makes is unchanged. (The drawn BASS, a third column,
+went with the praeludium, operator 2026-11-25.)
 Every family's candidates are the seat's NATURAL pitches, the co-run's too: a chord's to-be-raised tone is excluded,
 as the peer excludes it (revision 4.2 N2), so every vertical read is in one pitch space.
 """
@@ -48,16 +49,14 @@ class LineProfile:
     tritone_change: bool
     tritone_every: bool
     tritone_seam: bool
-    floor: bool
     lane: bool
     attack: bool
-    rocks: bool                     # the solve carries a ROCK state and prices `seesaw` (the drawn bass, the peer)
+    rocks: bool                     # the solve carries a ROCK state and prices `seesaw` (the peer)
     chordal_free: bool              # `attack` spares a dissonance between two chord tones (the outline)
     above_apex: Callable[[SpunOnset, int], bool] = field(default=lambda onset, pos: False)  # the `apex` term
     exits: Callable[[SpunOnset, int], bool] = field(default=lambda onset, pos: False)  # a `d013` at the exit seam
 
     def __post_init__(self) -> None:
-        assert not (self.floor and self.lane), f"line profile {self.name!r}: a floor and a lane are two families' reads"
         assert self.max_step > 0, f"line profile {self.name!r}: a step cap of {self.max_step} admits no move"
         assert self.turn in TURNS, f"line profile {self.name!r}: the turn rule {self.turn!r} is not one of {TURNS}"
 

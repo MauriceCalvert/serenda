@@ -1,15 +1,13 @@
 """The SPUN line families as fill 2 reads them (docs/Tier3_Design/figure_memory.md S4.1 "The kernel", S6).
 
-Three families walk a line, each one `SpunAdapter` -- the line kernel's `LineAdapter` over the family's per-onset
+Two families walk a line, each one `SpunAdapter` -- the line kernel's `LineAdapter` over the family's per-onset
 realizer functions (its onsets, its per-onset context, its candidates after its hard filters, its ranker under its
 state, its `start` and `advance`), handing the kernel its own D013 veto for G, seeded with the window's two tails at
 every spun window and span seam (S4.2 change 3) -- a FAULT G ranks last, never a veto, since 2026-10-07 -- : the
-moving PEER (`spun_dialogue`, `spun_peer`), the HELD support
-(`spun_support`) and the LEAPING bass (`spun_leapbass`). Since stage M1w (S4.2 "M1w") the peer's adapter is the SOLVED
-peer, built in `planner.spun_line_peer` and passed in (`families`' *peer*). The leaping bass is *drawn_bass*
-(`planner.spun_line_bass`, the bass under a drawn Bach bar) where the piece's leaping-bass spans carry one -- every
-2/4, 3/4 and 4/4 praeludium since design C, and 9/8 by the floor ruling of 2026-11-25 -- else BWV 850's every-beat adapter here (a 6/8 praeludium, under the hull
-floor: `spun_lines._lines` passes None).
+moving PEER (`spun_dialogue`, `spun_peer`) and the HELD support
+(`spun_support`). Since stage M1w (S4.2 "M1w") the peer's adapter is the SOLVED peer, built in
+`planner.spun_line_peer` and passed in (`families`' *peer*). (The LEAPING bass, a third, was deleted with the
+praeludium, operator 2026-11-25.)
 
 Two families are FIXED (S4.3 "Fixed layers"): G is their whole line, so they are no adapter. Each is its own window
 step over the same windows: the SUSPENSION, whose lean makes its onsets pitch-dependent (S4.2), and the parallel
@@ -32,7 +30,6 @@ from common.constants_figuration import (
     FIGURE_FAMILY_CORUN,
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
-    FIGURE_FAMILY_LEAPBASS,
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
     SPUN_FIGURE_FAMILIES,
@@ -41,10 +38,9 @@ from common.domain import Note
 from common.domain_line_plan import RawNote
 from planner.line_kernel_types import Place
 from planner.spun_line_profile import LineProfile
-from realizer.spun_leapbass import leap_onset, leap_onsets, leap_ordered
 from realizer.spun_parallel import spin_bar_parallel
 from realizer.spun_request import SpunOnset, SpunWindow, window_strikes
-from realizer.spun_support import (HeldState, held_advance, held_start, support_advance, support_candidates,
+from realizer.spun_support import (HeldState, support_advance, support_candidates,
                                    support_ordered, support_start)
 from realizer.spun_suspension import spin_bar_suspension
 from realizer.spun_vertical import parallel_veto, sustained_onset, veto_lines
@@ -130,20 +126,14 @@ def _unbound_corun(window: SpunWindow, prev_pos: int | None) -> tuple[list[RawNo
                          f"solved by planner.spun_corun_fill.plan_turn (prev {prev_pos})")
 
 
-def families(*, peer: SpunAdapter, drawn_bass: SpunAdapter | None) -> dict[str, SpunAdapter | FixedStep]:
+def families(*, peer: SpunAdapter) -> dict[str, SpunAdapter | FixedStep]:
     """Every spun family's G: an adapter, or a fixed window step, every adapter's veto seeded (S4.2 change 3). The
-    moving *peer* is the SOLVED peer (stage M1w: `planner.spun_line_peer.peer_adapter`, its order bound per span); the
-    leaping bass is *drawn_bass* where the piece's leaping-bass spans carry a drawn Bach bar
-    (`planner.spun_line_bass.bass_adapter`), else BWV 850's every-beat strike below (a 6/8 praeludium: the drawn
-    bass's metre is under the hull floor, figure_memory.md S4.2 "M1w")."""
+    moving *peer* is the SOLVED peer (stage M1w: `planner.spun_line_peer.peer_adapter`, its order bound per span)."""
     table: dict[str, SpunAdapter | FixedStep] = {
         FIGURE_FAMILY_DIALOGUE: peer,
         FIGURE_FAMILY_GESTURE: SpunAdapter(
             onsets_of=window_strikes, onset_at=sustained_onset, cands=support_candidates, order=support_ordered,
             begin=support_start, step=support_advance, seeded=True),
-        FIGURE_FAMILY_LEAPBASS: drawn_bass if drawn_bass is not None else SpunAdapter(
-            onsets_of=leap_onsets, onset_at=leap_onset, cands=support_candidates, order=leap_ordered,
-            begin=held_start, step=held_advance, seeded=True),
         FIGURE_FAMILY_SUSPENSION: _suspension,
         FIGURE_FAMILY_PARALLEL: spin_bar_parallel,
         FIGURE_FAMILY_CORUN: _unbound_corun,

@@ -18,7 +18,7 @@ import dataclasses
 import random
 from fractions import Fraction
 
-from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE
 from common.domain import CadenceSpec, GestureCell, ResolvedBrief
 from common.testing.dto_builders import a_brief, a_cadence_spec
 from composition_model.device_schedule_gather import gather_block_range
@@ -34,10 +34,9 @@ _SPIN: str = "D.sequence.down"      # spun_parallel: can spin the raised leading
 _TRADE: str = "D.trade"             # spun_dialogue under the swap dialogue: cannot
 _PEDAL: str = "D.pedal"             # the gather
 _SLICE: str = "motion_preludes"     # a prelude slice with a break grammar
-# The texture preset of each contract, both of which close on the held-foundation GATHER (`pre_cadence_gather`,
+# The texture preset of each contract, which closes on the held-foundation GATHER (`pre_cadence_gather`,
 # K2: whether a piece gathers is its preset's, no longer a list of slices).
-_TEXTURE_OF_CONTRACT: dict[str, str] = {CONTRACT_SWAP_DIALOGUE: "runner_companions_2v",
-                                        CONTRACT_FIXED_LEAPING_BASS: "leaping_bass_2v"}
+_TEXTURE_OF_CONTRACT: dict[str, str] = {CONTRACT_SWAP_DIALOGUE: "runner_companions_2v"}
 _SELF_PREPARED: str = "cadenza_composta"
 _FINAL_BARS: int = 2                # the final that takes the prep
 _LONG_FINAL_BARS: int = 3           # a final that does not
@@ -131,16 +130,15 @@ def check_a_fifth_up_seam_out_of_a_spinning_block_sounds_its_pivot() -> None:
 
 def check_a_seam_out_of_a_dialogue_block_is_not_voiced_under_the_swap_dialogue() -> None:
     """D.trade wears spun_dialogue under the swap dialogue, whose moving peer would false-relate on the leading
-    tone: no pivot. MUST-REJECT: under the fixed leaping bass the same device wears the leaping bass, and the
-    pivot is voiced -- the family is the contract's, read through `device_family`."""
+    tone: no pivot. MUST-REJECT: the same seam out of a parallel block (which can spin the raised leading tone) is
+    voiced -- the family is the device's, read through `device_family`."""
     blocks: list[Block] = [(1, 2, _TRADE), (3, 2, _SPIN), (5, 4, _SPIN)]
     journey: Journey = [(1, "C"), (3, "G"), (5, "C")]
     final = _final(body_last=8, key="C")
     dialogue = _fixed(blocks=blocks, journey=journey, final=final, brief=_brief(home="C"))
     assert dialogue == _prep(last=8, key="C")
-    leaping = _fixed(blocks=blocks, journey=journey, final=final,
-                     brief=_brief(home="C", contract=CONTRACT_FIXED_LEAPING_BASS))
-    assert leaping == {2: FixedRoot(key="C", degree=_PIVOT), **_prep(last=8, key="C")}
+    parallel = _fixed(blocks=[(1, 2, _SPIN), *blocks[1:]], journey=journey, final=final, brief=_brief(home="C"))
+    assert parallel == {2: FixedRoot(key="C", degree=_PIVOT), **_prep(last=8, key="C")}
 
 
 def check_a_seam_arriving_on_the_prep_is_not_voiced() -> None:

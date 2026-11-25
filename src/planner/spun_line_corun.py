@@ -111,7 +111,7 @@ def corun_profile(*, literal: CoRunLiteral) -> LineProfile:
     return LineProfile(name="corun", pinned=corun_pinned, drawn=corun_drawn,
                        binder=partial(corun_order, literal=literal), max_step=PEER_MAX_STEP,
                        exits=partial(_exits, literal=literal), turn=TURN_FREE if literal.outline else TURN_LEAP,
-                       tritone_change=False, tritone_every=True, tritone_seam=True, floor=False, lane=False,
+                       tritone_change=False, tritone_every=True, tritone_seam=True, lane=False,
                        attack=True, rocks=False, chordal_free=literal.outline)
 
 

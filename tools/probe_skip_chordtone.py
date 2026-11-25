@@ -210,7 +210,7 @@ def main(argv: list[str]) -> int:
         return 0
     assert len(argv) >= 3, (
         f"needs --bach, or <genre> <home-key> <seed> [<seed> ...], got {argv} -- e.g. "
-        f"`probe_skip_chordtone.py praeludium C 1 2 3`")
+        f"`probe_skip_chordtone.py prelude C 1 2 3`")
     genre, home_key = argv[0], argv[1]
     for seed in argv[2:]:
         tallies, off_chord = ours_tallies(genre=genre, home_key=home_key, seed=int(seed))

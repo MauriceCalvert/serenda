@@ -23,9 +23,8 @@ terms they price:
 | `attack` | the CO-RUN only: a dissonance against a runner note STRUCK at the same onset (A3b.3; `corun_attack`) |
 | `hidden` | a perfect entered by similar motion at the attack |
 | `repeat` | a note on the previous note's pitch |
-| `floor` | the BASS only: a note under its planned low root |
-| `seesaw` | a ROCKING note -- a pitch-class see-saw (x-y-x-y) or pivot (x-y-x-z-x) -- the bass's unless its model rocks there, and the peer's (`spun_line_rock.rock_step`; Bob's churn, C3 S17) |
-| `contour` | the BASS only: a move off its drawn move's class or direction |
+| `seesaw` | a ROCKING note -- a pitch-class see-saw (x-y-x-y) or pivot (x-y-x-z-x) -- the peer's (built for the deleted drawn bass, design C; `spun_line_rock.rock_step`; Bob's churn, C3 S17) |
+| `contour` | a move off the family's drawn move's class or direction (the co-run's derivation; the peer draws none) |
 | `persist` | a move reversing the previous move, as the family's TURN rule reads it |
 | `shape` | a weak-beat fill note off its chord; a lone subdivision NCT not passing |
 | `diss` / `perf` | a dissonant / perfect attack (skeleton or chord-tone fill note) |
@@ -38,7 +37,7 @@ terms they price:
 **Bob's churn (C3 S17, 2026-10-02)** -- the line turning two or three chord tones over and over -- was cured by
 ranking `persist` above the consonance preferences. Measured, Bach reverses on 54% of his moves, so a reversal is
 cheap; the churn itself is a ROCK (prelude 14 b2 A2-C3-A2-C3: a see-saw, then a pivot), which `seesaw` prices on the
-peer as on the bass since this conversion.
+peer.
 """
 from __future__ import annotations
 
@@ -103,8 +102,6 @@ def free_cost(*, facts: SpanFacts, i: int, pos: int, midi: int, pin: int | None,
         cost += int(facts.level[i] == LEVEL_BEAT and nct) * W["shape"]
         rank: int = _consonance_rank(onset.fig_midi - midi) if not nct else 0
         cost += int(rank == _DISSONANT) * W["diss"] + int(rank == _PERFECT) * W["perf"]
-    if profile.floor:
-        cost += int(midi < window.seat.pos_midi(window.seat.base_pos)) * W["floor"]
     if profile.lane:
         cost += int(skeleton and not window.seat.lane[0] <= midi <= window.seat.lane[1]) * W["lane"]
     if profile.attack and struck is not None:

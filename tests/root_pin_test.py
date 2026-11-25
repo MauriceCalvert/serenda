@@ -62,7 +62,6 @@ def check_every_spun_family_is_stamped_with_its_own_window_rule() -> None:
     assert {f: r.windows for f, r in by_family.items()} == {
         "spun_dialogue":   ROOT_PIN_WINDOW_BAR_START,
         "spun_gesture":    ROOT_PIN_WINDOW_EVERY,
-        "spun_leapbass":   ROOT_PIN_WINDOW_EVERY,
         "spun_parallel":   ROOT_PIN_WINDOW_NONE,
         "spun_corun":      ROOT_PIN_WINDOW_BAR_START,
         "spun_suspension": ROOT_PIN_WINDOW_EVERY,

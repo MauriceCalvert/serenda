@@ -73,14 +73,6 @@ class FigurationSpec:
     # data so the executor never imports the planner (A009). None (the default) leaves every
     # non-dialogue span byte-identical; only the moving peer reads it.
     peer_grammar: "PeerBarGrammar | None" = None
-    # The praeludium's drawn BASS (fixed_leaping_bass spans only, design_c3.md S6.4): the hull of mined Bach
-    # bass models, its weights and each bar's drawn unit (onset slots, detached flags, contour), resolved in
-    # the planner (`planner.leapbass_rhythm.stamp_leapbass_grammar`) beside `peer_grammar`, for the leaping
-    # bass (`realizer.spun_leapbass.drawn_onsets`) to read through the window -- plain domain data, so the executor
-    # never imports the planner (A009). LIVE since design C (one Bach model per run, its rhythm restated at the
-    # model's own rate; output/nvoice_parts/bass/design_c.md); None on a 6/8 praeludium (under the hull floor), which
-    # keeps BWV 850's every-beat bass, and on every other family.
-    leapbass_grammar: "LeapBassGrammar | None" = None
     # The pedal idiom's drone scale DEGREE (pedal render only): 1 = the tonic drone (the
     # default, byte-identical for every existing pedal/gait span); 5 = the DOMINANT pedal,
     # the WTC prelude's GATHER phase (the bass gathers onto a held dominant as the tension
@@ -144,10 +136,6 @@ class FigurationSpec:
     # planner fault and must never read as "no relief" (A005).
     # A Form may also schedule rhythmic relief independently of full elaboration.
     relief_bars:  "frozenset[int] | None" = None
-    # The SECTIONAL RHYTHM treatment this span's head cell is restated in (planner.figure_rhythm_sections): the
-    # name of a treatment of the texture preset's `figure_rhythm` grammar, its cell already in `spun_cell`. "" (the
-    # default) for every span of a texture naming no grammar, and for a span carrying another cell than the head.
-    figure_rhythm: str = ""
     # Corrected 2026-09-15 -- the four fields below (anchor_root, subject_line, register_octave,
     # breathe) are a kept render capability with no producer: the rondo_perpetuo Form that set
     # subject_line/register_octave/breathe was excised with its genre at 5fc1bbd9 (2026-08-25), and

@@ -2,8 +2,7 @@
 (`planner.spun_line_ahead`), their facts (`planner.spun_line_facts`), the candidates through the WRAPPED family (the
 breath's filtered sets), the pinned picks, the state-free costs (the first onset's seeded D013 its `d013` term), BR's
 roles at the first onset, and the close -- then the exact solve (`planner.spun_line_skeleton.solve_span`). The solved
-notes come back keyed by onset, the order G and L read first (`spun_line_peer.solved_order`,
-`spun_line_bass.bass_order`).
+notes come back keyed by onset, the order G and L read first (`spun_line_peer.solved_order`).
 
 The close (C3 S3): at a KNOWN successor (`seam`: a swap or an unpinned continuation, solved first) the part's next
 note and the other part's are known, a parallel across the seam pays `d013` and the class is read at its grid points;
@@ -17,7 +16,6 @@ from typing import Any
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants_figuration import FIGURE_FAMILY_LEAPBASS
 from common.domain import FigurationSpec, FormalPlan, Note, Scoring
 from planner.phrase_breath_line import BreathAdapter
 from planner.spun_line_ahead import (SEAM_PINNED, SEAM_SWAP, ahead_windows, first_runner_note, lead_in, rock_seed,
@@ -93,7 +91,7 @@ def _close(*, spec: FigurationSpec, nxt: FigurationSpec | None, ctx: dict[str, A
         return Close(term=planned_next[texture.principal], freed=_freed(last), seam=_seam_check(
             onsets=onsets, runs=runs, other=planned_next.get(texture.runner), metre=ctx["metre"]))
     term = None
-    if spec.figure_family != FIGURE_FAMILY_LEAPBASS and successor_kind(spec=spec, nxt=nxt, **ctx) == SEAM_PINNED:
+    if successor_kind(spec=spec, nxt=nxt, **ctx) == SEAM_PINNED:
         window, first = successor_window(nxt=nxt, **ctx)
         term = window.seat.pos_midi(pinned_pick(ctx["walk"].onset(window=window, j=0, onsets=first),
                                                 frame=ctx["plan"].register_frame))

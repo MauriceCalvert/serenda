@@ -195,7 +195,7 @@ ResolvedBrief   ::= genre: STRING
                     exordium: STRING
                     seed: INT
                     rhythmic_archetype: STRING
-                    contract: "swap_dialogue" | "fixed_leaping_bass"   # default "swap_dialogue"
+                    contract: "swap_dialogue"             # default "swap_dialogue"
                     texture: STRING                       # the texture_preset stem; "" on a Form
                                                           # whose requires_texture is unset
                     register_slice: STRING                # the mined slice whose register frame
@@ -322,7 +322,7 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # (charter §5.1 item 8). An imitative genre
                                                           # setting confirm_key_seams and declaring
                                                           # none is REFUSED at the draw (L021)
-                    contract: "swap_dialogue" | "fixed_leaping_bass"
+                    contract: "swap_dialogue"
                                                           # optional; default "swap_dialogue". The
                                                           # two-voice contract a spun-path Form holds
                                                           # for the whole piece; the BUILT set of
@@ -406,36 +406,21 @@ Presets*.
 texture_preset  ::= schema: "texture_preset"
                     name: STRING                          # == the file stem; `/`, `\`, `.`, `..` refused
                     voice_count: POS_INT                  # >= 2; an int, never a bool; == the genre's
-                    contract: "swap_dialogue" | "fixed_leaping_bass"   # == the genre's contract
+                    contract: "swap_dialogue"             # == the genre's contract
                     clock: clock_block
                     devices: "base_recipes" | "phase_bank"             # the device table's home
                     holders: "realize_companion_draw"     # the pedal holder's weights' home
                     owners: owners_block                  # who leads, by selector (K2)
                     pre_cadence_gather: "held_foundation" | "none"   # the pre-cadence gather idiom
-                    figure_entry: "rotation" | "voice_led"   # how the running figure enters each bar
-                                                          # (praeludium_figure_entry.md; fill 1 reads it)
                     figure_carry: "line" | "rotation"   # how fill 1 carries its statements
-                                                          # (figure_memory.md S3.0; voice_led needs line)
+                                                          # (figure_memory.md S3.0)
                     handoffs: handoffs_block              # the hand-off marks the plan may stamp (figure_memory.md
                                                           # S5; parsed by planner.texture_preset_handoffs)
                     seat_targets: STRING                  # a data/seat_targets/ stem, loaded (and so
                                                           # checked) with the preset (K4)
                     [co_run_causes: [CO_RUN_CAUSE*]]      # OPTIONAL, distinct; absent = none (A3b)
-                    [figure_rhythm: STRING]               # OPTIONAL, a figure_rhythms/ stem, loaded (and so
-                                                          # checked) with the preset; absent = none
                     provenance: STRING                    # non-empty
 CO_RUN_CAUSE    ::= "swell"                               # constants_texture.CO_RUN_CAUSES
-
-# data/grammars/device_schedule/figure_rhythms/*.yaml (planner.figure_rhythm_load; exact keys)
-figure_rhythm   ::= schema: "figure_rhythm"
-                    name: STRING                          # the file stem
-                    min_section_bars: INT                 # >= 1
-                    opening: STRING                       # one of the treatments
-                    treatments: {NAME: treatment}+        # >= 2, file order is the draw order
-treatment       ::= weight: INT                           # >= 0; 0 = opening only, never drawn
-                    [beats: {BEAT: [VALUE+]}]             # absent = the cell as drawn; each list fills its BEAT
-BEAT            ::= "3/8" | "1/4" | ...                   # theory.metre.beat_length of the piece's metre
-VALUE           ::= a VALID_DURATIONS fraction string     # e.g. "1/16", "3/16"
 
 handoffs_block  ::= palette: [MARK+]                      # distinct
                     marks: marks_block

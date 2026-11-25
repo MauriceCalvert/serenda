@@ -5,7 +5,7 @@ Per part, a deterministic Viterbi over its statements in time order. A node is o
 march is one node: its later statements are not choices); a `Choice` carries its window, its window's first member
 and the bar's shift (so every hard rule is exact in the state), its anchors, its raw notes and its own
 cost. The state is (the previous choice, this one) -- the approved entry programme's shape
-(praeludium_figure_entry.md) -- so a step sees three consecutive statements. Costs are integer tuples compared
+-- so a step sees three consecutive statements. Costs are integer tuples compared
 lexicographically (LINE's one sum); exact ties keep the earlier candidate, the approved DP's own rule. No draw, no salt.
 """
 from __future__ import annotations

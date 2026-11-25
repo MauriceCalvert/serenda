@@ -25,7 +25,7 @@ _DOMINANT_PC: int = 7
 
 def _frame(lead: int, cell: GestureCell = fx.SEMIQUAVERS) -> ApproachFrame:
     return approach_frame(breath=fx.breath(kind=fx.THINNING),
-                          parts=fx.windows(kind=fx.THINNING, lead=lead, cell=cell), entries={})
+                          parts=fx.windows(kind=fx.THINNING, lead=lead, cell=cell))
 
 
 def check_a_lower_runner_lands_on_the_tonic_at_the_arrival() -> None:

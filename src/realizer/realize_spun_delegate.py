@@ -22,7 +22,6 @@ from common.constants_figuration import FIGURE_FAMILY_CORUN
 from common.constants import (
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
-    FIGURE_FAMILY_LEAPBASS,
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
     SPUN_FIGURE_FAMILIES,
@@ -40,7 +39,6 @@ _LABELS: dict[str, str] = {
     FIGURE_FAMILY_DIALOGUE: "SpunDialogue",
     FIGURE_FAMILY_PARALLEL: "SpunParallel",
     FIGURE_FAMILY_SUSPENSION: "SpunSuspension",
-    FIGURE_FAMILY_LEAPBASS: "SpunLeapbass",
     FIGURE_FAMILY_CORUN: "SpunCoRun",
 }
 assert set(_LABELS) == SPUN_FIGURE_FAMILIES, (

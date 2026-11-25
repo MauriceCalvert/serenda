@@ -27,16 +27,14 @@ from collections.abc import Mapping
 from dataclasses import replace
 
 from common.constants_breath import BREATH_TIER_PLAIN
-from common.constants_figuration import (FIGURE_FAMILY_CORUN, FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_LEAPBASS,
-                                         SPUN_FIGURE_FAMILIES)
+from common.constants_figuration import (FIGURE_FAMILY_CORUN, FIGURE_FAMILY_DIALOGUE, SPUN_FIGURE_FAMILIES)
 from common.constants_texture import SEAT_CLASS_PRINCIPAL, SEAT_CLASS_RUNNER
 from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from common.domain_breath import BreathTouch
 from common.domain_line_plan import LinePlan, LinePlanDoor, PlannedWindow, RawNote, RunnerPlan
 from planner.phrase_breath_held import continue_hold
 from planner.phrase_breath_line import breathing
-from planner.spun_line_bass import bass_adapter
-from planner.spun_line_chain import bind_solved, solve_alone, solve_chain
+from planner.spun_line_chain import bind_solved, solve_chain
 from planner.spun_corun_fill import plan_turn
 from planner.spun_corun_plan import turn_marks
 from planner.spun_line_door import assert_filled, stamp_door
@@ -66,14 +64,11 @@ def _lines(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
            sounded: dict[int, dict[tuple[int, int], tuple[RawNote, ...]]], planned: Mapping[int, Mapping[int, int]],
            seed: int, marks: dict[tuple[int, int], tuple[RunnerPlan, str]]) -> dict[int, SpanLine]:
     """G over every span whose principal sounds, in time order, by start bar; *sounded* grows by each span's G. A
-    dialogue span's peer, and a leaping bass under a drawn bar, is SOLVED first (stage M1w: `spun_line_chain`, a
-    chain of known successors last-first) and G walks it the solved note first. The drawn bass is solved span by
-    span, its close open (`solve_alone`), opening on the rock its earlier notes leave (`spun_line_ahead.rock_seed`).
+    dialogue span's peer is SOLVED first (stage M1w: `spun_line_chain`, a chain of known successors last-first) and
+    G walks it the solved note first.
     A CO-RUN turn is SOLVED once, at its first span (`spun_corun_fill.plan_turn`: its member's shape solved over the
     whole turn, A3b.3), and every span of it reads its solved, L-fixed line (`_corun_line`)."""
-    drawn: bool = any(f.leapbass_grammar is not None for f in plan.figurations)
-    walks = breathing(table=families(peer=peer_adapter(frame=plan.register_frame),
-                                     drawn_bass=bass_adapter() if drawn else None))
+    walks = breathing(table=families(peer=peer_adapter(frame=plan.register_frame)))
     ordered: list[FigurationSpec] = sorted(plan.figurations, key=lambda f: f.start_bar)
     ctx = {"plan": plan, "scoring": scoring, "metre": metre, "sounded": sounded}
     lines: dict[int, SpanLine] = {}
@@ -91,8 +86,6 @@ def _lines(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
         walk = walks[spec.figure_family]
         if spec.figure_family == FIGURE_FAMILY_DIALOGUE and spec.start_bar not in solved:
             solved.update(solve_chain(ordered=ordered, k=k, seeds=seeds, walk=walk, planned=planned, **ctx))
-        if spec.figure_family == FIGURE_FAMILY_LEAPBASS and drawn:
-            solved[spec.start_bar] = solve_alone(spec=spec, seeds=seeds, walk=walk, **ctx)
         mine: Solved | None = solved.get(spec.start_bar)
         line = span_line(spec=spec, scoring=scoring, plan=plan, metre=metre, sounded=sounded, seeds=seeds,
                          walk=walk if mine is None else bind_solved(walk=walk, solved=mine))

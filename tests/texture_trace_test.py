@@ -49,7 +49,7 @@ _REST: str = "rest"
 _MATERIAL_OF_FAMILY: dict[str, str] = {
     "spun_corun": "corun",
     "spun_dialogue": "peer", "spun_gesture": "held", "spun_suspension": "suspension",
-    "spun_parallel": "shadow", "spun_leapbass": "leap", "pedal": "pedal_holder",
+    "spun_parallel": "shadow", "pedal": "pedal_holder",
 }
 
 

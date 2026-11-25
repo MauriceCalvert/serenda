@@ -1,0 +1,7 @@
+## 2026-11-25 (20:40) — Praeludium deleted entirely
+
+Operator 2026-11-25: "we're flogging a dead horse. delete praeludium entirely" -- and, asked how deep, "Everything": the genre and every piece of code and data only it reached.
+
+Reverted 0b2f75cbc, 5f72dfb6e, 091a0cbd4 (the sectional figure rhythm, the 9/8 floor exception, the held-note consonant snap; all scoped to praeludium). Deleted the genre (data/genres/praeludium.yaml), its texture preset leaping_bass_2v, the leaping-bass family spun_leapbass (realizer, the drawn bass spun_line_bass and its BASS_PROFILE, leapbass_rhythm/population/table, domain_leapbass, the mined leapbass_bar_rhythm table and its miner, FigurationSpec.leapbass_grammar, SpunWindow.bass, the stamp, the line profile's floor term, the three salts), the fixed_leaping_bass contract (the swap dialogue is the one built contract; the corpus classifier keeps the label), and the voice-led figure entry (the preset key figure_entry, FigureEntry, LINE's b0 approved_line, its fifth rules R32 and fifth-after-fifth, which no rotation row can reach). Tests rewritten onto surviving families (the held support for the breath wrapper, a wide profile fixture for the solver), the Q1 sets cleared of praeludium, docs updated.
+
+Confirming compose: prelude Eb seed 5, worktree vs master -- .note, .mid and .trace byte-identical (predicted: nothing else reached the deleted paths). A praeludium compose is now refused at the genre lookup.

@@ -72,7 +72,7 @@ def check_the_order_opens_on_the_solved_note_and_the_pin_is_the_seat_root() -> N
 def check_the_corun_profile_prices_its_own_rows() -> None:
     profile = corun_profile(literal=_literal())
     assert profile.attack and profile.tritone_every and profile.tritone_seam and not profile.tritone_change
-    assert not profile.lane and not profile.floor and profile.max_step == 5
+    assert not profile.lane and profile.max_step == 5
     assert profile.turn == "leap" and not profile.chordal_free and profile.drawn(_onset()) is None
     outline = corun_profile(literal=_literal(outline=True))
     assert outline.turn == "free" and outline.chordal_free

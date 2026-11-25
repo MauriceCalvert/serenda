@@ -107,8 +107,8 @@ block, the key and the legal set:
   `figure`.
 - `contract` — the two-voice CONTRACT the piece holds for its whole length, one of the built
   set in `common/constants_two_voice_contract.py`: `swap_dialogue` (the carrier-swap dialogue,
-  the `prelude`) or `fixed_leaping_bass` (one running line over a bass that strikes a chord tone
-  per beat by leap, never taking the figure — the `praeludium`). A PRESET per genre line,
+  the `prelude`), the only one built. `fixed_leaping_bass` (the `praeludium`'s) was deleted with
+  that genre on 2026-11-25. A PRESET per genre line,
   never a drawn rate (`prelude_break_plan.md` B1, operator decision 1). Defaults to the swap
   dialogue; the shipped presets name it explicitly, `prelude_arch` included (RQ8, ruled 2026-09-23:
   its SPIN hands the figure between the hands, and its `texture:` is checked against a stated
@@ -125,7 +125,7 @@ block, the key and the legal set:
   `even_split` on prelude_arch). One file name, never a path (`brief_slice.slice_name` refuses `/`,
   `\`, `.` and `..`). Shipped: `prelude` -> `runner_companions_2v` on its two-part formations and
   (KB3's `runner_companions_3v` on keyboard_3 deleted 2026-10-07) (a per-formation map, KB3.4; the preset must name the formation, its
-  `handoffs.formations`), `praeludium` -> `leaping_bass_2v`, `prelude_arch` -> `arch_2v`; the values are
+  `handoffs.formations`), `prelude_arch` -> `arch_2v`; the values are
   `definitions.md` § *Texture Presets*.
 - `continuous_flow` — `true` inserts **no** interior cadence (a running surface spins straight
   through every key arrival; only the final PAC closes hard). Optional; defaults from whether

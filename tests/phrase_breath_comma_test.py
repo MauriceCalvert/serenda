@@ -30,8 +30,7 @@ _DOMINANT_PC: int = 7
 
 
 def _frame(lead: int, family: str | None = None) -> ApproachFrame:
-    return approach_frame(breath=fx.breath(kind=fx.COMMA), parts=fx.windows(kind=fx.COMMA, lead=lead, family=family),
-                          entries={})
+    return approach_frame(breath=fx.breath(kind=fx.COMMA), parts=fx.windows(kind=fx.COMMA, lead=lead, family=family))
 
 
 def check_a_lower_runner_holds_the_dominant_root_and_lands_on_the_tonic() -> None:

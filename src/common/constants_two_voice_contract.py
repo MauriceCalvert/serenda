@@ -15,11 +15,9 @@ These names cross the resolver, the device ISA and the genre files, so they live
 # The carrier-swap DIALOGUE (BWV 856, 860): the running figure hands between the hands over a
 # moving peer counter-line -- the `prelude` genre's texture, unchanged.
 CONTRACT_SWAP_DIALOGUE: str = "swap_dialogue"
-# The FIXED-DIVISION leaping bass (BWV 850): one unbroken running line over a bass that strikes
-# one chord tone per beat by leap, no hand-off -- no carrier swap and no migration
-# (device_schedule_contract `swap_period`, `admits_migration`; ruled 2026-09-28) -- the praeludium
-# line (B1a). The one exception is a D.solo drawn onto the foundation, a single unaccompanied line.
-CONTRACT_FIXED_LEAPING_BASS: str = "fixed_leaping_bass"
+# The FIXED-DIVISION leaping bass (BWV 850, the praeludium line B1a) was built and DELETED with the praeludium
+# (operator 2026-11-25, "we're flogging a dead horse"); the corpus classifier keeps its label
+# (analysis/form/break_contract.py), the engine no longer names it.
 # The INTERLOCKED bass engine (BWV 865): both hands run and the bass is a co-equal engine over a
 # pedal-plus-oscillation axis -- the pedal-prelude line (B1b: built and retired by ear 2026-09-16).
 CONTRACT_INTERLOCKED_BASS_ENGINE: str = "interlocked_bass_engine"
@@ -27,10 +25,8 @@ CONTRACT_INTERLOCKED_BASS_ENGINE: str = "interlocked_bass_engine"
 # A contract binds the texture's RUNNER and its PRINCIPAL companion -- two roles at any part count (nvoice_parts.md
 # S9.2 A24), so the sets are named CONTRACTS, not two-voice contracts.
 CONTRACTS: frozenset[str] = frozenset({
-    CONTRACT_SWAP_DIALOGUE, CONTRACT_FIXED_LEAPING_BASS, CONTRACT_INTERLOCKED_BASS_ENGINE,
+    CONTRACT_SWAP_DIALOGUE, CONTRACT_INTERLOCKED_BASS_ENGINE,
 })
 # The contracts the engine renders today. A genre naming one outside this set is refused at
 # resolve (L021), and the refusal names the build step that adds it.
-CONTRACTS_BUILT: frozenset[str] = frozenset({
-    CONTRACT_SWAP_DIALOGUE, CONTRACT_FIXED_LEAPING_BASS,
-})
+CONTRACTS_BUILT: frozenset[str] = frozenset({CONTRACT_SWAP_DIALOGUE})

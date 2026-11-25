@@ -27,13 +27,10 @@ FIGURE_SUBJECT_AUGMENTED: str = "F.subject*2"
 FIGURE_COMPANION_LABEL: str = "F.companion"
 
 
-def cell_figure_label(*, cell: GestureCell, head: GestureCell, rhythm: str = "") -> str:
-    """The figure label of a realised spun cell against the piece's head cell; *rhythm* is the span's sectional
-    rhythm treatment (planner.figure_rhythm_sections), which restates the head itself in another rhythm."""
+def cell_figure_label(*, cell: GestureCell, head: GestureCell) -> str:
+    """The figure label of a realised spun cell against the piece's head cell."""
     if cell == head:
         return FIGURE_SUBJECT
-    if rhythm:
-        return f"{FIGURE_SUBJECT}~{rhythm}"
     if can_diminish(cell=head) and cell == diminish_cell(cell=head):
         return FIGURE_SUBJECT_DIMINISHED
     if can_augment(cell=head) and cell == augment_cell(cell=head):

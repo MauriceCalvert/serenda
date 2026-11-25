@@ -25,16 +25,7 @@ def figure_node(i) -> TraceNode:
                  if f.spun_cell is not None), None)
     if head is None:
         return TraceNode(label="FIGURE   none (no spun span)")
-    # The sectional rhythm (planner.figure_rhythm_sections): each run of spans carrying one treatment, in bar order.
-    runs: list[list] = []
-    for f in sorted((f for f in i.figurations if f.figure_rhythm), key=lambda f: f.start_bar):
-        if runs and runs[-1][2] == f.figure_rhythm:
-            runs[-1][1] = f.start_bar + f.bars - 1
-            continue
-        runs.append([f.start_bar, f.start_bar + f.bars - 1, f.figure_rhythm,
-                     " ".join(str(d) for d in f.spun_cell.durations)])
-    rhythm: str = ("  rhythm " + " | ".join(f"b{a}-{b} {n} ({d})" for a, b, n, d in runs)) if runs else ""
-    return TraceNode(label=f"FIGURE   {cell_shape(head)} {cell_currency(head)} cell {head.intervals}{rhythm}")
+    return TraceNode(label=f"FIGURE   {cell_shape(head)} {cell_currency(head)} cell {head.intervals}")
 
 
 def clock_node(i) -> "TraceNode | None":

@@ -52,12 +52,12 @@ def _peer(voice: int) -> SeatRole:
 # ---- SeatRole: the closed vocabularies --------------------------------------------------------
 
 def check_the_seat_vocabularies_are_the_closed_sets_the_design_names() -> None:
-    """R/C/H/T; runner/principal/secondary; the ten materials, `quote` gone (Q3), `dropped_after_render` retired at
+    """R/C/H/T; runner/principal/secondary; the nine materials, `quote` gone (Q3), `dropped_after_render` retired at
     S1.4 B1 (a T seat rests: it is not rendered) and `corun` the co-runner's (A3b)."""
     assert SEAT_ROLES == frozenset({"R", "C", "H", "T"}), sorted(SEAT_ROLES)
     assert SEAT_CLASSES == frozenset({"runner", "principal", "secondary"}), sorted(SEAT_CLASSES)
     assert SEAT_MATERIALS == frozenset({
-        "figure", "peer", "held", "suspension", "shadow", "leap", "pedal_holder", "line", "corun", "rest"}), (
+        "figure", "peer", "held", "suspension", "shadow", "pedal_holder", "line", "corun", "rest"}), (
         sorted(SEAT_MATERIALS))
 
 
@@ -141,7 +141,7 @@ def check_every_principal_row_builds_a_valid_texture() -> None:
     type demands -- a row that could not seat a principal would refuse every span of its family.
     The family set is pinned by hand, so a new row must be added here too."""
     assert set(PRINCIPAL_BY_FAMILY) == {
-        "spun_dialogue", "spun_gesture", "spun_suspension", "spun_parallel", "spun_leapbass", "pedal", "spun_corun"}
+        "spun_dialogue", "spun_gesture", "spun_suspension", "spun_parallel", "pedal", "spun_corun"}
     for family, (role, material, strike) in PRINCIPAL_BY_FAMILY.items():
         corun = family == "spun_corun"
         principal = SeatRole(part=1, role=role, klass="principal", material=material,
@@ -177,14 +177,14 @@ def check_a_corun_texture_is_refused_off_its_shape() -> None:
 
 
 def check_seated_texture_seats_the_runner_and_the_familys_principal_in_voice_order() -> None:
-    """A bass runner (v1) under a leaping-bass principal (v0): the seats come out in voice order, the principal
+    """A bass runner (v1) under a parallel-shadow principal (v0): the seats come out in voice order, the principal
     carrying its family's row, both the turn's cause (S1.0 C6: the one construction)."""
-    texture = seated_texture(runner=1, principal=0, runner_above=False, family="spun_leapbass", cause=_SWAP,
+    texture = seated_texture(runner=1, principal=0, runner_above=False, family="spun_parallel", cause=_SWAP,
                              principal_tacet=False, **_TARGETS)
     assert texture == SpanTexture(
-        seats=(SeatRole(part=0, role="C", klass="principal", material="leap", cause=_SWAP, target=_PRINCIPAL_T),
+        seats=(SeatRole(part=0, role="C", klass="principal", material="shadow", cause=_SWAP, target=_PRINCIPAL_T),
                SeatRole(part=1, role="R", klass="runner", material="figure", cause=_SWAP, target=_RUNNER_T)),
-        principal_family="spun_leapbass", strike_rule="every_beat", runner_above=False)
+        principal_family="spun_parallel", strike_rule="locked_to_runner", runner_above=False)
     assert (texture.runner_target, texture.principal_target) == (_RUNNER_T, _PRINCIPAL_T)
 
 

@@ -21,7 +21,7 @@ genre texture:
 | Shared **ISA / base recipes** | `base_recipes.yaml` | `device_schedule/device_schedule_grammar_recipes.py::load_recipes` (+ `device_schedule_recipe_device_parse.py`) |
 | Shared **mined figure overlay** | `figure_recipes.yaml` | `realizer/realize_recipe_load.py::load_recipes` (merged with base) |
 | Per-slice **cell vocabulary** | `preludes_cells.yaml`, `motion_preludes_cells.yaml` | `composition_model/device_schedule_cells.py::_load_vocab` |
-| Per-genre **texture preset** | `textures/runner_companions_2v.yaml`, `textures/leaping_bass_2v.yaml`, `textures/arch_2v.yaml` | `planner/texture_preset_load.py::load_texture_preset` |
+| Per-genre **texture preset** | `textures/runner_companions_2v.yaml`, `textures/arch_2v.yaml` | `planner/texture_preset_load.py::load_texture_preset` |
 
 The organising principle throughout: **the slice is the category** (operator ruling 2026-08-02).
 One grammar per slice, named after it and corpus-stamped; the five-bucket type classifier this
@@ -112,13 +112,9 @@ repertoires returned the same numbers, so they are a property of the realise pri
   prelude pool of 2026-08-19, read by no genre since the prelude break plan's A1 promoted
   `motion_preludes_cells.yaml` from the preludes slice's own vocabulary, 2026-09-16.)
 - `figure_family` — optional; a spin texture in `_SPIN_TEXTURES` (`spun_dialogue`, `spun_parallel`,
-  `spun_gesture`, `spun_suspension`, `spun_leapbass`). A non-spun family is rejected. Absent = the
-  default texture. A genre's `contract: fixed_leaping_bass` overrides every spin device's family to
-  `spun_leapbass` and switches its carrier swap off (`device_schedule_contract.py`) -- the same
-  `period_pair` tenure law, with the contract zeroing the swap (`leaping_bass_2v`, below). The
-  leaping bass's rhythm is no grammar field: it is BWV 850's every-beat strike on every praeludium. The
-  parts core's M1w built a per-piece draw from a hull of Bach keyboard-prelude basses
-  (`data/mined/_corpus/leapbass_bar_rhythm.yaml`, `planner.leapbass_rhythm`), NOT enabled: Bob refused it.
+  `spun_gesture`, `spun_suspension`). A non-spun family is rejected. Absent = the
+  default texture. (The leaping-bass family `spun_leapbass` and its `fixed_leaping_bass` contract were
+  deleted with the praeludium, 2026-11-25.)
 
 ### `rules:` — `name -> {enforce, scope}`
 - `enforce` — **required**, a checker in `device_rules.CHECKERS`
@@ -199,19 +195,16 @@ ruled 2026-09-23; L017): the population `device_vocabulary` is the D.trade row a
 `figure_family` and `phase_bank` the arch's authored families. S2's N=3 presets list measured `rows:`
 instead, held to the hull floor unless a `floor_exception` is ruled. A preset also names who leads, by
 owner selector (`owners`), whether it closes on the held-foundation gather (`pre_cadence_gather`), how
-its running figure enters each bar (`figure_entry`: `rotation`, or `voice_led` on `leaping_bass_2v`,
-`praeludium_figure_entry.md`), how fill 1 carries its statements (`figure_carry`: `line` on the prelude and the
-praeludium, `rotation` on the arch -- CHORALE was refused there and deleted when M1p closed, `figure_memory.md` S3.0, S3.6), which hand-off marks its plan may stamp (`handoffs`: `palette: [echo]` with `modes: {echo: report}` on all
-three -- a policy PER MARK since KB3.3, a `hard` `yield` reserved to the new formations -- `figure_memory.md` S5, the parts core's M1), and its SEAT TARGETS (`seat_targets`: a file in `data/seat_targets/`, where each part's chord root is seated
--- 64 / 52 and the principal lift 12 for all three, `ear_approved_2v`; `nvoice_parts.md` §3.3, the parts
+fill 1 carries its statements (`figure_carry`: `line` on the prelude, `rotation` on the arch -- CHORALE was refused there and deleted when M1p closed, `figure_memory.md` S3.0, S3.6), which hand-off marks its plan may stamp (`handoffs`: `palette: [echo]` with `modes: {echo: report}` on both
+-- a policy PER MARK since KB3.3, a `hard` `yield` reserved to the new formations -- `figure_memory.md` S5, the parts core's M1), and its SEAT TARGETS (`seat_targets`: a file in `data/seat_targets/`, where each part's chord root is seated
+-- 64 / 52 and the principal lift 12 for both, `ear_approved_2v`; `nvoice_parts.md` §3.3, the parts
 core's K4). An OPTIONAL `co_run_causes` (A3b) lists the owner causes whose turn runs two parts at once --
-`[swell]` on `runner_companions_2v`, absent (none) on the other two. An OPTIONAL `figure_rhythm` names a file in
-`figure_rhythms/`, the running figure's sectional rhythm (`planner.figure_rhythm_sections`): `sectional` on
-`leaping_bass_2v`, absent (none) on the other two. Keys are exact, `schema` is
+`[swell]` on `runner_companions_2v`, absent (none) on `arch_2v`. The key `figure_entry` was deleted with the praeludium (2026-11-25):
+every preset rotates, and a preset that states the key is refused. Keys are exact, `schema` is
 `texture_preset` and `name` is the file stem; the grammar is `grammar.md` §
 *data/grammars/device_schedule/textures/\*.yaml*, the values `definitions.md` § *Texture Presets*.
 Read today: `clock.law` (the resolver and each Form's `assert_tenure_law`), `owners` (the owner
-planner), `pre_cadence_gather` (the device walk's gather), `figure_entry` and `figure_carry` (fill 1 of the line plan,
+planner), `pre_cadence_gather` (the device walk's gather), `figure_carry` (fill 1 of the line plan,
 `planner.spun_runner_carry`, on both spun Forms), `handoffs` (the marks' palette and modes, `planner.texture_preset_handoffs`; the echo stamp `planner.echo_stamp`) and
 `seat_targets` (the figure register trajectory and the texture plan); `clock.population`, `devices` and `holders` are validated and read by
 nothing yet -- the N=2 laws read their homes directly, and the span texture plan (S1.0 C5) reads the

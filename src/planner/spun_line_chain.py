@@ -7,7 +7,7 @@ the chain's last span first, each predecessor's close then reading its successor
 first span reads its own seeds (`span_seeds`); every later span is solved unseeded (S13.8's reset, general inside a
 chain). G then walks every span in time order with its real seeds, the solved note first (`bind_solved`).
 
-A leaping-bass span under a drawn bar is solved alone (no chain: its close is open). A chain's LAST span closing into a
+A chain's LAST span closing into a
 co-run turn reads the co-run's first note as its known successor (`spun_corun_known.corun_known`, A3b; BR overnight
 ruling, scope of the seam veto, 2026-10-02): the solved peer alone -- a held support reads none.
 """
@@ -58,16 +58,8 @@ def solve_chain(*, ordered: Sequence[FigurationSpec], k: int, plan: FormalPlan, 
     return out
 
 
-def solve_alone(*, spec: FigurationSpec, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
-                sounded: Sounded, seeds: SeamCarry, walk: BreathAdapter) -> Solved:
-    """A drawn leaping bass's span, solved alone (its close open)."""
-    return solve(spec=spec, nxt=None, plan=plan, scoring=scoring, metre=metre, sounded=sounded, seeds=seeds,
-                 walk=walk, known=None, seeded=True, planned_next=None)
-
-
 def bind_solved(*, walk: BreathAdapter, solved: Solved) -> BreathAdapter:
-    """*walk* with its order the solved note first, by its line profile's binder: the peer's `solved_order`, the drawn
-    bass's `bass_order`, the co-run's `corun_order` (`planner.spun_line_profile`) -- and PRICED: the solve paid for
+    """*walk* with its order the solved note first, by its line profile's binder: the peer's `solved_order`, the co-run's `corun_order` (`planner.spun_line_profile`) -- and PRICED: the solve paid for
     every fault it chose, so G's fault ranking never steps past the solved note (only BR's role rules veto it)."""
     profile = walk.profile
     assert profile is not None, f"the {walk.family} walk carries no line profile, so no solve bound it (L030)"

@@ -1,16 +1,15 @@
 """planner.spun_runner_plan: FILL 1 of the line plan, the runner, in TODAY's mode (docs/Tier3_Design/figure_memory.md
-S3.1, S3.5; his answer 2026-10-01, "Land without the carry": the rotation, or a `voice_led` preset's planned entry).
+S3.1, S3.5; his answer 2026-10-01, "Land without the carry": the rotation).
 
-Read through the plan mirror (`tools/nvoice_plan_read.plan_read`, planning only, no render) on two Q1 pieces: Eb_5 (the
-prelude's rotation, 2/4 on the half-bar clock, whose split bars hold tail windows) and G_4 (the praeludium's voice-led
-entry, over develop spans):
+Read through the plan mirror (`tools/nvoice_plan_read.plan_read`, planning only, no render) on two prelude pieces: Eb_5 (2/4
+on the half-bar clock, whose split bars hold tail windows) and seed 4, between them over develop spans:
 - the door covers exactly the runner windows `runner_windows` names, one shift per (part, bar);
 - a TAIL window starts no statement: no opening, no anchor;
 - every window holds today's figure (`spun_runner_geometry.today_notes`) at its own shift and opening; a state
   window's anchors are its rotation's in turn (`rotation`), a develop window records its first anchor alone
   (`first_anchor`), the rosalia marching on from it;
-- the seat is the window's trajectory seat moved by its bar's shift: a voice-led bar's `seat_midi` carries its shift;
-- a PHRASE BREATH (stage BR; both pieces breathe) rides on exactly the windows it touches: today's figure
+- the seat is the window's trajectory seat moved by its bar's shift: a shifted bar's `seat_midi` carries its shift;
+- a PHRASE BREATH (stage BR; Eb_5 breathes) rides on exactly the windows it touches: today's figure
   stops at its approach P, the statements recorded are those starting before P, and from P the window holds the
   breath, landing and releasing together (the gesture's own anatomy is phrase_breath_runner_test's).
 Must-reject (synthetic): a runner-alone span of the parallel family is refused at plan.
@@ -26,17 +25,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from nvoice_plan_read import PlanRead, plan_read  # noqa: E402
 
 from common.constants_figuration import DIATONIC_DEGREE_COUNT  # noqa: E402
-from common.constants_texture import FIGURE_ENTRY_VOICE_LED  # noqa: E402
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid  # noqa: E402
 from common.domain_line_plan import PlannedWindow  # noqa: E402
 from common.testing.dto_builders import a_figuration_spec, a_slot, a_textured, a_variant  # noqa: E402
 from common.testing.scoring_builders import a_keyboard_scoring  # noqa: E402
 from planner.spun_runner_geometry import RunnerWindow, first_anchor, rotation, seat, today_notes  # noqa: E402
 from planner.spun_runner_plan import runner_windows  # noqa: E402
-from planner.texture_preset_load import load_texture_preset  # noqa: E402
 from realizer.spun_bar import entry_opening  # noqa: E402
 
-_PIECES = pytest.mark.parametrize("genre, seed", [("prelude", 5), ("praeludium", 4)], ids=["Eb_5", "G_4"])
+_PIECES = pytest.mark.parametrize("genre, seed", [("prelude", 5), ("prelude", 4)], ids=["Eb_5", "seed_4"])
 _OCTAVE: int = 12
 
 
@@ -61,7 +58,7 @@ def _paired(read: PlanRead) -> list[tuple[RunnerWindow, PlannedWindow]]:
 
 def _opening(rw: RunnerWindow, window: PlannedWindow) -> int:
     """The member the window's figure opens on: its plan's, or on a tail window the rotation's own (a bar the
-    harmony splits is never a voice-led row)."""
+    harmony splits)."""
     if window.runner.opening is not None:
         return window.runner.opening
     return entry_opening(runner_is_foundation=rw.frame.runner_is_foundation, opens_on_root=rw.frame.opens_on_root,
@@ -90,7 +87,7 @@ def check_the_door_covers_every_runner_window_one_shift_per_bar(genre: str, seed
     for rw, w in paired:
         shifts.setdefault((rw.part, rw.bar), set()).add(w.runner.shift)
     assert all(len(s) == 1 for s in shifts.values()), shifts
-    if genre == "prelude":
+    if seed == 5:
         assert any(not rw.starts for rw, _w in paired), "Eb_5's split bars hold tail windows"
 
 
@@ -104,7 +101,7 @@ def _planned(rw: RunnerWindow, window: PlannedWindow) -> tuple[int, ...] | None:
 def check_every_window_holds_its_carried_figure_up_to_its_limit(genre: str, seed: int) -> None:
     """The door's notes are the figure builder's on the window's PLANNED anchors (M1c) at its shift and opening, its
     limit the barline or the breath's approach P -- the snap, the weave and the B3 refit tails (the bar's earlier
-    windows on their own planned anchors) included (Eb_5), the carried entries and the develop marches (G_4); a
+    windows on their own planned anchors) included (Eb_5), the carried entries and the develop marches; a
     window starting at or after P holds none of it."""
     paired = _paired(_read(genre, seed))
     by = {(rw.part, rw.bar, rw.w): (rw, w) for rw, w in paired}
@@ -118,14 +115,14 @@ def check_every_window_holds_its_carried_figure_up_to_its_limit(genre: str, seed
 
 @_PIECES
 def check_a_breath_reaches_exactly_the_windows_it_touches_and_lands_in_them(genre: str, seed: int) -> None:
-    """Each of the plan's phrase breaths (both pieces breathe) rides on exactly its runner's windows overlapping
+    """Each of the plan's phrase breaths (Eb_5 breathes) rides on exactly its runner's windows overlapping
     [P, barline); from P their notes are the breath's: in time order, nothing sounding in the release, the last ending
     at it (the landing held unbroken -- `PlannedWindow`'s own invariant). MUST REJECT a breath note before P or past
     the release."""
     read = _read(genre, seed)
     paired = _paired(read)
     breaths = read.plan.breath_plan.breaths
-    assert breaths, "both pieces run past 30 s of motion before a suitable phrase end"
+    assert breaths or seed != 5, "Eb_5 runs past 30 s of motion before a suitable phrase end"
     for b in breaths:
         touched = [(rw, w) for rw, w in paired if w.breath is not None and w.breath.breath == b]
         assert touched and {(rw.part, rw.bar, rw.w) for rw, _w in touched} == {
@@ -142,7 +139,6 @@ def check_a_state_window_records_its_rungs_a_develop_window_its_first_anchor(gen
     shift and member (M1c: the carry chooses among them; Eb_5's rotation carry keeps the rotation's own order); a
     develop window records the anchor its first statement opens on, alone."""
     paired = _paired(_read(genre, seed))
-    develop = [(rw, w) for rw, w in paired if rw.frame.spec.spun_develop and rw.starts]
     for rw, w in paired:
         if not _starts(rw, w):
             continue
@@ -151,22 +147,22 @@ def check_a_state_window_records_its_rungs_a_develop_window_its_first_anchor(gen
             continue
         rot = rotation(rw, w.runner.shift, w.runner.opening)
         assert len(w.runner.statements) == len(_starts(rw, w)) and set(w.runner.statements) <= set(rot), (rw.bar, rw.w)
-    if genre == "praeludium":
-        assert develop, "G_4 holds develop windows"
+
+
+def check_the_pieces_hold_develop_windows() -> None:
+    """The develop branch above is exercised: the two pieces between them hold develop windows that start."""
+    assert any(rw.frame.spec.spun_develop and rw.starts
+               for seed in (5, 4) for rw, _w in _paired(_read("prelude", seed)))
 
 
 @_PIECES
 def check_the_seat_carries_its_bars_shift(genre: str, seed: int) -> None:
-    """`seat_midi` is the trajectory seat moved by the bar's shift; the carry shifts no bar of Eb_5 (its leash and
-    pins admit none worth a seam) and some bar of G_4 (the voice-led preset)."""
+    """`seat_midi` is the trajectory seat moved by the bar's shift."""
     read = _read(genre, seed)
     paired = _paired(read)
     assert all(w.runner.seat_midi == rw.frame.pos_midi(seat(rw, w.runner.shift)) == rw.frame.pos_midi(
         rw.base + DIATONIC_DEGREE_COUNT * w.runner.shift) for rw, w in paired)
     assert all(w.runner.seat_midi - rw.frame.pos_midi(rw.base) == _OCTAVE * w.runner.shift for rw, w in paired)
-    shifted = {rw.bar for rw, w in paired if w.runner.shift}
-    voice_led = load_texture_preset(name=read.brief.texture).figure_entry == FIGURE_ENTRY_VOICE_LED
-    assert bool(shifted) == voice_led, (read.brief.texture, sorted(shifted))
 
 
 def _spans(*, family: str, tacet: bool) -> list[FigurationSpec]:

@@ -1,9 +1,9 @@
 """The SECOND-VOICE CONTRACT shared by every spun figuration family (docs/Tier3_Design/figure_memory.md S6): one
 per-window object, ``SpunWindow``, and one per-onset object over it, ``SpunOnset``.
 
-Why objects rather than keyword lists. Five second voices -- the held strong-beat support (spun_support), the
+Why objects rather than keyword lists. Four second voices -- the held strong-beat support (spun_support), the
 suspension support (spun_suspension), the parallel-6ths shadow (spun_parallel), the moving peer (spun_peer, bound by
-spun_dialogue) and the leaping bass (spun_leapbass) -- each consume a DIFFERENT subset of what their caller knows.
+spun_dialogue) -- each consume a DIFFERENT subset of what their caller knows.
 The contract used to be a bare ``Callable[..., ...]`` with the arguments spelled out once per implementation, and an
 ellipsis erases the parameter list, so a widened call site could reach an implementation that was not widened.
 
@@ -34,7 +34,6 @@ from common.constants import (
 )
 from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
 from common.domain_breath import BreathTouch
-from common.domain_leapbass import BassOnset
 from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
 from theory.harmony import parse_key
@@ -85,10 +84,7 @@ class SpunWindow:
     start, after a pedal span, and for a part that did not sound there). ``breath`` is the phrase breath touching the
     window (stage BR.1, `common.domain_breath.BreathTouch`, read off the runner's window at the same key by
     `planner.spun_line_span`), None elsewhere: every family reads its part of the breath off it through the role
-    table (`realizer.spun_breath`). ``bass`` is the leaping bass's DRAWN bar (stage M1w, a Bach model bar
-    stamped on the span, `common.domain_leapbass`), bound by `planner.spun_line_span.bind_window`; None on every other
-    family, and on a 6/8 praeludium's leaping bass (its metre under the hull floor), which keeps BWV 850's every-beat
-    strike."""
+    table (`realizer.spun_breath`)."""
     part: int
     runner: int
     key: tuple[int, int]
@@ -104,7 +100,6 @@ class SpunWindow:
     prev_runner: tuple[Note, ...]
     prev_second: tuple[Note, ...]
     breath: BreathTouch | None
-    bass: tuple[BassOnset, ...] | None
 
     def __post_init__(self) -> None:
         assert self.part != self.runner, (

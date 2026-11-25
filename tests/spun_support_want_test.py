@@ -3,18 +3,15 @@
 The held support (`realizer.spun_support`) wants the window's quality tones (7th, dim/aug 5th) its planned figure does
 not sound, and a tone it states leaves the want: the moving peer's rule and the suspension's plain path's, read from
 their one home `spun_request.unstated_quality` (L017). The want is the support key's FOURTH term, under the pinned
-root, consonance and clearance; the leaping bass keeps its own rule
--- the window's FULL quality set -- in its own `HeldState`.
+root, consonance and clearance.
 
 - The want is the unstated set: {F} over a vii-dim whose figure sounds B and D, empty where the figure sounds F, empty
-  on a triad. Must-reject: today's empty forward; the leaping bass's full set.
+  on a triad. Must-reject: today's empty forward.
 - A stated tone leaves the want, and only that tone. Must-reject: an advance that keeps it (the second strike
   re-chases and doubles the tendency tone); one that clears the want wholesale.
 - The order reaches for the want. Must-reject: an order that forwards an empty want (the pre-M1h `support_ordered`).
 - The want ranks under the prefix: the key's first three terms and a pinned root are the same under any want.
   Must-reject: the want moved above the pinned root, consonance or clearance.
-- The leaping bass keeps the full set, in a `HeldState` of one field. Must-reject: `unstated_quality` routed into
-  `leap_ordered`; a want in `HeldState`.
 - The want has one home: the peer's, the held support's and `unstated_quality` agree on a dialogue- and a
   held-bound copy of one window. Must-reject: a copy that reads the seam seeds, or the full set.
 
@@ -22,21 +19,19 @@ The window is the clearance test's vii-dim (`spun_support_clearance_test.check_t
 over_the_root`): B-dim seated at B4 (position 34, MIDI 71) under a figure whose lowest note is D6 (86), where F and B
 are equally consonant and both clear the figure, so only the want separates them.
 """
-from dataclasses import fields, replace
+from dataclasses import replace
 from fractions import Fraction
 
 
-from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS
+from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_GESTURE
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import Note, RootPin
 from common.domain_line_plan import RawNote
 from planner.spun_line_families import SpunAdapter
 from tests.spun_window_fixture import fixture_families
-from realizer.spun_leapbass import leap_ordered
 from realizer.spun_peer import peer_start
 from realizer.spun_request import PeerWindow, SpunWindow, unstated_quality
 from realizer.spun_support import (
-    HeldState,
     SupportState,
     support_advance,
     support_candidates,
@@ -162,20 +157,6 @@ def check_the_want_ranks_under_the_prefix() -> None:
     assert _is_root(ranked[0]), f"the pinned root outranks the want; {_PM(ranked[0])} ranked first"
 
 
-def check_the_leaping_bass_keeps_the_full_set() -> None:
-    """Where the figure sounds F, the unstated set is empty -- and the leaping bass still strikes F first, by the
-    window's full quality set; its state is a `HeldState` that holds the previous strike and nothing else."""
-    window = _window(figure=_STATED)
-    assert unstated_quality(window) == frozenset()
-    leap = fixture_families()[FIGURE_FAMILY_LEAPBASS]
-    assert isinstance(leap, SpunAdapter)
-    state = leap.start(window=window, state=None)
-    assert type(state) is HeldState
-    assert [f.name for f in fields(HeldState)] == ["prev_pos"], "the leaping bass's state holds no want"
-    first: int = leap_ordered(an_onset(window=window, fig_midi=_FIG), state)[0]
-    assert _pc(first) == _F, f"the leaping bass reads the full set; it struck {_PM(first)} first"
-
-
 def check_the_unstated_quality_has_one_home() -> None:
     """One half-diminished window in bar 2, its figure sounding B, D and A but not F, and the previous window's figure
     closing on F6 (the seam seed): the peer's want, the held support's and `unstated_quality` are all {F} -- neither
@@ -186,4 +167,3 @@ def check_the_unstated_quality_has_one_home() -> None:
     dialogue = replace(held, peer=PeerWindow(pattern=(), rates=(), approach=None))
     assert unstated_quality(held) == unstated_quality(dialogue) == frozenset({_F})
     assert peer_start(dialogue, None).want == support_start(held, None).want == frozenset({_F})
-

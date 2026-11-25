@@ -1,13 +1,9 @@
 """Chord members and their shared diatonic snap geometry."""
 
-from fractions import Fraction
-
-from common.constants import CHROMATIC_RAISE_SEMITONES, DIATONIC_DEGREE_COUNT, PIECE_VERTICAL_MIN_DURATION
+from common.constants import CHROMATIC_RAISE_SEMITONES, DIATONIC_DEGREE_COUNT
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import HarmonicSlot
 from register.skeleton import PosMidi
-from theory.chord_spelling import quality_tone_pcs
-from theory.metre import is_strong_beat_onset
 
 
 def sounding_pc(*, natural_midi: int, slot: HarmonicSlot) -> int:
@@ -78,42 +74,4 @@ def snap_to_chord_tone(*, pos: int, base_pos: int, offsets: frozenset[int]) -> i
     for delta in (0, 1, -1, 2, -2, 3, -3):
         if (pos + delta - base_pos) % DIATONIC_DEGREE_COUNT in offsets:  # lawcheck: L028 diatonic chord-member identity
             return pos + delta
-    return pos
-
-
-def consonant_snap_offsets(*, slot: HarmonicSlot, base_pos: int, pos_midi: PosMidi) -> frozenset[int]:
-    """The CONSONANT members of `chord_snap_offsets`: the bar chord less its quality tones (a seventh, a diminished
-    or augmented fifth -- `theory.chord_spelling.quality_tone_pcs`), the landing places of a HELD figure note."""
-    quality: frozenset[int] = quality_tone_pcs(chord_pcs=slot.chord_pcs, root_pc=slot.root_pc)
-    return frozenset(d for d in chord_snap_offsets(slot=slot, base_pos=base_pos, pos_midi=pos_midi)
-                     if sounding_pc(natural_midi=pos_midi(base_pos + d), slot=slot) not in quality)
-
-
-def figure_note_position(
-    *, pos: int, onset: Fraction, duration: Fraction, metre: tuple[int, int], base_pos: int,
-    offsets: "frozenset[int] | None", held_offsets: "frozenset[int] | None" = None,
-) -> int:
-    """A spun figure note's emitted position: snapped where a rule binds it, else its literal *pos*.
-
-    The HELD clause first (*held_offsets*, `consonant_snap_offsets`; None: no held clause): a note longer than a
-    sixteenth is a CONSONANT chord member wherever it falls. A held passing or leap note clashes for its whole
-    length against the bass, and so does a held seventh: the sectional rhythm's first vocabulary held the cell's leap
-    note B as an eighth over C on every beat (praeludium C/4099, the operator 2026-11-25: "horrible cacophony"; held
-    clashes 2.5% -> 9.9% of two-part time), and a snap to the full four-note chord left every longest residual clash a
-    held seventh or diminished fifth. The quality tones stay on the short notes the weave gives them.
-    Then the strong-beat clause (*offsets*, the full chord; None: no harmony handed): a note on a strong beat at
-    least a sixteenth long (R015). The fast notes keep their literal contour (operator 2026-07-13)."""
-    if held_offsets is not None and duration > PIECE_VERTICAL_MIN_DURATION:
-        return held_position(pos=pos, duration=duration, base_pos=base_pos, offsets=held_offsets)
-    if offsets is not None and duration >= PIECE_VERTICAL_MIN_DURATION and is_strong_beat_onset(onset=onset, metre=metre):
-        return snap_to_chord_tone(pos=pos, base_pos=base_pos, offsets=offsets)
-    return pos
-
-
-def held_position(*, pos: int, duration: Fraction, base_pos: int, offsets: frozenset[int]) -> int:
-    """The held clause alone (`figure_note_position`): a note longer than a sixteenth snapped to *offsets* (the
-    consonant members), a sixteenth or shorter left on its literal *pos*. The rosalia reads it directly: its march
-    takes no strong-beat snap."""
-    if duration > PIECE_VERTICAL_MIN_DURATION:
-        return snap_to_chord_tone(pos=pos, base_pos=base_pos, offsets=offsets)
     return pos

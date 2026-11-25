@@ -11,9 +11,9 @@ Two TENURE LAWS build it:
   halving once at the piece's press bar, each block restarting on the first part; the break plan's
   migration run sinks the figure into the preset's migration part, on a contract that admits one
   (`admits_migration`); a D.solo block takes the per-piece solo part; a develop rosalia, a plain spin and
-  a pedal seat their preset parts. A contract that zeroes the swap (`fixed_leaping_bass`) leaves a trade
-  one plain run, and it admits no migration: a run handed in under it is REFUSED (ruled 2026-09-28; the
-  break plan drops it at the draw, so production never hands one).
+  a pedal seat their preset parts. A contract that zeroes the swap (`swap_period` None; none is built since the
+  fixed leaping bass went with the praeludium, 2026-11-25) leaves a trade one plain run, and a contract that admits
+  no migration REFUSES a run handed in under it.
 - `even_split` (prelude_arch): the phase bank's SPIN cut into near-equal turns, alternating by
   segment index from the rotation's first part. It draws nothing.
 

@@ -138,7 +138,7 @@ def check_swap_opening_develop_span_suppresses_the_lift_whole_span(monkeypatch):
 
 def check_bar_seats_record_the_decision_the_trajectory_states(monkeypatch):
     """`plan_bar_seats` is the one statement of each spun bar's register decision, read by the trajectory and by
-    the figure entry fill 1 plans (praeludium_figure_entry.md; `planner.spun_runner_entry`, figure_memory.md S3.5):
+    the figure entry fill 1 plans (`planner.spun_runner_carry`, figure_memory.md S3.5):
     per bar, the home handed to ``seated_root``, the compass seats, and the root chosen, which IS the trajectory's
     target. Over the swap fixture above the homes are 76, 52, 64, 64. MUST REJECT a lifted 76 recorded at bar 3 -- a
     home the seat did not use would let the entry plan admit octaves around the wrong register."""

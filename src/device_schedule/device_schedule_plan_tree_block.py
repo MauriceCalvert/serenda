@@ -19,7 +19,6 @@ from annotation.vocab import pc_name
 from common.constants import (
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
-    FIGURE_FAMILY_LEAPBASS,
     FIGURE_FAMILY_PEDAL,
 )
 from common.domain import FigurationSpec, HarmonicGrid
@@ -40,7 +39,6 @@ _ACCOMP_TEXTURE: dict[str, str] = {
     FIGURE_FAMILY_DIALOGUE: "moving peer counter-line (solved per span: chord-tone skeleton and fill, contrary)",
     FIGURE_FAMILY_GESTURE:  "held strong-beat support (one chord tone per strong beat)",
     FIGURE_FAMILY_PEDAL:    "held pedal drone (F.hold bass)",
-    FIGURE_FAMILY_LEAPBASS: "leaping bass (one short chord-tone strike per beat, by leap; no hand-off)",
 }
 
 # A one-line gloss per device (the block header), so the tree reads without the spec.
@@ -141,7 +139,7 @@ def block_node(
     prev_lead: "str | None" = None
     for i, bar in enumerate(range(start, start + bars)):
         spec: FigurationSpec = _spec_at(figurations=figurations, bar=bar)
-        figure: str = (cell_figure_label(cell=spec.spun_cell, head=head, rhythm=spec.figure_rhythm)
+        figure: str = (cell_figure_label(cell=spec.spun_cell, head=head)
                        if head is not None and spec.spun_cell is not None else figures[i])
         lead: str = lead_label(spec=spec, formation=formation)
         bar_nodes.append(_bar_leaf(

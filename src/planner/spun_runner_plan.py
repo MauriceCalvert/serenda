@@ -7,7 +7,7 @@ render emits) and its `RunnerPlan`: the planned seat (the window's trajectory se
 opening member and the anchor each starting statement opens on. A tail window starts none.
 
 The figure is CARRIED (stage M1c, figure memory, after M1w planned the second voice): every statement of a part is
-chosen over the piece before any window is built (`planner.spun_runner_carry`) -- LINE, the approved voice-led entry
+chosen over the piece before any window is built (`planner.spun_runner_carry`) -- LINE, the approved entry programme
 generalised to every statement -- on the register's
 per-bar decision, *seats*; each window then sounds its carried statements (`planner.spun_runner_window`). Planning
 it here, before any note is rendered, is what lets fill 2 plan the second voice against a fixed runner (S4) and the
@@ -15,8 +15,8 @@ render emit the plan (S6).
 
 The PHRASE BREATHS (stage BR, the BR design's S4, S6) are built here at source: every window a breath touches -- it
 overlaps [P, barline) -- holds its carried figure built with its limit at P (a window starting at or after P holds
-the breath alone), the runner's part of the breath from P (`planner.phrase_breath_runner`, reading the carry's shift
-and opening through `Carry.entries`), its hold written as its own strike continued, and the breath's `BreathTouch`;
+the breath alone), the runner's part of the breath from P (`planner.phrase_breath_runner`, at the carry's pinned shift
+0 and the window's own opening), its hold written as its own strike continued, and the breath's `BreathTouch`;
 its `RunnerPlan` records only the statements starting before P. The carry prices no barline a breath frees.
 
 It refuses (L030) a runner-alone span of the parallel family: its figure opens on the root for its shadow's sake and
@@ -63,7 +63,7 @@ def plan_spun_runners(*, figurations: list[FigurationSpec], harmonic_grid: Harmo
                    if (rw.bar, rw.w) not in carry.touched[part]}
             for part, rws in parts.items()}
     for breath in breaths:
-        got = runner_breath(breath=breath, parts=parts, entries=carry.entries)
+        got = runner_breath(breath=breath, parts=parts)
         door[got.part].update({(rw.bar, rw.w): carried_window(rw=rw, part_picks=carry.picks[got.part],
                                                               shift=carry.shifts.get(rw.bar, 0), breath=got)
                                for rw in parts[got.part] if touches(breath, rw)})

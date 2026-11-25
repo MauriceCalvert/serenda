@@ -17,7 +17,6 @@ import pytest
 
 from checker.piece_checker_beat_octaves import is_metric_parallel_pair
 from checker.piece_checker_parallels import is_parallel_perfect_pair
-from planner.spun_line_bass import BASS_PROFILE as _BASS
 from planner.spun_line_peer import peer_profile
 from planner.spun_line_facts import LEVEL_BEAT, LEVEL_SKELETON, LEVEL_SUBDIVISION, ROW_STRONG, ROW_WEAK, SpanFacts
 from planner.spun_line_facts import _refs
@@ -31,6 +30,10 @@ from planner.spun_line_weights import W
 
 # The solved peer's profile (its frame is read only by its pin and binder, which these tests never call).
 _PEER = peer_profile(frame=None)
+# A WIDE profile: no tritone terms, no lane, a step cap of an octave -- the shape the deleted drawn bass had, kept as a
+# fixture so the profile flags stay checked both ways.
+_BASS = replace(_PEER, name="wide", max_step=7, tritone_change=False, tritone_every=False, tritone_seam=False,
+                lane=False)
 
 _CHORD = frozenset({0, 4, 7})
 

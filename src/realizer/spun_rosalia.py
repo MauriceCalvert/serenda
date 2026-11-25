@@ -17,7 +17,6 @@ Determinism (A005): integer arithmetic over the drawn cell; no RNG.
 from fractions import Fraction
 
 from common.domain import GestureCell
-from register.chord_snap import held_position
 from register.skeleton import PosMidi
 from common.domain_line_plan import RawNote
 from realizer.spun_cell import _cell_positions, _statement_notes
@@ -75,7 +74,7 @@ def _in_compass_anchor(
 def _spin_bar_rosalia(
     *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
     pos_midi: PosMidi, step: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    window: "tuple[Fraction, Fraction] | None" = None, held: "tuple[int, frozenset[int]] | None" = None,
+    window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
     """Tile the cell across [bar_start, bar_end) as a diatonic SEQUENCE -- a rosalia. Each
     successive statement opens one diatonic *step* from the last (-1 = down, +1 = up), so the
@@ -91,11 +90,7 @@ def _spin_bar_rosalia(
     only the statements that START inside the window are made here, the first opening on
     *start_anchor* (this window's chord) and the march running on from it. The tail of a statement
     that began in an earlier window is re-fitted by `spun_refit` (the B3 refit). The whole bar is
-    the one-window case and tiles exactly as before.
-
-    ``held`` (a span carrying a sectional rhythm): (the bar chord's root seat, its diatonic chord offsets,
-    `register.chord_snap.chord_snap_offsets`) -- a note longer than a sixteenth is snapped to the chord
-    (`register.chord_snap.held_position`); the sixteenths march on their literal positions. None: no snap."""
+    the one-window case and tiles exactly as before."""
     durs: tuple[Fraction, ...] = cell.durations
     cell_span: Fraction = sum(durs, Fraction(0))
     assert cell_span > 0, f"spun cell has non-positive total duration {cell_span}"
@@ -117,8 +112,7 @@ def _spin_bar_rosalia(
         positions: list[int] = _cell_positions(
             intervals=cell.intervals, anchor_pos=anchor, onsets=[o for o, _d in inside])
         for (onset, dur), p in zip(inside, positions):
-            q: int = p if held is None else held_position(pos=p, duration=dur, base_pos=held[0], offsets=held[1])
-            notes.append((onset, dur, pos_midi(q), (q % 7) + 1))
+            notes.append((onset, dur, pos_midi(p), (p % 7) + 1))
         anchor = anchor + step
     return notes
 
@@ -126,23 +120,23 @@ def _spin_bar_rosalia(
 def spin_bar_descend(
     *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
     pos_midi: PosMidi, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    window: "tuple[Fraction, Fraction] | None" = None, held: "tuple[int, frozenset[int]] | None" = None,
+    window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
     """A DESCENDING rosalia: each statement opens one diatonic step below the last."""
     return _spin_bar_rosalia(
         cell=cell, start_anchor=start_anchor, bar_start=bar_start, bar_end=bar_end,
         pos_midi=pos_midi, step=_ROSALIA_STEP["descend"], up_reach=up_reach,
-        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high, window=window, held=held)
+        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high, window=window)
 
 
 def spin_bar_ascend(
     *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
     pos_midi: PosMidi, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    window: "tuple[Fraction, Fraction] | None" = None, held: "tuple[int, frozenset[int]] | None" = None,
+    window: "tuple[Fraction, Fraction] | None" = None,
 ) -> list[RawNote]:
     """The MIRROR rosalia: each statement opens one diatonic step ABOVE the last, so
     D.sequence.up genuinely rises rather than folding onto D.sequence.down."""
     return _spin_bar_rosalia(
         cell=cell, start_anchor=start_anchor, bar_start=bar_start, bar_end=bar_end,
         pos_midi=pos_midi, step=_ROSALIA_STEP["ascend"], up_reach=up_reach,
-        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high, window=window, held=held)
+        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high, window=window)

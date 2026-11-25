@@ -260,10 +260,10 @@ def check_3_8_is_metre_complete_in_the_notation_tables() -> None:
 def check_the_notation_beat_is_the_theory_beat_on_every_composable_metre() -> None:
     """THE ANTI-FORK GUARD for #0476. `output.rhythm_split.beat_length` (the notated-value
     split, and the beam grouper's beat) now DELEGATES to `theory.metre.beat_length` (the
-    leaping bass's beat, via `theory.metre_beats`), so this passes by construction today --
+    one beat, via `theory.metre_beats`), so this passes by construction today --
     it exists to fail the moment someone restates the formula here and the two drift again,
     which is exactly how 3/8 came to be read two ways with nothing catching it. The same holds
-    for `theory.metre_beats.beat_onsets_in_range` (the beat grid the leaping bass strikes on and
+    for `theory.metre_beats.beat_onsets_in_range` (the beat grid
     W4's beat-octave rule samples): it restated the formula with its own compound group until W4,
     and its step must stay the theory beat on every metre."""
     for metre in _ALL_PRELUDE_METRES + ((12, 8), (3, 2), _COMPOUND_SIXTEENTHS):

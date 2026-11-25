@@ -86,7 +86,7 @@ def peer_profile(*, frame: RegisterFrame) -> LineProfile:
     """The solved peer's line profile: M1w's non-bass branch, restated (`planner.spun_line_profile`)."""
     return LineProfile(name="peer", pinned=partial(pinned_pick, frame=frame), drawn=no_contour,
                        binder=partial(solved_order, frame=frame), max_step=PEER_MAX_STEP, turn=TURN_EVERY,
-                       tritone_change=True, tritone_every=False, tritone_seam=True, floor=False, lane=True, attack=False,
+                       tritone_change=True, tritone_every=False, tritone_seam=True, lane=True, attack=False,
                        rocks=True, chordal_free=False, above_apex=partial(above_apex, frame=frame))
 
 

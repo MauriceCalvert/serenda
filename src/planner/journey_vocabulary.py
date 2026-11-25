@@ -1,7 +1,7 @@
 """Loader for the mined prelude harmonic-journey vocabulary.
 
 Reads the `prelude_journey.yaml` it is handed -- live, `data/mined/<schedule_type>/prelude_journey.yaml`
-through `device_schedule_spine`, i.e. `motion_preludes/` for prelude and praeludium (emitted by
+through `device_schedule_spine`, i.e. `motion_preludes/` for the prelude (emitted by
 tools/mine_prelude_journey.py) -- into a validated `JourneyVocabulary` the itinerary/bar-budget planner draws from. Defensive:
 external YAML is assumed faulty -- every field is checked and anything untrusted throws with a
 message that names the fix (house idiom, cf. the cadence-policy loader).

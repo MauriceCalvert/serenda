@@ -117,7 +117,6 @@ from fractions import Fraction
 
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, HarmonicSlot, Scoring
-from common.domain_figure_entry import FIGURE_ENTRY_SHIFTS
 from common.domain_seat_targets import SeatTargets
 from register.skeleton import root_degree_in_frame, octave_seats
 from register.span_frame import seat_target
@@ -287,8 +286,7 @@ def _filled(rough: list[int | None]) -> tuple[int, ...]:
 class BarSeat:
     """One spun bar's register DECISION: the home it was seated against (the lifted home, or the plain target where a
     swap-opening develop span suppresses the lift), every root seat the compass offers (concert MIDI), and the root
-    chosen. The runner plan's voice-led entry reads which octaves the leash admits off it (`admitted_shifts`;
-    praeludium_figure_entry.md)."""
+    chosen. The runner plan's carry reads which octaves the leash admits off it (`admitted_shifts`)."""
     home: int
     seats: tuple[int, ...]
     chosen: int
@@ -390,11 +388,15 @@ def plan_bar_seats(
     return seated
 
 
+# The octave shifts a bar's runner may take, in whole octaves (`admitted_shifts` admits each only within the leash).
+_RUNNER_SHIFTS: tuple[int, ...] = (-1, 0, 1)
+
+
 def admitted_shifts(*, seat: BarSeat) -> tuple[int, ...]:
     """The octave shifts a bar's runner may take on the bar *seat* decided: the trajectory's own root, and each whole
     octave off it that is a compass seat within `REGISTER_LEASH` of the bar's register home -- the leash the
     trajectory itself obeys, so a shifted bar never moves the register's home."""
-    return tuple(s for s in FIGURE_ENTRY_SHIFTS if not s or (
+    return tuple(s for s in _RUNNER_SHIFTS if not s or (
         seat.chosen + PIECE_OCTAVE_SEMITONES * s in seat.seats
         and abs(seat.chosen + PIECE_OCTAVE_SEMITONES * s - seat.home) <= REGISTER_LEASH))
 

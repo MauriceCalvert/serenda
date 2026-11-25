@@ -49,7 +49,7 @@ _QUARTER: Fraction = Fraction(1, 4)
 ])
 def check_each_tier_and_side_resolves_its_mode_carrier_and_member(kind: str, lead: int, mode: str,
                                                                   member: int) -> None:
-    got = runner_breath(breath=fx.breath(kind=kind), parts=fx.windows(kind=kind, lead=lead), entries={})
+    got = runner_breath(breath=fx.breath(kind=kind), parts=fx.windows(kind=kind, lead=lead))
     touch = got.touch
     assert (got.part, touch.runner_mode, touch.runner_member) == (lead, mode, member)
     assert touch.carrier == (BREATH_CARRIER_RUNNER if mode == BREATH_MODE_APPROACH else BREATH_CARRIER_PRINCIPAL)
@@ -91,7 +91,7 @@ def check_a_window_holding_p_keeps_todays_figure_before_p_and_its_statements_bef
     assert window.runner.statements == (rot[0], rot[1 % len(rot)])
     before = [n for n in window.notes if n[0] < breath.approach]
     assert before == sorted(today_notes(rw, 0, window.runner.opening, breath.approach), key=lambda n: n[0])
-    got = runner_breath(breath=breath, parts=fx.windows(kind=fx.PLAIN, lead=fx.SOPRANO), entries={})
+    got = runner_breath(breath=breath, parts=fx.windows(kind=fx.PLAIN, lead=fx.SOPRANO))
     assert window.notes[len(before):] == got.notes and all(o + d <= breath.approach for o, d, _m, _g in before)
 
 
@@ -106,16 +106,16 @@ def check_a_breath_without_its_runners_windows_is_refused() -> None:
     part's turn, which the placement's suitability refuses first)."""
     breath = fx.breath(kind=fx.COMMA)
     with pytest.raises(AssertionError, match="0 runner windows hold the breath's landing"):
-        runner_breath(breath=breath, parts={}, entries={})
+        runner_breath(breath=breath, parts={})
     landing_only = {part: [rw for rw in rws if rw.bounds[0] <= breath.landing < rw.bounds[1]]
                     for part, rws in fx.windows(kind=fx.COMMA, lead=fx.SOPRANO).items()}
     with pytest.raises(AssertionError, match="lies in no window of the runner"):
-        runner_breath(breath=breath, parts=landing_only, entries={})
+        runner_breath(breath=breath, parts=landing_only)
 
 
 def _residual(*, kind: str, family: str | None = None, lead: int = fx.SOPRANO) -> RunnerBreath:
     return runner_breath(breath=fx.breath(kind=kind, span_wholes=_QUARTER),
-                         parts=fx.windows(kind=kind, lead=lead, cell=fx.CROTCHETS, family=family), entries={})
+                         parts=fx.windows(kind=kind, lead=lead, cell=fx.CROTCHETS, family=family))
 
 
 def check_a_one_note_approach_on_its_landing_lands_at_p_and_holds() -> None:

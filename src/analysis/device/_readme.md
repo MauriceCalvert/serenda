@@ -61,8 +61,7 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   a trajectory instead of one stationary level. Stages `data/mined/_corpus/peer_rhythm.yaml`.
 - `extract_peer_restate.py` — the peer's bar-to-bar RESTATEMENT (his Q2 ruling, 2026-10-02): per movement, the
   share of consecutive two-voice bars whose peer attacks the bar before's 16th slots, over `extract_peer_rhythm`'s
-  own bars and peer; the per-piece population the peer's rhythmic unit draws (`planner.peer_rhythm_source`; the
-  praeludium's drawn bass restates at its own model's rate instead). Written by `extract_peer_rhythm_io.emit_restate` to
+  own bars and peer; the per-piece population the peer's rhythmic unit draws (`planner.peer_rhythm_source`). Written by `extract_peer_rhythm_io.emit_restate` to
   `data/mined/_corpus/peer_restate.yaml`.
 
 **Countersubject-figure mining**

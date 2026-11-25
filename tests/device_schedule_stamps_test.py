@@ -6,11 +6,9 @@ trajectory must precede relief (relief reads the final spans); relief is the sec
 consumer of `content_rng`, after the phrased body -- moving either re-rolls every relief draw. The phrased
 body is walked inside `plan_body_roots` (device_schedule_sounding_roots, #0527), after the break plan settles
 the tiling off no stream of its own, so the pin reads the stream through that call.
-The praeludium's drawn BASS (design C, `output/nvoice_parts/bass/design_c.md`) is stamped right after the peer's
-rhythm, on its own streams. The planned TEXTURE (S1.0 C5) follows it: it copies each span's final family, so it reads
-the spans every earlier stamp produced (the drawn bass's) and consumes no stream. FILL 1 of the line plan, the runner
-(docs/Tier3_Design/figure_memory.md S3.5), is the sixth and LAST, and plans the figure ENTRY inside it
-(praeludium_figure_entry.md: the rotation's, or a `voice_led` preset's planned member and octave): its
+The planned TEXTURE (S1.0 C5) follows the peer's rhythm: it copies each span's final family, so it reads the spans
+every earlier stamp produced (the peer's) and consumes no stream. FILL 1 of the line plan, the runner
+(docs/Tier3_Design/figure_memory.md S3.5), is the LAST, and plans the figure ENTRY inside it (the rotation's): its
 candidates are built on the runner the texture seats and the relief drawn before it, so it reads the texture's
 spans, consumes no stream, is what `stamp_spans` returns, and shifts each bar on the register decision the
 trajectory stamp returns beside its spans (`BarSeat`, C5) -- never a re-run of it. Each input is a DATAFLOW fact the order cannot
@@ -29,12 +27,12 @@ import composition_model.device_schedule_sounding_roots as device_schedule_sound
 import composition_model.device_schedule_stamps as device_schedule_stamps
 
 _ORDER: tuple[str, ...] = (
-    "handover_bars", "stamp_figure_register", "stamp_relief_bars", "stamp_peer_grammar", "stamp_leapbass_grammar",
+    "handover_bars", "stamp_figure_register", "stamp_relief_bars", "stamp_peer_grammar",
     "plan_texture", "plan_breaths", "plan_spun_runners")
 _LAST: str = "plan_spun_runners"
 _BREATHS: str = "plan_breaths"
 _TEXTURE: str = "plan_texture"
-_BASS: str = "stamp_leapbass_grammar"
+_PEER: str = "stamp_peer_grammar"
 _CORUN: str = "stamp_corun"
 _REGISTER: str = "stamp_figure_register"
 _SPANS_INPUT: str = "figurations"
@@ -52,8 +50,7 @@ _HEAD: str = "def stamp_spans(*, figurations, content_rng, owners, scoring):\n"
 _HANDOVER: str = "    handover = handover_bars(figurations=figurations)\n"
 _REGISTERED: str = "    spans, seats = stamp_figure_register(figurations=figurations)\n"
 _RELIEF: str = "    spans = stamp_relief_bars(spans=spans, rng=content_rng)\n"
-_PEERED: str = ("    spans = stamp_peer_grammar(spans=spans, handover=handover)\n"
-                 "    spans = stamp_leapbass_grammar(spans=spans)\n")
+_PEERED: str = "    spans = stamp_peer_grammar(spans=spans, handover=handover)\n"
 _TEXTURED: str = "    spans = plan_texture(figurations=spans, owners=owners, scoring=scoring)\n"
 _BREATHED: str = "    breaths = plan_breaths(ends=device_phrase_ends(figurations=spans), figurations=spans)\n"
 _FILLED: str = _BREATHED + ("    return plan_spun_runners(figurations=spans, seats=seats, breaths=breaths.breaths), "
@@ -185,11 +182,11 @@ def check_fill_1_is_last_and_its_spans_are_returned() -> None:
     assert _returned_call(inspect.getsource(device_schedule_stamps)) == _LAST
 
 
-def check_the_texture_reads_the_corun_stamps_spans_and_it_the_drawn_bass_stamps() -> None:
-    """A3b: the co-run stamp re-stamps the swell panel's spans after the drawn bass's stamp (design C), and the
+def check_the_texture_reads_the_corun_stamps_spans_and_it_the_peer_stamps() -> None:
+    """A3b: the co-run stamp re-stamps the swell panel's spans after the peer's stamp, and the
     texture seats ITS spans."""
     source = inspect.getsource(device_schedule_stamps)
-    assert _input_writer(source, _TEXTURE) == _CORUN and _writer(source, _CORUN, "spans")[0] == _BASS
+    assert _input_writer(source, _TEXTURE) == _CORUN and _writer(source, _CORUN, "spans")[0] == _PEER
 
 
 def check_fill_1_reads_the_texture_stamps_spans() -> None:
@@ -237,7 +234,7 @@ def check_content_rng_reaches_only_the_phrased_body_then_relief() -> None:
 def check_every_probe_accepts_the_right_body() -> None:
     """The fixture every reject below varies passes every probe, so each reject breaks exactly one rule."""
     assert _stamp_order(_RIGHT) == list(_ORDER) and _returned_call(_RIGHT) == _LAST
-    assert _input_writer(_RIGHT, _TEXTURE) == _BASS and _input_writer(_RIGHT, _LAST) == _TEXTURE
+    assert _input_writer(_RIGHT, _TEXTURE) == _PEER and _input_writer(_RIGHT, _LAST) == _TEXTURE
     assert _writer(_RIGHT, _LAST, _SEATS_INPUT) == (_REGISTER, _SEATS_INDEX)
     assert _rng_consumers(_RIGHT, "stamp_spans") == _STAMP_CONSUMERS
     assert _input_writer(_RIGHT, _BREATHS) == _TEXTURE and _returned_breaths(_RIGHT) == _BREATHS
@@ -259,7 +256,7 @@ def check_the_dataflow_probe_rejects_the_breaths_reading_the_peer_spans() -> Non
              + "    return plan_spun_runners(figurations=textured, seats=seats), breaths\n")
     assert _stamp_order(wrong) == list(_ORDER) and _returned_call(wrong) == _LAST
     assert _input_writer(wrong, _LAST) == _TEXTURE and _returned_breaths(wrong) == _BREATHS
-    assert _input_writer(wrong, _BREATHS) == _BASS
+    assert _input_writer(wrong, _BREATHS) == _PEER
 
 
 def check_the_return_probe_rejects_a_discarded_breath_plan() -> None:
@@ -300,7 +297,7 @@ def check_the_dataflow_probe_rejects_fill_1_reading_the_peer_spans() -> None:
     wrong = (_HEAD + _HANDOVER + _REGISTERED + _RELIEF + _PEERED
              + "    textured = plan_texture(figurations=spans, owners=owners, scoring=scoring)\n" + _FILLED)
     assert _stamp_order(wrong) == list(_ORDER) and _returned_call(wrong) == _LAST
-    assert _input_writer(wrong, _TEXTURE) == _BASS
+    assert _input_writer(wrong, _TEXTURE) == _PEER
     assert _input_writer(wrong, _LAST) != _TEXTURE
 
 
@@ -358,7 +355,7 @@ def check_the_dataflow_probe_rejects_the_texture_reading_the_unstamped_spans() -
     assert _stamp_order(wrong) == list(_ORDER)
     assert _returned_call(wrong) == _LAST
     assert _input_writer(wrong, _LAST) == _TEXTURE
-    assert _input_writer(wrong, _TEXTURE) != _BASS
+    assert _input_writer(wrong, _TEXTURE) != _PEER
 
 
 def check_the_dataflow_probe_rejects_the_peer_spans_rebound_before_the_texture() -> None:
@@ -368,4 +365,4 @@ def check_the_dataflow_probe_rejects_the_peer_spans_rebound_before_the_texture()
              + _FILLED)
     assert _stamp_order(wrong) == list(_ORDER)
     assert _returned_call(wrong) == _LAST
-    assert _input_writer(wrong, _TEXTURE) != _BASS
+    assert _input_writer(wrong, _TEXTURE) != _PEER

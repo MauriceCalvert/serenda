@@ -1,4 +1,4 @@
-"""The BASS's ROCK in the second voice's solve (design C, `output/nvoice_parts/bass/design_c.md` S3, S8; Bob
+"""The ROCK in the second voice's solve (built for the drawn bass, deleted with the praeludium; design C, `output/nvoice_parts/bass/design_c.md` S3, S8; Bob
 2026-10-01: D_7 b11 D3-A3-D3-A3, G_4 b13 B2-F3 x5): the state that prices a pitch-class see-saw or pivot on the
 `seesaw` tier (`planner.spun_line_tiers`), carried by `planner.spun_line_skeleton`'s solve, seeded across a span seam
 by `planner.spun_line_ahead.rock_seed`. Split from the tiers for M008."""
@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from planner.spun_line_weights import W
 
-# The ROCK state of the BASS's solve (design C, `output/nvoice_parts/bass/design_c.md` S3): the pitch classes of the
+# The ROCK state of the solve (design C, `output/nvoice_parts/bass/design_c.md` S3): the pitch classes of the
 # two previous notes and whether each was a RETURN (its pitch class the one two before, not the one just before);
 # `ROCK_NONE` where no note is known. The peer carries `()`: its state space is unchanged.
 ROCK_NONE: int = -1

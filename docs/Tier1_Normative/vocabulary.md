@@ -118,9 +118,8 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   the realised swell's, cause `swell`), and its **co-runner** the co-owner's line, the fixed spun family
   `spun_corun`. A co-run bar is **B** (both parts run), **F** (the figure runs, the co-runner walks) or **C** (the
   co-runner runs, the figure walks); "walk" is the engine's relief rhythm, every duration doubled. The **rotation** is the
-  preset's ordered owner selectors a tenure law alternates (the preset's `figure_entry: rotation`
-  is a different thing: the figure's per-bar opening on its rotation's member, `definitions.md`
-  § *Figure Entry*); an **owner selector** (`first_in_order`,
+  preset's ordered owner selectors a tenure law alternates (the figure's per-bar opening on its rotation's member is a different thing,
+  `definitions.md` § *Figure Entry*); an **owner selector** (`first_in_order`,
   `foundation`) names a part through the formation, never by name. *Carrier* is the same idea under its older names -- the "carrier swap"
   (`D.trade`, `CARRIER_SWAP_COPRIME_BARS`) and the W6 episode texture's `carriers` -- and those names
   stand; a plan object says **owner** (settled 2026-09-23, S1.0).
@@ -280,8 +279,8 @@ literal cell.
   that of a bar's first window.
 - **Opening member** — the chord member (a diatonic offset over the seated root) a window's first
   statement opens on: the rotation's (the third for an upper figure, the root on the foundation or
-  under the #0329 shadow) or, on a `figure_entry: voice_led` preset, the planned entry's (the third
-  or the fifth); recorded on the window's `RunnerPlan`.
+  under the #0329 shadow); recorded on the window's `RunnerPlan`. (The `voice_led` planned entry, the
+  third or the fifth, was deleted with the praeludium, 2026-11-25.)
 
 **The second voice's solve** (`figure_memory.md` S4.2 "M1w"; the parts core's M1w) -- fill 2's terms:
 - **Skeleton** — a solved second voice's pinned, change and strong-beat onsets (`spun_line_facts.row_of`):
@@ -294,8 +293,8 @@ literal cell.
   bare fourth with the figure at its attack; L's `licence` unit lets L carry an unlicensed fill note
   only where G has one.
 
-**The carry: M1c** (`figure_memory.md` S3.0-S3.3, landed 2026-10-02). LINE runs on the prelude and the
-praeludium; CHORALE was built, refused by Bob on the arch (A.0 R42) and deleted (M1p closed, 2026-10-06):
+**The carry: M1c** (`figure_memory.md` S3.0-S3.3, landed 2026-10-02). LINE runs on the prelude (and ran
+on the praeludium, deleted 2026-11-25); CHORALE was built, refused by Bob on the arch (A.0 R42) and deleted (M1p closed, 2026-10-06):
 - **Carry** (`figure_carry`) — how the runner carries its statement from bar to bar, one mode per
   preset: `line`, or `rotation` (today's figure, no carry: the arch).
 - **LINE** — the carry mode that keeps the cell literal and carries its statements across the

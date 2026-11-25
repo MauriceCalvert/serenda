@@ -36,7 +36,7 @@ import plan_census_trade as pct  # noqa: E402
 import plan_census_trade_roles as tr  # noqa: E402
 from axis_draw.axis_streams import axis_rng  # noqa: E402
 from common.constants import SEED_AXIS_OWNER_PERIOD_SALT  # noqa: E402
-from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE  # noqa: E402
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE  # noqa: E402
 from composition_model.device_schedule_geometry import recipes  # noqa: E402
 from nvoice_plan_read import DONE, plan_read  # noqa: E402
 
@@ -174,11 +174,10 @@ def _trade(*, blocks: tuple[tuple[int, int, str], ...], contract: str) -> pct.Tr
                      spun=frozenset(range(1, 9)), contract=contract, total_bars=8, migration=None, clock=HEAD)
 
 
-@pytest.mark.parametrize(("blocks", "contract"), [(((1, 6, "D.trade"),), CONTRACT_FIXED_LEAPING_BASS),
-                                                  ((), CONTRACT_SWAP_DIALOGUE)])
+@pytest.mark.parametrize(("blocks", "contract"), [((), CONTRACT_SWAP_DIALOGUE)])
 def check_a_seed_whose_contract_never_trades_is_refused(blocks: tuple[tuple[int, int, str], ...],
                                                         contract: str) -> None:
-    """A fixed division (swap None) or no swap block at all: its realised rate is one number at every P, so it would
+    """No swap block at all: its realised rate is one number at every P, so it would
     'match' every draw at P=1 and count as realisable. Census (v)'s sweep refuses it."""
     with pytest.raises(AssertionError, match="applies only where the contract trades"):
         clk.period_rates(t=_trade(blocks=blocks, contract=contract), clock=N3)

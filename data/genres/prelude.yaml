@@ -56,8 +56,7 @@ cell_kind:           figure
 realizer:            vm
 # The two-voice CONTRACT (common.constants_two_voice_contract; prelude_break_plan.md B1, operator
 # decision 1): the carrier-swap DIALOGUE of BWV 856/860, the texture this genre has always had.
-# Named here rather than defaulted so no preset relies on silence; the praeludium sibling
-# names `fixed_leaping_bass` and is otherwise this file.
+# Named here rather than defaulted so no preset relies on silence.
 contract:            swap_dialogue
 # The TEXTURE PRESET (prelude_voices.md S4.3; data/grammars/device_schedule/textures/): the swap
 # dialogue's runner-and-companion texture, PER FORMATION (KB3.4, nvoice_parts.md S2.5): two voices (the

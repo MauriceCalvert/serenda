@@ -21,13 +21,14 @@ Determinism (A005): a pure function of the cell, the literal notes and the chord
 from collections.abc import Callable
 from fractions import Fraction
 
-from common.constants import CHROMATIC_RAISE_SEMITONES
+from common.constants import CHROMATIC_RAISE_SEMITONES, PIECE_VERTICAL_MIN_DURATION
 from common.domain import GestureCell
 from common.domain_line_plan import RawNote
 from realizer.spun_cell import _DIATONIC_DEGREES
-from register.chord_snap import figure_note_position
+from register.chord_snap import snap_to_chord_tone
 from realizer.spun_weave import figure_position
 from register.skeleton import PosMidi
+from theory.metre import is_strong_beat_onset
 
 # A figure is two strands where the widest gap between its position levels is at least a fourth (three
 # diatonic steps): BWV 855's low note under its upper line, BWV 846's arpeggio top over its lower pair. A
@@ -73,13 +74,11 @@ def refit_tail(
     *, literal: list[RawNote], cell: GestureCell, stmt_start: Fraction, bar_start: Fraction,
     base_pos: int, chord_offsets: frozenset[int], snap_offsets: "frozenset[int] | None",
     metre: tuple[int, int], pos_midi: PosMidi, inst_low: int, inst_high: int,
-    held_offsets: "frozenset[int] | None" = None,
 ) -> list[RawNote]:
     """The literal continuation's notes (*literal*: the statement's notes inside the new window, as it tiles
     on the chord it began on) re-fitted onto the window's chord, whose diatonic offsets above *base_pos* are
     *chord_offsets*: every strand moves by its own `_strand_shift`. The strong-beat snap (*snap_offsets*, the
-    elaborate path) then applies exactly as it does to a statement seated in the window, and so does the held
-    clause where *held_offsets* is handed (a sectional-rhythm span, `register.chord_snap.figure_note_position`)."""
+    elaborate path) then applies exactly as it does to a statement seated in the window."""
     onsets: list[Fraction] = [stmt_start + sum(cell.durations[:k], Fraction(0))
                               for k in range(len(cell.durations))]
     grid: Fraction = _PULSE_FACTOR * min(cell.durations)
@@ -87,8 +86,9 @@ def refit_tail(
         (o, d, figure_position(midi=m, degree=g, pos_midi=pos_midi), onsets.index(o))
         for o, d, m, g in literal]
     def emitted_position(onset: Fraction, duration: Fraction, position: int) -> int:
-        return figure_note_position(pos=position, onset=onset, duration=duration, metre=metre, base_pos=base_pos,
-                                    offsets=snap_offsets, held_offsets=held_offsets)
+        if snap_offsets is not None and duration >= PIECE_VERTICAL_MIN_DURATION and is_strong_beat_onset(onset, metre):
+            return snap_to_chord_tone(pos=position, base_pos=base_pos, offsets=snap_offsets)
+        return position
 
     shift: dict[int, int] = {}
     for rank, strand in enumerate(cell_strands(intervals=cell.intervals)):

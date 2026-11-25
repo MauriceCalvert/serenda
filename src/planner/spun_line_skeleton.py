@@ -4,7 +4,7 @@ is a solve per span").
 One part against a fixed runner, one exact solve per span, minimising a finite weighted sum in checker warnings
 (`planner.spun_line_tiers`, since 2026-10-07; it was lexicographic before) -- the shape of L itself (FM S4.3 B3), never
 the joint DP (`planner_authority_rejected.md` S4) nor a whole-surface solve (S8); no repair: the walk G takes the
-solved note first (`planner.spun_line_peer`, `planner.spun_line_bass`).
+solved note first (`planner.spun_line_peer`).
 
 - **State**: (position, the previous move's direction -- its sign --, a pending-NCT flag, the seam memo, the class memo,
   and the BASS's rock -- the two previous pitch classes and their returns, `spun_line_rock.rock_step`; the peer's is

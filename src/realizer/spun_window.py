@@ -127,4 +127,4 @@ def second_window(
                         pos_midi=frame.pos_midi, lane=window_lane(spec=frame.spec, part=texture.principal, bar=bar, w=w)),
         chord=window_chord(slot=window.slot, rule=frame.spec.root_pin, part=texture.principal,
                            win_start=window.win_start, bar_start=bar_start, metre=frame.metre),
-        peer=None, prev_runner=tails[0], prev_second=tails[1], breath=breath, bass=None)
+        peer=None, prev_runner=tails[0], prev_second=tails[1], breath=breath)

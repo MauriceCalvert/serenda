@@ -8,31 +8,18 @@ blocks, the break plan's migration, the drawn solo register, the piece length). 
 independent re-derivation by `tools/nvoice_plan_blocks.device_blocks` (its real-plan test, and the census's
 self-check (c) over every body bar of every device plan).
 
-The migration ban (M2) on real plans: a genre whose contract admits no migration plans no `migration` turn at a
-seed whose drawn run the pre-ban tree would have realised. Genres are read from the roster, never named (M010).
+Genres are read from the roster, never named (M010). (The migration ban's real-plan check went with the one
+contract that banned it, the praeludium's fixed leaping bass, 2026-11-25.)
 """
 import dataclasses
-import random
 
-from brief.brief_resolver import resolve
-from common.constants_planner_axes import SEED_AXIS_BREAK_SALT
-from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS
 from common.domain import FormalPlan
-from common.testing.spun_plans import genres_on, plan_prefix, spun_path_forms, spun_plans
-from composition_model.device_schedule_break import _place_migration, break_grammar_path, planned_break
-from composition_model.device_schedule_geometry import recipes
+from common.testing.spun_plans import spun_plans
 from composition_model.device_schedule_model import DeviceScheduleModel
-from composition_model.device_schedule_tree import piece_tiling
 from composition_model.prelude_arch import PreludeArchModel
-from device_schedule.device_schedule_contract import admits_migration
-from driver_scoring import AFFECTS_DIR, GENRES_DIR
-from planner.break_grammar_vocabulary import load_break_grammar
 
 _SWAP: str = "swap_turn"
 _PHASE: str = "phase"
-_MIGRATION: str = "migration"
-# How far up the seed axis the ban check looks for a seed whose member carries a migration.
-_SEED_REACH: int = 90
 
 
 # ---- SAME-TREE: the plan's spans and its schedule are one statement ---------------------------
@@ -74,7 +61,6 @@ def check_every_span_lead_part_is_its_bars_owner_on_real_plans() -> None:
         assert _same_tree_faults(p.plan) == [], (where, _same_tree_faults(p.plan))
         causes = {t.cause for t in p.plan.owner_schedule.turns}
         assert p.brief.composition_model != PreludeArchModel.name or causes == {_PHASE}, (where, causes)
-        assert p.brief.contract != CONTRACT_FIXED_LEAPING_BASS or _SWAP not in causes, (where, causes)
     plan, formation = plans[0].plan, plans[0].scoring.formation
     assert formation is not None
     first = plan.figurations[0]
@@ -87,45 +73,3 @@ def check_every_span_lead_part_is_its_bars_owner_on_real_plans() -> None:
 
 
 # ---- the migration ban on real plans (M2) --------------------------------------------------------------------
-
-def _migrating_seeds(*, genre: str) -> list[int]:
-    """The seeds 1.._SEED_REACH whose break-plan member carries a migration, for a *genre* whose contract forbids
-    one (its pool is every member, so the member is the unfiltered draw's); [] when the genre admits a migration
-    or its slice ships no break grammar."""
-    brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief={"genre": genre, "seed": 1})
-    path = break_grammar_path(schedule_type=brief.schedule_type)
-    if path is None or admits_migration(contract=brief.contract):
-        return []
-    members = load_break_grammar(path).members
-    return [s for s in range(1, _SEED_REACH + 1)
-            if any(e.kind == _MIGRATION for e in random.Random(s + SEED_AXIS_BREAK_SALT).choice(members).events)]
-
-
-def check_a_contract_that_admits_no_migration_plans_no_migration_turn() -> None:
-    """On real plans of every spun-path genre whose contract admits no migration (ruled 2026-09-28): at the
-    lowest seed whose member draws a migration that the pre-ban tree WOULD have realised -- its run re-placed by
-    `_place_migration` into a swap ground of the plan's own tiling -- the plan carries no owner turn of cause
-    `migration`, and its break plan keeps the run on `dropped`, never on `events`. Rejects the pre-ban tree (its
-    plan has the turn) and a build that records the drop but keeps the event. The seeds (1, 2) of the check
-    above draw flat members, so this check finds its own seed, and refuses to pass vacuously."""
-    checked: list[tuple[str, int]] = []
-    for form in spun_path_forms():
-        for genre in genres_on(form):
-            for seed in _migrating_seeds(genre=genre):
-                spun = plan_prefix(genre=genre, seed=seed)
-                causes = {t.cause for t in spun.plan.owner_schedule.turns}
-                assert _MIGRATION not in causes, (genre, seed, spun.plan.owner_schedule.turns)
-                total, blocks = piece_tiling(brief=spun.brief, plan=spun.plan)
-                drawn = planned_break(brief=spun.brief, total_bars=total, blocks=blocks)
-                assert drawn.migration is None, (genre, seed, drawn)
-                runs = [d.event for d in drawn.dropped if d.event.kind == _MIGRATION]
-                assert len(runs) == 1, (genre, seed, drawn.dropped)
-                head = _place_migration(plan=dataclasses.replace(drawn, events=drawn.events + (runs[0],)),
-                                        blocks=blocks)
-                bar, _run = head.migration
-                if not any(s <= bar < s + n and recipes().device(d).swap_period_bars is not None
-                           for s, n, d in blocks):
-                    continue
-                checked.append((genre, seed))
-                break
-    assert checked, "no genre forbidding the migration drew a realisable one in seeds 1-90: the check is vacuous"

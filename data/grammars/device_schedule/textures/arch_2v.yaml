@@ -35,9 +35,6 @@ owners:
 # idiom, drawn per piece at its rate. A texture fact (S95: it was a list of schedule-type names in code).
 # The arch never reaches the gather (it walks no devices), so this key is validated and unread.
 pre_cadence_gather: held_foundation
-# How the running figure enters each bar: on its rotation's member at the register trajectory's octave
-# (praeludium_figure_entry.md; the texture every genre ran before 2026-09-29).
-figure_entry: rotation
 # How fill 1 carries its statements (M1c, figure_memory.md S3.2-S3.3): today's rotation, no carry. CHORALE (voicings of
 # one shape, voice-led) was REFUSED by Bob on 4 of 5 arches, 2026-10-02 (output/nvoice_parts/m1c/chorale/STOP.md).
 figure_carry: rotation

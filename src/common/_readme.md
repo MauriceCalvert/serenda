@@ -75,18 +75,12 @@ direction the layering law enforces.
   of the approach rhythm, the runner's landing member, the rhythms; `landed`, the joint landing); `domain_breath_plan.py` the `BreathPlan` the trace prints (every phrase end's
   `PhraseEndVerdict`, the breaths), carried `PlanSpans.breath_plan` -> `FormalPlan.breath_plan`. Not a
   `PresenceRest` (`vocabulary.md`, "phrase breath").
-  `domain_leapbass.py` holds the praeludium's DRAWN BASS (stage M1w, `figure_memory.md` S4.2 "M1w"): `BassOnset`
-  (a 16th slot, `detached`, the model's contour move) and the per-piece `LeapBassGrammar` (the hull's models and
-  weights, one drawn unit per bar, the `BassRun`s that drew them), drawn by `planner.leapbass_rhythm` for the
-  leaping-bass `FigurationSpec`, read by the realizer as plain data (A009). LIVE since design C on every 2/4, 3/4 and
-  4/4 praeludium; a 6/8 one keeps BWV 850's every-beat bass.
+  (`domain_leapbass.py`, the praeludium's drawn bass, and `domain_figure_entry.py`, its voice-led figure entry,
+  were deleted with the praeludium, 2026-11-25.)
   `domain_texture_preset.py` holds the genre's texture PRESET (`texture:`; the tenure law's clock and
-  where each value's home is, its seat-target file, `seat_targets`, its figure entry, `figure_entry`, and its
+  where each value's home is, its seat-target file, `seat_targets`, its figure carry, `figure_carry`, and its
   hand-off palette, `HandoffPolicy`, among them), loaded by `planner/texture_preset_load.py` (the hand-off key
-  parsed by `planner/texture_preset_handoffs.py`); `domain_figure_entry.py` holds one bar's planned figure ENTRY
-  (`FigureEntry`: the member it opens on and its octave shift, and the leash's shift set `FIGURE_ENTRY_SHIFTS`),
-  planned by fill 1 of the line plan (`planner/spun_runner_entry.py`) and recorded on the bar's runner window
-  (`RunnerPlan`);
+  parsed by `planner/texture_preset_handoffs.py`);
   `constants_rank.py` holds the corpus-rank vocabulary of the kept S0/S2
   tools (top, mid, bass, the orders by voice count, S1.0 C9, and `ROW_OF_RANK`, the artefact row a miner writes
   each rank under), read by no engine module since the parts core's K7; `artefact_gates.py` holds the
@@ -142,7 +136,7 @@ direction the layering law enforces.
   `constants_piece.py`, `constants_phase_bank_arch.py` (the normative WTC-prelude arch geometry),
   `constants_taxonomy.py`, `constants_root.py`, `constants_two_voice_contract.py` (the two-voice
   contracts a device-schedule genre pins), `constants_texture.py` (the texture plan's closed
-  vocabularies: why a bar has its owner, the hand-off marks, the figure entries `FIGURE_ENTRIES`; the line plan's:
+  vocabularies: why a bar has its owner, the hand-off marks, the figure carries `FIGURE_CARRIES`; the line plan's:
   the solvers `LINE_SOLVERS`, L's protections `LINE_PROTECTIONS` and a residual's blocks
   `LINE_BLOCKS`, figure_memory.md S3.5, S4.3; R8's ruled keyboard hand span moved into `keyboard_3.yaml`'s `hand_span` at KB3.0), `constants_formation.py` (the formation file vocabularies: part functions and bands,
   home and gap kinds, staves, tacet causes; the pair relation, shared or distinct, and the partner side,

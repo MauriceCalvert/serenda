@@ -58,9 +58,8 @@ freely.
   the spun figure, the statement's tail is re-fitted onto the new chord strand by strand (`spun_refit.py`),
   and the moving peer's first onset there is a line onset onto that chord (`spun_peer_change.py`) -- the
   prelude break plan's B3 refit. `spun_bar.py` composes them into a bar's figure, opening on the offset its
-  caller names (`entry_opening`: the rotation's rule, or a planned figure entry's member,
-  `praeludium_figure_entry.md`); `bar_fig_notes` is the bar's sounding figure and `bar_raw_figure` its raw figure
-  the entry programme compares. Since the parts core's M1 their one caller is fill 1 of the line plan, at plan
+  caller names (`entry_opening`: the rotation's rule); `bar_fig_notes` is the bar's sounding figure and
+  `bar_raw_figure` its raw figure LINE compares. Since the parts core's M1 their one caller is fill 1 of the line plan, at plan
   time (`planner.spun_runner_geometry`, `planner.spun_runner_entry`), and the runner plan records each window's
   member, shift and statement anchors (`RunnerPlan`, figure_memory.md S3.5).
 
@@ -83,20 +82,17 @@ the render EMITS it. The modules below are pure executor-layer note geometry the
   `owes_root`, shared with the imitative path; and `unstated_quality`, the window's quality tones its figure does
   not sound -- the one home of the quality want the peer, the held support and the suspension start from.
 - The families as PER-ONSET functions (onsets, the onset context, candidates, order, start, advance), which
-  `planner.spun_line_families` hands the line kernel: the held support (`spun_support.py`), the leaping bass
-  (`spun_leapbass.py`), the moving peer (`spun_peer.py`, its candidates and order in `spun_peer_rank.py`, bound
+  `planner.spun_line_families` hands the line kernel: the held support (`spun_support.py`), the moving peer (`spun_peer.py`, its candidates and order in `spun_peer_rank.py`, bound
   per window by `spun_dialogue.py`). Two families are FIXED layers, each one window step over its per-onset
   parts: the suspension (`spun_suspension.spin_bar_suspension`, its lean pitch-dependent) and the parallel
   shadow (`spun_parallel.spin_bar_parallel`, the locked sixth seated by the window's seam shift).
   `spun_vertical.py` holds the vertical judgement they share and each family's D013 veto, seeded with the
   window's two planned tails. The shadow's seat geometry (its window's seam shift, the per-note seat into compass and
   onto its side) is `spun_parallel_seat.py`. Since stage M1w the peer's order is the planner's SOLVED line
-  (`planner.spun_line_peer`). The leaping bass is BWV 850's every-beat strike (`leap_onsets` / `leap_ordered`) on
-  6/8 praeludium. LIVE since design C on every other: the bass under a drawn Bach bar -- `spun_leapbass.drawn_onsets`
-  / `drawn_onset` / `drawn_move` read off `SpunWindow.bass` (an empty unit: Bach's bass holds), its order
-  `planner.spun_line_bass`'s solved line.
+  (`planner.spun_line_peer`). (The leaping bass, `spun_leapbass.py`, was deleted with the praeludium,
+  2026-11-25.)
 - `spun_approach_grid.py` — over a phrase breath's approach, no second-voice onset finer than the approach rhythm
-  (stage M1w): read by the peer's onsets (`spun_dialogue._window_onsets`), and by the drawn bass's.
+  (stage M1w): read by the peer's onsets (`spun_dialogue._window_onsets`).
 - `spun_peer_grid.py` — the moving peer on its figure's grid: no onset finer than the figure, no off-beat note
   tied over the next beat or (off the subdivision, outside a figure-speed run) the next subdivision (stage M1w,
   design_c3.md S17: Bob's W3).

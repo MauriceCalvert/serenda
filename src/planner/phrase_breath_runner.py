@@ -42,7 +42,6 @@ from common.constants_figuration import (
     FIGURE_FAMILY_SUSPENSION,
 )
 from common.domain_breath import BreathTouch, PhraseBreath
-from common.domain_figure_entry import FigureEntry
 from common.domain_line_plan import RawNote
 from planner.phrase_breath_approach import ApproachFrame, approach_rhythm, approach_walk, window_opening
 from planner.phrase_breath_clausula import land_upper, lower_clausula, put_last
@@ -67,11 +66,9 @@ class RunnerBreath:
     touch: BreathTouch
 
 
-def runner_breath(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindow]],
-                  entries: Mapping[int, FigureEntry]) -> RunnerBreath:
-    """The runner's part of *breath* over its windows (*parts*: each runner part's windows in time order) at the
-    planned voice-led *entries* (keyed by bar; none where the texture rotates)."""
-    frame = approach_frame(breath=breath, parts=parts, entries=entries)
+def runner_breath(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindow]]) -> RunnerBreath:
+    """The runner's part of *breath* over its windows (*parts*: each runner part's windows in time order)."""
+    frame = approach_frame(breath=breath, parts=parts)
     notes, mode, member = _TIERS[breath.tier](frame)
     thinning = breath.tier == BREATH_TIER_THINNING
     return RunnerBreath(part=frame.part, notes=tuple(notes), touch=BreathTouch(
@@ -105,23 +102,17 @@ def landing_window(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindo
     return held[0]
 
 
-def approach_frame(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindow]],
-                   entries: Mapping[int, FigureEntry]) -> ApproachFrame:
-    """The breath as its runner reads it: the one runner window holding the landing, and its part's window holding P."""
+def approach_frame(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindow]]) -> ApproachFrame:
+    """The breath as its runner reads it: the one runner window holding the landing, and its part's window holding P,
+    each at shift 0 -- the carry pins every window a breath touches at shift 0 (`planner.spun_runner_carry`)."""
     part, landing = landing_window(breath=breath, parts=parts)
     into = [rw for rw in parts[part] if rw.bounds[0] <= breath.approach < rw.bounds[1]]
     assert len(into) == 1, (
         f"bar {breath.bar}: the approach at {breath.approach} lies in no window of the runner v{part}: the window "
         f"before the landing is another part's turn, which phrase_breath_suit refuses (BR S3.3)")
     return ApproachFrame(breath=breath, part=part, approach=into[0], landing=landing,
-                         approach_shift=window_shift(into[0], entries), landing_shift=window_shift(landing, entries),
-                         opening=window_opening(into[0], entries.get(into[0].bar)),
+                         approach_shift=0, landing_shift=0, opening=window_opening(into[0]),
                          rhythm=approach_rhythm(cell=into[0].frame.cell, felt=breath.felt))
-
-
-def window_shift(rw: RunnerWindow, entries: Mapping[int, FigureEntry]) -> int:
-    """The octaves *rw*'s bar's planned voice-led entry moves its seat (0 where the bar has none)."""
-    return 0 if rw.bar not in entries else entries[rw.bar].shift
 
 
 def plain(frame: ApproachFrame) -> tuple[list[RawNote], str, int]:

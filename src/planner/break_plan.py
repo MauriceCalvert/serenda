@@ -15,8 +15,8 @@ SWELL places the climax panel, and (decision 6 as revised 2026-09-25, A3 REVISED
 diminishes -- Bach's swells hold the running note value.
 
 Every other drawn event is DROPPED and kept on the plan with why (D003, `dropped_clause`): a kind not
-built, or a MIGRATION under a contract that admits none (`admits_migration`: the fixed-division
-praeludium, ruled 2026-09-28). Dropping never moves the member: the pool and the draw read no
+built, or a MIGRATION under a contract that admits none (`admits_migration`; none does since the
+fixed-division praeludium was deleted, 2026-11-25). Dropping never moves the member: the pool and the draw read no
 contract but the swap dialogue's flat-class refusal, so the same seed draws the same member.
 
 Deterministic in the seed (A005); the draw is the only RNG here.

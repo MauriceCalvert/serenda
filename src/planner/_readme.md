@@ -23,23 +23,22 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     schedule's `stamp_spans` and, on the arch, after `plan_texture`: every runner window of every spun span, per
     part, CARRIED (figure memory's stage M1c, figure_memory.md S3.0): `spun_runner_carry.py` chooses every
     statement before any window is built, by the preset's `figure_carry` -- LINE (`spun_runner_line.py`: the
-    step, the cost and b0, the ear-approved entry programme's own layer; `spun_runner_line_nodes.py`: the nodes
-    and `plan_line`; `spun_runner_pins.py`: the shift-0 bars) on the prelude and the praeludium, or `rotation`
-    (today's figure, the arch; CHORALE was deleted when M1p closed, figure_memory.md S3.6); one solver, `spun_runner_solve.py`. `spun_runner_entry.py` holds the voice-led
-    flag, the rows and the bars a breath frees. Each window's notes are built by today's figure builder
+    step and the cost; `spun_runner_line_nodes.py`: the nodes
+    and `plan_line`; `spun_runner_pins.py`: the shift-0 bars) on the prelude, or `rotation`
+    (today's figure, the arch; CHORALE was deleted when M1p closed, figure_memory.md S3.6); one solver, `spun_runner_solve.py`. `spun_runner_entry.py` holds
+    only the bars a breath frees (`free_bars`); the voice-led entry and LINE's b0 were deleted with the praeludium (2026-11-25). Each window's notes are built by today's figure builder
     (`realizer.spun_bar`, reading the planned anchors) through `spun_runner_geometry.py` (a window's facts, its seat
     and kept rungs at the bar's shift), and recorded with its `RunnerPlan` (seat, shift, opening member, each
     starting statement's anchor). It builds the plan's PHRASE BREATHS at source (stage BR.1, below): in each window
     a breath touches, the figure stops at the approach P (`today_notes`' limit), the runner's part of the breath
-    follows, and the `RunnerPlan` records only the statements starting before P; those windows are pinned to b0's
-    choice, and LINE prices no barline a breath frees (`spun_runner_entry.free_bars`).
+    follows, and the `RunnerPlan` records only the statements starting before P; those windows are pinned to the
+    window's opening rule at shift 0, and LINE prices no barline a breath frees (`spun_runner_entry.free_bars`).
   - `spun_lines.py` — FILL 2, the principal (`plan_spun_lines`), called by `driver.compose` right after
     `attach_register_plan`, by the plan mirror's `lines` stage and by the figure-memory reporter: G, today's
     ranker line restated at plan time per onset (`spun_line_span.py`, over the families' adapters
     `spun_line_families.py`). G's line is the principal (the L line kernel was DELETED 2026-10-07 (survey_2026-10-07_constraints S4, his answer 8): it made ONE departure in the whole Q1 (prelude_F_14 b9, curing one metric_parallels WARNING), far under E011's 2%). It refuses a spun
     span with no `root_pin` or no `spun_cell` (#0381's guard). Since stage M1w (figure_memory.md S4.2 "M1w") a
-    dialogue span's peer is SOLVED once before G walks it, and G walks the solved note first (so is a leaping-bass
-    span under a drawn Bach bar, design C, its `seesaw` tier pricing a rocking bass):
+    dialogue span's peer is SOLVED once before G walks it, and G walks the solved note first (its `seesaw` tier pricing a rocking line):
     - `spun_line_chain.py` — the chains of known successors, solved last-first; G's order bound per span
       (`bind_solved`).
     - `spun_line_problem.py` — one span's solve assembled: onsets, facts, candidates, pinned picks, the close.
@@ -52,7 +51,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     - `spun_line_facts.py` — the pitch-independent facts per onset (row, level, D013 pair, grid pairs, drawn move).
     - `spun_line_runner.py` — the runner's planned notes as the solve reads them, written and sounding.
     - `spun_line_memo.py` — the class memo: the earlier notes a later grid pair reads, compressed exactly.
-    - `spun_line_rock.py` — the drawn BASS's rock (design C): the state that prices a pitch-class see-saw or pivot
+    - `spun_line_rock.py` — the ROCK (design C, built for the drawn bass, now the peer's): the state that prices a pitch-class see-saw or pivot
       on the `seesaw` tier, unless the model rocks there itself; seeded across a seam by `spun_line_ahead.rock_seed`.
     - `spun_line_gates.py` — the apex test (the `apex` term), the comma's approach chord tones, BR's role preference and
       BR's role rules as a hard transition.
@@ -61,19 +60,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
       size), read from `data/mined/inventions/spun_cost_rates.yaml`, and the families' step caps.
     - `spun_line_moves.py` — what one move and the close cost.
     - `spun_line_peer.py` — the solved peer's adapter: the solved order, L's per-row prefix, the pinned pick.
-    - `spun_line_bass.py` — the drawn leaping bass's adapter: candidates in the peer's band, its prefix (LIVE,
-      below).
-    - `spun_line_profile.py` — the LINE PROFILE each solved family hands the solve (the peer, the drawn bass, the
-      co-run, A3b.2/A3b.3): pin, contour, step cap, tritone scopes, floor or lane, `attack`, the turn rule, the
-      rock (the bass's `rocks`), the solved-order binder.
-  - `leapbass_table.py` / `leapbass_population.py` / `leapbass_rhythm.py` — the praeludium's drawn bass (M1w,
-    design_c3.md S6; LIVE since design C, `output/nvoice_parts/bass/design_c.md`): the mined artefact
-    `data/mined/_corpus/leapbass_bar_rhythm.yaml` loaded and validated; its population (every model's SLOWER units)
-    and the hull of `HULL_BLEND_K` Bach bass models; then per RUN of leaping-bass bars one model (hull weight times
-    coverage), each bar one of its units, the previous bar's rhythm restated at the model's own rate, as a
-    `LeapBassGrammar` (`stamp_leapbass_grammar`, called by `device_schedule_stamps`; a metre under the hull floor,
-    6/8, draws nothing and keeps BWV 850's every-beat bass). Bob refused the first draw (2026-10-01) and preferred
-    design C to 850's strike on D_7, G_4 and D_1 (2026-10-02).
+    - `spun_line_profile.py` — the LINE PROFILE each solved family hands the solve (the peer, the
+      co-run, A3b.2/A3b.3): pin, contour, step cap, tritone scopes, lane, `attack`, the turn rule, the
+      rock (`rocks`), the solved-order binder.
+  - (The drawn leaping bass -- `spun_line_bass.py`, `leapbass_table.py`, `leapbass_population.py`,
+    `leapbass_rhythm.py` -- was deleted with the praeludium, 2026-11-25.)
   - `episode_lines.py` / `episode_cascades.py` — the imitative EPISODES realised at plan time (M3a,
     `output/nvoice_parts/m3/design.md` S3), called by `driver.compose` right after `plan_spun_lines` and by the
     plan mirror's `episode_lines` stage. `episode_cascades` renders the stamps once (`driver_pipeline.stamp_notes`)
@@ -101,7 +92,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     seat's anchor, the identity lookup across two spans' keys); `phrase_breath_held.py` holds what the breath holds
     (the hold continuing its own strike, fill 1's and fill 2's; the breath's fixed points held for L).
   - Fill 2's part (BR.1): `phrase_breath_line.py` -- `BreathAdapter`, each adapter family (the peer, the held
-    support, the leaping bass) read through the breath's role table as its calling family (its onsets, onset
+    support) read through the breath's role table as its calling family (its onsets, onset
     contexts, candidates and order kept to the role, G's breath veto, the window's fixed points held for L), and
     `breathing`, the wrap `spun_lines._lines` applies to the families' table; the role table, its filters and veto
     are executor-layer geometry in `realizer/` (`spun_breath*.py`), which the fixed families read in their own
@@ -311,9 +302,6 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 
 **Material and entries**
 
-- `figure_rhythm_sections.py`, `cell_beat_rhythm.py`, `figure_rhythm_load.py` — the running figure's SECTIONAL
-  RHYTHM: the device walk's blocks grouped into sections, each after the first restating the head cell in a drawn
-  one-beat rhythm from the texture preset's `figure_rhythm` grammar (`data/grammars/device_schedule/figure_rhythms/`).
 - `cell_transforms.py`, `thematic_transform.py` — the transformation vocabulary of baroque
   motivic development. (The derivation ledger that once consumed it -- `material_ledger.py`,
   `derivation_pool.py`, `derivation_scheduler.py`, `derivation_regions.py`, test-only since their
@@ -356,7 +344,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   octave shifts the leash admits on it are `admitted_shifts` (moved here from the entry programme at the parts
   core's M1, beside `REGISTER_LEASH`).
 - (`figure_entry_plan.py`, the figure ENTRY programme, was DELETED at M1c: LINE's b0, `spun_runner_line.approved_line`,
-  equalled it on all 201 voice-led rows and replaced it; `praeludium_figure_entry.md`.)
+  equalled it on all 201 voice-led rows and replaced it. b0 itself was deleted with the praeludium, 2026-11-25.)
 
 **Plan fidelity, plan time** (`docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S7)
 

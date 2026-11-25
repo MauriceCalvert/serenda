@@ -12,7 +12,7 @@ both. The grammar is data, so a new idiom is a YAML change rather than new code.
   (nvoice_parts.md K3);
   `device_schedule_contract.py` — what the piece's two-voice contract does to a spin device
   (its texture, whether its carrier swap runs, and whether the break plan's migration may hand the figure
-  over: `admits_migration`, False under the fixed leaping bass since M2).
+  over: `admits_migration`; the swap dialogue, the one built contract, answers the recipe's own each time).
 - `device_schedule_figure_isa.py` — a figure's realisation primitive binds to a figure family.
 - `device_schedule_device_rules.py` — scoped constraints, declared and surfaced rather than buried.
 

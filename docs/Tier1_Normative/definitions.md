@@ -875,34 +875,23 @@ any other value.
 | Value | Form | `contract` | `clock.law` | `voice_count` | Genre | Status |
 |---|---|---|---|---|---|---|
 | `runner_companions_2v` | device_schedule | `swap_dialogue` | `period_pair` | 2 | `prelude` | [live] |
-| `leaping_bass_2v` | device_schedule | `fixed_leaping_bass` | `period_pair` | 2 | `praeludium` | [live] |
+| `leaping_bass_2v` | device_schedule | `fixed_leaping_bass` | `period_pair` | 2 | `praeludium` | [deleted] with the praeludium, 2026-11-25 |
 | `arch_2v` | prelude_arch | `swap_dialogue` | `even_split` | 2 | `prelude_arch` | [live] |
 
 A preset's `contract` is a BUILT two-voice contract (`CONTRACTS_BUILT`,
-`common/constants_two_voice_contract.py`): `swap_dialogue` or `fixed_leaping_bass`.
+`common/constants_two_voice_contract.py`): `swap_dialogue`, the only one.
 `interlocked_bass_engine` is in the alphabet and refused (built and retired by ear 2026-09-16).
+`fixed_leaping_bass` was built and deleted with the praeludium (2026-11-25); the corpus classifier
+(`analysis/form/break_contract.py`) keeps the name as a label for Bach pieces.
 What a contract decides (`device_schedule/device_schedule_contract.py`, its one home): the spin texture
 (`spin_family`), the carrier swap (`swap_period`), and whether the break plan's migration run may hand the
-figure to another part (`admits_migration`). `swap_dialogue` swaps and admits the migration; `fixed_leaping_bass`
-does neither (the migration ban, ruled 2026-09-28: the break plan drops the drawn run and traces it). A D.solo
+figure to another part (`admits_migration`). `swap_dialogue` swaps and admits the migration. A D.solo
 drawn onto the foundation is not a migration: it still seats the figure there, alone.
 
 A preset's optional `co_run_causes` (A3b) lists the owner causes whose turn runs TWO parts at once
 (`CO_RUN_CAUSES`: `swell`): `runner_companions_2v` lists `[swell]` -- a realised swell panel holds its owner and its
-principal becomes the co-runner (`output/nvoice_parts/a3b/design.md`) -- and the other two list none, so their swells
+principal becomes the co-runner (`output/nvoice_parts/a3b/design.md`) -- and `arch_2v` lists none, so its swells
 keep the legacy placement, unrealised.
-
-A preset's optional `figure_rhythm` names the running figure's SECTIONAL RHYTHM grammar
-(`data/grammars/device_schedule/figure_rhythms/`, `planner.figure_rhythm_sections`): `leaping_bass_2v` names `sectional`,
-the other two none. The device walk's blocks group into sections of at least `min_section_bars`. The first section
-states the cell as `opening`. Each later section draws, by weight, one treatment the head cell can carry, never the
-cell the previous section played; a weight-0 treatment plays only as the opening (`sectional` opens on the cell as
-drawn and never returns to it). The currency may change wherever `serves_figure` admits it. On a span carrying a
-treatment, a figure note held longer than a sixteenth is a CONSONANT member of the bar chord (root, third or fifth,
-`register.chord_snap.consonant_snap_offsets`), on every figure path (rotation, rosalia, chord-window refit), and the
-quality-tone weave places a seventh or altered fifth only on a sixteenth (`spun_weave`, `short_only`). A treatment is one beat of note values: each beat of the cell keeps that many
-notes, its first and last always and its passing tones dropped first, and plays them in that rhythm
-(`planner.cell_beat_rhythm`).
 
 ### Tenure Laws
 
@@ -912,7 +901,7 @@ asserts it runs (`planner.texture_preset_load.assert_tenure_law`) and dispatches
 
 | Value | Form | Rule | Status |
 |---|---|---|---|
-| `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates the preset rotation's two parts from its first, the second part's turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at`. Under `fixed_leaping_bass` the contract zeroes the swap and admits no migration (`admits_migration`, ruled 2026-09-28; a run handed in is refused): every trade is one run of the rotation's first part | [live] |
+| `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates the preset rotation's two parts from its first, the second part's turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at` | [live] |
 | `even_split` | prelude_arch | The SPIN cut into max(2, round(bars / turn)) near-equal turns, the later turns taking the remainder, cycling the preset rotation's parts from its first (`device_schedule_owner.even_split`). Draws nothing | [live] |
 | `rotation` | -- | KB3.2's rotation of a spun keyboard trio's lead (`planner.spun_rotation_owner`), deleted 2026-10-07 with KB3's dark code (KB3 WONTFIX 2026-10-06; survey_2026-10-07_constraints S4). The imitative Forms' `rotation` LEAD STRATEGY (`planner.rotation_law`) is a different, live table | [deleted] |
 | `drawn_tenure` | -- | Superseded by `rotation` (KB3.2): the parts core rotates the lead by the formation's tenure, never over register ranks | [superseded] |
@@ -971,26 +960,20 @@ read by `composition_model.device_schedule_gather`).
 
 ### Figure Entry
 
-`figure_entry`: how the running figure ENTERS each bar (`FIGURE_ENTRIES`, `docs/Tier3_Design/praeludium_figure_entry.md`).
-Read by fill 1 of the line plan (`planner.spun_runner_carry`) on both spun Forms: it selects the ROW a runner
-window's first statement opens on, and the carry (`figure_carry`, below) chooses each window's member and each
-bar's shift, recorded on the window's `RunnerPlan`; the render emits the plan (`docs/Tier3_Design/figure_memory.md`
-S3.0, S3.5, S6).
-
-| Value | Meaning | Named by | Status |
-|---|---|---|---|
-| `rotation` | Every window's row is its rotation's one member (the third for an upper figure, the root on the foundation); the octave is the carry's (`figure_carry`) | `arch_2v`, `runner_companions_2v` | [live] |
-| `voice_led` | Each whole runner-above bar's row is the third and the fifth: LINE (`figure_carry: line`, required) chooses the member and a whole-octave shift the trajectory's `REGISTER_LEASH` admits, over the piece, so an upper figure crosses the barline by the smallest move; its layer b0 (`planner.spun_runner_line.approved_line`) is the ear-approved programme, the rows `planner.spun_runner_entry.voice_led_rows` | `leaping_bass_2v` | [live] (ear-approved 2026-09-29; LINE since M1c) |
+The preset key `figure_entry` (values `rotation`, `voice_led`) was deleted with the praeludium (2026-11-25)
+and a preset that states it is refused. Every window's row is now its rotation's one member (the third for an
+upper figure, the root on the foundation); the carry (`figure_carry`, below) chooses each window's member and
+each bar's shift, recorded on the window's `RunnerPlan` (`docs/Tier3_Design/figure_memory.md` S3.0, S3.5, S6).
 
 ### Figure Carry
 
 `figure_carry`: how fill 1 carries the runner's statements from bar to bar (`FIGURE_CARRIES`, stage M1c,
 `docs/Tier3_Design/figure_memory.md` S3.0-S3.3). Required, no default (L031); read by `planner.spun_runner_carry`,
-which chooses every statement of the piece before any window is built. A `voice_led` entry requires `line`.
+which chooses every statement of the piece before any window is built.
 
 | Value | Meaning | Named by | Status |
 |---|---|---|---|
-| `line` | LINE: the cell literal; each window's opening member, each bar's octave and each later statement's rung chosen over every statement seam of the part (`planner.spun_runner_line_nodes.plan_line`) | `runner_companions_2v`, `leaping_bass_2v` | [live] (M1c, 2026-10-02) |
+| `line` | LINE: the cell literal; each window's opening member, each bar's octave and each later statement's rung chosen over every statement seam of the part (`planner.spun_runner_line_nodes.plan_line`) | `runner_companions_2v` | [live] (M1c, 2026-10-02) |
 | `rotation` | No carry: every window keeps today's rotation at the trajectory's octave | `arch_2v` | [live] |
 
 ### Handoffs
@@ -1017,7 +1000,7 @@ The realisability table (the marks a spun plan can honour, and under which polic
 | `entry` | refused | No spun producer plans the rest before an entry until T1's `PresenceRest` |
 | `yield` | refused | The texture that seated it (KB3.3, `planner.texture_yield`) was deleted 2026-10-07 with KB3's dark code (KB3 WONTFIX 2026-10-06; survey_2026-10-07_constraints S4): no spun preset can honour it |
 
-All three spun presets name `palette: [echo]`, `modes: {echo: report}`. The turn lines print the marks after the cause
+Both spun presets name `palette: [echo]`, `modes: {echo: report}`. The turn lines print the marks after the cause
 (`texture_plan.turn_line`).
 
 ### Seat Targets
@@ -1036,7 +1019,7 @@ home windows derive its target (T1).
 
 | Value | Targets | `principal_lift` | Named by | Status |
 |---|---|---|---|---|
-| `ear_approved_2v` | `first_in_order` 64, `foundation` 52 | 12 | all three presets above; the chromatic probe's authored plan (`realizer.realize_authored`) | [live] (ear-approved; D018 debt at N=2) |
+| `ear_approved_2v` | `first_in_order` 64, `foundation` 52 | 12 | both presets above; the chromatic probe's authored plan (`realizer.realize_authored`) | [live] (ear-approved; D018 debt at N=2) |
 | `gait_2v` | `first_in_order` 67, `foundation` 52 | 0 | `gait.gait_parts.SEAT_TARGETS`, a module constant of the gait's part resolver, its one reader (the periodic Form has no texture preset) | [live] (ear-approved dance values; D018 debt at N=2) |
 
 `gait_2v` is the dances' 67 / 52, moved at the parts core's K11 from the constants `GAIT_MELODY_TARGET_MIDI` /
@@ -1048,8 +1031,7 @@ and a bass target for every bar.
 Read today: `clock.law` (the resolver and each Form check it), `devices` (the resolver checks it against the
 Form's device table, `brief_resolver_texture`), `owners` (the owner planner; the arch
 reads `rotation` and `pedal` only), `pre_cadence_gather` (the device walk's gather; the arch never
-reaches it), `figure_entry` (fill 1 of the line plan, on both spun Forms; only `leaping_bass_2v`'s `voice_led` plans
-an entry), `handoffs` (the echo stamp's palette, both spun Forms) and `seat_targets` (both spun Forms' figure register trajectory and texture plan, K4). `clock.population`, `holders`, and the arch's unread owner and gather keys, are
+reaches it), `handoffs` (the echo stamp's palette, both spun Forms) and `seat_targets` (both spun Forms' figure register trajectory and texture plan, K4). `clock.population`, `holders`, and the arch's unread owner and gather keys, are
 validated and read by nothing yet: the N=2 laws read their homes directly (`two_voice_clock` the device
 vocabulary, prelude_arch `SPIN_SWAP_BARS`), and the span texture plan (S1.0 C5) reads the device table.
 The `.brief` records only the preset's name.
@@ -1063,10 +1045,10 @@ Closed set `OWNER_CAUSES` (`common/constants_texture.py`).
 | Value | Cause | Status |
 |---|---|---|
 | `swap_turn` | A carrier-swap turn (`period_pair`) | [live] |
-| `migration` | The break plan's migration run sinks the figure to the preset's `migration` part (the foundation), on a contract that admits one (`swap_dialogue`); never under `fixed_leaping_bass` (M2) | [live] |
+| `migration` | The break plan's migration run sinks the figure to the preset's `migration` part (the foundation), on a contract that admits one (`swap_dialogue`) | [live] |
 | `solo` | A D.solo block, on the per-piece solo part (#0359) | [live] |
 | `develop` | A develop rosalia, on the preset's `develop` part | [live] |
-| `spin` | A plain state spin, one carrier for the whole device; also a trade whose contract zeroes the swap (`fixed_leaping_bass`) | [live] |
+| `spin` | A plain state spin, one carrier for the whole device | [live] |
 | `pedal` | A pedal device: the figure arpeggiates above the held degree | [live] |
 | `phase` | A `prelude_arch` phase (`even_split`) | [live] |
 

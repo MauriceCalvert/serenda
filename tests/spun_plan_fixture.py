@@ -22,10 +22,8 @@ from realizer.realize_spun_delegate import spun_span_notes
 from theory.metre import bar_length
 
 # The preset the hand-built spans plan under: the rotation, the upper runner opening on its third, the foundation on
-# its root (the prelude's texture). A leaping-bass span plans under the praeludium's, whose voice-led entry chooses
-# each whole runner-above bar's opening member (praeludium_figure_entry.md).
+# its root (the prelude's texture).
 RUNNER_COMPANIONS: str = "runner_companions_2v"
-LEAPING_BASS: str = "leaping_bass_2v"
 
 
 def _trajectory_seats(figurations: list[FigurationSpec]) -> dict[int, BarSeat]:

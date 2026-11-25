@@ -3,9 +3,6 @@ order (prelude_voices.md S4.1 stage 5, S10 S1.0 C1).
 
 Split out of device_schedule_model (M008). It is one function because the ORDER is the contract:
 
-0. the figure's SECTIONAL RHYTHM (`planner.figure_rhythm_sections`, the texture preset's `figure_rhythm`): each section
-   of blocks restates the head cell in its drawn one-beat rhythm, FIRST, so every stamp below reads the final cell.
-   It consumes its own stream only, never ``content_rng``; a genre naming no grammar is untouched;
 1. the HAND-OVER bars (#0333 Part 2) -- a function of the span structure (lead_part +
    spun_cell), which the stamps below do not change, so they are read off the PRE-stamp spans
    and carried onto the peer grammar for the seam-approach gesture (`span_frame.handover_bars`);
@@ -20,10 +17,7 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    draw;
 4. the moving peer's per-bar RHYTHM (peer_rhythm_grammar.md): a per-piece density off the mined
    population tilts the metre's slot rates, then each bar's peer slots are drawn on the peer's
-   own stream and carried on every dialogue span; the seam lift is the break plan's. Then the praeludium's
-   drawn BASS (`planner.leapbass_rhythm.stamp_leapbass_grammar`, design C, `output/nvoice_parts/bass/
-   design_c.md`): one Bach model per run of leaping-bass bars, its rhythm restated at the model's own rate, on its
-   three own streams (a 6/8 praeludium, under the hull floor, keeps BWV 850's every-beat bass);
+   own stream and carried on every dialogue span; the seam lift is the break plan's;
 5. the planned TEXTURE (planner.texture_plan, S1.0 C5), after the CO-RUN stamp (planner.texture_corun, A3b: a
    realised swell panel's spans become the co-run -- family, relief, material): every span's seats, read off the FINAL
    spans (their families already rewritten by the contract and the V/V upgrade) and the owner
@@ -53,8 +47,6 @@ from common.domain_owner_schedule import OwnerSchedule
 from composition_model.device_schedule_break import seam_bars
 from common.domain_break_plan import BreakPlan
 from planner.figure_register_trajectory import stamp_figure_register
-from planner.figure_rhythm_sections import stamp_figure_rhythm
-from planner.leapbass_rhythm import stamp_leapbass_grammar
 from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.phrase_breath_ends import device_phrase_ends, interior_phrase_bars
 from planner.phrase_breath_plan import plan_breaths
@@ -63,7 +55,7 @@ from planner.relief_schedule import stamp_relief_bars
 from planner.spun_runner_plan import plan_spun_runners
 from planner.texture_corun import stamp_corun
 from planner.texture_plan import plan_texture
-from planner.texture_preset_load import load_texture_preset, texture_seat_targets
+from planner.texture_preset_load import texture_seat_targets
 from register.span_frame import handover_bars
 from rng import RngSource
 from theory.metre import bar_length
@@ -79,10 +71,6 @@ def stamp_spans(
     """Stamp the hand-over, register, relief, peer, leaping-bass and texture passes onto *figurations*, in that order, plan the
     phrase breaths over the body's *phrases*, *blocks* and the texture's turns (traced to *tracer*), and fill 1 of the
     line plan last; the spans and the breath plan."""
-    figurations = stamp_figure_rhythm(
-        spans=figurations, blocks=blocks, grammar=load_texture_preset(name=brief.texture).figure_rhythm,
-        metre=brief.metre, seed=brief.seed,
-        grid=harmonic_grid)
     handover: frozenset[int] = handover_bars(figurations=figurations)
     seats = texture_seat_targets(texture=brief.texture, scoring=scoring, frame=register_frame)
     spans, bar_seats = stamp_figure_register(
@@ -96,7 +84,6 @@ def stamp_spans(
         spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         handover=handover, lift_bars=seam_bars(plan=break_plan, blocks=blocks),
     )
-    spans = stamp_leapbass_grammar(spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars)
     spans, corun = stamp_corun(spans=spans, break_plan=break_plan, bar_seats=bar_seats, grid=harmonic_grid,
                                metre=brief.metre, schedule_type=brief.schedule_type)
     spans = plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision,

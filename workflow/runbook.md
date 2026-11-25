@@ -194,7 +194,6 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   tonic. The seed draws the strain plan, the opening call and the departures; the `.trace`'s `L2x` lines list every
   phrase and every departure with its bars (`docs/Tier3_Design/intrada/_readme.md` §5). `--bars` is refused.
 - **Passacaglia.** Compose with `--genre passacaglia --home-key Dm --seed 1000`. The isolated opening states the four-bar pedal ground in half notes. The same ground repeats in exact dotted halves from bar 5 through the body. Use a minor home key. The standard scoring has three parts. A four-part consort with a dedicated bass player or actuator adds a chordal support line above the unchanged bass ground (for example, use `--consort organ --consort-layout toccata`). Composer lists the voice counts available for the selected consort. To preserve the pedal timings in playback, render the score MIDI.
-- **12/16.** Praeludium can use four dotted-eighth beats per bar where its figure and final-cadence gates admit the metre. For example, use `--genre praeludium --home-key C --metre 12/16`. Composer recomputes available metres for the selected key and scoring.
 - **Genre variants.** `--genre canon --list-variants` lists the variants with part counts and default consorts. Use `--variant octave_accompanied` or `--variant contrary_accompanied` for Canon, `--variant arch` for Prelude, or `--variant sweep`, `--variant pedal_entrance`, `--variant chord_flourish`, `--variant running_imitation`, `--variant prepared_suspension`, `--variant pedal_ostinato`, `--variant contrary_expansion`, `--variant echo_dialogue`, `--variant manual_sequence`, `--variant pedal_solo`, `--variant tonic_pedal`, `--variant rhetorical_pause`, `--variant repeated_note`, `--variant trill_opening`, `--variant register_opposition`, `--variant antiphonal_chords`, `--variant chordal_proclamation`, `--variant parallel_flourish`, `--variant fragmented_gestures`, `--variant cadential_feint`, `--variant scale_chord_alternation`, `--variant chromatic_descent`, `--variant recitative_declamation`, `--variant abrupt_contrapuntal_entry`, `--variant harmonic_crescendo`, `--variant arpeggiated_opening`, or `--variant dissonant_attack` for Toccata. Omit the flag to select `standard`. The standard Toccata draws its opening idiom from the occasion's default palette using the seed. A named Toccata variant or an explicit `--idiom` pins the opening style. Toccata variants using the manual-and-pedal form are written in 4/4. Pedal Entrance opens with the pedals alone, followed by a four-part reply. Fragmented Gestures opens with clipped figures exchanged between the manuals. Both accompanied canon settings live in `data/genres/canon.yaml`, and their briefs record `genre: canon` and `variant:`. A YAML brief can state `variant:`; `--consort` independently overrides the selected variant's default when its formation fits.
 - **Vectors instead of a genre preset:** `--occasion invention --form device_schedule`.
   A genre is shorthand for an occasion/form/idiom point;
@@ -939,27 +938,6 @@ vocabulary only -- per file, *would you develop it as a subject; where does it g
 
 ---
 
-## 6a4b. The leaping-bass bar mine (the praeludium's drawn bass, LIVE since design C)
-
-`output\nvoice_parts\m1w\design_c3.md` S6.1 (stage M1w). Re-mines Bach's bass bars under a running figure into
-`data\mined\_corpus\leapbass_bar_rhythm.yaml` (its keys: `data\mined\_corpus\_readme.md`), which
-`planner.leapbass_rhythm` draws every 2/4, 3/4 and 4/4 praeludium's bass from (design C,
-`output\nvoice_parts\bass\design_c.md`: one model per run, its slower bars, its rhythm restated at its own rate; a
-6/8 praeludium keeps BWV 850's every-beat bass, under the hull floor). Run it from a WORKTREE against the main checkout's
-corpus, which it opens read-only; about 16 s:
-
-```
-.venv\Scripts\python.exe tools\mine_leapbass_bar_rhythm.py --db D:\projects\serenda\corpus\canonical.db
-```
-
-It reads the table back through the planner's loader (`planner.leapbass_table`) and prints the census (bars kept,
-bars refused off the 16th grid, doubtful-length onsets) and the population per metre. Two runs are byte-identical.
-`--floor-exception 6/8=<ruling>` stamps an operator ruling admitting a metre under `HULL_MIN_POPULATION` -- his
-call only (S6.2 Q1). The drawn bass is LIVE (design C): `realizer.spun_leapbass.drawn_onsets` reads the table, so a
-re-mine that moves it moves every drawn praeludium's bass (2/4, 3/4, 4/4; a 6/8 one keeps BWV 850's).
-
----
-
 ## 6a5. The breath report and its census (how long the motion runs unbroken)
 
 A MEASUREMENT in mode `report`, never a fault and never a gate (`docs/Tier4_Specs/breath_report.md`; stage BR of the
@@ -971,8 +949,8 @@ the 65 s ceiling flagged `OVER 65 s`, and every planned phrase breath no interru
 **Per piece, in the `.trace`:** the driver traces one line beside the gate, `Breath report (report, never gating):
 q=<bpm>; <n> stretches; longest <s> s = <bars> bars = <crotchets> crotchets, b<bar>.<beat>-b<bar>.<beat>; past 30 s:
 ...; planned breaths <n>, missed <bars or none>`. It reaches every `.trace`: at the end of a flat trace (the arch,
-the imitative, canon and solo-line genres), after the FAULTS / SCORES footer of a device walk's tree (prelude,
-praeludium); in both, before the REGISTER block.
+the imitative, canon and solo-line genres), after the FAULTS / SCORES footer of a device walk's tree (the
+prelude); in both, before the REGISTER block.
 
 **Over a Q1 root (every genre), or one compose's folder:** read-only, a few seconds for the whole of Q1:
 

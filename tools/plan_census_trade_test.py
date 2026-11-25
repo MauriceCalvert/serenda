@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nvoice_plan_blocks as blk  # noqa: E402
 import plan_census_trade as pct  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead  # noqa: E402
-from common.constants_two_voice_contract import CONTRACT_FIXED_LEAPING_BASS, CONTRACT_SWAP_DIALOGUE  # noqa: E402
+from common.constants_two_voice_contract import CONTRACT_SWAP_DIALOGUE  # noqa: E402
 from common.domain import FigurationSpec, GestureCell  # noqa: E402
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan  # noqa: E402
 from composition_model import get_model  # noqa: E402
@@ -110,15 +110,6 @@ def check_the_trade_clock_row_states_the_migration_the_head_row_and_the_realised
     yaml.safe_dump(row)
 
 
-def check_a_fixed_contract_reports_the_migration_and_no_sweep() -> None:
-    t = _trade([(1, 8, "D.trade")], total_bars=10, contract=CONTRACT_FIXED_LEAPING_BASS, migration=(3, 2))
-    row = pct.trade_clock_row(t)
-    assert (row["trades"], row["contract_fixed"], row["rates"], row["realisable_range"], row["head_row"]) == (
-        False, True, [], None, None)
-    assert row["migration"] == {"bar": 3, "run": 2, "in_swap_ground": True, "flipped_bars": [3, 4]}
-    assert pct.halving_row(t)["counts"] == {"pre_migrate": 0, "post_migrate": 0}
-
-
 def check_a_plan_with_no_swap_block_neither_trades_nor_fixes() -> None:
     t = _trade([(1, 4, "D.solo")], total_bars=6)
     assert (pct.trade_clock_row(t)["contract_fixed"], pct.trade_clock_row(t)["trades"]) == (None, False)
@@ -141,13 +132,12 @@ def check_a_plan_that_is_not_a_finished_device_schedule_one_gives_no_row() -> No
 def check_the_summaries_count_per_genre() -> None:
     trading = {"genre": "prelude", "seed": 1, **pct.trade_clock_row(_trade(PRESS_PIECE, total_bars=20,
                                                                            migration=(15, 2)))}
-    fixed = {"genre": "praeludium", "seed": 1, **pct.trade_clock_row(_trade(
-        [(1, 8, "D.trade")], total_bars=10, contract=CONTRACT_FIXED_LEAPING_BASS, migration=(3, 2)))}
+    fixed = {"genre": "prelude_arch", "seed": 1, **pct.trade_clock_row(_trade([(1, 4, "D.solo")], total_bars=6))}
     got = pct.summarise_trade_clock([trading, fixed])
     assert got["by_genre"]["prelude"] == {"plans": 1, "trading": 1, "head_rows_equal_plan": 1, "migrations_drawn": 1,
                                           "migrations_in_swap_ground": 1, "plans_with_flipped_bars": 1,
                                           "flipped_bars": 1}
-    assert got["by_genre"]["praeludium"]["trading"] == 0 and list(got) == ["by_genre"]
+    assert got["by_genre"]["prelude_arch"]["trading"] == 0 and list(got) == ["by_genre"]
     assert pct.trade_clock_stop([trading, fixed], referent=REFERENT, genre=GENRE)["plans_trading"] == 1
     halving = pct.summarise_halving([{"genre": "prelude", "seed": 1, **pct.halving_row(
         _trade(PRESS_PIECE, total_bars=20, migration=(15, 2)))}])

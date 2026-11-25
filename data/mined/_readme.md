@@ -600,7 +600,7 @@ S4f.2).
 - **Found, not this programme's:** `data/grammars/device_schedule/motion_preludes_cells.yaml`, the LIVE prelude cell
   pool, has drifted from the vocabulary it was promoted from: 30 of its 37 cells are not rows of today's staged
   `preludes/cell_vocabulary.yaml` (2026-08-03 pool, 2026-09-29 slice), and `prelude_cell_pool_test` fails on master
-  for it. Re-promoting it moves every prelude and praeludium: the prelude lane's, ear-gated.
+  for it. Re-promoting it moves every prelude (the praeludium was deleted 2026-11-25): the prelude lane's, ear-gated.
   *Measured 2026-10-09:* the vocabulary shrank, not the pool. It held 46 cells when the pool was promoted from it
   (`b2414accd`, 2026-09-16) and 22 after the 2026-09-17 corpus rebuild (`b5c6baace`, fingerprints Step 0; 20 today):
   25 preludes lost their invariant cell (539, 818a, 823, 829, 852, 855, 863, 865, 875-877, 881, 882, 889, 891, 921-923,

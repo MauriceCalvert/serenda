@@ -5,7 +5,7 @@
 because in the imitative model "who leads" IS "who last stated the subject". A figuration model
 publishes no entries at all (``PlanSpans``: the imitative model fills entries and the figuration
 models do the reverse), so that timeline collapsed to "voice 0 throughout" for the whole prelude
-and praeludium line -- through the carrier swap, whose entire subject is which hand holds
+line -- through the carrier swap, whose entire subject is which hand holds
 the figure. The balance never handed over; the operator heard it on 2026-09-18, *"when the lh
 takes the lead mid-piece it stays ducked"*.
 

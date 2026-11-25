@@ -36,9 +36,6 @@ owners:
 # The held-foundation pre-cadence GATHER (composition_model.device_schedule_gather): the prelude family's
 # idiom, drawn per piece at its rate. A texture fact (S95: it was a list of schedule-type names in code).
 pre_cadence_gather: held_foundation
-# How the running figure enters each bar: on its rotation's member at the register trajectory's octave
-# (praeludium_figure_entry.md; the texture every genre ran before 2026-09-29).
-figure_entry: rotation
 # How fill 1 carries its statements (M1c, figure_memory.md S3.2-S3.3): every statement chosen over the part (LINE).
 figure_carry: line
 # The owner causes whose turn runs two parts at once (A3b, output/nvoice_parts/a3b/design.md S2.2): a realised

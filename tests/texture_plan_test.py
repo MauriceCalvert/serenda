@@ -71,7 +71,6 @@ _ROWS: dict[str, tuple[str, str, str]] = {
     "spun_gesture":    ("H", "held", "strong_beats_and_window_start"),
     "spun_suspension": ("H", "suspension", "strong_beats_and_window_start"),
     "spun_parallel":   ("C", "shadow", "locked_to_runner"),
-    "spun_leapbass":   ("C", "leap", "every_beat"),
     "pedal":           ("H", "pedal_holder", "holder_class_per_bar"),
     "spun_corun":      ("R", "corun", "planned_corun_pace"),
 }

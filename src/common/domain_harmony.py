@@ -111,7 +111,7 @@ class RootPinRule:
 
     "Which voice states each chord's root, and on which onset" is ONE decision, and it had FIVE
     homes: four inline spellings in the executor (``spun_support``, ``spun_suspension`` and
-    ``spun_leapbass`` as ``state_root=(fig_is_upper and j == 0)``, ``spun_peer`` as
+    the since-deleted ``spun_leapbass`` as ``state_root=(fig_is_upper and j == 0)``, ``spun_peer`` as
     ``is_downbeat and fig_is_upper``) and a dead fifth in the planner. This object is the one home
     (L017). The planner stamps it on every spun span (``planner.root_pin.stamp_root_pins``) and
     fill 2 turns it into the window's concrete ``RootPin`` (``realizer.spun_window.window_chord``); the families

@@ -16,7 +16,7 @@
 from fractions import Fraction
 
 from common.constants_breath import BREATH_ROLE_CARRY, BREATH_ROLE_HOLD, BREATH_ROLE_LAND
-from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS
+from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE
 from realizer.spun_breath import BreathRole, breath_onset, role_table
 from realizer.spun_request import SpunWindow
 from realizer.spun_vertical import spun_onset
@@ -98,7 +98,6 @@ def check_the_roles_read_the_calling_family() -> None:
     span's held family, which would land it on its own strike at 11/8 instead."""
     w = a_breath_window(touch=a_touch(kind=PLAIN), runner_above=True, base_pos=C3)
     base = [_F(1), _F(11, 8), _F(7, 4)]
-    assert _kinds(w, base, FIGURE_FAMILY_LEAPBASS) == [(_F(1), None), (_F(11, 8), None), (_F(3, 2), BREATH_ROLE_LAND)]
     assert _kinds(w, base, FIGURE_FAMILY_GESTURE) == [(_F(1), None), (_F(11, 8), BREATH_ROLE_LAND)]
 
 

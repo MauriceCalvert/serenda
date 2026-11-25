@@ -33,7 +33,7 @@ def carried_window(*, rw: RunnerWindow, part_picks: Mapping[tuple[int, int], tup
                    breath: RunnerBreath | None = None) -> PlannedWindow:
     """The window planned from its carried statements (module docstring)."""
     frame, picks = rw.frame, part_picks.get((rw.bar, rw.w), ())
-    opening = picks[0].member if picks else window_opening(rw, None)
+    opening = picks[0].member if picks else window_opening(rw)
     limit = rw.bar_end if breath is None else breath.touch.breath.approach
     starts = [s for s in rw.starts if s < limit]
     planned = _anchors(picks[:len(starts)])

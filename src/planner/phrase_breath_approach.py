@@ -6,7 +6,7 @@ landing over [P, landing) -- or into the thinning comma's arrival.
   held note, not motion slowing; otherwise the cell's own rhythm (at slow tempi with a quaver figure it is already
   slower than his exemplar's approach). It is the breath's ONE approach rhythm (S5.2), whichever part carries it.
 - `window_opening`: the window's own opening rule (`realizer.spun_bar.entry_opening`: the root for the foundation and
-  the parallel family, else the third or the bar's planned voice-led entry member) -- read, never restated; the
+  the parallel family, else the third) -- read, never restated; the
   runner plan's windows and the approach share it.
 - `approach_walk`: the cell in the approach rhythm tiled from P by today's tiler (`realizer.spun_cell.spin_bar_figure`
   with its limit at the landing or the arrival), each statement opening on the next rotation anchor at the window's
@@ -18,7 +18,7 @@ landing over [P, landing) -- or into the thinning comma's arrival.
   exemplar's upper runs C B A F# over a held D): the parallel octave into the landing and the beat octave go at source.
 
 `ApproachFrame` is one breath as the runner reads it: its runner part, the window P lies in and W, each at its bar's
-planned shift (the voice-led entry's, else 0), the approach window's opening and the approach rhythm.
+planned shift (0: the carry pins a breath's windows there), the approach window's opening and the approach rhythm.
 """
 from __future__ import annotations
 
@@ -29,7 +29,6 @@ from common.constants_breath import BREATH_MEMBER_FIFTH, BREATH_MEMBER_ROOT, BRE
 from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_RELIEF_AUGMENT
 from common.domain import GestureCell
 from common.domain_breath import PhraseBreath
-from common.domain_figure_entry import FigureEntry
 from planner.phrase_breath_seat import Placed
 from planner.spun_runner_geometry import RunnerWindow, rotation, seat
 from realizer.spun_bar import entry_opening
@@ -61,11 +60,11 @@ def approach_rhythm(*, cell: GestureCell, felt: Fraction) -> tuple[Fraction, ...
     return slow if max(slow) < felt else cell.durations
 
 
-def window_opening(rw: RunnerWindow, entry: FigureEntry | None) -> int:
-    """The member *rw*'s figure opens on: the window's own rule, with its bar's planned voice-led *entry* (or none)."""
+def window_opening(rw: RunnerWindow) -> int:
+    """The member *rw*'s figure opens on: the window's own rule."""
     f = rw.frame
     return entry_opening(runner_is_foundation=f.runner_is_foundation, opens_on_root=f.opens_on_root,
-                         member=None if entry is None else entry.member)
+                         member=None)
 
 
 def approach_walk(*, frame: ApproachFrame, end: Fraction, comma: bool) -> list[Placed]:

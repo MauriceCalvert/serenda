@@ -17,11 +17,10 @@ well, so a support that would plane into a parallel fifth one bar apart is vetoe
 The family as per-onset functions (docs/Tier3_Design/figure_memory.md S6): its onsets are ``window_strikes`` (its
 strong beats and its own start), its per-onset context ``spun_vertical.sustained_onset`` (each strike held to the
 next), its candidates ``support_candidates``, its order ``support_ordered`` (over ``_ranked_support_positions``,
-which the leaping bass and the suspension rank with too) and its state ``SupportState`` with ``support_start`` /
+which the suspension ranks with too) and its state ``SupportState`` with ``support_start`` /
 ``support_advance``: the previous strike and the window's QUALITY WANT -- the quality tones its figure did not sound
 (`spun_request.unstated_quality`), shrinking as the support states them, the peer's and the suspension's rule
-(figure_memory.md S8.6, M1h). The leaping bass and the suspension thread ``HeldState`` (``held_start`` /
-``held_advance``). Fill 2 walks them (`planner.spun_line_families`): G is the line kernel's greedy walk, the
+(figure_memory.md S8.6, M1h). The suspension threads ``HeldState``. Fill 2 walks them (`planner.spun_line_families`): G is the line kernel's greedy walk, the
 window's first strike stating the PLAN's pinned root (#0381).
 
 Determinism (A005): every pitch is a function of the drawn cell and the grid; no RNG.
@@ -197,21 +196,9 @@ def support_advance(state: SupportState, onset: SpunOnset, pos: int) -> SupportS
     return SupportState(prev_pos=pos, want=state.want - {stated})
 
 
-def held_start(window: SpunWindow, prev_pos: int | None) -> HeldState:
-    """The leaping bass's state at *window*'s start: *prev_pos* threaded from the span's previous window, None at a
-    span start (the reset, figure_memory.md S4.3 "The span start")."""
-    _assert_held(window)
-    return HeldState(prev_pos=prev_pos)
-
-
 def _assert_held(window: SpunWindow) -> None:
-    """A held voice (the support, the leaping bass) has no drawn rhythm, so its window carries no peer's
+    """A held voice (the support) has no drawn rhythm, so its window carries no peer's
     (`SpunWindow.peer` None, asserted per family, S6)."""
     assert window.peer is None, (
         f"window {window.key}: a held second voice was handed the moving peer's rhythm ({window.peer}) -- only the "
         f"dialogue binds one (spun_dialogue.peer_window), so this window was built for another family")
-
-
-def held_advance(state: HeldState, onset: SpunOnset, pos: int) -> HeldState:
-    """The state after a held voice sounds *pos*: the position threads on."""
-    return HeldState(prev_pos=pos)

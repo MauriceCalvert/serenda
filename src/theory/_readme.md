@@ -82,8 +82,8 @@ decisions are made here, only computations.
 
 - `metre.py` — metre, beat, duration and onset helpers (`beat_length` is the one beat
   authority, #0476); `metre_beats.py` — every BEAT's onset (not only the accented ones) and
-  whether one onset is a beat (`is_beat_onset`), both stepped by `beat_length`: the grid the
-  praeludium's leaping bass strikes on and the beats W4's `beat_octaves` rule samples. It also
+  whether one onset is a beat (`is_beat_onset`), both stepped by `beat_length`: the beats
+  W4's `beat_octaves` rule samples. It also
   holds the beat's first SUBDIVISION (`subdivision_length`: half a simple beat, a third of a
   compound one) and the general bar-phased grid (`grid_onsets_in_range`, any step that tiles
   the bar), the two grids the metric-parallel walk samples.

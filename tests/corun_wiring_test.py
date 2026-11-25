@@ -131,7 +131,7 @@ def check_a_known_successor_needs_an_adjacent_peer() -> None:
 def check_a_preset_co_run_cause_outside_the_set_is_refused() -> None:
     preset = load_texture_preset(name="runner_companions_2v")
     assert preset.co_run_causes == frozenset({"swell"})
-    assert load_texture_preset(name="leaping_bass_2v").co_run_causes == frozenset()
+    assert load_texture_preset(name="arch_2v").co_run_causes == frozenset()
     with pytest.raises(AssertionError, match="name a cause outside the co-run causes"):
         dataclasses.replace(preset, co_run_causes=frozenset({"stretto"}))
     with pytest.raises(AssertionError, match="must be a list of distinct owner-cause names"):

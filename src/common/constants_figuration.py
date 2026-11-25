@@ -123,14 +123,13 @@ FIGURE_FAMILY_DIALOGUE: str = "spun_dialogue"       # a moving peer counter-line
 FIGURE_FAMILY_GESTURE: str = "spun_gesture"         # held strong-beat support
 FIGURE_FAMILY_SUSPENSION: str = "spun_suspension"   # held support that suspends into the V/V
 FIGURE_FAMILY_PARALLEL: str = "spun_parallel"       # the parallel-6th shadow
-FIGURE_FAMILY_LEAPBASS: str = "spun_leapbass"       # a drawn Bach bass bar (design C); 850's leaping strike a beat in 6/8
 FIGURE_FAMILY_PEDAL: str = "pedal"                  # the gather: F.arpeggio over a per-bar holder
 FIGURE_FAMILY_CORUN: str = "spun_corun"             # the co-runner: a second part running at a swell (A3b)
 # The families the spun engine renders (realize_spun_delegate). The co-run is stamped by the texture plan alone
 # (planner.texture_corun), never by a device: a spin device may name every other one (SPIN_DEVICE_FAMILIES).
 SPUN_FIGURE_FAMILIES: frozenset[str] = frozenset({
     FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_SUSPENSION, FIGURE_FAMILY_PARALLEL,
-    FIGURE_FAMILY_LEAPBASS, FIGURE_FAMILY_CORUN})
+    FIGURE_FAMILY_CORUN})
 SPIN_DEVICE_FAMILIES: frozenset[str] = SPUN_FIGURE_FAMILIES - {FIGURE_FAMILY_CORUN}
 
 # The arpeggio-family SHAPE machinery -- FIGURATION_CHORD_TONE_LADDER, the melody peak/trough

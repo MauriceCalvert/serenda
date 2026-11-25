@@ -48,7 +48,6 @@ from common.constants import (
 from common.constants import (
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
-    FIGURE_FAMILY_LEAPBASS,
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
 )
@@ -60,7 +59,6 @@ from common.domain import EpisodeSpec, FigurationSpec, RootPinRule, Scoring
 # pinned, and this table is that difference's one home. The values are HEAD's own rules, read off
 # the four inline spellings this wire retired, so the stamp is note-identical:
 #   * held support / suspension support -- every window's first strike (`window_strikes`);
-#   * leaping bass -- every window's first beat;
 #   * moving peer -- only a window that STARTS its bar, because a mid-bar window's first onset is a
 #     LINE onset onto the new chord (prelude_break_plan.md S5.3, the B3 refit (f));
 #   * parallel 6ths -- none: the shadow is locked to the figure and has no root term to key;
@@ -71,7 +69,6 @@ from common.domain import EpisodeSpec, FigurationSpec, RootPinRule, Scoring
 _FAMILY_WINDOW_RULE: dict[str, str] = {
     FIGURE_FAMILY_GESTURE:    ROOT_PIN_WINDOW_EVERY,
     FIGURE_FAMILY_SUSPENSION: ROOT_PIN_WINDOW_EVERY,
-    FIGURE_FAMILY_LEAPBASS:   ROOT_PIN_WINDOW_EVERY,
     FIGURE_FAMILY_DIALOGUE:   ROOT_PIN_WINDOW_BAR_START,
     FIGURE_FAMILY_PARALLEL:   ROOT_PIN_WINDOW_NONE,
     FIGURE_FAMILY_CORUN:      ROOT_PIN_WINDOW_BAR_START,

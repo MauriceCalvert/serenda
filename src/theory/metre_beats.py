@@ -5,9 +5,7 @@ onsets `is_strong_beat_onset` calls strong: the head of each group, the downbeat
 simple bar such as 3/4 or 3/8); this answers where the
 BEATS fall: every denominator unit of a simple metre (4/4 -> four quarters, 3/4 -> three,
 3/8 -> three eighths), every dotted group of a compound one (6/8 -> two dotted quarters,
-12/8 -> four). The leaping bass of the praeludium strikes on each of them (realizer.spun_leapbass,
-prelude_break_plan.md B1a: BWV 850's bass kicks once a beat), on a 6/8 praeludium; every other praeludium's bass
-is the drawn Bach bar (design C), which does not read the beats.
+12/8 -> four).
 
 `is_beat_onset` asks the same question of ONE onset: is it a beat? The checker's beat-octave
 walk and the seats that price the class (W4, `docs/Tier4_Specs/fingerprints_w4_octaves.md`)

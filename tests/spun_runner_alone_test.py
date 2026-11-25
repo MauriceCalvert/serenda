@@ -6,12 +6,12 @@ nothing is rendered and then dropped.
 Pinned here on hand-built two-bar spans in C major (dto_builders; no compose; `tests.spun_plan_fixture` runs the two
 fills and the delegate), every expected value by hand:
 
-- a T span sounds only its runner, soprano- and bass-led dialogue and the leaping bass alike;
+- a T span sounds only its runner, soprano- and bass-led dialogue and the held support alike;
 - the runner's notes ARE the paired render's runner notes on the same span with its lanes stamped: fill 1 plans the
   figure reading nothing of its second voice (raw pitch), and the empty walk line changes no SPELLING -- pinned on two
   tonic bars, and on the one grid where the joint spelling could couple them: V/V -> V (D major raising F to
   F#, then G), where `spell_lines` would suppress the figure's F# had the second voice sounded an F natural in
-  the slot. None of these families' second voices does (the peer, the drone and the leaping bass exclude
+  the slot. None of these families' second voices does (the peer and the drone exclude
   the slot's raised pitch class), so the pair's F# stands and the runner alone is note-identical;
 - a T dialogue span plans and renders with no lane for its walk voice (an empty lane door, or none) -- the walk's
   lane read (the seat's, `register.support_seat.support_target`) is never reached -- while the SAME span sounding is
@@ -39,7 +39,7 @@ from register.seat_window import cell_reach
 from register.skeleton import key_pos_midi
 from register.span_frame import fig_register_target
 from register.support_seat import figure_seat
-from tests.spun_plan_fixture import LEAPING_BASS, RUNNER_COMPANIONS, plan_and_emit, planned
+from tests.spun_plan_fixture import RUNNER_COMPANIONS, plan_and_emit, planned
 
 _BAR: Fraction = Fraction(1)
 # The two-part keyboard (the default binding; a rendered spun span names its figure's part by the formation):
@@ -101,14 +101,12 @@ def _span(*, family: str, lead_part: int = _S, tacet: bool, door: str = _WALK_DO
 
 
 def _notes(spec: FigurationSpec, *, grid: str = _TONIC) -> list[Note]:
-    """The span planned (fill 1, fill 2) and emitted -- the leaping bass under the praeludium's preset, whose rows its
-    every-window pin admits, every other family under the prelude's."""
-    texture = LEAPING_BASS if spec.figure_family == "spun_leapbass" else RUNNER_COMPANIONS
-    return plan_and_emit(spec, grid=_GRIDS[grid], scoring=_SCORING, texture=texture)
+    """The span planned (fill 1, fill 2) and emitted under the prelude's preset."""
+    return plan_and_emit(spec, grid=_GRIDS[grid], scoring=_SCORING, texture=RUNNER_COMPANIONS)
 
 
 @pytest.mark.parametrize("family, lead_part", [
-    ("spun_dialogue", _S), ("spun_dialogue", _B), ("spun_leapbass", _S)])
+    ("spun_dialogue", _S), ("spun_dialogue", _B), ("spun_gesture", _S)])
 def check_a_tacet_span_sounds_only_its_runner(family: str, lead_part: int) -> None:
     notes = _notes(_span(family=family, lead_part=lead_part, tacet=True))
     assert notes, f"a {family} solo led by part {lead_part} sounds its figure"
@@ -116,7 +114,7 @@ def check_a_tacet_span_sounds_only_its_runner(family: str, lead_part: int) -> No
         f"a {family} solo led by part {lead_part} sounds its runner v{lead_part} alone")
 
 
-_PAIRED_CASES = [("spun_dialogue", _S), ("spun_dialogue", _B), ("spun_gesture", _S), ("spun_leapbass", _S)]
+_PAIRED_CASES = [("spun_dialogue", _S), ("spun_dialogue", _B), ("spun_gesture", _S)]
 
 
 @pytest.mark.parametrize("grid", [_TONIC, _VV_V])

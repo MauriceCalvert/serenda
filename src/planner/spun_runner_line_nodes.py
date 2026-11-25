@@ -9,25 +9,18 @@ one part's statements in time order, each a node of candidates for `planner.spun
 - The shift is the BAR's (R14): every window of a bar holds one, admitted where `admitted_shifts` admits it on the
   bar's `BarSeat` -- shift 0 only on the `zero` bars (`planner.spun_runner_pins`) --
   and every window of the bar has a first-statement candidate at it.
-- R32: no NEW altered-fifth opening -- a fifth member sounding a diminished or augmented fifth over the window's root
-  opens a window only where b0 (`approved_line`) opens that bar on it at that shift.
 """
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from fractions import Fraction
 
-from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from planner.figure_register_trajectory import BarSeat, admitted_shifts
 from planner.spun_runner_geometry import RunnerWindow, rotation, seat
 from realizer.spun_cell import chord_anchor_positions
-from planner.spun_runner_line import FIFTH, MEMBER_TIE, SHIFT_TIE, WINDOW_MEMORY, approved_heads, as_cost, line_step
+from planner.spun_runner_line import MEMBER_TIE, SHIFT_TIE, WINDOW_MEMORY, approved_heads, as_cost, line_step
 from planner.spun_runner_raw import node_raw
 from planner.spun_runner_solve import Choice, choice, node_of, solve
-from register.chord_snap import sounding_pc
-
-_ALTERED_FIFTHS = frozenset({6, 8})       # semitones over the root of a diminished and an augmented fifth (R32)
-
 
 def heads(*, bar_rws: tuple[RunnerWindow, ...], rw: RunnerWindow, row: tuple[int, ...],
           shifts: tuple[int, ...]) -> list[Choice | None]:
@@ -64,19 +57,6 @@ def later(*, bar_rws: tuple[RunnerWindow, ...], rw: RunnerWindow, firsts: tuple[
     return out
 
 
-def altered_fifth(rw: RunnerWindow, c: Choice) -> bool:
-    """Whether *c* opens its window on a fifth member sounding a diminished or augmented fifth over the window's root
-    (the slot's raised pitch classes applied, as the render spells them)."""
-    slot, m = rw.windows[rw.w].slot, c.raw[0][2]
-    pc = sounding_pc(natural_midi=m, slot=slot)
-    return c.member == FIFTH and (pc - slot.root_pc) % PIECE_OCTAVE_SEMITONES in _ALTERED_FIFTHS
-
-
-def admitted(rw: RunnerWindow, c: Choice | None, approved: Mapping[int, tuple[int, int]]) -> bool:
-    """R32 (planner_authority.md S12.6): no altered-fifth opening, except where b0 opens that bar on it."""
-    return c is not None and (not altered_fifth(rw, c) or approved.get(rw.bar) == (FIFTH, c.shift))
-
-
 def _live(rw: RunnerWindow, cuts: Mapping[tuple[int, int], Fraction]) -> tuple[Fraction, ...]:
     """The window's statements LINE plans: those starting before a breath's P (BR builds the rest), all without one."""
     cut: Fraction = cuts.get((rw.bar, rw.w), rw.bar_end)
@@ -109,7 +89,7 @@ def _today(rw: RunnerWindow, c: Choice, s: int) -> bool:
 
 
 def line_nodes(*, rws: Sequence[RunnerWindow], row_of: Callable[[RunnerWindow], tuple[int, ...]],
-               seats: Mapping[int, BarSeat], zero: frozenset[int], approved: Mapping[int, tuple[int, int]],
+               seats: Mapping[int, BarSeat], zero: frozenset[int],
                cuts: Mapping[tuple[int, int], Fraction],
                pinned: Mapping[tuple[int, int], tuple[int, int]]) -> list[tuple[Choice, ...]]:
     """One part's LINE nodes in time order (its runner windows, every window of each bar). Under a phrase breath
@@ -125,8 +105,7 @@ def line_nodes(*, rws: Sequence[RunnerWindow], row_of: Callable[[RunnerWindow], 
         pins = {pinned[(bar, rw.w)][1] for rw in bar_rws if (bar, rw.w) in pinned}
         shifts: tuple[int, ...] = tuple(pins) if pins else (0,) if bar in zero else admitted_shifts(seat=seats[bar])
         planned = [rw for rw in bar_rws if _live(rw, cuts) or _holds_p(rw, cuts)]
-        built = {rw.w: [c if admitted(rw, c, approved) or (bar, rw.w) in pinned else None
-                        for c in heads(bar_rws=bar_rws, rw=rw, **_offer(rw, row_of, cuts, pinned, shifts))]
+        built = {rw.w: heads(bar_rws=bar_rws, rw=rw, **_offer(rw, row_of, cuts, pinned, shifts))
                  for rw in planned}
         held = set.intersection(*({c.shift for c in found if c is not None} for found in built.values())) \
             if built else set()
@@ -141,12 +120,11 @@ def line_nodes(*, rws: Sequence[RunnerWindow], row_of: Callable[[RunnerWindow], 
 
 def plan_line(*, rws: Sequence[RunnerWindow], row_of: Callable[[RunnerWindow], tuple[int, ...]],
               seats: Mapping[int, BarSeat], zero: frozenset[int],
-              metre: tuple[int, int], free: frozenset[int], approved: Mapping[int, tuple[int, int]],
+              metre: tuple[int, int], free: frozenset[int],
               cuts: Mapping[tuple[int, int], Fraction],
               pinned: Mapping[tuple[int, int], tuple[int, int]]) -> list[Choice]:
-    """One part's LINE: every statement seam priced, gaps included (S3.2), a breath's free bar joining nothing; altered-
-    fifth openings only where b0 (*approved*, the piece's `approved_line`) chooses them (R32)."""
-    nodes = line_nodes(rws=rws, row_of=row_of, seats=seats, zero=zero, approved=approved, cuts=cuts, pinned=pinned)
+    """One part's LINE: every statement seam priced, gaps included (S3.2), a breath's free bar joining nothing."""
+    nodes = line_nodes(rws=rws, row_of=row_of, seats=seats, zero=zero, cuts=cuts, pinned=pinned)
     return solve(nodes=nodes, part=rws[0].part, step=lambda pp, p, c: as_cost(line_step(
-        pp, p, c, gap_seams=True, metre=metre, memory=WINDOW_MEMORY, free=free)))
+        pp, p, c, metre=metre, memory=WINDOW_MEMORY, free=free)))
 

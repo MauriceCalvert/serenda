@@ -20,7 +20,6 @@ sets:
       parts core except its ruled note-moves.
     composes:
       - {genre: prelude, seeds: [1, 2, 3, 4, 5, 8, 15, 23]}
-      - {genre: praeludium, seeds: [2, 3, 4, 5]}
       - {genre: prelude_arch, seeds: [1000, 1004, 1007, 1021]}
       - {genre: invention, key: C, seeds: [1000]}
   B:
@@ -32,7 +31,6 @@ sets:
     why: the device-schedule preludes and toccata of S1.0 (the C1-C20 reads)
     composes:
       - {genre: prelude, seeds: [1, 2, 3, 4, 5, 8, 9, 15, 23]}
-      - {genre: praeludium, seeds: [1, 2]}
   A:
     why: the arch preludes of S1.0
     composes:
@@ -101,10 +99,9 @@ sets:
     why: >-
       The spun Forms off the keyboard (added at K2, the K2 critic's coverage gap): every other spun compose runs
       on keyboard_2, so an owner rotation or selector that resolved only on keyboard_2's part names would go
-      unmeasured. prelude, praeludium and prelude_arch on duo_2 consorts (two players, parts line_1/line_2).
+      unmeasured. prelude and prelude_arch on duo_2 consorts (two players, parts line_1/line_2).
     composes:
       - {genre: prelude, key: C, seeds: [1], consort: violin_cello}
-      - {genre: praeludium, key: D, seeds: [1], consort: violin_cello}
       - {genre: prelude_arch, key: G, seeds: [1000], consort: recorder_duo}
   C:
     why: the cello prelude control (byte-identical unless a cello stage lands; C4 shelved 2026-10-05)
@@ -134,7 +131,6 @@ sets:
     why: the S1.x working set of preludes outside P, with toccata 8
     composes:
       - {genre: prelude, seeds: [7, 10, 13, 14, 17, 24]}
-      - {genre: praeludium, seeds: [8]}
   AA:
     why: every arch prelude 1000-1024
     composes:
@@ -144,19 +140,10 @@ sets:
     why: the S1.x toccata-and-prelude working set
     composes:
       - {genre: prelude, seeds: [10, 24]}
-      - {genre: praeludium, seeds: [7, 8]}
-  T5:
-    why: >-
-      toccatas 3-5 (the toccata-migration ruling of 2026-09-28 re-measures which of 2-5 move; measured at M2,
-      2026-10-01: G_4 is the one note-mover of 3-5, its BWV 925 run dropped; every praeludium's .trace moves its
-      D.trade header, and F_5's also names its dropped loosening)
-    composes:
-      - {genre: praeludium, seeds: [3, 4, 5]}
   K:
     why: the S1.x keep-set of preludes, toccata 7 and the arch preludes outside A
     composes:
       - {genre: prelude, seeds: [7, 10, 12, 16, 20, 21]}
-      - {genre: praeludium, seeds: [7]}
       - {genre: prelude_arch, seeds: [1001, 1002, 1003, 1005, 1006, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015,
                                       1016, 1017, 1018, 1019, 1020, 1022, 1023, 1024]}
   G3D:

@@ -16,7 +16,6 @@ from types import SimpleNamespace
 import pytest
 
 from planner.spun_line_ahead import rock_seed
-from planner.spun_line_bass import BASS_PROFILE as _BASS
 from planner.spun_line_peer import peer_profile
 from planner.spun_line_facts import LEVEL_BEAT, LEVEL_SKELETON, ROW_CHANGE, ROW_STRONG
 from planner.spun_line_gates import above_apex, peer_band, role_rank
@@ -29,6 +28,10 @@ from tests.spun_window_fixture import a_spun_window, an_onset
 
 # The solved peer's profile (its frame is read only by its pin and binder, which these tests never call).
 _PEER = peer_profile(frame=None)
+# A WIDE profile: no tritone terms, no lane, a step cap of an octave -- the shape the deleted drawn bass had, kept as a
+# fixture so the profile flags stay checked both ways.
+_BASS = replace(_PEER, name="wide", max_step=7, tritone_change=False, tritone_every=False, tritone_seam=False,
+                lane=False)
 
 
 def _rock(midis: tuple[int, ...], *, saw: bool = False, pivot: bool = False) -> int:
@@ -282,7 +285,7 @@ def check_a_tritone_entry_is_priced_for_the_peer() -> None:
 
 
 def check_one_leap_cost_graded_by_bachs_sizes() -> None:
-    """His answer 7: ONE leap cost. A move beyond its family's cap (the peer a sixth, the bass an octave; a hand-over an
+    """His answer 7: ONE leap cost. A move beyond its family's cap (the peer a sixth, a wide family an octave; a hand-over an
     eleventh) pays Bach's graded price for its size, rising with it; nothing at or under the cap."""
     from planner.spun_line_tiers import leap_cost
     assert leap_cost(steps=5, profile=_PEER, hand_over=False) == 0

@@ -28,7 +28,6 @@ from common.constants_breath import (
 from common.constants_figuration import (
     FIGURE_FAMILY_DIALOGUE,
     FIGURE_FAMILY_GESTURE,
-    FIGURE_FAMILY_LEAPBASS,
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
 )
@@ -84,11 +83,10 @@ def check_a_held_family_lands_on_its_own_strike_from_ws_start(family: str, runne
 def check_a_moving_upper_family_steps_into_its_landing_and_the_rest_keep_their_onsets() -> None:
     peer = segments(touch=a_touch(kind=PLAIN), runner_above=False, family=FIGURE_FAMILY_DIALOGUE)
     shadow = segments(touch=a_touch(kind=PLAIN), runner_above=False, family=FIGURE_FAMILY_PARALLEL)
-    leap = segments(touch=a_touch(kind=PLAIN), runner_above=True, family=FIGURE_FAMILY_LEAPBASS)
     assert _kinds(peer) == [(_P, _T, BREATH_SEGMENT_BASE_STEP), (_T, _REL, BREATH_ROLE_LAND)]
     assert peer[0].last == BREATH_LAST_STEP and peer[1].step_in
-    assert _kinds(shadow) == _kinds(leap) == [(_P, _T, BREATH_SEGMENT_BASE), (_T, _REL, BREATH_ROLE_LAND)]
-    assert not shadow[1].step_in and not leap[1].step_in
+    assert _kinds(shadow) == [(_P, _T, BREATH_SEGMENT_BASE), (_T, _REL, BREATH_ROLE_LAND)]
+    assert not shadow[1].step_in
 
 
 def check_the_segments_read_the_calling_family_never_the_landing_spans() -> None:

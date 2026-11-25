@@ -15,7 +15,7 @@ from planner.texture_preset_load import load_texture_preset
 _SRC = "probe"
 
 
-@pytest.mark.parametrize("name", ["arch_2v", "runner_companions_2v", "leaping_bass_2v"])
+@pytest.mark.parametrize("name", ["arch_2v", "runner_companions_2v"])
 def check_every_shipped_spun_preset_reports_echo(name: str) -> None:
     """S5's N=2 policy: every spun palette is echo alone, reported over the preset's own formations."""
     policy: HandoffPolicy = load_texture_preset(name=name).handoffs

@@ -16,7 +16,6 @@ from fractions import Fraction
 from common.constants_breath import BREATH_MEMBER_ROOT, BREATH_MEMBER_THIRD
 from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_PARALLEL, FIGURE_RELIEF_AUGMENT
 from common.domain import GestureCell
-from common.domain_figure_entry import FigureEntry
 from planner.phrase_breath_approach import ApproachFrame, approach_rhythm, approach_walk, avoid_root, window_opening
 from planner.phrase_breath_runner import approach_frame
 from planner.spun_runner_geometry import rotation, seat
@@ -25,7 +24,7 @@ from tests import breath_runner_fixture as fx
 
 def _frame(*, kind: str, lead: int, family: str | None = None) -> ApproachFrame:
     parts = fx.windows(kind=kind, lead=lead, family=family)
-    return approach_frame(breath=fx.breath(kind=kind), parts=parts, entries={})
+    return approach_frame(breath=fx.breath(kind=kind), parts=parts)
 
 
 def check_the_approach_rhythm_is_the_cell_slowed_under_a_felt_beat() -> None:
@@ -44,9 +43,8 @@ def check_an_augmented_note_of_a_felt_beat_keeps_the_cells_own_rhythm() -> None:
 def check_the_opening_is_the_windows_own_rule() -> None:
     upper = fx.windows(kind=fx.PLAIN, lead=fx.SOPRANO)[fx.SOPRANO][1]
     lower = fx.windows(kind=fx.PLAIN, lead=fx.BASS)[fx.BASS][1]
-    assert window_opening(upper, None) == BREATH_MEMBER_THIRD
-    assert window_opening(lower, None) == BREATH_MEMBER_ROOT
-    assert window_opening(upper, FigureEntry(member=4, shift=0)) == 4
+    assert window_opening(upper) == BREATH_MEMBER_THIRD
+    assert window_opening(lower) == BREATH_MEMBER_ROOT
 
 
 def check_the_walk_tiles_the_approach_rhythm_from_p_on_the_rotation() -> None:

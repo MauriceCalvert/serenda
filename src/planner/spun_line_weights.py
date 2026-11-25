@@ -8,7 +8,7 @@ A weight is the unit or a corpus measurement, never tuned by ear (the todo's gua
 |---|---|---|
 | `unit` -- the term IS a checker warning, or the one cause of it | `d013` (parallel_perfect), `class` (metric_parallels / beat_octaves), `pinned` (chord_not_stated / unrooted_arrival: the plan's root left), `role` (unrooted_arrival: a breath landing off its member), `apex` (the register plan's apex, C3 S2.2: a planned structural fact the checker cannot see) | `UNIT` |
 | `bach` -- Bob- or design-named, no checker kind | `repeat`, `tritone`, `pdiss` (a parallel second / seventh, Bob's b30 of arch Bb_1021), `leap` (graded by size, below), `persist`, `contrary`, `seesaw`, `diss`, `perf`, `hidden`, `attack`, `sits`, `shape`, `rub` (a semitone against a figure note sounding over the note: no checker kind -- `exposed_second_over_sustain` needs an attacked second left by leap), `clear` (inside the figure's audible gap, #0264: no crossing) | `UNIT x min(1, r(parallel_perfect) / r(term))`: Bach's own rate of the term against his rate of the unit's kind, read on the 2-part inventions (`data/mined/inventions/spun_cost_rates.yaml`, `tools/mine_spun_cost_rates.py`) |
-| `move` -- a plan fact or a size, read at every opportunity | `lane`, `floor`, `contour`, `want` (per note), `step` (per diatonic step of a move) | `UNIT x r(parallel_perfect)`: the price of a term Bach would write at EVERY opportunity, the least a `bach` term can cost |
+| `move` -- a plan fact or a size, read at every opportunity | `lane`, `contour`, `want` (per note), `step` (per diatonic step of a move) | `UNIT x r(parallel_perfect)`: the price of a term Bach would write at EVERY opportunity, the least a `bach` term can cost |
 | `tie` -- M1w's last tie-break, never a price | `seat` (per diatonic position from the seat) | 1 point: no span's total can outweigh one point of any other term |
 
 So a parallel fifth costs what Bach's parallels cost, and a term he writes a hundred times as often costs a hundredth
@@ -45,7 +45,7 @@ BASIS: dict[str, str] = {
     **dict.fromkeys(("d013", "class", "pinned", "role", "apex"), BASIS_UNIT),
     **dict.fromkeys(("repeat", "tritone", "pdiss", "persist", "contrary", "seesaw", "diss", "perf", "hidden", "attack",
                      "sits", "shape", "rub", "clear"), BASIS_BACH),
-    **dict.fromkeys(("lane", "floor", "contour", "want", "step"), BASIS_MOVE),
+    **dict.fromkeys(("lane", "contour", "want", "step"), BASIS_MOVE),
     "seat": BASIS_TIE,
 }
 
@@ -92,8 +92,7 @@ def leap_weights(*, path: Path = RATES_PATH) -> tuple[int, ...]:
 
 W: dict[str, int] = weights()
 LEAP: tuple[int, ...] = leap_weights()
-# The step caps: a peer move wider than a sixth (diatonic positions), #0278's near tier; the bass: beyond an octave.
+# The step cap: a peer move wider than a sixth (diatonic positions), #0278's near tier.
 PEER_MAX_STEP: int = 5
-BASS_MAX_STEP: int = 7
 # A hand-over join is a leap only beyond an eleventh (M1w.3).
 HAND_OVER_MAX_STEP: int = 10

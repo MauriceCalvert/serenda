@@ -192,7 +192,7 @@ def _planned(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring
     # it, and stamp the frame's gather target onto the final retrieved cadence (close handover,
     # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. The walk
     # stamp reaches every spun-path genre (a Form requiring a texture preset), each of which declares a
-    # slice (prelude, praeludium, and prelude_arch since S1.1a, prelude_voices.md S10 -- the spun seat
+    # slice (prelude, and prelude_arch since S1.1a, prelude_voices.md S10 -- the spun seat
     # and peer refuse a lane-less span);
     # the close handover every slice genre, the invention included; canon's degenerate frame (S4.7) and
     # every other genre (a None return) leave `plan` unchanged.

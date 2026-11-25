@@ -185,22 +185,6 @@ def check_a_spun_path_genre_without_a_texture_is_refused(stem: str, tmp_path: Pa
 
 
 @pytest.mark.parametrize("stem", _genres_on(spun=True))
-def check_a_spun_path_genre_naming_another_contracts_preset_is_refused(stem: str, tmp_path: Path) -> None:
-    """Every shipped preset for this voice count but another contract is refused, naming both contracts."""
-    shipped: ResolvedBrief = _shipped(stem)
-    foreign: list[TexturePreset] = [
-        p for p in _shipped_presets()
-        if p.voice_count == shipped.voice_count and p.contract != shipped.contract]
-    assert foreign, f"no shipped {shipped.voice_count}-voice preset outside {shipped.contract!r}"
-    for preset in foreign:
-        _genre_copy(genres_dir=tmp_path, stem=stem, texture=preset.name)
-        expected: str = (f"texture preset {preset.name!r} is the {preset.contract!r} contract's texture; "
-                         f"the genre states `contract: {shipped.contract}`")
-        with pytest.raises(AssertionError, match=re.escape(expected)):
-            _resolve(genres_dir=tmp_path, brief={"genre": stem, "seed": _SEED})
-
-
-@pytest.mark.parametrize("stem", _genres_on(spun=True))
 def check_a_spun_path_genre_naming_another_forms_preset_is_refused(stem: str, tmp_path: Path) -> None:
     """A preset that agrees on voice count AND contract but runs another Form's tenure law is refused at
     the brief, naming both laws. Where no shipped preset is such a one for this genre, there is nothing to

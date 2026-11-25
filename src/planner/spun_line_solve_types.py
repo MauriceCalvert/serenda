@@ -11,8 +11,8 @@ from planner.spun_line_profile import LineProfile
 from planner.spun_line_rock import Rock
 
 
-# A solve state: (position, previous direction -- its sign --, NCT flag, seam memo positions, class memo, the bass's
-# rock -- `()` for the peer, `spun_line_rock.Rock`).
+# A solve state: (position, previous direction -- its sign --, NCT flag, seam memo positions, class memo, the rock
+# -- `spun_line_rock.Rock`, `()` for a family that does not rock).
 State = tuple[int, int, int, tuple[int, ...], Memo, Rock]
 
 
@@ -42,8 +42,8 @@ class Close:
 class Problem:
     """One span's solve: its facts, each onset's candidates and their MIDI pitches, the state-free costs (the first
     onset's seeded `d013` among them), the first onset's admitted positions (BR's roles), the close, and the rock the
-    span opens on (the BASS's, seeded from its last notes before the span: `spun_line_ahead.rock_seed`; the peer's
-    `()`, and a bass never `()`)."""
+    span opens on (a rocking family's, seeded from its last notes before the span: `spun_line_ahead.rock_seed`;
+    the co-run's `()`)."""
     facts: SpanFacts
     cands: tuple[tuple[int, ...], ...]
     midis: tuple[Mapping[int, int], ...]
@@ -57,6 +57,6 @@ class Problem:
 
     def __post_init__(self) -> None:
         assert bool(self.rock) == self.profile.rocks, (
-            f"v{self.part}'s span at bar {self.bar}: a rocking family (the drawn bass, the peer) carries a rock and "
+            f"v{self.part}'s span at bar {self.bar}: a rocking family (the peer) carries a rock and "
             f"every other none (rocks={self.profile.rocks}, "
-            f"rock={self.rock!r}) -- seed the bass's with `spun_line_ahead.rock_seed`")
+            f"rock={self.rock!r}) -- seed it with `spun_line_ahead.rock_seed`")

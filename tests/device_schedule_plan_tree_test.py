@@ -22,7 +22,7 @@ from common.testing.spun_plans import genres_on, plan_prefix
 from composition_model.device_schedule_geometry import recipes
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.device_schedule_tree import emit_plan_tree
-from device_schedule.device_schedule_contract import admits_migration, swap_period
+from device_schedule.device_schedule_contract import swap_period
 from device_schedule.device_schedule_plan_tree_block import device_gloss
 from device_schedule.device_schedule_plan_tree_break import break_node
 from device_schedule.device_schedule_plan_tree_breath import breath_nodes, breath_plan_node
@@ -185,23 +185,15 @@ def _break_label(*, plan: BreakPlan, contract: str) -> str:
 def check_the_break_node_names_every_kept_and_every_dropped_event():
     """Unit (no compose): the BREAK node names each KEPT event's `kind@bN xR`, then ends with the plan's
     `dropped_clause` -- both read off the plan -- and carries no clause when nothing is dropped. Rejects a node
-    that prints `flat` alone for a migration-only member under a contract that forbids the migration: the
-    drawn run must stay visible (D003)."""
-    banning = sorted(c for c in CONTRACTS_BUILT if not admits_migration(contract=c))
-    assert banning, "no built contract forbids the migration: nothing to test"
-    only = BreakGrammar(members=(_grammar_member("mig", ("migration", 5, 8)),))
+    that drops the clause for a kind not built: the drawn run must stay visible (D003)."""
     mixed = BreakGrammar(members=(_grammar_member(
         "mixed", ("migration", 5, 8), ("loosening", 9, 12), ("seam", 17, 20)),))
-    for contract in banning:
-        plan = draw_break_plan(grammar=only, seed=0, contract=contract, total_bars=24, seams=_SEAMS)
-        label = _break_label(plan=plan, contract=contract)
-        assert label == "BREAK    from mig: flat" + dropped_clause(plan=plan, contract=contract), label
-        assert label != "BREAK    from mig: flat" and "migration drawn@b" in label, label
-        plan = draw_break_plan(grammar=mixed, seed=0, contract=contract, total_bars=24, seams=_SEAMS)
-        label = _break_label(plan=plan, contract=contract)
-        assert plan.events and plan.dropped, plan
-        assert all(f"{e.kind}@b{e.bar} x{e.run}" in label for e in plan.events), label
-        assert label.endswith(dropped_clause(plan=plan, contract=contract)), label
+    plan = draw_break_plan(grammar=mixed, seed=0, contract=CONTRACT_SWAP_DIALOGUE, total_bars=24, seams=_SEAMS)
+    label = _break_label(plan=plan, contract=CONTRACT_SWAP_DIALOGUE)
+    assert plan.events and plan.dropped, plan
+    assert all(f"{e.kind}@b{e.bar} x{e.run}" in label for e in plan.events), label
+    assert "loosening drawn@b" in label and label.endswith(
+        dropped_clause(plan=plan, contract=CONTRACT_SWAP_DIALOGUE)), label
     kept = draw_break_plan(grammar=mixed, seed=0, contract=CONTRACT_SWAP_DIALOGUE, total_bars=24, seams=_SEAMS)
     clean = BreakPlan(member=kept.member, events=kept.events)
     assert "dropped:" not in _break_label(plan=clean, contract=CONTRACT_SWAP_DIALOGUE)
