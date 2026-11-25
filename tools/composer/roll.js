@@ -22,7 +22,8 @@ function drawRoll(posSec) {
   // GUT: left gutter for pitch labels. RPAD: right margin so a note ending at
   // maxOff lands inside the canvas instead of flush on the W boundary (where
   // cv.width = W*devicePixelRatio truncation would clip its final column).
-  const GUT = 34, RPAD = 12, PW = W - GUT - RPAD;
+  const GUT = Number.parseFloat(getComputedStyle(cv).getPropertyValue("--roll-gutter"));
+  const RPAD = 12, PW = W - GUT - RPAD;
   const sx = o => o / maxOff * PW;
   const x = o => GUT + sx(o);
   const y = m => H - (m - lo) / (hi - lo) * H;
