@@ -1616,6 +1616,12 @@ subject's own level, so the dux stays within F3 to G4 throughout. That is the §
 octave canon gained head sequences, cadential stations and a complementary bass for its long
 form, but each of those is gated `not inversion`, so the contrary canon never received them.
 
+The accompanied canon keeps its planned key stations and infers the chord on either side of each
+seam from the fixed lines. A delayed image crossing the seam uses pitches common to its minting
+and sounding keys. The bass can choose a nearby opening chord tone and must satisfy the same
+chromatic warrant as the piece checker. The canon body span records its extent, with the harmonic
+grid carrying its local keys and chord roots.
+
 **The corpus** (`canonical.db`, leaders of BWV 988/9, 12, 15, 21, 1080 *per augmentationem in
 contrario motu* and 1086, measured 2026-11-25):
 

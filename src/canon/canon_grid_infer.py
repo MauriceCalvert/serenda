@@ -51,7 +51,6 @@ def inferred_unit_length(*, name: str, metre: tuple[int, int]) -> Fraction:
 def _body_protos(
     *, notes: list[Note], key: str, unit: Fraction, beat: Fraction, body_end: Fraction,
     stations: tuple[tuple[Fraction, str], ...] = (),
-    cadential_stations: bool = False,
 ) -> list[Proto]:
     """One proto per window of the body, its root the triad the pair implies there. A window in
     which NEITHER voice sounds inherits the previous root -- the harmony has not changed, the
@@ -60,7 +59,6 @@ def _body_protos(
     steps: int = int(body_end / unit)  # lawcheck: L028 a time span over a time window -- how many windows tile the body, a same-unit coordinate conversion
     previous: int | None = None
     last_key: str = key
-    arrivals = dict(stations[1:]) if cadential_stations else {}
     for k in range(steps):
         lo: Fraction = k * unit
         hi: Fraction = lo + unit
@@ -73,12 +71,7 @@ def _body_protos(
             implied_root(notes=sounding, window=(lo, hi), key=local_key, previous_root=previous,
                          beat=beat)
             if sounding else _inherited(previous=previous, lo=lo))
-        arrival = arrivals.get(hi)
-        if arrival is not None:
-            local_key, root = arrival, 5
-        elif lo in arrivals:
-            root = 1
-        out.append(Proto(start=lo, end=hi, local_key=local_key, root_degree=root, force_dominant=arrival is not None,
+        out.append(Proto(start=lo, end=hi, local_key=local_key, root_degree=root, force_dominant=False,
                          secondary_target=None, numeral_override=None, is_dominant_prep=False))
         previous = root
     return out
@@ -114,14 +107,12 @@ def infer_grid(
     *, placed: list[Placed], key: str, unit: Fraction, metre: tuple[int, int],
     body_end: Fraction, cadences: list[CadenceSpec], total: Fraction,
     stations: tuple[tuple[Fraction, str], ...] = (),
-    cadential_stations: bool = False,
 ) -> HarmonicGrid:
     """The grid the pair implies over the body, in the planned station keys, and the appended close's own
     cadence harmony after it."""
     notes: list[Note] = to_notes(placed, key)
     protos: list[Proto] = _body_protos(
-        notes=notes, key=key, unit=unit, beat=Fraction(1, metre[1]), body_end=body_end, stations=stations,
-        cadential_stations=cadential_stations)
+        notes=notes, key=key, unit=unit, beat=Fraction(1, metre[1]), body_end=body_end, stations=stations)
     protos += close_protos(cadences=cadences, body_end=body_end, total=total, metre=metre)
     grid = HarmonicGrid(slots=tuple(resolve_protos(protos=protos)))
     assert grid.slots[0].start == 0 and grid.slots[-1].end == total and all(

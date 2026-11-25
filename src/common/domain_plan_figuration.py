@@ -91,7 +91,8 @@ class FigurationSpec:
     # in the HarmonicGrid -- a modulating, off-bar (chord-grained) slot stream -- not
     # in a per-bar ``progression``, and it is rendered by the idiom's own continuous
     # generator (the fortspinnung tower) rather than the shared bar-tiled figure
-    # engine. It is therefore a first-class span kind, NOT a bar-tiled
+    # engine. The canon engine also uses it to locate its solved body over its own grid.
+    # It is therefore a first-class span kind, NOT a bar-tiled
     # FigurationSpec with a placeholder degree list. The fortspinnung idiom sets it;
     # a continuous span carries an EMPTY progression (asserted below). Distinct from
     # the brief-level ``continuous_flow`` (keep only the final cadence): this marks

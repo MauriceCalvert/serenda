@@ -82,6 +82,7 @@ def _find_path(
     phrase_end: float,
     final_pl: int | None,
     config: SolverConfig,
+    soft_first_window: int = 0,
     soft_last_window: int = 0,
     soft_last_pull: float = 0.0,
     oriented_intervals: bool = False,
@@ -240,6 +241,17 @@ def _find_path(
     # pred_map[t] maps State -> predecessor State
     cost_map, pred_map = seeded_maps(n=n, seed_state=seed_state)
 
+    if soft_first_window and grid[0].chord_tones:
+        first_choices = cap_filter_pls(
+            [pl for pl in range(max(pl_low, seed_pl - soft_first_window),
+                                min(pl_high, seed_pl + soft_first_window) + 1)
+             if ((opening_degree - 1 + pl) % 7) + 1 in grid[0].chord_tones],
+            comp_pl_low, comp_pl_high, allowed_pls,
+        )
+        for pl in first_choices:
+            cost_map[0][pl, pl] = abs(pl - seed_pl) * soft_last_pull
+            pred_map[0][pl, pl] = None
+
     n_minus1: int = max(n - 1, 1)
 
     for t in range(1, n):
@@ -286,7 +298,7 @@ def _find_path(
                                 up_d, lo_d = c_deg, nd
                             if (
                                 _tri_lookup[c_deg][nd]
-                                or (up_d - lo_d) % 7 not in CONSONANT_INTERVAL_CLASSES
+                                or (up_d - lo_d) % 7 not in CONSONANT_INTERVAL_CLASSES  # lawcheck: L028 both operands are diatonic degrees
                             ):
                                 clean = False
                                 break
@@ -907,6 +919,7 @@ def solve_episode_voice(
     contour_apex_pos: float = 0.65,
     config: SolverConfig | None = None,
     frozen_neighbours: tuple[FrozenNeighbour, ...] | None = None,
+    soft_first_window: int = 0,
     soft_last_window: int = 0,
     soft_last_pull: float = 0.0,
     oriented_intervals: bool = False,
@@ -1127,6 +1140,7 @@ def solve_episode_voice(
         phrase_end=phrase_position_end,
         final_pl=final_pl,
         config=cfg,
+        soft_first_window=soft_first_window,
         soft_last_window=soft_last_window,
         soft_last_pull=soft_last_pull,
         oriented_intervals=oriented_intervals,

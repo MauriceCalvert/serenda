@@ -11,7 +11,9 @@ true cost, are `canon_span_domain.span_candidates`; the expensive hard gate stay
 
 from dataclasses import dataclass, field
 from fractions import Fraction
+from functools import lru_cache
 
+from theory.grid_harmony import natural_scale_pcs
 from weave.weave_gate import Band
 from weave.weave_note import Placed
 
@@ -22,6 +24,10 @@ from canon.canon_schedule import SpanSlot, key_at as schedule_key_at
 from canon.canon_window import window_faults
 from common.domain_canon import CanonSpec, SolverWeights
 from weave.weave_line import WeaveLine
+
+
+_PITCH_CLASSES = 12
+_scale = lru_cache(maxsize=None)(natural_scale_pcs)
 
 
 @dataclass(frozen=True)
@@ -124,6 +130,13 @@ def candidate_faults(
     """The hard faults a candidate's already-minted `images` would make against the fixed notes.
     The images come from `canon_span_domain`, which minted them to cost the candidate, so the gate
     never mints twice."""
+    # Delayed images carry the generator's inflection across a key seam.
+    # Choose common pitches where the sounding station cannot warrant that inflection.
+    if len(ctx.spans) > 1 and any(
+        note.pitch % _PITCH_CLASSES not in _scale(key=ctx.key_at(note.onset))
+        for note in images
+    ):
+        return ["image pitch foreign to its sounding station"]
     return window_faults(
         fixed=fixed, candidate=images, key=ctx.key_at(anchor.onset), metre=ctx.metre,
         compass=ctx.compass, lookback=ctx.lookback)

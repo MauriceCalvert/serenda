@@ -67,6 +67,7 @@ class FreeLine:
     # The closing knot SOFT: it may deviate EPISODE_SOFT_KNOT_WINDOW steps, paying EPISODE_SOFT_KNOT_PULL per step
     # (the episodes' own soft knot), where a hard close would force a repeat or a perfect into it. False: pinned.
     soft_close: bool = False
+    soft_open: bool = False
     # A repeated pitch is a held COMMON TONE (the solver's `free_repeats`): a chordal support's, never a melodic line's.
     common_tones: bool = False
     # Refuse a candidate closing three identical copies of a >2-pitch cell (the solver's `forbid_figure_loops`, the
@@ -124,6 +125,7 @@ def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid
         leading_tone_per_beat=leading_tone_context_at_onsets(harmonic_grid=grid, frame_key=line.key, onsets=onsets),
         figure_targets=list(free.figures), oriented_intervals=True, infeasible_out=deaths,
         **({} if free.hard is None else {"hard_chord_tones": list(free.hard)}),
+        **({} if not line.soft_open else {"soft_first_window": EPISODE_SOFT_KNOT_WINDOW}),
         **({} if not line.soft_close else {"soft_last_window": EPISODE_SOFT_KNOT_WINDOW,
                                            "soft_last_pull": EPISODE_SOFT_KNOT_PULL}),
         **({} if not line.common_tones else {"free_repeats": True}),

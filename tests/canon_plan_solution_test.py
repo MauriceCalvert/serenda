@@ -22,7 +22,7 @@ from common.constants import CANON_CELL_FAMILIES
 from common.domain import DramaturgicArc, FormalPlan, HarmonicGrid, HarmonicSlot
 from common.domain_canon import SolverWeights
 from composition_model.base import PlanSpans
-from composition_model.canon_engine_model import CanonEngineModel, _reported_progression
+from composition_model.canon_engine_model import CanonEngineModel
 from weave.weave_line import WeaveLine
 from weave.weave_place import seat_octave_for
 
@@ -104,18 +104,16 @@ def check_the_render_refuses_a_plan_without_its_solved_canon() -> None:
             brief=brief, plan=plan, pair=object(), scoring=None, bar_length=_BAR, tracer=None)
 
 
-# ---- the reported progression is the piece's own harmony -----------------------------------------
-
-def check_the_reported_progression_is_read_off_the_grid() -> None:
-    """A figuration span REPORTS what it is playing. Under an inferred grid the declared `ground:`
-    describes nothing, so the report comes from the grid the piece was planned against."""
-    grid = HarmonicGrid(slots=(_slot(Fraction(0), 0, {0, 4, 7}),
-                               _slot(_BAR, 7, {7, 11, 2}),
-                               _slot(2 * _BAR, 5, {5, 9, 0})))
-    assert _reported_progression(grid=grid, key=_KEY, bars=3, bl=_BAR) == (1, 5, 4)
-
-
-def check_a_borrowed_root_cannot_be_reported_as_a_degree() -> None:
-    grid = HarmonicGrid(slots=(_slot(Fraction(0), 1, {1, 5, 8}),))
-    with pytest.raises(AssertionError, match="not a natural\\s+degree of"):
-        _reported_progression(grid=grid, key=_KEY, bars=1, bl=_BAR)
+def check_the_canon_body_keeps_chromatic_harmony_in_the_grid(monkeypatch: pytest.MonkeyPatch) -> None:
+    grid = HarmonicGrid(slots=(_slot(Fraction(0), 6, {6, 9, 0}),))
+    model = CanonEngineModel()
+    monkeypatch.setattr(model, "_grid", lambda **kwargs: grid)
+    monkeypatch.setattr("composition_model.canon_engine_model.solve_pair", lambda **kwargs: None)
+    brief = SimpleNamespace(canon_spec=_spec(), home_key=_KEY, metre=_METRE)
+    spans = model.build_spans(
+        brief=brief, pair=object(), scoring=None, arc=None, cadences=[], key_journey=[(1, _KEY)],
+        total_bars=1, content_rng=None, register_frame=None)
+    assert spans.harmonic_grid is grid
+    (body,) = spans.figurations
+    assert (body.start_bar, body.bars) == (1, 1)
+    assert body.continuous and body.progression == ()

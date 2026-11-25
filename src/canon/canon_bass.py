@@ -29,6 +29,7 @@ from collections.abc import Callable
 from fractions import Fraction
 from functools import lru_cache
 
+from checker.piece_checker_chromatic import _check_chromatic_warrant
 from common.domain import HarmonicGrid, Note
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER, CounterpointSolver
 from register.skeleton import key_pos_midi
@@ -146,6 +147,11 @@ def _bass_counterpoint_gate(
         ]
         closed = stop == len(onsets)
         end = len(bass) if closed else len(bass) - 1
+        # Leave the unfinished edge of the line open to a figural chromatic resolution.
+        faults = _check_chromatic_warrant({voice: bass}, grid)
+        earliest = onsets[min(first + int(first > 0), stop - 1)]
+        if any(closed or earliest <= fault.onset < bass[-1].onset for fault in faults):
+            return False
         overlaps = bass_overlaps(grid=grid, bass=bass, upper=fixed,
                                 indices=range(0 if closed else max(0, len(bass) - 3), end))
         if any(kind == UNRESOLVED for _, _, _, kind in overlaps):
@@ -192,6 +198,6 @@ def solve_free_voice(
         free=FreeGrid(onsets=tuple(onsets_abs), durations=tuple(grid_durs), figures=tuple(figs),
                       avoid=sustained_chord_costs(grid=grid, key=key, onsets=onsets_abs, durations=grid_durs)),
         line=FreeLine(voice=bass_voice, prov="free.bass", key=key, base0=bass_base0,
-                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, soft_close=True, common_tones=True, no_loops=True, compass=compass))
+                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, soft_close=True, soft_open=True, common_tones=True, no_loops=True, compass=compass))
     progress(tracer=tracer, line=f"Canon bass: seated and verified {len(placed)} notes")
     return placed

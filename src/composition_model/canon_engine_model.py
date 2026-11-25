@@ -29,7 +29,6 @@ from planner.key_planner import allocate_key_bars, arrival_count
 from planner.key_planner_arrival_jitter import JourneyBounds, MIN_KEY_AREA_BARS, minimum_total_bars
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
-from theory.grid_harmony import natural_scale_pcs, slot_at
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
@@ -42,31 +41,6 @@ from canon.canon_map import planned_crossing_pairs
 from canon.canon_schedule import key_spans
 from canon.canon_solution import CanonSolution
 from weave.weave_note import to_notes
-
-_OCTAVE: int = 12
-
-
-def _reported_progression(
-    *, grid: HarmonicGrid, key: str, bars: int, bl: Fraction,
-) -> tuple[int, ...]:
-    """One root degree per body bar, READ OFF the grid the piece was planned against.
-
-    `FigurationSpec.progression` is the model-supplied through-composed harmony -- what the span
-    REPORTS it is playing. Under an inferred grid the declared `ground:` no longer describes the
-    piece at all (the pair follows its own harmony, the bass follows the grid), so reporting it
-    would state something the music contradicts. The bar's first slot is its root, which is the same
-    reading `harmonic_planner_lines._figuration_bar_proto` takes of a declared progression."""
-    scale: tuple[int, ...] = natural_scale_pcs(key=key)
-    out: list[int] = []
-    for bar in range(bars):
-        root_pc: int = slot_at(grid=grid, onset=bar * bl).root_pc % _OCTAVE
-        assert root_pc in scale, (
-            f"the grid's slot at bar {bar + 1} is rooted on pitch class {root_pc}, not a natural "
-            f"degree of {key!r}; a figuration span reports DEGREES, so a borrowed root cannot be "
-            f"reported here -- it belongs in the slot's own declaration")
-        out.append(scale.index(root_pc) + 1)
-    return tuple(out)
-
 
 def _canon_journey_bounds(brief: ResolvedBrief) -> JourneyBounds:
     """Leave time for a subject and its delayed answer in the middle key."""
@@ -166,10 +140,11 @@ class CanonEngineModel(ImitativeModel):
         grid = self._grid(
             brief=brief, spec=spec, sol=sol, cadences=cadences, key_journey=key_journey,
             body_end=body_end, total_bars=total_bars, bl=bl, tracer=tracer)
+        # Keep the body's span boundaries for checker and phrasing. The grid already
+        # carries the actual harmony, including chromatic roots and changing local keys.
         figs = [FigurationSpec(
             start_bar=1, bars=body_span, from_key=brief.home_key,
-            progression=_reported_progression(
-                grid=grid, key=brief.home_key, bars=body_span, bl=bl))]
+            progression=(), continuous=True)]
         return PlanSpans(
             entries=[], episodes=[], figurations=figs, harmonic_grid=grid, canon=sol,
             # The preset's declaration reaching the checker (#0356). It used to die at load, where
@@ -200,8 +175,7 @@ class CanonEngineModel(ImitativeModel):
             placed=list(sol.placed), key=brief.home_key,
             unit=inferred_unit_length(name=spec.inferred_unit, metre=brief.metre),
             metre=brief.metre, body_end=body_end, cadences=cadences, total=total_bars * bl,
-            stations=tuple(((bar - 1) * bl, key) for bar, key in key_journey),
-            cadential_stations=not any(v.map.inversion for v in spec.voices if v.kind == "image"))
+            stations=tuple(((bar - 1) * bl, key) for bar, key in key_journey))
 
     def render_model_body(
         self, *, brief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
