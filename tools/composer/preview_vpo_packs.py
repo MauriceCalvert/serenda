@@ -1,10 +1,11 @@
-"""Prepare original VPO SFZ mappings and only their referenced WAV members."""
+"""Prepare VPO SFZ mappings and only their referenced WAV members."""
 
 import hashlib
 from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path, PurePosixPath
 import posixpath
+import re
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile, ZipInfo
 from zlib import crc32
@@ -85,13 +86,20 @@ def _preview_regions(regions: list[dict[str, str]], patch: str) -> list[dict[str
     return selected
 
 
+def performance_mapping(*, stem: str, text: str) -> str:
+    """Use the same trumpet layer crossfades as the measured REAPER patch."""
+    if stem != "trumpet":
+        return text
+    return re.sub(r"\b(xf(?:in|out)_locc1=)32(?=\s|$)", r"\g<1>64", text)
+
+
 def build_vpo(cache: Path, stem: str, report: Callable[[str, bool], None]) -> list[dict]:
     patch = VPO[stem]
     try:  # lawcheck: L001 an archive failure needs a recoverable explanation at the Composer boundary
         if not (cache / "vpo-performance.zip").is_file():
             report("Downloading the VPO performance mappings.", True)
         with ZipFile(BytesIO(_scripts(cache))) as scripts:
-            text = scripts.read(_ROOT + patch).decode("utf-8-sig")
+            text = performance_mapping(stem=stem, text=scripts.read(_ROOT + patch).decode("utf-8-sig"))
         regions = sfz_regions(text)
         names = sorted({_member(row["sample"], patch) for row in regions})
         downloaded = {}
