@@ -606,7 +606,8 @@ def check_reaper_success_without_fresh_audio_preserves_previous_output(
     output = tmp_path / "original.flac"
     output.write_bytes(b"previous render")
 
-    def no_output(host: object, job: Path) -> None:
+    def no_output(host: object, job: Path, *, report_progress: bool) -> None:
+        assert not report_progress
         assert job != project
         text = job.read_text(encoding="utf-8")
         assert str(output) not in text

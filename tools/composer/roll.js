@@ -64,6 +64,7 @@ function setRoll(result) {
   state.midiNotes = result?.midi_notes ?? [];
   state.noteMeta = result ?? {};
   state.previewAudio = null;
+  resetRenderProgress();
   state.durSec = state.midiNotes.reduce((end, note) => Math.max(end, note.start + note.length), result?.seconds ?? 0);
   $("seek").value = 0;
   delete $("piano-panel").dataset.voice;
@@ -94,17 +95,41 @@ function stopPlayback() {
   for (const oscillator of state.scheduled) oscillator.stop();
   state.scheduled = [];
   $("roll-play").textContent = "Play";
+  $("audition-progress").hidden = true;
 }
-async function preparePerformanceAudio(ac, id) {
-  const rendered = state.noteMeta.rendered;
+const RENDER_STAGES = {
+  preparing:"Preparing instruments",
+  certifying:"Checking instrument tuning",
+  rendering:"Rendering audio in REAPER",
+  finalising:"Finalising audio"
+};
+function showRenderProgress(update) {
+  state.renderStatus = update || state.renderStatus || {stage:"preparing"};
+  state.renderStartedAt ??= performance.now();
+  const {stage, percent} = state.renderStatus;
+  const elapsed = formatTime((performance.now() - state.renderStartedAt) / 1000);
+  const meter = $("audition-progress");
+  meter.hidden = false;
+  if (percent == null) meter.removeAttribute("value");
+  else meter.value = percent;
+  $("position").textContent = RENDER_STAGES[stage] + (percent == null ? "…" : " · " + percent + "%") + " · " + elapsed;
+}
+function resetRenderProgress() {
+  state.renderStatus = null;
+  state.renderStartedAt = null;
+  $("audition-progress").hidden = true;
+}
+async function preparePerformanceAudio(ac, id, rendered, onProgress) {
   if (!rendered) await api("/audition", {run:id});
   while (!rendered) {
     const progress = await api("/" + id + "/audition");
     if (run === id && progress.log) message(progress.log, false);
+    onProgress(progress.render);
     if (progress.status !== null) {
       if (progress.status !== 0) {
         throw new Error("REAPER could not prepare the preview. See Messages for details.");
       }
+      onProgress({stage:"finalising"});
       break;
     }
     await new Promise(resolve => setTimeout(resolve, 350));
@@ -118,13 +143,22 @@ async function playRoll(from) {
   stopPlayback();
   if (!state.notes.length) return;
   const version = state.playbackVersion;
-  $("position").textContent = state.noteMeta.humanised ? "Preparing performance audio in REAPER…" : "Loading samples, patience...";
+  if (state.noteMeta.humanised) {
+    showRenderProgress(state.renderStatus || {stage:state.noteMeta.rendered ? "finalising" : "preparing"});
+  } else {
+    $("position").textContent = "Loading samples, patience...";
+  }
   let start, playbackEnd;
   try {
     const ac = state.audio ||= new AudioContext();
     await ac.resume();
     if (version !== state.playbackVersion) return;
-    const request = state.previewAudio ||= state.noteMeta.humanised ? preparePerformanceAudio(ac, run) : preparePreviewAudio({
+    const id = run;
+    const request = state.previewAudio ||= state.noteMeta.humanised ? preparePerformanceAudio(
+      ac, id, state.noteMeta.rendered, update => {
+        if (run === id && state.previewAudio === request) showRenderProgress(update);
+      }
+    ) : preparePreviewAudio({
       end:state.durSec, instruments:state.noteMeta.instruments, notes:state.midiNotes,
       levels:state.noteMeta.levels, controls:state.noteMeta.controls,
       target:state.noteMeta.render_lufs ?? -23
@@ -132,6 +166,7 @@ async function playRoll(from) {
     request.catch(() => { if (state.previewAudio === request) state.previewAudio = null; });
     const preview = await request;
     if (version !== state.playbackVersion) return;
+    resetRenderProgress();
     start = ac.currentTime + .08;
     playbackEnd = preview.buffer.duration;
     const source = ac.createBufferSource(), gain = ac.createGain();
@@ -145,6 +180,7 @@ async function playRoll(from) {
   } catch (error) {
     if (version === state.playbackVersion) {
       stopPlayback();
+      resetRenderProgress();
       $("position").textContent = error.message + " Press Play to retry.";
     }
     return;

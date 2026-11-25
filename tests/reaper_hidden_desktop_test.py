@@ -18,11 +18,15 @@ def check_the_child_exit_code_is_returned() -> None:
     assert code == 3
 
 
-def check_a_child_that_never_exits_is_killed_and_refused() -> None:
+@pytest.mark.parametrize("monitor", [False, True])
+def check_a_child_that_never_exits_is_killed_and_refused(monitor: bool) -> None:
     """REJECT: a child still running at the timeout is terminated and the call throws, naming the
     modal-dialog cause -- the hang a hidden window would otherwise make silent."""
     from publisher.reaper_hidden_desktop import run_on_hidden_desktop
     started = time.monotonic()
+    readings: list[int] = []
     with pytest.raises(AssertionError, match="MODAL DIALOG"):
-        run_on_hidden_desktop(cmd=[sys.executable, "-c", "import time; time.sleep(120)"], timeout_s=2)
+        run_on_hidden_desktop(cmd=[sys.executable, "-c", "import time; time.sleep(120)"],
+                              timeout_s=2, report=readings.append if monitor else None)
+    assert readings == [], "a process without a REAPER dialog has no render percentage"
     assert time.monotonic() - started < 60, "the over-running child must be killed at the timeout"

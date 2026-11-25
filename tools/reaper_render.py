@@ -53,6 +53,8 @@ import logging
 import os
 import struct
 import subprocess
+from collections.abc import Callable
+from functools import partial
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 import sys
 from dataclasses import dataclass, field
@@ -65,6 +67,7 @@ from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
 from publisher.reaper_hidden_desktop import run_on_hidden_desktop
 from publisher.render_dialect import assert_patch_speaks, assert_voice_speaks
+from publisher.render_progress import RenderStage, render_progress_line
 from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
 from publisher.held_duck import held_duck_points
 from publisher.raw_note_lanes import calibrated_lanes
@@ -934,7 +937,18 @@ def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, bindi
                 len(slots), temperament.label)
 
 
-def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path, *, normalize: bool = False) -> None:
+def _report_render_progress(
+    stage: RenderStage, percent: int | None = None, *, enabled: bool = True,
+) -> None:
+    if not enabled:
+        return
+    print(render_progress_line(stage=stage, percent=percent), flush=True)
+
+
+def run_reaper(
+    host: "ReaperHost", rpp_path: Path, out_flac: Path, *,
+    normalize: bool = False, report_progress: bool = False,
+) -> None:
     """Render to an isolated destination and publish only a fresh, readable FLAC."""
     import soundfile as sf
 
@@ -948,7 +962,8 @@ def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path, *, normalize:
                                 suffix=".rpp", delete_on_close=False) as job:
             job.write("\n".join([*serialize(project), ""]))
             job.close()
-            _invoke_reaper(host, Path(job.name))
+            _invoke_reaper(host, Path(job.name), report_progress=report_progress)
+        _report_render_progress("finalising", enabled=report_progress)
         assert staged.is_file() and staged.stat().st_size > 0, (
             f"REAPER produced no fresh FLAC for {out_flac}; check the project's render settings")
         audio = sf.info(staged)
@@ -959,16 +974,20 @@ def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path, *, normalize:
     logger.info("rendered %s", out_flac)
 
 
-def _invoke_reaper(host: "ReaperHost", rpp_path: Path) -> None:
+def _invoke_reaper(host: "ReaperHost", rpp_path: Path, *, report_progress: bool) -> None:
     """Invoke REAPER on its own desktop on Windows."""
     reaper_exe: Path = Path(host.executable)
     assert reaper_exe.exists(), (
         f"REAPER not found at {reaper_exe}; fix reaper.yaml executable / install path")
     cmd: list[str] = [str(reaper_exe), *host.launch_flags, host.render_verb, str(rpp_path)]
     logger.info("rendering: %s", " ".join(cmd))
+    report: Callable[[int], None] | None = None
+    if report_progress:
+        _report_render_progress("rendering")
+        report = partial(_report_render_progress, "rendering")
     returncode: int = (
-        run_on_hidden_desktop(cmd=cmd, timeout_s=_RENDER_TIMEOUT_S) if sys.platform == "win32"
-        else subprocess.run(cmd, check=False).returncode)
+        run_on_hidden_desktop(cmd=cmd, timeout_s=_RENDER_TIMEOUT_S, report=report)
+        if sys.platform == "win32" else subprocess.run(cmd, check=False).returncode)
     assert returncode == 0, f"REAPER exited {returncode}; the render may have failed"
 
 
@@ -1008,9 +1027,12 @@ def main() -> None:
                              "moving-CC and arm-presence rules. The foreign-arm and patch "
                              "rules always run, and a velocity voice (harpsichord, organ, "
                              "recorder) never needs it")
+    parser.add_argument("--report-progress", action="store_true",
+                        help="emit structured render progress for Composer")
     add_retired_target(parser)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    _report_render_progress("preparing", enabled=args.report_progress)
 
     assert args.mid or args.genre, "give --mid or --genre to render"
     # Every render plays through a consort (the --template clone-one route was deleted,
@@ -1110,6 +1132,7 @@ def main() -> None:
         current = consort_key(host=host, consort_name=consort_name, binding=binding,
                               consort_mix=consort_mix, temperament=temperament)
         if not path.is_file() or key_difference(read_certificate(path, consort=owner).key, current):
+            _report_render_progress("certifying", enabled=args.report_progress)
             logger.info("Measuring the local %s temperament certificate in REAPER. THIS WILL TAKE A MOMENT...", owner)
             assert certify_host(host, consort_name, consort_layout, binding, consort_mix, certificate_dir) == 0, (
                 f"The REAPER probe failed for {owner}. See its measured readings at {path}.")
@@ -1117,7 +1140,8 @@ def main() -> None:
     assert_render_in_temperament(
         host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix, consort_layout=consort_layout, certificate_dir=certificate_dir,
         project=project, temperament=temperament)
-    run_reaper(host, rpp_path, out_flac, normalize=not args.no_normalize)
+    run_reaper(host, rpp_path, out_flac, normalize=not args.no_normalize,
+               report_progress=args.report_progress)
 
 
 if __name__ == "__main__":

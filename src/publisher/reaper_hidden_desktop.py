@@ -18,7 +18,11 @@ Windows only, by construction: a desktop is a Win32 object. The caller decides t
 import ctypes
 import os
 import subprocess
+import time
+from collections.abc import Callable
 from ctypes import wintypes
+
+from publisher.reaper_dialog_progress import ReaperDialogProgress
 
 # Access to the new desktop for the process started on it (DESKTOP_* rights, all of them).
 _GENERIC_ALL: int = 0x10000000
@@ -27,6 +31,7 @@ _WAIT_TIMEOUT: int = 0x00000102
 _MS_PER_S: int = 1000
 # The exit code a render killed for over-running is recorded under.
 _KILLED_EXIT_CODE: int = 1
+_PROGRESS_POLL_MS: int = 200
 
 
 class _StartupInfo(ctypes.Structure):
@@ -76,16 +81,41 @@ def _start(kernel32: ctypes.WinDLL, cmd: list[str], desktop_name: str) -> _Proce
     return process
 
 
-def run_on_hidden_desktop(*, cmd: list[str], timeout_s: int) -> int:
+def _wait_with_progress(
+    *, kernel32: ctypes.WinDLL, process: _ProcessInformation, timeout_s: int,
+    observer: ReaperDialogProgress, report: Callable[[int], None],
+) -> int:
+    deadline = time.monotonic() + timeout_s
+    last: int | None = None
+    while (remaining_ms := int((deadline - time.monotonic()) * _MS_PER_S)) > 0:
+        waited = kernel32.WaitForSingleObject(process.hProcess, min(remaining_ms, _PROGRESS_POLL_MS))
+        if waited != _WAIT_TIMEOUT:
+            return int(waited)
+        percent = observer.percentage()
+        if percent is not None and percent != last:
+            report(percent)
+            last = percent
+    return int(kernel32.WaitForSingleObject(process.hProcess, 0))
+
+
+def run_on_hidden_desktop(
+    *, cmd: list[str], timeout_s: int, report: Callable[[int], None] | None = None,
+) -> int:
     """Run *cmd* on a desktop created for it, wait for it to exit, and return its exit code. A process
     still running after *timeout_s* is killed and refused: on a hidden desktop that is a modal dialog
-    no one can see, never a render that is merely slow."""
+    no one can see, never a render that is merely slow. When requested, report readings
+    from this REAPER process's render dialog while waiting for it to exit."""
     user32, kernel32 = _win32()
     desktop_name: str = f"serenda-render-{os.getpid()}"
     desktop = user32.CreateDesktopW(desktop_name, None, None, 0, _GENERIC_ALL, None)
     assert desktop, f"could not create a hidden desktop (Win32 error {ctypes.get_last_error()})"
     process: _ProcessInformation = _start(kernel32, cmd, desktop_name)
-    waited: int = kernel32.WaitForSingleObject(process.hProcess, timeout_s * _MS_PER_S)
+    if report is None:
+        waited = kernel32.WaitForSingleObject(process.hProcess, timeout_s * _MS_PER_S)
+    else:
+        observer = ReaperDialogProgress(user32=user32, desktop=desktop, process_id=process.dwProcessId)
+        waited = _wait_with_progress(kernel32=kernel32, process=process, timeout_s=timeout_s,
+                                     observer=observer, report=report)
     if waited == _WAIT_TIMEOUT:
         kernel32.TerminateProcess(process.hProcess, _KILLED_EXIT_CODE)
     code = wintypes.DWORD()

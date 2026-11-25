@@ -466,7 +466,10 @@ consort-less fallback: the `--template` clone-one route was deleted (operator ru
   open the `.rpp` in REAPER by hand to see it. The FLAC is written at 24 bits (`reaper.yaml` `render_format`, operator 2026-09-16 --
   a render leaves REAPER quiet, peaks near −19 dBFS, so the meter reading about −25 dB is expected); a
   LUFS-I loudness normalise to −23 LUFS is applied post-render
-  (`--no-normalize` to skip). REAPER writes a staging file; a fresh, readable FLAC replaces the requested destination only after normalization succeeds. The limiter uses an estimated true-peak ceiling of -0.5 dBTP.
+  (`--no-normalize` to skip). For a first Play in Composer with Humanise on, the piano roll
+  shows the current preparation stage, elapsed time and live percentage when the REAPER dialog exposes it.
+  The finalising stage covers the FLAC post-processing and loading it for playback.
+  REAPER writes a staging file; a fresh, readable FLAC replaces the requested destination only after normalization succeeds. The limiter uses an estimated true-peak ceiling of -0.5 dBTP.
 - **`reaper_render.py` can also self-compose** (`--genre/--seed/--key`) instead of
   `--mid`, but for an audition compose first (so the mechanical `.mid`/`.trace`/
   `.pdf` match) and render the `.human.mid` it produced.

@@ -14,6 +14,7 @@ from composer_inputs import ROOT, compose_brief
 from composer_audition import launch_audition
 from composer_run_folders import reserve_run_folder
 from output.musicxml_file import read_mxl_document
+from publisher.render_progress import split_render_progress
 
 RUNS = ROOT / "output" / "composer"
 UPLOADS = RUNS / "uploads"
@@ -98,8 +99,11 @@ class Jobs:
         folder = self.folders[run]
         status = process.poll()
         log = (folder / f"{kind}.log").read_text(encoding="utf-8", errors="replace")
-        return {"log": log, "status": status,
-                "files": sorted({p.suffix[1:] for p in folder.iterdir()} & ARTIFACTS)}
+        result: dict = {"log": log, "status": status,
+                        "files": sorted({p.suffix[1:] for p in folder.iterdir()} & ARTIFACTS)}
+        if kind == "audition":
+            result["log"], result["render"] = split_render_progress(log)
+        return result
 
 
 def artifact(folder: Path, item: str) -> tuple[bytes, str] | None:

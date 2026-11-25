@@ -17,7 +17,8 @@ def launch_audition(folder: Path, previous: subprocess.Popen | None) -> subproce
     brief = read_yaml(Path(str(midi).removesuffix(".human.mid") + ".brief"))
     audio = folder / "audition" / "performance.flac"
     command = [sys.executable, "-u", str(ROOT / "tools" / "reaper_render.py"),
-               "--mid", str(midi), "--consort", brief["consort"], "--out", str(audio)]
+               "--mid", str(midi), "--consort", brief["consort"], "--out", str(audio),
+               "--report-progress"]
     if brief.get("consort_layout"):
         command.extend(("--consort-layout", brief["consort_layout"]))
     with (folder / "audition.log").open("wb") as log:
