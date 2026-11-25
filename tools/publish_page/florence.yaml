@@ -21,6 +21,14 @@ names:
   Capriccio and Fugue: Capriccio et fugue
   Essercizio: Essercizio
   Standard prelude: Prélude de référence
+  Cello Prelude: Prélude pour violoncelle
+  Chaconne: Chaconne
+  Chromatic Fantasia: Fantaisie chromatique
+  Partite: Partita
+  Sonata Solo: Sonate pour instrument seul
+  Trio: Trio
+  Trio Sonata: Sonate en trio
+  Voluntary: Voluntary
 consorts:
   Harpsichord: clavecin
   Clavichord: clavicorde
@@ -30,6 +38,14 @@ consorts:
   Wind trio: trio à vent
   Organ trio: orgue à deux claviers et pédalier
   Piano: piano
+  Cello: violoncelle
+  Flute pair cello: deux flûtes et violoncelle
+  Flute violin viol bass: flûte, violon et basse de viole
+  Harp: harpe
+  Recorder quartet: quatuor de flûtes à bec
+  Recorders viol: flûtes à bec et viole
+  Trumpet organ: trompette et orgue
+  Violin: violon
 notes:
   C: do
   D: ré
