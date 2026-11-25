@@ -1,7 +1,7 @@
 formation: trumpet_organ
 occasions: [voluntary]
 reverb_room: organ
-accompanying_keyboard_db: -10.5
+accompanying_keyboard_db: -12.5
 voices:
 - index: 0
   part: soprano

@@ -14,7 +14,7 @@ The [production renderer](../../tools/reaper_render.py) routes eligible notes to
 
 The portable trumpet mapping uses the measured patch's CC1 crossfade start of 64 for both layer bounds. The stock VPO archive starts these crossfades at 32.
 
-In the trumpet-and-organ voluntary, the calibrated dry trumpet measured -37.3 LUFS against -27.0 LUFS from the organ in seed 6246. The trumpet bus gains 6 dB and the organ's accompaniment seat drops a further 4.5 dB, correcting the relative level. The portable natural trumpet can use A3 through C6. C6 is the patch's highest sampled key and A3 is the first D-series partial within the sampled compass.
+In the trumpet-and-organ voluntary, the calibrated dry trumpet measured -37.3 LUFS against -27.0 LUFS from the organ in seed 6246. The trumpet bus gains 6 dB and the organ's accompaniment seat drops a further 4.5 dB, correcting the relative level. The organ was then lowered a further 2 dB at the operator's request. The portable natural trumpet can use A3 through C6. C6 is the patch's highest sampled key and A3 is the first D-series partial within the sampled compass.
 
 Fixed-registration organ playback uses the regulated, tempered patch at its static voice seat. Applying the measured long-note gains intermittently to neighboring gates would introduce artificial level changes, so organ playback bypasses per-note gain lanes. The organ calibration measurements are retained as data. For instruments that use calibrated lanes, the role envelope is applied once on their common voice bus.
 
