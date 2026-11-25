@@ -374,7 +374,7 @@ suite/partita.
 
 ```
 python tools/reaper_render.py --mid output/.../piece.human.mid \
-    --consort florence --out mix.flac
+    --consort recorders_viol --out mix.flac
 ```
 
 ### Compose then render in one shot (skip publish)

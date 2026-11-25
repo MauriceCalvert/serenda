@@ -11,7 +11,7 @@ renders via `reaper.exe -renderproject`, which renders and exits on its own.
 
     # render an existing multitrack .mid through a consort:
     python tools/reaper_render.py --mid output/.../florence.human.mid \
-        --consort florence --out mix.flac
+        --consort recorders_viol --out mix.flac
 
     # or compose first, then render:
     python tools/reaper_render.py \
@@ -1044,7 +1044,8 @@ def main() -> None:
     voice_count: int = (
         resolved.voice_count if resolved is not None
         else len(_voice_tracks(mid)))
-    from mix.consort_layouts import resolve_layout
+    from mix.consort_layouts import canonical_consort_name, resolve_layout
+    consort_name = canonical_consort_name(consort_name)
     requested_layout = resolved.consort_layout if resolved is not None else args.consort_layout
     consort_layout, _ = resolve_layout(consort_name, voice_count=voice_count, layout=requested_layout)
     binding, consort_mix = load_consort(consort_name, voice_count=voice_count, layout=consort_layout)

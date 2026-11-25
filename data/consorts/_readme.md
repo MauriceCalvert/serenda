@@ -105,7 +105,7 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `wind_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
 | `organ / trio` (manual I, manual II, pedal: three one-part bodies on one three-actuator organ, none a keyboard) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | fixed registration / no duck |
 | `recorder_quartet` (consort_4: soprano, alto, tenor, great bass -- four bodies, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | fixed registration / no duck |
-| `florence` (consort_4: soprano, alto, bass recorder, bass viol -- four bodies, 2026-10-03) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | fixed registration / no duck |
+| `recorders_viol` (consort_4: soprano, alto, bass recorder, bass viol -- four bodies, 2026-10-03) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | fixed registration / no duck |
 | `harpsichord / four_duo` (keyboard_duo_4: TWO harpsichords, two parts each; keyboards only, so no accompanist, 2026-10-03) | -0.5 / -0.5 / +0.5 / +0.5 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harpsichord / four_hands` (keyboard_4_hands: ONE harpsichordist, two hands, every vertical within reach; one keyboard body spread by register, S1; 2026-10-03) | +0.35 / +0.12 / -0.12 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -6 | hands `harpsichord_lute`; flute never ducks |
@@ -216,7 +216,7 @@ loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape i
   pitch, however many notes later that comes -- `exordium_played_length._connection_fill`). From 2026-09-15
   to 2026-09-17 a fill above 1 was refused (finding #0382: one temperament bend per voice channel
   could not tune two sounding notes); the temperament is tuned into the patch since #0469 and the
-  operator lifted the cap. The sustained consorts sat at 1.02 (florence 1.15) until 2026-09-15
+  operator lifted the cap. The sustained consorts sat at 1.02 (recorders_viol 1.15) until 2026-09-15
   and are at 1.0 now. Absent -> the instrument's own `default_fill`.
 - `articulation` -- optional map `{label: {fill, velocity_boost}}` (same shape as an instrument
   mix's `articulation`, same `(0, 2]` fill bound): per-label fill overrides for ducked notes. Each label is validated

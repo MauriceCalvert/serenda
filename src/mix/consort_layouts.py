@@ -8,7 +8,13 @@ class IncompatibleConsortLayout(AssertionError):
     """The requested layout or voice count does not match this consort."""
 
 
+def canonical_consort_name(name: str) -> str:
+    """Resolve the historical consort name used in saved briefs."""
+    return "recorders_viol" if name == "florence" else name
+
+
 def consort_document(name: str) -> dict:
+    name = canonical_consort_name(name)
     assert name not in {"", ".", ".."} and not {"/", chr(92)}.intersection(name), (
         f"Choose a canonical consort name, got {name!r}.")
     path = CONSORTS_DIR / f"{name}.yaml"
@@ -45,7 +51,8 @@ def select_layout(data: dict, *, name: str, voice_count: int | None, layout: str
 
 
 def certificate_owner(name: str, layout: str | None) -> str:
-    return f"{name}--{layout}" if layout else name
+    owner = canonical_consort_name(name)
+    return f"{owner}--{layout}" if layout else owner
 
 
 def resolve_layout(name: str, *, voice_count: int | None = None, layout: str | None = None) -> tuple[str | None, dict]:

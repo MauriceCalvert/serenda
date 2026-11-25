@@ -124,11 +124,14 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
 
     assert_not_declared_in_genre_file(genre_file=genre_file, genre_path_name=genre_path.name)
 
-    merged: dict = {**genre_file, **brief}
+    from mix.consort_layouts import canonical_consort_name, resolve_layout
+    merged: dict = {
+        key: canonical_consort_name(value) if key == "consort" and isinstance(value, str) else value
+        for key, value in {**genre_file, **brief}.items()
+    }
     if "consort" in brief and brief["consort"] != genre_file.get("consort") and "consort_layout" not in brief:
         merged.pop("consort_layout", None)
     if "voice_counts" in genre_file and "voice_count" in brief and "consort_layout" not in brief:
-        from mix.consort_layouts import resolve_layout
         default_layout = merged.get("consort_layout")
         if default_layout is not None:
             _, layout = resolve_layout(merged["consort"], layout=default_layout)

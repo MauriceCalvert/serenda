@@ -16,6 +16,7 @@ from composer_subject_actions import subject_pin, subject_request, with_library_
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
 from mix.consort import load_consort
+from mix.consort_layouts import canonical_consort_name
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from composer_tune_frame import tune_frame
 
@@ -41,6 +42,8 @@ def resolve_input(data: dict) -> dict:
     brief = {key: value for key, value in data.items() if key in BRIEF_KEYS and value not in (None, "")}
     if isinstance(brief.get("genre"), str):
         brief["genre"] = public_genre_name(brief["genre"])
+    if isinstance(brief.get("consort"), str):
+        brief["consort"] = canonical_consort_name(brief["consort"])
     assert brief.get("genre") in genres(), "Choose an enabled genre."
     affect = brief.get("affect")
     assert affect is None or isinstance(affect, str) and affect in affect_options(), "Choose an available Affekt."

@@ -10,7 +10,7 @@ A005-boundary contract: the two return values share no object, so a render field
 can never reach the planner.
 """
 from pathlib import Path
-from mix.consort_layouts import resolve_layout
+from mix.consort_layouts import canonical_consort_name, resolve_layout
 
 from common.constants import HUMANISATION_PROFILES_DIR, INSTRUMENTS_DIR, _ROOT
 from common.domain_formation import Formation
@@ -106,7 +106,7 @@ def _load_consort_object(name: str, *, voice_count: int, layout: str | None = No
 
 def _parse_consort(name: str, *, voice_count: int | None = None, layout: str | None = None) -> Consort:
     _, data = resolve_layout(name, voice_count=voice_count, layout=layout)
-    return build_consort(data=data, name=name)
+    return build_consort(data=data, name=canonical_consort_name(name))
 
 
 def consort_voice_count(name: str, *, voice_count: int | None = None, layout: str | None = None) -> int:

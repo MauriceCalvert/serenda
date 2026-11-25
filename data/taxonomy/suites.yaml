@@ -42,7 +42,7 @@ suites:
   # leaping G-A-D opening instead, so the two 6/8 movements are distinct tunes, not
   # one melody at two speeds (operator ear, 2026-07-07).
   florence:
-    consort: florence
+    consort: recorders_viol
     movements:
       - {genre: allemande,  tempo: 112}
       - {genre: sarabande,  tempo: 100}
