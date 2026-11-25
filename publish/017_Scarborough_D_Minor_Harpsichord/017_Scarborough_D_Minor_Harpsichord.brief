@@ -1,7 +1,7 @@
 affect: Freude
 answer_interval: 8
 answer_key_path: null
-archetype: scalar
+archetype: triadic
 avoid_subjects: []
 base_subdivision: 8
 bass_drone: false
@@ -60,7 +60,7 @@ opening_cell: []
 opening_degree: 1
 opening_octave: 4
 plan_models: ''
-playback_tempo_bpm: 110
+playback_tempo_bpm: 100
 pseudo_third_voice: false
 realizer: legacy
 register_slice: ''
@@ -72,7 +72,7 @@ schedule_mold: null
 schedule_r: null
 schedule_type: ''
 scope: short
-seed: 1029
+seed: 3264
 stretto: none
 subject_key_path:
 - Dm
@@ -87,6 +87,6 @@ tempo_term: Allegro
 texture: ''
 thematic_voices: 2
 title: Partite
-tune: scarborough4
+tune: scarborough
 voice_count: 2
 walk_grammar: ''
