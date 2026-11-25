@@ -52,6 +52,6 @@ def _pair_faults(*, va: int, vb: int, a: list[Note], b: list[Note],
             faults.append(PieceFault(
                 kind=KIND, onset=t1, voices=(va, vb),
                 detail=(f"{midi(x0)}/{midi(y0)} -> {midi(x1)}/{midi(y1)}: two voices move together a second (or "
-                        f"seventh) apart into another (Bach: median 0 per 100 notes in the four-voice WTC fugues)"),
+                        f"seventh) apart into another"),
             ))
     return faults
