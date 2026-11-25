@@ -72,7 +72,7 @@ def publish_work(*, staging: Path, work_name: str, movements: tuple[WorkMovement
                              composer=PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on))
     compile_pdf(ly_path=ly, out_pdf=Path(f"{staged}.pdf"))
     _idx, bundle = allocate_bundle(lambda idx: naming.piece_stem(index=idx, genre=title, home_key=home_key,
-                                                                 mode=mode, title=title), publish_dir, index=index)
+                                                                 mode=mode, consort=consort, title=title), publish_dir, index=index)
     rehome(staging, bundle, work_name, bundle.name)
     _logger.info("published %s: %d movements", bundle.name, len(book))
     return bundle

@@ -636,7 +636,7 @@ through this same publish procedure, then exits 1 unless the bundle's `.note` eq
 folder's byte for byte, so it never ships a different piece under that name. The `.human.mid`
 and FLAC are re-humanised at the publish condition (0.4).
 
-- Writes `publish/NNN_Title_Key_Mode_Ensemble/` (auto-indexed; `--index N` to force
+- Writes `publish/NNN_Title_Key_Mode_Consort/` (including for explicitly titled pieces) (auto-indexed; `--index N` to force
   a slot, refuses to overwrite). Bundle (ten files by default, nine with `--no-video`; a declared allow-list —
   `publish._BUNDLE_SUFFIXES`): `.note`, `.formation` (the FORMATION line `tools/bob_sheet.py`
   reads beside a published multi-part `.note`, §5), `.lines` (only where the piece writes one, §1 and §5

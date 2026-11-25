@@ -44,17 +44,12 @@ def piece_stem(
 ) -> str:
     """The folder-and-artifact stem, e.g. ``001_Prelude_D_Major``. When the piece
     names an consort it is appended -- ``005_Minuet_D_Major_Florence`` -- so two
-    renders of the SAME piece through different consorts get distinct bundles. An
-    explicit `title` (genre YAML) supersedes the genre string AND the consort
-    suffix -- ``009_Goldberg_Aria_G_Major`` -- the operator's human name for a
-    genre whose registry key is not the piece's title."""
+    renders of the SAME piece through different consorts get distinct bundles. An explicit `title` supplies the piece name while the consort suffix still identifies its scoring."""
     name: str = title if title else genre.capitalize()
     stem: str = (
         f"{index:0{_INDEX_PAD}d}_{name}_"
         f"{_key_root(home_key, mode)}_{mode.capitalize()}"
     )
-    if title:
-        return stem
     if not consort:
         return stem
     display = consort.capitalize()

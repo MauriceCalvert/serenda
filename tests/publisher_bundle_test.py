@@ -18,7 +18,7 @@ import pytest
 import yaml
 
 from brief import brief_dump
-from publisher import flac_tags, publish, render
+from publisher import flac_tags, naming, publish, render
 from tests.genre_fixture import a_composable_genre
 
 
@@ -217,3 +217,10 @@ def check_rehome_rejects_a_foreign_file(tmp_path: Path) -> None:
     (staging / "stray.txt").write_text("x", encoding="utf-8")   # not trace-named
     with pytest.raises(AssertionError, match="unexpected file"):
         publish.rehome(staging, bundle, trace, "001_Prelude_C_Major")
+
+
+def check_titled_bundle_keeps_the_consort_suffix() -> None:
+    assert naming.piece_stem(
+        index=1, genre="invention", title="Invention", home_key="F#m", mode="minor",
+        consort="harpsichord",
+    ) == "001_Invention_F#_Minor_Harpsichord"
