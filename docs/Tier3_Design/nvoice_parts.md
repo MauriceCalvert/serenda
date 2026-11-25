@@ -1793,7 +1793,7 @@ the M011 list and the site master added after `eb1b9396a`.
 - `MIDI_PROGRAM_HARPSICHORD` as the default GM program: K1. `gm_program` becomes REQUIRED in every instrument file
   and its four default sites are deleted (`driver_capability.py:66`, `driver_scoring.py:124`,
   `domain_instrument.py:51`, `exordium_buildmid.py:49`). The twelve files that declare none (clavichord, harp,
-  harpsichord, horn_natural, oboe, organ, piano, trumpet_natural, viol_tenor, viol_treble, viola, violone) are
+  harpsichord, horn_natural, oboe, organ, piano, trumpet, viol_tenor, viol_treble, viola, violone) are
   given `gm_program: 6` VERBATIM (K1's gate asserts every instrument file carries it), the value they render with today, so every `.mid` stays byte-identical (published 006,
   an organ piece, carries the harpsichord program today). The value is flagged as data debt in each file; a true GM
   program is a separate, declared render change.

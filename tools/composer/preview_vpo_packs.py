@@ -29,7 +29,7 @@ VPO = {
     "oboe": "Woodwinds/oboe-SOLO-PERF-KS-C2.sfz",
     "bassoon": "Woodwinds/bassoon-SOLO-PERF-KS-C6.sfz",
     "horn_natural": "Brass/french-horn-SOLO-PERF-KS-C6.sfz",
-    "trumpet_natural": "Brass/trumpet-SOLO-PERF-KS-C2.sfz",
+    "trumpet": "Brass/trumpet-SOLO-PERF-KS-C2.sfz",
     "violin": "Strings/1st-violin-SOLO-PERF-KS-C2.sfz",
     "viola": "Strings/viola-SOLO-PERF-KS-C2.sfz",
     "viol_treble": "Strings/viola-SOLO-PERF-KS-C2.sfz",

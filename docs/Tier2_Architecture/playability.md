@@ -56,7 +56,7 @@ Current inventory — the Baroque collection, grouped by family:
 | `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 60–91 | 1 |
 | `oboe.yaml` | `oboe` | `breath` | `monophonic` | 60–84 | 1 |
 | `bassoon.yaml` | `bassoon` | `breath` | `monophonic` | 34–69 | 1 |
-| `trumpet_natural.yaml` | `trumpet_natural` | `breath` | `monophonic` | 62–86 † | 1 |
+| `trumpet.yaml` | `trumpet` | `breath` | `monophonic` | 62–86 † | 1 |
 | `horn_natural.yaml` | `horn_natural` | `breath` | `monophonic` | 50–86 † | 1 |
 | `violin.yaml` | `violin` | `bow` | `strings` | 55–84 | 2 |
 | `viola.yaml` | `viola` | `bow` | `strings` | 48–81 | 2 |
@@ -352,7 +352,7 @@ the moment a genre names the consort, and the range of each scored instrument
 is then enforced per voice (§8, #0074). The rest of the
 collection — the violin family (`viola`, `cello`), the viol consort
 (`viol_treble` / `viol_tenor` / `viol_bass` / `violone`), the plucked `harp`,
-the unscored winds (the recorder family, `oboe`), the natural brass (`trumpet_natural`,
+the unscored winds (the recorder family, `oboe`), the natural brass (`trumpet`,
 `horn_natural`), and the other keyboards (`piano`, `clavichord`) — is a
 documented library no genre scores yet: each one's `range` would be live the
 moment a consort named it; everything past `range` (reach,

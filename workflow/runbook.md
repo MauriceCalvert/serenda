@@ -483,7 +483,7 @@ consort-less fallback: the `--template` clone-one route was deleted (operator ru
 - Bowed: `violin`, `viola`, `cello`, `viol_treble`, `viol_tenor`, `viol_bass`, `violone`.
 - Plucked: `harp`.
 - Winds: `recorder_{soprano,alto,tenor,bass}`, `flute_concert`, `oboe`, `bassoon`.
-- Natural brass: `horn_natural`, `trumpet_natural`.
+- Natural brass: `horn_natural`, `trumpet`.
 
 Listening condition: Werckmeister III, A4=415, harpsichord ensemble, reverb on. The
 temperament (`reaper.yaml` `tuning:`) is tuned into each voice's patch by `reaper_render`: every

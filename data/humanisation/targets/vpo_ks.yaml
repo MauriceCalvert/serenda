@@ -1,6 +1,6 @@
 # Virtual Playing Orchestra (VPO) -- the SOLO-PERF-KS keyswitch patches (render_target spec 2):
 # violin, viola, viol_treble, viol_tenor, viol_bass, violone, flute_concert, oboe, bassoon,
-# horn_natural, trumpet_natural (each data/humanisation/mix/<stem>.yaml names this target).
+# horn_natural, trumpet (each data/humanisation/mix/<stem>.yaml names this target).
 #   - dynamic = CC1: the patch sets gain_cc1 + amp_veltrack=60 (the horn and trumpet also
 #     crossfade on CC1), so the performance dynamic curve MUST ride CC1 or the instrument sits
 #     dead-flat at its resting set_cc1=64.

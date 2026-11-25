@@ -85,7 +85,7 @@ fx_sources:
   bassoon:          "src/publisher/fx_sources/bassoon.rpp"          # VPO Woodwinds/bassoon-SOLO-PERF-KS-C6
   # -- natural brass --
   horn_natural:     "src/publisher/fx_sources/horn_natural.rpp"     # VPO Brass/french-horn-SOLO-PERF-KS-C6 (natural-horn proxy)
-  trumpet_natural:  "src/publisher/fx_sources/trumpet_natural.rpp"  # VPO Brass/trumpet-SOLO-PERF-KS-C2 (natural-trumpet proxy)
+  trumpet:  "src/publisher/fx_sources/trumpet.rpp"  # VPO Brass/trumpet-SOLO-PERF-KS-C2 (natural-trumpet proxy)
 # reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ) -- the DEFAULT room,
 # used by any consort that names no `reverb_room:`. null disables reverb (per-voice
 # `send` is then ignored). A repo-relative path is resolved against the repo root

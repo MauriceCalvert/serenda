@@ -15,7 +15,7 @@
 # Transposing (in D) but authored at concert (sounding) pitch
 # (playability.md §6).
 
-name: trumpet_natural
+name: trumpet
 label: natural trumpet          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
 
 # General MIDI trumpet, zero-based.

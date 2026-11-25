@@ -9,7 +9,7 @@ brass is rejected (the Phase-2 trumpet drop-in the seam is shaped for).
 
 Phase 1 carries NO consumer: every chromatic body and the keyboard yield
 `playable_pitches is None`, so the engraved corpus is unchanged. The reject
-fixture exercises the seam through `trumpet_natural.yaml` so the set path is
+fixture exercises the seam through `trumpet.yaml` so the set path is
 proven even though no genre scores brass yet.
 """
 
@@ -68,7 +68,7 @@ def check_harmonics_fundamental_flows_into_playable_pitches() -> None:
     # `Instrument` and yields a sparse pitch SET, and an in-compass off-series
     # pitch is rejected by the built capability -- a trumpet is a set-constructor
     # drop-in, no generator-interface change.
-    trumpet: Instrument = a_lines_scoring(stems=("trumpet_natural",)).assignments[0]
+    trumpet: Instrument = a_lines_scoring(stems=("trumpet",)).assignments[0]
     assert trumpet.harmonics_fundamental == 38
     series: frozenset[int] | None = trumpet.playable_pitches()
     assert series is not None and len(series) >= 8

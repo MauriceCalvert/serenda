@@ -56,7 +56,7 @@ _MONOPHONIC_WINDS = (
     "recorder_tenor", "recorder_bass", "recorder_great_bass",
     "flute_concert", "oboe",
     "bassoon",
-    "trumpet_natural", "horn_natural",
+    "trumpet", "horn_natural",
 )
 _PLUCKED = ("harp",)  # a plucked polyphonic span unit
 _KEYBOARDS = ("harpsichord", "organ", "clavichord", "piano")  # two-hand span
@@ -433,7 +433,7 @@ def check_natural_harmonics_densen_for_a_lower_fundamental() -> None:
 
 
 def check_shipped_natural_brass_carry_the_harmonic_lock() -> None:
-    for stem in ("trumpet_natural", "horn_natural"):
+    for stem in ("trumpet", "horn_natural"):
         act = load_instrument_reach(INSTRUMENTS_DIR / f"{stem}.yaml").actuators[0]
         assert act.harmonics is not None and act.harmonics, stem
         # Every chromatic instrument leaves it None (the common case).
@@ -442,7 +442,7 @@ def check_shipped_natural_brass_carry_the_harmonic_lock() -> None:
 
 
 def check_harmonic_veto_passes_a_partial_and_blocks_an_off_series_pitch() -> None:
-    trumpet = load_instrument_reach(INSTRUMENTS_DIR / "trumpet_natural.yaml").actuators[0]
+    trumpet = load_instrument_reach(INSTRUMENTS_DIR / "trumpet.yaml").actuators[0]
     assert harmonic_veto(pitch=72, actuator=trumpet) is None   # C5, partial 7
     reason = harmonic_veto(pitch=79, actuator=trumpet)         # G5, off-series
     assert reason is not None and "harmonic series" in reason, reason
@@ -459,7 +459,7 @@ def check_natural_brass_actuator_cannot_hold_an_off_series_pitch() -> None:
     # parallel to its range check. (A single note's playability is owned by the
     # per-note harmonic_veto, so body_can_hold short-circuits one pitch to True
     # by design, #0074 -- the actuator-level can_hold is where the lock bites.)
-    act = load_instrument_reach(INSTRUMENTS_DIR / "trumpet_natural.yaml").actuators[0]
+    act = load_instrument_reach(INSTRUMENTS_DIR / "trumpet.yaml").actuators[0]
     assert act.can_hold((74,))        # D5, partial 8 -- playable
     assert not act.can_hold((75,))    # Eb5, off-series -- unplayable
 

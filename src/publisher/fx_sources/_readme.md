@@ -22,7 +22,7 @@ authoring procedure.
   `recorder_bass.rpp` repointed by `tools/fix_rpp_sample_paths.py` at the generated
   `Baroque Bass Recorder - Sustain (down to key 48).sfz` copy, whose keys 48-52 play the F3 sample
   transposed down (`tools/extend_sfz_compass.py`; R4, 2026-10-02 night)).
-- **Brass** — `trumpet_natural.rpp`, `horn_natural.rpp` (valveless: the harmonic-series lock in
+- **Brass** — `trumpet.rpp`, `horn_natural.rpp` (valveless: the harmonic-series lock in
   `playability/` exists for these).
 - `reverb_bus.rpp` — the shared convolution room, on by default.
 - `ir/` — the impulse response that room uses.

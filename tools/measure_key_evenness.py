@@ -88,7 +88,7 @@ _DECAYING: frozenset[str] = frozenset({"harpsichord", "harpsichord_lute", "clavi
 _SUSTAINED: frozenset[str] = frozenset({
     "organ", "violin", "viola", "cello", "viol_treble", "viol_tenor", "viol_bass", "violone",
     "recorder_soprano", "recorder_alto", "recorder_tenor", "recorder_bass", "recorder_great_bass", "flute_concert",
-    "oboe", "bassoon", "horn_natural", "trumpet_natural"})
+    "oboe", "bassoon", "horn_natural", "trumpet"})
 _SILENT_TRIGGERS: frozenset[str] = frozenset({"release", "release_key", "legato"})
 # A region's CC condition: its range (loccN / hiccN) or the crossfade point below or above which
 # it is silent (xfin_loccN / xfout_hiccN).
