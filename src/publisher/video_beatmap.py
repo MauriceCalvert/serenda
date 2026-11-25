@@ -149,12 +149,15 @@ def write_beatmap(*, mid: Path, human_mid: Path, out: Path) -> None:
     out.write_text("\n".join(beatmap_lines(anchors, end)) + "\n", encoding="utf-8")
 
 
-def assert_same_timeline(*, mid: Path, lilypond_midi: Path) -> None:
+def assert_same_timeline(*, mid: Path, lilypond_midi: Path,
+                         ornament_attacks: frozenset[Fraction] | set[Fraction] = frozenset()) -> None:
     """Refuse a video whose engraving does not keep the score's time: LilyPond's MIDI of the ``.ly``
     must start notes at exactly the quarters the bundle's ``.mid`` does, or the beatmap (built on
-    the ``.mid``) would re-time the wrong beats."""
+    the ``.mid``) would re-time the wrong beats. Subtract only the extra attacks explicitly
+    realised from written ornament signs. They still contribute to the performance beatmap."""
     ours: set[Fraction] = {q for _c, _p, q in score_onsets(mid)[0]}
     theirs: set[Fraction] = {q for _c, _p, q in score_onsets(lilypond_midi, serenda=False)[0]}
+    ours -= ornament_attacks
     assert ours == theirs, (
         f"the engraving's MIDI and the .mid disagree on onsets: only in the .mid "
         f"{sorted(ours - theirs)[:5]}, only in LilyPond's {sorted(theirs - ours)[:5]} -- the .ly does not "

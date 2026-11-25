@@ -159,6 +159,16 @@ def check_same_timeline_admits_the_engraving_and_rejects_a_moved_onset(tmp_path:
         video_beatmap.assert_same_timeline(mid=mid, lilypond_midi=_score(tmp_path, moved, "moved.midi"))
 
 
+def check_signed_ornament_attacks_do_not_change_the_written_timeline(tmp_path: Path) -> None:
+    attack = Fraction(25, 8)
+    performed = _SCORE + ((0, 79, float(attack), 3.25),)
+    mid = _score(tmp_path, performed)
+    engraved = _score(tmp_path, _SCORE, "ly.midi")
+    video_beatmap.assert_same_timeline(mid=mid, lilypond_midi=engraved, ornament_attacks={attack})
+    with pytest.raises(AssertionError, match="disagree on onsets"):
+        video_beatmap.assert_same_timeline(mid=mid, lilypond_midi=engraved, ornament_attacks={Fraction(13, 4)})
+
+
 # --------------------------------------------------------------------------- #
 # The letterbox
 # --------------------------------------------------------------------------- #
@@ -211,9 +221,9 @@ def check_video_with_publish_and_no_video_are_admitted() -> None:
     assert_video_request(video=False, publish=False)
 
 
-def check_video_is_off_unless_asked_for() -> None:
+def check_video_parser_leaves_the_default_to_publish_workflow() -> None:
     genre = a_composable_genre()
-    assert _build_parser().parse_args(["--genre", genre]).video is False
+    assert _build_parser().parse_args(["--genre", genre]).video is None
     assert _build_parser().parse_args(["--genre", genre, "--publish", "--video"]).video is True
 
 

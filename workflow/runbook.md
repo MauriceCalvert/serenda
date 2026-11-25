@@ -658,7 +658,8 @@ and FLAC are re-humanised at the publish condition (0.4).
   through the `imageio-ffmpeg` binary and the installed LilyPond (TiMidity++ is not needed).
   **When asked for, a video failure REFUSES the publish** (no bundle is written, as for a
   PDF/LilyPond failure; never a silent skip): a beatmap whose `.mid` and `.human.mid` disagree,
-  an engraving whose LilyPond MIDI does not keep the `.mid`'s onsets, a video running longer than
+  an engraving whose LilyPond MIDI disagrees with the written onsets in the `.mid` (the beatmap
+  still includes the sounded attacks of written ornaments), a video running longer than
   the FLAC. It adds a few minutes to a publish (`publisher/score_video.py`).
 - Annotate defaults **OFF** for publish (clean urtext); `--annotate` re-enables a
   self-describing published PDF.

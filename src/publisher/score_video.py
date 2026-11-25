@@ -21,11 +21,13 @@ import os
 import subprocess
 import sys
 import tempfile
+from fractions import Fraction
 from pathlib import Path
 
 import imageio_ffmpeg
 
-from common.constants import VIDEO_HEIGHT_PX, VIDEO_WIDTH_PX
+from common.constants import QUARTERS_PER_WHOLE, VIDEO_HEIGHT_PX, VIDEO_WIDTH_PX
+from output.ornament_realise import realise_ornaments
 from output.pdf_compile import find_lilypond
 from publisher import score_pdf, video_beatmap, video_letterbox
 
@@ -56,7 +58,12 @@ def render_video(
                              composed_on=composed_on, annotate=annotate, midi=True)
         video_beatmap.write_beatmap(mid=mid, human_mid=human_mid, out=work / f"{_LY}.beatmap")
         _run_ly2video(work=work, audio=flac, ffmpeg=ffmpeg)
-        video_beatmap.assert_same_timeline(mid=mid, lilypond_midi=work / f"{_LY}.lilypond.midi")
+        written = {Fraction(note.onset) * QUARTERS_PER_WHOLE for note in result.notes}
+        sounded = realise_ornaments(notes=result.notes, grid=result.plan.harmonic_grid)
+        ornament_attacks = {Fraction(note.onset) * QUARTERS_PER_WHOLE for note in sounded} - written
+        video_beatmap.assert_same_timeline(
+            mid=mid, lilypond_midi=work / f"{_LY}.lilypond.midi", ornament_attacks=ornament_attacks,
+        )
         crop: tuple[int, int, int, int] = video_letterbox.detect_crop(ffmpeg=ffmpeg, video=work / "notes.avi")
         band: tuple[int, int] = video_letterbox.score_band(crop)
         _logger.info("score video %s: band %s -> letterbox top %d height %d", out.name, crop, *band)
