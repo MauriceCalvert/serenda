@@ -1,0 +1,103 @@
+affect: Freude
+answer_interval: 5
+answer_key_path: null
+archetype: scalar
+avoid_subjects: []
+base_subdivision: 16
+bass_drone: false
+body_bars_range:
+- 75
+- 116
+body_max_root_run: 2
+borrow_mine: ''
+cadence_vocabulary: ''
+canon_spec: null
+carry_interior_cadence: true
+cell_kind: figure
+cell_source: mined
+closing_episode_bars: 0
+confirm_key_seams: false
+consort: harpsichord
+consort_layout: two_hands
+continuous_flow: false
+contract: swap_dialogue
+deploy_exchange: []
+deploy_mirror_stretto: false
+development_keys: 0
+device_grammar: ''
+draw_chord_quality: false
+draw_offset: 0
+drawn_subject: null
+engrave_metre: null
+engrave_solo: false
+episode_idiom: ''
+episode_sequences: ''
+exordium: standard_exposition
+figure_family: arpeggio
+final_family: authentic
+form: periodic
+genre: essercizio
+ground_degrees:
+- 1
+- 4
+- 5
+- 1
+harmonic_rhythm: bar
+home_key: F
+humanisation_intensity: 0.4
+idiom: chordal
+implied_polyphony: false
+intricacy: ordinary
+inversion_distances:
+- 7
+invertible: true
+lead_strategy: round_robin
+line_engine: ''
+metre:
+- 3
+- 8
+mode: major
+occasion: essercizio
+opening_cell: []
+opening_degree: 1
+opening_octave: 4
+ornamentation: ornate
+plan_models: scarlatti_binary
+playback_tempo_bpm: 104
+pseudo_third_voice: false
+realizer: legacy
+register_slice: ''
+restatement_variation: ''
+rhythmic_archetype: running
+schedule_bars: null
+schedule_lambda: 1.0
+schedule_mold: null
+schedule_r: null
+schedule_type: ''
+scope: medium
+seed: 8949
+stretto: none
+subject_key_path:
+- F
+- C
+- F
+subject_length_bars: 2
+subject_library: committed
+subject_modulates: false
+subject_rhythm_source: inventions
+subject_stem: null
+surface:
+  accompaniment: beat_bass
+  deployment: sequence_head
+  grip: lockstep
+  register: two_voice
+  rhythm: figure_cells
+  voicing: voice_led_veto
+tempo_bpm: 104
+tempo_term: Moderato
+texture: ''
+thematic_voices: 2
+title: Essercizio
+tune: null
+voice_count: 2
+walk_grammar: ''

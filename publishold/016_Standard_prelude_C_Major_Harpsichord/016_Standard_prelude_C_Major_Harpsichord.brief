@@ -1,7 +1,0 @@
-bars: 16
-consort: harpsichord
-genre: standard_prelude
-home_key: C
-publisher: tools/standard_prelude.py --publish
-source_score: docs/Tier3_Design/ornament_audition/standard_prelude.ly
-tempo_bpm: 80
