@@ -197,6 +197,7 @@ function update() {
   subjectBrowser.update();
   $("render").disabled ||= !$("humanise").checked;
   $("play").disabled = busy || !ready;
+  $("publish").disabled = busy || !ready;
   $("roll-play").disabled = busy || !ready;
   $("seek").disabled = busy || !ready;
 }
@@ -509,6 +510,29 @@ async function compose() {
   } catch (error) { message(error.message); }
   finally { busy = false; update(); }
 }
+async function publish() {
+  busy = true;
+  update();
+  message("Starting standalone publisher...");
+  try {
+    const job = await api("/publish", {run});
+    let previous;
+    for (;;) {
+      const progress = await api("/"+job.run+"/publish");
+      if (progress.log !== previous && progress.log) {
+        message(progress.log, false);
+        previous = progress.log;
+      }
+      if (progress.status !== null) {
+        if (progress.status !== 0)
+          message((progress.log || "")+"\nPublish exited with status "+progress.status+".", false);
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve,350));
+    }
+  } catch (error) { message(error.message); }
+  finally { busy = false; update(); }
+}
 async function openAudition(id) {
   const progress = await api("/" + id + "/compose");
   if (progress.status !== 0 || !progress.files.includes("note")) throw new Error("This audition is unavailable. Compose a piece to start a new audition.");
@@ -575,6 +599,7 @@ function formatTime(seconds) {
 }
 action("compose","Compose","Run the production composer with the current brief and show its progress in Messages.",compose);
 action("play","Play","Open the piano roll and play the completed composition.",() => { activate("piano"); playRoll(0); });
+action("publish","Publish","Publish this run through the standalone publisher, with PDF and video.",publish);
 help($("roll-play"),"Start or stop the MIDI preview.");
 help($("seek"),"Move the playback position within the piece.");
 const divider = $("divider");

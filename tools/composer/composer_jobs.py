@@ -52,6 +52,7 @@ class Jobs:
         self.processes: dict[tuple[str, str], subprocess.Popen] = {}
         self.folders: dict[str, Path] = {}
         self.audition_lock = Lock()
+        self.publish_lock = Lock()
 
     def compose(self, data: dict) -> str:
         brief, title = compose_brief(data, UPLOADS)
@@ -65,6 +66,21 @@ class Jobs:
         self.processes[run, "compose"] = launch(options, folder)
         self.folders[run] = folder
         return run
+
+    def publish(self, run: str) -> None:
+        with self.publish_lock:
+            composed = self.processes.get((run, "compose"))
+            assert composed is not None and composed.poll() == 0, "Compose a piece first."
+            previous = self.processes.get((run, "publish"))
+            assert previous is None or previous.poll() not in {0, None}, "This run already has a publish job."
+            folder = self.folders[run]
+            assert dashboard(folder)[1] == 0, "Publishing requires a checker-clean composition."
+            assert any(folder.glob("*.human.mid")), "Compose with Humanise enabled before publishing."
+            command = [sys.executable, "-u", str(ROOT / "tools" / "publish_folder.py"), str(folder)]
+            with (folder / "publish.log").open("wb") as log:
+                self.processes[run, "publish"] = subprocess.Popen(
+                    command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+                    env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 
     def audition(self, run: str) -> None:
         with self.audition_lock:
