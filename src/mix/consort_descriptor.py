@@ -144,6 +144,7 @@ class Consort:
     voices: tuple[ConsortVoice, ...]
     balance: Balance
     reverb_room: str | None = None
+    accompanying_keyboard_db: float | None = None
 
     def __post_init__(self) -> None:
         assert self.voices, f"consort {self.name!r}: must name at least one voice"
@@ -156,12 +157,11 @@ class Consort:
             f"absent, got {self.reverb_room!r}"
         )
         indices: list[int] = [v.index for v in self.voices]
-        expected: list[int] = list(range(len(self.voices)))
-        assert sorted(indices) == expected, (
+        assert sorted(indices) == list(range(len(self.voices))), (
             f"consort {self.name!r}: voice indices {sorted(indices)} are not "
             f"exactly 0..{len(self.voices) - 1} each once (a gap or duplicate)"
         )
-        assert indices == expected, (
+        assert indices == sorted(indices), (
             f"consort {self.name!r}: voices must be listed in index order "
             f"0..{len(self.voices) - 1}, got {indices}"
         )
@@ -265,4 +265,5 @@ def build_consort(data: dict, name: str) -> Consort:
         voices=tuple(sorted(voices, key=lambda voice: voice.index)),
         balance=_build_balance(data.get("balance", {}), name),
         reverb_room=None if raw_room is None else str(raw_room),
+        accompanying_keyboard_db=data.get("accompanying_keyboard_db"),
     )

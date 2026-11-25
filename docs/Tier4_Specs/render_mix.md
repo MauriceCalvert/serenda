@@ -822,7 +822,7 @@ solo (single-actuator) bodies:
   (`accompanying_registration` in `data/humanisation/mix/<mix>.yaml`: `harpsichord` -> `harpsichord_lute`);
   a mix declaring none keeps its mix. The declaration is render data, beside the mix it lightens, not in
   the compose-side instrument file (A005).
-- **B2** every keyboard voice's level is its seat (rule K) plus `accompanying_keyboard_db` (data,
+- **B2** a measured consort may override the house cut via its own `accompanying_keyboard_db`. Every keyboard voice's level is its seat (rule K) plus `accompanying_keyboard_db` (data,
   **-6 dB**): both hands `0 -> -6` (the left hand went `-3 -> -9` while rule K's seat was `-3`). Since 2026-09-18 that seat is the WHOLE
   relief while a soloist leads — §4.3's `min` sees the hand is already further back than the duck
   depth and leaves its ride flat, where it used to stack a second `-3` to `-9 / -12`.

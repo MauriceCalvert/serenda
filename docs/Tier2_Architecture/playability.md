@@ -221,7 +221,7 @@ that series is unplayable. The optional actuator field declares it:
 
 ```yaml
 - name: breath
-  range: [62, 86]
+  range: [57, 84]
   max_simultaneous: 1
   harmonics_fundamental: 38   # concert MIDI of the 1st partial (D2 for a D trumpet)
   reach:

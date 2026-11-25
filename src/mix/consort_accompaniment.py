@@ -79,6 +79,9 @@ def _voice_mix(consort: Consort, voice: ConsortVoice, accompanies: bool) -> Inst
 def _voice_level(consort: Consort, index: int, seat: float, accompanies: bool) -> float:
     """B2: the voice's seat, under by the accompaniment step when it accompanies."""
     under: float = load_house_balance().accompanying_keyboard_db
+    if consort.accompanying_keyboard_db is not None:
+        under = consort.accompanying_keyboard_db
+        assert DUCK_DB_MIN <= under <= 0.0, "accompanying_keyboard_db must be a cut within the mix envelope"
     level: float = seat + (under if accompanies else 0.0)
     assert level >= DUCK_DB_MIN, (
         f"consort {consort.name!r} voice {index}: its seat {seat} dB with the "

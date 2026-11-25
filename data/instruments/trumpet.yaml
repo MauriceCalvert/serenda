@@ -8,7 +8,7 @@
 # fixed pitch SET (diatonic high in the clarino register, gapped below), not
 # a chromatic compass. `harmonics_fundamental` (#0106) declares that lock: the
 # 8' D trumpet's fundamental is D2 (38), so the partials within `range`
-# [62,86] are the playable set (partials 4-16: D4 F#4 A4 ... C#6 D6). The
+# [57,84] are the sampled playable set (A3 through C6). The
 # `harmonic_veto` enforces it; a generator scoring this must write ON the
 # series. Phrase exchange filters its carrier's pitches against this set.
 #
@@ -23,7 +23,7 @@ gm_program: 56
 
 actuators:
   - name: breath
-    range: [62, 86]
+    range: [57, 84]
     max_simultaneous: 1
     requires_rest: true
     breath_unit: "3/2"

@@ -1,12 +1,15 @@
 formation: trumpet_organ
 occasions: [voluntary]
 reverb_room: organ
+accompanying_keyboard_db: -10.5
 voices:
 - index: 0
   part: soprano
   instrument: trumpet
   profile: trumpet
   mix: trumpet
+  # Dry calibrated Voluntary stems measured trumpet -37.3, organ -27.0 LUFS.
+  level_db: 6.0
   send: 0.25
 - index: 1
   part: alto
