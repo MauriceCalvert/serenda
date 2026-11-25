@@ -432,7 +432,7 @@ figure_rhythm   ::= schema: "figure_rhythm"
                     min_section_bars: INT                 # >= 1
                     opening: STRING                       # one of the treatments
                     treatments: {NAME: treatment}+        # >= 2, file order is the draw order
-treatment       ::= weight: INT                           # > 0
+treatment       ::= weight: INT                           # >= 0; 0 = opening only, never drawn
                     [beats: {BEAT: [VALUE+]}]             # absent = the cell as drawn; each list fills its BEAT
 BEAT            ::= "3/8" | "1/4" | ...                   # theory.metre.beat_length of the piece's metre
 VALUE           ::= a VALID_DURATIONS fraction string     # e.g. "1/16", "3/16"

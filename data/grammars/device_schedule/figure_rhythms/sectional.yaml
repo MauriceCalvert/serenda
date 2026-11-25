@@ -20,31 +20,48 @@
 #   simple one). Each beat of the cell keeps as many notes as the pattern has values and plays them in its rhythm:
 #   the beat's first and last notes always stay, and the passing tones go first (planner.cell_beat_rhythm). A cell
 #   whose beat holds fewer notes than the pattern cannot carry it. `as_drawn` (no `beats`) is the cell itself.
-# * Every pattern keeps a sixteenth, so the running currency (and with it every currency ruling) holds.
+# * A treatment of weight 0 is never DRAWN: it plays only as the opening. The running cell opens the piece and
+#   does not come back, so every later section is audibly another rhythm.
+# * The figure's currency may change (eighths in place of sixteenths): the one currency authority is
+#   `planner.peer_rhythm_source.serves_figure`, which refuses a currency only over a moving-peer dialogue span.
+#
+# REVISED 2026-11-25, same day (operator on the first version: "bass has rhythmic variety. soprano hasn't"). The
+# first vocabulary required every pattern to keep a sixteenth and let `as_drawn` return by weight: the soprano
+# stayed 88% sixteenths (300 of 340 notes, 96% before), and the plain cell came back for b16-20. The weights now
+# favour the patterns that change the surface most.
 schema: figure_rhythm
 name: sectional
 min_section_bars: 4
 opening: as_drawn
 treatments:
   as_drawn:
-    weight: 2
-  long_head:          # eighth, then running sixteenths
+    weight: 0
+  eighths:            # three eighths a beat (simple: two)
     weight: 3
+    beats:
+      "3/8": [1/8, 1/8, 1/8]
+      "1/4": [1/8, 1/8]
+  dotted:             # the dotted lilt: dotted eighth, sixteenth, eighth (simple: dotted eighth, sixteenth)
+    weight: 3
+    beats:
+      "3/8": [3/16, 1/16, 1/8]
+      "1/4": [3/16, 1/16]
+  trochee:            # quarter, eighth: the compound beat's long-short swing
+    weight: 2
+    beats:
+      "3/8": [1/4, 1/8]
+  snap:               # the short-long: sixteenth-eighth twice / sixteenth, dotted eighth
+    weight: 2
+    beats:
+      "3/8": [1/16, 1/8, 1/16, 1/8]
+      "1/4": [1/16, 3/16]
+  long_head:          # eighth, then running sixteenths
+    weight: 1
     beats:
       "3/8": [1/8, 1/16, 1/16, 1/16, 1/16]
       "1/4": [1/8, 1/16, 1/16]
   long_tail:          # running sixteenths into an eighth
-    weight: 3
+    weight: 1
     beats:
       "3/8": [1/16, 1/16, 1/16, 1/16, 1/8]
       "1/4": [1/16, 1/16, 1/8]
-  dotted:             # the dotted lilt: dotted eighth, sixteenth, eighth (simple: dotted eighth, sixteenth)
-    weight: 2
-    beats:
-      "3/8": [3/16, 1/16, 1/8]
-      "1/4": [3/16, 1/16]
-  snap:               # the short-long: sixteenth-eighth twice / sixteenth, dotted eighth
-    weight: 1
-    beats:
-      "3/8": [1/16, 1/8, 1/16, 1/8]
-      "1/4": [1/16, 3/16]

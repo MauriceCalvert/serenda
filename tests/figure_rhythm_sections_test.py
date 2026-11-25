@@ -109,8 +109,19 @@ def check_the_loader_refuses_a_path_for_a_name(name: str):
         load_mod._load(name=name)
 
 
-def check_the_domain_refuses_a_zero_weight():
+def check_the_domain_refuses_a_negative_weight_and_too_few_drawable():
     with pytest.raises(AssertionError):
+        FigureRhythmTreatment(name="a", weight=-1, beats=None)
+    with pytest.raises(AssertionError):   # one drawable treatment besides the opening cannot avoid a repeat
         FigureRhythmGrammar(name="g", min_section_bars=1, opening="a", treatments=(
             FigureRhythmTreatment(name="a", weight=0, beats=None),
             FigureRhythmTreatment(name="b", weight=1, beats={_BEAT: (_BEAT,)})))
+
+
+def check_the_opening_cell_never_returns_when_its_weight_is_zero():
+    blocks = [(1 + 4 * k, 4, "x") for k in range(6)]
+    spans = [_span(start=s, bars=n) for s, n, _d in blocks]
+    for seed in range(20):
+        out = stamp_figure_rhythm(spans=spans, blocks=blocks, grammar="sectional", metre=(9, 8), seed=seed,
+                                  grid=_grid(bars=24))
+        assert out[0].spun_cell == _HEAD and all(s.spun_cell != _HEAD for s in out[1:]), seed

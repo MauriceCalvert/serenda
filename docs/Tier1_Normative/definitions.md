@@ -896,7 +896,8 @@ A preset's optional `figure_rhythm` names the running figure's SECTIONAL RHYTHM 
 (`data/grammars/device_schedule/figure_rhythms/`, `planner.figure_rhythm_sections`): `leaping_bass_2v` names `sectional`,
 the other two none. The device walk's blocks group into sections of at least `min_section_bars`. The first section
 states the cell as `opening`. Each later section draws, by weight, one treatment the head cell can carry, never the
-cell the previous section played. A treatment is one beat of note values: each beat of the cell keeps that many
+cell the previous section played; a weight-0 treatment plays only as the opening (`sectional` opens on the cell as
+drawn and never returns to it). The currency may change wherever `serves_figure` admits it. A treatment is one beat of note values: each beat of the cell keeps that many
 notes, its first and last always and its passing tones dropped first, and plays them in that rhythm
 (`planner.cell_beat_rhythm`).
 
