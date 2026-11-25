@@ -9,7 +9,9 @@ is enforced here, on the whole file, before anything reads a value:
     passage), and they are counted by PIECE -- two passages of one movement are one witness (B2);
   * a record names witnesses from two or more pieces (a law n/n, or a pool option with two witnesses of its
     own), or it opens a `door:` -- `sentence` (a listener sentence the operator adopted, its `clause:` quoted
-    verbatim from the ruling) or `provisional` -- tagged with the ruling that admitted it (`ruled:`);
+    verbatim from the ruling), `provisional`, or `ruling` (a value the operator admitted by a ruling on ADMISSION
+    itself, violin_prelude.md S13.10: a length inside the family's range, a figure the slice's rules generate) --
+    tagged with the ruling that admitted it (`ruled:`);
   * every ruling a record cites is quoted in the file's own `rulings:` header with its date;
   * no mapping anywhere carries a `min`, `max` or `band` key: a band at tiny n lands in the empty middle
     of a bimodal family (S4), so a quantity is a law, a pool option or a sentence, never a range.
@@ -28,7 +30,7 @@ _VALUE = "value"
 _PROVENANCE = frozenset({"witnesses", "door", "ruled", "clause"})
 _RECORD = _PROVENANCE | {_VALUE, "weak", "note"}
 _SENTENCE = "sentence"
-_DOORS = (_SENTENCE, "provisional")
+_DOORS = (_SENTENCE, "provisional", "ruling")
 _WITNESSES = 2                              # a law or a pool option needs witnesses from two pieces (S6.3)
 _PIECE = re.compile(r"BWV \d+/\d+")          # a witness's movement, `BWV nnnn/m`: the unit a witness counts in
 _RULINGS = "rulings"

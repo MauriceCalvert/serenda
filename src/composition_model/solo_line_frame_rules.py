@@ -23,7 +23,9 @@ that bar to two different degrees. The keys a section may leave out (`opens`, `k
 REGIONS a section may open are the frame's `keys` records by name: `home` one record mapping each mode to its
 itinerary label, every other key one record per mode. The MIDDLE pool (`pools.middle`, per mode, drawn after the
 head) names in each option the optional sections a draw keeps; a slice stating none draws one empty option in
-each mode, so every section sounds (G11). `pedal_holds` is MANDATORY: one walk-hold rule per `pedals` record, every
+each mode, so every section sounds (G11). The LENGTHS pool (`pools.lengths`, drawn after the middle,
+`violin_prelude.md` S13.10) lists each pooled length record's bar counts; a slice stating none keeps every
+section's one value. `pedal_holds` is MANDATORY: one walk-hold rule per `pedals` record, every
 pedal named and no other key (L031), each one of `solo_line_frame_keys.PEDAL_HOLDS` (`cello_prelude_passage.md`
 S12). The SURFACE half of `passages.yaml` -- the grain, the
 figures, the re-fits, the head, the summit and the last bar -- is `solo_line_passage_rules.surface_rules`,
@@ -53,6 +55,7 @@ _SECTION_STATES = frozenset({"role", "arch", "bars", "timing", "applied", "ancho
 _SECTION_KEYS = _SECTION_STATES | {"opens", "keeps", "pedal", "passage", "bass", "gesture"}
 _PEDAL_KEYS = frozenset({"degree", "changes_harmony", "block", "holds_apex"})
 _MIDDLE = ("pools", "middle")      # the optional sections a draw keeps, per mode; a slice may state no such pool
+_LENGTHS = ("pools", "lengths")    # each pooled length record's bar counts (S13.10); a slice may state none
 _PROSE = "note"                    # the one key a pool block may carry beside its per-mode lists
 _DEPARTURE_BASS = frozenset({"near", "member"})
 
@@ -82,7 +85,8 @@ def load_frame_rules(*, slice_name: str) -> FrameRules:
         span=value_of(doc=frame, path=("span",), where=where),
         sections=_sections(frame=frame, where=where), pedal_holds=dict(holds),
         passages=_passage_rules(slice_name=slice_name),
-        surface=surface_rules(slice_name=slice_name, metres=metres))
+        surface=surface_rules(slice_name=slice_name, metres=metres),
+        lengths=_lengths(frame=frame, where=where))
     assert type(rules.apex_above) is int and type(rules.span) is int and all(
         type(h) is int and h >= 1 for heads in rules.heads.values() for h in heads) and all(
         len(m) == 2 and all(type(n) is int and n >= 1 for n in m) for m in rules.metres), (
@@ -135,6 +139,7 @@ def _sections(*, frame: dict, where: str) -> tuple[FrameSection, ...]:
             + f", not one of NUMERALS {NUMERALS} -- state that record's degree as a numeral")
         out.append(FrameSection(
             role=s["role"], arch=s["arch"], bars=None if s["bars"] == _HEAD else named("lengths", s["bars"]),
+            length=None if s["bars"] == _HEAD else str(s["bars"]),
             timings=tuple(s["timing"]), opens=s.get("opens"), anchor=degree["anchor"], lands=degree["lands"],
             keeps=degree["keeps"],
             pedal=None if pedal is None else _pedal(name=pedal, value=named("pedals", pedal), where=where),
@@ -154,6 +159,16 @@ def _middles(*, frame: dict, where: str) -> dict[str, tuple[tuple[str, ...], ...
         f"{where}: `pools.middle` lists each mode's options, exactly {list(MODES)}, each option's value a list of "
         f"section roles; got {block!r}")
     return {mode: tuple(tuple(o) for o in pool) for mode, pool in pools.items()}
+
+
+def _lengths(*, frame: dict, where: str) -> dict[str, tuple[int, ...]]:
+    """The LENGTHS pool (violin_prelude.md S13.10): each pooled length record's bar counts in the file's order;
+    none where the slice states no `pools.lengths`, so every section keeps its record's one value."""
+    if _LENGTHS[1] not in at(doc=frame, path=_LENGTHS[:1], where=where):
+        return {}
+    block = at(doc=frame, path=_LENGTHS, where=where)
+    assert isinstance(block, dict), f"{where}: `pools.lengths` maps each pooled length record to its options"
+    return {name: _options(doc=frame, path=(*_LENGTHS, name), where=where) for name in block if name != _PROSE}
 
 
 def _keys(*, frame: dict, where: str) -> dict[str, dict[str, str]]:

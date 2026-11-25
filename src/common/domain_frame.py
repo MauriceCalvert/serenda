@@ -32,12 +32,17 @@ MODES = ("major", "minor")
 FIGURES = ("fall", "pin")          # a held broken chord over its bass; a pin against a walking voice
 PIN_KINDS = ("open", "stopped")
 SIDES = ("below", "above")         # where a pin passage's walker lies, against its pin
+# A drawn figure (violin_prelude.md S13.10): (section role, its kind -- `fall` or a pin kind -- and its cycle, one
+# tuple of rank names per beat). Typed here as plain tuples: `common.domain_passage_rules` imports this module.
+DrawnFigure = tuple[str, str, tuple[tuple[str, ...], ...]]
 
 
 @dataclass(frozen=True)
 class FrameDraw:
     """The key-free frame: `middle` the optional sections the draw keeps, `roles` the sections in the order they
-    sound, each with its bars."""
+    sound, each with its bars. `lengths` are the bar counts the draw gave each pooled length record, and `figures`
+    each passage section's drawn cycle, a pin section's one per pin kind (S13.10); both empty where the slice pools
+    none, and the surface then sounds the slice's fixed figures."""
     slice_name: str
     seed:       int
     metre:      tuple[int, int]
@@ -46,6 +51,14 @@ class FrameDraw:
     timing:     str
     middle:     tuple[str, ...]
     roles:      tuple[tuple[str, int], ...]
+    lengths:    tuple[tuple[str, int], ...] = ()
+    figures:    tuple[DrawnFigure, ...] = ()
+
+    def figure(self, *, role: str, kind: str) -> tuple[tuple[str, ...], ...] | None:
+        """The cycle drawn for `role` as `kind`, or None where the draw drew none."""
+        found = [cycle for r, k, cycle in self.figures if (r, k) == (role, kind)]
+        assert len(found) <= 1, f"a frame draw holds one {kind} figure for {role!r}, got {found}"
+        return found[0] if found else None
 
     def __post_init__(self) -> None:
         assert self.mode in MODES, f"a frame draw's mode is one of {MODES}, got {self.mode!r}"

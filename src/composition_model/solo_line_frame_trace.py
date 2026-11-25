@@ -20,7 +20,8 @@ def draw_line(*, draw: FrameDraw) -> str:
     """The `L1 Frame draw` line."""
     return (f"L1 Frame draw: {draw.slice_name} seed {draw.seed} {draw.mode}, {draw.metre[0]}/{draw.metre[1]}, "
             f"timing {draw.timing}, head {draw.head}; " + " | ".join(f"{role} {bars}" for role, bars in draw.roles)
-            + f"; {draw.bars} bars")
+            + f"; {draw.bars} bars"
+            + ("" if not draw.lengths else "; lengths " + ", ".join(f"{n} {b}" for n, b in draw.lengths)))
 
 
 def placed_lines(*, plan: FramePlan) -> list[str]:
@@ -34,7 +35,9 @@ def placed_lines(*, plan: FramePlan) -> list[str]:
             f"{p.degree} {_bars(p.first_bar, p.last_bar)}" + (" block" if p.block else "")
             + (" apex" if p.holds_apex else "") for p in walk.pedals),
         "L1 Frame passages: " + " | ".join(_passage(passage) for passage in plan.passages),
-    ]
+    ] + ([] if not plan.draw.figures else [
+        "L1 Frame figures: " + " | ".join(
+            f"{role} {kind} " + " ".join("-".join(beat) for beat in cycle) for role, kind, cycle in plan.draw.figures)])
 
 
 def _passage(passage: Passage) -> str:

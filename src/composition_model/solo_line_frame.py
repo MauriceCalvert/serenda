@@ -7,9 +7,11 @@
 The DRAW is key-free and draws everything the piece's frame decides by chance: the metre, the departure's
 timing (from the mode's own pool), the head's length (from the drawn metre's own pool, `cello_prelude_passage.md`
 S5.4 G3) and the MIDDLE (from the mode's middle pool, G11: which optional sections sound; a slice stating no
-middle pool draws its one empty option). Each pool is drawn whole, by one `choice` over its options in the file's
-order, with no weights, from ONE salted stream consumed in the order metre -> timing -> head -> middle -- append a
-draw after these, never insert one, or every seed's frame changes (the middle was APPENDED, so no seed's metre,
+middle pool draws its one empty option), then the LENGTHS (one per pooled length record) and last each passage
+section's FIGURE (`solo_line_figure_pool.drawn_figures`; both `violin_prelude.md` S13.10). Each pool is drawn whole,
+by one `choice` over its options in the file's order, with no weights, from ONE salted stream consumed in the order
+metre -> timing -> head -> middle -> lengths -> figures -- append a draw after these, never insert one, or every
+seed's frame changes (the middle, the lengths and the figures were APPENDED, so no seed's metre,
 timing or head moved). The sections then follow from the rules: those the drawn timing admits, less the optional
 sections the drawn middle does not keep, each with its length (the head and the return take the drawn head
 length). `frame_draw` is that assembly without the chance, which a census reads for a
@@ -33,6 +35,7 @@ from dataclasses import replace
 from functools import lru_cache
 
 from common.domain_frame import FIGURES, MODES, FrameDraw, FramePlan
+from composition_model.solo_line_figure_pool import drawn_figures
 from composition_model.solo_line_frame_keys import coordinates, placement, walk_guards
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_view import frame_view, section_spans
@@ -56,22 +59,30 @@ def drawn_frame(*, slice_name: str, seed: int, mode: str) -> FrameDraw:
     timing = rng.choice(rules.timings[mode])
     head = rng.choice(rules.heads[metre])
     middle = rng.choice(rules.middles[mode])        # APPENDED after the head: insert nothing before it
-    return frame_draw(slice_name=slice_name, seed=seed, mode=mode, metre=metre, timing=timing, head=head,
-                      middle=middle)
+    lengths = tuple((name, rng.choice(pool)) for name, pool in rules.lengths.items())   # APPENDED (S13.10)
+    draw = frame_draw(slice_name=slice_name, seed=seed, mode=mode, metre=metre, timing=timing, head=head,
+                      middle=middle, lengths=lengths)
+    figures = drawn_figures(rules=rules, metre=draw.metre, roles=draw.roles, rng=rng)  # APPENDED last (S13.10)
+    return replace(draw, figures=figures)
 
 
 def frame_draw(*, slice_name: str, seed: int, mode: str, metre: tuple[int, int], timing: str, head: int,
-               middle: tuple[str, ...]) -> FrameDraw:
+               middle: tuple[str, ...], lengths: tuple[tuple[str, int], ...] = ()) -> FrameDraw:
     """The frame the rules give for these pool choices: the sections `timing` admits, less the optional ones (a
-    role some option of the mode's middle pool names) the drawn `middle` does not keep, with their bars."""
+    role some option of the mode's middle pool names) the drawn `middle` does not keep, with their bars -- a
+    pooled length record's drawn bar count where `lengths` names one, its one value otherwise."""
     rules = load_frame_rules(slice_name=slice_name)
     assert tuple(middle) in rules.middles[mode], (
         f"{slice_name}: the middle {tuple(middle)} is not an option of the {mode} middle pool {rules.middles[mode]}")
+    drawn = dict(lengths)
+    assert all(name in rules.lengths and bars in rules.lengths[name] for name, bars in drawn.items()), (
+        f"{slice_name}: the lengths {drawn} are not options of the lengths pool {dict(rules.lengths)}")
     optional = {role for option in rules.middles[mode] for role in option}
     return FrameDraw(slice_name=slice_name, seed=seed, metre=tuple(metre), mode=mode, head=head, timing=timing,
-                     middle=tuple(middle), roles=tuple((s.role, head if s.bars is None else s.bars)
-                                                       for s in rules.sections if timing in s.timings
-                                                       and (s.role not in optional or s.role in middle)))
+                     middle=tuple(middle), lengths=tuple(lengths),
+                     roles=tuple((s.role, head if s.bars is None else drawn.get(s.length, s.bars))
+                                 for s in rules.sections if timing in s.timings
+                                 and (s.role not in optional or s.role in middle)))
 
 
 @lru_cache(maxsize=None)

@@ -2,7 +2,8 @@
 S11.3-S11.5, S11.9; `cello_prelude_passage.md` S5.4).
 
 Every bar of a placed frame is written by what covers it (`bar_parts`): its section's GESTURE, or its PASSAGE,
-whose figure -- the one the slice states for the draw's metre (G1) -- is laid over its ranks once they are
+whose figure -- the cycle the draw drew for that section where the slice generates its own (`violin_prelude.md`
+S13.10), else the one the slice states for the draw's metre (G1) -- is laid over its ranks once they are
 re-fitted to the bar's chord from the bar before by the slice's passage rules (`solo_line_passage_ranks`: the
 other rank's rule, a fall's spacing and its `fall` voicing, the departure bass's entry); a passage's first bar
 enters afresh. The RANK STATE a bar hands the next is its own ranks and the STRANDS the piece's fall bars have
@@ -90,11 +91,13 @@ def bar_surface(*, plan: FramePlan, rules: FrameRules, part: BarPart, members: f
                                member=rules.passages.departure_member, fall=rules.passages.fall, before=held,
                                heard=_barred(plan=plan, rules=rules, passage=passage, first=held is None, heard=heard))
         kept = heard | {voicing[1:]} if FALL_REFITS[rules.surface.fall_refit] else heard
-        return laid(cycle=rules.surface.fall[plan.draw.metre], ranks=fall_ranks(voicing=voicing)), (voicing, kept)
+        cycle = plan.draw.figure(role=passage.role, kind=_FALL) or rules.surface.fall[plan.draw.metre]
+        return laid(cycle=cycle, ranks=fall_ranks(voicing=voicing)), (voicing, kept)
     other = other_rank(members=members, passage=passage, bar=part.bar, floor=plan.compass[0], apex=plan.apex,
                        other=rules.passages.other, before=held)
-    return laid(cycle=rules.surface.pins[passage.pin_kind][plan.draw.metre],
-                ranks=pin_ranks(passage=passage, bar=part.bar, other=other)), (other, heard)
+    cycle = (plan.draw.figure(role=passage.role, kind=passage.pin_kind)
+             or rules.surface.pins[passage.pin_kind][plan.draw.metre])
+    return laid(cycle=cycle, ranks=pin_ranks(passage=passage, bar=part.bar, other=other)), (other, heard)
 
 
 def _barred(*, plan: FramePlan, rules: FrameRules, passage: Passage, first: bool,

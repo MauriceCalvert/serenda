@@ -29,7 +29,7 @@ from functools import lru_cache
 from typing import TypeVar
 
 from common.domain_frame import PIN_KINDS
-from common.domain_passage_rules import Cycle, HeadFigure, Metre, SurfaceRules
+from common.domain_passage_rules import Cycle, FigureRules, HeadFigure, Metre, SurfaceRules
 from composition_model.solo_line_frame_records import at, checked, value_of
 from composition_model.solo_line_passage_gesture import DOMINANT, RISE
 from composition_model.solo_line_passage_ranks import FALL_REFITS, HOLD
@@ -39,6 +39,7 @@ from theory.metre import bar_length, beat_length
 _PASSAGES = "passages.yaml"
 _PAIR = 2                           # a grain is [numerator, denominator]; a head note [member, steps]
 _NOTE = "note"                      # a table's prose beside its metre keys, which no generator reads
+_FIGURE_RULES = "figure_rules"      # the figures of the slice's own (S13.10); a slice may state none
 _T = TypeVar("_T")
 
 
@@ -61,7 +62,8 @@ def surface_rules(*, slice_name: str, metres: tuple[Metre, ...]) -> SurfaceRules
         heads=by_metre(doc=doc, path=("head",), metres=metres, where=where, read=_heads),
         summit_run=by_metre(doc=doc, path=("summit", "run"), metres=metres, where=where, read=value_of),
         resolution=value_of(doc=doc, path=("summit", "resolution"), where=where),
-        final=value_of(doc=doc, path=("final",), where=where))
+        final=value_of(doc=doc, path=("final",), where=where),
+        figure_rules=_figure_rules(doc=doc, where=where))
     assert (rules.other_refit, rules.resolution, rules.final) == (HOLD, DOMINANT, RISE) and (
             rules.fall_refit in FALL_REFITS), (
         f"{where}: refit.other is `{HOLD}`, refit.fall one of {sorted(FALL_REFITS)}, summit.resolution "
@@ -85,6 +87,19 @@ def by_metre(*, doc: dict, path: tuple[str, ...], metres: tuple[Metre, ...], whe
         f"{where}: `{'.'.join(path)}` states a record for exactly the metres the pool draws, {sorted(labels)}, each "
         f"under its label; got {stated!r} -- add the pool metre's missing key, or drop the key the pool does not draw")
     return {metre: read(doc=doc, path=path + (label,), where=where) for label, metre in labels.items()}
+
+
+def _figure_rules(*, doc: dict, where: str) -> FigureRules | None:
+    """The slice's figure-generation rules (S13.10), or None where it states no `figure_rules` record."""
+    if _FIGURE_RULES not in doc:
+        return None
+    raw = value_of(doc=doc, path=(_FIGURE_RULES,), where=where)
+    assert isinstance(raw, dict) and set(raw) == {"fall_classes", "pin_places"} and isinstance(
+        raw["fall_classes"], list) and isinstance(raw["pin_places"], list) and all(
+        isinstance(p, list) and all(type(n) is int for n in p) for p in raw["pin_places"]), (
+        f"{where}: figure_rules is {{fall_classes: [class, ...], pin_places: [[position, ...], ...]}}, got {raw!r}")
+    return FigureRules(fall_classes=tuple(raw["fall_classes"]),
+                       pin_places=tuple(tuple(p) for p in raw["pin_places"]))
 
 
 def _cycle(*, doc: dict, path: tuple[str, ...], where: str) -> Cycle:

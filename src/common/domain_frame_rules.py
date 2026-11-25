@@ -12,7 +12,7 @@ section sounds a passage or a gesture, never both; what the surface sounds is `S
 the loader's to hold to the values the engine implements; here they are carried as read.
 """
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from common.domain_frame import FIGURES, MODES, SIDES
 from common.domain_passage_rules import GESTURES, Metre, SurfaceRules
@@ -51,6 +51,9 @@ class FrameSection:
     bass:     str | None
     gesture:  str | None
     applied:  bool
+    # The `lengths` record `bars` came from (None for the drawn head), which the lengths POOL is keyed by
+    # (violin_prelude.md S13.10): sections naming one record share the length a draw gives it.
+    length:   str | None = None
 
     def __post_init__(self) -> None:
         assert self.bars is None or (type(self.bars) is int and self.bars >= 1), (
@@ -111,6 +114,9 @@ class FrameRules:
     pedal_holds: Mapping[str, str]
     passages:   PassageRules
     surface:    SurfaceRules
+    # The LENGTHS pool (violin_prelude.md S13.10): a length record's name -> every bar count a draw may give the
+    # sections naming it, in file order. Empty where the slice pools none: every section keeps its one value.
+    lengths:    Mapping[str, tuple[int, ...]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         assert {s.pedal.name for s in self.sections if s.pedal is not None} <= set(self.pedal_holds), (
@@ -152,3 +158,9 @@ class FrameRules:
             f"{self.slice_name}: a middle option names only sections of the frame that open no `{HOME}` region and "
             f"sound in every timing the pools draw ({sorted(drawn)}), so dropping one leaves the form whole; "
             f"{stray} are not such sections")
+        named = {s.length for s in self.sections} - {None}
+        assert set(self.lengths) <= named and all(
+            pool and all(type(n) is int and n >= 1 for n in pool) and len(set(pool)) == len(pool)
+            for pool in self.lengths.values()), (
+            f"{self.slice_name}: the lengths pool names only length records the sections use ({sorted(named)}), "
+            f"each with distinct whole bar counts >= 1; got {dict(self.lengths)}")

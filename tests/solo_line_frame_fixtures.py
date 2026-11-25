@@ -46,7 +46,7 @@ from common.constants import FULL_MIDI_RANGE
 from common.domain import FrameDraw, FramePlan
 from common.domain_frame import MODES
 from common.note_event import midi_name
-from composition_model.solo_line_frame import drawn_frame, placed_frame
+from composition_model.solo_line_frame import drawn_frame, frame_draw, placed_frame
 from composition_model.solo_line_frame_rules import load_frame_rules
 from composition_model.solo_line_frame_walk import ranks_hold
 from composition_model.solo_line_passage_engine import PassageEngine
@@ -420,19 +420,36 @@ def drawn_combination(draw: FrameDraw) -> Combination:
 
 
 def combination_draw(genre: PassageGenre, combination: Combination) -> FrameDraw:
-    """The draw of the lowest seed in the genre's sweep that takes this combination -- read from the draw alone, as a
-    pre-registration reads its seeds (S11.12)."""
+    """The BASE frame of the lowest seed in the genre's sweep that takes this combination -- read from the draw alone,
+    as a pre-registration reads its seeds (S11.12): its sections at their length records' one values, sounding the
+    slice's fixed figures. A slice that pools lengths and figures (violin_prelude.md S13.10) draws them after the
+    combination, so the census and the placements keep covering one frame per combination, the base one; the
+    pooled lengths and the drawn figures have their own tests (`solo_line_frame_pools_test`)."""
     seeds = genre.expected.seeds
     found = [d for d in (drawn_frame(slice_name=genre.slice, seed=s, mode=combination.mode) for s in seeds)
              if drawn_combination(d) == combination]
     assert found, f"no seed in {seeds} draws {combination}; widen the sweep"
-    return found[0]
+    d = found[0]
+    return frame_draw(slice_name=d.slice_name, seed=d.seed, mode=d.mode, metre=d.metre, timing=d.timing,
+                      head=d.head, middle=d.middle)
 
 
 def gate_placements(genre: PassageGenre) -> list[tuple[str, FrameDraw, FramePlan]]:
     """The gate placements: every combination of each gate key's mode, placed in that key, in that order."""
     return [(key, draw, place(genre, draw=draw, home_key=key)) for key in genre.expected.gate
             for draw in (combination_draw(genre, c) for c in combinations(genre) if c.mode == parse_key(key)[1])]
+
+
+def drawn_placements(genre: PassageGenre) -> list[tuple[str, FrameDraw, FramePlan]]:
+    """The gate placements with each combination's seed drawn WHOLE -- its pooled lengths and drawn figures
+    included (violin_prelude.md S13.10) -- and placed: the frame a compose of that seed sounds, so a test that
+    composes through the engine (which draws the frame from the brief's seed) reads the plan the line was written on.
+    For a slice that pools nothing it is the gate placements themselves."""
+    out = []
+    for key, base, _plan in gate_placements(genre):
+        draw = drawn_frame(slice_name=base.slice_name, seed=base.seed, mode=base.mode)
+        out.append((key, draw, place(genre, draw=draw, home_key=key)))
+    return out
 
 
 @functools.lru_cache(maxsize=None)

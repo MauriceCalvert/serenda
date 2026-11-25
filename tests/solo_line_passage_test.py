@@ -46,8 +46,8 @@ from composition_model.solo_line_passage import backstop
 from composition_model.solo_line_passage_gesture import head_bars, head_faults
 from composition_model.solo_line_frame_walk import realised_triad
 from tests.solo_line_frame_fixtures import (GENRES, Combination, PassageGenre, Registered, combination_draw,
-                                            declarers, declaring, each_genre, each_placement, gate_placements, place,
-                                            placement_of)
+                                            declarers, declaring, drawn_placements, each_genre, each_placement,
+                                            gate_placements, place, placement_of)
 from tests.solo_line_passage_fixtures import (FORM, EngineLine, compose_stream, engine_line, fixed_line, rules,
                                               scoring_of)
 from theory.harmony_scale import parse_key
@@ -59,7 +59,7 @@ _STEP = (1, 2)                     # semitones: a scale step
 
 @functools.lru_cache(maxsize=None)
 def _composed(genre: PassageGenre, index: int) -> tuple[str, FramePlan, EngineLine]:
-    key, draw, plan = gate_placements(genre)[index]
+    key, draw, plan = drawn_placements(genre)[index]
     return key, plan, engine_line(genre, draw=draw, home_key=key, content=compose_stream(draw))
 
 
@@ -134,6 +134,12 @@ def _each_registered() -> list[object]:
 
 @pytest.mark.parametrize("genre, registered", _each_registered())
 def check_the_registered_bars_are_s11_12s(genre: PassageGenre, registered: Registered) -> None:
+    """S11.12's pre-registered bars: what a seed composed when the seed drew only its frame's pools. A slice that
+    now draws its lengths and figures too composes each seed differently, which ruling V2-3 accepted
+    (violin_prelude.md S13.7: a seed is not a promise of a piece), so it holds no registered bars to check."""
+    frame = rules(genre)
+    if frame.surface.figure_rules is not None or frame.lengths:
+        pytest.skip(f"{genre.slice} draws its lengths and figures (V2-3): S11.12's registered bars are V1's record")
     draw = combination_draw(genre, registered.combination)
     plan = place(genre, draw=draw, home_key=registered.key)
     bars = _bars(plan, engine_line(genre, draw=draw, home_key=registered.key, content=compose_stream(draw)).notes)

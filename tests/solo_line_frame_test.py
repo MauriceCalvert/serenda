@@ -49,7 +49,7 @@ def check_a_draw_is_memoized_and_key_free(genre: PassageGenre) -> None:
     first = drawn_frame(slice_name=genre.slice, seed=seed, mode=mode)
     assert drawn_frame(slice_name=genre.slice, seed=seed, mode=mode) is first
     assert frame_draw(slice_name=genre.slice, seed=seed, mode=mode, metre=first.metre, timing=first.timing,
-                      head=first.head, middle=first.middle) == first
+                      head=first.head, middle=first.middle, lengths=first.lengths) == replace(first, figures=())
 
 
 def _each_mode() -> list[object]:
@@ -66,8 +66,8 @@ def check_the_sweep_draws_only_the_pools_and_states_them_in_the_trace(genre: Pas
         line = draw_line(draw=draw)
         assert (draw.metre, draw.timing, draw.head, draw.middle) in offered
         metre = f"{draw.metre[0]}/{draw.metre[1]}"
-        assert f"seed {seed} {mode}, {metre}, timing {draw.timing}, head {draw.head};" in line and line.endswith(
-            f"; {draw.bars} bars")
+        assert f"seed {seed} {mode}, {metre}, timing {draw.timing}, head {draw.head};" in line and (
+            f"; {draw.bars} bars" in line) and all(f"{name} {bars}" in line for name, bars in draw.lengths)
         lines.append(line)
     assert len(set(lines)) == len(lines)
 

@@ -1,6 +1,6 @@
 # Solo violin prelude (BWV 1001–1006): what the cello taught, and the plan
 
-**SHELVED by the operator, 2026-10-06 ("shelve ... violin prelude").** V1 stands on master as released.
+**SHELVED by the operator, 2026-10-06 ("shelve ... violin prelude").** V1 stands on master as released. **Reopened 2026-11-25 for seed variety only** (§13, designed, not built).
 The new design that §12.3 asks for is NOT owed. Reopen only on his word.
 
 **Status (2026-09-24): V1 BUILT (steps 1–6) and RELEASED BY THE OPERATOR'S EAR. Bob read the four pieces
@@ -2051,3 +2051,238 @@ Still true from §11.16, and binding on the next violin design:
   a 1006/1 landmark: A 1006's two pins are 1006/1 landmarks and go unreported. A design gated on landmarks adds the
   violin rows first.
 - `--target` is retired; §11.15's render note gives the V1 recipe on master.
+
+## 13. V2 — seed variety (design, 2026-11-25; not built)
+
+**Reopened by the operator, 2026-11-25:** *"sonata_solo is good but it barely changes with different seeds. why?"*,
+then *"Yes, design it"* on the diagnosis below. This lifts the 2026-10-06 shelving for this question only. It is not
+the voicing design §12.3 asks for, and it re-proposes nothing §12.3 refuses.
+
+### 13.1 Diagnosis (measured on `output\composer\sonata_solo_002` and `_003`, A major, seeds 5469 and 3881)
+
+| | Shared by the two seeds |
+|---|---|
+| Rhythm | 26 of 29 bars; 93% of onsets. 318 of 319 notes are 16ths |
+| Section order and lengths | all but the head (2 bars against 1) |
+| Key regions, pedals, apex C♯6, passage kinds | all |
+| Figure and register at each bar position | all (e.g. bar 18: `x E5 x E5` ×3 in both) |
+| Pitches | no bar is identical |
+
+The seed reaches two places (`solo_line_frame.drawn_frame`, `solo_line_passage_engine.build_spans`): four pool
+choices in `frame.yaml` (metre, timing, head, middle) and the harmonic walk with its applied dominants. The violin
+slice's pools offer one metre, two timings in major (one in minor), two head lengths and no middle. **A major key
+therefore has 4 frames and a minor key 2.** Every section length is a single value, most of them doors that §11.2
+marks *"retired at V2 by the passage tables"*. The figures (`passages.yaml` `figures`) and their placement draw
+nothing. The seed changes the chords under one fixed piece.
+
+Bach, over the same family (`data/mined/cello_preludes/figures.yaml`, summaries for 1006/1 and 1007-1012/1):
+16 to 63 distinct figure contours per prelude; the commonest figure class (arpeggio, alternation, scale) covers
+28% to 65% of a piece; a figure shape holds for up to 4-23 tiles and then changes. V1 holds one fall figure and one
+pin figure for the whole piece. §6.6 already designs the gate this fails, *"no two of 20 seeds share a phase tiling"*,
+which 4 frames cannot pass and which was never built.
+
+### 13.2 What stays (the preservation contract)
+
+The operator released V1 by ear (*"all 4 are astounding"*) and asked *"be sure we don't mess things up"* (§12.0).
+So V2 is additive. It adds options, removes none, and every pool keeps V1's own value as one of its options. These
+stay exactly as V1 has them: the Q2 texture sentence and its 16th grain, the Q4 head, the Q11 section order and
+return, the every-bar walker, the pins' re-fit, the summit run and the cadence. Also not re-proposed (§12.3): a
+re-voiced chord return inside one held figure, a hold-then-rise other rank over a stopped tonic pin, or an exemption
+keyed on a pin's pitch. The cello slice reads its own rule files, so it composes byte-identically unless its files
+gain the same pools, and that is a separate decision.
+
+### 13.3 The design — four pools, appended to the draw
+
+The frame draw is one salted stream consumed metre → timing → head → middle (`drawn_frame`'s docstring: append,
+never insert). V2 appends three draws after the middle, so no seed's metre, timing, head or middle moves. Each
+option is drawn whole by one `choice`, unweighted, and each needs two witnesses from two pieces (§6.3).
+
+1. **P1, section lengths.** `statement`, `pin`, `departure`, `approach` and `arrival` each become a pool of bar
+   counts, read off the passage tables M0 measures (§13.4). One draw per section, in section order. V1's value stays
+   an option, under its door, where M0 does not witness it. `head`, `summit` and `final` stay as ruled (Q4, Q2).
+2. **P2, the middle (violin).** The violin slice gains a middle pool on the cello's model (`M3`, `M4`: a second and
+   third non-home key after the pin, the cello's `second: vi` and `third: IV` in major). Witnesses come from M0 over
+   1006/1 and the cello family, never by carrying the cello's records across. This is the only pool that moves
+   harmony, and only in seeds that draw a non-empty middle (ruling V2-2).
+3. **P3, the fall figure.** Each fall section (statement, M1, approach, arrival) draws its figure from a pool of
+   four-slot rank orders (`[bass, top, upper, inner]` and its kin) that M0 finds as held arpeggio figures in at least
+   two preludes. V1's three-beat cycle is one option. The figure is still held for the whole section (Q2: *"a figure
+   is held while the harmony changes under it"*). What varies is which figure each section holds and, between seeds,
+   which figures the piece uses. If M0 shows, n/n, that Bach's next fall section takes a different figure from the
+   previous one, that becomes a law with its fixture. Otherwise the draw is free.
+4. **P4, the pin figure.** The pin sections draw from the bariolage orders M0 finds in two pedal-passage witnesses
+   (1006/1 17-28 and 67-78 count as ONE witness; 1009/1 45-60 is the second). V1's two orders stay options.
+
+The rule files hold the pools as records with witnesses (§6.5: a piece named only in provenance, no bar numbers in a
+record). The code reads the pools and names no figure, length or piece (M010, L029).
+
+### 13.4 M0 — the passage tables
+
+`tools/mine_prelude_passages.py` writes `data/mined/prelude_passages.yaml` over the merged onsets of 1006/1 and
+1007-1012/1 (§6.2's atom; never `vMovementStrict`). For each prelude, the PASSAGE table of §6.2: a maximal run whose
+descriptor repeats at a constant period for at least 3 cycles, recorded as kind (fall, pedal), bars, period, the
+four-slot rank order of its figure, and its register on entry and exit. These are the tables §11.2's doors wait on
+and §6.6's source-order gate needs (`cello_prelude_passage.md` §11.11). Falsifiers: it must accept 1006/1 bars 17-28
+as one pedal passage, it must reject shuffled Bach and V1's seed 1000, and every pool option it emits must cite two
+pieces.
+
+### 13.5 Gates
+
+- §6.6's HARD gates, built at last: no 4 consecutive bars sharing contour and roots with a source; no 3 consecutive
+  passage records in a source's order; no two of 20 seeds sharing a phase tiling. §6.6's *"or a bar count"* is
+  unattainable as written: a piece's length is a sum of a few small pools, so 20 seeds cannot all differ in length
+  (ruling V2-4).
+- The variety measure, reported per seed pair over 20 seeds in each mode: shared phase tiling, shared figure
+  sequence, and the share of bars whose (contour, rank order) match at the same position. It is reported, not
+  gated, because the target is the ear's (§6.3: bands are diagnostics).
+
+### 13.6 Prediction, before M0
+
+The numbers wait on M0's pools. Their shape does not: with three witnessed lengths for each of P1's five sections,
+three fall figures and two pin figures, a major key has on the order of 4 × 3⁵ × 3⁴ × 2² ≈ 300,000 frames
+against 4 today. Twenty seeds then share no phase tiling. The share of same-position bars with the same figure
+falls from 26 of 29 to roughly one in three (one in three fall figures). **Rhythm stays identical across seeds**,
+because every option keeps Q2's 16th grain. That part of "barely changes" is a ruling, not an engine fault (V2-1).
+
+### 13.7 Rulings owed (defaults stated)
+
+- **V2-1, the grain.** Q2 rules *"one unbroken running line of semiquavers"*, so every seed's rhythm is the same
+  16ths. Bach's family mixes currencies within a prelude (the scale-class part of 1011/1 in 3/8, 1009/1's arpeggio
+  and alternation classes). Default: keep Q2; V2 varies form, figure and key, not rhythm.
+- **V2-2, a violin middle.** It moves harmony in the seeds that draw one. Default: build it, since seeds drawing the
+  empty middle sound V1's harmony.
+- **V2-3, the released seeds.** B 1004, G 1006, B♭ 1000 and B minor 1003 will compose differently once P1, P3 and P4
+  draw. V1's renders remain the record, and the anti-copy must-accept lines stay committed. Default: accept; a seed
+  is not a promise of a piece.
+- **V2-4, the §6.6 bar-count gate.** Default: restate it as phase tiling only.
+
+### 13.8 Build order and stops
+
+M0 (mine, with its fixtures) → P1-P4 records and loader (refusals for a one-witness option) → the draw, appended →
+the §13.5 gates → one compose of four pieces (two major, two minor; E012), delivered for the operator's ear under the
+2026-11-21 audition gate. Hard stops: M0 finds fewer than two witnessed options for a pool (that pool stays V1's and
+says why); any checker error; a HARD anti-copy hit (a design fault, no redraw, L030); a released credit of §8 lost in
+a seed that drew V1's options throughout.
+
+The operator accepted the four defaults (V2-1 to V2-4) and M0 on 2026-11-25 (*"Accept, start M0"*).
+
+### 13.9 M0 measured (2026-11-25): the two-witness rule admits almost nothing — a stop
+
+`tools/mine_prelude_passages.py` (fixtures `tests/mine_prelude_passages_test.py`) wrote
+`data/mined/prelude_passages.yaml` over BWV 1006/1 and 1007-1012/1. It reuses the cello figures miner's slice and
+merged surface. A bar's FIGURE is its 16ths' ranks among its distinct pitches (V1's slot reading). A figure passage
+is three or more consecutive bars of one figure; a PIN is a pitch fixed at the same positions in every bar of the run,
+on at least a quarter of its onsets, against a moving position. A role is read off the pedal spans (§13.4 has the
+definitions).
+
+| Pool | Two-piece options | Values one piece shows |
+|---|---|---|
+| statement | 5 (1006/1, 1007/1), V1's own | 3 (1011/1), 4 (1012/1), 9 (1010/1) |
+| approach | 4 (1007/1, 1011/1); 1 (1006/1, 1010/1, 1012/1) | 3 (1008/1), 16 (1009/1) |
+| arrival | none | 2 (1012/1), 5 (1009/1) |
+| pin | none | 3 (1010/1), 5 (1009/1), 8 (1006/1) |
+| 3/4 bar figures, fall and pin | none | 8 distinct, each one piece's |
+| beat figures (4 ranks in the bar's chord), fall and pin | none | 23 distinct, each one piece's |
+
+The approach's "1" is not an approach. It is the 2-bar V each of 1006/1, 1010/1 and 1012/1 sounds just before its
+final tonic, which the last-dominant-pedal reading takes for one. Read honestly, M0 admits one new option, an approach
+of 4, which doubles the frames (8 in major, 4 in minor). **No figure of Bach's recurs in a second prelude, even at the
+beat.** Each prelude's held figures are its own, so a two-witness figure pool is empty by the corpus's nature, and
+drawing his figures one at a time would be copying (§6.6). The falsifier §13.4 set also fails: the reading finds
+1006/1's bariolage as bars 18-25 and 68-75, not 17-28, because bar 17 sounds two pitches and bars 26-28 double the
+pin.
+
+This is the hard stop of §13.8, met on P1, P3 and P4 alike. The wall is §6.3's admission rule, not the miner. A pool
+option needs two pieces witnessing one exact value, and at n = 7 that admits little more than V1 already has. The
+variety the operator asks for therefore needs a ruling on how an option is admitted. Three answers, none built:
+
+- **(A) Lengths by band.** Admit every length inside the family's witnessed range for a role, at least two
+  witnesses spanning it: statement 3-9, approach 3-4 (1009/1's 16 is its pin-like dominant pedal), pin 3-8,
+  arrival 2-5. This contradicts §6.3's *"bands and rates go into reports only"*, so it is the operator's call.
+- **(B) Figures of our own, by rule.** A fall or pin figure is generated from stated constraints rather than drawn
+  from Bach: each beat four ranks of the bar's chord, the bass on the bar's first 16th over a pedal, no rank
+  repeated within a fall beat, and a pin's pitch at fixed positions in every beat (Bach's pin beats repeat a rank:
+  1006/1's `2120`). The candidates are scored by nothing and drawn whole. This
+  is the Q4 precedent (*"a figure of our own"*), and it is anti-copy by construction. It is the one lever that
+  changes what is heard bar to bar.
+- **(C) Only what M0 admits.** The approach gains 4; nothing else moves.
+
+Recommended: (A) and (B) together, with (B) gated by §6.6's anti-copy checks and by the same seeds-drawing-V1 rule as
+the preservation contract. P2 (a violin middle) is independent of all three, and its witnesses are harmonic, not
+figure ones; it waits for M0's key-region table, which this M0 did not measure.
+
+### 13.10 Ruled A and B (operator, 2026-11-25): the build
+
+*"A and B but don't obsess too much about being perfectly bach-like."* Two rulings, V2-A and V2-B, enter
+`frame.yaml`'s `rulings`. Every new record is a door tagged with one of them, so the record discipline
+(`solo_line_frame_records.checked`) accepts them by provenance rather than by witness.
+
+- **A, lengths.** `frame.yaml` gains `pools.lengths`: one list of options per length record the sections name
+  (`statement`, `approach`, `pin`, `arrival`), each option a record (`door: band, ruled: V2-A`). They are written out
+  explicitly, so the code never expands a band: statement 3-9, approach 3-4, pin 3-8, arrival 2-5, V1's value among
+  them. `drawn_frame` appends one draw per pooled length, in the file's order, after the middle. Both pin sections
+  (home and M2) name the one `pin` record, so they share the length drawn.
+- **B, figures of our own.** `passages.yaml` gains `figure_rules` (`ruled: V2-B`); `solo_line_figure_pool`
+  enumerates every cycle the rules admit, in a fixed order, and the draw appends one choice per passage section
+  after the lengths. FALL: the bass on the bar's first 16th only (V1's clock, G2), every other slot one of `inner`,
+  `upper` and `top`, no rank twice running (an unbroken line never re-strikes a note), and every rank sounding. A
+  class is drawn first, `held_beat` (every beat after the first restates one shape, as Bach's `0101 2301 2301`
+  does) or `free` (any admitted cycle, as V1's own), and then a figure within it. Without the class draw, the
+  thousands of free cycles would swamp the few dozen held ones. PIN: the walker on slot 1, the pin at the same
+  positions of every beat (`pin_places`, each a set of beat positions; adjacent places refused by the
+  no-repeat rule), the other slots `walker` or `other`, no rank twice running, every rank sounding. A stopped pin
+  never restates one beat throughout (the type's own P1 invariant). A pin section draws one cycle per pin kind,
+  since the kind is fixed only when the draw is placed in a key. V1's fall and both its pin cycles are members of
+  the admitted sets. `FrameDraw` carries the drawn cycles, and the surface reads them in place of
+  `SurfaceRules.fall` / `pins`. A slice without `figure_rules` (the cello) draws none and sounds its fixed figures
+  as before.
+- **Trace.** `L1 Frame draw` states the drawn lengths, and a new `L1 Frame figures` line states each section's
+  cycle.
+
+*Prediction* (one compose each of four pieces, two major and two minor, E012). Bar counts differ between seeds
+and range roughly 22-40. Each fall section holds its own figure, which changes at every section boundary. Two
+seeds share the figure in under a third of same-position bars, against 26 of 29 before. Rhythm stays all 16ths
+(V2-1). The literal-repeat backstop and the Q4 head check still hold. Hard stops: a placement refused for a drawn
+length (a pin longer than the walker can walk inside the compass), the backstop firing on a held-beat figure over
+a walk hold, or any checker error.
+
+### 13.11 As built, measured (2026-11-25)
+
+**Round 1** (A 5469, A 3881, B minor 1003, G minor 1000) hit two of the predicted stops. Each was fixed at its cause.
+
+1. **A 5469: the literal-repeat backstop fired** (*"loops a 3-event cell 3x across bars 3-3"*). The figure rules
+   admitted cycles whose short cell triples inside the bar, which is a checker ERROR. The generator now asks the
+   checker itself (`checker.repetition.find_loops`, hard; one authority, A007) about every candidate. Each is laid
+   with one distinct pitch per rank over two bars: a walk hold for a fall, a walker a step lower for a pin. Any
+   cycle the gate flags is never offered; an open pin is P1's and is not asked. This removes 48 of 3,066 free fall
+   cycles; V1's figures pass.
+2. **G minor 1000: no placement walks a 6-bar M2 pin.** A placement census (every pooled length alone, in all 24
+   keys, every timing and head: 1,296 placements) found three failing values. A 4-bar pin fails in every major key's
+   late draw: the home pin's walker, stepping down from the fifth, ends on the 2nd, under which no home cadence
+   stands. 6- and 8-bar pins fail in G minor's and G-sharp minor's early draw (M2 in III; cause not traced). Every
+   other length places in all 72. The pin pool is therefore 3, 5 and 7, and the record says why.
+
+**Round 2**, the same four seeds: every piece composes with 0 errors and 0 warnings.
+
+| | Bars | Lengths drawn (statement, approach, pin, arrival) |
+|---|---|---|
+| A 5469 | 28 | 5, 4, 3, 4 |
+| A 3881 | 23 | 3, 3, 3, 4 |
+| B minor 1003 | 27 | 4, 4, 5, 5 |
+| G minor 1000 | 22 | 3, 4, 5, 3 |
+
+Every fall and pin section sounds its own drawn figure (the `L1 Frame figures` line). Same-position bars whose rank
+figure matches between A 5469 and A 3881: **17 of 27 before, 0 of 23 after**. B minor 1003 against G minor 1000:
+0 of 22. The prediction's "26 of 29" counted rhythm identity, not figure identity, and is corrected here. Rhythm
+stays all 16ths (1,176 of 1,180 notes), as V2-1 keeps it. Two notes of the prediction did not hold: bar counts run
+22-28 rather than 22-40 on these four, and the round went to a second compose. Renders:
+`d:\downloads\serenda\sonata_solo_v2\`.
+
+The frame tests' harness (`tests/solo_line_frame_fixtures.combination_draw`) now places each combination's BASE
+frame: every length at its record's one value, no drawn figures. The exact walk census therefore keeps covering
+what it covered. The pools have their own tests (`tests/solo_line_frame_pools_test.py`), including every sweep seed
+placed in every gate key. The tests that compose through the engine, which draws its frame from the brief's seed,
+read the seed's frame drawn whole (`drawn_placements`). For a slice drawing its figures, their pedal law reads
+P1's own scope: every literal loop P1 spares starts on an open-string pedal, an open pin or a fall over an
+open-string bass. S11.12's pre-registered bars are V1's record, and V2-3 retires them for this slice (the test
+skips, naming the ruling). The solo-line suite passes (1,217 tests over the two runs).

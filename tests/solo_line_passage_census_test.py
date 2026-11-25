@@ -22,9 +22,11 @@ order the synthesis refused (the arrival entering on an approach bar's strands o
 walked on `once` breaks `pedal_holds`. Must accept: the committed surface on a fixed walk keeps both strand laws.
 
 Then SAMPLED LINES through the engine's own hooks (the Form's five, dispatched to the passage engine), the Form's
-render and the real `check_piece` with the grid and P1 -- the compose's own content stream first: no error on any
-line; `literal_repeat` without P1 on every line of a piece with an open-string PEDAL (the genre's `pedal_keys`; the
-violin's G and B minor) and on none without one; the grid's chord at every bar the census's; and every emitted bar
+render and the real `check_piece` with the grid and P1 -- the compose's own content stream first, on the seed's
+frame drawn whole (`drawn_placements`: its pooled lengths and drawn figures, violin_prelude.md S13.10): no error on
+any line; for a slice with fixed figures, `literal_repeat` without P1 on every line of a piece with an open-string
+PEDAL (the genre's `pedal_keys`) and on none without one, and for a slice drawing its figures, every such loop on an
+open-string pedal's bars (an open pin, or a fall over an open-string bass: P1's own scope); the grid's chord at every bar the census's; and every emitted bar
 the surface's written one, but the minor summit, whose run the speller raises into the leading tone.
 """
 from __future__ import annotations
@@ -46,8 +48,8 @@ from composition_model.solo_line_frame_keys import ONCE
 from composition_model.solo_line_passage import bar_parts, surface
 from composition_model.solo_line_passage_ranks import LEAST_MOTION
 from tests.solo_line_frame_fixtures import (CENSUS_LAWS, PassageGenre, combination_draw, declaring, drawn_combination,
-                                            each_genre, each_placement, fifth_lower, gate_placements, key_at, place,
-                                            placement_of)
+                                            drawn_placements, each_genre, each_placement, fifth_lower,
+                                            gate_placements, key_at, place, placement_of)
 from tests.solo_line_passage_fixtures import (CLOSE, FRESH, HOLDS, SurfaceCensus, census_under, compose_stream,
                                               copy_laws, engine_line, first_walk, rules, scoring_of, sounded,
                                               surface_census, written)
@@ -83,8 +85,12 @@ def check_the_gate_counts_are_s11_11s(genre: PassageGenre) -> None:
 
 @pytest.mark.parametrize("genre, index", each_placement())
 def check_sampled_lines_through_the_engine_are_error_clean(genre: PassageGenre, index: int) -> None:
-    key, draw, plan = gate_placements(genre)[index]
+    key, draw, plan = drawn_placements(genre)[index]
     scoring = scoring_of(genre)
+    generated = rules(genre).surface.figure_rules is not None
+    bar = bar_length(metre=draw.metre)
+    open_bars = {b for p in plan.passages if p.pin_kind == "open" or p.bass in genre.open_strings
+                 for b in range(p.first_bar, p.last_bar + 1)}
     for content in (compose_stream(draw),) + tuple(range(1, _SAMPLES)):
         line = engine_line(genre, draw=draw, home_key=key, content=content)
         grid, metre = line.spans.harmonic_grid, draw.metre
@@ -94,8 +100,16 @@ def check_sampled_lines_through_the_engine_are_error_clean(genre: PassageGenre, 
         assert not [f for f in faults if f.severity == "error"], f"{key} stream {content}: {faults}"
         today = _check_piece(notes=line.notes, metre=metre, voice_ranges=scoring.voice_compass(), harmonic_grid=grid,
                             pairs=formation_scope(load_formation("solo_1")), open_strings=None, cadence_onsets=())
-        assert any(f.kind == "literal_repeat" for f in today) == (key in genre.expected.pedal_keys), (
-            f"{key} stream {content}: literal_repeat without P1 is {[f for f in today if f.kind == 'literal_repeat']}")
+        repeats = [f for f in today if f.kind == "literal_repeat"]
+        if generated:
+            # Drawn figures (violin_prelude.md S13.10): whether a drawn cycle loops over an open-string pedal -- an open
+            # pin, or a fall over an open-string bass -- is the draw's, so what holds is that every loop P1 spares
+            # starts on such a pedal's bars, never elsewhere.
+            loose = [f for f in repeats if int(f.onset / bar) + 1 not in open_bars]  # lawcheck: L028 same unit
+            assert not loose, f"{key} stream {content}: literal_repeat off an open-string pedal: {loose}"
+        else:
+            assert bool(repeats) == (key in genre.expected.pedal_keys), (
+                f"{key} stream {content}: literal_repeat without P1 is {repeats}")
         _holds_the_census_chords(plan=plan, grid=grid)
         _sounds_as_written(genre, plan=plan, notes=line.notes, grid=grid)
 
