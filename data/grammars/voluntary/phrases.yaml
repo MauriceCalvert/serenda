@@ -1,0 +1,168 @@
+calls:
+- trumpet_call
+kinds:
+  trumpet_call:
+    rows:
+    - - upper
+      - - fanfare
+        - dotted
+      - hold
+      - harmonic
+      - null
+    - - upper
+      - - release
+      - hold
+      - harmonic
+      - null
+    - - upper
+      - - dotted
+        - fanfare
+      - hold
+      - harmonic
+      - null
+    - - upper
+      - - release
+      - hold
+      - harmonic
+      - null
+    progressions:
+    - - 1
+      - 1
+      - 5
+      - 1
+    - - 1
+      - 4
+      - 5
+      - 1
+    source: &id001
+      basis: ruling
+      witnesses:
+      - 'Trumpet and organ voluntary: natural-trumpet calls exchanged with organ replies.'
+  organ_reply:
+    rows:
+    - - middle
+      - - answer_up
+        - answer_down
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - answer_up
+        - answer_down
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - answer_up
+        - answer_down
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - answer_up
+        - answer_down
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - answer_up
+        - answer_down
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - answer_up
+        - answer_down
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - answer_up
+        - answer_down
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - answer_up
+        - answer_down
+      - rest
+      - harmonic
+      - null
+    progressions:
+    - - 1
+      - 4
+      - 2
+      - 5
+      - 1
+      - 6
+      - 2
+      - 5
+    - - 1
+      - 6
+      - 4
+      - 5
+      - 1
+      - 4
+      - 2
+      - 5
+    source: *id001
+  close:
+    rows:
+    - - upper
+      - - dotted
+        - fanfare
+      - hold
+      - harmonic
+      - null
+    - - upper
+      - - release
+      - hold
+      - harmonic
+      - null
+    - - upper
+      - - minim
+      - hold
+      - harmonic
+      - null
+    - - upper
+      - - minim
+      - hold
+      - harmonic
+      - null
+    progressions:
+    - - 2
+      - 5
+      - 1
+      - 1
+    - - 4
+      - 5
+      - 1
+      - 1
+    source: *id001
+  organ_echo:
+    rows:
+    - - middle
+      - - echo
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - echo
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - echo
+      - rest
+      - harmonic
+      - null
+    - - middle
+      - - echo
+      - rest
+      - harmonic
+      - null
+    progressions: echo
+    source:
+      basis: ruling
+      witnesses:
+      - An organ reply may echo its own last two bars.

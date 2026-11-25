@@ -176,8 +176,9 @@ the weave, was deleted when the cello moved onto the passage engine (§5.5). The
 
 ### Phrase-exchange Form (`form: phrase_exchange`)
 
-One genre stands on it, the `intrada` (`docs/Tier3_Design/intrada/_readme.md`): strains of a call, contrasting
-replies and figures traded between four parts, each strain closed by a cadence held a semibreve in every part.
+The `intrada` stands on it (`docs/Tier3_Design/intrada/_readme.md`): strains of a call, contrasting
+replies and figures traded between four parts, each strain closed by a cadence held a semibreve in every part. The `voluntary` uses trumpet calls over organ harmony,
+with contrasting manual-and-pedal replies. Its `fixed_home_key: D` matches the natural trumpet's harmonic series.
 
 - `plan_models` — the SLICE the Form plans from, `data/grammars/<slice>/` holding `rhythm.yaml`, `phrases.yaml`,
   `form.yaml` and `departures.yaml` (`composition_model/phrase_exchange_rules.py`). Required. One directory name.

@@ -10,9 +10,7 @@
 # 8' D trumpet's fundamental is D2 (38), so the partials within `range`
 # [62,86] are the playable set (partials 4-16: D4 F#4 A4 ... C#6 D6). The
 # `harmonic_veto` enforces it; a generator scoring this must write ON the
-# series (the generator-side preventer is wired when a brass genre exists —
-# none does yet, so the veto is the built-but-inert guard, like the reach /
-# leap vetoes). See workflow/findings/0106-natural-brass-harmonic-series.md.
+# series. Phrase exchange filters its carrier's pitches against this set.
 #
 # Transposing (in D) but authored at concert (sounding) pitch
 # (playability.md §6).
@@ -20,10 +18,8 @@
 name: trumpet_natural
 label: natural trumpet          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
 
-# General MIDI program 6 (harpsichord): the program this instrument has always rendered with, written
-# verbatim when the harpsichord fallback was deleted (docs/Tier3_Design/nvoice_parts.md S9.3). DATA DEBT: its
-# true General MIDI program is a separate, declared render change.
-gm_program: 6
+# General MIDI trumpet, zero-based.
+gm_program: 56
 
 actuators:
   - name: breath

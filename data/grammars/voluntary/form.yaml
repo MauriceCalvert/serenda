@@ -1,0 +1,44 @@
+goals:
+  major:
+    home:
+      offset: 0
+      mode: major
+      source: &id001
+        basis: ruling
+        witnesses:
+        - 'Trumpet and organ voluntary: natural-trumpet calls exchanged with organ
+          replies.'
+  minor:
+    home:
+      offset: 0
+      mode: minor
+      source: *id001
+plans:
+  major:
+  - strains:
+    - &id002
+      phrases:
+      - call
+      - organ_reply
+      - close
+      goal: home
+    - *id002
+    source: *id001
+  minor:
+  - strains:
+    - &id003
+      phrases:
+      - call
+      - organ_reply
+      - close
+      goal: home
+    - *id003
+    source: *id001
+key_shift:
+  major:
+    7: major
+  minor:
+    7: minor
+final_third:
+  value: major
+  source: *id001

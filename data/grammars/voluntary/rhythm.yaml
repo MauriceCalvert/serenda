@@ -1,0 +1,63 @@
+unit:
+- 1
+- 16
+window_units: 8
+cells:
+  fanfare:
+    weights:
+    - 4
+    - 2
+    - 2
+    steps:
+    - 0
+    - 2
+    - 2
+    source: &id001
+      basis: ruling
+      witnesses:
+      - 'Trumpet and organ voluntary: natural-trumpet calls exchanged with organ replies.'
+  dotted:
+    weights:
+    - 6
+    - 2
+    steps:
+    - 0
+    - 2
+    source: *id001
+  release:
+    weights:
+    - 4
+    - -4
+    steps:
+    - 0
+    source: *id001
+  answer_up:
+    weights:
+    - 2
+    - 2
+    - 2
+    - 2
+    steps:
+    - 0
+    - 1
+    - 1
+    - 1
+    source: *id001
+  answer_down:
+    weights:
+    - 2
+    - 2
+    - 2
+    - 2
+    steps:
+    - 0
+    - -1
+    - -1
+    - -1
+    source: *id001
+  minim:
+    weights:
+    - 8
+    steps:
+    - 0
+    source: *id001

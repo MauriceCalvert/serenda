@@ -58,8 +58,12 @@ def _resolve_consort(
     # The consort's binding IS the compose-side instrument map (render_mix spec section 2.1). The
     # render-mix half is loaded separately by the driver (the loader split).
     from mix.consort import load_consort_binding
-    from mix.consort_layouts import resolve_layout
-    layout, _ = resolve_layout(consort_raw, voice_count=voice_count, layout=merged.get("consort_layout"))
+    from mix.consort_layouts import consort_document, select_layout
+    data = consort_document(consort_raw)
+    occasions = data.get("occasions")
+    assert occasions is None or merged.get("occasion") in occasions, (
+        f"{consort_raw} is available for {occasions}; choose another consort for {merged.get('occasion')!r}")
+    layout, _ = select_layout(data, name=consort_raw, voice_count=voice_count, layout=merged.get("consort_layout"))
     binding: FormationBinding = load_consort_binding(consort_raw, voice_count=voice_count, layout=layout)
     # The binding's own test: some row seats its part on a single-line player (no actuator).
     return consort_raw, binding, layout

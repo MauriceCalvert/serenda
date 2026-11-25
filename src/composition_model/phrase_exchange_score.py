@@ -16,6 +16,7 @@ Note = tuple[Fraction, Fraction, int]
 class Score:
     roles: dict[str, int]                           # role -> part
     compass: dict[int, tuple[int, int]]             # part -> sounding low, high
+    pitch_sets: dict[int, frozenset[int]] = field(default_factory=dict)
     lines: dict[int, list[list]] = field(default_factory=dict)     # part -> [[onset, duration, pitch], ...]
     open: dict[int, bool] = field(default_factory=dict)            # part -> its last note may be tied on
 
@@ -72,4 +73,5 @@ def new_score(*, scoring: Scoring, parts: SectionParts) -> Score:
     assert len(parts.inner) == 2, "the phrase-exchange Form writes four parts: an upper, two inner and a foundation"
     roles = {"upper": parts.lead, "middle": parts.inner[0], "lower": parts.inner[1], "foundation": parts.foundation}
     compass = {p: (i.sounding_low, i.sounding_high) for p, i in scoring.assignments.items()}
-    return Score(roles=roles, compass=compass)
+    pitch_sets = {p: allowed for p, i in scoring.assignments.items() if (allowed := i.playable_pitches()) is not None}
+    return Score(roles=roles, compass=compass, pitch_sets=pitch_sets)

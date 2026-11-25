@@ -28,11 +28,13 @@ class CarrierAsk:
     last: frozenset[int] | None     # the pitch classes the last note must take (a clausula, a tie's common tone)
     bass: tuple[int | None, int | None]   # the foundation's previous and current pitch, for the parallel price
     home: int                       # the part's home register, which every choice is drawn back toward
+    allowed: frozenset[int] | None
     next_chord: frozenset[int] | None     # the following window's chord, which a last passing tone must step into
 
 
 def _chord_tone(*, target: int, prev: int | None, pcs: frozenset[int], ask: CarrierAsk) -> int:
-    near = [p for p in pitches(pcs, ask.low, ask.high) if abs(p - target) <= _REACH] or pitches(pcs, ask.low, ask.high)
+    legal = [p for p in pitches(pcs, ask.low, ask.high) if ask.allowed is None or p in ask.allowed]
+    near = [p for p in legal if abs(p - target) <= _REACH] or legal
     assert near, f"no pitch of {sorted(pcs)} inside {ask.low}..{ask.high}"
     return min(near, key=lambda p: (abs(p - target) + _PARALLEL_COST * parallel(prev, p, *ask.bass)
                                     + _PULL * abs(p - ask.home), p))
@@ -80,6 +82,7 @@ def carrier_notes(*, slot: HarmonicSlot, cell: Cell, unit: Fraction, prev: int |
         pcs = (ask.first if index == 0 and ask.first else ask.last if final and ask.last else slot.chord_pcs)
         rest = tuple(st * turn for st in cell.steps[index + 1:])
         if (onset > slot.start and target % 12 not in pcs and ask.low <= target <= ask.high  # lawcheck: L028 pitch-class fold
+                and (ask.allowed is None or target in ask.allowed)
                 and not (final and ask.last)
                 and _passes(prev=last_pitch, target=target, rest=rest, scale=scale, chord=slot.chord_pcs,
                             nxt=ask.next_chord)):

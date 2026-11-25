@@ -1,0 +1,16 @@
+occasion: voluntary
+form: phrase_exchange
+plan_models: voluntary
+metre:
+- 4
+- 4
+voice_count: 4
+consort: trumpet_organ
+harmonic_rhythm: half_bar
+continuous_flow: false
+default_affect: Freude
+tempo: 100
+humanisation_intensity: 0.4
+scope: short
+opening_octave: 4
+fixed_home_key: D

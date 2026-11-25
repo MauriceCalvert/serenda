@@ -34,7 +34,7 @@ def _ask(score: Score, w: Window, nxt: Window | None, rules: ExchangeRules, part
         last = w.slot.chord_pcs & nxt.slot.chord_pcs
     first = frozenset({bass_pc(w.slot)}) if part == score.roles["foundation"] else None
     return CarrierAsk(low=low, high=high, first=first, last=last, bass=bass, home=score.centre(part),
-                      next_chord=nxt.slot.chord_pcs if nxt is not None else None)
+                      allowed=score.pitch_sets.get(part), next_chord=nxt.slot.chord_pcs if nxt is not None else None)
 
 
 def _tie(score: Score, part: int, w: Window, length: Fraction) -> None:

@@ -27,7 +27,7 @@ _READ_BY_GENRE_RESOLVER: frozenset[str] = frozenset({
 # _resolve_engrave, _resolve_canon_lock, _resolve_ground_degrees, _resolve_invertible,
 # _resolve_contract) and brief_resolver_texture (`texture`).
 _READ_BY_RESOLVER: frozenset[str] = frozenset({
-    "subject_modulates", "continuous_flow", "metric_feint", "ornamentation", "final_family", "bass_drone",
+    "subject_modulates", "continuous_flow", "metric_feint", "ornamentation", "fixed_home_key", "final_family", "bass_drone",
     "confirm_key_seams", "carry_interior_cadence", "subject_rhythm_source", "duetto",
     "opening_octave", "default_affect",
     "tempo_term", "intricacy", "schedule_type", "realizer", "register_slice", "body_max_root_run",

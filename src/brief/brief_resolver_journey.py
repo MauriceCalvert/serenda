@@ -169,6 +169,10 @@ def resolve_journey(
         mode = required_mode
         suffix = "m" if mode == "minor" else ""
         key_set = [key.removesuffix("m") + suffix for key in key_set]
+    fixed_key = merged.get("fixed_home_key")
+    if fixed_key is not None:
+        assert brief.get("home_key") in (None, "auto", fixed_key), f"This preset requires {fixed_key} as its home key"
+        brief = {**brief, "home_key": fixed_key}
     home_key, mode = _resolve_home_key(
         brief=brief, seed=seed, mode=mode, key_set=key_set,
     )

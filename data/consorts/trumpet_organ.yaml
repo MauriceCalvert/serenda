@@ -1,0 +1,31 @@
+formation: trumpet_organ
+occasions: [voluntary]
+reverb_room: organ
+voices:
+- index: 0
+  part: soprano
+  instrument: trumpet_natural
+  profile: trumpet_natural
+  mix: trumpet_natural
+  send: 0.25
+- index: 1
+  part: alto
+  instrument: organ_two_manual
+  actuator: manual_1
+  profile: organ_two_manual
+  mix: organ
+  send: 0.25
+- index: 2
+  part: tenor
+  instrument: organ_two_manual
+  actuator: manual_2
+  profile: organ_two_manual
+  mix: organ
+  send: 0.25
+- index: 3
+  part: bass
+  instrument: organ_two_manual
+  actuator: pedalboard
+  profile: organ_two_manual
+  mix: organ
+  send: 0.25

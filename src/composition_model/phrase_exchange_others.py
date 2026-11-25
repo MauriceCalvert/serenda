@@ -23,6 +23,9 @@ def _times(w: Window, notes: list[Note]) -> list[Fraction]:
 def write_others(score: Score, w: Window, notes: list[Note]) -> None:
     taken = {score.roles[r] for r in (w.row.carrier, w.row.third) if r}
     parts = [score.roles[r] for r in ROLES[:-1] if score.roles[r] not in taken]
+    for part in set(parts) & score.pitch_sets.keys():
+        score.silence(part)
+    parts = [part for part in parts if part not in score.pitch_sets]
     if w.row.others == "rest":
         for part in parts:
             score.silence(part)

@@ -1,0 +1,82 @@
+schema: formation
+name: trumpet_organ
+why: A natural trumpet over the organ's two manuals and pedal.
+parts:
+- name: soprano
+  body: trumpeter
+  function: line
+  band: own
+  label: natural trumpet
+  home:
+    kind: bound
+    position:
+    - 0.729
+    - 0.813
+    half_width: 5
+  apex_above: 7
+- name: alto
+  body: organist
+  function: line
+  band: body
+  label: manual I
+  home:
+    kind: bound
+    position:
+    - 0.583
+    - 0.667
+    half_width: 5
+  apex_above: 7
+- name: tenor
+  body: organist
+  function: line
+  band: body
+  label: manual II
+  home:
+    kind: bound
+    position:
+    - 0.417
+    - 0.521
+    half_width: 5
+  apex_above: 7
+- name: bass
+  body: organist
+  function: foundation
+  band: own
+  label: pedal
+  home:
+    kind: bound
+    position:
+    - 0.231
+    - 0.385
+    half_width: 5
+  pace:
+  - 1
+  - 8
+  apex_above: 7
+bodies:
+  organist:
+    order:
+    - alto
+    - tenor
+    - bass
+    hand_span: null
+    staves: grand
+    staff_of: {}
+  trumpeter:
+    order:
+    - soprano
+    hand_span: null
+    staves: one
+    staff_of: {}
+home_groups: []
+eligible:
+- soprano
+- alto
+- tenor
+- bass
+presence:
+  tacet_causes:
+  - solo
+  silent_bar_share: null
+fusion_max_bars: 1
+collision_max_beats: 1

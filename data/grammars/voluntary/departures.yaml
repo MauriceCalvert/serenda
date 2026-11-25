@@ -1,0 +1,21 @@
+departures:
+  pause:
+    strength: strong
+    before:
+    - organ_reply
+    rest_units: 4
+    source:
+      basis: ruling
+      witnesses:
+      - 'Trumpet and organ voluntary: natural-trumpet calls exchanged with organ replies.'
+  echo:
+    strength: strong
+    after:
+    - organ_reply
+    kind: organ_echo
+    source:
+      basis: ruling
+      witnesses:
+      - An organ reply may echo its own last two bars.
+counts:
+- strong: 1

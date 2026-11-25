@@ -65,9 +65,10 @@ def preview_controls(data: dict) -> dict:
         "affekt": resolved.affect,
         "affekts": affect_options(),
         "key": resolved.home_key.removesuffix("m"),
-        "keys": sorted(KEY_PC),
+        "keys": [resolved.home_key.removesuffix("m")] if preset.get("fixed_home_key") else sorted(KEY_PC),
         "variable_bar_metre": model.variable_bar_metre,
-        "modes": [required_mode] if required_mode else ["major", "minor"],
+        "modes": (["minor" if resolved.home_key.endswith("m") else "major"] if preset.get("fixed_home_key")
+                  else [required_mode] if required_mode else ["major", "minor"]),
         "mode": "minor" if resolved.home_key.endswith("m") else "major",
         "title": resolved.title or public_genre_name(resolved.genre).replace("_", " ").title(),
         "intricacy": resolved.intricacy,
