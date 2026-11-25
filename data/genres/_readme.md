@@ -142,7 +142,7 @@ block, the key and the legal set:
 ### Solo-line Form (`form: solo_line`)
 
 Two genres stand on it, both on the `passage` line engine: `violin_prelude` (V1 of
-`docs/Tier3_Design/violin_prelude.md` S11, its four gate seeds pre-registered by S11.12) and `cello_prelude` (C1 of
+`docs/Tier3_Design/violin_prelude.md` S11, its four gate seeds pre-registered by S11.12) and `suite_solo` (the `cello_prelude` preset, C1 of
 `docs/Tier3_Design/cello_prelude_passage.md`, its four gate seeds pre-registered by §7.13). The cello's first engine,
 the weave, was deleted when the cello moved onto the passage engine (§5.5).
 

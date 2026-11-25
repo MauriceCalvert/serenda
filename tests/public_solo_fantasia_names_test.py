@@ -4,6 +4,7 @@ from dataclasses import replace
 
 import pytest
 
+from brief.brief_genre_names import public_genre_name
 from brief.brief_resolver import resolve
 from brief.brief_scoring_compatibility import IncompatibleScoring, assert_scoring_compatible
 from composition_model.sectional_arrangement import native_sectional_scoring
@@ -13,8 +14,10 @@ from mix.consort_loader import load_consort_binding
 
 @pytest.mark.parametrize("previous,public", (
     ("capriccio", "fantasia"), ("violin_prelude", "sonata_solo"),
+    ("cello_prelude", "suite_solo"),
 ))
 def check_new_name_preserves_the_musical_brief(previous: str, public: str) -> None:
+    assert public_genre_name(previous) == public
     settings = {"seed": 1002, "home_key": "Dm"}
     assert resolve(GENRES_DIR, AFFECTS_DIR, {**settings, "genre": previous}) == resolve(
         GENRES_DIR, AFFECTS_DIR, {**settings, "genre": public})

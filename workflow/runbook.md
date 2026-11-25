@@ -210,7 +210,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   they are the only dance composes left in the repository. **If a change can only be exercised
   through a dance, say so and STOP.**
 - **Solo lines** (`form: solo_line`, one line on one staff), both on the `passage` engine: `violin_prelude` (V1
-  of `docs/Tier3_Design/violin_prelude.md` §11) and `cello_prelude` (C1 of
+  of `docs/Tier3_Design/violin_prelude.md` §11) and `suite_solo` (C1 of
   `docs/Tier3_Design/cello_prelude_passage.md`; the cello's weave engine is deleted). Each draws its own metre
   and key itinerary from the seed, and a brief whose metre or key journey is not the drawn one is refused; the
   frame also fixes the length (the violin 22–29 bars; the cello 23–32 since C2 -- M1 two bars, then one or two
@@ -230,7 +230,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
     `tools/reaper_render.py --consort cello`, to `d:\downloads\serenda\OURS_cello_v1\` -- files the render gate
     now refuses (they arm the VPO keys 36/40, which the Philharmonia cello plays as full-level C2/E2 notes). **THE
     cello recipe is the compose**, which carries the consort mix (the patch's own keys 24/25, the fills, the string
-    ring): `.venv\Scripts\python.exe tools\compose.py --genre cello_prelude --home-key <K> --seed <N> --humanise
+    ring): `.venv\Scripts\python.exe tools\compose.py --genre suite_solo --home-key <K> --seed <N> --humanise
     cello/cantabile` (the genre sets intensity 0.4; each voice's dialect is its consort mix's, so no flag), then
     `.venv\Scripts\python.exe tools\reaper_render.py --mid <stem>.human.mid --consort cello --out <stem>.flac`
     -- or add `--render` to the compose. `tools/humanise_midi.py <mid> <out> --consort cello --profile

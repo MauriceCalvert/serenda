@@ -2,6 +2,7 @@
 
 _PUBLIC_NAMES: dict[str, str] = {
     "violin_prelude": "sonata_solo",
+    "cello_prelude": "suite_solo",
     "capriccio": "fantasia",
 }
 _PRESETS: dict[str, str] = {name: preset for preset, name in _PUBLIC_NAMES.items()}
