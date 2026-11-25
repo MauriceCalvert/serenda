@@ -4,9 +4,9 @@ reverb_room: organ
 voices:
 - index: 0
   part: soprano
-  instrument: trumpet_natural
-  profile: trumpet_natural
-  mix: trumpet_natural
+  instrument: trumpet
+  profile: trumpet
+  mix: trumpet
   send: 0.25
 - index: 1
   part: alto
