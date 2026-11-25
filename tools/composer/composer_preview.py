@@ -1,6 +1,7 @@
 """Resolve command-pane choices and subject previews for the Composer UI."""
 
 from dataclasses import replace
+import re
 
 from brief.brief_genre_names import public_genre_name
 from brief.brief_intricacy import intricacy_choices
@@ -21,15 +22,19 @@ from subject_generator.subject_import_tune import tune_sources
 
 
 def _eligible_metres(
-    brief: dict, resolved: ResolvedBrief,
+    brief: dict, resolved: ResolvedBrief, preferred: str | None,
 ) -> tuple[dict[str, tuple[ResolvedBrief, PrizeOption | None]], str]:
     eligible: dict[str, tuple[ResolvedBrief, PrizeOption | None]] = {}
     warning = ""
-    current = {tuple(resolved.metre)}
-    candidates = current if brief.get("tune") else profiled_metres() | current
+    current = tuple(resolved.metre)
+    candidates = {current} if brief.get("tune") else profiled_metres() | {current}
+    if get_model(resolved.composition_model).variable_bar_metre and preferred:
+        match = re.fullmatch(r"([1-9][0-9]{0,2})/([1-9][0-9]?)", preferred)
+        if match:
+            candidates = candidates | {(int(match[1]), int(match[2]))}
     if draws_prizes(resolved):
         frame_metres = {frame.partition("_")[0] for frame in library_frames()}
-        candidates = {metre for metre in candidates if f"{metre[0]}-{metre[1]}" in frame_metres} | current
+        candidates = {metre for metre in candidates if f"{metre[0]}-{metre[1]}" in frame_metres} | {current}
     for metre in sorted(candidates):
         candidate = {**brief, "metre": list(metre)}
         try:  # lawcheck: L001 the same resolver and subject source preflight both menu choices and Compose
@@ -51,7 +56,8 @@ def preview_controls(data: dict) -> dict:
     scoring_by_count = {count: consort_options(brief, count, resolve=_resolve) for count in counts}
     consorts = scoring_by_count[resolved.voice_count]
     selected_consort = resolved.consort
-    required_mode = get_model(resolved.composition_model).required_home_mode
+    model = get_model(resolved.composition_model)
+    required_mode = model.required_home_mode
     return {
         "variants": variant_names(brief["genre"], GENRES_DIR),
         "variant": data.get("variant") or "standard",
@@ -60,6 +66,7 @@ def preview_controls(data: dict) -> dict:
         "affekts": affect_options(),
         "key": resolved.home_key.removesuffix("m"),
         "keys": sorted(KEY_PC),
+        "variable_bar_metre": model.variable_bar_metre,
         "modes": [required_mode] if required_mode else ["major", "minor"],
         "mode": "minor" if resolved.home_key.endswith("m") else "major",
         "title": resolved.title or public_genre_name(resolved.genre).replace("_", " ").title(),
@@ -88,10 +95,10 @@ def preview_subject(data: dict) -> dict:
     """Resolve the tune, metre and first eligible prize without rebuilding the scoring menus."""
     brief = resolve_input(data)
     brief, resolved, binding_warning = preview_binding(brief, resolve=_resolve)
-    eligible, warning = _eligible_metres(brief, resolved)
     default_metre = "/".join(map(str, resolved.metre))
     preferred = data.get("preferred_metre")
     assert preferred is None or isinstance(preferred, str), "Expected a time signature as text."
+    eligible, warning = _eligible_metres(brief, resolved, preferred)
     metre = next((choice for choice in (preferred, default_metre) if choice in eligible),
                  next(iter(eligible), default_metre))
     point, option = eligible.get(metre, (resolved, None))

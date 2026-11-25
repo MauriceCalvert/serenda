@@ -204,6 +204,7 @@ class CompositionModel(ABC):
         No-op for models without subject geometry."""
 
     required_home_mode: str | None = None
+    variable_bar_metre: bool = False
 
     def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int] | None:
         """The metre this Form composes in whatever the genre declares, or None to let the resolver

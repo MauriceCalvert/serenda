@@ -98,6 +98,7 @@ def metre_palette(
 def resolve_metre(
     *, merged: dict, brief: dict, seed: int, mode: str, final_surface: Fraction | None,
     voice_count: int, authentic_frame: bool, seat: FinalCoverageSeat | None = None,
+    variable_bar_metre: bool = False,
 ) -> tuple[int, int]:
     """The piece's composing metre: the BRIEF's own metre when it states one, else the seed's
     pick from `metre_palette`.
@@ -117,10 +118,22 @@ def resolve_metre(
     cannot render, or whose Bach final cannot be drawn for this mode and voice count, is REFUSED
     here naming the gap -- never silently replaced by a draw (L021). The CLI's inline
     `--genre` path states no metre, so it keeps the draw untouched."""
+    stated: object = brief.get("metre")
+    if variable_bar_metre:
+        pair = stated if stated is not None else merged["metre"]
+        assert isinstance(pair, (list, tuple)) and len(pair) == 2, "Expected a time signature as two integers."
+        top, bottom = pair
+        assert type(top) is int and top > 0 and type(bottom) is int and bottom in PIECE_VALID_METRE_DENOMINATORS, (
+            f"Invalid time signature {pair!r}.")
+        metre = (top, bottom)
+        assert final_surface is None or final_drawable(
+            mode=mode, metre=metre, subdivision=final_surface, voice_count=voice_count,
+            authentic_frame=authentic_frame, seat=seat,
+        ), f"No final cadence is available in {top}/{bottom} for this {mode} {voice_count}-voice scoring."
+        return metre
     choices: tuple[tuple[int, int], ...] = metre_palette(
         merged=merged, mode=mode, final_surface=final_surface, voice_count=voice_count,
         authentic_frame=authentic_frame, seat=seat)
-    stated: object = brief.get("metre")
     if stated is None:
         rng = random.Random(seed + SEED_FORM_METRE_SALT)
         if seat is None:

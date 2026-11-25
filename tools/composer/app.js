@@ -164,9 +164,9 @@ function message(text, show = true) {
   $("messages-panel").textContent = stampMessages(text);
   if (show) activate("messages");
 }
-async function api(path,data) {
+async function api(path,data,signal) {
   const reply = await fetch(path,data === undefined ? {} : {
-    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)
+    signal, method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)
   });
   const payload = await reply.json();
   if (!reply.ok) throw new Error(payload.error);
@@ -343,20 +343,22 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
   checkingMetre = true;
   if (!keepCustom) options = undefined;
   showSubjectInTextbox(options);
-  subject.placeholder = "Checking subject and metre…";
-  update();
   try {
-    const result = await api("/preview-subject",{...data, preferred_metre:preferredMetre});
+    subject.placeholder = defaults?.form === "imitative" ? "Checking subject and metre…" : "";
+    update();
+    const result = await api("/preview-subject",
+      {...data, preferred_metre:preferredMetre}, AbortSignal.timeout(30000));
     if (version !== previewVersion) return;
     const metre = result.metres.includes(result.metre) ? result.metre : "";
     choices("metre",result.metres,metre);
+    if (defaults?.variable_bar_metre) $("metre").add(new Option("Other…","custom"));
     if (homeKey() === "auto") {
       labelAutoKey(result);
       $("mode").value = result.mode;
       defaults = {...defaults, key:result.key, mode:result.mode};
     }
     if (defaults && Number($("tempo").value) === defaults.tempo) $("tempo").value = result.tempo;
-    if (defaults) defaults = {...defaults, tempo:result.tempo};
+    if (defaults) defaults = {...defaults, tempo:result.tempo, metre};
     showSubjectInTextbox(options, result);
     if (preferredMetre && metre && metre !== preferredMetre) message("Time signature " + preferredMetre + " is unavailable for these settings. Switched to " + metre + ".");
     else if (result.warning && !options) message(result.warning);
@@ -375,7 +377,13 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     }
   }
 }
-for (const id of ["key","mode","intricacy","metre"]) $(id).onchange = () => refreshSubject();
+for (const id of ["key","mode","intricacy"]) $(id).onchange = () => refreshSubject();
+$("metre").onchange = () => {
+  const field = $("metre");
+  if (field.value !== "custom") return refreshSubject();
+  const entered = window.prompt("Enter a time signature such as 5/8.");
+  return refreshSubject({preferredMetre:entered?.trim() || defaults.metre});
+};
 $("humanise").onchange = () => { if (!$("humanise").checked) $("render").checked = false; update(); };
 function request() {
   const raw = $("duration").value.trim();

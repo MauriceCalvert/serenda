@@ -266,6 +266,7 @@ def resolve(
         mode="major" if is_major(key=journey.home_key) else "minor",
         final_surface=final_surface, voice_count=genre.voice_count,
         authentic_frame=genre.model.final_frame_authentic(),
+        variable_bar_metre=genre.model.variable_bar_metre,
         seat=(None if instrument.binding is None or final_surface is None else
               final_coverage_seat(key=journey.home_key, scoring=scoring_from_formation(instrument.binding))),
     )

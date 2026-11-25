@@ -2,7 +2,7 @@ occasion: chromatic_fantasia
 form: sectional_itinerary
 plan_models: chromatic_routes
 metre: [4, 4]
-voice_count: 2
+voice_counts: [2, 3, 4]
 consort: harpsichord
 harmonic_rhythm: bar
 continuous_flow: true

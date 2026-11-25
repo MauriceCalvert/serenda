@@ -5,7 +5,7 @@ from fractions import Fraction
 from common.domain import HarmonicSlot
 from common.domain_chordal import Line
 
-_EIGHTH = Fraction(1, 8)
+_PULSES_PER_BAR = 8
 _EXTENDED_CHORD = 4
 # (attack, length, chord member, strike the grip), in eighth-note units.
 _Pulse = tuple[int, int, int, bool]
@@ -28,22 +28,23 @@ _RUNNING = {"sweep": _SWEEP, "cascade": _CASCADE}
 
 def _answer(slot: HarmonicSlot, *, treble: Line) -> tuple[_Pulse, ...]:
     """Put the short chord in a written gap, or give a late interjection."""
+    pulse = (slot.end - slot.start) / _PULSES_PER_BAR
     tail = slot.start
     gaps: list[tuple[Fraction, Fraction]] = []
     for onset, duration, _ in treble:
-        if onset - tail >= _EIGHTH:
+        if onset - tail >= pulse:
             gaps.append((tail, onset - tail))
         tail = onset + duration
-    if slot.end - tail >= _EIGHTH:
+    if slot.end - tail >= pulse:
         gaps.append((tail, slot.end - tail))
     if not gaps:
         return ((5, 2, 0, True),)
     onset, room = max(gaps, key=lambda gap: (gap[1], gap[0]))
-    beat = int((onset - slot.start) / _EIGHTH)
+    beat = int((onset - slot.start) / pulse)
     # Round a non-eighth onset UP to avoid landing before the gap starts.
-    if slot.start + beat * _EIGHTH < onset:
+    if slot.start + beat * pulse < onset:
         beat += 1
-    end = int((onset + room - slot.start) / _EIGHTH)
+    end = int((onset + room - slot.start) / pulse)
     return ((beat, min(end - beat, 2), 0, True),) if end > beat else ((5, 2, 0, True),)
 
 
@@ -60,11 +61,12 @@ def _rhythm(slot: HarmonicSlot, *, texture: str, rank: int, bars: int, treble: L
 
 def support(slot: HarmonicSlot, *, texture: str, bass: tuple[int, ...], rank: int, bars: int,
             treble: Line) -> tuple[Line, Line]:
+    pulse = (slot.end - slot.start) / _PULSES_PER_BAR
     rhythm = _rhythm(slot, texture=texture, rank=rank, bars=bars, treble=treble)
     line: list[tuple[Fraction, Fraction, int]] = []
     grips: list[tuple[Fraction, Fraction, int]] = []
     for attack, length, member, chord in rhythm:
-        onset, duration = slot.start + attack * _EIGHTH, length * _EIGHTH
+        onset, duration = slot.start + attack * pulse, length * pulse
         pitch = bass[member]
         line.append((onset, duration, pitch))
         if chord:

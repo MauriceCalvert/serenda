@@ -25,12 +25,11 @@ class SectionalItineraryModel(SectionalModel):
     name = "sectional_itinerary"
     required_home_mode = "minor"
 
-    def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int]:
-        return (4, 4)
+    variable_bar_metre = True
 
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         assert brief.schedule_bars is None, "the itinerary determines its own length; drop --bars"
-        assert not is_major(key=brief.home_key) and brief.metre == (4, 4), "the itinerary uses a minor key in 4/4"
+        assert not is_major(key=brief.home_key), "the itinerary requires a minor home key"
         return layout(brief).bars
 
     def body_floor(self, *, brief: ResolvedBrief) -> int:
@@ -54,7 +53,6 @@ class SectionalItineraryModel(SectionalModel):
         tracer: Tracer = NULL_TRACER, register_frame: RegisterFrame | None,
     ) -> PlanSpans:
         parts = section_parts(scoring=scoring)
-        assert not parts.inner, "the itinerary requires one line and one chordal foundation"
         it = layout(brief)
         specs = [FigurationSpec(start_bar=section.start_bar, bars=len(section.roots), from_key=section.key,
                                 progression=section.roots, lead_part=parts.lead, figure_family=FIGURE_FAMILY_CHORDAL)
@@ -63,7 +61,8 @@ class SectionalItineraryModel(SectionalModel):
         grid = plan_harmonic_grid(key_journey=key_journey, cadences=cadences, entries=[], episodes=[], total_bars=total_bars,
                                   metre=brief.metre, figurations=specs, authored=frozenset(range(1, it.bars + 1)), tracer=tracer)
         grid = hinges(grid=grid, journey=key_journey, bar=bar_length(metre=brief.metre), tracer=tracer)
-        spans = realise_sections(it=it, specs=specs, grid=grid, parts=parts, scoring=scoring, rng=content_rng)
+        spans = realise_sections(it=it, specs=specs, grid=grid, parts=parts, scoring=scoring,
+                                 rng=content_rng, bar=bar_length(metre=brief.metre))
         tail = spans[-1].chordal
         assert tail is not None and len(cadences) == 1, "the final body gesture must prepare the single close"
         final = replace(cadences[-1], gather_target={voice: tail.last(voice) for voice in scoring.assignments})

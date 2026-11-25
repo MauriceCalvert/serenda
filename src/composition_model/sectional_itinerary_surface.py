@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from fractions import Fraction
+from itertools import groupby
 
 from common.constants import PIECE_STEP_MAX_SEMITONES
 from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Scoring
@@ -42,9 +43,36 @@ def _hinge_line(slot: HarmonicSlot, *, minimum: int, maximum: int, target: int) 
     return tuple((slot.start + index * beat, beat, pitch) for index, pitch in enumerate(pitches))
 
 
+def _inner_lines(*, grips: list[tuple[Fraction, Fraction, int]], parts: SectionParts,
+                 scoring: Scoring) -> dict[int, Line]:
+    """Give the chordal support its own lines in the inner parts."""
+    lines: dict[int, list[tuple[Fraction, Fraction, int]]] = {voice: [] for voice in parts.inner}
+    for (onset, duration), group in groupby(grips, key=lambda note: note[:2]):
+        pitches = sorted((pitch for _, _, pitch in group), reverse=True)
+        for voice, pitch in zip(parts.inner, pitches):
+            inst = scoring.assignments[voice]
+            lo, hi = inst.sounding_low, inst.sounding_high
+            candidates = range(lo + (pitch - lo) % PITCH_CLASSES, hi + 1, PITCH_CLASSES)
+            assert candidates, f"Inner part {voice + 1} cannot play pitch class {pitch % PITCH_CLASSES}"
+            midi = min(candidates, key=lambda candidate: abs(candidate - pitch))
+            lines[voice].append((onset, duration, midi))
+    return {voice: tuple(line) for voice, line in lines.items()}
+
+
+def _support_parts(*, right: Line, left: Line, grips: list[tuple[Fraction, Fraction, int]],
+                   parts: SectionParts, scoring: Scoring) -> tuple[dict[int, Line], Line]:
+    lines = {parts.lead: right, parts.foundation: left}
+    retained = grips
+    if parts.inner:
+        lines.update(_inner_lines(grips=grips, parts=parts, scoring=scoring))
+        retained = [note for _, group in groupby(grips, key=lambda note: note[:2])
+                    for note in sorted(group, key=lambda note: note[2], reverse=True)[len(parts.inner):]]
+    return lines, tuple(retained)
+
+
 def _section_surface(
     *, section: Section, spec: FigurationSpec, it: Itinerary, grid: HarmonicGrid, parts: SectionParts,
-    scoring: Scoring, opening_shape: int, direction: bool, crest: int, incoming: int,
+    scoring: Scoring, bar: Fraction, opening_shape: int, direction: bool, crest: int, incoming: int,
 ) -> FigurationSpec:
     low = scoring.assignments[parts.foundation]
     high = scoring.assignments[parts.lead]
@@ -54,7 +82,7 @@ def _section_surface(
     strikes: list[ChordalStrike] = []
     previous = incoming
     for rank in range(spec.bars):
-        slot = slot_at(grid=grid, onset=Fraction(spec.start_bar + rank - 1))
+        slot = slot_at(grid=grid, onset=(spec.start_bar + rank - 1) * bar)
         bass = _bass_grip(slot, low=low.planning_low(), high=low.sounding_high)
         height = phrase_height(spec.start_bar + rank, crest=crest, total=it.bars)
         target = high.sounding_low + int((high.sounding_high - high.sounding_low) * height)
@@ -75,15 +103,16 @@ def _section_surface(
         grips.extend(struck)
         strikes.extend(ChordalStrike(onset, duration, pitch, opens_slot=onset == slot.start)
                        for onset, duration, pitch in bass_line)
+    lines, retained = _support_parts(right=tuple(right), left=tuple(left), grips=grips, parts=parts, scoring=scoring)
     chordal = ChordalPlan(witness=f"{it.route}: {section.texture}", strikes=tuple(strikes),
-                         lines={parts.lead: tuple(right), parts.foundation: tuple(left)},
-                         struck={parts.foundation: tuple(grips)}, suspensions=(), cost=0, tried=0, fallbacks=())
+                         lines=lines,
+                         struck={parts.foundation: retained}, suspensions=(), cost=0, tried=0, fallbacks=())
     return replace(spec, chordal=chordal)
 
 
 def realise_sections(
     *, it: Itinerary, specs: list[FigurationSpec], grid: HarmonicGrid, parts: SectionParts,
-    scoring: Scoring, rng: RngSource,
+    scoring: Scoring, rng: RngSource, bar: Fraction,
 ) -> list[FigurationSpec]:
     direction = rng.choice((False, True))
     opening_shape = rng.randrange(len(specs))
@@ -93,7 +122,7 @@ def realise_sections(
     spans: list[FigurationSpec] = []
     for index, (section, spec) in enumerate(zip(it.sections, specs, strict=True)):
         span = _section_surface(section=section, spec=spec, it=it, grid=grid, parts=parts, scoring=scoring,
-                                opening_shape=opening_shape, direction=direction != (index % 2 == 0),  # lawcheck: L028 -- alternate section directions
+                                bar=bar, opening_shape=opening_shape, direction=direction != (index % 2 == 0),  # lawcheck: L028 -- alternate section directions
                                 crest=crest, incoming=incoming)
         assert span.chordal is not None
         incoming = span.chordal.last(parts.lead)

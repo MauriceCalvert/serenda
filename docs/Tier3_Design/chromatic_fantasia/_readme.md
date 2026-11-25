@@ -20,6 +20,10 @@ The `chromatic_fantasia` preset selects `sectional_itinerary` and names `data/gr
 
 At each key change the last outgoing bar states the fully diminished seventh in a second spelling. The receiving bar retains all four pitch classes above the new dominant bass, then the next bar confirms its tonic. The plan owns both chords and their pitch warrants. Each hand's pitches are confined to its compass, and the upper line stays at least a minor third above the highest lower note. The model uses the existing range-checked final cadence and chordal emitter.
 
+The body runs on the brief's bar length in two-, three- or four-voice scorings. Inner parts take
+tones from the accompaniment's original grips. Composer offers metres that have a drawable
+closing cadence for the selected scoring and accepts custom metres through the same check.
+
 The two E-flat minor confirmation seeds illustrate the scope of the draw. Seed 1002 has five sections and 35 bars, opens with a sweep, and travels through D minor. Seed 1004 has six sections and 38 bars, opens with recitative, and travels through A minor. Their scores had zero errors, with eight and three warnings respectively. A third grammar route opens with chordal replies and visits two distinct remote keys before the return.
 
 The operator found both instances too slow and their very low bass notes clumsy. The preset now runs at quarter = 100. Each left-hand chord takes its lowest available root inside the actuator planning range rather than pulling its centre toward the sounding floor. Ebm/1002 and Ebm/1004 both move their lowest left-hand pitch from MIDI 35 to 41, and both report zero checker errors. Bob spot-checked 1002 and passed it, with repeated treble gestures near the crest still a flaw. Both were rendered on the existing English harpsichord.
