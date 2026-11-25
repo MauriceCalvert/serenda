@@ -20,7 +20,7 @@ from fractions import Fraction
 
 from tracer import NULL_TRACER, Tracer
 
-from canon.canon_candidate import SolveCtx, anchor_of, candidate_faults, image_notes
+from canon.canon_candidate import SolveCtx, anchor_of, candidate_faults, image_notes, images_fit_sounding_keys
 from canon.canon_progress import progress
 from canon.canon_generator import Generator
 from canon.canon_solution import CanonSolution
@@ -108,6 +108,9 @@ def solve(
     gen = Generator.opening(subject)
     counter: list[int] = [0]
     opening = image_notes(ctx=ctx, gen_line=gen.line(), body_end=ctx.body_end)
+    if not images_fit_sounding_keys(ctx=ctx, placed=opening):
+        progress(tracer=tracer, line="L1 CanonSolve: REFUSED opening image foreign to its sounding station")
+        return None
     durations = tuple(sorted({cell.total for cell in ctx.vocab}))
     if not _extend(ctx=ctx, gen=gen, counter=counter, tracer=tracer, fixed=opening, durations=durations):
         progress(tracer=tracer, line=(

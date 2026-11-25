@@ -124,18 +124,21 @@ def cell_images(*, ctx: SolveCtx, anchor: GenAnchor, cell: WeaveLine, step: int)
     return placed
 
 
+def images_fit_sounding_keys(*, ctx: SolveCtx, placed: list[Placed]) -> bool:
+    """Delayed images carry their original inflection into the sounding station."""
+    return len(ctx.spans) <= 1 or all(
+        note.pitch % _PITCH_CLASSES in _scale(key=ctx.key_at(note.onset))
+        for note in placed
+    )
+
+
 def candidate_faults(
     *, ctx: SolveCtx, anchor: GenAnchor, images: list[Placed], fixed: list[Placed],
 ) -> list:
     """The hard faults a candidate's already-minted `images` would make against the fixed notes.
     The images come from `canon_span_domain`, which minted them to cost the candidate, so the gate
     never mints twice."""
-    # Delayed images carry the generator's inflection across a key seam.
-    # Choose common pitches where the sounding station cannot warrant that inflection.
-    if len(ctx.spans) > 1 and any(
-        note.pitch % _PITCH_CLASSES not in _scale(key=ctx.key_at(note.onset))
-        for note in images
-    ):
+    if not images_fit_sounding_keys(ctx=ctx, placed=images):
         return ["image pitch foreign to its sounding station"]
     return window_faults(
         fixed=fixed, candidate=images, key=ctx.key_at(anchor.onset), metre=ctx.metre,

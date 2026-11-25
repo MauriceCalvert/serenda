@@ -7,6 +7,7 @@ disagree with the grid the plan was built on and nothing would say so.
 """
 
 import random
+from dataclasses import replace
 from fractions import Fraction
 from types import SimpleNamespace
 
@@ -117,3 +118,10 @@ def check_the_canon_body_keeps_chromatic_harmony_in_the_grid(monkeypatch: pytest
     (body,) = spans.figurations
     assert (body.start_bar, body.bars) == (1, 1)
     assert body.continuous and body.progression == ()
+
+
+def check_a_delayed_opening_must_fit_the_sounding_key() -> None:
+    ctx = _ctx(_spec())
+    stations = key_spans(key_journey=[(1, "C"), (4, "G")], body_end=ctx.body_end, bar_length=_BAR)
+    # The subject's F natural arrives in G when the opening is imitated four bars later.
+    assert solve(ctx=replace(ctx, spans=stations), subject=_SUBJECT) is None
