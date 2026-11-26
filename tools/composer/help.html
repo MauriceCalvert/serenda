@@ -38,28 +38,10 @@
 <body>
 <main>
   <header>
+    <label><input type="checkbox" id="hide-help-on-startup"> Don't show this again</label>
     <h1>Composer Help</h1>
     <p>Sérenda composes original music in Baroque forms. Start with a genre, then choose the instruments and musical character. Composer turns those choices into a piece you can hear, and inspect in the piano roll or score.</p>
-    <label><input type="checkbox" id="hide-help-on-startup"> Don't show this again</label>
   </header>
-
-  <aside class="notice" aria-labelledby="patience">
-    <h2 id="patience">Patience is a virtue</h2>
-    <p>Simple pieces will compose in seconds. Four-part harmony takes much longer.</p>
-    <p>Composer needs to download and prepare the instrument samples for each new sound you use. <strong>Messages</strong> shows progress. If a download is interrupted, click <strong>Retry samples</strong> in the Brief pane. Composer keeps the samples it has already verified.</p>
-    <p>Click <strong>Play</strong> in the left pane to open the piano roll. Its Play button stays disabled while Composer prepares the audio. Playback starts automatically and the button changes to <strong>Pause</strong>. The readout beside it shows the current position, duration and whether playback is humanised or mechanical. Composer reuses the finished audio for later plays of that run.</p>
-    <p>Publish is time-consuming, especially with video (several minutes).</p>
-  </aside>
-
-  <aside class="notice" aria-labelledby="maybe-errors">
-    <h2 id="maybe-errors">To err is human...</h2>
-	<p>Occasionally you will get an obscure error, something like this:</p>
-    <blockquote class="error-quote"><code>ERROR checker.piece_checker: bar 4 beat 2: unwarranted_chromatic (soprano) -- the chromatic C5 is unwarranted in the V (D) slot of D major: it is not diatonic, the slot declares neither a raise of B nor a lowering of C#, and it is not a figural chromatic (no semitone resolution to a licit tone)</code></blockquote>
-    <p>This happens when the engine can't compose valid music with the given settings. Usually, trying a new seed will fix it.</p>
-	<p>If the error persists or you get an error like this:</p>
-    <blockquote class="error-quote"><code>AssertionError: no free.bass line solves against the fixed lines over 2..43/4 in A; widen the register or the progression -- no fallback (fix at source, A005/D008). The search emptied at SolveDeath(onset=Ticks(1, 1), beat='strong', states=4, voices=(VoiceAtDeath(attacks=True, candidates=(-5, -4, -3, -2, -1, 0, 1, 2), sounding=(-4,)),), vetoes=(('repeat', 28), ('parallel_perfect', 4)))</code></blockquote>
-	<p>please file a PR</p>
-  </aside>
 
   <nav aria-label="Help sections">
     <a href="#brief">Brief</a>
