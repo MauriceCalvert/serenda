@@ -10,9 +10,10 @@
 #
 # A suite value is EITHER a bare list of genre-preset names (the classic form) OR
 # a mapping {consort, movements} (no other key: suite_composer refuses one) where a movement is {genre, tempo?, ...
-# per-movement brief overrides} -- the mapping form binds one consort across the
+# relative_key?, per-movement brief overrides} -- the mapping form binds one consort across the
 # whole set and tunes each movement's performance without editing the shared genre
-# presets. Each movement names a genre preset (data/genres/<movement>.yaml).
+# presets. relative_key maps each work mode to [semitones above tonic, movement mode].
+# Each movement names a genre preset (data/genres/<movement>.yaml).
 #
 # PARKED (operator ruling 2026-09-15, finding #0375): the three DANCE suites below name presets culled
 # at ca21c0b0 (allemande, courante, gavotte, sicilienne, gigue), so compose_suite refuses all three
@@ -53,7 +54,7 @@ suites:
   # player (tools/capriccio_fugue.py joins the two). Each keeps its genre's own tempo and affect.
   # The fugue's episodes WALK (toccata/toccata_implement.md D1, 2026-10-08): the walking bass under a two-line run of
   # the certified complex, his approved episode texture (design_fortspinnung.md S8.13.14), lit here for the capriccio's
-  # fugue alone -- fugue4.yaml keeps the march. Composed on harpsichord4_woven (`capriccio_fugue.py --fugue-consort`).
+  # fugue alone -- fugue.yaml keeps the march. Composed on harpsichord4_woven (`capriccio_fugue.py --fugue-consort`).
   # Its middle statements are VARIED (toccata_implement.md S4a, V; his "the next bar is a variation, not a simple
   # transposition"): each line of the complex whole at Bach's odds, else varied at the leaps, its rhythm kept.
   # The same slice names, for the fugue, the toccata omissions (toccata_implement.md S4c): ranked variants, the
@@ -68,7 +69,7 @@ suites:
     consort_layout: four_hands
     movements:
       - {genre: capriccio, idiom: chordal}
-      - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+      - {genre: fugue, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
   # capriccio_arioso_fugue (toccata_implement.md S4f, his "yes, do the arioso"): BWV 910's and 915's chain -- the free
   # run, a slow ARIOSO (the capriccio's body as ONE sigh through the chordal plan, its rhythm renewed every stretch,
   # ornamented in 32nds, its entry struck with the bass in octaves), then the fugue as in capriccio_fugue.
@@ -77,7 +78,7 @@ suites:
     consort_layout: four_hands
     movements:
       - {genre: capriccio, idiom: arioso}
-      - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+      - {genre: fugue, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
   # capriccio_work_four (toccata_implement.md S4g; his "different seeds should produce toccatas with different structures"):
   # ONE of Bach's chains per work, drawn by the work's seed (suite_composer._drawn, each chain weighed equal). A TOCCATA
   # movement is a free opening, a body by its idiom (arioso: the slow sigh, S4f; chordal: the fast intricate
@@ -93,13 +94,13 @@ suites:
     chains:
       arioso:                 # 910 b1-40 and fugue I; 915's adagio; 913's suspensions
         - {genre: capriccio, idiom: arioso}
-        - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+        - {genre: fugue, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
       fast:                   # 912, 914, 916: a fast section that is no fugue, then the fugue
         - {genre: capriccio, idiom: chordal}
-        - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+        - {genre: fugue, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
       fast_arioso:            # 911, 913, 914 (toccata.md S6s): the run, a short fast section, the slow one, the fugue
         - {genre: capriccio, idiom: fast_arioso}
-        - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+        - {genre: fugue, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
   # capriccio_work (toccata.md S6aa; toccata_implement.md S6 item 3 and S6 item 9, decided 2026-10-10 under his /goal):
   # the chains above, each fugue in THREE parts -- the sinfonia, the three-part woven Form his ear approved the walk in --
   # as Bach's toccata fugues sound three voices at 23-69% of onsets and four at 0-16%; measured, fewer checker warnings
@@ -128,7 +129,7 @@ suites:
     consort_layout: four_hands
     movements:
       - {genre: capriccio, idiom: fast_arioso}
-      - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+      - {genre: fugue, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
   # capriccio_imitation_fugue (toccata_implement.md S4e, his "2, design and implement"): FREE -> IMITATIVE SLOW SECTION ->
   # FUGUE. The capriccio's body is the `imitation` idiom (its own body only the tonic before the approach); the slow
   # section is the woven imitative engine on the MARCH (a cell handed from part to part over held tones: no walk), at
@@ -140,7 +141,17 @@ suites:
     consort_layout: four_hands
     movements:
       - {genre: capriccio, idiom: imitation}
-      # `episode_idiom: ""` keeps this section on the march now that the fugue4 preset walks (2026-10-09).
-      - {genre: fugue4, tempo: 59, body_bars_range: [18, 26], development_keys: 1, episode_idiom: "",
+      # `episode_idiom: ""` keeps this section on the march now that the fugue preset walks (2026-10-09).
+      - {genre: fugue, tempo: 59, body_bars_range: [18, 26], development_keys: 1, episode_idiom: "",
          restatement_variation: toccata_fugues, head_from: opening}
-      - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+      - {genre: fugue, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+
+  sonata_da_chiesa:
+    consort: violin_cello
+    movements:
+      - {genre: sonata_grave, tempo: 52}
+      - {genre: fugue_a_due, tempo: 100}
+      - genre: sonata_adagio
+        tempo: 62
+        relative_key: {major: [9, minor], minor: [3, major]}
+      - {genre: sonata_vivace, tempo: 144}

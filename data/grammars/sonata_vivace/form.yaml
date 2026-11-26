@@ -1,0 +1,47 @@
+goals:
+  major:
+    home:
+      offset: 0
+      mode: major
+      source: &id001
+        basis: ruling
+        witnesses:
+        - 'Operator-approved Sonata da chiesa design: four contrastive movements,
+          two bowed players, original musical material.'
+    away:
+      offset: 7
+      mode: major
+      source: *id001
+  minor:
+    home:
+      offset: 0
+      mode: minor
+      source: *id001
+    away:
+      offset: 3
+      mode: major
+      source: *id001
+plans:
+  major:
+  - strains: &id002
+    - phrases:
+      - call
+      - dialogue
+      - arrival
+      goal: away
+    - phrases:
+      - dialogue
+      - arrival
+      goal: home
+    source: *id001
+  minor:
+  - strains: *id002
+    source: *id001
+key_shift:
+  major:
+    7: major
+  minor:
+    3: major
+final_third:
+  value: minor
+  source: *id001

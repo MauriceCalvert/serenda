@@ -13,6 +13,8 @@ import random
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from planner.key_planner import is_major, key_above
+
 import yaml
 
 from common.constants import TAXONOMY_DIR
@@ -22,7 +24,7 @@ SUITES_PATH: Path = TAXONOMY_DIR / "suites.yaml"
 # and `tempo` is threaded through compose()'s tempo_bpm param. Everything else in a
 # movement mapping is overlaid onto the movement's brief (opening_octave,
 # harmonic_rhythm, scope, ...).
-_MOVEMENT_RESERVED: frozenset[str] = frozenset({"genre", "tempo", "head_from"})
+_MOVEMENT_RESERVED: frozenset[str] = frozenset({"genre", "tempo", "head_from", "relative_key"})
 # The keys a suite MAPPING may carry: a stale one is refused, never silently ignored (L021).
 _SUITE_MAPPING_KEYS: frozenset[str] = frozenset({"consort", "consort_layout", "movements", "chains"})
 # A suite of CHAINS composes ONE named movement list per work, drawn by the work's seed on this salt, each chain weighed
@@ -39,7 +41,17 @@ class MovementSpec:
     genre: str
     tempo: int | None = None
     overrides: dict = field(default_factory=dict)
+    relative_key: dict[str, tuple[int, str]] = field(default_factory=dict)
     head_from: object = None        # `head_from:` as written (None: the movement draws its subject as before)
+
+
+    def home_key(self, work_key: str) -> str:
+        """Resolve this movement's key from the work tonic and mode."""
+        if not self.relative_key:
+            return work_key
+        mode = "major" if is_major(key=work_key) else "minor"
+        interval, target_mode = self.relative_key[mode]
+        return key_above(key=work_key, interval=interval, minor=target_mode == "minor")
 
 
 @dataclass(frozen=True)
@@ -68,6 +80,21 @@ def _drawn(spec: dict, *, occasion: str, seed: int | None) -> tuple[object, str 
     return chains[name], name
 
 
+def _relative_keys(raw: object, *, occasion: str) -> dict[str, tuple[int, str]]:
+    if raw is None:
+        return {}
+    modes = {"major", "minor"}
+    assert isinstance(raw, dict) and set(raw) == modes, f"{occasion}: relative_key needs major and minor mappings"
+    result: dict[str, tuple[int, str]] = {}
+    for mode, target in raw.items():
+        assert isinstance(target, list) and len(target) == 2, f"{occasion}: relative_key {mode} needs [semitones, mode]"
+        interval, target_mode = target
+        assert type(interval) is int and 0 <= interval < 12 and target_mode in ("major", "minor"), (
+            f"{occasion}: relative_key {mode} needs 0-11 semitones and a major or minor mode")
+        result[mode] = interval, target_mode
+    return result
+
+
 def _parse_movement(entry: object, occasion: str) -> MovementSpec:
     """Parse one movement entry: a bare string (genre, no overrides) or a mapping
     with a `genre` (+ optional `tempo` + brief overrides)."""
@@ -85,6 +112,7 @@ def _parse_movement(entry: object, occasion: str) -> MovementSpec:
     overrides: dict = {k: v for k, v in entry.items() if k not in _MOVEMENT_RESERVED}
     return MovementSpec(
         genre=str(entry["genre"]), tempo=tempo_raw, overrides=overrides, head_from=entry.get("head_from"),
+        relative_key=_relative_keys(entry.get("relative_key"), occasion=occasion),
     )
 
 

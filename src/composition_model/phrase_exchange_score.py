@@ -70,8 +70,9 @@ class Score:
 
 
 def new_score(*, scoring: Scoring, parts: SectionParts) -> Score:
-    assert len(parts.inner) == 2, "the phrase-exchange Form writes four parts: an upper, two inner and a foundation"
-    roles = {"upper": parts.lead, "middle": parts.inner[0], "lower": parts.inner[1], "foundation": parts.foundation}
+    inner_roles = ("middle", "lower")
+    assert len(parts.inner) <= len(inner_roles), "phrase exchange supports up to two inner parts"
+    roles = {"upper": parts.lead, "foundation": parts.foundation, **dict(zip(inner_roles, parts.inner))}
     compass = {p: (i.sounding_low, i.sounding_high) for p, i in scoring.assignments.items()}
     pitch_sets = {p: allowed for p, i in scoring.assignments.items() if (allowed := i.playable_pitches()) is not None}
     return Score(roles=roles, compass=compass, pitch_sets=pitch_sets)

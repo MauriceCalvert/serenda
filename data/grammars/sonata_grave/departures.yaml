@@ -1,0 +1,19 @@
+departures:
+  pause:
+    strength: strong
+    before:
+    - dialogue
+    rest_units: 1
+    source:
+      basis: ruling
+      witnesses:
+      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two
+        bowed players, original musical material.'
+  key_shift:
+    strength: strong
+    kinds: [dialogue]
+    source:
+      basis: ruling
+      witnesses: [Operator-approved sonata design with distinct local tonal departures.]
+counts:
+- strong: 1

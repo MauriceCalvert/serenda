@@ -22,7 +22,7 @@ def _times(w: Window, notes: list[Note]) -> list[Fraction]:
 
 def write_others(score: Score, w: Window, notes: list[Note]) -> None:
     taken = {score.roles[r] for r in (w.row.carrier, w.row.third) if r}
-    parts = [score.roles[r] for r in ROLES[:-1] if score.roles[r] not in taken]
+    parts = [score.roles[r] for r in ROLES[:-1] if r in score.roles and score.roles[r] not in taken]
     for part in set(parts) & score.pitch_sets.keys():
         score.silence(part)
     parts = [part for part in parts if part not in score.pitch_sets]
@@ -30,7 +30,7 @@ def write_others(score: Score, w: Window, notes: list[Note]) -> None:
         for part in parts:
             score.silence(part)
         return
-    ranks = {score.roles[r]: i for i, r in enumerate(ROLES)}
+    ranks = {score.roles[r]: i for i, r in enumerate(ROLES) if r in score.roles}
     struck_at_start = any(o == w.start for o, _, _ in notes)
     times = _times(w, notes)
     for t, end in zip(times, [*times[1:], w.end], strict=True):

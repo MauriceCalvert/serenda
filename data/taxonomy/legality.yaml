@@ -166,6 +166,7 @@ occasions:
   # figures in held-cadence strains, on the phrase_exchange Form.
   intrada: {group: free, default_form: phrase_exchange, legal_forms: [phrase_exchange]}
   voluntary: {group: free, default_form: phrase_exchange, legal_forms: [phrase_exchange]}
+  sonata_movement: {group: free, default_form: phrase_exchange, legal_forms: [phrase_exchange], preset: sonata_grave}
   # The keyboard sonata in two halves (docs/Tier3_Design/scarlatti_genre.md, 2026-10-09): named `essercizio`
   # (Scarlatti's own title; `scarlatti` until 2026-10-11), drawn from its corpus scarlatti.db. The periodic Form
   # with the measured binary key plan its preset names (`binary_plan:`).
@@ -210,3 +211,4 @@ occasions:
   suite:     {group: assembly, default_form: assembly, legal_forms: [assembly]}
   partita:   {group: assembly, default_form: assembly, legal_forms: [assembly]}
   florence:  {group: assembly, default_form: assembly, legal_forms: [assembly]}
+  sonata_da_chiesa: {group: assembly, default_form: assembly, legal_forms: [assembly]}

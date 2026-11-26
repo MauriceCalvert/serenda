@@ -1,0 +1,31 @@
+unit:
+- 1
+- 16
+window_units: 6
+cells:
+  lean:
+    weights:
+    - 4
+    - 2
+    steps:
+    - 0
+    - -1
+    source: &id001
+      basis: ruling
+      witnesses:
+      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two
+        bowed players, original musical material.'
+  lift:
+    weights:
+    - 2
+    - 4
+    steps:
+    - 0
+    - 1
+    source: *id001
+  held:
+    weights:
+    - 6
+    steps:
+    - 0
+    source: *id001

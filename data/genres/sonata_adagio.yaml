@@ -1,0 +1,14 @@
+occasion: sonata_movement
+form: phrase_exchange
+plan_models: sonata_adagio
+consort: violin_cello
+voice_count: 2
+metre:
+- 3
+- 4
+default_affect: Sehnsucht
+harmonic_rhythm: half_bar
+continuous_flow: false
+opening_octave: 4
+scope: short
+humanisation_intensity: 0.4

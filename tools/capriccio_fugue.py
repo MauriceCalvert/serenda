@@ -1,6 +1,6 @@
 """Compose a CAPRICCIO WITH ITS FUGUE INSIDE, one work (docs/Tier3_Design/toccata.md S6o.1; his "Harpsichord, fugue
 inside", after Bach's manualiter toccatas BWV 910-916): the `capriccio_fugue` assembly (data/taxonomy/suites.yaml: the
-capriccio, then a `fugue4` in its key), or another capriccio suite (`--occasion`: `capriccio_imitation_fugue` puts a
+capriccio, then a `fugue` in its key), or another capriccio suite (`--occasion`: `capriccio_imitation_fugue` puts a
 slow imitative section between them,
 toccata_implement.md S4e; `capriccio_arioso_fugue` makes the capriccio's body an arioso, S4f), its movements joined in
 order (`assembly.section_join`), checked whole and rendered -- or PUBLISHED (`--publish`, runbook section 4).
@@ -39,10 +39,10 @@ _REPO: Path = Path(__file__).resolve().parents[1]
 _OCCASION: str = "capriccio_fugue"           # the default suite; --occasion names another (S4e)
 _CONSORT: str = "harpsichord"       # the suite's one consort (suites.yaml), read by the render
 _FUGUE_CONSORTS: dict[str, str] = {"sinfonia": _CONSORT}  # a genre's consort when --fugue-consort names none
-_FUGUES: frozenset[str] = frozenset({"fugue4", "sinfonia"})  # the woven movements' genres: the four-part fugues (and
+_FUGUES: frozenset[str] = frozenset({"fugue", "sinfonia"})  # the woven movements' genres: the four-part fugues (and
 # S4e's slow imitative section), and the three-part one (toccata.md S6aa: Bach's toccata fugues sound three voices at
 # 23-69% of onsets, four at 0-16%)
-_HEADINGS: dict[str, str] = {"capriccio": "Capriccio", "fugue4": "Fugue", "sinfonia": "Fugue"}  # engraved, a genre
+_HEADINGS: dict[str, str] = {"capriccio": "Capriccio", "fugue": "Fugue", "sinfonia": "Fugue"}  # engraved, a genre
 _TITLE: str = "Capriccio_and_Fugue"        # a published work's title (underscores read as spaces)
 _METRE: str = "4/4"                        # both movements compose in 4/4 only
 
@@ -61,7 +61,7 @@ def _work_brief(args: argparse.Namespace, suite: SuiteResult) -> dict:
 def _compose(args: argparse.Namespace, *, out: Path) -> tuple[SuiteResult, Path, int]:
     """Compose and join the work into *out*, its `.brief` beside it, and check it whole: the suite, the work's stem
     and the checker's exit (0: error-clean)."""
-    # Every fugue4 movement is woven (the fugues, and the slow imitative section of toccata_implement.md S4e), so the
+    # Every fugue movement is woven (the fugues, and the slow imitative section of toccata_implement.md S4e), so the
     # fugue's consort names each one's; a capriccio movement keeps the suite's. --fugue-seed names the LAST fugue's seed;
     # an earlier fugue (capriccio_work's two-fugue chains, S4g) takes its salted seed.
     genres: list[str] = _movement_genres(args.occasion, seed=args.seed)

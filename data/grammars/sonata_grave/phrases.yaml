@@ -1,0 +1,165 @@
+calls:
+- statement
+kinds:
+  statement:
+    rows:
+    - - upper
+      - &id001
+        - dotted
+        - sigh
+        - ornament
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - &id002
+        - held
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id002
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id002
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id002
+      - rest
+      - harmonic
+      - null
+    progressions:
+    - - 1
+      - 1
+      - 4
+      - 1
+      - 6
+      - 2
+      - 5
+      - 1
+    - - 1
+      - 1
+      - 6
+      - 4
+      - 1
+      - 2
+      - 5
+      - 1
+    source: &id004
+      basis: ruling
+      witnesses:
+      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two
+        bowed players, original musical material.'
+  dialogue:
+    rows:
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - &id003
+        - held
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id003
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id003
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id003
+      - rest
+      - harmonic
+      - null
+    progressions:
+    - - 1
+      - 4
+      - 1
+      - 6
+      - 2
+      - 5
+      - 1
+      - 5
+    - - 1
+      - 6
+      - 4
+      - 2
+      - 5
+      - 1
+      - 4
+      - 5
+    source: *id004
+  arrival:
+    rows:
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - &id005
+        - held
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id001
+      - rest
+      - harmonic
+      - null
+    - - upper
+      - *id005
+      - rest
+      - harmonic
+      - 1
+    progressions:
+    - - 4
+      - 5
+      - 1
+      - 1
+    - - 2
+      - 5
+      - 1
+      - 1
+    source: *id004

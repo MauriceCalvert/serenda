@@ -91,7 +91,7 @@ def compose_suite(
         )
         brief_dict: dict = {
             "genre": mvt.genre,
-            "home_key": home_key,
+            "home_key": mvt.home_key(home_key),
             "seed": seed + i * _SEED_MOVEMENT_SALT if seeds is None or seeds[i] is None else seeds[i],
             **mvt.overrides,
         }
@@ -103,7 +103,7 @@ def compose_suite(
         if mvt.head_from is not None:
             first: ComposeResult = movements[0].result
             assert first.brief is not None, f"{occasion!r}: the first movement's brief is needed for its metre"
-            brief_dict["opening_cell"] = list(opening_cell(first.notes, home_key=home_key,
+            brief_dict["opening_cell"] = list(opening_cell(first.notes, home_key=first.brief.home_key,
                                                            beat=Fraction(1, first.brief.metre[1])))
             # ... and the subjects the earlier movements played, so each states its own (toccata_implement.md S4e).
             brief_dict["avoid_subjects"] = [m.result.drawn_subject for m in movements if m.result.drawn_subject]

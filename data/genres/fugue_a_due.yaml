@@ -1,0 +1,28 @@
+# Two-voice fugue on the shared imitative Form. The DCP library composes its subjects
+# and countersubjects, and the exposition uses the tonal-answer path.
+occasion: invention
+form: imitative
+consort: violin_cello
+voice_count: 2
+metre: [4, 4]
+default_affect: Freude
+lead: {strategy: round_robin}
+exordium: standard_exposition
+answer_interval: 5
+subject_length_bars: 1
+subject_modulates: false
+opening_degree: 1
+opening_octave: 4
+harmonic_rhythm: bar
+invertible: true
+inversion_distances: [7]
+stretto: none
+device_grammar: inventions
+cadence_vocabulary: inventions
+confirm_key_seams: true
+carry_interior_cadence: true
+continuous_flow: false
+development_keys: 2
+scope: medium
+humanisation_intensity: 0.4
+archetype_bias: [scalar, sequence, triadic, compound]

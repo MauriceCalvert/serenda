@@ -19,6 +19,7 @@ from assembly import suite_composer, suite_plan
 from common.domain import Note
 from assembly.assembly_presets import assert_movements_composable
 from assembly.suite_composer import compose_suite
+from assembly.suite_plan import load_suite_plan
 from assembly.suite_plan import movement_genres as _movement_genres
 from driver_scoring import GENRES_DIR
 from tests.genre_fixture import a_composable_genre
@@ -83,7 +84,7 @@ def check_a_suite_of_chains_draws_one_per_work_and_every_chain_is_reachable() ->
         assert genres == ["capriccio", "sinfonia"], name  # the fugue in three parts (toccata.md S6aa, S6 item 9)
     four: dict = yaml.safe_load(suite_plan.SUITES_PATH.read_text(encoding="utf-8"))["suites"]["capriccio_work_four"]
     assert set(four["chains"]) == set(chains), "the four-part work draws the same chains"
-    assert all([m["genre"] for m in ms] == ["capriccio", "fugue4"] for ms in four["chains"].values())
+    assert all([m["genre"] for m in ms] == ["capriccio", "fugue"] for ms in four["chains"].values())
 
 
 @pytest.mark.parametrize("spec, match", [
@@ -114,16 +115,16 @@ def check_the_capriccio_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypat
                   humanise_profile=None)
     assert [b.get("opening_cell") for b in briefs] == [None, [2, 2, -2]], "the fugue takes the capriccio's opening cell"
     assert [(b["genre"], b["seed"], b["consort"]) for b in briefs] == [
-        ("capriccio", 1002, "harpsichord"), ("fugue4", 1002, "harpsichord")]
-    # toccata_implement.md D1: the fugue's episodes walk; the capriccio carries no walk. The fugue4 preset walks too
+        ("capriccio", 1002, "harpsichord"), ("fugue", 1002, "harpsichord")]
+    # toccata_implement.md D1: the fugue's episodes walk; the capriccio carries no walk. The fugue preset walks too
     # since 2026-10-09 (design_fortspinnung.md S8.14.15), the same population the suite names.
     assert [b.get("episode_idiom") for b in briefs] == [None, "wtc4"]
-    assert yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))["episode_idiom"] == "wtc4"
+    assert yaml.safe_load((GENRES_DIR / "fugue.yaml").read_text(encoding="utf-8"))["episode_idiom"] == "wtc4"
     # S4a V and S4c: the fugue's middle statements varied, in this suite only; the capriccio's body is the chordal one
     # (S4i: the sequence body, whose links that slice varied, retired on his ear).
     assert [b.get("restatement_variation") for b in briefs] == [None, "toccata_fugues"]
     assert [b.get("idiom") for b in briefs] == ["chordal", None]
-    for genre in ("fugue4", "capriccio"):
+    for genre in ("fugue", "capriccio"):
         assert "restatement_variation" not in yaml.safe_load((GENRES_DIR / f"{genre}.yaml").read_text(encoding="utf-8"))
     with pytest.raises(AssertionError, match="one entry a movement"):
         compose_suite(occasion="capriccio_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
@@ -141,7 +142,7 @@ def _composed(stem: str | None = None) -> SimpleNamespace:
     """A movement as composed: its opening (D F A in 16ths) is what `head_from: opening` reads (S4c item 8)."""
     opening = [Note(pitch=p, onset=Fraction(i, 16), duration=Fraction(1, 16), voice=0, degree=1, local_key="Dm")
                for i, p in enumerate((62, 65, 69, 65))]
-    return SimpleNamespace(notes=opening, brief=SimpleNamespace(metre=(4, 4)), drawn_subject=stem)
+    return SimpleNamespace(notes=opening, brief=SimpleNamespace(metre=(4, 4), home_key='Dm'), drawn_subject=stem)
 
 
 def check_the_imitation_suite_hands_the_body_to_a_short_slow_section_with_its_own_subject(
@@ -154,9 +155,9 @@ def check_the_imitation_suite_hands_the_body_to_a_short_slow_section_with_its_ow
                         lambda brief_dict, **_kw: briefs.append(brief_dict) or _composed(next(stems)))
     compose_suite(occasion="capriccio_imitation_fugue", home_key="Dm", seed=1002, seeds=(None, None, 1002),
                   trace=False, humanise_profile=None)
-    assert [b["genre"] for b in briefs] == ["capriccio", "fugue4", "fugue4"] and briefs[0]["idiom"] == "imitation"
+    assert [b["genre"] for b in briefs] == ["capriccio", "fugue", "fugue"] and briefs[0]["idiom"] == "imitation"
     assert (briefs[1]["development_keys"], briefs[1]["body_bars_range"]) == (1, [18, 26])
-    # The slow section names the march outright ("" over the walking fugue4 preset, the brief overlaying the file).
+    # The slow section names the march outright ("" over the walking fugue preset, the brief overlaying the file).
     assert [b.get("episode_idiom") for b in briefs] == [None, "", "wtc4"], "the slow section marches"
     assert [b.get("avoid_subjects") for b in briefs] == [None, [], ["prize_slow"]], "each its own subject"
 
@@ -171,3 +172,13 @@ def check_every_shipped_suite_loads_its_consort() -> None:
     for occasion, spec in suites.items():
         expected: object = spec.get("consort") if isinstance(spec, dict) else None
         assert suite_plan.load_suite_plan(occasion, seed=1).consort == expected, occasion
+
+
+def check_sonata_da_chiesa_declares_four_movements_and_relative_adagio() -> None:
+    plan = load_suite_plan("sonata_da_chiesa", seed=1000)
+    assert plan.consort == "violin_cello"
+    assert [movement.genre for movement in plan.movements] == [
+        "sonata_grave", "fugue_a_due", "sonata_adagio", "sonata_vivace",
+    ]
+    assert [m.home_key("D") for m in plan.movements] == ["D", "D", "Bm", "D"]
+    assert [m.home_key("Dm") for m in plan.movements] == ["Dm", "Dm", "F", "Dm"]

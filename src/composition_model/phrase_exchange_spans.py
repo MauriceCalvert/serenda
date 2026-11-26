@@ -32,6 +32,8 @@ def phrase_specs(*, plan: ExchangePlan, window_bars: int, lead: int) -> list[Fig
 def write_lines(*, plan: ExchangePlan, rules: ExchangeRules, windows: tuple[Window, ...], scoring: Scoring,
                 parts: SectionParts) -> dict[int, tuple[Note, ...]]:
     score = new_score(scoring=scoring, parts=parts)
+    requested = {role for w in windows for role in (w.row.carrier, w.row.third) if role}
+    assert requested <= score.roles.keys(), f"{rules.slice}: scoring lacks phrase roles {sorted(requested - score.roles.keys())}"
     for index, w in enumerate(windows):
         nxt = windows[index + 1] if index + 1 < len(windows) else None
         if index and windows[index - 1].phrase != w.phrase:
