@@ -55,7 +55,7 @@ def write_lilypond_book(*, path: Path, preamble: list[str], scores: list[list[st
 
 
 def engrave_book(*, movements: tuple[BookMovement, ...], out_stem: Path, title: str, composer: str,
-                 composed_on: str) -> tuple[tuple[Path, ...], Path]:
+                 composed_on: str, home_key: str | None = None) -> tuple[tuple[Path, ...], Path]:
     """Write ``<out_stem>.m<k>.mxl`` for each movement and ``<out_stem>.ly`` holding them all (module docstring);
     returns the MusicXML paths in movement order and the ``.ly``. *composer* and *composed_on* make the credit, as
     for a single piece (``engrave.engrave_score``)."""
@@ -70,11 +70,12 @@ def engrave_book(*, movements: tuple[BookMovement, ...], out_stem: Path, title: 
         write_musicxml(notes=score.stream, tags=score.tags, header=score.header, config=score.config, path=mxl,
                        homes=score.homes)
         mxls.append(mxl)
-    keys: set[str] = {m.brief.home_key for m in movements}
-    assert len(keys) == 1, f"a work's movements share its home key (suite_composer's key unity), got {sorted(keys)}"
+    if home_key is None:
+        home_key = movements[0].brief.home_key
+        assert all(m.brief.home_key == home_key for m in movements), "Specify a work key if its movements do not share its home key."
     ly: Path = out_stem.with_suffix(".ly")
     write_lilypond_book(
-        path=ly, preamble=book_preamble(title=f"{title} in {keys.pop()}", composer=laid[0].header.composer,
+        path=ly, preamble=book_preamble(title=f"{title} in {home_key}", composer=laid[0].header.composer,
                                         instrument=work_instruments(movements)),
         scores=[score_lines(notes=score.stream, tags=score.tags, header=score.header, config=score.config,
                             homes=score.homes, piece=m.heading) for m, score in zip(movements, laid)])

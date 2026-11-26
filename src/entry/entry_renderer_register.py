@@ -52,6 +52,7 @@ def spell_to_notes(
     *,
     raw_by_voice: RawByVoice,
     harmonic_grid: HarmonicGrid | None,
+    scoring: Scoring | None = None,
 ) -> list[Note]:
     """Chromatic spelling across ALL voices together (item 4): with a
     grid the voices agree on one mode per slot; without one (the
@@ -76,8 +77,13 @@ def spell_to_notes(
         spelled_lines = [
             [m for _o, _d, _g, m in items] for _voice, items in ordered
         ]
-    for (voice, items), pitches in zip(ordered, spelled_lines):
-        for (onset, dur, deg, _nat), pitch in zip(items, pitches):
+    spelled = {
+        voice: [(onset, dur, deg, pitch) for (onset, dur, deg, _), pitch in zip(items, pitches, strict=True)]
+        for (voice, items), pitches in zip(ordered, spelled_lines, strict=True)
+    }
+    seat_into_compass(raw_by_voice=spelled, scoring=scoring)
+    for voice, items in spelled.items():
+        for onset, dur, deg, pitch in items:
             notes.append(Note(
                 pitch=pitch, onset=onset, duration=dur,
                 voice=voice, degree=deg,

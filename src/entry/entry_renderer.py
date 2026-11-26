@@ -155,7 +155,7 @@ def render_entry(
     )
 
     notes: list[Note] = spell_to_notes(
-        raw_by_voice=raw_by_voice, harmonic_grid=harmonic_grid,
+        raw_by_voice=raw_by_voice, harmonic_grid=harmonic_grid, scoring=scoring,
     )
 
     # Tie suspensions (#0037, A007): the CS may carry a re-articulated

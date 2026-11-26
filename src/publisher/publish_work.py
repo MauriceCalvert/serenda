@@ -14,6 +14,7 @@ first, so a failure leaves no half-written bundle. The movements must have compo
 """
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -23,6 +24,7 @@ from output.engrave_book import BookMovement, engrave_book
 from output.pdf_compile import compile_pdf
 from publisher import flac_tags, naming, render
 from publisher._paths import PUBLISH_DIR
+from publisher.render_progress import RenderStage
 from publisher.publish import PUBLISH_COMPOSER, PUBLISH_HUMANISATION, allocate_bundle, rehome
 
 _logger: logging.Logger = logging.getLogger("publisher")
@@ -52,7 +54,8 @@ def _book_movement(m: WorkMovement) -> BookMovement:
 
 def publish_work(*, staging: Path, work_name: str, movements: tuple[WorkMovement, ...], title: str, home_key: str,
                  consort: str, consort_layout: str | None = None, index: int | None = None, publish_dir: Path = PUBLISH_DIR,
-                 when: date | None = None) -> Path:
+                 when: date | None = None, video: bool = False, gap_seconds: float = 0.0,
+                 on_stage: Callable[[RenderStage], None] | None = None) -> Path:
     """Render, tag and engrave the work staged as ``staging/<work_name>.*`` (module docstring), then bundle it;
     returns the bundle folder. *title* names the work (underscores read as spaces, ``naming.piece_title``)."""
     staged: Path = staging / work_name
@@ -68,9 +71,19 @@ def publish_work(*, staging: Path, work_name: str, movements: tuple[WorkMovement
         "COMPOSER": PUBLISH_COMPOSER, "ARTIST": PUBLISH_COMPOSER,
         "GENRE": book[0].brief.genre.capitalize(), "DATE": published_on.strftime("%Y/%m/%d"),
     })
+    if on_stage is not None:
+        on_stage("engraving")
     _mxls, ly = engrave_book(movements=book, out_stem=staged, title=title.replace("_", " "),
-                             composer=PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on))
+                             composer=PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on), home_key=home_key)
     compile_pdf(ly_path=ly, out_pdf=Path(f"{staged}.pdf"))
+    if video:
+        if on_stage is not None:
+            on_stage("video")
+        from publisher.work_video import render_work_video
+        render_work_video(results=tuple(m.result for m in movements), flac=flac, out=Path(f"{staged}.mp4"),
+                          composer=PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on), gap_seconds=gap_seconds)
+    if on_stage is not None:
+        on_stage("bundling")
     _idx, bundle = allocate_bundle(lambda idx: naming.piece_stem(index=idx, genre=title, home_key=home_key,
                                                                  mode=mode, consort=consort, title=title), publish_dir, index=index)
     rehome(staging, bundle, work_name, bundle.name)

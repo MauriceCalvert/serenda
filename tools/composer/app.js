@@ -241,7 +241,7 @@ function update() {
   subject.disabled ||= checkingMetre || defaults?.form !== "imitative";
   subjectBrowser.update();
   $("render").disabled ||= !$("humanise").checked;
-  $("publish").disabled = busy || !ready || state.noteMeta.assembly === true;
+  $("publish").disabled = busy || !ready || state.noteMeta.humanised === false;
   updatePlaybackControls();
 }
 const selected = () => ({genre:$("genre").value,variant:$("variant").value,consort:$("consort").value,affect:$("affect").value,seed:Number($("seed").value)});
@@ -569,7 +569,7 @@ async function compose() {
           ready = written.errors === 0;
           if (ready) setRoll(written);
           showMovementScores(written.movements);
-          message(progress.log+(ready ? "" : "\nPlayback is unavailable because the checker reported errors.\n")+"\nWritten duration: "+formatTime(written.seconds)
+          message(progress.log+(ready ? "" : "\nPlay and Publish are unavailable because the checker reported errors. See the movement errors above.\n")+"\nWritten duration: "+formatTime(written.seconds)
             +(payload.duration_seconds ? " (target "+formatTime(payload.duration_seconds)+")" : ""), false);
         }
         if (progress.status !== 0) message((progress.log || "")+"\nProcess exited with status "+progress.status+".", false);

@@ -12,7 +12,7 @@ from assembly.suite_composer import SuiteResult
 from checker.audition_gate import assert_audition_clean, error_faults
 from publisher.render import render_flac
 
-_MOVEMENT_PAUSE_SECONDS: float = 1.0
+MOVEMENT_PAUSE_SECONDS: float = 1.0
 _LOGGER = logging.getLogger("compose")
 
 
@@ -34,11 +34,11 @@ def _write_work(*, suite: SuiteResult, stem: Path, seed: int) -> tuple[Path, dic
         errors += len(error_faults(faults=result.faults))
         sections.append({"genre": movement.occasion, "start": start, "score": result.note_path.with_suffix(".pdf").is_file(),
                          "folder": result.note_path.parent.name})
-        start += performance.length + _MOVEMENT_PAUSE_SECONDS
+        start += performance.length + MOVEMENT_PAUSE_SECONDS
     assert len(bindings) == 1, "An assembly preview needs one shared consort and layout."
     consort, layout = next(iter(bindings))
     midi = Path(f"{stem}.human.mid") if humanised else stem.with_suffix(".mid")
-    join_performances(performances, gap_seconds=_MOVEMENT_PAUSE_SECONDS).save(midi)
+    join_performances(performances, gap_seconds=MOVEMENT_PAUSE_SECONDS).save(midi)
     brief = {"genre": suite.occasion, "seed": seed, "home_key": suite.home_key,
              "consort": consort, "consort_layout": layout, "voice_count": suite.movements[0].result.brief.voice_count}
     stem.with_suffix(".brief").write_text(yaml.safe_dump(brief), encoding="utf-8")

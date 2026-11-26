@@ -13,7 +13,7 @@ from pathlib import Path
 import mido
 
 from annotation.formation_line import PREFIX
-from assembly.section_join import join_midi, join_notes
+from assembly.section_join import join_midi, join_notes, join_performances
 from driver import ComposeResult
 
 _BAR: Fraction = Fraction(1)               # a 4/4 bar in whole notes (every capriccio movement composes in 4/4)
@@ -50,7 +50,7 @@ def _padded(mid: mido.MidiFile, *, tracks: int) -> mido.MidiFile:
     return mid
 
 
-def join_work(results: list[ComposeResult], *, work: Path) -> list[int]:
+def join_work(results: list[ComposeResult], *, work: Path, gap_seconds: float | None = None) -> list[int]:
     """Write the joined work's files as ``<work>.*`` (module docstring), the movements in order; each movement's
     first bar. A later movement of the ONE-tempo `.human.mid` enters after the joined movements' last event (a slower
     or faster movement before it was rescaled, so the grid's bar count no longer measures its ticks)."""
@@ -60,18 +60,25 @@ def join_work(results: list[ComposeResult], *, work: Path) -> list[int]:
     grid, human = mido.MidiFile(results[0].mid_path), mido.MidiFile(results[0].human_mid_path)
     trace: str = results[0].trace_path.read_text(encoding="utf-8")
     starts: list[int] = [1]
+    length = Fraction(0)
+    performances = [human]
     for k, r in enumerate(results[1:], start=1):
+        previous = results[k - 1]
+        length += previous.plan.total_bars * Fraction(*previous.brief.metre)
         bars: int = _bars(note)
         starts.append(bars + 1)
-        note = join_notes(note, r.note_path.read_text(encoding="ascii"), bars=bars, bar_length=_BAR)
-        grid = join_midi(grid, _padded(mido.MidiFile(r.mid_path), tracks=len(grid.tracks)),
-                         ticks=bars * _BEATS * grid.ticks_per_beat, one_tempo=False)
-        human = join_midi(human, _padded(mido.MidiFile(r.human_mid_path), tracks=len(human.tracks)), one_tempo=True,
-                          ticks=bars * _BEATS * human.ticks_per_beat if k == 1 else 0)
+        note = join_notes(note, r.note_path.read_text(encoding="ascii"), bars=bars, bar_length=_BAR, offset=length)
+        ticks = round(length * _BEATS * grid.ticks_per_beat)
+        grid = join_midi(grid, _padded(mido.MidiFile(r.mid_path), tracks=len(grid.tracks)), ticks=ticks, one_tempo=False)
+        performances.append(_padded(mido.MidiFile(r.human_mid_path), tracks=len(human.tracks)))
+        if gap_seconds is None:
+            human = join_midi(human, performances[-1], one_tempo=True, ticks=ticks if k == 1 else 0)
         trace += (f"\n\n==== movement {k + 1}, from bar {bars + 1} ({r.trace_path.stem}; its bars count from 1) ===="
                   f"\n\n" + r.trace_path.read_text(encoding="utf-8"))
     work.with_suffix(".note").write_text(note, encoding="ascii")
     grid.save(f"{work}.mid")
+    if gap_seconds is not None:
+        human = join_performances(performances, gap_seconds=gap_seconds)
     human.save(f"{work}.human.mid")
     work.with_suffix(".formation").write_text(_formation(results, starts=starts, last_bar=_bars(note)) + "\n",
                                                encoding="utf-8")

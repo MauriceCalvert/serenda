@@ -29,7 +29,8 @@ _FIELDS: int = 7
 _SEAM_METAS: frozenset[str] = frozenset({"set_tempo", "time_signature", "key_signature"})
 
 
-def join_notes(first: str, second: str, *, bars: int, bar_length: Fraction) -> str:
+def join_notes(first: str, second: str, *, bars: int, bar_length: Fraction,
+               offset: Fraction | None = None) -> str:
     """The `.note` text of *first* (*bars* bars of *bar_length*) followed by *second* (module docstring)."""
     a, b = first.splitlines(), second.splitlines()
     assert a and b and a[0] == NOTE_HEADER and b[0] == NOTE_HEADER, (
@@ -38,7 +39,7 @@ def join_notes(first: str, second: str, *, bars: int, bar_length: Fraction) -> s
     late = [r for r in a[1:] if int(r.split(",")[4]) > bars]
     assert not late, f"the first section has notes past its {bars} bars, e.g. {late[0]!r}: the bar count is wrong"
     assert b[1:] and Fraction(b[1].split(",")[0]) == 0, "the second section must start at its offset 0, bar 1"
-    shift: Fraction = bars * bar_length
+    shift: Fraction = bars * bar_length if offset is None else offset
     moved = []
     for row in b[1:]:
         offset, midi, duration, track, bar, beat, pitch = row.split(",")

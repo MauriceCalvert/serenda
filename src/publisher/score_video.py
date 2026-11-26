@@ -54,21 +54,30 @@ def render_video(
     out: Path = staging / f"{trace_name}.mp4"
     with tempfile.TemporaryDirectory() as tmp:
         work: Path = Path(tmp)
-        score_pdf.engrave_ly(result=result, out_stem=work / _LY, composer=composer,
-                             composed_on=composed_on, annotate=annotate, midi=True)
-        video_beatmap.write_beatmap(mid=mid, human_mid=human_mid, out=work / f"{_LY}.beatmap")
-        _run_ly2video(work=work, audio=flac, ffmpeg=ffmpeg)
-        written = {Fraction(note.onset) * QUARTERS_PER_WHOLE for note in result.notes}
-        sounded = realise_ornaments(notes=result.notes, grid=result.plan.harmonic_grid)
-        ornament_attacks = {Fraction(note.onset) * QUARTERS_PER_WHOLE for note in sounded} - written
-        video_beatmap.assert_same_timeline(
-            mid=mid, lilypond_midi=work / f"{_LY}.lilypond.midi", ornament_attacks=ornament_attacks,
-        )
-        crop: tuple[int, int, int, int] = video_letterbox.detect_crop(ffmpeg=ffmpeg, video=work / "notes.avi")
-        band: tuple[int, int] = video_letterbox.score_band(crop)
-        _logger.info("score video %s: band %s -> letterbox top %d height %d", out.name, crop, *band)
-        video_letterbox.mux(ffmpeg=ffmpeg, video=work / "notes.avi", flac=flac, band=band, out=out)
+        video, band = render_motion(result=result, work=work, mid=mid, human_mid=human_mid, flac=flac,
+                                    composer=composer, composed_on=composed_on, annotate=annotate)
+        _logger.info("score video %s: letterbox top %d height %d", out.name, *band)
+        video_letterbox.mux(ffmpeg=ffmpeg, video=video, flac=flac, band=band, out=out)
     return out
+
+
+def render_motion(*, result: object, work: Path, mid: Path, human_mid: Path, flac: Path,
+                  composer: str, composed_on: str, annotate: bool) -> tuple[Path, tuple[int, int]]:
+    """Render one movement's scrolling score against its own performance timeline."""
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    score_pdf.engrave_ly(result=result, out_stem=work / _LY, composer=composer,
+                         composed_on=composed_on, annotate=annotate, midi=True)
+    video_beatmap.write_beatmap(mid=mid, human_mid=human_mid, out=work / f"{_LY}.beatmap")
+    _run_ly2video(work=work, audio=flac, ffmpeg=ffmpeg)
+    written = {Fraction(note.onset) * QUARTERS_PER_WHOLE for note in result.notes}
+    sounded = realise_ornaments(notes=result.notes, grid=result.plan.harmonic_grid)
+    ornament_attacks = {Fraction(note.onset) * QUARTERS_PER_WHOLE for note in sounded} - written
+    video_beatmap.assert_same_timeline(
+        mid=mid, lilypond_midi=work / f"{_LY}.lilypond.midi", ornament_attacks=ornament_attacks,
+    )
+    crop: tuple[int, int, int, int] = video_letterbox.detect_crop(ffmpeg=ffmpeg, video=work / "notes.avi")
+    band: tuple[int, int] = video_letterbox.score_band(crop)
+    return work / "notes.avi", band
 
 
 def _run_ly2video(*, work: Path, audio: Path, ffmpeg: str) -> None:

@@ -76,7 +76,6 @@ class Jobs:
             previous = self.processes.get((run, "publish"))
             assert previous is None or previous.poll() not in {0, None}, "This run already has a publish job."
             folder = self.folders[run]
-            assert not assembly_data(folder), "Publishing a complete assembly is unavailable."
             assert dashboard(folder)[1] == 0, "Publishing requires a checker-clean composition."
             assert any(folder.glob("*.human.mid")), "Compose with Humanise enabled before publishing."
             command = [sys.executable, "-u", str(ROOT / "tools" / "publish_folder.py"), str(folder)]

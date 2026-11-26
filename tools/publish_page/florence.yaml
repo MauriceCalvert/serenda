@@ -3,6 +3,7 @@
 # "<name> en <key> <mode>[, <consort>]". A phrase missing here STOPS the script, naming it: add it.
 movement: Mouvement
 names:
+  Sonata Da Chiesa: Sonate d'église
   Toccata: Toccata
   Canon: Canon
   Fugue: Fugue
@@ -47,6 +48,7 @@ consorts:
   Recorders viol: flûtes à bec et viole
   Trumpet organ: trompette et orgue
   Violin: violon
+  Violin cello: violon et violoncelle
 notes:
   C: do
   D: ré

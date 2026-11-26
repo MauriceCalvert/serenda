@@ -1,4 +1,4 @@
-r"""Publish a piece already composed to a folder: re-compose it from its own ``.brief`` through the
+r"""Publish a piece or complete assembly already composed to a folder: re-compose it from its own ``.brief`` through the
 publish procedure (runbook section 4) and bundle it under ``publish/NNN_Title_Key_Mode_Consort/``.
 
     .venv\Scripts\python.exe tools\publish_folder.py d:\downloads\serenda\duetto
@@ -98,6 +98,12 @@ def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE,
     dialect needs no re-stating: it is the consort mix's (`target:`), carried by the brief's
     consort. Neither touches the notes, so the byte-identity check below holds either way.
     ``video`` defaults to true and adds the bundle's score video (``<stem>.mp4``), as on compose."""
+    if any(folder.glob("*.assembly")):
+        from publish_assembly_folder import publish_assembly_folder
+        bundle = publish_assembly_folder(folder, humanise=humanise, video=video,
+                                         on_stage=_report_stage if progress_enabled() else None)
+        logger.info("published %s", bundle)
+        return 0
     brief_path, note = _piece(folder)
     brief, seed, bars = _brief_dict(brief_path)
     logger.info("publishing %s: %s seed %d (humanise %s, video %s)", folder, brief, seed, humanise, video)
