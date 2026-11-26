@@ -27,7 +27,7 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 #help-panel{padding:0}
 .panel{flex:1;min-height:0;margin:0;overflow:auto;padding:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere} iframe{width:100%;height:100%;border:0}canvas{width:100%;height:min(60vh,580px);display:block;background:#fffef9}.rollbar{display:flex;gap:10px;align-items:center;margin:0 0 6px}
 #piano-panel{--roll-gutter:34px}
-.rollbar{flex-wrap:wrap}#audition-progress{width:120px;accent-color:#39775c}
+.rollbar{flex-wrap:wrap}#job-status{margin:8px 0 4px}#job-progress{width:100%;accent-color:#39775c}
 /* The native range thumb starts half a thumb-width inside the input. */
 #seek{--seek-start:calc(var(--roll-gutter) - 8px);display:block;width:calc(100% - var(--seek-start));margin:0 0 4px var(--seek-start)}
 #tooltip{position:fixed;z-index:5;pointer-events:none;max-width:min(310px,90vw);padding:8px 10px;background:#202c25;color:white;border-radius:4px;box-shadow:0 2px 8px #0003}
@@ -54,7 +54,8 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 <h1>Sérenda Composer</h1>
 <fieldset class="brief-group"><legend class="brief-legend"><span class="brief-caption">Brief</span><span class="brief-rule" aria-hidden="true"></span><button id="load-brief" type="button">Load</button></legend><div id="brief-fields"></div><p id="pack-status" role="status" hidden></p><button id="retry-packs" hidden>Retry samples</button></fieldset>
 <fieldset><legend>Tweaks</legend><div id="tweak-fields"></div><div id="checks" class="checks"></div></fieldset>
-<fieldset><legend>Actions</legend><div class="inline" id="actions"></div></fieldset>
+<fieldset><legend>Actions</legend><div class="inline" id="actions"></div><p id="job-status" role="status" hidden></p>
+<progress id="job-progress" max="100" aria-label="Composer task progress" hidden></progress></fieldset>
 </aside>
 <div id="divider" role="separator" aria-orientation="vertical" aria-label="Command pane width" tabindex="0"></div>
 <main><nav role="tablist" aria-label="Composition outputs"></nav>
@@ -82,8 +83,7 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
   </form></dialog>
 </section>
 <section id="piano-panel" class="panel" role="tabpanel" hidden>
-<div class="rollbar"><button id="roll-play">Play</button>
-<progress id="audition-progress" max="100" aria-label="Performance audio preparation" hidden></progress>
+<div class="rollbar"><button id="roll-play" disabled>Play</button>
 <span id="position"></span></div>
 <input id="seek" aria-label="Playback position" type="range" min="0" max="1" value="0" step="0.001">
 <canvas id="roll" aria-label="Piano roll"></canvas>

@@ -1,17 +1,24 @@
-"""Structured progress in an audition subprocess's log stream."""
+"""Structured progress in Composer subprocess logs."""
+import os
 import re
 from typing import Literal
 
-RenderStage = Literal["preparing", "certifying", "rendering", "finalising"]
+RenderStage = Literal["composing", "preparing", "certifying", "rendering", "finalising",
+                      "engraving", "video", "bundling"]
+PROGRESS_ENV: str = "SERENDA_REPORT_PROGRESS"
 
 _PREFIX: str = "[render-progress] "
-_EVENT: re.Pattern[str] = re.compile(r"preparing|certifying|rendering(?: (100|[0-9]{1,2}))?|finalising")
+_EVENT: re.Pattern[str] = re.compile(r"composing|preparing|certifying|rendering(?: (100|[0-9]{1,2}))?|finalising|engraving|video|bundling")
 
 
 def render_progress_line(*, stage: RenderStage, percent: int | None = None) -> str:
     """Format a progress update for the CLI to write to its log stream."""
     suffix = "" if percent is None else f" {percent}"
     return f"{_PREFIX}{stage}{suffix}"
+
+
+def progress_enabled() -> bool:
+    return os.environ.get(PROGRESS_ENV) == "1"
 
 
 def split_render_progress(log: str) -> tuple[str, dict[str, str | int] | None]:

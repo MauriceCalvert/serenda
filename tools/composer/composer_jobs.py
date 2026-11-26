@@ -14,7 +14,7 @@ from composer_inputs import ROOT, compose_brief
 from composer_audition import launch_audition
 from composer_run_folders import reserve_run_folder
 from output.musicxml_file import read_mxl_document
-from publisher.render_progress import split_render_progress
+from publisher.render_progress import PROGRESS_ENV, split_render_progress
 
 RUNS = ROOT / "output" / "composer"
 UPLOADS = RUNS / "uploads"
@@ -45,7 +45,7 @@ def launch(options: dict, folder: Path) -> subprocess.Popen:
         return subprocess.Popen(
             command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
             env={**os.environ, "SERENDA_NOTATION": "1",
-                 "PYTHONIOENCODING": "utf-8"})
+                 "PYTHONIOENCODING": "utf-8", PROGRESS_ENV: "1"})
 
 
 class Jobs:
@@ -81,7 +81,7 @@ class Jobs:
             with (folder / "publish.log").open("wb") as log:
                 self.processes[run, "publish"] = subprocess.Popen(
                     command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-                    env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+                    env={**os.environ, "PYTHONIOENCODING": "utf-8", PROGRESS_ENV: "1"})
 
     def audition(self, run: str) -> None:
         with self.audition_lock:
@@ -101,8 +101,7 @@ class Jobs:
         log = (folder / f"{kind}.log").read_text(encoding="utf-8", errors="replace")
         result: dict = {"log": log, "status": status,
                         "files": sorted({p.suffix[1:] for p in folder.iterdir()} & ARTIFACTS)}
-        if kind == "audition":
-            result["log"], result["render"] = split_render_progress(log)
+        result["log"], result["render"] = split_render_progress(log)
         return result
 
 

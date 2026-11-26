@@ -23,6 +23,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from publisher.render_progress import progress_enabled
+
 # The REAPER project generator + headless renderer (a tool, invoked as a subprocess
 # -- the domain never imports the infrastructure adapter, A006/A009).
 _REAPER_RENDER: Path = (
@@ -103,6 +105,8 @@ def render_flac(
         human_mid=human_mid, out_flac=out_flac, consort=consort, consort_layout=consort_layout,
         reaper_config=reaper_config, reverb=reverb,
     )
+    if progress_enabled():
+        cmd.append("--report-progress")
     status, tail = _stream_render(cmd)
     assert status == 0 and out_flac.exists(), (
         f"REAPER FLAC render failed (exit {status}) for consort {consort!r}: {tail}"

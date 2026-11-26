@@ -26,6 +26,7 @@ import yaml
 
 from common.constants import HUMANISATION_DEFAULT_STYLE
 from common.formation_binding import default_humanise_profile
+from publisher.render_progress import RenderStage, progress_enabled, render_progress_line
 from publisher.publish import Published, publish_piece
 from retired_target import add_retired_target
 
@@ -85,6 +86,10 @@ def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
     return brief, seed, bars
 
 
+def _report_stage(stage: RenderStage) -> None:
+    print(render_progress_line(stage=stage), flush=True)
+
+
 def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE,
                    video: bool = True) -> int:
     """Re-compose the folder's piece through publish_piece and bundle it. ``humanise`` is the
@@ -97,7 +102,8 @@ def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE,
     brief, seed, bars = _brief_dict(brief_path)
     logger.info("publishing %s: %s seed %d (humanise %s, video %s)", folder, brief, seed, humanise, video)
     published: Published = publish_piece(
-        brief_dict=brief, seed=seed, bars=bars, humanise_profile=humanise, video=video)
+        brief_dict=brief, seed=seed, bars=bars, humanise_profile=humanise, video=video,
+        on_stage=_report_stage if progress_enabled() else None)
     bundled: list[Path] = sorted(published.folder.glob("*.note"))
     assert len(bundled) == 1, f"the bundle {published.folder} holds {len(bundled)} .note files"
     if bundled[0].read_bytes() != note.read_bytes():

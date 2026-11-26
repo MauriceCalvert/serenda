@@ -177,6 +177,46 @@ function choices(id, values, selected = "") {
   select.replaceChildren(new Option("",""), ...sorted.map(value => new Option(value,value)));
   select.value = selected;
 }
+const JOB_STAGES = {
+  composing:"Composing and checking score",
+  preparing:"Preparing instruments",
+  certifying:"Checking instrument tuning",
+  rendering:"Rendering audio in REAPER",
+  finalising:"Finalising audio",
+  engraving:"Engraving score",
+  video:"Creating score video",
+  bundling:"Saving publication",
+  loading:"Loading audio",
+  samples:"Preparing preview samples"
+};
+const activeJobs = new Map();
+function showJobProgress(kind, update) {
+  if (update === null) activeJobs.delete(kind);
+  else {
+    const job = activeJobs.get(kind) || {startedAt:performance.now()};
+    if (update) Object.assign(job, {stage:update.stage, percent:update.percent});
+    activeJobs.set(kind, job);
+  }
+  const visible = ["compose", "publish", "audition"].find(name => activeJobs.has(name));
+  const job = activeJobs.get(visible);
+  const status = $("job-status"), meter = $("job-progress");
+  status.hidden = meter.hidden = !job;
+  if (!job) {
+    status.textContent = "";
+    return;
+  }
+  const elapsed = formatTime((performance.now() - job.startedAt) / 1000);
+  if (job.percent == null) meter.removeAttribute("value");
+  else meter.value = job.percent;
+  const label = visible === "publish" ? "Publish · " : "";
+  const text = label + JOB_STAGES[job.stage] + (job.percent == null ? "…" : " · " + job.percent + "%") + " · " + elapsed;
+  if (status.textContent !== text) status.textContent = text;
+}
+function updatePlaybackControls() {
+  $("play").disabled = busy || !ready || state.preparing;
+  $("roll-play").disabled = !ready || state.preparing;
+  $("seek").disabled = !ready || state.preparing;
+}
 function update() {
   for (const [id,node] of Object.entries(controls)) node.disabled = busy || (id !== "genre" && !defaults);
   $("variant").closest(".field").hidden = (defaults?.variants?.length ?? 0) < 2;
@@ -196,10 +236,8 @@ function update() {
   subject.disabled ||= checkingMetre || defaults?.form !== "imitative";
   subjectBrowser.update();
   $("render").disabled ||= !$("humanise").checked;
-  $("play").disabled = busy || !ready;
   $("publish").disabled = busy || !ready;
-  $("roll-play").disabled = busy || !ready;
-  $("seek").disabled = busy || !ready;
+  updatePlaybackControls();
 }
 const selected = () => ({genre:$("genre").value,variant:$("variant").value,consort:$("consort").value,affect:$("affect").value,seed:Number($("seed").value)});
 const drawSeed = () => minimumSeed + Math.floor(Math.random() * (maximumSeed - minimumSeed + 1));
@@ -486,12 +524,14 @@ async function compose() {
   busy = true;
   ready = false; run = undefined; setRoll(); $("render-download")?.remove();
   for (const id of ["score","musicxml","brief","note","trace"]) $(id+"-panel").textContent = "";
+  showJobProgress("compose", {stage:"composing"});
   update(); message("Starting compose\u2026");
   try {
     ({run} = await api("/compose",payload));
     let previous;
     for (;;) {
       const progress = await api("/"+run+"/compose");
+      showJobProgress("compose", progress.render || undefined);
       if (progress.log !== previous && progress.log) { message(progress.log, false); previous = progress.log; }
       if (progress.status !== null) {
         await results(progress.files);
@@ -508,17 +548,19 @@ async function compose() {
       await new Promise(resolve => setTimeout(resolve,350));
     }
   } catch (error) { message(error.message); }
-  finally { busy = false; update(); }
+  finally { showJobProgress("compose", null); busy = false; update(); }
 }
 async function publish() {
   busy = true;
   update();
+  showJobProgress("publish", {stage:"composing"});
   message("Starting standalone publisher...");
   try {
     const job = await api("/publish", {run});
     let previous;
     for (;;) {
       const progress = await api("/"+job.run+"/publish");
+      showJobProgress("publish", progress.render || undefined);
       if (progress.log !== previous && progress.log) {
         message(progress.log, false);
         previous = progress.log;
@@ -531,7 +573,7 @@ async function publish() {
       await new Promise(resolve => setTimeout(resolve,350));
     }
   } catch (error) { message(error.message); }
-  finally { busy = false; update(); }
+  finally { showJobProgress("publish", null); busy = false; update(); }
 }
 async function openAudition(id) {
   const progress = await api("/" + id + "/compose");
@@ -573,7 +615,7 @@ async function preparePreview(instruments) {
     const active = checks.filter(check => check.active).map(check => check.text);
     if (!active.length) return;
     report([...new Set(active)].join("\n"));
-    if (!visible && $("help-panel").hidden) activate("messages");
+    if (!visible && $("help-panel").hidden && !state.preparing && !state.playing) activate("messages");
     visible = true;
   }, 250);
   try {
@@ -600,7 +642,7 @@ function formatTime(seconds) {
 action("compose","Compose","Run the production composer with the current brief and show its progress in Messages.",compose);
 action("play","Play","Open the piano roll and play the completed composition.",() => { activate("piano"); playRoll(0); });
 action("publish","Publish","Publish this run through the standalone publisher, with PDF and video.",publish);
-help($("roll-play"),"Start or stop the MIDI preview.");
+help($("roll-play"),"Play or pause the preview.");
 help($("seek"),"Move the playback position within the piece.");
 const divider = $("divider");
 help(divider,"Drag or use Left and Right arrow keys to resize the command pane.");

@@ -34,6 +34,7 @@ from driver_pipeline import output_stem
 from output.engrave_book import MOVEMENT_MXL
 from publisher import flac_tags, naming, render, score_pdf
 from publisher._paths import PUBLISH_DIR
+from publisher.render_progress import RenderStage
 
 _logger: logging.Logger = logging.getLogger("publisher")
 
@@ -123,6 +124,45 @@ def allocate_bundle(
         idx += 1
 
 
+def _finish_media(
+    *, result: ComposeResult, brief: ResolvedBrief, staging: Path, trace_name: str,
+    published_on: date, pdf: bool, annotate: bool, video: bool,
+    on_stage: Callable[[RenderStage], None] | None,
+) -> None:
+    """Tag the audio and write the score and optional video in staging."""
+    flac_tags.write_vorbis_comments(staging / f"{trace_name}.flac", {
+        "TITLE": naming.piece_title(
+            genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
+            title=brief.title),
+        "COMPOSER": PUBLISH_COMPOSER,
+        "ARTIST": PUBLISH_COMPOSER,
+        "GENRE": brief.genre.capitalize(),
+        "DATE": published_on.strftime("%Y/%m/%d"),
+    })
+    if on_stage is not None:
+        on_stage("engraving")
+    score_pdf.engrave_pdf(                        # branded PDF (+ .mxl), .ly not kept
+        result=result,
+        out_pdf=staging / f"{trace_name}.pdf",
+        out_mxl=staging / f"{trace_name}.mxl",
+        composer=PUBLISH_COMPOSER,
+        composed_on=naming.roman_date(published_on),
+        pdf=pdf,
+        annotate=annotate,
+    )
+    if video:                                     # opt-in score video, synced to the FLAC
+        if on_stage is not None:
+            on_stage("video")
+        # Imported here, like the device attestation above: a publish without --video
+        # never loads the video toolchain (imageio-ffmpeg).
+        from publisher import score_video
+        score_video.render_video(
+            result=result, staging=staging, trace_name=trace_name,
+            composer=PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on),
+            annotate=annotate,
+        )
+
+
 def publish_piece(
     brief_dict: dict,
     *,
@@ -137,6 +177,7 @@ def publish_piece(
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,
     video: bool = True,
+    on_stage: Callable[[RenderStage], None] | None = None,
 ) -> Published:
     """Compose ``brief_dict`` at ``seed`` and publish the bundle. ``reverb`` on
     (default) renders the FLAC through the shared convolution room; ``reverb=False``
@@ -171,6 +212,8 @@ def publish_piece(
     # render, LilyPond failure) therefore leaves NO half-written bundle behind.
     with tempfile.TemporaryDirectory() as staging_dir:
         staging: Path = Path(staging_dir)
+        if on_stage is not None:
+            on_stage("composing")
         result: ComposeResult = compose(
             brief_dict=piece_brief,
             output_dir=staging,
@@ -224,34 +267,13 @@ def publish_piece(
             human_mid=staging / f"{trace_name}.human.mid",
             out_flac=staged_flac, consort=brief.consort, consort_layout=brief.consort_layout, reverb=reverb,
         )
-        flac_tags.write_vorbis_comments(staged_flac, {
-            "TITLE": naming.piece_title(
-                genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
-                title=brief.title),
-            "COMPOSER": PUBLISH_COMPOSER,
-            "ARTIST": PUBLISH_COMPOSER,
-            "GENRE": brief.genre.capitalize(),
-            "DATE": published_on.strftime("%Y/%m/%d"),
-        })
-        score_pdf.engrave_pdf(                        # branded PDF (+ .mxl), .ly not kept
-            result=result,
-            out_pdf=staging / f"{trace_name}.pdf",
-            out_mxl=staging / f"{trace_name}.mxl",
-            composer=PUBLISH_COMPOSER,
-            composed_on=naming.roman_date(published_on),
-            pdf=pdf,
-            annotate=annotate,
+        _finish_media(
+            result=result, brief=brief, staging=staging, trace_name=trace_name,
+            published_on=published_on, pdf=pdf, annotate=annotate, video=video, on_stage=on_stage,
         )
-        if video:                                     # opt-in score video, synced to the FLAC
-            # Imported here, like the device attestation above: a publish without --video
-            # never loads the video toolchain (imageio-ffmpeg).
-            from publisher import score_video
-            score_video.render_video(
-                result=result, staging=staging, trace_name=trace_name,
-                composer=PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on),
-                annotate=annotate,
-            )
 
+        if on_stage is not None:
+            on_stage("bundling")
         _idx, bundle = _allocate_bundle(brief, publish_dir, index=index)
         rehome(staging, bundle, trace_name, bundle.name)
 

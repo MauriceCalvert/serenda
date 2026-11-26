@@ -1,7 +1,7 @@
 "use strict";
 
 // Piano roll and offline synthesizer adapted from the lab.
-const state = {notes:[], noteMeta:{}, scheduled:[], playing:false, durSec:0};
+const state = {notes:[], noteMeta:{}, scheduled:[], playing:false, preparing:false, durSec:0};
 function bpm() { return state.noteMeta.tempo_bpm || 96; }
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
@@ -64,12 +64,10 @@ function setRoll(result) {
   state.midiNotes = result?.midi_notes ?? [];
   state.noteMeta = result ?? {};
   state.previewAudio = null;
-  resetRenderProgress();
   state.durSec = state.midiNotes.reduce((end, note) => Math.max(end, note.start + note.length), result?.seconds ?? 0);
   $("seek").value = 0;
-  delete $("piano-panel").dataset.voice;
   $("position").removeAttribute("title");
-  $("position").textContent = result ? "0:00 / " + formatTime(state.durSec) : "";
+  updatePosition(0);
   if (!$("piano-panel").hidden) drawRoll(0);
 }
 function outputContextTime(audio) {
@@ -88,42 +86,32 @@ function currentPosition() {
   if (state.playing) return state.startPos + Math.max(0, outputContextTime(state.audio) - state.startCtx);
   return Number($("seek").value) * state.durSec;
 }
+function updatePosition(pos) {
+  const mode = state.noteMeta.humanised ? "Humanised" : "Mechanical";
+  $("position").textContent = state.notes.length ? formatTime(pos) + " / " + formatTime(state.durSec) + " · " + mode : "";
+}
 function stopPlayback() {
-  state.playing = false;
+  if (state.playing) {
+    const pos = Math.min(currentPosition(), state.durSec);
+    $("seek").value = pos / state.durSec;
+    updatePosition(pos);
+    if (!$("piano-panel").hidden) drawRoll(pos);
+  }
+  state.playing = state.preparing = false;
   state.playbackVersion = (state.playbackVersion || 0) + 1;
   cancelAnimationFrame(state.raf);
+  clearInterval(state.preparationTimer);
   for (const oscillator of state.scheduled) oscillator.stop();
   state.scheduled = [];
   $("roll-play").textContent = "Play";
-  $("audition-progress").hidden = true;
-}
-const RENDER_STAGES = {
-  preparing:"Preparing instruments",
-  certifying:"Checking instrument tuning",
-  rendering:"Rendering audio in REAPER",
-  finalising:"Finalising audio"
-};
-function showRenderProgress(update) {
-  state.renderStatus = update || state.renderStatus || {stage:"preparing"};
-  state.renderStartedAt ??= performance.now();
-  const {stage, percent} = state.renderStatus;
-  const elapsed = formatTime((performance.now() - state.renderStartedAt) / 1000);
-  const meter = $("audition-progress");
-  meter.hidden = false;
-  if (percent == null) meter.removeAttribute("value");
-  else meter.value = percent;
-  $("position").textContent = RENDER_STAGES[stage] + (percent == null ? "…" : " · " + percent + "%") + " · " + elapsed;
-}
-function resetRenderProgress() {
-  state.renderStatus = null;
-  state.renderStartedAt = null;
-  $("audition-progress").hidden = true;
+  showJobProgress("audition", null);
+  updatePlaybackControls();
 }
 async function preparePerformanceAudio(ac, id, rendered, onProgress) {
   if (!rendered) await api("/audition", {run:id});
   while (!rendered) {
     const progress = await api("/" + id + "/audition");
-    if (run === id && progress.log) message(progress.log, false);
+    if (run === id && state.preparing && !busy && progress.log) message(progress.log, false);
     onProgress(progress.render);
     if (progress.status !== null) {
       if (progress.status !== 0) {
@@ -140,14 +128,14 @@ async function preparePerformanceAudio(ac, id, rendered, onProgress) {
 }
 
 async function playRoll(from) {
+  if (!state.notes.length || state.preparing) return;
   stopPlayback();
-  if (!state.notes.length) return;
   const version = state.playbackVersion;
-  if (state.noteMeta.humanised) {
-    showRenderProgress(state.renderStatus || {stage:state.noteMeta.rendered ? "finalising" : "preparing"});
-  } else {
-    $("position").textContent = "Loading samples, patience...";
-  }
+  state.preparing = true;
+  updatePlaybackControls();
+  const stage = state.noteMeta.humanised ? (state.noteMeta.rendered ? "loading" : "preparing") : "samples";
+  showJobProgress("audition", {stage:state.previewAudio ? "loading" : stage});
+  state.preparationTimer = setInterval(() => showJobProgress("audition"), 350);
   let start, playbackEnd;
   try {
     const ac = state.audio ||= new AudioContext();
@@ -156,7 +144,9 @@ async function playRoll(from) {
     const id = run;
     const request = state.previewAudio ||= state.noteMeta.humanised ? preparePerformanceAudio(
       ac, id, state.noteMeta.rendered, update => {
-        if (run === id && state.previewAudio === request) showRenderProgress(update);
+        if (run === id && state.preparing && state.previewAudio === request) {
+          showJobProgress("audition", update ?? undefined);
+        }
       }
     ) : preparePreviewAudio({
       end:state.durSec, instruments:state.noteMeta.instruments, notes:state.midiNotes,
@@ -166,7 +156,8 @@ async function playRoll(from) {
     request.catch(() => { if (state.previewAudio === request) state.previewAudio = null; });
     const preview = await request;
     if (version !== state.playbackVersion) return;
-    resetRenderProgress();
+    clearInterval(state.preparationTimer);
+    showJobProgress("audition", null);
     start = ac.currentTime + .08;
     playbackEnd = preview.buffer.duration;
     const source = ac.createBufferSource(), gain = ac.createGain();
@@ -180,25 +171,25 @@ async function playRoll(from) {
   } catch (error) {
     if (version === state.playbackVersion) {
       stopPlayback();
-      resetRenderProgress();
-      $("position").textContent = error.message + " Press Play to retry.";
+      message(error.message + " Press Play to retry.", false);
+      $("position").title = error.message + " Press Play to retry.";
     }
     return;
   }
-  $("piano-panel").dataset.voice = [...new Set(state.noteMeta.instruments)].map(previewLabel).join(" + ");
-  Object.assign(state,{playing:true,startCtx:start,startPos:from});
+  Object.assign(state,{preparing:false,playing:true,startCtx:start,startPos:from});
   $("roll-play").textContent = "Pause";
+  updatePlaybackControls();
   function tick() {
     const elapsed = currentPosition();
     if (elapsed >= playbackEnd) {
       stopPlayback();
       $("seek").value = 0; drawRoll(0);
-      $("position").textContent = "0:00 / " + formatTime(state.durSec);
+      updatePosition(0);
       return;
     }
     const pos = Math.min(elapsed, state.durSec);
     $("seek").value = pos/state.durSec;
-    $("position").textContent = formatTime(pos) + " / " + formatTime(state.durSec) + " · " + $("piano-panel").dataset.voice + (state.noteMeta.humanised ? " · Humanised" : " · Mechanical");
+    updatePosition(pos);
     drawRoll(pos);
     state.raf = requestAnimationFrame(tick);
   }
@@ -208,5 +199,8 @@ document.getElementById("roll-play").onclick = () => state.playing ? stopPlaybac
 document.getElementById("seek").oninput = () => {
   const pos = Number($("seek").value) * state.durSec;
   if (state.playing) playRoll(pos);
-  else drawRoll(pos);
+  else {
+    updatePosition(pos);
+    drawRoll(pos);
+  }
 };
