@@ -59,6 +59,7 @@ class Goal:
 class Strain:
     phrases: tuple[str, ...]        # phrase kinds in order (`call` = the piece's call); the last is its cadence
     goal: str
+    start: str = "home"
 
 
 @dataclass(frozen=True)

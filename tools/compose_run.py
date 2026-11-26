@@ -255,4 +255,7 @@ def _run_assembly(
                 seed, mvt.index, mvt.occasion, mvt.result.plan.total_bars,
                 len(mvt.result.notes), errors, mvt.result.note_path,
             )
+        if args.render:
+            from compose_work_audio import render_assembly
+            render_assembly(suite=suite, stem=args.out / f"{occasion}_{home_key}_{seed}", reverb=args.reverb)
     return EXIT_OK

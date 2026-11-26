@@ -79,11 +79,12 @@ def phrase(*, rules: ExchangeRules, kind: PhraseKind, strain: int, key: str, rng
 
 def _strain_phrases(*, rules: ExchangeRules, strain: Strain, number: int, home: str, call: PlannedPhrase | None,
                     rng: Random) -> list[PlannedPhrase]:
-    goal = rules.goals[mode_of(home)][strain.goal]
+    start, goal = (rules.goals[mode_of(home)][name] for name in (strain.start, strain.goal))
+    start_key = key_above(key=home, interval=start.offset, minor=start.mode == "minor")
     goal_key = key_above(key=home, interval=goal.offset, minor=goal.mode == "minor")
     out: list[PlannedPhrase] = []
     for index, token in enumerate(strain.phrases):
-        key = goal_key if index == len(strain.phrases) - 1 else home
+        key = goal_key if index == len(strain.phrases) - 1 else start_key
         if token == CALL_TOKEN and call is not None:
             out.append(replace(call, strain=number, key=key))
             continue

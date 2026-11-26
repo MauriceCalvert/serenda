@@ -6,7 +6,7 @@ voice_count: 2
 metre:
 - 4
 - 4
-default_affect: Klage
+default_affect: Zaertlichkeit
 harmonic_rhythm: half_bar
 continuous_flow: false
 opening_octave: 4

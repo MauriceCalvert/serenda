@@ -76,7 +76,8 @@ def _tempo(midi: mido.MidiFile) -> int:
     return tempos[0]
 
 
-def join_midi(first: mido.MidiFile, second: mido.MidiFile, *, ticks: int, one_tempo: bool) -> mido.MidiFile:
+def join_midi(first: mido.MidiFile, second: mido.MidiFile, *, ticks: int, one_tempo: bool,
+              gap_ticks: int = 0) -> mido.MidiFile:
     """*first* followed by *second* (module docstring), every track the first's events, then the second's.
 
     - Two tempos (*one_tempo* False, the grid `.mid`): the second enters *ticks* later, its tempo, metre and key metas
@@ -96,9 +97,21 @@ def join_midi(first: mido.MidiFile, second: mido.MidiFile, *, ticks: int, one_te
         f"(the grid; a humanised onset may drift past the bar line, and the one-tempo join enters after it)")
     scale = Fraction(_tempo(second), _tempo(first)) if one_tempo else Fraction(1)
     seam: int = max([ticks] + [t for track in first.tracks for t, _m in _absolute(track)]) if one_tempo else ticks
+    seam += gap_ticks
     joined = mido.MidiFile(type=1, ticks_per_beat=first.ticks_per_beat)
     for i, (a, b) in enumerate(zip(first.tracks, second.tracks)):
         later = [(seam + round(t * scale), m) for t, m in _absolute(b)
                  if i or not one_tempo and m.is_meta and m.type in _SEAM_METAS]
         joined.tracks.append(_track(sorted(_absolute(a) + later, key=lambda e: e[0])))
+    return joined
+
+
+def join_performances(movements: list[mido.MidiFile], *, gap_seconds: float) -> mido.MidiFile:
+    """Join performances on one clock with a pause after each movement's release."""
+    assert movements and gap_seconds >= 0, "provide movements and a nonnegative inter-movement pause"
+    first, *later = movements
+    gap_ticks = round(mido.second2tick(gap_seconds, first.ticks_per_beat, _tempo(first)))
+    joined = first
+    for movement in later:
+        joined = join_midi(joined, movement, ticks=0, one_tempo=True, gap_ticks=gap_ticks)
     return joined

@@ -270,10 +270,10 @@ def main() -> int:
     assert_not_shelved(preset=vectors.preset)
     assert_render_request(
         render=args.render, publish=args.publish, mechanical=args.mechanical,
-        assembly=vectors.form == "assembly",
     )
     assert_video_request(video=args.video is True, publish=args.publish)
     if vectors.form == "assembly":
+        assert args.out is not None or not args.render, "An assembly render needs --out."
         assert "metre" not in brief_dict and "duration_seconds" not in brief_dict, (
             "an assembly has movement-specific metres and durations; compose an individual movement")
         assert not args.publish, (

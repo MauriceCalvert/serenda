@@ -25,8 +25,7 @@ from publisher.render import render_flac
 _logger: logging.Logger = logging.getLogger("compose")
 
 
-def assert_render_request(*, render: bool, publish: bool, mechanical: bool,
-                         assembly: bool) -> None:
+def assert_render_request(*, render: bool, publish: bool, mechanical: bool) -> None:
     """Refuse a --render this run cannot honour, BEFORE anything is composed -- a refusal
     after a long batch would waste it. Each refusal names the fix."""
     if not render:
@@ -39,10 +38,6 @@ def assert_render_request(*, render: bool, publish: bool, mechanical: bool,
         "--render beside --mechanical: the render plays the humanised performance "
         "(.human.mid), which --mechanical does not write, and rendering the mechanical .mid "
         "is forbidden (runbook S3); drop one of the two"
-    )
-    assert not assembly, (
-        "--render is not yet supported for an assembly (suite/partita); compose the "
-        "movements, then render each .human.mid with tools/reaper_render.py"
     )
 
 

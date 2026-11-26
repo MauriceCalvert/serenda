@@ -15,8 +15,8 @@ cells:
     source: &id001
       basis: ruling
       witnesses:
-      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two
-        bowed players, original musical material.'
+      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two bowed players, original musical
+        material.'
   turn:
     weights:
     - 2
@@ -55,3 +55,14 @@ cells:
     steps:
     - 0
     source: *id001
+  rebound:
+    weights: [1, 1, 2, 2]
+    steps: [0, -1, 2, 1]
+    source: &id002
+      basis: ruling
+      witnesses:
+      - 'Sonata revision: a firmer Grave with active cello, expanded slow movements and a developed Vivace.'
+  spring:
+    weights: [2, 1, 1, 2]
+    steps: [0, 2, 1, -1]
+    source: *id002

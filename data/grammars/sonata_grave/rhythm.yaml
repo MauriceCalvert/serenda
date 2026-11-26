@@ -3,43 +3,30 @@ unit:
 - 16
 window_units: 8
 cells:
-  dotted:
-    weights:
-    - 6
-    - 2
-    steps:
-    - 0
-    - 1
+  lift:
+    weights: [2, 2, 4]
+    steps: [0, 1, 1]
     source: &id001
       basis: ruling
       witnesses:
-      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two
-        bowed players, original musical material.'
-  sigh:
-    weights:
-    - 4
-    - 3
-    - 1
-    steps:
-    - 0
-    - -1
-    - -1
+      - 'Sonata revision: a firmer Grave with active cello, expanded slow movements and a developed Vivace.'
+  stride:
+    weights: [4, 2, 2]
+    steps: [0, 2, 1]
     source: *id001
-  ornament:
-    weights:
-    - 4
-    - 1
-    - 1
-    - 2
-    steps:
-    - 0
-    - 1
-    - -1
-    - -1
+  turn:
+    weights: [2, 1, 1, 4]
+    steps: [0, 1, -1, 1]
+    source: *id001
+  walk:
+    weights: [2, 2, 2, 2]
+    steps: [0, 1, 1, 1]
+    source: *id001
+  reach:
+    weights: [2, 2, 4]
+    steps: [0, -2, 1]
     source: *id001
   held:
-    weights:
-    - 8
-    steps:
-    - 0
+    weights: [8]
+    steps: [0]
     source: *id001

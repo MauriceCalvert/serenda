@@ -1,7 +1,7 @@
 """Falsifiable tests for tools/compose.py --render (tools/compose_flac.py).
 
 The refusals are checked on the runs they must REJECT (--render beside --publish, beside
---mechanical, for an assembly, and the retired --target); the batch walk on the rows it must
+--mechanical, and the retired --target); the batch walk on the rows it must
 never hand to REAPER (a failed seed is skipped, a produced seed binding no consort is refused
 before any render). Nothing here invokes REAPER.
 
@@ -25,7 +25,7 @@ from compose_run import _SeedResult  # noqa: E402
 
 def _request(**conflicts: bool) -> dict[str, bool]:
     """A --render request on a plain compose, with any conflicting mode switched on."""
-    return {"render": True, "publish": False, "mechanical": False, "assembly": False,
+    return {"render": True, "publish": False, "mechanical": False,
             **conflicts}
 
 
@@ -43,10 +43,10 @@ def check_render_on_a_plain_compose_is_admitted() -> None:
 
 def check_no_render_is_never_refused() -> None:
     """Without --render the check is inert, whatever else the run sets."""
-    assert_render_request(render=False, publish=True, mechanical=True, assembly=True)
+    assert_render_request(render=False, publish=True, mechanical=True)
 
 
-@pytest.mark.parametrize("conflict", ["publish", "mechanical", "assembly"])
+@pytest.mark.parametrize("conflict", ["publish", "mechanical"])
 def check_render_refuses_a_conflicting_run(conflict: str) -> None:
     """FALSIFIABLE: each run --render cannot honour is refused, naming the flag."""
     with pytest.raises(AssertionError, match="--render"):

@@ -37,10 +37,14 @@ def _goal(mode: str, name: str, raw: dict) -> Goal:
 def _plan(where: str, raw: dict, *, tokens: set[str], goals: set[str]) -> tuple[Strain, ...]:
     assert isinstance(raw, dict) and set(raw) == {"strains", "source"}, f"{where}: state strains and source"
     parse.source(where, raw["source"])
-    strains = tuple(Strain(phrases=tuple(s["phrases"]), goal=s["goal"]) for s in raw["strains"])
+    assert all(isinstance(s, dict) and {"phrases", "goal"} <= s.keys() <= {"phrases", "goal", "start"}
+               and s.get("start", "home") in goals for s in raw["strains"]), (
+        f"{where}: strains need phrases, a goal, and optionally a known start key")
+    strains = tuple(Strain(phrases=tuple(s["phrases"]), goal=s["goal"], start=s.get("start", "home"))
+                    for s in raw["strains"])
     assert strains and all(s.phrases and set(s.phrases) <= tokens and s.goal in goals for s in strains), (
         f"{where}: every strain names phrase kinds from {sorted(tokens)} and a goal from {sorted(goals)}")
-    assert strains[0].phrases[0] == CALL_TOKEN and strains[-1].goal == "home", (
+    assert strains[0].phrases[0] == CALL_TOKEN and strains[0].start == "home" and strains[-1].goal == "home", (
         f"{where}: the piece opens with its call and its last strain returns home")
     return strains
 

@@ -66,8 +66,8 @@ kinds:
     source: &id004
       basis: ruling
       witnesses:
-      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two
-        bowed players, original musical material.'
+      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two bowed players, original musical
+        material.'
   dialogue:
     rows:
     - - upper
@@ -162,3 +162,30 @@ kinds:
       - 1
       - 1
     source: *id004
+  expansion:
+    rows:
+    - [upper, [lean, arch], rest, harmonic, null]
+    - [upper, [held, lift], rest, harmonic, null]
+    - [foundation, [answer, lean], hold, carry, null]
+    - [upper, [held, arch], rest, harmonic, null]
+    - [upper, [lean, arch], rest, harmonic, null]
+    - [upper, [held, lift], rest, harmonic, null]
+    - [foundation, [answer, lean], hold, carry, null]
+    - [upper, [held, arch], rest, harmonic, null]
+    progressions:
+    - [1, 4, 6, 2, 5, 6, 4, 5]
+    - [1, 6, 4, 2, 5, 1, 4, 5]
+    source: &id006
+      basis: ruling
+      witnesses:
+      - 'Sonata revision: a firmer Grave with active cello, expanded slow movements and a developed Vivace.'
+  return:
+    rows:
+    - [upper, [lean, lift], rest, harmonic, null]
+    - [foundation, [answer, lean], hold, carry, null]
+    - [upper, [arch, lean], rest, harmonic, null]
+    - [upper, [held], rest, harmonic, null]
+    progressions:
+    - [1, 4, 2, 5]
+    - [1, 6, 4, 5]
+    source: *id006

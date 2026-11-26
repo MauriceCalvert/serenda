@@ -149,9 +149,9 @@ suites:
   sonata_da_chiesa:
     consort: violin_cello
     movements:
-      - {genre: sonata_grave, tempo: 52}
+      - {genre: sonata_grave, tempo: 66}
       - {genre: fugue_a_due, tempo: 100}
       - genre: sonata_adagio
         tempo: 62
         relative_key: {major: [9, minor], minor: [3, major]}
-      - {genre: sonata_vivace, tempo: 144}
+      - {genre: sonata_vivace, tempo: 126}

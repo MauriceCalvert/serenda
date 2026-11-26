@@ -617,6 +617,9 @@ python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --publish
 A **Sonata da chiesa** is a four-movement assembly for the violin and cello consort.
 Compose it with `tools/compose.py --occasion sonata_da_chiesa --home-key D --seed 1000 --out output/sonata`.
 The movement directories hold the Grave, Fugue a due, Adagio and Vivace in order.
+Add `--render` to write one FLAC for the complete assembly in the output folder.
+The joined performance retains the movement tempi and pauses for one second after each movement's release.
+The Vivace develops figures in a related key before the return and coda.
 The Adagio takes the relative key. Other movements take the work key.
 The fugue draws a generated subject and countersubject from the committed two-part library.
 The other movements use original phrase-exchange rules in `data/grammars/sonata_*/`.

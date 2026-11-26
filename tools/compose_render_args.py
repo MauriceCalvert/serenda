@@ -61,7 +61,7 @@ def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
              "through the piece's consort (tools/reaper_render.py: Werckmeister-III/415, "
              "LUFS-I normalised; the REAPER .rpp is removed). Renders one seed at a time "
              "after the batch (REAPER is single-instance). Refused beside --publish (it "
-             "renders already), --mechanical (no .human.mid) and for a suite/partita",
+             "renders already) or --mechanical (no .human.mid). An assembly renders all its movements to one FLAC with --out.",
     )
     parser.add_argument(
         "--reverb", action=argparse.BooleanOptionalAction, default=True,

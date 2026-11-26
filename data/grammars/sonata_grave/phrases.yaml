@@ -3,163 +3,66 @@ calls:
 kinds:
   statement:
     rows:
-    - - upper
-      - &id001
-        - dotted
-        - sigh
-        - ornament
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - &id002
-        - held
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id002
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id002
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id002
-      - rest
-      - harmonic
-      - null
+    - [upper, [lift, stride], rest, harmonic, null]
+    - [foundation, [walk, reach], hold, carry, null]
+    - [upper, [turn, lift], rest, harmonic, null]
+    - [upper, [stride, held], rest, harmonic, null]
+    - [upper, [lift, stride], rest, harmonic, null]
+    - [foundation, [walk, reach], hold, carry, null]
+    - [upper, [turn, lift], rest, harmonic, null]
+    - [upper, [stride, held], rest, harmonic, null]
     progressions:
-    - - 1
-      - 1
-      - 4
-      - 1
-      - 6
-      - 2
-      - 5
-      - 1
-    - - 1
-      - 1
-      - 6
-      - 4
-      - 1
-      - 2
-      - 5
-      - 1
-    source: &id004
+    - [1, 1, 4, 1, 6, 4, 2, 5]
+    - [1, 5, 6, 4, 1, 4, 2, 5]
+    source: &id001
       basis: ruling
       witnesses:
-      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two
-        bowed players, original musical material.'
+      - 'Sonata revision: a firmer Grave with active cello, expanded slow movements and a developed Vivace.'
   dialogue:
     rows:
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - &id003
-        - held
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id003
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id003
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id003
-      - rest
-      - harmonic
-      - null
+    - [foundation, [walk, reach], hold, carry, null]
+    - [upper, [stride, turn], rest, harmonic, null]
+    - [foundation, [reach, walk], hold, carry, null]
+    - [upper, [lift, stride], rest, harmonic, null]
+    - [foundation, [walk, reach], hold, carry, null]
+    - [upper, [stride, turn], rest, harmonic, null]
+    - [foundation, [reach, walk], hold, carry, null]
+    - [upper, [lift, stride], rest, harmonic, null]
     progressions:
-    - - 1
-      - 4
-      - 1
-      - 6
-      - 2
-      - 5
-      - 1
-      - 5
-    - - 1
-      - 6
-      - 4
-      - 2
-      - 5
-      - 1
-      - 4
-      - 5
-    source: *id004
+    - [1, 4, 6, 2, 5, 1, 4, 5]
+    - [1, 6, 4, 2, 5, 6, 2, 5]
+    source: *id001
   arrival:
     rows:
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - &id005
-        - held
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id001
-      - rest
-      - harmonic
-      - null
-    - - upper
-      - *id005
-      - rest
-      - harmonic
-      - 1
+    - [upper, [turn, lift], rest, harmonic, null]
+    - [upper, [stride], rest, harmonic, null]
+    - [upper, [held], rest, harmonic, null]
+    - [upper, [held], rest, harmonic, 1]
     progressions:
-    - - 4
-      - 5
-      - 1
-      - 1
-    - - 2
-      - 5
-      - 1
-      - 1
-    source: *id004
+    - [4, 5, 1, 1]
+    - [2, 5, 1, 1]
+    source: *id001
+  ascent:
+    rows:
+    - [upper, [stride, lift], rest, harmonic, null]
+    - [foundation, [walk, reach], hold, carry, null]
+    - [upper, [turn, stride], rest, harmonic, null]
+    - [upper, [lift, stride], rest, harmonic, null]
+    - [upper, [stride, lift], rest, harmonic, null]
+    - [foundation, [walk, reach], hold, carry, null]
+    - [upper, [turn, stride], rest, harmonic, null]
+    - [upper, [lift, stride], rest, harmonic, null]
+    progressions:
+    - [1, 4, 2, 5, 6, 4, 2, 5]
+    - [1, 5, 6, 4, 2, 5, 1, 5]
+    source: *id001
+  return:
+    rows:
+    - [upper, [lift, stride], rest, harmonic, null]
+    - [foundation, [reach, walk], hold, carry, null]
+    - [upper, [turn, lift], rest, harmonic, null]
+    - [upper, [stride, held], rest, harmonic, null]
+    progressions:
+    - [1, 4, 2, 5]
+    - [1, 6, 4, 5]
+    source: *id001

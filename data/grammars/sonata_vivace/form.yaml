@@ -6,12 +6,19 @@ goals:
       source: &id001
         basis: ruling
         witnesses:
-        - 'Operator-approved Sonata da chiesa design: four contrastive movements,
-          two bowed players, original musical material.'
+        - 'Operator-approved Sonata da chiesa design: four contrastive movements, two bowed players, original musical
+          material.'
     away:
       offset: 7
       mode: major
       source: *id001
+    episode:
+      offset: 9
+      mode: minor
+      source: &id002
+        basis: ruling
+        witnesses:
+        - 'Sonata revision: a firmer Grave with active cello, expanded slow movements and a developed Vivace.'
   minor:
     home:
       offset: 0
@@ -21,22 +28,33 @@ goals:
       offset: 3
       mode: major
       source: *id001
+    episode:
+      offset: 7
+      mode: minor
+      source: *id002
 plans:
   major:
-  - strains: &id002
+  - strains: &id003
     - phrases:
       - call
       - dialogue
       - arrival
       goal: away
     - phrases:
-      - dialogue
+      - sequence
+      - exchange
       - arrival
+      start: away
+      goal: episode
+    - phrases:
+      - return
+      - dialogue
+      - coda
       goal: home
-    source: *id001
+    source: *id002
   minor:
-  - strains: *id002
-    source: *id001
+  - strains: *id003
+    source: *id002
 key_shift:
   major:
     7: major

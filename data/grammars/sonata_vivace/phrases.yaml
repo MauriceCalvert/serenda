@@ -68,8 +68,8 @@ kinds:
     source: &id003
       basis: ruling
       witnesses:
-      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two
-        bowed players, original musical material.'
+      - 'Operator-approved Sonata da chiesa design: four contrastive movements, two bowed players, original musical
+        material.'
   dialogue:
     rows:
     - - upper
@@ -163,3 +163,62 @@ kinds:
       - 1
       - 1
     source: *id003
+  sequence:
+    rows:
+    - [foundation, [rise, bound], hold, carry, null]
+    - [upper, [rebound, turn], rest, harmonic, null]
+    - [upper, [spring, rebound], rest, harmonic, null]
+    - [foundation, [fall, bound], hold, carry, null]
+    - [foundation, [rise, bound], hold, carry, null]
+    - [upper, [rebound, turn], rest, harmonic, null]
+    - [upper, [spring, rebound], rest, harmonic, null]
+    - [foundation, [fall, bound], hold, carry, null]
+    progressions:
+    - [1, 6, 2, 5, 1, 4, 2, 5]
+    - [1, 4, 2, 5, 6, 4, 2, 5]
+    source: &id005
+      basis: ruling
+      witnesses:
+      - 'Sonata revision: a firmer Grave with active cello, expanded slow movements and a developed Vivace.'
+  exchange:
+    rows:
+    - [upper, [turn, spring], rest, harmonic, null]
+    - [foundation, [rebound, rise], hold, carry, null]
+    - [upper, [bound, rebound], rest, harmonic, null]
+    - [foundation, [fall, rise], hold, carry, null]
+    - [upper, [turn, spring], rest, harmonic, null]
+    - [foundation, [rebound, rise], hold, carry, null]
+    - [upper, [bound, rebound], rest, harmonic, null]
+    - [foundation, [fall, rise], hold, carry, null]
+    progressions:
+    - [1, 4, 1, 5, 6, 4, 2, 5]
+    - [1, 5, 6, 4, 1, 4, 2, 5]
+    source: *id005
+  return:
+    rows:
+    - [upper, [rise, turn, fall, bound], rest, harmonic, null]
+    - [foundation, [rise, rebound], hold, carry, null]
+    - [upper, [turn, spring], rest, harmonic, null]
+    - [upper, [fall, bound], rest, harmonic, null]
+    - [upper, [rise, turn, fall, bound], rest, harmonic, null]
+    - [foundation, [rise, rebound], hold, carry, null]
+    - [upper, [turn, spring], rest, harmonic, null]
+    - [upper, [fall, bound], rest, harmonic, null]
+    progressions:
+    - [1, 1, 4, 1, 6, 2, 5, 1]
+    - [1, 1, 6, 4, 1, 2, 5, 1]
+    source: *id005
+  coda:
+    rows:
+    - [foundation, [rise, fall], hold, carry, null]
+    - [upper, [rebound, spring], rest, harmonic, null]
+    - [foundation, [bound, rise], hold, carry, null]
+    - [upper, [turn, rise], rest, harmonic, null]
+    - [upper, [spring, turn], rest, harmonic, null]
+    - [upper, [fall, rebound], rest, harmonic, null]
+    - [upper, [held], rest, harmonic, null]
+    - [upper, [held], rest, harmonic, 1]
+    progressions:
+    - [1, 4, 2, 5, 4, 5, 1, 1]
+    - [1, 6, 2, 5, 2, 5, 1, 1]
+    source: *id005
