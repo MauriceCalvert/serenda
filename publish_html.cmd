@@ -6,3 +6,4 @@ REM The exit code is publish_html.py's own (non-zero when a French title phrase 
 REM tools\publish_page\florence.yaml, which it names).
 REM   publish_html.cmd
 "%~dp0.venv\Scripts\python.exe" "%~dp0tools\publish_html.py" %*
+pause
