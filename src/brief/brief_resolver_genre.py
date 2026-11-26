@@ -15,6 +15,7 @@ from brief.brief_voice_count import assert_voice_count_keys, project_voice_count
 from brief.brief_keys import assert_known_keys
 from brief.brief_mined_gate import assert_not_declared_in_genre_file
 from brief.brief_resolver_lead import resolve_lead_strategy
+from brief.brief_scoring_compatibility import assert_preset_consort
 
 from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from composition_model import VALID_COMPOSITION_MODELS, get_model
@@ -129,6 +130,7 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
         key: canonical_consort_name(value) if key == "consort" and isinstance(value, str) else value
         for key, value in {**genre_file, **brief}.items()
     }
+    assert_preset_consort(preset=genre_path.stem, actual=merged.get("consort"), expected=genre_file.get("consort"))
     if "consort" in brief and brief["consort"] != genre_file.get("consort") and "consort_layout" not in brief:
         merged.pop("consort_layout", None)
     if "voice_counts" in genre_file and "voice_count" in brief and "consort_layout" not in brief:

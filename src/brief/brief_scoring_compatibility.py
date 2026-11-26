@@ -15,9 +15,13 @@ class IncompatibleScoring(AssertionError):
     """A brief cannot be realised with the chosen instruments and layout."""
 
 
+def assert_preset_consort(*, preset: str, actual: str | None, expected: str | None) -> None:
+    """Keep the instrument-specific prelude on its authored consort."""
+    if preset == "violin_prelude" and actual != expected:
+        raise IncompatibleScoring(f"Violin Prelude requires its {expected} consort. For cello, choose Suite Solo.")
+
+
 def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding | None) -> None:
-    if brief.genre == "violin_prelude":
-        _assert_solo_sonata(binding)
     if binding is None:
         return
     grips = brief.surface is not None and brief.surface.grip == "lockstep"
@@ -73,12 +77,3 @@ def _assert_four_part_ground(binding: FormationBinding) -> None:
     )
     if shared:
         raise IncompatibleScoring("A four-voice ground needs its own player or actuator for the repeating bass.")
-
-
-def _assert_solo_sonata(binding: FormationBinding | None) -> None:
-    """A solo sonata uses one instrument and excludes keyboards and harp."""
-    if binding is not None and len(binding.rows) == 1:
-        reach = load_instrument_reach(INSTRUMENTS_DIR / f"{binding.rows[0].instrument}.yaml")
-        if len(reach.actuators) == 1 and reach.actuators[0].span is None:
-            return
-    raise IncompatibleScoring("Solo Sonata requires one solo instrument other than keyboard or harp.")

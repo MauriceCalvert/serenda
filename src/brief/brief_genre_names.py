@@ -1,7 +1,6 @@
 """Public genre names and their existing musical presets."""
 
 _PUBLIC_NAMES: dict[str, str] = {
-    "violin_prelude": "sonata_solo",
     "cello_prelude": "suite_solo",
     "capriccio": "fantasia",
 }

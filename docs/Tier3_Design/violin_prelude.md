@@ -2054,6 +2054,8 @@ Still true from §11.16, and binding on the next violin design:
 
 ## 13. V2 — seed variety (design, 2026-11-25; not built)
 
+**2026-11-26:** The Sonata Solo alias and its non-violin scoring were retired. Composer lists this preset as Violin Prelude.
+
 **Reopened by the operator, 2026-11-25:** *"sonata_solo is good but it barely changes with different seeds. why?"*,
 then *"Yes, design it"* on the diagnosis below. This lifts the 2026-10-06 shelving for this question only. It is not
 the voicing design §12.3 asks for, and it re-proposes nothing §12.3 refuses.
