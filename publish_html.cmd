@@ -1,5 +1,5 @@
 @echo off
-REM Serenda exhibition pages: rewrite publish\index.html and its French twin publish\florence.html
+REM Serenda exhibition pages: rewrite publish\index.html and its French twin publish\indexfr.html
 REM from every publish\NNN_* bundle (tools/publish_html.py; runbook S4). Re-run after every publish.
 REM Anchored to this file's location, so it runs from anywhere; uses THIS checkout's own venv.
 REM The exit code is publish_html.py's own (non-zero when a French title phrase is missing from

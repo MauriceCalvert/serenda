@@ -10,7 +10,7 @@ seed: 42
 
 ## Hear the pieces
 
-Open the generated exhibition pages in [English](publish/index.html) or [French](publish/florence.html) from a checkout with published bundles. The repertoire includes inventions, duettos, preludes, a wind sinfonia, an organ trio, variation partitas and a capriccio and fugue. Published bundles include audio, printable scores, MIDI, MusicXML, the brief and the composition trace. The repository tracks [the briefs](publish/) used to regenerate the bundles.
+Open the generated exhibition pages in [English](publish/index.html) or [French](publish/indexfr.html) from a checkout with published bundles. The repertoire includes inventions, duettos, preludes, a wind sinfonia, an organ trio, variation partitas and a capriccio and fugue. Published bundles include audio, printable scores, MIDI, MusicXML, the brief and the composition trace. The repository tracks [the briefs](publish/) used to regenerate the bundles.
 
 Sérenda is a research project. Results vary by genre, key and seed. A piece can complete with checker warnings or errors, and the planner can refuse a seed. The [workflow findings](workflow/findings/) document reproducible problems and the [activity log](workflow/completed/) records recent checks.
 

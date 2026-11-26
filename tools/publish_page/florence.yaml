@@ -1,4 +1,4 @@
-# The French page's vocabulary (tools/publish_html.py, page florence.html). A bundle folder is
+# The French page's vocabulary (tools/publish_html.py, page indexfr.html). A bundle folder is
 # NNN_<name>_<key>_<mode>[_<consort>]; each part is looked up here and the title reads
 # "<name> en <key> <mode>[, <consort>]". A phrase missing here STOPS the script, naming it: add it.
 movement: Mouvement

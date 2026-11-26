@@ -1,9 +1,9 @@
-r"""Write ``publish/index.html`` and its French twin ``publish/florence.html``: the pages that exhibit the
+r"""Write ``publish/index.html`` and its French twin ``publish/indexfr.html``: the pages that exhibit the
 published pieces.
 
     .venv\Scripts\python.exe tools\publish_html.py
 
-Each page is its template in ``tools/publish_page/`` (``template.html``, ``florence.html``) with its two markers
+Each page is its template in ``tools/publish_page/`` (``template.html``, ``indexfr.html``) with its two markers
 replaced by tables, one row per bundle
 (``publish/NNN_*/``, the runbook's section 4): a player for the ``.flac`` (video.js over an ``<audio>`` element,
 the player Wikipedia's media handler uses), the title (the folder name without its index, underscores read as
@@ -35,7 +35,7 @@ TEMPLATE: Path = PAGE_DIR / "template.html"
 # (template, the page it writes in publish/, its vocabulary or None for the titles as the folders spell them)
 PAGES: tuple[tuple[str, str, str | None], ...] = (
     ("template.html", "index.html", None),
-    ("florence.html", "florence.html", "florence.yaml"),
+    ("indexfr.html", "indexfr.html", "florence.yaml"),
 )
 _FOLDER_TITLE: re.Pattern[str] = re.compile(
     r"^(?P<name>.+?) (?P<note>[A-G])(?P<acc>[#b]?) (?P<mode>Major|Minor)(?: (?P<consort>.+))?$")

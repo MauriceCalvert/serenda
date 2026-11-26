@@ -117,4 +117,4 @@ def check_the_shipped_french_vocabulary_covers_every_page_it_writes() -> None:
     import yaml
     words = yaml.safe_load((tool.PAGE_DIR / "florence.yaml").read_text(encoding="utf-8"))
     assert {"movement", "names", "consorts", "notes", "accidentals", "modes"} <= set(words)
-    assert [p for _t, p, _v in tool.PAGES] == ["index.html", "florence.html"]
+    assert [p for _t, p, _v in tool.PAGES] == ["index.html", "indexfr.html"]

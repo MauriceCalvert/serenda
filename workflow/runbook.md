@@ -710,8 +710,8 @@ and FLAC are re-humanised at the publish condition (0.4).
   movement of a work), the `.brief`. Bundles whose brief names the genre `partite` (variations on a borrowed tune) go in the second
   table; a folder without an index (`publish/_superseded/`) is skipped. Links are relative; the players need the page
   SERVED (`python -m http.server` in `publish/`) or published, since a browser may refuse a `file://` audio source.
-  Re-run it after every publish. It writes the French twin `publish/florence.html` in the same run, from
-  `tools/publish_page/florence.html`, its titles translated by `tools/publish_page/florence.yaml` ("<name> en <key>
+  Re-run it after every publish. It writes the French twin `publish/indexfr.html` in the same run, from
+  `tools/publish_page/indexfr.html`, its titles translated by `tools/publish_page/florence.yaml` ("<name> en <key>
   <mode>, <consort>"); a phrase missing there stops the run, naming it -- add it to the vocabulary.
 
 ---
