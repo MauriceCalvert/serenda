@@ -5,7 +5,7 @@ from pathlib import Path
 from common.yaml_cache import read_yaml as read_cached_yaml
 
 from brief.brief_resolver import resolve
-from brief.brief_genre_names import public_genre_name
+from brief.brief_genre_names import musical_preset_name, public_genre_name
 from brief.brief_genre_variants import genre_variants
 from composer_affekts import affect_options
 from composer_options import resolve_binding
@@ -95,6 +95,12 @@ def preview(data: dict) -> dict:
 
 def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
     brief = resolve_input(with_library_subject_length(data))
+    preset = read_yaml(GENRES_DIR / f"{musical_preset_name(brief['genre'])}.yaml")
+    if preset.get("form") == "assembly":
+        work = {key: brief[key] for key in ("genre", "seed", "home_key", "title", "ornamentation") if key in brief}
+        if work.get("home_key") in (None, "auto"):
+            work["home_key"] = preset["home_key"]
+        return work, work.get("title", preset["title"])
     brief, resolved = resolve_binding(brief, resolve=_resolve)
     assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."
     title = resolved.title or resolved.genre.replace("_", " ").title()

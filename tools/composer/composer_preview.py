@@ -3,7 +3,8 @@
 from dataclasses import replace
 import re
 
-from brief.brief_genre_names import public_genre_name
+from assembly.suite_plan import load_suite_plan
+from brief.brief_genre_names import musical_preset_name, public_genre_name
 from brief.brief_intricacy import intricacy_choices
 from brief.brief_prize_frames import PrizeOption, draws_prizes
 from common.constants import KEY_PC
@@ -48,8 +49,28 @@ def _eligible_metres(
     return eligible, warning
 
 
+def _assembly_preview(brief: dict, preset: dict) -> dict:
+    plan = load_suite_plan(preset["occasion"], seed=brief["seed"])
+    first = _resolve({"genre": plan.movements[0].genre, "seed": brief["seed"]})
+    key = brief.get("home_key", preset["home_key"])
+    if key == "auto":
+        key = preset["home_key"]
+    return {
+        "form": "assembly", "title": preset["title"], "variants": ["standard"],
+        "key": key.removesuffix("m"), "keys": sorted(KEY_PC), "mode": "minor" if key.endswith("m") else "major",
+        "modes": ["major", "minor"], "metre": "", "metres": [], "affekts": {}, "intricacy_choices": [],
+        "ornament": first.ornamentation, "consort": plan.consort, "consorts": [plan.consort],
+        "consort_layout": plan.consort_layout, "voice_count": first.voice_count, "voice_counts": [first.voice_count],
+        "instruments": preview_instruments(consort=plan.consort, voice_count=first.voice_count, layout=plan.consort_layout),
+        "warning": "",
+    }
+
+
 def preview_controls(data: dict) -> dict:
     brief = resolve_input(data)
+    preset = read_yaml(GENRES_DIR / f"{musical_preset_name(brief['genre'])}.yaml")
+    if preset.get("form") == "assembly":
+        return _assembly_preview(brief, preset)
     brief, resolved, binding_warning = preview_binding(brief, resolve=_resolve)
     preset = read_yaml(GENRES_DIR / f"{resolved.genre}.yaml")
     counts = preset.get("voice_counts", [resolved.voice_count])
@@ -95,6 +116,9 @@ def preview_controls(data: dict) -> dict:
 def preview_subject(data: dict) -> dict:
     """Resolve the tune, metre and first eligible prize without rebuilding the scoring menus."""
     brief = resolve_input(data)
+    preset = read_yaml(GENRES_DIR / f"{musical_preset_name(brief['genre'])}.yaml")
+    if preset.get("form") == "assembly":
+        return _assembly_preview(brief, preset)
     brief, resolved, binding_warning = preview_binding(brief, resolve=_resolve)
     default_metre = "/".join(map(str, resolved.metre))
     preferred = data.get("preferred_metre")

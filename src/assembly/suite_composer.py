@@ -68,6 +68,8 @@ def compose_suite(
     consorts: tuple[str | None, ...] | None = None,
     consort_layouts: tuple[str | None, ...] | None = None,
     ornamentation: str | None = None,
+    pdf: bool = False,
+    annotate: bool | None = None,
 ) -> SuiteResult:
     """Compose every movement of *occasion* in the shared *home_key*. Each
     movement is a full compose() in its own subfolder (when output_dir is given),
@@ -126,6 +128,7 @@ def compose_suite(
             tempo_bpm=movement_tempo,
             trace=trace,
             humanise_profile=humanise_profile,
+            pdf=pdf, annotate=annotate,
         )
         movements.append(Movement(index=i + 1, occasion=mvt.genre, result=result))
     return SuiteResult(occasion=occasion, home_key=home_key, movements=movements, chain=plan.chain)

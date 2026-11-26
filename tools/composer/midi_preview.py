@@ -7,6 +7,7 @@ from mido import MidiFile
 
 from composer_inputs import read_yaml, preview_instruments
 from mix.consort import load_consort
+from composer_artifacts import assembly_data
 from composer_jobs import dashboard
 from common.constants import KEYSWITCH_VELOCITY, RENDER_TARGET_LUFS
 from common.note_parse import parse_note
@@ -48,7 +49,28 @@ def playback_events(path: Path, *, humanised: bool) -> tuple[list[dict], dict]:
     return notes, controls
 
 
+def _assembly_roll(folder: Path, work: dict) -> dict:
+    midi = folder / work["midi"]
+    notes, controls = playback_events(midi, humanised=work["humanised"])
+    binding = {"voice_count": work["voice_count"], "layout": work["consort_layout"]}
+    consort = work["consort"]
+    mix = load_consort(consort, **binding)[1] if consort else None
+    return {
+        "assembly": True, "movements": work["movements"], "humanised": work["humanised"],
+        "rendered": any(folder.glob("*.flac")), "errors": work["errors"],
+        "seconds": MidiFile(midi).length, "render_lufs": RENDER_TARGET_LUFS,
+        "midi_notes": notes, "notes": [
+            {"offset": n["start"], "duration": n["length"], "midi": n["midi"], "track": n["track"]}
+            for n in notes
+        ],
+        "controls": controls, "levels": mix.levels if mix else (0.0,) * work["voice_count"],
+        "instruments": preview_instruments(consort=consort, **binding),
+    }
+
+
 def roll_data(folder: Path) -> dict | None:
+    if work := assembly_data(folder):
+        return _assembly_roll(folder, work)
     paths = sorted(folder.glob("*.note"))
     if not paths or not (folder / "batch_summary.txt").is_file():
         return None

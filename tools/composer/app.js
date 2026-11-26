@@ -221,9 +221,14 @@ function update() {
   for (const [id,node] of Object.entries(controls)) node.disabled = busy || (id !== "genre" && !defaults);
   $("variant").closest(".field").hidden = (defaults?.variants?.length ?? 0) < 2;
   $("tune").closest(".field").hidden = defaults?.form !== "cantus_variation";
-  $("compose").disabled = busy || subjectDraft || checkingMetre || !defaults || !$("metre").value || (defaults.form === "cantus_variation" && !$("tune").value);
+  $("compose").disabled = busy || subjectDraft || checkingMetre || !defaults || (defaults.form !== "assembly" && !$("metre").value) || (defaults.form === "cantus_variation" && !$("tune").value);
   $("consort").disabled ||= !defaults?.consorts.length;
   $("mode").disabled ||= defaults?.modes.length === 1;
+  const assembly = defaults?.form === "assembly";
+  for (const id of ["affect","tempo","duration","metre"]) {
+    $(id).disabled ||= assembly;
+    $(id).closest(".field").hidden = assembly;
+  }
   const unavailableTweaks = {
     consort_layout:(defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2,
     mode:$("key").value === "auto",
@@ -236,7 +241,7 @@ function update() {
   subject.disabled ||= checkingMetre || defaults?.form !== "imitative";
   subjectBrowser.update();
   $("render").disabled ||= !$("humanise").checked;
-  $("publish").disabled = busy || !ready;
+  $("publish").disabled = busy || !ready || state.noteMeta.assembly === true;
   updatePlaybackControls();
 }
 const selected = () => ({genre:$("genre").value,variant:$("variant").value,consort:$("consort").value,affect:$("affect").value,seed:Number($("seed").value)});
@@ -289,7 +294,7 @@ function applyPreview(data, tune) {
   choices("intricacy",data.intricacy_choices,data.intricacy);
   $("intricacy").options[0].remove();
   choices("ornament",["plain","moderate","ornate"],data.ornament);
-  $("title").value = data.title; $("tempo").value = data.tempo; $("duration").value = "";
+  $("title").value = data.title; $("tempo").value = data.tempo ?? ""; $("duration").value = "";
   showSubjectInTextbox(options, data);
 }
 async function refresh(reroll, saved = null, selection = {}) {
@@ -323,7 +328,10 @@ async function refresh(reroll, saved = null, selection = {}) {
       saveSettings();
     }
     if (!saved && data.warning) message(data.warning);
-    await refreshSubject({keepCustom:!!saved, preferredMetre:saved?.metre || data.metre});
+    if (data.form === "assembly") {
+      update();
+      saveSettings();
+    } else await refreshSubject({keepCustom:!!saved, preferredMetre:saved?.metre || data.metre});
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
 $("load-brief").onclick = async () => {
@@ -350,7 +358,7 @@ $("load-brief").onclick = async () => {
     $("genre").value = data.genre;
     $("seed").value = data.seed;
     await refresh(false, saved);
-    if (!defaults || !$("metre").value) return;
+    if (!defaults || defaults.form === "assembly" || !$("metre").value) return;
     if (data.subject_stem) {
       subject.value = data.subject_stem;
       await validateSubjectName();
@@ -414,7 +422,10 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     }
   }
 }
-for (const id of ["key","mode","intricacy"]) $(id).onchange = () => refreshSubject();
+for (const id of ["key","mode","intricacy"]) $(id).onchange = () => {
+  if (defaults?.form === "assembly") saveSettings();
+  else refreshSubject();
+};
 $("metre").onchange = () => {
   const field = $("metre");
   if (field.value !== "custom") return refreshSubject();
@@ -423,6 +434,11 @@ $("metre").onchange = () => {
 };
 $("humanise").onchange = () => { if (!$("humanise").checked) $("render").checked = false; update(); };
 function request() {
+  if (defaults?.form === "assembly") return {
+    genre:$("genre").value, seed:Number($("seed").value), home_key:homeKey(),
+    title:$("title").value, ornamentation:$("ornament").value,
+    ...Object.fromEntries(["humanise","render","score","annotate"].map(id => [id,$(id).checked]))
+  };
   const raw = $("duration").value.trim();
   const match = /^(\d+):([0-5]\d)$/.exec(raw);
   if (raw && (!match || Number(match[1])*60 + Number(match[2]) === 0))
@@ -517,6 +533,19 @@ async function results(files) {
     $("score-panel").replaceChildren(frame);
   }
 }
+function showMovementScores(movements) {
+  if (!movements?.some(movement => movement.score)) return;
+  const list = document.createElement("ol");
+  movements.forEach((movement, index) => {
+    if (!movement.score) return;
+    const item = document.createElement("li"), link = document.createElement("a");
+    link.href = "/" + run + "/movement/" + (index + 1) + "/pdf";
+    link.target = "_blank"; link.rel = "noopener";
+    link.textContent = movementTitle(movement.genre);
+    item.append(link); list.append(item);
+  });
+  $("score-panel").replaceChildren(list);
+}
 async function compose() {
   let payload;
   try { payload = request(); }
@@ -535,10 +564,11 @@ async function compose() {
       if (progress.log !== previous && progress.log) { message(progress.log, false); previous = progress.log; }
       if (progress.status !== null) {
         await results(progress.files);
-        if (progress.status === 0 && progress.files.includes("note")) {
+        if (progress.status === 0 && progress.files.some(file => ["note","assembly"].includes(file))) {
           const written = await api("/"+run+"/roll");
           ready = written.errors === 0;
           if (ready) setRoll(written);
+          showMovementScores(written.movements);
           message(progress.log+(ready ? "" : "\nPlayback is unavailable because the checker reported errors.\n")+"\nWritten duration: "+formatTime(written.seconds)
             +(payload.duration_seconds ? " (target "+formatTime(payload.duration_seconds)+")" : ""), false);
         }
@@ -577,13 +607,14 @@ async function publish() {
 }
 async function openAudition(id) {
   const progress = await api("/" + id + "/compose");
-  if (progress.status !== 0 || !progress.files.includes("note")) throw new Error("This audition is unavailable. Compose a piece to start a new audition.");
+  if (progress.status !== 0 || !progress.files.some(file => ["note","assembly"].includes(file))) throw new Error("This audition is unavailable. Compose a piece to start a new audition.");
   const written = await api("/" + id + "/roll");
   if (written.errors) throw new Error("This audition has checker errors. Compose a checker-clean piece to audition it.");
   run = id;
   await results(progress.files);
   ready = true;
   setRoll(written);
+  showMovementScores(written.movements);
   message(progress.log, false);
   preparePreview(written.instruments);
   activate("piano");

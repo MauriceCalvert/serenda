@@ -241,21 +241,14 @@ def _run_assembly(
     requested suite was produced. Per-movement hard-fault counts are LOGGED, not
     returned -- a fault is not a failure (D015)."""
     from assembly.suite_composer import compose_suite
+    from compose_work_audio import finish_assembly
 
     home_key: str = str(brief_dict.get("home_key", "C"))
     for seed in seeds:
         suite = compose_suite(
             occasion=occasion, home_key=home_key, seed=seed,
             output_dir=args.out, tempo_bpm=args.tempo, humanise_profile=humanise, ornamentation=brief_dict.get("ornamentation"),
+            pdf=args.pdf, annotate=args.annotate,
         )
-        for mvt in suite.movements:
-            errors: int = sum(1 for f in mvt.result.faults if f.severity == "error")
-            _logger.info(
-                "suite seed %d movement %d/%s: %d bars, %d notes, %d error(s) -> %s",
-                seed, mvt.index, mvt.occasion, mvt.result.plan.total_bars,
-                len(mvt.result.notes), errors, mvt.result.note_path,
-            )
-        if args.render:
-            from compose_work_audio import render_assembly
-            render_assembly(suite=suite, stem=args.out / f"{occasion}_{home_key}_{seed}", reverb=args.reverb)
+        finish_assembly(suite=suite, out=args.out, seed=seed, render=args.render, reverb=args.reverb)
     return EXIT_OK

@@ -11,7 +11,8 @@ from preview_samples import local_asset
 from preview_packs import install_pack
 from composer_inputs import genres, import_subject
 from composer_preview import PREVIEW_ROUTES
-from composer_jobs import UPLOADS, Jobs, artifact
+from composer_jobs import UPLOADS, Jobs
+from composer_artifacts import artifact
 from composer_audition import audition_file
 
 class ComposerHandler(BaseHTTPRequestHandler):
@@ -72,7 +73,7 @@ class ComposerHandler(BaseHTTPRequestHandler):
         if self.path == "/genres":
             self.reply(genres())
             return
-        parts = self.path.strip("/").split("/")
+        parts = self.path.strip("/").split("/", 1)
         if len(parts) == 2 and self.get_run(*parts):
             return
         self.reply({"error": "Output unavailable."}, 404)

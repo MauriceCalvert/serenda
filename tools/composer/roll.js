@@ -2,6 +2,9 @@
 
 // Piano roll and offline synthesizer adapted from the lab.
 const state = {notes:[], noteMeta:{}, scheduled:[], playing:false, preparing:false, durSec:0};
+function movementTitle(genre) {
+  return genre.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
+}
 function bpm() { return state.noteMeta.tempo_bpm || 96; }
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
@@ -17,7 +20,8 @@ function drawRoll(posSec) {
     maxOff = Math.max(maxOff, n.offset + n.duration);
     lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi);
   }
-  maxOff = Math.max(maxOff, state.noteMeta.total_bars * state.noteMeta.metre[0] / state.noteMeta.metre[1]);
+  maxOff = Math.max(maxOff, state.noteMeta.assembly
+    ? state.durSec : state.noteMeta.total_bars * state.noteMeta.metre[0] / state.noteMeta.metre[1]);
   lo = Math.max(0, lo - 2); hi += 2;
   // GUT: left gutter for pitch labels. RPAD: right margin so a note ending at
   // maxOff lands inside the canvas instead of flush on the W boundary (where
@@ -41,10 +45,19 @@ function drawRoll(posSec) {
       ctx.fillText(NOTE_NAMES[pc] + (Math.floor(m / 12) - 1), 2, yy);
     }
   }
-  const barW = state.noteMeta.metre[0] / state.noteMeta.metre[1];
   ctx.strokeStyle = "#eceae4";
-  for (let b = 1; b * barW < maxOff; b++) {
-    ctx.beginPath(); ctx.moveTo(x(b * barW), 0); ctx.lineTo(x(b * barW), H); ctx.stroke();
+  if (state.noteMeta.assembly) {
+    for (const movement of state.noteMeta.movements) {
+      const left = x(movement.start);
+      ctx.beginPath(); ctx.moveTo(left, 0); ctx.lineTo(left, H); ctx.stroke();
+      ctx.fillStyle = "#48554a";
+      ctx.fillText(movementTitle(movement.genre), left + 4, 11);
+    }
+  } else {
+    const barW = state.noteMeta.metre[0] / state.noteMeta.metre[1];
+    for (let b = 1; b * barW < maxOff; b++) {
+      ctx.beginPath(); ctx.moveTo(x(b * barW), 0); ctx.lineTo(x(b * barW), H); ctx.stroke();
+    }
   }
   const colors = ["#1d9e75", "#7f77dd", "#d85a30"];
   const noteH = Math.max(3, Math.min(16, rowH - 1));
@@ -53,7 +66,7 @@ function drawRoll(posSec) {
     ctx.fillRect(x(n.offset), y(n.midi) - noteH / 2, Math.max(2, sx(n.duration)), noteH);
   }
   if (posSec > 0) {
-    const o = posSec / (4 * 60 / bpm());
+    const o = state.noteMeta.assembly ? posSec : posSec / (4 * 60 / bpm());
     ctx.strokeStyle = "#d85a30"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x(o), 0); ctx.lineTo(x(o), H); ctx.stroke();
   }

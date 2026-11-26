@@ -13,16 +13,17 @@ import yaml
 from composer_inputs import ROOT, compose_brief
 from composer_audition import launch_audition
 from composer_run_folders import reserve_run_folder
-from output.musicxml_file import read_mxl_document
+from composer_artifacts import ARTIFACTS, assembly_data
 from publisher.render_progress import PROGRESS_ENV, split_render_progress
 
 RUNS = ROOT / "output" / "composer"
 UPLOADS = RUNS / "uploads"
-ARTIFACTS = {"brief", "note", "trace", "pdf", "mid", "flac", "mxl"}
 OPTION_KEYS = ("score", "annotate", "humanise", "render")
 
 
 def dashboard(folder: Path) -> tuple[int, int]:
+    if work := assembly_data(folder):
+        return 0, work["errors"]
     summary = (folder / "batch_summary.txt").read_text(encoding="ascii").splitlines()
     columns = summary[1].split()
     return int(columns[1]), int(columns[3])
@@ -75,6 +76,7 @@ class Jobs:
             previous = self.processes.get((run, "publish"))
             assert previous is None or previous.poll() not in {0, None}, "This run already has a publish job."
             folder = self.folders[run]
+            assert not assembly_data(folder), "Publishing a complete assembly is unavailable."
             assert dashboard(folder)[1] == 0, "Publishing requires a checker-clean composition."
             assert any(folder.glob("*.human.mid")), "Compose with Humanise enabled before publishing."
             command = [sys.executable, "-u", str(ROOT / "tools" / "publish_folder.py"), str(folder)]
@@ -103,14 +105,3 @@ class Jobs:
                         "files": sorted({p.suffix[1:] for p in folder.iterdir()} & ARTIFACTS)}
         result["log"], result["render"] = split_render_progress(log)
         return result
-
-
-def artifact(folder: Path, item: str) -> tuple[bytes, str] | None:
-    if item not in ARTIFACTS:
-        return None
-    paths = sorted(folder.glob(f"*.{item}"))
-    if not paths:
-        return None
-    mime = {"pdf": "application/pdf", "mid": "audio/midi", "flac": "audio/flac"}.get(
-        item, "text/plain; charset=utf-8")
-    return (read_mxl_document(paths[0]) if item == "mxl" else paths[0].read_bytes()), mime
