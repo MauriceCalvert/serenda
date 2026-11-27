@@ -1,0 +1,101 @@
+"""Tonal and melodic legality for the unmetered subject search."""
+from collections.abc import Iterator
+from dataclasses import dataclass
+from random import Random
+
+from common.constants import DIATONIC_DEGREE_COUNT, LIBRARY_LINE_RESTRIKE_MAX
+from common.domain_model_parts import PITCH_CLASSES
+from theory.harmony_scale import MAJOR_SCALE_ST, degrees_to_midi_with_octave, parse_key
+from theory.leading_tone import LEADING_TONE_DEGREE, RAISED, leading_tone_alterations
+
+OPENING_DEGREES: tuple[int, ...] = (1, 5)
+_CLOSING_DEGREES: frozenset[int] = frozenset({1, 3, 5})
+_MIN_PITCH_CLASSES: int = 3
+_FOURTH_STEPS: int = 3
+_DIMINISHED_STEPS: frozenset[int] = frozenset({3, 6})
+_PERFECT_STEPS: frozenset[int] = frozenset({0, 3, 4, DIATONIC_DEGREE_COUNT})
+_TONIC: frozenset[int] = _CLOSING_DEGREES
+_DOMINANT: frozenset[int] = frozenset({2, 5, LEADING_TONE_DEGREE})
+
+
+@dataclass(frozen=True)
+class SubjectMelody:
+    degrees: tuple[int, ...]
+    levels: tuple[int, ...]
+    alterations: tuple[int, ...]
+    pitches: tuple[int, ...]
+
+
+def spell_melody(*, levels: tuple[int, ...], opening_degree: int, key: str) -> SubjectMelody:
+    """Spell the relative contour using the same minor inflection as the solver."""
+    degrees = [(opening_degree - 1 + level) % DIATONIC_DEGREE_COUNT + 1 for level in levels]
+    alterations = leading_tone_alterations(degrees, list(levels), key)
+    pitches = degrees_to_midi_with_octave(degrees=degrees, pitch_levels=list(levels), home_key=key,
+                                          opening_degree=opening_degree, opening_octave=4, alterations=alterations)
+    return SubjectMelody(tuple(degrees), levels, tuple(alterations), tuple(pitches))
+
+
+def outlines_harmony(melody: SubjectMelody, *, minor: bool) -> bool:
+    """Each triad needs a local pair of distinct chord tones including its third."""
+    pairs = tuple(zip(melody.degrees, melody.degrees[1:]))
+    tonic = any(a != b and {a, b} <= _TONIC and 3 in (a, b) for a, b in pairs)
+    dominant = any(a != b and {a, b} <= _DOMINANT
+                   and ((a == LEADING_TONE_DEGREE and (not minor or melody.alterations[i] == RAISED))
+                        or (b == LEADING_TONE_DEGREE and (not minor or melody.alterations[i + 1] == RAISED)))
+                   for i, (a, b) in enumerate(pairs))
+    return tonic and dominant
+
+
+def _recovers(leap: int, step: int) -> bool:
+    return abs(step) == 1 and leap * step < 0
+
+
+def intervals_legal(melody: SubjectMelody) -> bool:
+    """Judge spelled intervals and their immediate recovery, including the last leap."""
+    staff = [b - a for a, b in zip(melody.levels, melody.levels[1:])]
+    chromatic = [b - a for a, b in zip(melody.pitches, melody.pitches[1:])]
+    for steps, semitones, recovery, chromatic_recovery in zip(staff, chromatic, staff[1:] + [0], chromatic[1:] + [0]):
+        degree_steps = abs(steps)
+        size = abs(semitones)
+        if degree_steps > DIATONIC_DEGREE_COUNT:
+            return False
+        upper = (*MAJOR_SCALE_ST, PITCH_CLASSES)[degree_steps]
+        if size > upper or (degree_steps == DIATONIC_DEGREE_COUNT - 1 and size == upper):
+            return False
+        if degree_steps >= _FOURTH_STEPS and not _recovers(steps, recovery):
+            return False
+        diminished = size < upper - int(degree_steps not in _PERFECT_STEPS)
+        if diminished and (degree_steps not in _DIMINISHED_STEPS or abs(chromatic_recovery) != 1):
+            return False
+    return True
+
+
+def _contours(levels: tuple[int, ...], remaining: int, repeats: int, rng: Random) -> Iterator[tuple[int, ...]]:
+    if remaining == 0:
+        yield levels
+        return
+    prior = levels[-1] - levels[-2] if len(levels) > 1 else 0
+    octave = DIATONIC_DEGREE_COUNT
+    available = range(max(levels) - octave, min(levels) + octave + 1)
+    order = list(available)
+    rng.shuffle(order)
+    for level in order:
+        motion = level - levels[-1]
+        if abs(prior) >= _FOURTH_STEPS and not _recovers(prior, motion):
+            continue
+        if motion == 0 and repeats == LIBRARY_LINE_RESTRIKE_MAX:
+            continue
+        yield from _contours((*levels, level), remaining - 1, repeats + int(motion == 0), rng)
+
+
+def search_melody(*, count: int, opening_degree: int, key: str, rng: Random) -> SubjectMelody:
+    """Search one count, taking the first complete contour that satisfies the rules."""
+    minor = parse_key(key)[1] == "minor"
+    for levels in _contours((0,), count - 1, 0, rng):
+        melody = spell_melody(levels=levels, opening_degree=opening_degree, key=key)
+        if (melody.degrees[-1] in _CLOSING_DEGREES
+                and max(melody.pitches) - min(melody.pitches) <= PITCH_CLASSES
+                and len({p % PITCH_CLASSES for p in melody.pitches}) >= _MIN_PITCH_CLASSES
+                and outlines_harmony(melody, minor=minor) and intervals_legal(melody)):
+            return melody
+    raise AssertionError(f"no legal {count}-note subject opens on {opening_degree} in {key}")

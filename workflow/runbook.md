@@ -915,11 +915,11 @@ class prior and 12-slot schedule, the spin headlines and diagnostics per head le
 library's ending weights over all seven degrees, the close by kind, approach and value pair). Two runs are
 byte-identical. Both tables are read live -- the class prior orders every sweep frame, and the library subject
 composer draws its heads, operation chain and close from them -- so a re-mine that moves either re-orders the library and
-moves every subject the next sweep composes.
+moves the subjects that the historical composer census generates.
 
 **The library composer's census** (`tools\subject_library_census.py`, subject_quality_first.md P6 verification
 item 2 and addendum A11). It composes compose_batch's own units -- seeds 0-99 x C / Am x openings 1 / 5 x the
-12-slot library schedule, each frame length -- exactly as the sweep does, in parallel worker processes (BLAS
+12-slot library schedule for each frame length, in parallel worker processes (BLAS
 threads capped; the operator's 32 workers, capped by the cpu count and by the free commit above an 8 GB reserve),
 and prints every stop rule with its verdict (STOP / pass) beside the number, and the diagnostics against Bach
 (no-subject rate by class and refusal cause, re-strike sites, the fault ledger, the A7 refusals, distinct operations

@@ -8,6 +8,10 @@ in subject_dcp_run, never in the pure search/certify core.
 """
 import logging
 from pathlib import Path
+from collections.abc import Callable
+
+from common.domain import ResolvedBrief, Subject
+from subject_generator.subject_dcp_complex import PairDraw
 
 from subject_generator.subject_dcp_search import (
     DcpSubjectResult,
@@ -30,7 +34,7 @@ _QUIET_LOGGERS: tuple[str, ...] = (
     "checker.piece_checker",
 )
 
-_UnitResult = tuple[int, list[DcpSubjectResult]]
+UnitResult = tuple[int, list[DcpSubjectResult]]
 
 
 def configure_logging(*, log_file: Path | None) -> None:
@@ -49,11 +53,15 @@ def configure_logging(*, log_file: Path | None) -> None:
     logging.getLogger().addHandler(handler)
 
 
+SweepUnit = tuple[str, int, tuple[str, ...] | None]
+MappedUnit = tuple[str, int, tuple[str, ...] | None, list[Subject]]
+
+
 def search_one(
-    seed: int, unit: tuple[str, int, tuple[str, ...] | None], *,
+    seed: int, unit: SweepUnit | MappedUnit, *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str, restrike_max: int | None,
-    invertible: bool = True,
-) -> _UnitResult:
+    invertible: bool = True, checkpoints: Path | None = None, tempo: int = 110,
+) -> UnitResult:
     """Build the genre-free frame for one sweep unit and run its search (process-pool
     task; the brief builds inside the worker). *unit* is
     (mode, opening_degree, skeleton): mode is major|minor, opening_degree is the
@@ -63,7 +71,7 @@ def search_one(
     countersubjects' re-strike cap the sweep binds (R1). (seed/unit are positional:
     the pool feeds them.)"""
     from subject_generator.subject_dcp_brief import build_search_brief
-    mode, opening_degree, skeleton = unit
+    mode, opening_degree, skeleton = unit[:3]
     brief = build_search_brief(
         mode=mode, seed=seed, length_bars=length_bars,
         metre=metre, harmonic_rhythm=harmonic_rhythm,
@@ -72,6 +80,7 @@ def search_one(
     return search_seed(
         brief=brief, seed=seed, restrike_max=restrike_max,
         harmonic_slots=list(skeleton) if skeleton is not None else None,
+        subjects=unit[3] if len(unit) == 4 else None, checkpoints=checkpoints, tempo=tempo,
     )
 
 
@@ -79,7 +88,8 @@ def layer_one(
     seed: int, row: dict, *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
     distances: tuple[int, int], limit: int, restrike_max: int | None, price_shadow: bool,
-) -> _UnitResult:
+    checkpoints: Path | None = None, tempo: int = 110,
+) -> UnitResult:
     """Layer CS2 onto one committed S+CS1 survivor and gate the resulting triples (the
     3-voice sinfonia sweep's per-unit task, design S8). *row* is a committed 2-voice
     manifest survivor; the frozen S/CS1 come from its subject_*/cs_* fields and its own
@@ -88,12 +98,12 @@ def layer_one(
     *restrike_max* caps the solve and the gate alike (R1: the layered sweep's cap, None for an
     imported pair); *price_shadow* prices CS2 landing on the subject's note (the library sweep's True).
     (seed/row are positional: the pool feeds them.)"""
-    import dataclasses
     from fractions import Fraction
+    from functools import partial
     from counterpoint.solve_layered import FrozenVoice
     from subject_generator.subject_dcp_brief import build_search_brief
     from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor
-    from subject_generator.subject_dcp_search import evaluate_pair
+    from subject_generator.subject_dcp_search import _accepted_batch
     # The layered brief opens on the COMMITTED survivor's own opening degree (its first
     # subject degree), not the sweep default of 1: a V-opening survivor must layer, answer and
     # certify as the dominant-opening subject it is, matching the render path (pair_from_survivor).
@@ -116,18 +126,36 @@ def layer_one(
         alteration=row.get("cs_alteration"),
     )
     skeleton: list[str] = [str(x) for x in row["harmonic_skeleton"]]
-    pairs = layer_cs2_on_survivor(
-        brief=brief, subject=subject, cs1=cs1, skeleton=skeleton,
-        distances=distances, seed=seed, limit=limit, restrike_max=restrike_max, price_shadow=price_shadow,
-    )
-    unit: tuple[str, int, int] = (row["home_mode"], opening_degree, seed)
-    survivors: list[DcpSubjectResult] = []
-    for ordinal, pair in enumerate(pairs):
-        result = evaluate_pair(pair=pair, brief=brief, seed=seed, restrike_max=restrike_max)
-        if result is not None:
-            survivors.append(dataclasses.replace(
-                result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))
-    return len(pairs), survivors
+    draw = partial(layer_cs2_on_survivor, brief=brief, subject=subject, cs1=cs1, skeleton=skeleton,
+                   distances=distances, seed=seed, limit=limit, restrike_max=restrike_max, price_shadow=price_shadow)
+    accept = partial(_accepted_batch, brief=brief, seed=seed, skeleton=skeleton, restrike_max=restrike_max)
+    if checkpoints is not None:
+        return _checkpoint_layer(row=row, brief=brief, paths=checkpoints, tempo=tempo, draw=draw, accept=accept)
+    pairs = draw()
+    return len(pairs), accept(pairs, start=0)
+
+
+def _checkpoint_layer(
+    *, row: dict, brief: ResolvedBrief, paths: Path, tempo: int, draw: PairDraw,
+    accept: Callable[..., list[DcpSubjectResult]],
+) -> UnitResult:
+    from fractions import Fraction
+    from counterpoint.pair_export import subject_zones
+    from counterpoint.subject_search_meterless import UNMETERED_GESTURE
+    from subject_generator.subject_dcp_subject_progress import run_subject_draws
+
+    levels = tuple(row["subject_pitch_levels"])
+    subject = Subject(
+        degrees=tuple(row["subject_degrees"]), pitch_levels=levels,
+        durations=tuple(Fraction(d) for d in row["subject_durations"]),
+        alteration=tuple(row["subject_alteration"]) if row.get("subject_alteration") else None,
+        zones=subject_zones(len(levels), head_notes=row["kopfmotiv_notes"]),
+        gesture=UNMETERED_GESTURE, home_key=brief.home_key, metre=brief.metre)
+    context = repr((row["cs_degrees"], row["cs_pitch_levels"], row["cs_durations"], row.get("cs_alteration"),
+                    row["harmonic_skeleton"]))
+    count, _ = run_subject_draws(draws=iter(((subject, draw),)), path=paths, brief=brief, seed=brief.seed,
+                                 tempo=tempo, accept=accept, context=context)
+    return count, []
 
 
 def enumerate_sweep_skeletons(
@@ -149,12 +177,3 @@ def enumerate_sweep_skeletons(
         brief=brief, length_bars=brief.subject_length_bars, draw_final=draw_final,
         prolong=prolong,
     )
-
-
-def capability_counts(results: list[DcpSubjectResult]) -> tuple[int, int, int]:
-    """(tenth-capable, twelfth-capable, stretto-bearing) over *results*."""
-    tenth: int = sum(1 for r in results if 9 in r.certification.certified_distances)
-    twelfth: int = sum(1 for r in results if 11 in r.certification.certified_distances)
-    stretto: int = sum(1 for r in results if r.stretto_offsets)
-    return tenth, twelfth, stretto
-

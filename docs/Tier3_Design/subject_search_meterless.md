@@ -1,0 +1,59 @@
+# Meter-agnostic subject search
+
+Stage 1 samples frozen monophonic lines in C major and A minor over every pair of
+note count and total duration. Counts run from 4 to 10. Durations total 2, 3, 4,
+6 or 8 quarter notes. The duration partition draws from the measured note-value
+mix in `data/counterpoint/subject_geometry.yaml`. The search refines the grid to
+a thirty-second note for the densest two-quarter subjects.
+
+Each line opens on tonic or dominant and closes on tonic, mediant or dominant.
+It spans at most an octave and uses at least three pitch classes. The tonic and
+dominant each need an adjacent pair of distinct chord tones that includes the
+chord's third. In minor the dominant witness uses the raised leading tone.
+A leap of a fourth or greater requires an immediate contrary step. The
+subject excludes augmented intervals and major sevenths. A diminished fourth
+or seventh needs a contrary semitone.
+
+Stage 2 shares the same batch across frames. Its default metres are 2/8,
+4/16, 2/4, 3/4, 4/4 and 6/8. It admits one or two whole bars, with the final note
+attacked on a strong beat and every intermediate barline between notes.
+A two-quarter subject can close on the second downbeat of two 2/8 bars.
+Two 4/16 bars offer an additional accent for dense subjects in that span.
+Each exact frozen line is tried once per eligible frame, and the existing
+countersubject and stretto certification gates use that frame's accents.
+The counterpoint preference counts bare fifths and favours thirds, sixths and
+octaves on strong beats. It can price any realised stack. The current solver
+fills CS1 and can layer CS2 over a frozen pair.
+
+The first non-zero motion selects the starting register. The tonic references
+are C4 and A3 for rising subjects, C5 and A4 for falling subjects. Dominant
+openings sound scale degree 5 relative to that tonic. The solo MIDI is
+monophonic. Each accepted YAML lists its certified combinations and their
+measured capabilities.
+
+## Running and resuming
+
+```powershell
+.venv\Scripts\python.exe tools\dcp_subject_search.py
+.venv\Scripts\python.exe tools\dcp_subject_search.py --resume output\subjectgen\<run>
+.venv\Scripts\python.exe tools\dcp_pack_subjects.py output\subjectgen\<run>
+```
+
+The search allocates a unique run directory beneath `output\subjectgen` and
+saves its plan. A frame has its own subdirectory. The candidate stem hashes
+the frozen pitches, spelling and rhythm, with the frozen CS1 included for
+CS2 layering. The same candidate keeps its name across worker counts and
+retries. Two candidates in different metric frames have separate files.
+
+Each worker writes the MIDI and publishes the YAML receipt before trying its
+next subject. A completed subject with no certified combination leaves a
+`.done` receipt. Failed subjects remain eligible for retry. Independent
+subjects and frames continue after an error, and the run log records failures.
+Resume reuses saved unmetered batches and candidate receipts to skip completed
+searches and counterpoint solves. The worker count can change when resuming.
+
+Packing reads the receipts into a flat `subjects.yaml` for each frame under
+the run's `library` subdirectory. Combinations retain their inversion distances,
+direct and mirror stretto offsets, and strong-beat interval counts. Use
+`tools\dcp_promote_subjects.py --src <run>\library` when ready to install the
+prepared export in the committed subject library.

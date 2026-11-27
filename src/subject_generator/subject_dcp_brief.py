@@ -81,6 +81,12 @@ _EXORDIUM: str = "standard_exposition"
 _VALID_MODES: tuple[str, ...] = ("major", "minor")
 
 
+def sweep_key(mode: str) -> str:
+    """The shared canonical key for searching and displaying this mode."""
+    assert mode in _VALID_MODES, f"mode must be major|minor, got {mode!r}"
+    return _MAJOR_KEY if mode == "major" else _MINOR_KEY
+
+
 def build_search_brief(
     *, mode: str, seed: int, length_bars: int,
     metre: tuple[int, int], harmonic_rhythm: str,
@@ -106,7 +112,7 @@ def build_search_brief(
         f"opening_degree must be in {_VALID_OPENING_DEGREES}, got {opening_degree!r}"
     )
     assert voice_count in (2, 3), f"voice_count must be 2 or 3, got {voice_count!r}"
-    home_key: str = _MAJOR_KEY if mode == "major" else _MINOR_KEY
+    home_key: str = sweep_key(mode)
     return ResolvedBrief(
         genre=_GENRE,
         affect=_AFFECT,

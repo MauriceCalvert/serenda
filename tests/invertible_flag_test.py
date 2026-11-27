@@ -125,7 +125,7 @@ def check_a_line_sweep_is_refused_on_three_voices(tmp_path: Path) -> None:
     3-voice line sweep refuses before any unit runs."""
     from subject_generator.subject_dcp_run import run_search
     sweep: dict = dict(mode="major", length_bars=1, metre=(4, 4), harmonic_rhythm="bar", seeds=1, seed_base=0,
-                       n=0, tempo=110, out=tmp_path, workers=1, log_file=None, skeletons=False, max_units=1,
-                       manifest_limit=0, invertible=False)
+                       tempo=110, out=tmp_path, workers=1, log_file=None, skeletons=False, max_units=1,
+                       invertible=False)
     with pytest.raises(AssertionError, match="CONSTRUCTED"):
         run_search(**sweep, voice_count=3)

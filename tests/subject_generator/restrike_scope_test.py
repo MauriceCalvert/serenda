@@ -206,8 +206,8 @@ def check_the_two_voice_sweep_binds_the_library_cap(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(run, "run_pool", _pool_spy(captured))
     with pytest.raises(_Stop):
         run.run_search(mode="major", length_bars=1, metre=(4, 4), harmonic_rhythm="bar", seeds=1, seed_base=0,
-                       n=0, tempo=60, out=tmp_path, workers=1, log_file=None, skeletons=False, max_units=1,
-                       manifest_limit=1, setup_logging=False)
+                       tempo=60, out=tmp_path, workers=1, log_file=None, skeletons=False, max_units=1,
+                       setup_logging=False)
     assert captured["task"].keywords["restrike_max"] == LIBRARY_LINE_RESTRIKE_MAX
     assert [stamp["restrike_max"] for stamp in stamps] == [LIBRARY_LINE_RESTRIKE_MAX]
 
@@ -226,8 +226,8 @@ def _layered_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stamp: dict | 
     monkeypatch.setattr(layered, "LIBRARY_ROOT", tmp_path / "library")
     monkeypatch.setattr(layered, "_select_layer_survivors", lambda **_kw: [{"home_mode": "major"}])
     monkeypatch.setattr(layered, "run_pool", _pool_spy(captured))
-    layered.run_layered_sweep(mode="major", length_bars=1, metre=(4, 4), harmonic_rhythm="bar", n=0, tempo=60,
-                              out=tmp_path / "out", workers=1, log_file=None, max_units=1, manifest_limit=1,
+    layered.run_layered_sweep(mode="major", length_bars=1, metre=(4, 4), harmonic_rhythm="bar", tempo=60,
+                              out=tmp_path / "out", workers=1, log_file=None, max_units=1,
                               setup_logging=False)
 
 

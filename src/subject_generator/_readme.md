@@ -7,7 +7,16 @@ material now comes from the corpus-grounded DCP counterpoint solver (`src/counte
 the bridge below, selected through `DcpSubjectSource` (`src/subject_source*.py`). This package
 holds only the bridge, the shared checkers/library, and a few keep-modules the bridge relies on.
 
-**The DCP bridge — brief → frame → composed subject → invertible pair**
+**Current DCP sweep**
+
+`subject_dcp_stage_one` shares parallel unmetered `counterpoint.subject_search_meterless` searches
+across frames. `subject_dcp_mapping` assigns frozen lines to compatible frames before the bridge
+tries countersubjects. `subject_dcp_subject_progress` persists each subject and all its certified
+combinations as it completes. `subject_dcp_sweep_records` owns the run plan and progress record.
+The separate `tools/dcp_pack_subjects.py` pass exports a flat library manifest. See
+[the meter-agnostic sweep design](../../docs/Tier3_Design/subject_search_meterless.md).
+
+**Historical DCP bridge and committed-frame tooling**
 
 - `subject_dcp_bridge.py`, `subject_dcp_pool.py`, `subject_dcp_stream.py` (the streaming pool: a MemoryError-killed unit re-runs once; one killed twice is logged and the sweep completes), `subject_dcp_run.py`, `subject_dcp_search.py`,
   `subject_dcp_frame.py`, `subject_dcp_brief.py` — resolve a brief to a `counterpoint` frame and collect

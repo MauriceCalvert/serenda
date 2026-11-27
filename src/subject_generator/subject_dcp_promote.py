@@ -26,6 +26,7 @@ from subject_generator.subject_dcp_frame import (
 )
 from subject_generator.subject_dcp_provenance import read_subject_source
 from subject_generator.subject_dcp_readme import write_frame_readme
+from subject_generator.subject_dcp_sweep_records import LIBRARY_EXPORT
 
 PROVENANCE_NAME: str = "provenance.json"
 # Per-subject demonstration files the sweep renders beside the manifests; mirrored
@@ -159,7 +160,7 @@ def _is_demo(path: Path) -> bool:
     """A per-subject demonstration file beside the manifest -- never the manifest, the
     provenance stamp or the pin-only store themselves (each would otherwise match a demo
     suffix, and the store must outlive every re-sweep)."""
-    if path.name in (PRIZES_MANIFEST, PROVENANCE_NAME, PINNED_MANIFEST):
+    if path.name in (PRIZES_MANIFEST, LIBRARY_EXPORT, PROVENANCE_NAME, PINNED_MANIFEST):
         return False
     return any(path.name.endswith(sfx) for sfx in DEMO_SUFFIXES)
 
@@ -183,7 +184,10 @@ def _copy_demos(*, src_dir: Path, dest: Path) -> int:
 def discover_manifests(src_root: Path) -> list[Path]:
     """Every promotable manifest under *src_root*: a single manifest at the root
     (`src_root/<manifest>`) or a campaign tree (`src_root/<frame>/<manifest>`)."""
-    direct: Path = src_root / PRIZES_MANIFEST
-    if direct.is_file():
-        return [direct]
-    return sorted(src_root.glob(f"*/{PRIZES_MANIFEST}"))
+    for name in (LIBRARY_EXPORT, PRIZES_MANIFEST):
+        direct = src_root / name
+        if direct.is_file():
+            return [direct]
+    manifests = {p.parent: p for p in src_root.glob(f"*/{PRIZES_MANIFEST}")}
+    manifests.update({p.parent: p for p in src_root.glob(f"*/{LIBRARY_EXPORT}")})
+    return [manifests[frame] for frame in sorted(manifests)]

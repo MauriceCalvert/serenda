@@ -105,7 +105,8 @@ def _emit_cs2(*, lines: list[str], result: DcpSubjectResult) -> None:
            f"shifts: {{{shift_str}}}}}")
 
 
-def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> None:
+def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str,
+                  include_legacy_score: bool = True) -> None:
     """One ranked survivor's manifest block. The block carries the REALISABLE lines --
     pitch levels (the unwrapped contour; degrees wrap mod 7 and cannot be realised
     alone), the chromatic alterations when any, and the head length -- so any row can
@@ -155,5 +156,5 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     # lossless partner of stretto_richness for reconstructing grail_quality.
     _w(f"    stretto_richness: {round(result.richness, _MANIFEST_PRECISION)}")
     _w(f"    inversion_richness: {round(result.inversion_richness, _MANIFEST_PRECISION)}")
-    _w(f"    grail_quality: {round(result.grail_quality, _MANIFEST_PRECISION)}")
+    lines.extend([f"    grail_quality: {round(result.grail_quality, _MANIFEST_PRECISION)}"] if include_legacy_score else [])
     _emit_offsets(lines=lines, result=result)

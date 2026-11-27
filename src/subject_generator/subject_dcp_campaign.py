@@ -8,6 +8,8 @@ the single-frame sweep (run_search) lives there.
 import logging
 from pathlib import Path
 
+from subject_generator.subject_dcp_stage_one import StageOneCache
+
 from subject_generator.subject_dcp_frame import frame_dirname
 from subject_generator.subject_dcp_pool import configure_logging
 from subject_generator.subject_dcp_run import run_search
@@ -71,16 +73,24 @@ def load_frame_configs(path: Path) -> list[dict]:
     return data
 
 
+def frame_name(config: dict) -> str:
+    return frame_dirname(metre=tuple(config["metre"]), bars=config["bars"],
+                         harmonic_rhythm=config["harmonic_rhythm"], voice_count=config.get("voices", _DEFAULT_VOICES),
+                         invertible=config.get("invertible", True))
+
+
 def run_campaign(
-    *, configs: list[dict], out: Path, n: int, tempo: int, workers: int,
-    log_file: Path | None, max_units: int, manifest_limit: int,
+    *, configs: list[dict], out: Path, tempo: int, workers: int,
+    log_file: Path | None, max_units: int,
+    seeds: int = 0, seed_base: int = 0, skeletons: bool = True,
 ) -> None:
-    """Run one exhaustive skeleton sweep per frame config, each into its own
-    metre/bars subfolder of *out*. A frame config is a mapping with `bars`,
-    `harmonic_rhythm`, `metre` and (optional) `mode`. Logging is configured once
-    so the shared --log-file records the whole overnight campaign."""
+    """Share unmetered candidates across frames and continue after a frame failure."""
     assert configs, "run_campaign needs at least one frame config"
     configure_logging(log_file=log_file)
+    cache: StageOneCache = {}
+    names = [frame_name(cfg) for cfg in configs]
+    assert len(names) == len(set(names)), "duplicate frame in sweep plan; combine its modes in one frame"
+    failed: list[str] = []
     for i, cfg in enumerate(configs, start=1):
         metre: tuple[int, int] = tuple(cfg["metre"])
         bars: int = int(cfg["bars"])
@@ -88,18 +98,19 @@ def run_campaign(
         mode: str = str(cfg.get("mode", _DEFAULT_MODE))
         voices: int = int(cfg.get("voices", _DEFAULT_VOICES))
         invertible: bool = cfg.get("invertible", True)   # a boolean: load_frame_configs checked it
-        sub: Path = out / frame_dirname(
-            metre=metre, bars=bars, harmonic_rhythm=harmonic_rhythm, voice_count=voices,
-            invertible=invertible,
-        )
-        _logger.info("=== CAMPAIGN frame %d/%d: %s ===", i, len(configs), sub.name)
-        run_search(
-            mode=mode, length_bars=bars, metre=metre,
-            harmonic_rhythm=harmonic_rhythm, seeds=0, seed_base=0,
-            n=n, tempo=tempo, out=sub, workers=workers, log_file=log_file,
-            skeletons=True, max_units=max_units, manifest_limit=manifest_limit,
-            setup_logging=False, voice_count=voices,
-            invertible=invertible,
-        )
-    _logger.info("=== CAMPAIGN complete: %d frame(s) under %s ===",
+        sub = out if voices == 3 else out / frame_name(cfg)
+        _logger.info("=== CAMPAIGN frame %d/%d: %s ===", i, len(configs), frame_name(cfg))
+        try:  # lawcheck: L001 an independent frame failure must not discard or prevent the remaining frames
+            run_search(
+                mode=mode, length_bars=bars, metre=metre,
+                harmonic_rhythm=harmonic_rhythm, seeds=seeds, seed_base=seed_base,
+                tempo=tempo, out=sub, workers=workers, log_file=log_file,
+                skeletons=skeletons, max_units=max_units,
+                setup_logging=False, voice_count=voices, invertible=invertible, stage_one_cache=cache, stage_one_path=out / "unmetered",
+            )
+        except Exception:
+            _logger.exception("frame %s failed; continuing with remaining frames", frame_name(cfg))
+            failed.append(frame_name(cfg))
+    _logger.info("=== CAMPAIGN finished: %d frame(s) under %s ===",
                  len(configs), out)
+    assert not failed, f"{len(failed)} sweep frame(s) failed after continuation: {', '.join(failed)}"

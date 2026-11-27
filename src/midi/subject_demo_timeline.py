@@ -34,7 +34,7 @@ class DemoTimeline:
     section_roles: list[Roles] = field(default_factory=list)
     pos: Fraction = Fraction(0)
 
-    def commit(self, label: str, raw: list[RawEvent], roles: Roles | None = None) -> None:
+    def commit(self, label: str, raw: list[RawEvent], roles: Roles | None = None, *, seat: bool = True) -> None:
         """Seat *raw* (LOCAL onsets from 0), then place it at self.pos and advance.
         The shift is PER CHANNEL: a duet's treble voice may be octave-transposed clear
         of its partner so the two tessituras never overlap (seat_section)."""
@@ -46,7 +46,7 @@ class DemoTimeline:
         end: Fraction = self.pos
         for onset, dur, midi, chan, vel in raw:
             self.events.append(NoteEvent(
-                onset=self.pos + onset, duration=dur, pitch=midi + shift[chan],
+                onset=self.pos + onset, duration=dur, pitch=midi + (shift[chan] if seat else 0),
                 channel=chan, velocity=vel))
             end = max(end, self.pos + onset + dur)
         self.pos = end + _bar_length(metre=self.metre) * GAP_BARS
@@ -74,7 +74,7 @@ class DemoTimeline:
 
     def solo(self, label: str, *, degrees: list[int], durations: list[Fraction],
              pitch_levels: list[int], opening_octave: int, channel: int,
-             velocity: int, role: str | None = None) -> None:
+             velocity: int, role: str | None = None, seat: bool = True) -> None:
         """One voice: degrees realised in the home key at *opening_octave*, spelled by the
         minor leading-tone rule (theory.leading_tone) so the demo sounds the warranted
         raise; a major line gets all-zero alterations and is byte-identical."""
@@ -87,7 +87,7 @@ class DemoTimeline:
         for p, d in zip(pitches, durations):
             raw.append((t, d, p, channel, velocity))
             t += d
-        self.commit(label, raw, {channel: [(0, role)]} if role else None)
+        self.commit(label, raw, {channel: [(0, role)]} if role else None, seat=seat)
 
     def pair_lines(self, label: str, *, lines: list[dict]) -> None:
         """Two voices together, each a line dict (degrees/durations/pitch_levels/

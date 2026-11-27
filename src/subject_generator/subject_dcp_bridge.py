@@ -24,10 +24,13 @@ importing counterpoint here is the allowed direction (counterpoint never imports
 subject_generator)."""
 
 import random
+from collections.abc import Iterator
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief, Subject
 from counterpoint.duration_window import default_window
+from counterpoint.rhythm_draw import close_cap_cells
+from counterpoint.subject_search_rhythm import frozen_window
 from counterpoint.cs_build_pairs import constructed_pairs
 from counterpoint.cs_build_table import cs_figure_table
 from counterpoint.frame import (
@@ -42,7 +45,7 @@ from theory.grid_harmony import (
 )
 from theory.metre import bar_length
 
-from subject_generator.subject_dcp_complex import collect_complex_pairs
+from subject_generator.subject_dcp_complex import PairDraw, collect_complex_pairs, iter_complex_pair_draws
 from subject_generator.subject_dcp_harmony import build_harmonic_skeleton
 
 # The diatonic vocabulary build_harmonic_skeleton emits (subject_dcp_harmony:
@@ -103,7 +106,7 @@ def arrival_degrees_for(numeral: str) -> frozenset[int]:
 
 def collect_pairs_via_solver(
     *, brief: ResolvedBrief, seed: int, restrike_max: int | None, harmonic_slots: list[str] | None = None,
-    modes: tuple[str, ...] = INVERTIBILITY_MODES,
+    modes: tuple[str, ...] = INVERTIBILITY_MODES, subjects: list[Subject] | None = None,
 ) -> tuple[list[GeneratedSubjectPair], list[str]]:
     """Every clean pair one sweep unit yields: the complex product over this unit's frame -- composed
     subjects, each frozen against its countersubjects, solved per invertibility mode (or constructed on a
@@ -111,21 +114,32 @@ def collect_pairs_via_solver(
     --skeletons sweep); None draws it from *seed*. Returns (pairs, the skeleton actually solved over) --
     the catalogue records the real skeleton, never a heuristic. *restrike_max* caps every countersubject's
     re-strikes (R1: the library sweep passes LIBRARY_LINE_RESTRIKE_MAX)."""
-    rng: random.Random = random.Random(seed)
-    skeleton: list[str] = (
-        list(harmonic_slots) if harmonic_slots is not None
-        else build_harmonic_skeleton(
-            brief=brief, length_bars=brief.subject_length_bars, rng=rng,
-        )
-    )
+    skeleton = _sweep_skeleton(brief=brief, seed=seed, pinned=harmonic_slots)
     slots = resolve_slots(
         home_key=brief.home_key, skeleton=skeleton,
         n_bars=brief.subject_length_bars, metre=brief.metre,
     )
     pairs: list[GeneratedSubjectPair] = collect_complex_pairs(
         brief=brief, seed=seed, slots=slots, ranges=_solver_ranges(brief=brief), modes=modes,
-        arrival_degrees=arrival_degrees_for(slots[-1].numeral), restrike_max=restrike_max)
+        arrival_degrees=arrival_degrees_for(slots[-1].numeral), restrike_max=restrike_max, subjects=subjects)
     return pairs, skeleton
+
+
+def _sweep_skeleton(*, brief: ResolvedBrief, seed: int, pinned: list[str] | None) -> list[str]:
+    return list(pinned) if pinned is not None else build_harmonic_skeleton(
+        brief=brief, length_bars=brief.subject_length_bars, rng=random.Random(seed))
+
+
+def sweep_pair_draws(
+    *, brief: ResolvedBrief, seed: int, restrike_max: int | None,
+    harmonic_slots: list[str] | None, subjects: list[Subject] | None,
+) -> tuple[Iterator[tuple[Subject, PairDraw]], list[str]]:
+    """Yield all counterpoint combinations for one frozen subject at a time."""
+    skeleton = _sweep_skeleton(brief=brief, seed=seed, pinned=harmonic_slots)
+    slots = resolve_slots(brief.home_key, skeleton, brief.subject_length_bars, brief.metre)
+    return iter_complex_pair_draws(
+        brief=brief, seed=seed, slots=slots, ranges=_solver_ranges(brief=brief), modes=INVERTIBILITY_MODES,
+        arrival_degrees=arrival_degrees_for(slots[-1].numeral), restrike_max=restrike_max, subjects=subjects), skeleton
 
 
 def frozen_subject_pairs(
@@ -206,10 +220,11 @@ def layer_cs2_on_survivor(
         n_bars=brief.subject_length_bars, metre=brief.metre,
     )
     ranges = _solver_ranges(brief=brief)
+    window = frozen_window(subject.durations, cs1.durations)
     frame: SolveFrame = SolveFrame(
-        metre=brief.metre, window=default_window(), slots=slots,
-        voice_ranges=ranges,
+        metre=brief.metre, window=window, slots=slots, voice_ranges=ranges,
         n_bars=brief.subject_length_bars, n_voices=3,
+        voice_max_cells={VOICE_SUBJECT: close_cap_cells(window=window, close=max(subject.durations))},
     )
     solved = solve_layered(
         frame=frame, subject=subject, cs1=cs1, distances=distances,

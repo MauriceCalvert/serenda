@@ -10,7 +10,7 @@ from pathlib import Path
 import mido
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
-from common.note_event import note_decimal
+from common.note_event import NoteEvent, note_decimal
 from midi.subject_writer_events import _build_events
 from midi.subject_writer_shared import (
     _midi_name,
@@ -27,7 +27,14 @@ def write_mid(
     tempo_bpm: int,
 ) -> None:
     """Write MIDI demo file from a GeneratedSubjectPair."""
-    events = _build_events(pair=pair, brief=brief)
+    write_event_midi(events=_build_events(pair=pair, brief=brief), home_key=pair.home_key,
+                     metre=pair.metre, path=path, tempo_bpm=tempo_bpm)
+
+
+def write_event_midi(
+    *, events: list[NoteEvent], home_key: str, metre: tuple[int, int], path: Path, tempo_bpm: int,
+) -> None:
+    """Write already seated MIDI events with their key, metre and tempo."""
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(
@@ -35,13 +42,13 @@ def write_mid(
     ))
     tempo_track.append(mido.MetaMessage(
         "time_signature",
-        numerator=pair.metre[0],
-        denominator=pair.metre[1],
+        numerator=metre[0],
+        denominator=metre[1],
         time=0,
     ))
     tempo_track.append(mido.MetaMessage(
         "key_signature",
-        key=pair.home_key,
+        key=home_key,
         time=0,
     ))
     mid.tracks.append(tempo_track)

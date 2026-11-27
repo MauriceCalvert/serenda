@@ -3,7 +3,7 @@
     .venv/Scripts/python tools/dcp_promote_subjects.py \
         [--src output/subjects_dcp] [--dest data/counterpoint/subjects] [--keep 32]
 
-Reads every `subject_prizes.yaml` under --src (a single manifest at the root
+Reads prepared `subjects.yaml` exports or legacy `subject_prizes.yaml` files under --src (a single manifest at the root
 OR a campaign tree of `<frame>/` subfolders) and copies each verbatim, with a
 `provenance.json`, into the committed store under --dest/<frame>/. The committed
 library is the sole store `DcpSubjectSource` draws from, so a frame must be swept
@@ -27,7 +27,7 @@ import yaml
 from common.constants import SUBJECT_LIBRARY_COMMITTED
 from publisher._paths import PUBLISH_DIR
 from subject_generator.subject_dcp_promote import (
-    PINNED_MANIFEST, PRIZES_MANIFEST, discover_manifests, dropped_pins, frame_dir_of, promote_manifest,
+    PINNED_MANIFEST, discover_manifests, dropped_pins, frame_dir_of, promote_manifest,
 )
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
@@ -60,7 +60,7 @@ def main() -> None:
         description="Promote DCP subjects to the committed library")
     parser.add_argument("--src", type=Path,
                         default=_ROOT / "output" / "subjects_dcp",
-                        help="scratch sweep root (default: output/subjects_dcp)")
+                        help="packed run library folder or legacy sweep root")
     parser.add_argument("--dest", type=Path,
                         default=_ROOT / "data" / "counterpoint" / "subjects",
                         help="committed library root "
@@ -69,8 +69,8 @@ def main() -> None:
 
     manifests: list[Path] = discover_manifests(args.src)
     assert manifests, (
-        f"no {args.src}/**/{PRIZES_MANIFEST} to promote -- run "
-        f"tools/dcp_subject_search.py first"
+        f"no packed or legacy subject manifests under {args.src}; "
+        f"build the export with tools/dcp_pack_subjects.py"
     )
     pins: set[str] = _published_pins()
     for manifest in manifests:   # every manifest is checked before ANY is promoted

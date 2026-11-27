@@ -34,6 +34,7 @@ from midi.subject_demo_seat import (
     canonical_key,
 )
 from midi.subject_demo_timeline import DemoTimeline
+from midi.subject_sweep_register import UNMETERED_GESTURE, subject_octave
 from midi.triple_demo import order_label, seated_order, triple_capabilities
 from theory.harmony import melodic_inversion
 from theory.harmony_realise import realise_statement_voices
@@ -127,9 +128,10 @@ def _build_triple_demo(
     assert pair.cs2_degrees is not None and pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
     x_deg, x_pl, x_dur = list(pair.cs2_degrees), list(pair.cs2_pitch_levels), list(pair.cs2_durations)
     tl = DemoTimeline(home_key=key, metre=metre)
+    swept = pair.gesture == UNMETERED_GESTURE
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-            opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD,
-            role="Subject")
+            opening_octave=subject_octave(key, s_pl) if swept else SUBJECT_ANCHOR_OCT,
+            channel=LEAD_CHANNEL, velocity=V_LEAD, role="Subject", seat=not swept)
     tl.solo("2. Countersubject 1", degrees=c_deg, durations=c_dur, pitch_levels=c_pl,
             opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
             role="Countersubject 1")
@@ -192,9 +194,10 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
                                         opening_degree=s_deg[0])
     tl = DemoTimeline(home_key=key, metre=metre)
 
+    swept = pair.gesture == UNMETERED_GESTURE
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-            opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD,
-            role="Subject")
+            opening_octave=subject_octave(key, s_pl) if swept else SUBJECT_ANCHOR_OCT,
+            channel=LEAD_CHANNEL, velocity=V_LEAD, role="Subject", seat=not swept)
     tl.solo("2. Countersubject", degrees=c_deg, durations=c_dur, pitch_levels=c_pl,
             opening_octave=CS_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
             role="Countersubject")

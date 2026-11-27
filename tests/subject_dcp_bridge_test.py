@@ -11,7 +11,7 @@ import pytest
 import subject_generator.subject_dcp_bridge as bridge
 from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from counterpoint.frame import MODE_PLAIN
-from counterpoint.gesture_source import HEAD_CLASSES
+from counterpoint.subject_search_meterless import UNMETERED_GESTURE
 from counterpoint.solve_register import neutral_voice_ranges
 from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
 from subject_generator.subject_dcp_brief import build_search_brief
@@ -88,14 +88,12 @@ def check_a_complex_unit_collects_pairs(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def check_complex_pairs_name_their_gesture(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Each complex pair carries its composed subject's recipe, which the manifest row records -- the LIBRARY
-    composer's (counterpoint.subject_library_compose), whose recipe opens with its head's class and shape. Its
-    subject no longer promises to end on the tonic slot's triad: operator ruling E1 draws a library subject's
-    final degree from Bach's endings over all seven degrees."""
+    """The frozen unmetered source and tonic-triad close survive the countersubject solve."""
     pairs, _ = _complex_unit(monkeypatch)
     assert pairs
     assert all(p.gesture for p in pairs), "a composed subject's recipe must travel onto its pairs"
-    assert all(p.gesture.split("(")[0] in HEAD_CLASSES for p in pairs), [p.gesture for p in pairs]
+    assert {pair.gesture for pair in pairs} == {UNMETERED_GESTURE}
+    assert all(pair.subject_degrees[-1] in (1, 3, 5) for pair in pairs)
 
 
 def _line_brief():

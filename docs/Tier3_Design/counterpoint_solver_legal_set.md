@@ -1,5 +1,8 @@
 # Design: the counterpoint solver's feasible set = the subject-legal set
 
+**Sweep update (2026-11-27).** The upstream monophonic search, frame assignment and resumable
+export are specified in [the meter-agnostic sweep design](subject_search_meterless.md).
+
 **Satellite (2026-09-30):** every countersubject CLOSES with its subject -- its last note struck with the subject's, the final vertical the home chord or IV (V or I only where the subject's last note lies in neither),
 complete with three voices, two different notes of it with two -- `countersubject_close.md`.
 

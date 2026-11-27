@@ -35,10 +35,11 @@ ruling caps the library sweep only. The subject line is its composer's to cap, n
 """
 import dataclasses
 import logging
+from pathlib import Path
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.domain import GeneratedSubjectPair, ResolvedBrief
+from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from counterpoint.certify import InvertibilityProfile, triple_profiles
 from counterpoint.line_restrikes import restrikes
 from subject_generator.subject_dcp_rhythm_life import (
@@ -63,7 +64,7 @@ from subject_generator.subject_dcp_triple_gate import (
     cs_rhythm_life_metrics,
     triple_admitted,
 )
-from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
+from subject_generator.subject_dcp_bridge import collect_pairs_via_solver, sweep_pair_draws
 from subject_generator.subject_dcp_certify import DcpCertification
 from counterpoint.law_shadow import pair_shadows
 from subject_generator.subject_dcp_class import pair_class_count
@@ -190,7 +191,7 @@ def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, restri
 
 def collect_pairs(
     *, brief: ResolvedBrief, seed: int, restrike_max: int | None,
-    harmonic_slots: list[str] | None = None,
+    harmonic_slots: list[str] | None = None, subjects: list[Subject] | None = None,
 ) -> tuple[list[GeneratedSubjectPair], list[str]]:
     """Every clean pair this unit's frame yields: composed subjects, each frozen against its
     countersubjects (design S8 and the complex product, sg_engaging_subjects_solution.md 4.3), each
@@ -198,11 +199,9 @@ def collect_pairs(
     *harmonic_slots* pins the skeleton (the exhaustive skeleton sweep); None draws it from the
     seed. The pairs flow unchanged into evaluate_pair, which certifies + strettos each. Returns
     (pairs, the skeleton the unit solved over)."""
-    collected, skeleton = collect_pairs_via_solver(
-        brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max,
+    return collect_pairs_via_solver(
+        brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max, subjects=subjects,
     )
-    _logger.info("seed %d: solver yielded %d legal pairs", seed, len(collected))
-    return collected, skeleton
 
 
 def _cs_has_rhythmic_motion(
@@ -336,35 +335,40 @@ def evaluate_pair(
 
 def search_seed(
     *, brief: ResolvedBrief, seed: int, restrike_max: int | None,
-    harmonic_slots: list[str] | None = None,
+    harmonic_slots: list[str] | None = None, subjects: list[Subject] | None = None,
+    checkpoints: Path | None = None, tempo: int = 110,
 ) -> tuple[int, list[DcpSubjectResult]]:
     """One sweep unit (a seed, or a pinned skeleton with a deterministic
     seed): collect everything, gate everything, under one re-strike cap *restrike_max* for the
     countersubjects' makers and the gate alike. Returns the collected-pair count (for the
     manifest tally) and the survivors, each stamped with the skeleton the unit solved over."""
-    collected, skeleton = collect_pairs(
-        brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max,
-    )
-    # The unit identity every survivor of this seed carries -- (mode, opening_degree, seed) --
-    # so the rank's tiebreak is independent of process-pool completion order.
-    unit: tuple[str, int, int] = (brief.mode, brief.opening_degree, seed)
-    survivors: list[DcpSubjectResult] = []
-    for ordinal, pair in enumerate(collected):
-        result: DcpSubjectResult | None = evaluate_pair(
-            pair=pair, brief=brief, seed=seed, restrike_max=restrike_max,
-        )
+    if checkpoints is None:
+        collected, skeleton = collect_pairs(
+            brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max, subjects=subjects)
+        return len(collected), _accepted_batch(collected, brief=brief, seed=seed, skeleton=skeleton,
+                                               restrike_max=restrike_max, start=0)
+    from subject_generator.subject_dcp_subject_progress import run_subject_draws
+    from functools import partial
+    draws, skeleton = sweep_pair_draws(
+        brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max, subjects=subjects)
+    pair_count, accepted_count = run_subject_draws(
+        draws=draws, path=checkpoints, brief=brief, seed=seed, tempo=tempo,
+        accept=partial(_accepted_batch, brief=brief, seed=seed, skeleton=skeleton, restrike_max=restrike_max))
+    _logger.info("seed %d: %d pairs checked, %d certified combinations", seed, pair_count, accepted_count)
+    return pair_count, []
+
+
+def _accepted_batch(
+    pairs: list[GeneratedSubjectPair], *, brief: ResolvedBrief, seed: int,
+    skeleton: list[str], restrike_max: int | None, start: int,
+) -> list[DcpSubjectResult]:
+    unit = (brief.mode, brief.opening_degree, seed)
+    accepted: list[DcpSubjectResult] = []
+    for ordinal, pair in enumerate(pairs, start=start):
+        result = evaluate_pair(pair=pair, brief=brief, seed=seed, restrike_max=restrike_max)
         if result is not None:
-            survivors.append(dataclasses.replace(
-                result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))
-    n_tenth: int = sum(1 for s in survivors if 9 in s.certification.certified_distances)
-    n_twelfth: int = sum(1 for s in survivors if 11 in s.certification.certified_distances)
-    n_stretto: int = sum(1 for s in survivors if s.stretto_offsets)
-    _logger.info(
-        "seed %d: %d pairs collected, %d invertible (octave+); of those "
-        "%d @tenth, %d @twelfth, %d stretto",
-        seed, len(collected), len(survivors), n_tenth, n_twelfth, n_stretto,
-    )
-    return len(collected), survivors
+            accepted.append(dataclasses.replace(result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))
+    return accepted
 
 
 # The dedup + ranking (rank_results / _capability_key / _dedup_key) live in

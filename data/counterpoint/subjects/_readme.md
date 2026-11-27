@@ -325,12 +325,33 @@ cap is listed verbatim in both spans, so the dedup is what stops the invertible 
 its 33 prizes at double weight. Every committed row is named, and the union refuses an
 unnamed one rather than dropping the prize span behind a `None` key.
 
-## The pipeline — search → (finalize) → promote
+## Current sweep — search, resume, export
+
+The offline sweep searches by note count and total duration, then maps each frozen line to eligible
+metres and certifies its counterpoint. The recorded legacy workflow below describes the existing
+committed frames and the old manifests they shipped with.
+
+```powershell
+.venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 24
+.venv\Scripts\python.exe tools\dcp_subject_search.py --resume output\subjectgen\<run>
+.venv\Scripts\python.exe tools\dcp_pack_subjects.py output\subjectgen\<run>
+```
+
+The sweep prints its run directory and defaults to 32 workers. `--metre` and `--length-bars`
+filter the second stage. `--resume` reuses the saved plan and completed candidate receipts.
+Every accepted candidate carries a solo MIDI and a YAML listing its certified combinations.
+The export writes one flat `subjects.yaml` per frame under the run's `library` folder. It
+preserves the capability fields for later filtering. The existing promotion command can
+read that folder explicitly with `--src`.
+
+See [the meter-agnostic sweep design](../../../docs/Tier3_Design/subject_search_meterless.md).
+
+## Historical pipeline — search → (finalize) → promote
 
 Run everything with the checkout's own venv python. All commands are PowerShell, from the
 worktree/checkout root.
 
-### 1 · search — `tools\dcp_subject_search.py`
+### 1 · historical search and measurements
 
 Sweeps a frame, certifies invertibility in double counterpoint, ranks, and writes the two
 manifests + demos into a scratch `--out` folder. The sweep has **two modes**, and choosing the
@@ -576,7 +597,7 @@ The read-only run of 2026-09-29: `4-4_1bar_bar_2v` 478 of 500 rows re-gate clean
 to gates that predate it), prizes 306 -> 290; `4-4_1bar_bar_2v_line` 509 of 535 clean, 26 lost, all to the cap,
 prizes 39 -> 37.
 
-### Re-sweep after 2026-09-17 — every frame, 2-voice first
+### Historical re-sweep after 2026-09-17 — every frame, 2-voice first
 
 The register-neutral solve and the span law change every countersubject, so every frame is re-swept, in this
 order. **`tools\dcp_resweep_all.cmd` runs the whole sequence in one go** and stops at the first step that fails,

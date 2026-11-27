@@ -271,35 +271,33 @@ def _killing_pool(ranked: list[DcpSubjectResult]) -> Callable[..., None]:
     """A run_pool stand-in: one incremental rewrite of *ranked*, then the kill."""
     def run_pool(**kwargs: object) -> None:
         units: list[tuple[str, int, int]] = [("major", 1, r.seed) for r in ranked]
-        kwargs["rewrite_manifest"](ranked, 100, units, [])
+        kwargs["on_progress"](100, units, [])
         raise _Killed
     return run_pool
 
 
-def check_a_killed_sweep_names_every_row_by_rank_and_finalizes(
+def check_a_killed_sweep_keeps_progress_without_a_library_manifest(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
-    """The 2-voice sweep killed after a rewrite in which the grail ranks SECOND and falls beyond
-    the one-row listed span: the record names it by its rank anyway, and finalizing renders it
-    under that name."""
+    """The sweep's progress is durable independently of candidate receipts and packing."""
     import subject_generator.subject_dcp_run as run
     ranked: list[DcpSubjectResult] = _results([_plain_row(), _prize_row()])
     monkeypatch.setattr(run, "run_pool", _killing_pool(ranked))
     with pytest.raises(_Killed):
         run.run_search(mode="major", length_bars=2, metre=(4, 4), harmonic_rhythm="bar", seeds=1,
-                       seed_base=0, n=0, tempo=110, out=tmp_path, workers=1, log_file=None,
-                       skeletons=False, max_units=1, manifest_limit=1, setup_logging=False)
-    path: Path = tmp_path / PRIZES_MANIFEST
-    assert _stems(path) == (["prize_C_42_01"], ["subject_C_43_00"])
+                       seed_base=0, tempo=110, out=tmp_path, workers=1, log_file=None,
+                       skeletons=False, max_units=1, setup_logging=False)
+    record = yaml.safe_load((tmp_path / "sweep.yaml").read_text(encoding="utf-8"))
+    assert record["pairs_collected"] == 100
+    assert record["searched_units"] == [["major", 1, 42], ["major", 1, 43]]
+    assert "prizes" not in record and "subjects" not in record
+    assert not (tmp_path / PRIZES_MANIFEST).exists()
 
-    assert finalize_manifest(manifest_path=path, tempo=110) == 1
-    assert (tmp_path / "prize_C_42_01.mid").exists()
 
-
-def check_a_killed_layered_sweep_names_every_row_by_rank(
+def check_a_killed_layered_sweep_keeps_source_snapshot_and_progress(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
-    """The 3-voice sweep's rewrite names its rows by rank the same way."""
+    """A resumed layered sweep uses the exact original two-voice frame."""
     import subject_generator.subject_dcp_layered as layered
     source: Path = tmp_path / "library" / frame_dirname(
         metre=(4, 4), bars=2, harmonic_rhythm="bar", voice_count=2, invertible=True)
@@ -313,11 +311,14 @@ def check_a_killed_layered_sweep_names_every_row_by_rank(
     monkeypatch.setattr(layered, "run_pool", _killing_pool(_results([_plain_row(), _prize_row()])))
     with pytest.raises(_Killed):
         layered.run_layered_sweep(mode="major", length_bars=2, metre=(4, 4), harmonic_rhythm="bar",
-                                  n=0, tempo=110, out=tmp_path / "out", workers=1, log_file=None,
-                                  max_units=1, manifest_limit=1, setup_logging=False)
+                                  tempo=110, out=tmp_path / "out", workers=1, log_file=None,
+                                  max_units=1, setup_logging=False)
     frame_out: Path = tmp_path / "out" / frame_dirname(
         metre=(4, 4), bars=2, harmonic_rhythm="bar", voice_count=3)
-    assert _stems(frame_out / PRIZES_MANIFEST) == (["prize_C_42_01"], ["subject_C_43_00"])
+    assert (frame_out / 'layer_source.yaml').read_text(encoding='utf-8') == '{}\n'
+    record = yaml.safe_load((frame_out / 'sweep.yaml').read_text(encoding='utf-8'))
+    assert record['frame']['voice_count'] == 3 and record['pairs_collected'] == 100
+    assert not (frame_out / PRIZES_MANIFEST).exists()
 
 
 # ---- the sweep's final write, the index, the header, the stamp --------------------------------------------
