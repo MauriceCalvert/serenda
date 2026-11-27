@@ -14,6 +14,7 @@ from subject_generator.subject_dcp_entry import CatalogueEntry
 from subject_generator.subject_dcp_format import format_entry
 from subject_generator.subject_dcp_search import DcpSubjectResult
 from midi.subject_writer_midi import write_mid, write_note
+from output.subject_demo_musicxml import write_demo_musicxml
 from output.subject_demo_pdf import write_demo_pdf
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -119,6 +120,10 @@ def _write_survivor(
                        pdf_path=out / f"{stem}.pdf", stem=stem)
     else:
         _logger.warning("triple row %s: skipping .pdf (the demo engraver is 2-voice)", stem)
+    # The annotated score a musician reads: every line named, the subject described on top.
+    # Unlike the PDF it engraves a triple too.
+    write_demo_musicxml(pair=result.pair, brief=result.brief, path=out / f"{stem}.musicxml",
+                        stem=stem, harmony=result.skeleton)
     write_entry(result=result, path=out / f"{stem}.yaml")
 
 

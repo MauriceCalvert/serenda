@@ -4,12 +4,14 @@ const subjectBrowser = (() => {
   const panel = document.getElementById("subject-panel");
   const get = selector => panel.querySelector(selector);
   const tree = get("[data-tree]"), details = get("[data-details]");
-  const play = get("[data-play]"), select = get("[data-select]"), custom = get("[data-custom]");
+  const play = get("[data-play]"), musicxml = get("[data-musicxml]"), select = get("[data-select]"), custom = get("[data-custom]");
   const status = get("[data-status]"), dialog = get("dialog"), files = get("#subject-source");
   const pitchNames = ["C","C♯","D","E♭","E","F","F♯","G","G♯","A","B♭","B"];
   let current, active, audio, timer, pending = 0, loading = false, sourcesLoaded = false, playing = [];
   const requestSubject = (action, data = {}) => api("/subject", {action, ...data});
-  const percent = value => Math.round(value * 100) + "%";
+  // Numbers inside a name sort as numbers: bar2 < bar10, seed 9 < seed 18.
+  const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: "base"});
+  const percent = value =>Math.round(value * 100) + "%";
   const intervals = values => values.length ? values.map(i => ({8:"Octave",10:"Tenth",12:"Twelfth"}[i] || i)).join(" · ") : "—";
 
   function node(name, value) {
@@ -53,6 +55,7 @@ const subjectBrowser = (() => {
     custom.disabled = busy || loading || !compatible;
     select.disabled = busy || loading || checkingMetre || !compatible || !current;
     play.disabled = loading || !current;
+    musicxml.disabled = loading || !current;
   }
 
   function show(detail, identifier, button = null) {
@@ -125,7 +128,7 @@ const subjectBrowser = (() => {
           const group = node("details", "");
           group.open = category === "Prize" || !rows.some(row => row.category === "Prize");
           group.append(node("summary", category === "Prize" ? "Prizes" : "Listed subjects"));
-          for (const {stem} of items) {
+          for (const {stem} of items.sort((a, b) => natural(a.stem, b.stem))) {
             const button = node("button", stem);
             button.type = "button";
             button.setAttribute("aria-pressed", "false");
@@ -194,7 +197,7 @@ const subjectBrowser = (() => {
     try {
       const {frames} = await requestSubject("frames");
       tree.replaceChildren();
-      frames.forEach(addFrame);
+      frames.sort(natural).forEach(addFrame);
       if (!frames.length) tree.append(node("p", "No subject frames are available."));
     } catch (error) {
       sourcesLoaded = false;
@@ -269,6 +272,19 @@ const subjectBrowser = (() => {
       status.textContent = identifier.filename + " selected in the Brief.";
     } catch (error) { status.textContent = error.message; }
     finally { loading = false; update(); }
+  });
+
+  musicxml.addEventListener("click", async () => {
+    if (!current) return;
+    const choice = current;
+    const {subject_choice: library, import_token: token} = choice.identifier;
+    musicxml.disabled = true;
+    status.textContent = "Writing MusicXML…";
+    try {
+      const result = await requestSubject("musicxml", library ? {...library} : {import_token: token});
+      status.textContent = "Opened " + result.path;
+    } catch (error) { status.textContent = error.message; }
+    finally { update(); }
   });
 
   function stop() {

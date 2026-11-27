@@ -218,6 +218,7 @@ def render_survivor(
     (best-effort); the .yaml -- the same lean CatalogueEntry the sweep writes -- is
     omitted (with a warning) only for a legacy row that predates the harmonic_skeleton
     field, which cannot be rebuilt losslessly."""
+    from output.subject_demo_musicxml import write_demo_musicxml
     from output.subject_demo_pdf import write_demo_pdf
     from subject_generator.subject_dcp_output import write_entry
     has_skeleton: bool = "harmonic_skeleton" in row
@@ -244,7 +245,10 @@ def render_survivor(
     else:
         pdf = None
         _logger.warning("triple row %s: skipping .pdf (the demo engraver is 2-voice)", stem)
-    written: list[Path] = [mid, note] + ([pdf] if pdf is not None else [])
+    xml: Path = write_demo_musicxml(
+        pair=pair, brief=brief, path=out_dir / f"{stem}.musicxml", stem=stem,
+        harmony=tuple(row.get("harmonic_skeleton") or ()), faults=row.get("faults"))
+    written: list[Path] = [mid, note, xml] + ([pdf] if pdf is not None else [])
     if has_skeleton:
         yaml_path: Path = out_dir / f"{stem}.yaml"
         write_entry(result=result, path=yaml_path)

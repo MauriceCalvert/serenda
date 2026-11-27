@@ -9,6 +9,7 @@ from composer_subject_import import register_subject, registered_subject, subjec
 from composer_subject_library import (SOURCE_DIRECTORY, entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
 from composer_subject_lookup import lookup_subject
+from composer_subject_xml import write_subject_musicxml
 from subject_source_dcp import DcpSubjectSource
 from subject_generator.subject_dcp_frame import IMPORTED_ROOT, PRIZES_MANIFEST
 from common.yaml_cache import read_yaml
@@ -68,6 +69,24 @@ def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBri
     return {"subject_choice": choice, "filename": choice["stem"], "home_key": resolved.home_key}
 
 
+def _imported_row(token: object, uploads: Path) -> tuple[dict, dict]:
+    """The (frame header, manifest row) of a registered custom-MIDI subject."""
+    imported = registered_subject(token, uploads)
+    item = read_yaml(IMPORTED_ROOT / imported["frame"] / PRIZES_MANIFEST, CSafeLoader)
+    found = entries(item).get(imported["stem"])
+    assert found is not None, "Choose the custom MIDI again."
+    return item["frame"], found[1]
+
+
+def _musicxml(data: dict, uploads: Path) -> dict:
+    """Write the chosen subject's annotated score to \\output and open it."""
+    if data.get("import_token") is None:
+        frame, _, row = find_subject(data.get("frame"), data.get("stem"))
+    else:
+        frame, row = _imported_row(data.get("import_token"), uploads)
+    return write_subject_musicxml(frame=frame, row=row)
+
+
 def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
     action = data.get("action")
     if action == "frames":
@@ -79,11 +98,10 @@ def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], Reso
     if action == "detail":
         return subject_detail(*find_subject(data.get("frame"), data.get("stem")))
     if action == "import_detail":
-        imported = registered_subject(data.get("import_token"), uploads)
-        item = read_yaml(IMPORTED_ROOT / imported["frame"] / PRIZES_MANIFEST, CSafeLoader)
-        found = entries(item).get(imported["stem"])
-        assert found is not None, "Choose the custom MIDI again."
-        return subject_detail(item["frame"], "Custom MIDI", found[1])
+        frame, row = _imported_row(data.get("import_token"), uploads)
+        return subject_detail(frame, "Custom MIDI", row)
+    if action == "musicxml":
+        return _musicxml(data, uploads)
     if action == "sources":
         return {"folder": str(SOURCE_DIRECTORY), "files": list(source_files())}
     if action in ("select", "select_name"):

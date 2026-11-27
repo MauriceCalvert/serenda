@@ -57,7 +57,8 @@ def _stretto_leader(pair: GeneratedSubjectPair, delay: Fraction) -> dict:
         subject=subject_line(pair), companion=companion_line(pair), delay=delay)
     return dict(degrees=list(line.degrees), durations=list(line.durations),
                 pitch_levels=list(line.pitch_levels), opening_octave=SUBJECT_ANCHOR_OCT,
-                channel=LEAD_CHANNEL, velocity=V_LEAD)
+                channel=LEAD_CHANNEL, velocity=V_LEAD,
+                roles=[(0, "Subject (leader)"), (len(pair.subject_degrees), "Countersubject")])
 
 
 def _emit_developments(
@@ -85,14 +86,15 @@ def _emit_developments(
         ], key=key, metre=metre)
         tl.realised(f"{n}. Invertible @ {interval} (CS over S, shift {shift})",
                     deriv, chan_by_voice={0: 1, 1: 0},
-                    vel_by_voice={0: V_FOLLOW, 1: V_LEAD})
+                    vel_by_voice={0: V_FOLLOW, 1: V_LEAD},
+                    roles={1: [(0, "Countersubject")], 0: [(0, "Subject")]})
         n += 1
     for off, q in strettos:
         tl.pair_lines(f"{n}. Direct stretto @ {off} (q={round(float(q), 2)})", lines=[
             _stretto_leader(pair=pair, delay=off),
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
                  opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
-                 offset=off)])
+                 offset=off, roles=[(0, "Subject (follower)")])])
         n += 1
     # The pair's CERTIFIED mirror delays, read like the direct ones above -- never recomputed:
     # a recompute here dropped the subject's alteration and ignored the leader's continuation,
@@ -103,11 +105,11 @@ def _emit_developments(
                 _stretto_leader(pair=pair, delay=off),
                 dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
                      opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
-                     offset=off)])
+                     offset=off, roles=[(0, "Subject inverted (follower)")])])
         n += 1
     tl.solo(f"{n}. Subject inverted (mirror)", degrees=inv_deg, durations=s_dur,
             pitch_levels=inv_pl, opening_octave=SUBJECT_ANCHOR_OCT,
-            channel=LEAD_CHANNEL, velocity=V_LEAD)
+            channel=LEAD_CHANNEL, velocity=V_LEAD, role="Subject inverted")
 
 
 V_CS2: int = 50   # the inner/second countersubject sits at the soft inner level
@@ -126,11 +128,13 @@ def _build_triple_demo(
     x_deg, x_pl, x_dur = list(pair.cs2_degrees), list(pair.cs2_pitch_levels), list(pair.cs2_durations)
     tl = DemoTimeline(home_key=key, metre=metre)
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-            opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD)
+            opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD,
+            role="Subject")
     tl.solo("2. Countersubject 1", degrees=c_deg, durations=c_dur, pitch_levels=c_pl,
-            opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW)
+            opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
+            role="Countersubject 1")
     tl.solo("3. Countersubject 2", degrees=x_deg, durations=x_dur, pitch_levels=x_pl,
-            opening_octave=CS_ANCHOR_OCT, channel=2, velocity=V_CS2)
+            opening_octave=CS_ANCHOR_OCT, channel=2, velocity=V_CS2, role="Countersubject 2")
     # The COMBINATIONS: every vertical ordering of the three lines that certifies clean
     # (the home order first) -- the triple-counterpoint analogue of the 2-voice exchange.
     caps = triple_capabilities(pair=pair, key=key, metre=metre)
@@ -138,7 +142,9 @@ def _build_triple_demo(
     for order in caps.clean_orders:
         label = (f"{n}. Triple (S / CS1 / CS2)" if order == (0, 1, 2)
                  else f"{n}. Combination: {order_label(order)}")
-        tl.preseated(label, seated_order(pair=pair, order=order, key=key, metre=metre))
+        tl.preseated(label, seated_order(pair=pair, order=order, key=key, metre=metre),
+                     roles={0: [(0, "Subject")], 1: [(0, "Countersubject 1")],
+                            2: [(0, "Countersubject 2")]})
         n += 1
     # The SUBJECT's strettos (direct against a delayed copy, and against its own melodic
     # inversion) -- the subject is the pinned prize subject, so these are its capability. The
@@ -147,19 +153,22 @@ def _build_triple_demo(
     for off, _ov, q in pair.stretto_offsets:
         tl.pair_lines(f"{n}. Direct stretto @ {off} (q={round(float(q), 2)})", lines=[
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-                 opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
+                 opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD,
+                 roles=[(0, "Subject (leader)")]),
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
                  opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL,
-                 velocity=V_FOLLOW, offset=off)])
+                 velocity=V_FOLLOW, offset=off, roles=[(0, "Subject (follower)")])])
         n += 1
     inv_deg, inv_pl = melodic_inversion(degrees=s_deg, pitch_levels=s_pl, opening_degree=s_deg[0])
     for off, _ov, q in pair.inversion_stretto_offsets:
         tl.pair_lines(f"{n}. Mirror stretto @ {off} (q={round(float(q), 2)})", lines=[
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-                 opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD),
+                 opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD,
+                 roles=[(0, "Subject (leader)")]),
             dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
                  opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL,
-                 velocity=V_FOLLOW, offset=off)])
+                 velocity=V_FOLLOW, offset=off,
+                 roles=[(0, "Subject inverted (follower)")])])
         n += 1
     return tl
 
@@ -184,15 +193,18 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
     tl = DemoTimeline(home_key=key, metre=metre)
 
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-            opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD)
+            opening_octave=SUBJECT_ANCHOR_OCT, channel=LEAD_CHANNEL, velocity=V_LEAD,
+            role="Subject")
     tl.solo("2. Countersubject", degrees=c_deg, durations=c_dur, pitch_levels=c_pl,
-            opening_octave=CS_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW)
+            opening_octave=CS_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
+            role="Countersubject")
     upright = realise_statement_voices(voices=[
         (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT, leading_tone_alterations(s_deg, s_pl, key)),
         (c_deg, c_dur, c_pl, CS_ANCHOR_OCT, leading_tone_alterations(c_deg, c_pl, key)),
     ], key=key, metre=metre)
     tl.realised("3. Upright (S over CS)", upright,
-                chan_by_voice={0: 0, 1: 1}, vel_by_voice={0: V_LEAD, 1: V_FOLLOW})
+                chan_by_voice={0: 0, 1: 1}, vel_by_voice={0: V_LEAD, 1: V_FOLLOW},
+                roles={0: [(0, "Subject")], 1: [(0, "Countersubject")]})
     _emit_developments(
         tl, pair=pair, key=key, metre=metre, n=4, s_deg=s_deg, s_dur=s_dur, s_pl=s_pl,
         c_deg=c_deg, c_dur=c_dur, c_pl=c_pl, inv_deg=inv_deg, inv_pl=inv_pl,

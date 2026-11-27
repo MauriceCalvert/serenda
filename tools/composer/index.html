@@ -37,6 +37,8 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 .subject-library details details{margin-left:14px}.subject-library summary{padding:6px 0;cursor:pointer}
 .subject-library button{display:block;width:100%;margin:3px 0;text-align:left;overflow-wrap:anywhere}
 .subject-library button[aria-pressed=true]{color:white;background:#25483c}.subject-content{padding:16px;min-width:0}
+/* The right pane stays put while the library list scrolls; a tall subject scrolls inside it. */
+.subject-content{position:sticky;top:0;align-self:start;max-height:calc(100dvh - 90px);overflow:auto}
 .subject-heading,.subject-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.subject-heading{justify-content:space-between}
 #subject-panel h2,#subject-panel h3{font-family:Georgia;font-weight:400;margin:0 0 10px;overflow-wrap:anywhere}
 #subject-panel h3{margin-top:16px}#subject-panel p{margin:0 0 8px}#subject-panel [data-play]{background:#25483c;color:white}
@@ -46,7 +48,7 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 #subject-panel [data-notes] table{table-layout:fixed;margin-bottom:6px}#subject-panel [data-notes] th{width:100px;font-weight:400}#subject-panel [data-notes] td{text-align:center}
 #subject-panel dialog{width:min(460px,calc(100% - 24px));background:#fbfaf1;border:1px solid #b5bcaa;border-radius:6px}
 #subject-panel dialog select{margin:5px 0 10px}#subject-panel [data-folder]{overflow-wrap:anywhere}
-@media(max-width:660px){.subject-layout{grid-template-columns:1fr}.subject-library{border-right:0;border-bottom:1px solid #d7d9ca}}
+@media(max-width:660px){.subject-content{position:static;max-height:none}.subject-layout{grid-template-columns:1fr}.subject-library{border-right:0;border-bottom:1px solid #d7d9ca}}
 .brief-group{border-top:0}.brief-legend{width:100%;padding:0;box-sizing:border-box;display:flex;align-items:center;gap:8px}.brief-rule{flex:1;border-top:1px solid #d7d9ca}
 </style></head>
 <body>
@@ -67,7 +69,7 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
     <div class="subject-content">
       <div class="subject-heading">
         <div><p data-frame></p><h2 data-name>Choose a subject</h2></div>
-        <div class="subject-actions"><button type="button" data-play disabled>▶ Play</button><button type="button" data-select disabled>Select</button><button type="button" data-custom disabled>Custom</button></div>
+        <div class="subject-actions"><button type="button" data-play disabled>▶ Play</button><button type="button" data-musicxml disabled title="Write the annotated score to \output and open it">MusicXML</button><button type="button" data-select disabled>Select</button><button type="button" data-custom disabled>Custom</button></div>
       </div>
       <p data-status role="status"></p>
       <div data-details></div>

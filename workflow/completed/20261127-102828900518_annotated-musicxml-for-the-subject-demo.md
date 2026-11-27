@@ -1,0 +1,3 @@
+## 2026-11-27 (10:28) — Annotated MusicXML for the subject demo
+
+Subject demo now also writes <stem>.musicxml: grand staff, every line named by lyric (Subject, Countersubject, leader/follower, inverted), section headings, and a description paragraph (key, head/spin/cadence, harmony, invertibility, strettos) in the subtitle credit. Also engraves triples (the PDF cannot). New: output/subject_demo_musicxml.py, subject_demo_mx_{layout,measure,front}.py, subject_demo_prose.py; DemoTimeline.section_roles; triple clef map now read off register. Rendered through MuseScore 3; 26 targeted tests pass. Not committed.
