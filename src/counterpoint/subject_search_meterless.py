@@ -5,7 +5,7 @@ from functools import lru_cache
 
 from common.hashdraw import stream_rng
 from counterpoint.subject_search_melody import OPENING_DEGREES, SubjectMelody, search_melody
-from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COUNTS, draw_rhythm, search_grid
+from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COUNTS, SUBJECT_NOTE_UNIT, draw_rhythm
 
 UNMETERED_GESTURE: str = "meterless_search"
 
@@ -31,11 +31,12 @@ def search_subjects(*, key: str, opening_degree: int, seed: int,
     for count in range(min_notes, NOTE_COUNTS.stop):
         for quarters in QUARTER_COUNTS:
             span = quarters * QUARTER
-            unit = search_grid(count=count, span=span)
-            cells = int(span / unit)
+            cells = int(span / SUBJECT_NOTE_UNIT)
+            if count > cells:
+                continue
             for final in range(1, cells - count + 2):
                 rng = stream_rng(key, opening_degree, seed, count, quarters, final)
                 melody = search_melody(count=count, opening_degree=opening_degree, key=key, rng=rng)
-                durations = draw_rhythm(count=count, cells=cells, final=final, unit=unit, rng=rng)
+                durations = draw_rhythm(count=count, cells=cells, final=final, unit=SUBJECT_NOTE_UNIT, rng=rng)
                 subjects.append(UnmeteredSubject(melody, durations, key))
     return tuple(dict.fromkeys(subjects))

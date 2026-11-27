@@ -10,13 +10,8 @@ from theory.metre_beats import subdivision_length
 QUARTER: Fraction = Fraction(1, QUARTERS_PER_WHOLE)
 NOTE_COUNTS: range = SUBJECT_SWEEP_NOTE_COUNTS
 QUARTER_COUNTS: tuple[int, ...] = (2, 3, 4, 6, 8)
+SUBJECT_NOTE_UNIT: Fraction = default_window().unit
 _FINE_GRID_DIVISOR: int = 2
-
-
-def search_grid(*, count: int, span: Fraction) -> Fraction:
-    """Use the corpus grid, refined for a count that cannot fit on that grid."""
-    unit = default_window().unit
-    return unit if count * unit <= span else unit / _FINE_GRID_DIVISOR
 
 
 def frozen_window(*lines: tuple[Fraction, ...] | list[Fraction], metre: tuple[int, int]) -> DurationWindow:

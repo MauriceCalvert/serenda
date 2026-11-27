@@ -16,6 +16,7 @@ from subject_generator.subject_dcp_stage_one import StageOneCache
 
 from subject_generator.subject_dcp_frame import frame_dirname
 from subject_generator.subject_dcp_pool import configure_logging
+from subject_generator.subject_dcp_mapping import CANDIDATE_METRES
 from subject_generator.subject_dcp_filter_report import log_filter_counts
 from subject_generator.subject_dcp_filters import needs_cs
 from subject_generator.subject_dcp_sweep_records import CANDIDATE_DIR
@@ -65,6 +66,7 @@ def load_frame_configs(path: Path) -> list[dict]:
                 and all(isinstance(x, int) and x > 0 for x in metre)), (
             f"frame {i}: `metre` must be [num, den] positive ints, got {metre!r}"
         )
+        assert tuple(metre) in CANDIDATE_METRES, f"frame {i}: use a sweep metre from {CANDIDATE_METRES}, got {metre}"
         assert cfg.get("mode", _DEFAULT_MODE) in _VALID_MODE, (
             f"frame {i}: `mode` must be in {sorted(_VALID_MODE)}, "
             f"got {cfg.get('mode')!r}"

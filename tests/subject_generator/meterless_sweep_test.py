@@ -28,16 +28,17 @@ from subject_generator.subject_dcp_sweep_records import SweepPlan, open_sweep, r
 _CROTCHET = Fraction(1, 4)
 _QUAVER = Fraction(1, 8)
 _SEMIQUAVER = Fraction(1, 16)
-_FRAME = {"metre": [2, 8], "bars": 2, "harmonic_rhythm": "bar"}
+_FRAME = {"metre": [2, 4], "bars": 1, "harmonic_rhythm": "bar"}
 
 
 @pytest.mark.parametrize(("key", "opening"), [("C", 1), ("Am", 5)])
 def check_search_covers_note_counts_and_total_durations(key: str, opening: int) -> None:
     pool = search_subjects(key=key, opening_degree=opening, seed=0)
     assert {(len(s.durations), sum(s.durations) / QUARTER) for s in pool} == {
-        (n, q) for n in NOTE_COUNTS for q in QUARTER_COUNTS}
+        (n, q) for n in NOTE_COUNTS for q in QUARTER_COUNTS if n * _SEMIQUAVER <= q * QUARTER}
     assert len(set(pool)) == len(pool)
     for item in pool:
+        assert min(item.durations) >= _SEMIQUAVER
         m = item.melody
         assert m.degrees[0] == opening and m.degrees[-1] in (1, 3, 5)
         assert max(m.pitches) - min(m.pitches) <= 12
@@ -86,13 +87,13 @@ def check_degree_prefilter_spells_only_eligible_contours(monkeypatch: pytest.Mon
 
 def check_mapping_accent_and_barline() -> None:
     strong = (_SEMIQUAVER, _SEMIQUAVER, _QUAVER, _CROTCHET)
-    late_beat = (_QUAVER,) * 4
+    late_beat = (_CROTCHET,) * 4
     offbeat = (_QUAVER, _QUAVER, Fraction(3, 16), _SEMIQUAVER)
     tied = (Fraction(3, 4), Fraction(1, 2), _CROTCHET, Fraction(1, 2))
-    assert fits_frame(strong, metre=(2, 8), bars=2)
-    assert fits_frame(late_beat, metre=(2, 8), bars=2)
-    assert not fits_frame(late_beat, metre=(2, 8), bars=2, develop_phrasing=False)
-    assert not fits_frame(offbeat, metre=(2, 8), bars=2)
+    assert fits_frame(strong, metre=(2, 4), bars=1)
+    assert fits_frame(late_beat, metre=(4, 4), bars=1)
+    assert not fits_frame(late_beat, metre=(4, 4), bars=1, develop_phrasing=False)
+    assert not fits_frame(offbeat, metre=(2, 4), bars=1)
     assert not fits_frame(tied, metre=(4, 4), bars=2)
     assert not fits_frame((_QUAVER,) * 8 + (Fraction(1, 2),), metre=(2, 4), bars=3)
     frames = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True)
@@ -110,11 +111,16 @@ def check_a_well_aligned_subject_can_close_on_a_quarter_or_a_minim() -> None:
     assert all(len(s.durations) >= 7 for s in subjects)
 
 
-def check_the_densest_short_subject_can_close_on_a_strong_beat() -> None:
+def check_mapping_refuses_fast_notes_and_non_campaign_metres() -> None:
     demisemiquaver = Fraction(1, 32)
     rhythm = (demisemiquaver,) * 8 + (_QUAVER, _QUAVER)
     assert len(rhythm) == 10 and sum(rhythm) == 2 * QUARTER
-    assert fits_frame(rhythm, metre=(4, 16), bars=2)
+    assert not fits_frame(rhythm, metre=(2, 4), bars=1)
+    eligible = (_SEMIQUAVER,) * 4 + (_CROTCHET,)
+    assert fits_frame(eligible, metre=(2, 4), bars=1)
+    for metre in ((2, 8), (4, 16), (5, 4)):
+        assert not fits_frame(eligible, metre=metre, bars=2)
+        assert not eligible_frames(metre=metre, bars=None, harmonic_rhythm="bar", invertible=True)
 
 
 def check_metric_subdivisions_refine_the_solver_even_when_notes_are_coarser() -> None:
@@ -123,21 +129,21 @@ def check_metric_subdivisions_refine_the_solver_even_when_notes_are_coarser() ->
     assert frozen_window(rhythm, metre=(2, 8)).unit == _SEMIQUAVER
 
 
-def check_short_frame_can_pair_on_the_refined_grid() -> None:
+def check_short_frame_can_pair_on_the_sixteenth_grid() -> None:
     from common.constants import LIBRARY_LINE_RESTRIKE_MAX
     from counterpoint.frame import MODE_PLAIN
     from subject_generator.subject_dcp_brief import build_search_brief
     from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
 
     pool = search_subjects(key="C", opening_degree=1, seed=0)
-    subjects = mapped_subjects(tuple(s for s in pool if len(s.durations) == 9),
-                               metre=(2, 8), bars=2, limit=1)
+    subjects = mapped_subjects(tuple(s for s in pool if len(s.durations) == 5),
+                               metre=(2, 4), bars=1, limit=1)
     subject, = subjects
-    assert min(subject.durations) == Fraction(1, 32)
-    brief = build_search_brief(mode="major", seed=0, length_bars=2, metre=(2, 8), harmonic_rhythm="bar")
+    assert min(subject.durations) == _SEMIQUAVER
+    brief = build_search_brief(mode="major", seed=0, length_bars=1, metre=(2, 4), harmonic_rhythm="bar")
     pairs, skeleton = collect_pairs_via_solver(brief=brief, seed=0, modes=(MODE_PLAIN,),
                                                restrike_max=LIBRARY_LINE_RESTRIKE_MAX, subjects=subjects)
-    assert skeleton == ["I", "V"]
+    assert len(skeleton) == 1
     assert all(tuple(pair.subject_durations) == subject.durations for pair in pairs)
 
 
@@ -145,7 +151,7 @@ def check_mapping_skips_duplicates_before_solve() -> None:
     pool = search_subjects(key="C", opening_degree=1, seed=0)
     seeds, units, failed = map_units(seeds=[0, 1], units=[("major", 1, None)] * 2,
                                      cache={("C", 1, 0): pool, ("C", 1, 1): pool},
-                                     metre=(2, 8), bars=2, limit=len(pool))
+                                     metre=(2, 4), bars=1, limit=len(pool))
     assert seeds == [0, 1] and not failed
     assert units[0][3] and not units[1][3]
 
@@ -185,7 +191,7 @@ def check_supported_fifth_and_preferred_intervals() -> None:
 
 def _subject_and_result() -> tuple[Subject, DcpSubjectResult]:
     pool = search_subjects(key="C", opening_degree=1, seed=0)
-    subject, = mapped_subjects(pool, metre=(2, 8), bars=2, limit=1)
+    subject, = mapped_subjects(pool, metre=(2, 4), bars=1, limit=1)
     row = {
         "home_mode": "major", "seed": 0, "kopfmotiv_notes": 2,
         "subject_degrees": subject.degrees, "subject_durations": subject.durations,
@@ -245,7 +251,7 @@ def check_packer_exports_flat_combinations_from_existing_receipts(tmp_path: Path
     from subject_generator.subject_dcp_promote import discover_manifests, promote_manifest
 
     subject, result = _subject_and_result()
-    out = tmp_path / "run" / "2-8_2bar_bar_2v"
+    out = tmp_path / "run" / "2-4_1bar_bar_2v"
     progress = out / "sweep.yaml"
     record_progress(path=progress, frame=_FRAME, source={"product": "complex"}, count=1,
                     complete=[("major", 1, 0)], failed=[])

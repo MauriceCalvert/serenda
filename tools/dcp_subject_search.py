@@ -14,7 +14,7 @@ from machine_lock import heavy_job
 from subject_generator.subject_dcp_audition_choice import DEVICE_CHOICES
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, add_filters, filters_of, needs_cs
-from subject_generator.subject_dcp_mapping import MAX_SUBJECT_BARS, eligible_frames
+from subject_generator.subject_dcp_mapping import CANDIDATE_METRES, MAX_SUBJECT_BARS, eligible_frames
 from subject_generator.subject_dcp_sweep_records import SweepPlan, open_sweep, resume_sweep
 
 _DEFAULT_OUT: Path = Path(__file__).resolve().parent.parent / "output" / "subjectgen"
@@ -27,7 +27,11 @@ def _parse_metre(text: str) -> tuple[int, int]:
     parts = text.split("/")
     assert len(parts) == 2 and all(p.isdigit() and int(p) > 0 for p in parts), (
         f"--metre must be N/D with positive integers, e.g. 4/4, got {text!r}")
-    return int(parts[0]), int(parts[1])
+    metre = int(parts[0]), int(parts[1])
+    if metre not in CANDIDATE_METRES:
+        supported = ", ".join(f"{n}/{d}" for n, d in CANDIDATE_METRES)
+        raise argparse.ArgumentTypeError(f"use a sweep metre of {supported}")
+    return metre
 
 
 def _build_parser() -> argparse.ArgumentParser:

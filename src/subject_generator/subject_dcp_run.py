@@ -13,7 +13,7 @@ from pathlib import Path
 from common.constants import LIBRARY_LINE_RESTRIKE_MAX, SUBJECT_SWEEP_NOTE_COUNTS
 from counterpoint.subject_search_melody import OPENING_DEGREES
 from subject_generator.subject_dcp_complex import COMPLEX_SUBJECTS_PER_UNIT
-from subject_generator.subject_dcp_mapping import eligible_frames
+from subject_generator.subject_dcp_mapping import CANDIDATE_METRES, eligible_frames
 from subject_generator.subject_dcp_stage_one import StageOneCache, map_units, prepare_stage_one
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_layered import run_layered_sweep
@@ -94,6 +94,7 @@ def run_search(
     filters: dict[str, int] | None = None,
 ) -> None:
     """Map unmetered candidates and certify one frame using resumable workers."""
+    assert metre in CANDIDATE_METRES, f"sweep metre {metre} must be one of {CANDIDATE_METRES}"
     assert invertible or voice_count == 2, (
         "--invertible false sweeps a 2-voice LINE frame: its countersubject is CONSTRUCTED against a composed, "
         "frozen subject (sg_engaging_subjects_solution.md 4.7), which the layered 3-voice sweep does not layer")

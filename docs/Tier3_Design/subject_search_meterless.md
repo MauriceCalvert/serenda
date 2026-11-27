@@ -1,10 +1,10 @@
 # Meter-agnostic subject search
 
-Stage 1 samples frozen monophonic lines in C major and A minor over every pair of
-note count and total duration. Counts run from 4 to 10. Durations total 2, 3, 4,
-6 or 8 quarter notes. The duration partition draws from the measured note-value
-mix in `data/counterpoint/subject_geometry.yaml`. The search refines the grid to
-a thirty-second note for the densest two-quarter subjects.
+Stage 1 samples frozen monophonic lines in C major and A minor. Counts run from
+4 to 10. Durations total 2, 3, 4, 6 or 8 quarter notes. The duration partition
+draws from the measured note-value mix in `data/counterpoint/subject_geometry.yaml`.
+The shortest value is a sixteenth note. The search skips any note count that
+cannot fit into the requested total duration on that grid.
 
 Each line opens on tonic or dominant and closes on tonic, mediant or dominant.
 It spans at most an octave and uses at least three pitch classes. The tonic and
@@ -16,14 +16,12 @@ or seventh needs a contrary semitone. In minor, raised degree 6 must ascend
 into raised 7, and raised 7 must rise by semitone to tonic or belong to a
 locally implied dominant.
 
-Stage 2 shares the same batch across frames. Its default metres are 2/8,
-4/16, 2/4, 3/4, 4/4 and 6/8. It admits one or two whole bars, with every
-intermediate barline between notes. A subject can close on a strong beat or on
+Stage 2 shares the same batch across frames. It accepts 2/4, 3/4, 4/4 and 6/8
+and admits one or two whole bars, with every intermediate barline between notes.
+Start a new sweep to apply these restrictions to plans created before the change. A subject can close on a strong beat or on
 a later beat of the final bar. In one bar of 4/4 this gives a minim on beat 3
 or a crotchet on beat 4. Limited batches alternate closing values within each
 note count. Both voices strike the closing sonority together.
-A two-quarter subject can close on the second downbeat of two 2/8 bars.
-Two 4/16 bars offer an additional accent for dense subjects in that span.
 The counterpoint grid also covers the metric subdivisions of the frame when
 the frozen subject uses longer note values.
 Each exact frozen line is tried once per eligible frame, and the existing

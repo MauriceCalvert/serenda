@@ -6,11 +6,11 @@ from itertools import accumulate
 from common.domain import Subject
 from counterpoint.pair_export import subject_zones
 from counterpoint.subject_search_meterless import UNMETERED_GESTURE, UnmeteredSubject
-from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COUNTS
+from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COUNTS, SUBJECT_NOTE_UNIT
 from theory.metre import beat_length, has_half_bar, is_strong_beat_onset, strong_beat_onsets_in_range
 from theory.metre_beats import is_beat_onset
 
-CANDIDATE_METRES: tuple[tuple[int, int], ...] = ((2, 8), (4, 16), (2, 4), (3, 4), (4, 4), (6, 8))
+CANDIDATE_METRES: tuple[tuple[int, int], ...] = ((2, 4), (3, 4), (4, 4), (6, 8))
 MAX_SUBJECT_BARS: int = 2
 _ALLOWED_SPANS: frozenset[Fraction] = frozenset(q * QUARTER for q in QUARTER_COUNTS)
 
@@ -21,7 +21,7 @@ def eligible_frames(*, metre: tuple[int, int] | None, bars: int | None,
     """The output frames, optionally narrowed by the operator's metre or bar count."""
     return [(m, b) for m in (CANDIDATE_METRES if metre is None else (metre,))
             for b in (range(1, MAX_SUBJECT_BARS + 1) if bars is None else (bars,))
-            if 1 <= b <= MAX_SUBJECT_BARS
+            if m in CANDIDATE_METRES and 1 <= b <= MAX_SUBJECT_BARS
             and Fraction(*m) * b in _ALLOWED_SPANS
             and (invertible or m[1] == QUARTER.denominator)
             and (harmonic_rhythm != "half_bar" or has_half_bar(m))
@@ -47,7 +47,8 @@ def _closing_onset(onset: Fraction, metre: tuple[int, int], bars: int, develop_p
 def fits_frame(durations: tuple[Fraction, ...], *, metre: tuple[int, int], bars: int,
                develop_phrasing: bool = True) -> bool:
     """Require whole bars and an aligned arrival, with no straddled barline."""
-    if bars not in range(1, MAX_SUBJECT_BARS + 1) or len(durations) not in NOTE_COUNTS:
+    if (metre not in CANDIDATE_METRES or bars not in range(1, MAX_SUBJECT_BARS + 1)
+            or len(durations) not in NOTE_COUNTS or min(durations) < SUBJECT_NOTE_UNIT):
         return False
     bar = Fraction(*metre)
     ends = tuple(accumulate(durations))
