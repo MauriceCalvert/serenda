@@ -31,10 +31,10 @@ def recovers_leaps(levels: Sequence[int]) -> bool:
 def consonant_cells(*, cells: int, unit: Fraction, metre: tuple[int, int]) -> frozenset[int]:
     """The grid cells whose sonority must be consonant. A dissonance may sound only on a weak position, and only
     when the next strong beat resolves it, so the strong beats stay consonant (which is what resolves every weak
-    dissonance before them) and so does everything after the last strong beat, where nothing follows to resolve it."""
+    dissonance before them) and so does the closing sonority, which resolves whatever weak dissonance precedes it
+    when a metre gives its last bar no strong beat after the downbeat (2/2, 3/4)."""
     strong = {cell for cell in range(cells) if is_strong_beat_onset(cell * unit, metre)}
-    last = max(strong, default=-1)
-    return frozenset(cell for cell in range(cells) if cell in strong or cell > last)
+    return frozenset({*strong, cells - 1})
 
 
 def add_audition_counterpoint(gm: GridModel, vertical: Verticals, melody: Melodic,

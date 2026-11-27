@@ -65,24 +65,25 @@ def check_mapping_accent_and_barline() -> None:
     late_beat = (_CROTCHET,) * 4
     offbeat = (_CROTCHET, _CROTCHET, _QUAVER, Fraction(3, 8))
     tied = (Fraction(3, 4), Fraction(1, 2), _CROTCHET, Fraction(1, 2))
-    assert fits_frame(strong, metre=(2, 2), bars=1)
+    assert fits_frame(strong, metre=(4, 4), bars=1)
     assert fits_frame(late_beat, metre=(4, 4), bars=1)
     assert not fits_frame(late_beat, metre=(4, 4), bars=1, develop_phrasing=False)
-    assert not fits_frame(offbeat, metre=(2, 2), bars=1)
+    assert not fits_frame(offbeat, metre=(4, 4), bars=1)
     assert not fits_frame(tied, metre=(4, 4), bars=2)
-    assert not fits_frame((_QUAVER,) * 8 + (Fraction(1, 2),), metre=(2, 2), bars=3)
+    assert not fits_frame((_QUAVER,) * 8 + (Fraction(1, 2),), metre=(4, 4), bars=3)
     frames = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True)
     assert {bars * Fraction(*metre) / QUARTER for metre, bars in frames} == set(QUARTER_COUNTS) - {2}
-    assert ((2, 2), 1) in frames
+    assert ((3, 4), 1) in frames and ((4, 4), 1) in frames
+    assert not any(metre == (2, 2) for metre, _ in frames)
     legacy = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True,
                              develop_phrasing=False)
-    assert ((2, 2), 1) not in legacy
+    assert ((3, 4), 1) not in legacy
 
 
 def check_mapping_rejects_a_final_note_that_occupies_the_entire_last_bar() -> None:
     first_bar = (_QUAVER,) * 8
-    assert not fits_frame((*first_bar, Fraction(1)), metre=(2, 2), bars=2)
-    assert fits_frame((*first_bar, Fraction(1, 2), Fraction(1, 2)), metre=(2, 2), bars=2)
+    assert not fits_frame((*first_bar, Fraction(1)), metre=(4, 4), bars=2)
+    assert fits_frame((*first_bar, Fraction(1, 2), Fraction(1, 2)), metre=(4, 4), bars=2)
 
 
 def check_a_well_aligned_subject_can_close_on_a_quarter_or_a_minim() -> None:
@@ -96,10 +97,10 @@ def check_mapping_refuses_fast_notes_and_non_campaign_metres() -> None:
     demisemiquaver = Fraction(1, 32)
     rhythm = (demisemiquaver,) * 8 + (_CROTCHET, Fraction(1, 2))
     assert len(rhythm) == 10 and sum(rhythm) == 4 * QUARTER
-    assert not fits_frame(rhythm, metre=(2, 2), bars=1)
+    assert not fits_frame(rhythm, metre=(4, 4), bars=1)
     eligible = (_QUAVER,) * 4 + (Fraction(1, 2),)
-    assert fits_frame(eligible, metre=(2, 2), bars=1)
-    for metre in ((2, 4), (2, 8), (4, 16), (5, 4)):
+    assert fits_frame(eligible, metre=(4, 4), bars=1)
+    for metre in ((2, 2), (2, 4), (2, 8), (4, 16), (5, 4)):
         assert not fits_frame(eligible, metre=metre, bars=2)
         assert not eligible_frames(metre=metre, bars=None, harmonic_rhythm="bar", invertible=True)
 
@@ -117,10 +118,10 @@ def check_short_frame_can_pair_on_the_sixteenth_grid() -> None:
     from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
 
     pool = compose_pool(key="Am", opening_degree=1, seed=0)
-    subjects = mapped_subjects(pool, metre=(2, 2), bars=1, limit=1)
+    subjects = mapped_subjects(pool, metre=(4, 4), bars=1, limit=1)
     subject, = subjects
     assert min(subject.durations) >= _SEMIQUAVER
-    brief = build_search_brief(mode="major", seed=0, length_bars=1, metre=(2, 2), harmonic_rhythm="bar")
+    brief = build_search_brief(mode="major", seed=0, length_bars=1, metre=(4, 4), harmonic_rhythm="bar")
     pairs, skeleton = collect_pairs_via_solver(brief=brief, seed=0, modes=(MODE_PLAIN,),
                                                restrike_max=LIBRARY_LINE_RESTRIKE_MAX, subjects=subjects)
     assert len(skeleton) == 1

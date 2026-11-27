@@ -21,7 +21,7 @@ limit. Stage 2 can start before Stage 1 finishes. Within each key
 and opening degree, units claim their subjects in sweep order. Independent
 groups proceed as soon as their inputs are ready. A failed Stage 1 unit is
 retried before a later unit in the same group can claim a duplicate. A resume
-reuses the Stage 1 checkpoints and skips subjects with completed receipts. It accepts 2/2, 3/4, 4/4 and 6/8
+reuses the Stage 1 checkpoints and skips subjects with completed receipts. It accepts 3/4, 4/4 and 6/8 (2/2 is excluded)
 and admits one or two whole bars, with every intermediate barline between notes.
 A two-quarter subject stays in the unmetered batch because it cannot fill a
 whole bar in any of these metres.
@@ -64,7 +64,7 @@ requires varied note values before the closing hold and motion both ways.
 Each CS leap of a fourth or larger is followed by a contrary step.
 `--cs` asks the solver for counterpoint that follows one consonance rule. A dissonance may sound only on a
 weak position, and only when the next strong beat resolves it. So every strong beat is consonant, and so is
-everything after the last strong beat, where nothing follows to resolve it; a note passing between strong
+the closing sonority, which resolves whatever weak dissonance precedes it; a note passing between strong
 beats is free. The solver applies the rule to the upright duet and to targeted exchanges, and the audition
 applies it to every section. Strettos once had to be consonant at every attack, which none of 206 clean pairs
 survived; under this rule 72 of 1,330 do. No accidental sounds in C major or A minor: a pair with an altered

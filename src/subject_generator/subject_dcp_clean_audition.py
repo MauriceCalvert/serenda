@@ -51,15 +51,11 @@ def _interval_is_clean(lower: int, upper: int, *, above_bass: bool) -> bool:
 def resolves_dissonance(events: list[NoteEvent], *, metre: tuple[int, int]) -> bool:
     """A dissonance may sound only on a weak position, and only when the next strong beat resolves it.
 
-    So every strong beat's sonority is consonant, and so is every change of sonority after the last strong beat,
-    where nothing follows to resolve it; a note passing or neighbouring between strong beats is free."""
+    So every strong beat's sonority is consonant, and so is the closing sonority (the last attack), which resolves
+    whatever weak dissonance precedes it; a note passing or neighbouring between strong beats is free."""
     start = min(e.onset for e in events)
     strong = set(strong_beat_onsets_in_range(start, max(e.onset + e.duration for e in events), metre))
-    last = max(strong, default=start)
-    changes = {t for e in events for t in (e.onset, e.onset + e.duration)}
-    for t in sorted(strong | changes):
-        if t not in strong and t <= last:
-            continue
+    for t in sorted(strong | {max(e.onset for e in events)}):
         pitches = sorted(e.pitch for e in events if e.onset <= t < e.onset + e.duration)
         if any(not _interval_is_clean(low, high, above_bass=i > 0)
                for (i, low), (_, high) in combinations(enumerate(pitches), 2)):

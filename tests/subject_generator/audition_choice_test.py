@@ -63,10 +63,14 @@ def check_dissonance_is_allowed_on_a_weak_position_only_when_a_strong_beat_resol
     def upper(*notes: tuple[Fraction, Fraction, int]) -> list[NoteEvent]:
         return [bass, *(NoteEvent(onset, duration, pitch, 1, 70) for onset, duration, pitch in notes)]
 
-    # A third on beat 1, a passing second on beat 2, a third on beat 3 (strong), a passing second on beat 4:
-    # beat 4 is weak but no strong beat follows it, so nothing resolves it.
+    # A third on beat 1, a passing second on beat 2, a third on beat 3 (strong), a third on beat 4.
     assert resolves_dissonance(upper((Fraction(0), q, 64), (q, q, 62), (2 * q, q, 64), (3 * q, q, 64)), metre=metre)
+    # A second on beat 4 is the closing sonority, so nothing resolves it.
     assert not resolves_dissonance(upper((Fraction(0), q, 64), (q, q, 62), (2 * q, q, 64), (3 * q, q, 62)), metre=metre)
+    # A second on the last weak beat is resolved when a consonant closing sonority follows it.
+    sixteenth_ = q / 4
+    assert resolves_dissonance(upper((Fraction(0), q, 64), (q, q, 64), (2 * q, q, 64), (3 * q, 3 * sixteenth_, 62),
+                                     (3 * q + 3 * sixteenth_, sixteenth_, 64)), metre=metre)
     # A dissonance ON a strong beat is refused even when the next note resolves it.
     assert not resolves_dissonance(upper((Fraction(0), 2 * q, 64), (2 * q, q, 62), (3 * q, q, 64)), metre=metre)
     # A sixteenth passing note between consonant beats is free.
