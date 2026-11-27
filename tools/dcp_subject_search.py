@@ -1,6 +1,7 @@
 """Search unmetered subjects, then map and certify them in counterpoint."""
 import argparse
 import time
+from functools import partial
 from pathlib import Path
 
 from blas_caps import cap_blas_threads
@@ -8,7 +9,9 @@ from blas_caps import cap_blas_threads
 cap_blas_threads()
 
 from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
+from dcp_watch_supervisor import watch_frame
 from machine_lock import heavy_job
+from subject_generator.subject_dcp_audition_choice import DEVICE_CHOICES
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, add_filters, filters_of, needs_cs
 from subject_generator.subject_dcp_mapping import MAX_SUBJECT_BARS, eligible_frames
@@ -52,6 +55,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-units", type=int, default=0, help="Cap units per frame for a short sweep (0 = all)")
     parser.add_argument("--invertible", choices=("true", "false"), default="true",
                         help="Use constructed countersubjects when false (two voices, crotchet metres)")
+    parser.add_argument("--watch-device", choices=DEVICE_CHOICES,
+                        help="Device for automatic audition samples (default: general)")
     add_filters(parser)
     return parser
 
@@ -104,6 +109,7 @@ def main() -> None:
             workers=args.workers, log_file=args.log_file or run / "sweep.log", max_units=plan.max_units,
             seeds=plan.seeds, seed_base=plan.seed_base, skeletons=plan.skeletons, min_notes=plan.min_notes,
             develop_phrasing=plan.develop_phrasing,
+            frame_watcher=partial(watch_frame, tempo=plan.tempo, device=args.watch_device),
         )
     print(f"Run time {time.perf_counter() - start:.1f} s")
 

@@ -84,11 +84,14 @@ those rules.
 
 ## Auditioning arrivals
 
-Run this in another PowerShell window while the sweep runs. Use the run directory
-printed by the sweep.
+The generator starts a watcher for each frame it sweeps, including on resume.
+The watcher renders auditions as receipts arrive, scans once more after the
+frame ends, and writes its log to `watch.log` in the frame folder. The sweep
+option `--watch-device` selects the audition device. To re-audition a saved
+run separately, pass its run directory to the standalone watcher.
 
 ```powershell
-.venv\Scripts\python.exe tools\dcp_watch_samples.py 'output\subjectgen\<run>' --device stretto
+.venv\Scripts\python.exe tools\dcp_watch_samples.py 'output\subjectgen\<run>' --device stretto --once
 ```
 
 The watcher writes one MIDI per eligible subject in the frame's

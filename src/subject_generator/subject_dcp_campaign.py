@@ -6,6 +6,8 @@ subfolder so the frames never collide. Split from subject_dcp_run under M008;
 the single-frame sweep (run_search) lives there.
 """
 import logging
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 
 from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
@@ -86,6 +88,7 @@ def run_campaign(
     log_file: Path | None, max_units: int,
     seeds: int = 0, seed_base: int = 0, skeletons: bool = True,
     min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start, develop_phrasing: bool = True,
+    frame_watcher: Callable[[Path], AbstractContextManager[None]] | None = None,
 ) -> None:
     """Share unmetered candidates across frames and continue after a frame failure."""
     assert configs, "run_campaign needs at least one frame config"
@@ -104,15 +107,16 @@ def run_campaign(
         sub = out if voices == 3 else out / frame_name(cfg)
         _logger.info("=== CAMPAIGN frame %d/%d: %s ===", i, len(configs), frame_name(cfg))
         try:  # lawcheck: L001 an independent frame failure must not discard or prevent the remaining frames
-            run_search(
-                mode=mode, length_bars=bars, metre=metre,
-                harmonic_rhythm=harmonic_rhythm, seeds=seeds, seed_base=seed_base,
-                tempo=tempo, out=sub, workers=workers, log_file=log_file,
-                skeletons=skeletons, max_units=max_units,
-                setup_logging=False, voice_count=voices, invertible=invertible, stage_one_cache=cache,
-                stage_one_path=out / "unmetered", min_notes=min_notes, develop_phrasing=develop_phrasing,
-                filters=cfg.get("filters"),
-            )
+            with (nullcontext() if frame_watcher is None else frame_watcher(sub)):
+                run_search(
+                    mode=mode, length_bars=bars, metre=metre,
+                    harmonic_rhythm=harmonic_rhythm, seeds=seeds, seed_base=seed_base,
+                    tempo=tempo, out=sub, workers=workers, log_file=log_file,
+                    skeletons=skeletons, max_units=max_units,
+                    setup_logging=False, voice_count=voices, invertible=invertible, stage_one_cache=cache,
+                    stage_one_path=out / "unmetered", min_notes=min_notes, develop_phrasing=develop_phrasing,
+                    filters=cfg.get("filters"),
+                )
         except Exception:
             _logger.exception("frame %s failed; continuing with remaining frames", frame_name(cfg))
             failed.append(frame_name(cfg))
