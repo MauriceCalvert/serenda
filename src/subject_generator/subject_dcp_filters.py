@@ -5,7 +5,7 @@ from common.domain import GeneratedSubjectPair, Subject
 from counterpoint.answer import derive_answer_type
 from counterpoint.certify import INTERVAL_NUMBER
 
-_FLAGS: tuple[str, ...] = ("tonal", "cs", "cs2", "octave", "nooctave", "tenth", "twelfth")
+_FLAGS: tuple[str, ...] = ("tonal", "cs", "cs2", "octave", "nooctave", "tenth", "twelfth", "double", "triple")
 _INTERVALS: dict[str, int] = dict(zip(("octave", "tenth", "twelfth"), INTERVAL_NUMBER.values(), strict=True))
 
 
@@ -20,13 +20,19 @@ def add_filters(parser: ArgumentParser) -> None:
     exclusive = parser.add_mutually_exclusive_group()
     for name in _FLAGS:
         group = exclusive if name in ("octave", "nooctave") else parser
-        group.add_argument(f"--{name}", action="store_true")
+        names = ("--twelfth", "--twelth") if name == "twelfth" else (f"--{name}",)
+        group.add_argument(*names, action="store_true")
     for name in ("stretto", "mirror"):
         parser.add_argument(f"--{name}", type=_count, default=0, metavar="N")
 
 
 def filters_of(args: Namespace) -> dict[str, int]:
-    return {name: int(getattr(args, name)) for name in (*_FLAGS, "stretto", "mirror") if getattr(args, name)}
+    selected = {name: int(getattr(args, name)) for name in (*_FLAGS, "stretto", "mirror") if getattr(args, name)}
+    if selected.get("triple"):
+        selected["cs2"] = 1
+    if selected.get("cs2"):
+        selected["cs"] = 1
+    return selected
 
 
 def needs_cs(filters: dict[str, int]) -> bool:
@@ -50,8 +56,11 @@ def layer_distances(filters: dict[str, int]) -> tuple[int, ...]:
 
 
 def matches(*, pair: GeneratedSubjectPair, filters: dict[str, int],
-            intervals: set[int]) -> bool:
-    return (required_intervals(filters) <= intervals
+            intervals: set[int], double_intervals: set[int] | None = None) -> bool:
+    duo = intervals if double_intervals is None else double_intervals
+    return ((not filters.get("double") or bool(duo))
+            and (not filters.get("triple") or bool(intervals))
+            and required_intervals(filters) <= intervals
             and not (filters.get("nooctave") and _INTERVALS["octave"] in intervals)
             and len(pair.stretto_offsets) >= filters.get("stretto", 0)
             and len(pair.inversion_stretto_offsets) >= filters.get("mirror", 0))

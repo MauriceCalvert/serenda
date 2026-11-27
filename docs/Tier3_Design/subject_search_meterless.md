@@ -53,7 +53,10 @@ subjects. `--cs` requires a countersubject and `--cs2` layers a second one onto
 the newly generated pair. Each countersubject uses at least three pitch classes.
 `--stretto N` and `--mirror N` require at least N certified delays in that
 combination. `--octave`, `--tenth` and `--twelfth` require those exchanges.
-`--nooctave` excludes octave invertibility. In three voices an interval counts
+`--nooctave` excludes octave invertibility. `--double` requires a certified
+exchange between the subject and CS1. `--triple` implies `--cs2` and requires
+at least one common certified interval across all three pairs. `--twelth` is
+accepted as an alias for `--twelfth`. In three voices an interval counts
 when all three pairs certify it. Device requirements implicitly request a
 countersubject so the system can certify its accompaniment and tails.
 
@@ -91,9 +94,9 @@ Among equally developed countersubjects, the stretto comparison orders the best
 certified overlap by quality and then length. For an exchange it compares strong-beat intervals in the weaker
 of the upright and exchanged positions. It breaks comparable takes by rhythmic
 interlock and duration variety, measured relative to the lines' note counts.
-The MIDI uses the matching sections of Composer's Subject-tab score. Exchange
-samples play the upright and requested exchange. Stretto samples play the
-requested kind of stretto. With no device filter the MIDI plays the full demo. The watcher picks up existing receipts and new
+The MIDI plays the full demonstration from Composer's Subject tab. A device
+filter selects the combination, including the requested demonstration and its
+other certified techniques. The watcher picks up existing receipts and new
 arrivals. Use `--once` to process the current files and exit, or Ctrl+C to stop.
 
 ## Preparing the library

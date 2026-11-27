@@ -9,7 +9,7 @@ import yaml
 from counterpoint.subject_search_meterless import search_subjects
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_filtered_unit import search_filtered
-from subject_generator.subject_dcp_filters import layer_distances, matches, tonal_match
+from subject_generator.subject_dcp_filters import filters_of, layer_distances, matches, tonal_match
 from subject_generator.subject_dcp_mapping import mapped_subjects
 from subject_generator.subject_dcp_stage_one import map_units
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -47,6 +47,17 @@ def check_the_grail_options_survive_resume(tmp_path: Path) -> None:
 def check_invalid_filters_are_rejected(flags: tuple[str, ...]) -> None:
     with pytest.raises(SystemExit):
         _build_parser().parse_args(flags)
+
+
+def check_double_and_triple_require_certified_exchanges() -> None:
+    parser = _build_parser()
+    assert filters_of(parser.parse_args(["--triple", "--twelth"])) == {
+        "triple": 1, "cs2": 1, "cs": 1, "twelfth": 1}
+    assert filters_of(parser.parse_args(["--cs2"])) == {"cs2": 1, "cs": 1}
+    pair = SimpleNamespace(stretto_offsets=[], inversion_stretto_offsets=[])
+    assert matches(pair=pair, filters={"double": 1}, intervals=set(), double_intervals={10})
+    assert not matches(pair=pair, filters={"triple": 1}, intervals=set(), double_intervals={10})
+    assert matches(pair=pair, filters={"triple": 1}, intervals={10}, double_intervals={10})
 
 
 def check_solo_search_writes_and_resumes_a_subject_receipt(tmp_path: Path) -> None:

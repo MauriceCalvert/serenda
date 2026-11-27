@@ -76,7 +76,8 @@ def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search) -
         intervals = set(pair.invertible_at)
         for profile in (result.triple_profiles or {}).values():
             intervals.intersection_update(profile.distances)
-        if matches(pair=result.pair, filters=search.filters, intervals=intervals):
+        if matches(pair=result.pair, filters=search.filters, intervals=intervals,
+                   double_intervals=set(pair.invertible_at)):
             accepted.append(replace(result, ordinal=ordinal, skeleton=tuple(search.skeleton)))
     return accepted
 

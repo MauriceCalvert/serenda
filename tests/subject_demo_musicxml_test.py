@@ -91,18 +91,15 @@ def check_score_midi_matches_the_composer_musicxml(tmp_path: Path) -> None:
     assert _midi_sounds(midi) == _xml_sounds(parse(result["path"]).getroot())
 
 
-def check_filtered_midi_ends_with_the_requested_exchange(tmp_path: Path) -> None:
+def check_full_midi_preserves_the_canonical_key(tmp_path: Path) -> None:
     row, frame = _row()
     pair, brief = pair_from_survivor(row=row, frame=frame)
-    interval = row["invertible_at"][0]
     midi = tmp_path / "exchange.mid"
-    write_score_demo_midi(pair=pair, brief=brief, path=midi, tempo=110,
-                         sections_with=("Upright ", f"Invertible @ {interval} "))
+    write_score_demo_midi(pair=pair, brief=brief, path=midi, tempo=110)
     expected = _midi_sounds(midi)
-    assert max(end for _, _, _, end in expected) == 2 * frame["bars"] * Fraction(*frame["metre"])
+    assert max(end for _, _, _, end in expected) > 2 * frame["bars"] * Fraction(*frame["metre"])
     transposed = replace(pair, home_key="Dm" if pair.home_key.endswith("m") else "D")
-    write_score_demo_midi(pair=transposed, brief=brief, path=midi, tempo=110,
-                         sections_with=("Upright ", f"Invertible @ {interval} "))
+    write_score_demo_midi(pair=transposed, brief=brief, path=midi, tempo=110)
     assert _midi_sounds(midi) == expected
 
 
@@ -134,6 +131,12 @@ def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Pa
     assert [p.name for p in (folder / "auditions" / "general").glob("*.mid")] == ["candidate_valid.mid"]
     assert scan_run(run=tmp_path, tempo=110, seen=seen) == (0, 0)
     assert scan_run(run=tmp_path, tempo=110, seen={}) == (0, 1)
+    interval = row["invertible_at"][0]
+    device = {8: "octave", 10: "tenth", 12: "twelfth"}[interval]
+    assert scan_run(run=tmp_path, tempo=110, seen={}, device=device) == (1, 1)
+    full = folder / "auditions" / "general" / "candidate_valid.mid"
+    selected = folder / "auditions" / device / "candidate_valid.mid"
+    assert _midi_sounds(selected) == _midi_sounds(full)
 
 
 def check_every_voice_fills_every_measure(tmp_path: Path) -> None:
