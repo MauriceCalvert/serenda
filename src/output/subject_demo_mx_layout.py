@@ -41,28 +41,50 @@ def _channels(tl: DemoTimeline, start: Fraction, end: Fraction) -> dict[int, lis
     return by
 
 
+@dataclass(frozen=True)
+class PlacedSection:
+    """One section with absolute onsets on the score's bar grid."""
+    first_bar: int
+    bars: int
+    lines: dict[int, list[NoteEvent]]
+
+
+def place_sections(tl: DemoTimeline) -> list[PlacedSection]:
+    """Pack the demo onto successive whole bars for the score and its MIDI."""
+    bar: Fraction = bar_length(metre=tl.metre)
+    starts = [start for start, _ in tl.markers]
+    ends = [end - bar * GAP_BARS for end in starts[1:] + [tl.pos]]
+    first_bar = 1
+    sections: list[PlacedSection] = []
+    for start, end in zip(starts, ends, strict=True):
+        by = _channels(tl, start, end)
+        length = max(e.onset + e.duration for events in by.values() for e in events) - start
+        base = (first_bar - 1) * bar
+        lines = {chan: [e._replace(onset=base + e.onset - start) for e in events]
+                 for chan, events in by.items()}
+        count = max(1, math.ceil(length / bar))
+        sections.append(PlacedSection(first_bar=first_bar, bars=count, lines=lines))
+        first_bar += count
+    return sections
+
+
 def build_layout(tl: DemoTimeline) -> DemoLayout:
     """The demonstration as notated bars (see the module docstring)."""
-    bar: Fraction = bar_length(metre=tl.metre)
-    starts: list[Fraction] = [pos for pos, _ in tl.markers]
     sounds: list[tuple[Fraction, Fraction, int, int]] = []
     lyrics: dict[tuple[int, Fraction], str] = {}
     active: list[dict[int, int]] = []
     section_of_bar: list[int] = []
     headings: dict[int, tuple[str, str]] = {}
-    for i, (start, label) in enumerate(tl.markers):
-        by = _channels(tl, start, (starts[1:] + [tl.pos])[i] - bar * GAP_BARS)
-        length = max(e.onset + e.duration for evs in by.values() for e in evs) - start
-        base: Fraction = len(section_of_bar) * bar
-        headings[len(section_of_bar) + 1] = label_parts(label)
-        for chan, evs in by.items():
+    for i, section in enumerate(place_sections(tl)):
+        headings[section.first_bar] = label_parts(tl.markers[i][1])
+        for chan, evs in section.lines.items():
             names: dict[int, str] = dict(tl.section_roles[i].get(chan, []))
             for k, ev in enumerate(evs):
-                sounds.append((base + ev.onset - start, ev.duration, ev.pitch, chan))
+                sounds.append((ev.onset, ev.duration, ev.pitch, chan))
                 if k in names:
-                    lyrics[(chan, base + ev.onset - start)] = names[k]
-        active.append({c: 1 if tl.section_clef[i][c] == "treble" else 2 for c in by})
-        section_of_bar += [i] * max(1, math.ceil(length / bar))
+                    lyrics[(chan, ev.onset)] = names[k]
+        active.append({c: 1 if tl.section_clef[i][c] == "treble" else 2 for c in section.lines})
+        section_of_bar += [i] * section.bars
     geometry = BarGeometry(metre=tl.metre, total_bars=len(section_of_bar), anacrusis=Fraction(0))
     mode: str = mode_of(tl.home_key)
     notated: list[NotatedNote] = []

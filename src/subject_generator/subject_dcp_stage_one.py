@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
+from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
 from common.domain import Subject
 from counterpoint.subject_search_melody import spell_melody
 from counterpoint.subject_search_meterless import UnmeteredSubject, search_subjects
@@ -28,17 +29,19 @@ StageOneCache = dict[StageOneKey, StageOneResult]
 
 
 def search_stage_one(*, key: str, opening: int, seed: int,
-                     checkpoints: Path | None) -> tuple[UnmeteredSubject, ...]:
+                     checkpoints: Path | None,
+                     min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start) -> tuple[UnmeteredSubject, ...]:
     """Reuse a completed unmetered batch or search and persist it once."""
     if checkpoints is None:
-        return search_subjects(key=key, opening_degree=opening, seed=seed)
-    path = checkpoints / f"{key}_d{opening}_s{seed}.json"
+        return search_subjects(key=key, opening_degree=opening, seed=seed, min_notes=min_notes)
+    suffix = "" if min_notes == SUBJECT_SWEEP_NOTE_COUNTS.start else f"_n{min_notes}"
+    path = checkpoints / f"{key}_d{opening}_s{seed}{suffix}.json"
     if path.is_file():
         stored = json.loads(path.read_text(encoding="utf-8"))
         return tuple(UnmeteredSubject(
             melody=spell_melody(levels=tuple(levels), opening_degree=opening, key=key),
             durations=tuple(Fraction(d) for d in durations), key=key) for levels, durations in stored)
-    pool = search_subjects(key=key, opening_degree=opening, seed=seed)
+    pool = search_subjects(key=key, opening_degree=opening, seed=seed, min_notes=min_notes)
     checkpoints.mkdir(parents=True, exist_ok=True)
     pending = path.with_suffix(".pending")
     pending.write_text(json.dumps([(s.melody.levels, [str(d) for d in s.durations]) for s in pool]), encoding="utf-8")
@@ -47,11 +50,12 @@ def search_stage_one(*, key: str, opening: int, seed: int,
 
 
 def _search_wave(*, keys: list[StageOneKey], workers: int, log_file: Path | None,
-                 cache: StageOneCache, checkpoints: Path | None) -> list[StageOneKey]:
+                 cache: StageOneCache, checkpoints: Path | None, min_notes: int) -> list[StageOneKey]:
     """Complete each unit independently, preserving failures for retry and reporting."""
     retry: list[StageOneKey] = []
     with new_worker_pool(workers=min(workers, len(keys)), log_file=log_file) as pool:
-        futures = {submit_unit(pool, search_stage_one, key=key, opening=degree, seed=seed, checkpoints=checkpoints): (key, degree, seed)
+        futures = {submit_unit(pool, search_stage_one, key=key, opening=degree, seed=seed,
+                               checkpoints=checkpoints, min_notes=min_notes): (key, degree, seed)
                    for key, degree, seed in keys}
         for future in as_completed(futures):
             unit = futures[future]
@@ -66,7 +70,8 @@ def _search_wave(*, keys: list[StageOneKey], workers: int, log_file: Path | None
 
 
 def prepare_stage_one(*, seeds: list[int], units: list[SweepUnit], cache: StageOneCache,
-                      workers: int, log_file: Path | None, checkpoints: Path | None = None) -> None:
+                      workers: int, log_file: Path | None, checkpoints: Path | None = None,
+                      min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start) -> None:
     """Search each missing (key, opening, seed) once across all requested frames."""
     missing = list(dict.fromkeys((sweep_key(mode), opening, seed)
                                  for seed, (mode, opening, _) in zip(seeds, units, strict=True)
@@ -74,9 +79,9 @@ def prepare_stage_one(*, seeds: list[int], units: list[SweepUnit], cache: StageO
     if not missing:
         return
     _logger.info("Stage 1: searching %d unmetered units on %d workers", len(missing), min(workers, len(missing)))
-    failed = _search_wave(keys=missing, workers=workers, log_file=log_file, cache=cache, checkpoints=checkpoints)
+    failed = _search_wave(keys=missing, workers=workers, log_file=log_file, cache=cache, checkpoints=checkpoints, min_notes=min_notes)
     for key in failed:
-        _search_wave(keys=[key], workers=1, log_file=log_file, cache=cache, checkpoints=checkpoints)
+        _search_wave(keys=[key], workers=1, log_file=log_file, cache=cache, checkpoints=checkpoints, min_notes=min_notes)
 
 
 def map_units(*, seeds: list[int], units: list[SweepUnit], cache: StageOneCache,

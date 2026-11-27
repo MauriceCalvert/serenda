@@ -6,6 +6,8 @@ from tempfile import mkdtemp
 
 import yaml
 
+from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
+
 SWEEP_RECORD: str = "sweep.yaml"
 CANDIDATE_DIR: str = "candidates"
 LIBRARY_EXPORT: str = "subjects.yaml"
@@ -21,6 +23,7 @@ class SweepPlan:
     skeletons: bool
     max_units: int
     tempo: int
+    min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start
 
 
 def open_sweep(*, root: Path, plan: SweepPlan) -> Path:

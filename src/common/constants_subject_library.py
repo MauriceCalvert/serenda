@@ -15,3 +15,5 @@ the library's head source reads (subject_quality_first.md P2/P3).
 HEAD_START_DOWNBEAT, HEAD_START_BEAT, HEAD_START_HALF_BEAT, HEAD_START_FINER = (
     "downbeat", "beat", "half_beat", "finer")
 HEAD_STARTS: tuple[str, ...] = (HEAD_START_DOWNBEAT, HEAD_START_BEAT, HEAD_START_HALF_BEAT, HEAD_START_FINER)
+
+SUBJECT_SWEEP_NOTE_COUNTS: range = range(4, 11)

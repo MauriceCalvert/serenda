@@ -34,13 +34,14 @@ measured capabilities.
 ## Running and resuming
 
 ```powershell
-.venv\Scripts\python.exe tools\dcp_subject_search.py
+.venv\Scripts\python.exe tools\dcp_subject_search.py --min-notes 7
 .venv\Scripts\python.exe tools\dcp_subject_search.py --resume output\subjectgen\<run>
 .venv\Scripts\python.exe tools\dcp_pack_subjects.py output\subjectgen\<run>
 ```
 
+`--min-notes` sets the lower bound for fresh subjects, from 4 through 10.
 The search allocates a unique run directory beneath `output\subjectgen` and
-saves its plan. A frame has its own subdirectory. The candidate stem hashes
+saves its plan, including that bound. A frame has its own subdirectory. The candidate stem hashes
 the frozen pitches, spelling and rhythm, with the frozen CS1 included for
 CS2 layering. The same candidate keeps its name across worker counts and
 retries. Two candidates in different metric frames have separate files.
@@ -51,6 +52,22 @@ next subject. A completed subject with no certified combination leaves a
 subjects and frames continue after an error, and the run log records failures.
 Resume reuses saved unmetered batches and candidate receipts to skip completed
 searches and counterpoint solves. The worker count can change when resuming.
+
+## Auditioning arrivals
+
+Run this in another PowerShell window while the sweep runs. Use the run directory
+printed by the sweep.
+
+```powershell
+.venv\Scripts\python.exe tools\dcp_watch_samples.py 'output\subjectgen\<run>'
+```
+
+The watcher writes one full demonstration MIDI per certified combination in the
+frame's `samples` folder, using the same notes and bar placement as Composer's
+Subject-tab MusicXML. It picks up already published receipts and new arrivals.
+Use `--once` to process the current files and exit, or Ctrl+C to stop watching.
+
+## Preparing the library
 
 Packing reads the receipts into a flat `subjects.yaml` for each frame under
 the run's `library` subdirectory. Combinations retain their inversion distances,

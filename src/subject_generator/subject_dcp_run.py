@@ -10,7 +10,7 @@ import logging
 from functools import partial
 from pathlib import Path
 
-from common.constants import LIBRARY_LINE_RESTRIKE_MAX
+from common.constants import LIBRARY_LINE_RESTRIKE_MAX, SUBJECT_SWEEP_NOTE_COUNTS
 from counterpoint.subject_search_melody import OPENING_DEGREES
 from subject_generator.subject_dcp_complex import COMPLEX_SUBJECTS_PER_UNIT
 from subject_generator.subject_dcp_mapping import eligible_frames
@@ -87,6 +87,7 @@ def run_search(
     voice_count: int = 2,
     invertible: bool = True,
     stage_one_cache: StageOneCache | None = None, stage_one_path: Path | None = None,
+    min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start,
 ) -> None:
     """Map unmetered candidates and certify one frame using resumable workers."""
     assert invertible or voice_count == 2, (
@@ -111,7 +112,7 @@ def run_search(
     )
     cache: StageOneCache = {} if stage_one_cache is None else stage_one_cache
     prepare_stage_one(seeds=unit_seeds, units=unit_args, cache=cache, workers=workers, log_file=log_file,
-                      checkpoints=stage_one_path)
+                      checkpoints=stage_one_path, min_notes=min_notes)
     mapped_seeds, mapped_units, stage_one_failed = map_units(
         seeds=unit_seeds, units=unit_args, cache=cache, metre=metre, bars=length_bars,
         limit=COMPLEX_SUBJECTS_PER_UNIT)

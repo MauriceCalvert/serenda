@@ -8,6 +8,8 @@ the single-frame sweep (run_search) lives there.
 import logging
 from pathlib import Path
 
+from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
+
 from subject_generator.subject_dcp_stage_one import StageOneCache
 
 from subject_generator.subject_dcp_frame import frame_dirname
@@ -83,6 +85,7 @@ def run_campaign(
     *, configs: list[dict], out: Path, tempo: int, workers: int,
     log_file: Path | None, max_units: int,
     seeds: int = 0, seed_base: int = 0, skeletons: bool = True,
+    min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start,
 ) -> None:
     """Share unmetered candidates across frames and continue after a frame failure."""
     assert configs, "run_campaign needs at least one frame config"
@@ -106,7 +109,8 @@ def run_campaign(
                 harmonic_rhythm=harmonic_rhythm, seeds=seeds, seed_base=seed_base,
                 tempo=tempo, out=sub, workers=workers, log_file=log_file,
                 skeletons=skeletons, max_units=max_units,
-                setup_logging=False, voice_count=voices, invertible=invertible, stage_one_cache=cache, stage_one_path=out / "unmetered",
+                setup_logging=False, voice_count=voices, invertible=invertible, stage_one_cache=cache,
+                stage_one_path=out / "unmetered", min_notes=min_notes,
             )
         except Exception:
             _logger.exception("frame %s failed; continuing with remaining frames", frame_name(cfg))

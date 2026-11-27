@@ -7,6 +7,7 @@ from blas_caps import cap_blas_threads
 
 cap_blas_threads()
 
+from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
 from machine_lock import heavy_job
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_mapping import MAX_SUBJECT_BARS, eligible_frames
@@ -36,6 +37,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mode", choices=("major", "minor", "both"), default="both")
     parser.add_argument("--voices", type=int, choices=(2, 3), default=2,
                         help="2 searches fresh subjects; 3 layers CS2 onto an explicit committed frame")
+    parser.add_argument("--min-notes", type=int, choices=SUBJECT_SWEEP_NOTE_COUNTS,
+                        default=SUBJECT_SWEEP_NOTE_COUNTS.start, help="Minimum fresh subject note count")
     parser.add_argument("--seeds", type=int, default=_DEFAULT_SEEDS)
     parser.add_argument("--seed-base", type=int, default=0)
     parser.add_argument("--tempo", type=int, default=_DEFAULT_TEMPO, help="Subject MIDI tempo in BPM")
@@ -72,7 +75,7 @@ def _open_run(args: argparse.Namespace) -> tuple[Path, SweepPlan]:
         return args.resume.resolve(), resume_sweep(args.resume)
     plan = SweepPlan(configs=_sweep_configs(args), seeds=args.seeds, seed_base=args.seed_base,
                      skeletons=args.skeletons or args.configs is not None, max_units=args.max_units,
-                     tempo=args.tempo)
+                     tempo=args.tempo, min_notes=args.min_notes)
     assert plan.tempo > 0 and plan.max_units >= 0 and (plan.seeds > 0 or plan.skeletons), (
         "use a positive tempo and seed count and a non-negative unit limit")
     return open_sweep(root=(args.out or _DEFAULT_OUT).resolve(), plan=plan), plan
@@ -88,7 +91,7 @@ def main() -> None:
         run_campaign(
             configs=plan.configs, out=run, tempo=plan.tempo,
             workers=args.workers, log_file=args.log_file or run / "sweep.log", max_units=plan.max_units,
-            seeds=plan.seeds, seed_base=plan.seed_base, skeletons=plan.skeletons,
+            seeds=plan.seeds, seed_base=plan.seed_base, skeletons=plan.skeletons, min_notes=plan.min_notes,
         )
     print(f"Run time {time.perf_counter() - start:.1f} s")
 

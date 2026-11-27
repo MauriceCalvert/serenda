@@ -216,8 +216,18 @@ def check_packer_exports_flat_combinations_from_existing_receipts(tmp_path: Path
     assert promote_manifest(src=manifest, dest_root=tmp_path / "committed", git_rev="test") == out.name
 
 
+def check_minimum_notes_filters_the_search_before_mapping(tmp_path: Path) -> None:
+    from subject_generator.subject_dcp_stage_one import search_stage_one
+
+    trimmed = search_stage_one(key="C", opening=1, seed=0, checkpoints=tmp_path, min_notes=9)
+    full = search_stage_one(key="C", opening=1, seed=0, checkpoints=tmp_path)
+    assert trimmed == tuple(subject for subject in full if len(subject.durations) >= 9)
+    assert {len(subject.durations) for subject in trimmed} == {9, 10}
+    assert search_stage_one(key="C", opening=1, seed=0, checkpoints=tmp_path, min_notes=9) == trimmed
+
+
 def check_run_directories_are_unique_and_reopen_the_saved_plan(tmp_path: Path) -> None:
-    plan = SweepPlan(configs=[_FRAME], seeds=1, seed_base=0, skeletons=False, max_units=1, tempo=80)
+    plan = SweepPlan(configs=[_FRAME], seeds=1, seed_base=0, skeletons=False, max_units=1, tempo=80, min_notes=7)
     first = open_sweep(root=tmp_path, plan=plan)
     second = open_sweep(root=tmp_path, plan=plan)
     assert first != second and resume_sweep(first) == resume_sweep(second) == plan

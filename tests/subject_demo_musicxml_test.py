@@ -4,10 +4,13 @@ from fractions import Fraction
 from pathlib import Path
 from xml.etree.ElementTree import Element, parse
 
+import mido
 import pytest
 import yaml
 
+from common.constants import NATURAL_PC, QUARTERS_PER_WHOLE
 from output.subject_demo_musicxml import write_demo_musicxml
+from output.subject_demo_score_midi import write_score_demo_midi
 from output.subject_demo_prose import delay_text, describe_subject
 from subject_generator.subject_dcp_render import pair_from_survivor
 
@@ -29,6 +32,81 @@ def _score(tmp_path: Path) -> Element:
     path = write_demo_musicxml(pair=pair, brief=brief, path=tmp_path / "d.musicxml", stem="d",
                                harmony=row.get("harmonic_skeleton") or ())
     return parse(path).getroot()
+
+
+def _xml_sounds(root: Element) -> list[tuple[int, int, Fraction, Fraction]]:
+    divisions = int(root.findtext(".//divisions")) * QUARTERS_PER_WHOLE
+    pending: dict[tuple[int, int], Fraction] = {}
+    sounds: list[tuple[int, int, Fraction, Fraction]] = []
+    cursor = Fraction(0)
+    for measure in root.iter("measure"):
+        for item in measure:
+            if item.tag == "backup":
+                cursor -= Fraction(int(item.findtext("duration")), divisions)
+            if item.tag != "note":
+                continue
+            end = cursor + Fraction(int(item.findtext("duration")), divisions)
+            pitch = item.find("pitch")
+            if pitch is not None:
+                midi = (int(pitch.findtext("octave")) + 1) * 12 + NATURAL_PC[pitch.findtext("step")]
+                midi += int(pitch.findtext("alter", "0"))
+                channel = (int(item.findtext("voice")) - 1) % 4
+                ties = {tie.get("type") for tie in item.findall("tie")}
+                start = pending.pop((channel, midi)) if "stop" in ties else cursor
+                if "start" in ties:
+                    pending[channel, midi] = start
+                else:
+                    sounds.append((channel, midi, start, end))
+            cursor = end
+    assert not pending
+    return sorted(sounds)
+
+
+def _midi_sounds(path: Path) -> list[tuple[int, int, Fraction, Fraction]]:
+    score = mido.MidiFile(path)
+    clock = score.ticks_per_beat * QUARTERS_PER_WHOLE
+    sounds: list[tuple[int, int, Fraction, Fraction]] = []
+    for track in score.tracks:
+        tick = 0
+        attacks: dict[tuple[int, int], int] = {}
+        for message in track:
+            tick += message.time
+            if message.type == "note_on":
+                attacks[message.channel, message.note] = tick
+            if message.type == "note_off":
+                start = attacks.pop((message.channel, message.note))
+                sounds.append((message.channel, message.note, Fraction(start, clock), Fraction(tick, clock)))
+    return sorted(sounds)
+
+
+def check_score_midi_matches_the_composer_musicxml(tmp_path: Path) -> None:
+    from composer_subject_xml import write_subject_musicxml
+
+    row, frame = _row()
+    result = write_subject_musicxml(frame=frame, row=row, directory=tmp_path, opener=lambda path: None)
+    pair, brief = pair_from_survivor(row=row, frame=frame)
+    midi = tmp_path / "score.mid"
+    write_score_demo_midi(pair=pair, brief=brief, path=midi, tempo=110)
+    assert _midi_sounds(midi) == _xml_sounds(parse(result["path"]).getroot())
+
+
+def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Path) -> None:
+    from tools.dcp_watch_samples import scan_run
+
+    row, frame = _row()
+    folder = tmp_path / "frame"
+    receipts = folder / "candidates"
+    receipts.mkdir(parents=True)
+    (folder / "sweep.yaml").write_text(yaml.safe_dump({"frame": frame}), encoding="utf-8")
+    seen: dict[Path, int] = {}
+    assert scan_run(run=tmp_path, tempo=110, seen=seen) == (0, 0)
+    (receipts / "candidate_bad.yaml").write_text(":", encoding="utf-8")
+    row["stem"] = "candidate_valid_combination"
+    (receipts / "candidate_valid.yaml").write_text(yaml.safe_dump({"combinations": [row]}), encoding="utf-8")
+    assert scan_run(run=tmp_path, tempo=110, seen=seen) == (1, 1)
+    assert (folder / "samples" / "candidate_valid_combination.mid").is_file()
+    assert scan_run(run=tmp_path, tempo=110, seen=seen) == (0, 0)
+    assert scan_run(run=tmp_path, tempo=110, seen={}) == (0, 1)
 
 
 def check_every_voice_fills_every_measure(tmp_path: Path) -> None:

@@ -3,11 +3,11 @@ from fractions import Fraction
 from functools import lru_cache
 from random import Random
 
-from common.constants import QUARTERS_PER_WHOLE
+from common.constants import QUARTERS_PER_WHOLE, SUBJECT_SWEEP_NOTE_COUNTS
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, DurationWindow, default_window
 
 QUARTER: Fraction = Fraction(1, QUARTERS_PER_WHOLE)
-NOTE_COUNTS: range = range(4, 11)
+NOTE_COUNTS: range = SUBJECT_SWEEP_NOTE_COUNTS
 QUARTER_COUNTS: tuple[int, ...] = (2, 3, 4, 6, 8)
 _FINE_GRID_DIVISOR: int = 2
 
