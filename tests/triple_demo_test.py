@@ -6,12 +6,15 @@ orderings. Two directions: the (0,1) pair profile MUST equal the 2-voice certifi
 S-vs-CS2 everywhere) MUST certify NO clean ordering -- a rejection the certifier cannot
 be allowed to miss.
 """
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
 from common.domain_subject import SubjectZones
 from counterpoint.certify import invertibility_profile
+from midi.subject_demo import build_demo
 from midi.triple_demo import triple_capabilities
+from subject_generator.subject_dcp_brief import build_search_brief
 
 _Q = [Fraction(1, 8)] * 6
 
@@ -38,6 +41,16 @@ def check_home_pair_profile_matches_two_voice_certifier() -> None:
     caps = triple_capabilities(pair=pair, key="C", metre=(4, 4))
     assert set(caps.profiles) == {(0, 1), (0, 2), (1, 2)}
     assert caps.profiles[(0, 1)].distances == invertibility_profile(pair).distances
+
+
+def check_triple_labels_the_cs2_solo_and_demonstrates_certified_duet_exchange() -> None:
+    pair = _triple(cs2_degrees=[5, 6, 7, 1, 7, 6], cs2_pitch_levels=[0, 1, 2, 3, 2, 1])
+    pair = replace(pair, invertible_at=(8,), inversion_shifts=((8, 14),))
+    brief = build_search_brief(mode="major", seed=0, length_bars=1, metre=(4, 4), harmonic_rhythm="bar")
+    labels = [label for _, label in build_demo(pair, brief).markers]
+    assert labels[2] == "3. Countersubject 2"
+    assert any("Upright (S over CS1)" in label for label in labels)
+    assert any("Invertible @ 8 (CS1 over S" in label for label in labels)
 
 
 def check_subject_duplicated_as_cs2_certifies_no_clean_order() -> None:

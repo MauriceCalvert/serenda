@@ -16,9 +16,13 @@ from common.domain import GeneratedSubjectPair
 from counterpoint.certify import (
     TripleCertification,
     certify_triple,
+    derived_notes,
     triple_alterations,
     triple_lines,
 )
+from midi.subject_demo_timeline import DemoTimeline
+from midi.subject_demo_seat import CS_ANCHOR_OCT, SUBJECT_ANCHOR_OCT, V_FOLLOW, V_LEAD
+from theory.harmony_realise import realise_statement_voices
 from theory.stack_seat import seat_triple
 
 # Line indices within the triple and their render velocities (subject loudest, the two
@@ -50,6 +54,24 @@ def triple_capabilities(
     """Measure the triple: the three per-pair invertibility profiles, the clean deployment
     orderings, and the admission verdict -- delegated to counterpoint.certify (one source)."""
     return certify_triple(pair, key=key, metre=metre)
+
+
+def triple_duet_sections(*, tl: DemoTimeline, pair: GeneratedSubjectPair, first: int) -> int:
+    """Demonstrate the certified S/CS1 exchanges separately from triple rotations."""
+    voices = [
+        (list(pair.subject_degrees), list(pair.subject_durations), list(pair.subject_pitch_levels),
+         SUBJECT_ANCHOR_OCT, pair.subject_alteration),
+        (list(pair.cs1_degrees), list(pair.cs1_durations), list(pair.cs1_pitch_levels),
+         CS_ANCHOR_OCT, pair.cs1_alteration),
+    ]
+    tl.realised(f"{first}. Upright (S over CS1)",
+                realise_statement_voices(voices=voices, key=tl.home_key, metre=tl.metre),
+                chan_by_voice={0: 0, 1: 1}, vel_by_voice={0: V_LEAD, 1: V_FOLLOW})
+    for n, (interval, shift) in enumerate(sorted(pair.inversion_shifts), start=first + 1):
+        tl.realised(f"{n}. Invertible @ {interval} (CS1 over S, shift {shift})",
+                    derived_notes(pair=pair, shift=shift, key=tl.home_key),
+                    chan_by_voice={0: 1, 1: 0}, vel_by_voice={0: V_FOLLOW, 1: V_LEAD})
+    return first + 1 + len(pair.inversion_shifts)
 
 
 def order_label(order: tuple[int, ...]) -> str:

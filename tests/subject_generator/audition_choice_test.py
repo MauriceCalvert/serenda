@@ -37,6 +37,12 @@ def check_a_recurring_countersubject_cell_wins_among_matching_takes() -> None:
                                    frame=frame, device="stretto") == plain
 
 
+def check_general_prefers_an_audible_device() -> None:
+    plain = _take("a", dovetail=8)
+    exchange = _take("b", invertible=(8,))
+    assert audition.choose_audition([plain, exchange], frame={}, device=None) == exchange
+
+
 def check_exchange_ranks_the_weaker_position_first(monkeypatch: pytest.MonkeyPatch) -> None:
     upright_only = _take("lopsided", invertible=(8,), dovetail=7)
     steady = _take("balanced", invertible=(8,), dovetail=1)

@@ -96,6 +96,9 @@ def check_full_midi_preserves_the_canonical_key(tmp_path: Path) -> None:
     pair, brief = pair_from_survivor(row=row, frame=frame)
     midi = tmp_path / "exchange.mid"
     write_score_demo_midi(pair=pair, brief=brief, path=midi, tempo=110)
+    track = mido.MidiFile(midi).tracks[0]
+    markers = [msg.text for msg in track if msg.type == "marker"]
+    assert markers[0] == "1. Subject" and any("Invertible @" in name for name in markers)
     expected = _midi_sounds(midi)
     assert max(end for _, _, _, end in expected) > 2 * frame["bars"] * Fraction(*frame["metre"])
     transposed = replace(pair, home_key="Dm" if pair.home_key.endswith("m") else "D")

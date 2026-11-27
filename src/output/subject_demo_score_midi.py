@@ -14,6 +14,9 @@ def write_score_demo_midi(
     timeline = build_demo(pair, brief)
     sections = place_sections(timeline)
     events = [event for section in sections for line in section.lines.values() for event in line]
-    duration = sum(section.bars for section in sections) * bar_length(metre=timeline.metre)
+    bar = bar_length(metre=timeline.metre)
+    duration = sum(section.bars for section in sections) * bar
+    markers = tuple(((section.first_bar - 1) * bar, label)
+                    for section, (_, label) in zip(sections, timeline.markers, strict=True))
     write_event_midi(events=events, home_key=timeline.home_key, metre=timeline.metre,
-                     path=path, tempo_bpm=tempo, end_at=duration)
+                     path=path, tempo_bpm=tempo, end_at=duration, markers=markers)

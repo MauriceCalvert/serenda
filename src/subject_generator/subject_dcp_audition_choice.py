@@ -5,6 +5,7 @@ from counterpoint.cs_motif_cells import has_melodic_echo
 from counterpoint.subject_accent_preference import AccentCost, accent_cost
 from midi.subject_demo import build_demo
 from output.subject_demo_mx_layout import place_sections
+from subject_generator.subject_dcp_audition_quality import biting_overlap, shape_cost
 from subject_generator.subject_dcp_render import pair_from_survivor
 
 _STRETTO_FIELDS: dict[str, str] = {
@@ -26,13 +27,22 @@ def _matches(row: dict, device: str | None) -> bool:
     if device in _STRETTO_FIELDS:
         return bool(row.get(_STRETTO_FIELDS[device]))
     if device in _EXCHANGE_INTERVALS:
-        return row.get("cs2_degrees") is None and _EXCHANGE_INTERVALS[device] in (row.get("invertible_at") or ())
+        return _EXCHANGE_INTERVALS[device] in (row.get("invertible_at") or ())
     return True
 
 
 def _audition_key(row: dict, *, frame: dict, device: str | None) -> tuple:
-    return (_voices_without_echo(row, frame), _device_key(row, frame=frame, device=device),
+    return (_device_missing(row, device), biting_overlap(row, frame), shape_cost(row), _voices_without_echo(row, frame),
+            _device_key(row, frame=frame, device=device), -_device_count(row),
             _independence(row), row["stem"])
+
+
+def _device_missing(row: dict, device: str | None) -> bool:
+    return device is None and not _device_count(row)
+
+
+def _device_count(row: dict) -> int:
+    return len(row.get("invertible_at") or ()) + sum(bool(row.get(field)) for field in _STRETTO_FIELDS.values())
 
 
 def _voices_without_echo(row: dict, frame: dict) -> int:

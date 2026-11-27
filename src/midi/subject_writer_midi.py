@@ -33,7 +33,7 @@ def write_mid(
 
 def write_event_midi(
     *, events: list[NoteEvent], home_key: str, metre: tuple[int, int], path: Path, tempo_bpm: int,
-    end_at: Fraction | None = None,
+    end_at: Fraction | None = None, markers: tuple[tuple[Fraction, str], ...] = (),
 ) -> None:
     """Write already seated MIDI events with their key, metre and tempo."""
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
@@ -52,8 +52,7 @@ def write_event_midi(
         key=home_key,
         time=0,
     ))
-    if end_at is not None:
-        tempo_track.append(mido.MetaMessage("end_of_track", time=_to_ticks(end_at)))
+    _add_markers(tempo_track, markers, end_at)
     mid.tracks.append(tempo_track)
     channels = sorted({e.channel for e in events})
     for ch in channels:
@@ -80,6 +79,17 @@ def write_event_midi(
         mid.tracks.append(track)
     path.parent.mkdir(parents=True, exist_ok=True)
     mid.save(str(path))
+
+
+def _add_markers(track: mido.MidiTrack, markers: tuple[tuple[Fraction, str], ...],
+                 end_at: Fraction | None) -> None:
+    previous = 0
+    for onset, label in markers:
+        tick = _to_ticks(onset)
+        track.append(mido.MetaMessage("marker", text=label, time=tick - previous))
+        previous = tick
+    if end_at is not None:
+        track.append(mido.MetaMessage("end_of_track", time=_to_ticks(end_at) - previous))
 
 
 def write_note(

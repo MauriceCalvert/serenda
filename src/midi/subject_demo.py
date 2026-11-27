@@ -36,7 +36,7 @@ from midi.subject_demo_seat import (
 )
 from midi.subject_demo_timeline import DemoTimeline
 from midi.subject_sweep_register import UNMETERED_GESTURE, subject_octave
-from midi.triple_demo import order_label, seated_order, triple_capabilities
+from midi.triple_demo import order_label, seated_order, triple_capabilities, triple_duet_sections
 from theory.harmony import melodic_inversion
 from theory.harmony_realise import realise_statement_voices
 
@@ -137,6 +137,7 @@ def _build_triple_demo(
                      roles={0: [(0, "Subject")], 1: [(0, "Countersubject 1")],
                             2: [(0, "Countersubject 2")]})
         n += 1
+    n = triple_duet_sections(tl=tl, pair=pair, first=n)
     # The SUBJECT's strettos (direct against a delayed copy, and against its own melodic
     # inversion) -- the subject is the pinned prize subject, so these are its capability. The
     # leader plays the bare statement: the triple composes through the weave, whose stretto has
