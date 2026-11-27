@@ -119,7 +119,14 @@ def check_exchange_selection_reads_the_actual_demo_positions() -> None:
 def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Path) -> None:
     from tools.dcp_watch_samples import scan_run
 
-    row, frame = _row()
+    _, frame = _row()
+    frame = {**frame, "bars": 1}
+    rhythm = ["1/8", "1/8", "1/16", "3/16", "1/2"]
+    row = {"seed": 0, "home_mode": "major", "kopfmotiv_notes": 2,
+           "subject_degrees": [1, 2, 3, 2, 1], "subject_pitch_levels": [0, 1, 2, 1, 0],
+           "cs_degrees": [3, 4, 5, 4, 3], "cs_pitch_levels": [0, 1, 2, 1, 0],
+           "subject_durations": rhythm, "cs_durations": rhythm, "invertible_at": [8],
+           "inversion_shifts": [{"distance": 8, "diatonic_shift": 14}]}
     folder = tmp_path / "frame"
     receipts = folder / "candidates"
     receipts.mkdir(parents=True)
@@ -131,14 +138,14 @@ def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Pa
     second = {**row, "stem": "candidate_valid_second"}
     (receipts / "candidate_valid.yaml").write_text(yaml.safe_dump({"combinations": [row, second]}), encoding="utf-8")
     assert scan_run(run=tmp_path, tempo=110, seen=seen) == (1, 1)
-    assert [p.name for p in (folder / "auditions" / "general").glob("*.mid")] == ["candidate_valid.mid"]
+    assert [p.name for p in (folder / "auditions" / "clean" / "general").glob("*.mid")] == ["candidate_valid.mid"]
     assert scan_run(run=tmp_path, tempo=110, seen=seen) == (0, 0)
     assert scan_run(run=tmp_path, tempo=110, seen={}) == (0, 1)
     interval = row["invertible_at"][0]
     device = {8: "octave", 10: "tenth", 12: "twelfth"}[interval]
     assert scan_run(run=tmp_path, tempo=110, seen={}, device=device) == (1, 1)
-    full = folder / "auditions" / "general" / "candidate_valid.mid"
-    selected = folder / "auditions" / device / "candidate_valid.mid"
+    full = folder / "auditions" / "clean" / "general" / "candidate_valid.mid"
+    selected = folder / "auditions" / "clean" / device / "candidate_valid.mid"
     assert _midi_sounds(selected) == _midi_sounds(full)
 
 

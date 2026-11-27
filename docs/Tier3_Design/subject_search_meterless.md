@@ -87,9 +87,9 @@ printed by the sweep.
 ```
 
 The watcher writes one MIDI per eligible subject in the frame's
-`auditions\<device>` folder. Choose `stretto`, `mirror-stretto`, or a two-voice
+`auditions\clean\<device>` folder. Choose `stretto`, `mirror-stretto`, or a two-voice
 exchange at the `octave`, `tenth`, or `twelfth`. Without a device filter the
-watcher writes to `auditions\general`. Within eligible takes it prefers less
+watcher writes to `auditions\clean\general`. Within eligible takes it prefers less
 semitone-class and tritone overlap in the upright duet, a varied pulse and
 contour in each countersubject, and a recurring melodic and rhythmic cell.
 
@@ -97,11 +97,13 @@ Among equally developed countersubjects, the stretto comparison orders the best
 certified overlap by quality and then length. For an exchange it compares strong-beat intervals in the weaker
 of the upright and exchanged positions. It breaks comparable takes by rhythmic
 interlock and duration variety, measured relative to the lines' note counts.
-The MIDI plays the full demonstration from Composer's Subject tab. A device
-filter selects the combination, including the requested demonstration and its
-other certified techniques. MIDI markers name the sections. Three-voice demos
-play the clean three-voice orders and the separately certified subject/CS1
-exchanges. The watcher picks up existing receipts and new
+The audition uses the sections of Composer's Subject-tab demo. Counterlines
+must vary their note values before the closing hold and change melodic
+direction. Every included polyphonic section must be consonant at every
+attack and release. Fourths between upper voices are allowed over a
+consonant bass. An audition must include both the home statement and a
+playable polyphonic device. A device filter requires a clean section with
+that device. MIDI markers identify the sections. The watcher picks up existing receipts and new
 arrivals. Use `--once` to process the current files and exit, or Ctrl+C to stop.
 
 ## Preparing the library

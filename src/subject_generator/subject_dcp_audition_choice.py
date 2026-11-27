@@ -23,6 +23,11 @@ def choose_audition(rows: list[dict], *, frame: dict, device: str | None) -> dic
                key=lambda row: _audition_key(row, frame=frame, device=device), default=None)
 
 
+def ordered_auditions(rows: list[dict], *, frame: dict, device: str | None) -> list[dict]:
+    return sorted((row for row in rows if _matches(row, device)),
+                  key=lambda row: _audition_key(row, frame=frame, device=device))
+
+
 def _matches(row: dict, device: str | None) -> bool:
     if device in _STRETTO_FIELDS:
         return bool(row.get(_STRETTO_FIELDS[device]))

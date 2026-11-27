@@ -1,9 +1,12 @@
 """Device gating and ranking for one sample per subject."""
 from collections.abc import Sequence
+from fractions import Fraction
 
 import pytest
 
+from common.note_event import NoteEvent
 from subject_generator import subject_dcp_audition_choice as audition
+from subject_generator.subject_dcp_clean_audition import clean_at_every_attack, has_varied_counterlines
 
 
 def _take(name: str, *, quality: float = 0, overlap: float = 0,
@@ -35,6 +38,27 @@ def check_a_recurring_countersubject_cell_wins_among_matching_takes() -> None:
     assert audition.choose_audition([plain, echo], frame=frame, device="stretto") == echo
     assert audition.choose_audition([plain, {**echo, "stretto_offsets": []}],
                                    frame=frame, device="stretto") == plain
+
+
+def check_audition_refuses_dissonance_at_weak_attacks_and_releases() -> None:
+    q = Fraction(1, 4)
+    bass = NoteEvent(Fraction(0), q, 60, 0, 70)
+    third = NoteEvent(Fraction(0), 2 * q, 64, 1, 70)
+    sixth = NoteEvent(Fraction(0), 2 * q, 69, 2, 70)
+    assert clean_at_every_attack([bass._replace(duration=2 * q), third, sixth])
+    assert not clean_at_every_attack([bass, third, sixth])
+    weak_second = NoteEvent(q / 2, q / 2, 61, 1, 70)
+    assert not clean_at_every_attack([bass, weak_second])
+
+
+def check_audition_rejects_a_constant_pulse_and_a_straight_contour() -> None:
+    cs = {"cs_degrees": [1, 2, 3, 2], "cs_durations": ["1/8", "1/8", "1/8", "1/4"],
+          "cs_pitch_levels": [0, 1, 2, 1]}
+    assert not has_varied_counterlines(cs)
+    cs["cs_durations"][1] = "1/16"
+    assert has_varied_counterlines(cs)
+    cs["cs_pitch_levels"] = [0, 1, 2, 3]
+    assert not has_varied_counterlines(cs)
 
 
 def check_general_prefers_an_audible_device() -> None:
