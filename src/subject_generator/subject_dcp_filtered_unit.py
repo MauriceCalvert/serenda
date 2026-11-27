@@ -10,7 +10,8 @@ from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from counterpoint.solve_layered import FrozenVoice
 from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor, sweep_pair_draws
 from subject_generator.subject_dcp_complex import PairDraw
-from subject_generator.subject_dcp_filters import layer_distances, matches, needs_cs, required_intervals
+from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, layer_distances, matches, needs_cs, required_intervals
+from subject_generator.subject_dcp_strict_result import strict_result
 from subject_generator.subject_dcp_pitch_variety import varied_pitches
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
 from subject_generator.subject_dcp_subject_progress import run_subject_draws
@@ -73,11 +74,15 @@ def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search) -
                                restrike_max=search.restrike_max, fresh=True)
         if result is None:
             continue
-        intervals = set(pair.invertible_at)
+        if search.filters.get(CLEAN_COUNTERPOINT):
+            result = strict_result(result)
+            if result is None:
+                continue
+        intervals = set(result.pair.invertible_at)
         for profile in (result.triple_profiles or {}).values():
             intervals.intersection_update(profile.distances)
         if matches(pair=result.pair, filters=search.filters, intervals=intervals,
-                   double_intervals=set(pair.invertible_at)):
+                   double_intervals=set(result.pair.invertible_at)):
             accepted.append(replace(result, ordinal=ordinal, skeleton=tuple(search.skeleton)))
     return accepted
 
@@ -94,7 +99,8 @@ def search_filtered(*, brief: ResolvedBrief, seed: int, restrike_max: int | None
                                      brief=brief, seed=seed, tempo=tempo, accept=_solo_accept, solo=True)
         return pairs, []
     draws, harmonies = sweep_pair_draws(brief=brief, seed=seed, restrike_max=restrike_max,
-        harmonic_slots=skeleton, subjects=subjects, develop_phrasing=develop_phrasing)
+        harmonic_slots=skeleton, subjects=subjects, develop_phrasing=develop_phrasing,
+        clean_counterpoint=bool(filters.get(CLEAN_COUNTERPOINT)))
     search = _Search(brief, seed, restrike_max, harmonies, filters, develop_phrasing)
     pairs, _ = run_subject_draws(draws=((s, partial(_qualifying_pairs, d, search)) for s, d in draws),
         path=path, brief=brief, seed=seed, tempo=tempo, accept=partial(_accept, search=search))

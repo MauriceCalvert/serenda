@@ -10,13 +10,17 @@ consistent profile on each pair and keeps identical content once.
 """
 import dataclasses
 import random
+from fractions import Fraction
+from types import SimpleNamespace
 
 import pytest
+from ortools.sat.python import cp_model
 
 from common.constants import HEAD_RHYTHM_DISTINCTIVE, LIBRARY_LINE_RESTRIKE_MAX
 from counterpoint.duration_window import default_window
 from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
 from counterpoint.gesture_rhythm import RhythmSource
+from counterpoint.law_audition_counterpoint import add_audition_counterpoint
 from counterpoint.law_close import closes, closing_chords
 from counterpoint.library import fill_library
 from counterpoint.pair_export import subject_zones, to_generated_pair
@@ -24,6 +28,29 @@ from counterpoint.solve_complex import solve_frozen_subject
 from counterpoint.solve_layered import FrozenVoice
 from counterpoint.subject_library_compose import compose_library_subject
 from subject_generator.subject_dcp_bridge import resolve_slots, _solver_ranges
+
+
+@pytest.mark.parametrize(("levels", "consonant", "legal"), [
+    ([0, 3, 2, 1, 4, 3], True, True),
+    ([0, 3, 4, 3], True, False),
+    ([0, 1, 0, 4], True, False),
+    ([0, 3, 2, 1], False, False),
+])
+def check_audition_constraint_rejects_unrecovered_leaps_and_dissonance(
+    levels: list[int], consonant: bool, legal: bool,
+) -> None:
+    model = cp_model.CpModel()
+    durations = [Fraction(1, 8)] * len(levels)
+    moves = [0] + [b - a for a, b in zip(levels, levels[1:])]
+    const = model.new_constant
+    gm = SimpleNamespace(model=model, geom=SimpleNamespace(unit=durations[0]),
+                         pos=[[], [const(level) for level in levels]])
+    md = SimpleNamespace(up=[[], [const(int(d > 0)) for d in moves]],
+                         moved=[[], [const(int(d != 0)) for d in moves]],
+                         step_into=[[], [const(int(abs(d) == 1)) for d in moves]])
+    vt = SimpleNamespace(consonant=[const(int(consonant))])
+    add_audition_counterpoint(gm, vt, md, durations)
+    assert (cp_model.CpSolver().solve(model) == cp_model.OPTIMAL) is legal
 
 
 class _Brief:

@@ -3,14 +3,13 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from random import Random
 
-from common.constants import DIATONIC_DEGREE_COUNT, LIBRARY_LINE_RESTRIKE_MAX, SUBJECT_SWEEP_MIN_PITCH_CLASSES
+from common.constants import DIATONIC_DEGREE_COUNT, LIBRARY_LINE_RESTRIKE_MAX, SUBJECT_LEAP_RECOVERY_STEPS, SUBJECT_SWEEP_MIN_PITCH_CLASSES
 from common.domain_model_parts import PITCH_CLASSES
 from theory.harmony_scale import MAJOR_SCALE_ST, degrees_to_midi_with_octave, parse_key
 from theory.leading_tone import LEADING_TONE_DEGREE, RAISED, leading_tone_alterations
 
 OPENING_DEGREES: tuple[int, ...] = (1, 5)
 _CLOSING_DEGREES: frozenset[int] = frozenset({1, 3, 5})
-_FOURTH_STEPS: int = 3
 _DIMINISHED_STEPS: frozenset[int] = frozenset({3, 6})
 _PERFECT_STEPS: frozenset[int] = frozenset({0, 3, 4, DIATONIC_DEGREE_COUNT})
 _TONIC: frozenset[int] = _CLOSING_DEGREES
@@ -61,7 +60,7 @@ def intervals_legal(melody: SubjectMelody) -> bool:
         upper = (*MAJOR_SCALE_ST, PITCH_CLASSES)[degree_steps]
         if size > upper or (degree_steps == DIATONIC_DEGREE_COUNT - 1 and size == upper):
             return False
-        if degree_steps >= _FOURTH_STEPS and not _recovers(steps, recovery):
+        if degree_steps >= SUBJECT_LEAP_RECOVERY_STEPS and not _recovers(steps, recovery):
             return False
         diminished = size < upper - int(degree_steps not in _PERFECT_STEPS)
         if diminished and (degree_steps not in _DIMINISHED_STEPS or abs(chromatic_recovery) != 1):
@@ -80,7 +79,7 @@ def _contours(levels: tuple[int, ...], remaining: int, repeats: int, rng: Random
     rng.shuffle(order)
     for level in order:
         motion = level - levels[-1]
-        if abs(prior) >= _FOURTH_STEPS and not _recovers(prior, motion):
+        if abs(prior) >= SUBJECT_LEAP_RECOVERY_STEPS and not _recovers(prior, motion):
             continue
         if motion == 0 and repeats == LIBRARY_LINE_RESTRIKE_MAX:
             continue

@@ -35,8 +35,11 @@ def filters_of(args: Namespace) -> dict[str, int]:
     return selected
 
 
+CLEAN_COUNTERPOINT: str = "clean_counterpoint"
+
+
 def needs_cs(filters: dict[str, int]) -> bool:
-    return any(name != "tonal" for name in filters)
+    return any(name not in ("tonal", CLEAN_COUNTERPOINT) for name in filters)
 
 
 def tonal_match(subject: Subject) -> bool:

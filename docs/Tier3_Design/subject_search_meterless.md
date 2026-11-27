@@ -52,7 +52,12 @@ measured capabilities.
 `--tonal` limits the subject pool before the frame quota and before any
 counterpoint solve. A fresh run without contrapuntal requirements writes solo
 subjects. `--cs` requires a countersubject and `--cs2` layers a second one onto
-the newly generated pair. Each countersubject uses at least three pitch classes.
+the newly generated pair. Each countersubject uses at least three pitch classes. A fresh two-voice run
+requires varied note values before the closing hold and motion both ways.
+Each CS leap of a fourth or larger is followed by a contrary step.
+The solver enforces simultaneous consonance in the upright duet, and the
+sweep retains only certified polyphonic devices that sound consonant in the
+demo. Resuming a saved plan retains its original rules.
 `--stretto N` and `--mirror N` require at least N certified delays in that
 combination. `--octave`, `--tenth` and `--twelfth` require those exchanges.
 `--nooctave` excludes octave invertibility. `--double` requires a certified
@@ -98,8 +103,8 @@ certified overlap by quality and then length. For an exchange it compares strong
 of the upright and exchanged positions. It breaks comparable takes by rhythmic
 interlock and duration variety, measured relative to the lines' note counts.
 The audition uses the sections of Composer's Subject-tab demo. Counterlines
-must vary their note values before the closing hold and change melodic
-direction. Every included polyphonic section must be consonant at every
+must vary their note values before the closing hold, change melodic direction,
+and recover every leap of a fourth or larger with a contrary step. Every included polyphonic section must be consonant at every
 attack and release. Fourths between upper voices are allowed over a
 consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with

@@ -57,6 +57,8 @@ def check_audition_rejects_a_constant_pulse_and_a_straight_contour() -> None:
     assert not has_varied_counterlines(cs)
     cs["cs_durations"][1] = "1/16"
     assert has_varied_counterlines(cs)
+    cs["cs_pitch_levels"] = [0, 4, 2, 1]
+    assert not has_varied_counterlines(cs)
     cs["cs_pitch_levels"] = [0, 1, 2, 3]
     assert not has_varied_counterlines(cs)
 

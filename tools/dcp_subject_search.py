@@ -10,7 +10,7 @@ cap_blas_threads()
 from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
 from machine_lock import heavy_job
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
-from subject_generator.subject_dcp_filters import add_filters, filters_of
+from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, add_filters, filters_of, needs_cs
 from subject_generator.subject_dcp_mapping import MAX_SUBJECT_BARS, eligible_frames
 from subject_generator.subject_dcp_sweep_records import SweepPlan, open_sweep, resume_sweep
 
@@ -77,6 +77,8 @@ def _open_run(args: argparse.Namespace) -> tuple[Path, SweepPlan]:
     if args.resume is not None:
         assert not filters, "resume uses the saved capability filters"
         return args.resume.resolve(), resume_sweep(args.resume)
+    if needs_cs(filters) and not filters.get("cs2"):
+        filters[CLEAN_COUNTERPOINT] = 1
     configs = _sweep_configs(args)
     assert not filters or all(cfg.get("voices", 2) == 2 for cfg in configs), "use --cs2 for a fresh filtered triple sweep"
     configs = [{**cfg, "filters": filters} if cfg.get("voices", 2) == 2 else cfg for cfg in configs]

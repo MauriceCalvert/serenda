@@ -9,7 +9,7 @@ import yaml
 from counterpoint.subject_search_meterless import search_subjects
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_filtered_unit import search_filtered
-from subject_generator.subject_dcp_filters import filters_of, layer_distances, matches, tonal_match
+from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, filters_of, layer_distances, matches, tonal_match
 from subject_generator.subject_dcp_mapping import mapped_subjects
 from subject_generator.subject_dcp_stage_one import map_units
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -24,6 +24,14 @@ def check_tonal_selection_precedes_the_unit_limit() -> None:
     assert not tonal_match(ordinary)
     selected, = mapped_subjects(real + tonal, **options, select=tonal_match)
     assert tonal_match(selected)
+
+
+def check_the_two_voice_quality_rules_are_saved_with_fresh_plans(tmp_path: Path) -> None:
+    parser = _build_parser()
+    args = parser.parse_args(["--out", str(tmp_path), "--metre", "4/4", "--cs"])
+    run, plan = _open_run(args)
+    assert plan.configs[0]["filters"] == {"cs": 1, CLEAN_COUNTERPOINT: 1}
+    assert _open_run(parser.parse_args(["--resume", str(run)]))[1] == plan
 
 
 def check_the_grail_options_survive_resume(tmp_path: Path) -> None:

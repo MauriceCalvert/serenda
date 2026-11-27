@@ -330,6 +330,7 @@ from common.constants_sweep import (
     SECTIONAL_IDIOMS,
 )
 from common.constants_subject_library import (
+    SUBJECT_LEAP_RECOVERY_STEPS,
     SUBJECT_SWEEP_MIN_PITCH_CLASSES,
     SUBJECT_SWEEP_NOTE_COUNTS,
     HEAD_START_BEAT,
