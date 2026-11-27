@@ -4,6 +4,9 @@ Session nvoice-remaining, 2026-10-04. Operator: "if i play the 2nd voice solo, t
 just notes that aren't dissonant with the lead voice. that's the issue" -- and his go for: replace the reward for
 every rhythm change with a rhythmic identity, add a melodic shape, re-sweep (1-bar frames; 1-bar subjects kept).
 
+The [meter-agnostic sweep](../subject_search_meterless.md) favours a recurring
+melodic contour over a recurring rhythmic cell in its solved countersubjects.
+
 ## 1. Measured (scratchpad `cs_character.py`; crotchet beats; medians, apex = mean)
 
 Bach: the mined countersubject windows (`analysis.device.extract_countersubject`: inventions, sinfonias, WTC

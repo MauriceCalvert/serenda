@@ -56,6 +56,7 @@ from counterpoint.model_grid import GridModel, build_grid
 from counterpoint.objective_attack import attack_melodic_terms
 from counterpoint.objective_attack_duet import duet_attack_terms
 from counterpoint.rhythm_answer import countersubject_durations
+from counterpoint.objective_cs_motif import motif_terms
 from counterpoint.rhythm_draw import close_cap_cells
 from counterpoint.solve_class import shadow_family, solve_lexicographic
 from counterpoint.solve_register import shared_domain, stack_ranges
@@ -87,7 +88,7 @@ def _draw_cs2(*, frame: SolveFrame, rng: random.Random, window: DurationWindow, 
     its note count (`span_windows`: one, the whole line, unless the subject outruns Bach's longest class)."""
     durations: list[Fraction] = countersubject_durations(
         subject_durations=subject.durations, metre=frame.metre, n_bars=frame.n_bars, budget=frame.span_end,
-        window=window, rng=rng, avoid=tuple(cs1.durations))
+        window=window, rng=rng, avoid=tuple(cs1.durations), echo_cells=frame.develop_countersubject)
     return durations, draw_span_windows(rng=rng, n_bars=frame.n_bars, bar=Fraction(*frame.metre),
                                         onsets=line_onsets(durations))
 
@@ -146,7 +147,8 @@ def _draw_model(*, frame: SolveFrame, seats: list[Seat], subject: FrozenVoice, c
     if parse_key(frame.key)[1] == "minor":
         add_leading_tone(gm=gm, solved_voices=(VOICE_CS2,))
     pair_terms, subject_pair = _new_pair_terms(gm=gm, md=md, distances=distances)
-    gm.model.maximize(sum(attack_melodic_terms(gm=gm, md=md) + pair_terms))
+    gm.model.maximize(sum(attack_melodic_terms(gm=gm, md=md) + pair_terms
+                          + motif_terms(gm=gm, voice=VOICE_CS2, durations=durations)))
     return gm, subject_pair, md
 
 

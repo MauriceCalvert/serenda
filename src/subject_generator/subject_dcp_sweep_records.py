@@ -24,6 +24,7 @@ class SweepPlan:
     max_units: int
     tempo: int
     min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start
+    develop_phrasing: bool = True
 
 
 def open_sweep(*, root: Path, plan: SweepPlan) -> Path:
@@ -37,6 +38,7 @@ def open_sweep(*, root: Path, plan: SweepPlan) -> Path:
 def resume_sweep(run: Path) -> SweepPlan:
     data = json.loads((run / _PLAN).read_text(encoding="utf-8"))
     assert data.pop("version") == _VERSION, f"unsupported subject sweep plan in {run}"
+    data.setdefault("develop_phrasing", False)
     return SweepPlan(**data)
 
 

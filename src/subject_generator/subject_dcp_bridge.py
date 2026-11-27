@@ -132,14 +132,15 @@ def _sweep_skeleton(*, brief: ResolvedBrief, seed: int, pinned: list[str] | None
 
 def sweep_pair_draws(
     *, brief: ResolvedBrief, seed: int, restrike_max: int | None,
-    harmonic_slots: list[str] | None, subjects: list[Subject] | None,
+    harmonic_slots: list[str] | None, subjects: list[Subject] | None, develop_phrasing: bool = True,
 ) -> tuple[Iterator[tuple[Subject, PairDraw]], list[str]]:
     """Yield all counterpoint combinations for one frozen subject at a time."""
     skeleton = _sweep_skeleton(brief=brief, seed=seed, pinned=harmonic_slots)
     slots = resolve_slots(brief.home_key, skeleton, brief.subject_length_bars, brief.metre)
     return iter_complex_pair_draws(
         brief=brief, seed=seed, slots=slots, ranges=_solver_ranges(brief=brief), modes=INVERTIBILITY_MODES,
-        arrival_degrees=arrival_degrees_for(slots[-1].numeral), restrike_max=restrike_max, subjects=subjects), skeleton
+        arrival_degrees=arrival_degrees_for(slots[-1].numeral), restrike_max=restrike_max, subjects=subjects,
+        develop_phrasing=develop_phrasing), skeleton
 
 
 def frozen_subject_pairs(
@@ -192,7 +193,7 @@ def frozen_subject_pairs(
 def layer_cs2_on_survivor(
     *, brief: ResolvedBrief, subject: FrozenVoice, cs1: FrozenVoice,
     skeleton: list[str], distances: tuple[int, int], seed: int, limit: int, restrike_max: int | None,
-    price_shadow: bool,
+    price_shadow: bool, develop_phrasing: bool = False,
 ) -> list[GeneratedSubjectPair]:
     """Layer a third invertible line (CS2) onto ONE committed S+CS1 survivor (design S8
     sec 3, nvoice_cs2_source.md). The ADDITIVE sinfonia driver -- unlike
@@ -223,7 +224,7 @@ def layer_cs2_on_survivor(
     window = frozen_window(subject.durations, cs1.durations)
     frame: SolveFrame = SolveFrame(
         metre=brief.metre, window=window, slots=slots, voice_ranges=ranges,
-        n_bars=brief.subject_length_bars, n_voices=3,
+        n_bars=brief.subject_length_bars, n_voices=3, develop_countersubject=develop_phrasing,
         voice_max_cells={VOICE_SUBJECT: close_cap_cells(window=window, close=max(subject.durations))},
     )
     solved = solve_layered(

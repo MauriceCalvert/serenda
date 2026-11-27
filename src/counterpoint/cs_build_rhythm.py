@@ -108,9 +108,34 @@ def _closing_beat(*, beat: int, slot: int, row: dict[int, int], table: CsFigureT
     return CsBeat(figure=figure, onsets=tuple(beat * BEAT_SLOTS + s for s in slots))
 
 
+def _echo_pattern(*, beats: list[CsBeat], row: dict[int, int], table: CsFigureTable,
+                  taken: set[tuple[int, ...]]) -> tuple[int, ...] | None:
+    """Bring back one early multi-attack rhythm when the mine licenses its return."""
+    heard = [tuple(c - i * BEAT_SLOTS for c in beat.onsets)
+             for i, beat in enumerate(beats) if len(beat.onsets) > 1]
+    if len(heard) != len(set(heard)):
+        return None
+    return next((slots for slots in heard if slots not in taken and row.get(len(slots), 0) > 0
+                 and table.beat_patterns[len(slots)].get(slots, 0) > 0), None)
+
+
+def _draw_beat(*, beat: int, row: dict[int, int], table: CsFigureTable, rng: random.Random,
+               taken: set[tuple[int, ...]], echo: tuple[int, ...] | None) -> CsBeat:
+    if echo is None:
+        counts = {k: n for k, n in row.items() if beat > 0 or k > 0}
+        attacks = draw_one(rng, {k: n for k, n in counts.items()
+                                if k == 0 or not set(table.beat_patterns[k]) <= taken} or counts)
+        if attacks == 0:
+            return CsBeat(figure=HOLD, onsets=())
+        patterns = {p: n for p, n in table.beat_patterns[attacks].items() if beat > 0 or p[0] == 0}
+        echo = draw_one(rng, {p: n for p, n in patterns.items() if p not in taken} or patterns)
+    figure = draw_one(rng, {f: n for f, n in table.figures_by_attacks[len(echo)].items() if f != HOLD})
+    return CsBeat(figure=figure, onsets=tuple(beat * BEAT_SLOTS + s for s in echo))
+
+
 def draw_rhythm(*, subject_durations: tuple[Fraction, ...], metre: tuple[int, int], n_bars: int,
                 table: CsFigureTable, rng: random.Random,
-                avoid: tuple[tuple[Fraction, ...], ...] = ()) -> list[CsBeat]:
+                avoid: tuple[tuple[Fraction, ...], ...] = (), echo_cells: bool = False) -> list[CsBeat]:
     """One countersubject rhythm over *n_bars* against the subject's *subject_durations*, closing with it. A beat
     never strikes the 16th pattern any line of *avoid* strikes in that beat where the mine offers another pattern
     (the invertible countersubject, `rhythm_answer`: Bach's first bar has no lockstep beat); none by default."""
@@ -130,19 +155,6 @@ def draw_rhythm(*, subject_durations: tuple[Fraction, ...], metre: tuple[int, in
         if beat == close_beat:
             beats.append(_closing_beat(beat=beat, slot=close_slot, row=row, table=table, rng=rng))
             continue
-        counts: dict[int, int] = {k: n for k, n in row.items() if beat > 0 or k > 0}
-        # Avoiding: an attack count whose every pattern a line of *avoid* strikes here is passed over where the row offers
-        # another (the mine's only four-attack beat is four 16ths: drawn against a running subject it is lockstep).
-        attacks: int = draw_one(rng, {k: n for k, n in counts.items()
-                                      if k == 0 or not set(table.beat_patterns[k]) <= taken[beat]} or counts)
-        if attacks == 0:
-            beats.append(CsBeat(figure=HOLD, onsets=()))
-            continue
-        # The first beat strikes its downbeat: the countersubject sounds from the subject's first onset.
-        patterns: dict[tuple[int, ...], int] = {p: n for p, n in table.beat_patterns[attacks].items()
-                                                 if beat > 0 or p[0] == 0}
-        slots: tuple[int, ...] = draw_one(rng, {p: n for p, n in patterns.items() if p not in taken[beat]}
-                                          or patterns)
-        figure: str = draw_one(rng, {f: n for f, n in table.figures_by_attacks[attacks].items() if f != HOLD})
-        beats.append(CsBeat(figure=figure, onsets=tuple(beat * BEAT_SLOTS + slot for slot in slots)))
+        echo = _echo_pattern(beats=beats, row=row, table=table, taken=taken[beat]) if echo_cells else None
+        beats.append(_draw_beat(beat=beat, row=row, table=table, rng=rng, taken=taken[beat], echo=echo))
     return beats

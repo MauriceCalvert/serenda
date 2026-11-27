@@ -50,7 +50,8 @@ def constructed_pairs(*, subject: Subject, frame: SolveFrame, draws: int, arriva
     pairs: dict[tuple, GeneratedSubjectPair] = {}
     for _ in range(draws):
         line = compose_countersubject(subject=subject, arrival_degrees=arrival_degrees, table=table, rng=rng,
-                                      attempts=_ATTEMPTS, restrike_max=restrike_max, close_chords=close)
+                                      attempts=_ATTEMPTS, restrike_max=restrike_max, close_chords=close,
+                                      echo_cells=frame.develop_countersubject)
         if line is None or (line.degrees, line.pitch_levels, line.durations) in pairs:
             continue
         cs_line: VoiceLine = _voice(degrees=line.degrees, pitch_levels=line.pitch_levels, durations=line.durations,

@@ -336,7 +336,7 @@ def evaluate_pair(
 def search_seed(
     *, brief: ResolvedBrief, seed: int, restrike_max: int | None,
     harmonic_slots: list[str] | None = None, subjects: list[Subject] | None = None,
-    checkpoints: Path | None = None, tempo: int = 110,
+    checkpoints: Path | None = None, tempo: int = 110, develop_phrasing: bool = True,
 ) -> tuple[int, list[DcpSubjectResult]]:
     """One sweep unit (a seed, or a pinned skeleton with a deterministic
     seed): collect everything, gate everything, under one re-strike cap *restrike_max* for the
@@ -350,7 +350,8 @@ def search_seed(
     from subject_generator.subject_dcp_subject_progress import run_subject_draws
     from functools import partial
     draws, skeleton = sweep_pair_draws(
-        brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max, subjects=subjects)
+        brief=brief, seed=seed, harmonic_slots=harmonic_slots, restrike_max=restrike_max, subjects=subjects,
+        develop_phrasing=develop_phrasing)
     pair_count, accepted_count = run_subject_draws(
         draws=draws, path=checkpoints, brief=brief, seed=seed, tempo=tempo,
         accept=partial(_accepted_batch, brief=brief, seed=seed, skeleton=skeleton, restrike_max=restrike_max))

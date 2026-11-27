@@ -51,6 +51,7 @@ from counterpoint.laws import build_legal_model
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel
 from counterpoint.rhythm_answer import countersubject_durations
+from counterpoint.objective_cs_motif import motif_terms
 from counterpoint.rhythm_draw import close_cap_cells
 from counterpoint.solve_class import solve_priced
 from counterpoint.solve_layered import FrozenVoice
@@ -87,7 +88,7 @@ def solve_frozen_subject(
         # The countersubject's rhythm ANSWERS its subject beat by beat from Bach's mined figures (rhythm_answer).
         durations: list[Fraction] = countersubject_durations(
             subject_durations=subject.durations, metre=frame.metre, n_bars=frame.n_bars, budget=frame.span_end,
-            window=cs_window, rng=rng)
+            window=cs_window, rng=rng, echo_cells=frame.develop_countersubject)
         windows: tuple[SpanWindow, ...] = draw_span_windows(
             rng=rng, n_bars=frame.n_bars, bar=Fraction(*frame.metre), onsets=line_onsets(durations))
 
@@ -104,5 +105,7 @@ def solve_frozen_subject(
             add_restrike_cap(gm=gm, md=md, v=VOICE_COUNTERSUBJECT, cap=restrike_max)
             return gm, vt, md
 
-        out.extend(solve_priced(build=build, price_class=price_class, keep_class_only=minor))
+        out.extend(solve_priced(build=build, price_class=price_class, keep_class_only=minor,
+                                extra_terms=lambda gm: motif_terms(gm=gm, voice=VOICE_COUNTERSUBJECT,
+                                                                   durations=durations)))
     return out

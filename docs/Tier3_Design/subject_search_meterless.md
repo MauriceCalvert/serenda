@@ -15,15 +15,22 @@ subject excludes augmented intervals and major sevenths. A diminished fourth
 or seventh needs a contrary semitone.
 
 Stage 2 shares the same batch across frames. Its default metres are 2/8,
-4/16, 2/4, 3/4, 4/4 and 6/8. It admits one or two whole bars, with the final note
-attacked on a strong beat and every intermediate barline between notes.
+4/16, 2/4, 3/4, 4/4 and 6/8. It admits one or two whole bars, with every
+intermediate barline between notes. A subject can close on a strong beat or on
+a later beat of the final bar. In one bar of 4/4 this gives a minim on beat 3
+or a crotchet on beat 4. Limited batches alternate closing values within each
+note count. Both voices strike the closing sonority together.
 A two-quarter subject can close on the second downbeat of two 2/8 bars.
 Two 4/16 bars offer an additional accent for dense subjects in that span.
 Each exact frozen line is tried once per eligible frame, and the existing
 countersubject and stretto certification gates use that frame's accents.
 The counterpoint preference counts bare fifths and favours thirds, sixths and
 octaves on strong beats. It can price any realised stack. The current solver
-fills CS1 and can layer CS2 over a frozen pair.
+fills CS1 and can layer CS2 over a frozen pair. In quarter-note beat frames,
+a countersubject can bring back an early multi-attack cell where the mined
+patterns permit it and the other voices leave room for it. The solver favours
+a return of its melodic intervals. Frames with another beat width retain their
+existing pooled rhythm draw.
 
 The first non-zero motion selects the starting register. The tonic references
 are C4 and A3 for rising subjects, C5 and A4 for falling subjects. Dominant
@@ -52,6 +59,8 @@ next subject. A completed subject with no certified combination leaves a
 subjects and frames continue after an error, and the run log records failures.
 Resume reuses saved unmetered batches and candidate receipts to skip completed
 searches and counterpoint solves. The worker count can change when resuming.
+Runs started under the original closing and countersubject rules resume under
+those rules.
 
 ## Auditioning arrivals
 
@@ -65,10 +74,11 @@ printed by the sweep.
 The watcher writes one full demonstration MIDI per eligible subject in the frame's
 `auditions\<device>` folder. Choose `stretto`, `mirror-stretto`, or a two-voice
 exchange at the `octave`, `tenth`, or `twelfth`. Without a device filter the
-watcher ranks the rhythmic interlock and writes to `auditions\general`.
+watcher writes to `auditions\general`. It favours takes with a recurring
+melodic and rhythmic cell in the countersubject.
 
-For stretto it compares the best certified overlap, ordering by its quality and
-then its length. For an exchange it compares strong-beat intervals in the weaker
+Among equally developed countersubjects, the stretto comparison orders the best
+certified overlap by quality and then length. For an exchange it compares strong-beat intervals in the weaker
 of the upright and exchanged positions. It breaks comparable takes by rhythmic
 interlock and duration variety, measured relative to the lines' note counts.
 The MIDI follows Composer's Subject-tab MusicXML, including the other sections

@@ -55,6 +55,7 @@ class SolveFrame:
     # HIGHER ceiling than the window -- the drawn-fill gives the countersubject a longer
     # ceiling so the bass can hold minims the subject window excludes (the bass idiom).
     voice_max_cells: dict[int, int] | None = None
+    develop_countersubject: bool = False
 
     def cap_cells(self, voice: int) -> int:
         """The note-length ceiling for *voice* in grid cells: its per-voice override, or the

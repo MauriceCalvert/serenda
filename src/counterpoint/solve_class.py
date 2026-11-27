@@ -115,7 +115,8 @@ def solve_lexicographic(*, build: Build, families: tuple[Family, ...]) -> Solved
 
 
 def solve_priced(*, build: Callable[[], tuple[GridModel, Verticals, Melodic]], price_class: bool,
-                 keep_class_only: bool) -> list[SolvedPair]:
+                 keep_class_only: bool,
+                 extra_terms: Callable[[GridModel], list[cp_model.LinearExpr]] | None = None) -> list[SolvedPair]:
     """One draw's countersubjects (empty when infeasible): the plain solve, or (with *price_class*, the library sweep)
     the lexicographic one over the metric class and then shadowing -- and, with *keep_class_only* (a MINOR library
     draw), ALSO the class-only countersubject master's sweep solved, when it differs, so the frame's capability-first
@@ -123,7 +124,7 @@ def solve_priced(*, build: Callable[[], tuple[GridModel, Verticals, Melodic]], p
     among equally capable peers). *build* posts no objective; the preference objective is added here."""
     def posted() -> tuple[GridModel, Verticals, Melodic]:
         gm, vt, md = build()
-        add_objective(gm=gm, vt=vt, md=md)
+        add_objective(gm=gm, vt=vt, md=md, extra_terms=tuple(extra_terms(gm)) if extra_terms else ())
         return gm, vt, md
     first: SolvedPair | None = solve_lexicographic(build=posted, families=LIBRARY_FAMILIES if price_class else ())
     if first is None:

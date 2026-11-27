@@ -27,22 +27,24 @@ _CROTCHET: int = 4
 
 def countersubject_durations(*, subject_durations: tuple[Fraction, ...] | list[Fraction], metre: tuple[int, int],
                              n_bars: int, budget: Fraction, window: DurationWindow, rng: random.Random,
-                             avoid: tuple[Fraction, ...] = ()) -> list[Fraction]:
+                             avoid: tuple[Fraction, ...] = (), echo_cells: bool = False) -> list[Fraction]:
     """A solved countersubject's rhythm: on a crotchet beat the ANSWERING draw (module docstring), keeping clear of
     *avoid* (CS1's durations, for CS2) too; on any other beat the pooled note-value draw over *budget* in *window*,
     closing with the subject's last value."""
     if metre[1] != _CROTCHET:
         return draw_closing_durations(rng=rng, budget=budget, window=window, note_value_share=CS_NOTE_VALUE_SHARE,
                                       close=subject_durations[-1])
-    return answering_durations(subject_durations=subject_durations, metre=metre, n_bars=n_bars, rng=rng, avoid=avoid)
+    return answering_durations(subject_durations=subject_durations, metre=metre, n_bars=n_bars, rng=rng,
+                               avoid=avoid, echo_cells=echo_cells)
 
 
 def answering_durations(*, subject_durations: tuple[Fraction, ...] | list[Fraction], metre: tuple[int, int],
-                        n_bars: int, rng: random.Random, avoid: tuple[Fraction, ...] = ()) -> list[Fraction]:
+                        n_bars: int, rng: random.Random, avoid: tuple[Fraction, ...] = (), echo_cells: bool = False) -> list[Fraction]:
     """One countersubject rhythm over *n_bars* answering *subject_durations*: its durations, the last held to the
     end. *avoid* is another line's durations (CS1, for CS2) whose beat patterns the draw keeps clear of too."""
     beats = draw_rhythm(subject_durations=tuple(subject_durations), metre=metre, n_bars=n_bars,
-                        table=cs_figure_table(), rng=rng, avoid=(tuple(subject_durations),) + ((tuple(avoid),) if avoid else ()))
+                        table=cs_figure_table(), rng=rng, echo_cells=echo_cells,
+                        avoid=(tuple(subject_durations),) + ((tuple(avoid),) if avoid else ()))
     cells: list[int] = sorted(cell for beat in beats for cell in beat.onsets)
     end: int = metre[0] * n_bars * BEAT_SLOTS  # lawcheck: L028 beats x bars x slots -- a cell count
     assert cells and cells[0] == 0, f"the countersubject must strike the downbeat with its subject; drew {cells}"

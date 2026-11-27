@@ -1,6 +1,7 @@
 """Choose one audition combination from a subject's certified receipt."""
 from fractions import Fraction
 
+from counterpoint.cs_motif_cells import has_melodic_echo
 from counterpoint.subject_accent_preference import AccentCost, accent_cost
 from midi.subject_demo import build_demo
 from output.subject_demo_mx_layout import place_sections
@@ -30,7 +31,15 @@ def _matches(row: dict, device: str | None) -> bool:
 
 
 def _audition_key(row: dict, *, frame: dict, device: str | None) -> tuple:
-    return (_device_key(row, frame=frame, device=device), _independence(row), row["stem"])
+    return (_voices_without_echo(row, frame), _device_key(row, frame=frame, device=device),
+            _independence(row), row["stem"])
+
+
+def _voices_without_echo(row: dict, frame: dict) -> int:
+    return sum(not has_melodic_echo(
+        durations=[Fraction(d) for d in row[f"{voice}_durations"]],
+        levels=row[f"{voice}_pitch_levels"], metre=tuple(frame["metre"]))
+        for voice in ("cs", "cs2") if row.get(f"{voice}_pitch_levels"))
 
 
 def _device_key(row: dict, *, frame: dict, device: str | None) -> tuple:

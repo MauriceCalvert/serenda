@@ -89,7 +89,7 @@ def _layer_manifest(*, source: Path, snapshot: Path) -> dict:
 def run_layered_sweep(
     *, mode: str, length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
     tempo: int, out: Path, workers: int, log_file: Path | None,
-    max_units: int, setup_logging: bool = True,
+    max_units: int, setup_logging: bool = True, develop_phrasing: bool = True,
 ) -> None:
     """Try CS2 against each eligible frozen pair and save each result immediately."""
     assert 1 <= length_bars <= MAX_SUBJECT_BARS, f"layered frame has {length_bars} bars; expected one or two"
@@ -112,7 +112,7 @@ def run_layered_sweep(
 
     task = partial(layer_one, length_bars=length_bars, metre=metre, harmonic_rhythm=harmonic_rhythm,
                    distances=LAYERED_DISTANCES, limit=LAYERED_DRAW_LIMIT, restrike_max=cap, price_shadow=True,
-                   checkpoints=frame_out / CANDIDATE_DIR, tempo=tempo)
+                   checkpoints=frame_out / CANDIDATE_DIR, tempo=tempo, develop_phrasing=develop_phrasing)
     if not record.exists():
         rewrite(0, [], [])
     count, _, failed, starved = run_pool(

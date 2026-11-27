@@ -85,7 +85,7 @@ def run_campaign(
     *, configs: list[dict], out: Path, tempo: int, workers: int,
     log_file: Path | None, max_units: int,
     seeds: int = 0, seed_base: int = 0, skeletons: bool = True,
-    min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start,
+    min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start, develop_phrasing: bool = True,
 ) -> None:
     """Share unmetered candidates across frames and continue after a frame failure."""
     assert configs, "run_campaign needs at least one frame config"
@@ -110,7 +110,7 @@ def run_campaign(
                 tempo=tempo, out=sub, workers=workers, log_file=log_file,
                 skeletons=skeletons, max_units=max_units,
                 setup_logging=False, voice_count=voices, invertible=invertible, stage_one_cache=cache,
-                stage_one_path=out / "unmetered", min_notes=min_notes,
+                stage_one_path=out / "unmetered", min_notes=min_notes, develop_phrasing=develop_phrasing,
             )
         except Exception:
             _logger.exception("frame %s failed; continuing with remaining frames", frame_name(cfg))

@@ -92,6 +92,7 @@ def main() -> None:
             configs=plan.configs, out=run, tempo=plan.tempo,
             workers=args.workers, log_file=args.log_file or run / "sweep.log", max_units=plan.max_units,
             seeds=plan.seeds, seed_base=plan.seed_base, skeletons=plan.skeletons, min_notes=plan.min_notes,
+            develop_phrasing=plan.develop_phrasing,
         )
     print(f"Run time {time.perf_counter() - start:.1f} s")
 

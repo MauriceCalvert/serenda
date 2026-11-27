@@ -61,6 +61,7 @@ def search_one(
     seed: int, unit: SweepUnit | MappedUnit, *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str, restrike_max: int | None,
     invertible: bool = True, checkpoints: Path | None = None, tempo: int = 110,
+    develop_phrasing: bool = True,
 ) -> UnitResult:
     """Build the genre-free frame for one sweep unit and run its search (process-pool
     task; the brief builds inside the worker). *unit* is
@@ -81,6 +82,7 @@ def search_one(
         brief=brief, seed=seed, restrike_max=restrike_max,
         harmonic_slots=list(skeleton) if skeleton is not None else None,
         subjects=unit[3] if len(unit) == 4 else None, checkpoints=checkpoints, tempo=tempo,
+        develop_phrasing=develop_phrasing,
     )
 
 
@@ -88,7 +90,7 @@ def layer_one(
     seed: int, row: dict, *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
     distances: tuple[int, int], limit: int, restrike_max: int | None, price_shadow: bool,
-    checkpoints: Path | None = None, tempo: int = 110,
+    checkpoints: Path | None = None, tempo: int = 110, develop_phrasing: bool = False,
 ) -> UnitResult:
     """Layer CS2 onto one committed S+CS1 survivor and gate the resulting triples (the
     3-voice sinfonia sweep's per-unit task, design S8). *row* is a committed 2-voice
@@ -127,7 +129,8 @@ def layer_one(
     )
     skeleton: list[str] = [str(x) for x in row["harmonic_skeleton"]]
     draw = partial(layer_cs2_on_survivor, brief=brief, subject=subject, cs1=cs1, skeleton=skeleton,
-                   distances=distances, seed=seed, limit=limit, restrike_max=restrike_max, price_shadow=price_shadow)
+                   distances=distances, seed=seed, limit=limit, restrike_max=restrike_max, price_shadow=price_shadow,
+                   develop_phrasing=develop_phrasing)
     accept = partial(_accepted_batch, brief=brief, seed=seed, skeleton=skeleton, restrike_max=restrike_max)
     if checkpoints is not None:
         return _checkpoint_layer(row=row, brief=brief, paths=checkpoints, tempo=tempo, draw=draw, accept=accept)

@@ -85,7 +85,8 @@ def prepare_stage_one(*, seeds: list[int], units: list[SweepUnit], cache: StageO
 
 
 def map_units(*, seeds: list[int], units: list[SweepUnit], cache: StageOneCache,
-              metre: tuple[int, int], bars: int, limit: int) -> tuple[list[int], list[MappedUnit], list[tuple[str, int, int]]]:
+              metre: tuple[int, int], bars: int, limit: int, develop_phrasing: bool = True,
+              ) -> tuple[list[int], list[MappedUnit], list[tuple[str, int, int]]]:
     """Assign only the successful, compatible candidates to this frame."""
     mapped_seeds: list[int] = []
     mapped_units: list[MappedUnit] = []
@@ -96,7 +97,8 @@ def map_units(*, seeds: list[int], units: list[SweepUnit], cache: StageOneCache,
         if isinstance(result, StageOneFailure):
             failed.append((mode, opening, seed))
             continue
-        subjects: list[Subject] = mapped_subjects(result, metre=metre, bars=bars, limit=limit, seen=seen)
+        subjects: list[Subject] = mapped_subjects(result, metre=metre, bars=bars, limit=limit, seen=seen,
+                                                 develop_phrasing=develop_phrasing)
         mapped_seeds.append(seed)
         mapped_units.append((mode, opening, skeleton, subjects))
     return mapped_seeds, mapped_units, failed

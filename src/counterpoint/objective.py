@@ -14,13 +14,16 @@ path and its A/B switch are retired). It names the concept generically so caller
 bind to the objective's internal module.
 """
 
+from ortools.sat.python import cp_model
+
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel
 from counterpoint.objective_attack import add_attack_objective
 from counterpoint.vertical import Verticals
 
 
-def add_objective(gm: GridModel, vt: Verticals, md: Melodic) -> None:
+def add_objective(gm: GridModel, vt: Verticals, md: Melodic,
+                  extra_terms: tuple[cp_model.LinearExpr, ...] = ()) -> None:
     """Attach the maximised preference objective: the per-attack melodic terms (profiled
     soprano vs bass) plus the duet terms (contrary, suspension, per-attack imperfect)."""
-    add_attack_objective(gm=gm, vt=vt, md=md)
+    add_attack_objective(gm=gm, vt=vt, md=md, extra_terms=extra_terms)

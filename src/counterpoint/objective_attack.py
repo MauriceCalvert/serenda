@@ -65,13 +65,14 @@ def attack_melodic_terms(gm: GridModel, md: Melodic) -> list[cp_model.LinearExpr
     return terms
 
 
-def add_attack_objective(gm: GridModel, vt: Verticals, md: Melodic) -> None:
+def add_attack_objective(gm: GridModel, vt: Verticals, md: Melodic,
+                         extra_terms: tuple[cp_model.LinearExpr, ...] = ()) -> None:
     """Attach the per-attack maximised objective: per-voice melodic terms (profiled soprano vs
     bass) plus the 2-voice S+CS1 duet terms (contrary, suspension, per-attack imperfect; no
     dovetail)."""
     terms: list[cp_model.LinearExpr] = attack_melodic_terms(gm=gm, md=md)
     terms.extend(duet_attack_terms(gm=gm, vt=vt, md=md))
-    gm.model.maximize(sum(terms))
+    gm.model.maximize(sum(terms) + sum(extra_terms))
 
 
 def _voice_terms(gm: GridModel, md: Melodic, v: int) -> list[cp_model.LinearExpr]:

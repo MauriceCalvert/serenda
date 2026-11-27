@@ -49,7 +49,7 @@ class ConstructedLine:
 
 def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int], table: CsFigureTable,
                            rng: random.Random, attempts: int, restrike_max: int | None,
-                           close_chords: frozenset[frozenset[int]]) -> ConstructedLine | None:
+                           close_chords: frozenset[frozenset[int]], echo_cells: bool = False) -> ConstructedLine | None:
     """One countersubject for *subject*, landing on one of *arrival_degrees* (the final slot's chord) so that its
     last note and the subject's are two different notes of one of *close_chords* (law_close), with at most
     *restrike_max* re-strikes (None: uncapped), or None when no draft places and verifies in *attempts* draws."""
@@ -59,7 +59,8 @@ def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int],
     tones = subject_tones(subject)
     for _ in range(attempts):
         beats = draw_rhythm(subject_durations=subject.durations, metre=subject.metre, n_bars=int(bars),
-                            table=table, rng=rng)
+                            table=table, rng=rng, echo_cells=echo_cells,
+                            avoid=(subject.durations,) if echo_cells else ())
         span_windows: tuple[SpanWindow, ...] = draw_span_windows(
             rng=rng, n_bars=int(bars), bar=Fraction(*subject.metre),
             onsets=[CELL * onset for beat in beats for onset in beat.onsets])

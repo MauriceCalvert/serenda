@@ -87,7 +87,7 @@ def run_search(
     voice_count: int = 2,
     invertible: bool = True,
     stage_one_cache: StageOneCache | None = None, stage_one_path: Path | None = None,
-    min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start,
+    min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start, develop_phrasing: bool = True,
 ) -> None:
     """Map unmetered candidates and certify one frame using resumable workers."""
     assert invertible or voice_count == 2, (
@@ -98,10 +98,11 @@ def run_search(
             mode=mode, length_bars=length_bars, metre=metre,
             harmonic_rhythm=harmonic_rhythm, tempo=tempo, out=out,
             workers=workers, log_file=log_file, max_units=max_units,
-            setup_logging=setup_logging,
+            setup_logging=setup_logging, develop_phrasing=develop_phrasing,
         )
         return
-    assert eligible_frames(metre=metre, bars=length_bars, harmonic_rhythm=harmonic_rhythm, invertible=invertible), (
+    assert eligible_frames(metre=metre, bars=length_bars, harmonic_rhythm=harmonic_rhythm,
+                           invertible=invertible, develop_phrasing=develop_phrasing), (
         f"frame {metre} in {length_bars} bars cannot carry this subject sweep")
     if setup_logging:
         configure_logging(log_file=log_file)
@@ -115,7 +116,7 @@ def run_search(
                       checkpoints=stage_one_path, min_notes=min_notes)
     mapped_seeds, mapped_units, stage_one_failed = map_units(
         seeds=unit_seeds, units=unit_args, cache=cache, metre=metre, bars=length_bars,
-        limit=COMPLEX_SUBJECTS_PER_UNIT)
+        limit=COMPLEX_SUBJECTS_PER_UNIT, develop_phrasing=develop_phrasing)
     out.mkdir(parents=True, exist_ok=True)
     record_path = out / SWEEP_RECORD
     frame: dict = {
@@ -139,7 +140,8 @@ def run_search(
 
     task = partial(search_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm, invertible=invertible,
-                   restrike_max=restrike_max, checkpoints=out / CANDIDATE_DIR, tempo=tempo)
+                   restrike_max=restrike_max, checkpoints=out / CANDIDATE_DIR, tempo=tempo,
+                   develop_phrasing=develop_phrasing)
     if not record_path.exists():
         _rewrite(0, [], [])
     pairs_collected, _, failed_units, starved_units = run_pool(

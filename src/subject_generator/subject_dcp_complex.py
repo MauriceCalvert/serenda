@@ -27,19 +27,20 @@ class _Fill:
     modes: tuple[str, ...]
     arrival_degrees: frozenset[int]
     restrike_max: int | None
+    develop_phrasing: bool
 
 
 def iter_complex_pair_draws(
     *, brief: ResolvedBrief, seed: int, slots: tuple[HarmonicSlot, ...],
     ranges: dict[int, tuple[int, int]], modes: tuple[str, ...], arrival_degrees: frozenset[int],
-    restrike_max: int | None, subjects: list[Subject] | None,
+    restrike_max: int | None, subjects: list[Subject] | None, develop_phrasing: bool = False,
 ) -> Iterator[tuple[Subject, PairDraw]]:
     """Expose each candidate and its deferred solve so a resume can skip it."""
     if subjects is None:
         pool = search_subjects(key=brief.home_key, opening_degree=brief.opening_degree, seed=seed)
         subjects = mapped_subjects(pool, metre=brief.metre, bars=brief.subject_length_bars,
-                                   limit=COMPLEX_SUBJECTS_PER_UNIT)
-    fill = _Fill(brief, slots, ranges, modes, arrival_degrees, restrike_max)
+                                   limit=COMPLEX_SUBJECTS_PER_UNIT, develop_phrasing=develop_phrasing)
+    fill = _Fill(brief, slots, ranges, modes, arrival_degrees, restrike_max, develop_phrasing)
     for subject in subjects:
         yield subject, partial(_fill_subject, subject=subject, fill=fill)
 
@@ -72,5 +73,5 @@ def _frozen_frame(*, subject: Subject, fill: _Fill) -> SolveFrame:
     window = frozen_window(subject.durations)
     return SolveFrame(
         metre=fill.brief.metre, window=window, slots=fill.slots, voice_ranges=fill.ranges,
-        n_bars=fill.brief.subject_length_bars,
+        n_bars=fill.brief.subject_length_bars, develop_countersubject=fill.develop_phrasing,
         voice_max_cells={VOICE_SUBJECT: close_cap_cells(window=window, close=max(subject.durations))})

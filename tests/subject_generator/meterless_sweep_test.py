@@ -1,4 +1,5 @@
 """Falsifiers for subject legality, metre mapping and resumable checkpoints."""
+import json
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
@@ -59,15 +60,28 @@ def check_spelled_intervals_require_immediate_recovery(
 
 def check_mapping_accent_and_barline() -> None:
     strong = (_SEMIQUAVER, _SEMIQUAVER, _QUAVER, _CROTCHET)
-    weak = (_QUAVER, _QUAVER, _QUAVER, _QUAVER)
+    late_beat = (_QUAVER,) * 4
+    offbeat = (_QUAVER, _QUAVER, Fraction(3, 16), _SEMIQUAVER)
     tied = (Fraction(3, 4), Fraction(1, 2), _CROTCHET, Fraction(1, 2))
     assert fits_frame(strong, metre=(2, 8), bars=2)
-    assert not fits_frame(weak, metre=(2, 8), bars=2)
+    assert fits_frame(late_beat, metre=(2, 8), bars=2)
+    assert not fits_frame(late_beat, metre=(2, 8), bars=2, develop_phrasing=False)
+    assert not fits_frame(offbeat, metre=(2, 8), bars=2)
     assert not fits_frame(tied, metre=(4, 4), bars=2)
     assert not fits_frame((_QUAVER,) * 8 + (Fraction(1, 2),), metre=(2, 4), bars=3)
     frames = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True)
     assert {bars * Fraction(*metre) / QUARTER for metre, bars in frames} == set(QUARTER_COUNTS)
-    assert ((2, 4), 1) not in frames
+    assert ((2, 4), 1) in frames
+    legacy = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True,
+                             develop_phrasing=False)
+    assert ((2, 4), 1) not in legacy
+
+
+def check_a_well_aligned_subject_can_close_on_a_quarter_or_a_minim() -> None:
+    pool = search_subjects(key="Am", opening_degree=1, seed=0, min_notes=7)
+    subjects = mapped_subjects(pool, metre=(4, 4), bars=1, limit=12)
+    assert {s.durations[-1] for s in subjects} == {_CROTCHET, Fraction(1, 2)}
+    assert all(len(s.durations) >= 7 for s in subjects)
 
 
 def check_the_densest_short_subject_can_close_on_a_strong_beat() -> None:
@@ -231,3 +245,8 @@ def check_run_directories_are_unique_and_reopen_the_saved_plan(tmp_path: Path) -
     first = open_sweep(root=tmp_path, plan=plan)
     second = open_sweep(root=tmp_path, plan=plan)
     assert first != second and resume_sweep(first) == resume_sweep(second) == plan
+    legacy = second / "run.json"
+    payload = json.loads(legacy.read_text(encoding="utf-8"))
+    del payload["develop_phrasing"]
+    legacy.write_text(json.dumps(payload), encoding="utf-8")
+    assert resume_sweep(second) == replace(plan, develop_phrasing=False)
