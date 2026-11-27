@@ -57,8 +57,13 @@ def clean_at_every_attack(events: list[NoteEvent]) -> bool:
 
 
 def has_shaped_ending(events: list[NoteEvent], *, last_bar: Fraction, bar: Fraction) -> bool:
-    """A partial final bar must do more than hold a single new sonority."""
-    if max(ev.onset + ev.duration for ev in events) == last_bar + bar:
+    """Close together, with real movement in any partial final bar."""
+    releases = {ev.channel: ev.onset + ev.duration for ev in
+                sorted(events, key=lambda note: note.onset + note.duration)}
+    final_releases = set(releases.values())
+    if len(final_releases) != 1:
+        return False
+    if last_bar + bar in final_releases:
         return True
     return len({ev.onset for ev in events if ev.onset >= last_bar}) >= _MIN_TAIL_ATTACK_TIMES
 

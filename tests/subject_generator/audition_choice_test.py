@@ -63,6 +63,14 @@ def check_stretto_cannot_leave_a_single_held_dyad_in_a_partial_bar() -> None:
     assert has_shaped_ending(start + [ev._replace(duration=bar) for ev in tail], last_bar=bar, bar=bar)
 
 
+def check_stretto_cannot_end_with_one_voice_after_the_other_releases() -> None:
+    bar = Fraction(1)
+    half = Fraction(1, 2)
+    first = NoteEvent(Fraction(0), bar, 60, 0, 70)
+    tail = [NoteEvent(bar, half, 64, 1, 70), NoteEvent(bar + half, half, 67, 1, 70)]
+    assert not has_shaped_ending([first, *tail], last_bar=bar, bar=bar)
+
+
 def check_audition_rejects_a_constant_pulse_and_a_straight_contour() -> None:
     cs = {"cs_degrees": [1, 2, 3, 2], "cs_durations": ["1/8", "1/8", "1/8", "1/4"],
           "cs_pitch_levels": [0, 1, 2, 1]}
