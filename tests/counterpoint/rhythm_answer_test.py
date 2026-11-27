@@ -54,6 +54,19 @@ def check_an_answering_cell_can_return_without_copying_the_subject() -> None:
         assert durations[-1] == _SUBJECT[-1]
 
 
+def check_a_fine_subject_or_cs1_in_duple_metre_uses_the_fine_grid() -> None:
+    unit = Fraction(1, 32)
+    close = Fraction(1, 4)
+    fine = (unit, close - unit, close)
+    coarse = (close, close)
+    window = DurationWindow(longest=close, ratiospan=unit / close)
+    for subject, avoid in ((fine, ()), (coarse, fine)):
+        out = countersubject_durations(subject_durations=subject, metre=(2, 4), n_bars=1,
+                                       budget=2 * close, window=window, rng=random.Random(1), avoid=avoid)
+        assert sum(out) == 2 * close and out[-1] == close
+        assert all(not value % unit for value in out)
+
+
 def check_a_non_crotchet_beat_keeps_the_pooled_draw() -> None:
     """6/8 has no mined table: the pooled per-note draw (rhythm_draw) still serves an imported subject there."""
     window = DurationWindow(longest=Fraction(3, 4), ratiospan=Fraction(1, 12))

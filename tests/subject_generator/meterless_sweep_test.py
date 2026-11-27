@@ -12,7 +12,7 @@ from common.domain import Subject
 from counterpoint.subject_accent_preference import accent_cost
 from counterpoint.subject_search_melody import intervals_legal, outlines_harmony, spell_melody
 from counterpoint.subject_search_meterless import search_subjects
-from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COUNTS
+from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COUNTS, frozen_window
 from midi.subject_sweep_register import subject_solo_events
 from subject_generator.subject_dcp_certify import DcpCertification
 from subject_generator.subject_dcp_mapping import eligible_frames, fits_frame, mapped_subjects
@@ -89,6 +89,12 @@ def check_the_densest_short_subject_can_close_on_a_strong_beat() -> None:
     rhythm = (demisemiquaver,) * 8 + (_QUAVER, _QUAVER)
     assert len(rhythm) == 10 and sum(rhythm) == 2 * QUARTER
     assert fits_frame(rhythm, metre=(4, 16), bars=2)
+
+
+def check_metric_subdivisions_refine_the_solver_even_when_notes_are_coarser() -> None:
+    rhythm = (_SEMIQUAVER,) * 8
+    assert frozen_window(rhythm, metre=(4, 16)).unit == Fraction(1, 32)
+    assert frozen_window(rhythm, metre=(2, 8)).unit == _SEMIQUAVER
 
 
 def check_short_frame_can_pair_on_the_refined_grid() -> None:

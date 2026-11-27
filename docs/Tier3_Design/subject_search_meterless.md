@@ -22,6 +22,8 @@ or a crotchet on beat 4. Limited batches alternate closing values within each
 note count. Both voices strike the closing sonority together.
 A two-quarter subject can close on the second downbeat of two 2/8 bars.
 Two 4/16 bars offer an additional accent for dense subjects in that span.
+The counterpoint grid also covers the metric subdivisions of the frame when
+the frozen subject uses longer note values.
 Each exact frozen line is tried once per eligible frame, and the existing
 countersubject and stretto certification gates use that frame's accents.
 The counterpoint preference counts bare fifths and favours thirds, sixths and
@@ -29,8 +31,8 @@ octaves on strong beats. It can price any realised stack. The current solver
 fills CS1 and can layer CS2 over a frozen pair. In quarter-note beat frames,
 a countersubject can bring back an early multi-attack cell where the mined
 patterns permit it and the other voices leave room for it. The solver favours
-a return of its melodic intervals. Frames with another beat width retain their
-existing pooled rhythm draw.
+a return of its melodic intervals. Frames with another beat width or attacks finer than the mined grid use the
+pooled rhythm draw.
 
 The first non-zero motion selects the starting register. The tonic references
 are C4 and A3 for rising subjects, C5 and A4 for falling subjects. Dominant

@@ -70,7 +70,7 @@ def collect_complex_pairs(
 
 
 def _frozen_frame(*, subject: Subject, fill: _Fill) -> SolveFrame:
-    window = frozen_window(subject.durations)
+    window = frozen_window(subject.durations, metre=fill.brief.metre)
     return SolveFrame(
         metre=fill.brief.metre, window=window, slots=fill.slots, voice_ranges=fill.ranges,
         n_bars=fill.brief.subject_length_bars, develop_countersubject=fill.develop_phrasing,

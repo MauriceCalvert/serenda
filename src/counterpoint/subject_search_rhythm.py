@@ -5,6 +5,7 @@ from random import Random
 
 from common.constants import QUARTERS_PER_WHOLE, SUBJECT_SWEEP_NOTE_COUNTS
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, DurationWindow, default_window
+from theory.metre_beats import subdivision_length
 
 QUARTER: Fraction = Fraction(1, QUARTERS_PER_WHOLE)
 NOTE_COUNTS: range = SUBJECT_SWEEP_NOTE_COUNTS
@@ -18,10 +19,10 @@ def search_grid(*, count: int, span: Fraction) -> Fraction:
     return unit if count * unit <= span else unit / _FINE_GRID_DIVISOR
 
 
-def frozen_window(*lines: tuple[Fraction, ...] | list[Fraction]) -> DurationWindow:
-    """Choose the grid and sustain ceiling that can carry the frozen lines."""
+def frozen_window(*lines: tuple[Fraction, ...] | list[Fraction], metre: tuple[int, int]) -> DurationWindow:
+    """Carry the frozen lines and the frame metric sampling grid."""
     base = default_window()
-    unit = base.unit
+    unit = min(base.unit, Fraction(subdivision_length(metre=metre)))
     values = [value for line in lines for value in line]
     if any(value % unit for value in values):
         unit /= _FINE_GRID_DIVISOR

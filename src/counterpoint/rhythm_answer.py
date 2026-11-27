@@ -29,9 +29,10 @@ def countersubject_durations(*, subject_durations: tuple[Fraction, ...] | list[F
                              n_bars: int, budget: Fraction, window: DurationWindow, rng: random.Random,
                              avoid: tuple[Fraction, ...] = (), echo_cells: bool = False) -> list[Fraction]:
     """A solved countersubject's rhythm: on a crotchet beat the ANSWERING draw (module docstring), keeping clear of
-    *avoid* (CS1's durations, for CS2) too; on any other beat the pooled note-value draw over *budget* in *window*,
+    *avoid* (CS1's durations, for CS2) too. Other beat widths and finer onsets use the pooled note values in *window*,
     closing with the subject's last value."""
-    if metre[1] != _CROTCHET:
+    on_mined_grid = all(not value % CELL for line in (subject_durations, avoid) for value in line)
+    if metre[1] != _CROTCHET or not on_mined_grid:
         return draw_closing_durations(rng=rng, budget=budget, window=window, note_value_share=CS_NOTE_VALUE_SHARE,
                                       close=subject_durations[-1])
     return answering_durations(subject_durations=subject_durations, metre=metre, n_bars=n_bars, rng=rng,
