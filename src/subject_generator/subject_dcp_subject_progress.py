@@ -14,6 +14,7 @@ from midi.subject_sweep_register import subject_solo_events
 from midi.subject_writer_midi import write_event_midi
 from subject_generator.subject_dcp_accent import pair_accent_cost
 from subject_generator.subject_dcp_complex import PairDraw
+from subject_generator.subject_dcp_filter_report import PAIR_FILTER_RESULTS, log_rejections
 from subject_generator.subject_dcp_report_survivor import emit_survivor
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
@@ -44,7 +45,8 @@ def _solo_row(subject: Subject) -> dict:
 
 
 def _write_receipt(*, subject: Subject, path: Path, picked: list[DcpSubjectResult],
-                   pairs: int, tempo: int, context: str, solo: bool = False) -> None:
+                   pairs: int, tempo: int, context: str, solo: bool = False,
+                   diagnostics: list[dict[str, bool]] | None = None) -> None:
     stem = candidate_stem(subject, context=context)
     receipt = path / (f"{stem}.yaml" if picked or solo else f"{stem}.done")
     lines = [f"pairs_collected: {pairs}"]
@@ -59,6 +61,8 @@ def _write_receipt(*, subject: Subject, path: Path, picked: list[DcpSubjectResul
         emit_survivor(lines=lines, result=result, stem=combination, include_legacy_score=False)
         lines.append(f"    strong_beat_bare_fifths: {fifths}")
         lines.append(f"    strong_beat_preferred_intervals: {-preferred}")
+    if diagnostics is not None:
+        lines.extend(yaml.safe_dump({PAIR_FILTER_RESULTS: diagnostics}).splitlines())
     if solo:
         lines.extend(yaml.safe_dump({"subject": _solo_row(subject)}).splitlines())
     with TemporaryDirectory(dir=path) as tmp:
@@ -78,9 +82,22 @@ def _receipt_path(path: Path, stem: str) -> Path:
     return success if success.is_file() else path / f"{stem}.done"
 
 
+def _evaluate_draw(
+    pairs: list[GeneratedSubjectPair], *, accept: Callable[..., list[DcpSubjectResult]],
+    start: int, stem: str, diagnose: bool,
+) -> tuple[list[DcpSubjectResult], list[dict[str, bool]] | None]:
+    if not diagnose:
+        return accept(pairs, start=start), None
+    diagnostics: list[dict[str, bool]] = []
+    accepted = accept(pairs, start=start, diagnostics=diagnostics)
+    log_rejections(stem, diagnostics)
+    return accepted, diagnostics
+
+
 def run_subject_draws(
     *, draws: Iterator[tuple[Subject, PairDraw]], path: Path, brief: ResolvedBrief,
     seed: int, tempo: int, accept: Callable[..., list[DcpSubjectResult]], context: str = "", solo: bool = False,
+    diagnose: bool = False,
 ) -> tuple[int, int]:
     """A YAML receipt is the commit marker, written after its MIDI when accepted."""
     path.mkdir(parents=True, exist_ok=True)
@@ -99,8 +116,10 @@ def run_subject_draws(
                 accepted_count += len(data["combinations"])
                 continue
             pairs: list[GeneratedSubjectPair] = draw()
-            accepted = accept(pairs, start=pair_count)
-            _write_receipt(subject=subject, path=path, picked=accepted, pairs=len(pairs), tempo=tempo, context=context, solo=solo)
+            accepted, diagnostics = _evaluate_draw(
+                pairs, accept=accept, start=pair_count, stem=stem, diagnose=diagnose)
+            _write_receipt(subject=subject, path=path, picked=accepted, pairs=len(pairs), tempo=tempo,
+                           context=context, solo=solo, diagnostics=diagnostics)
             pair_count += len(pairs)
             accepted_count += len(accepted)
         except Exception as exc:

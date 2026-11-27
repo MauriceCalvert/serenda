@@ -16,6 +16,9 @@ from subject_generator.subject_dcp_stage_one import StageOneCache
 
 from subject_generator.subject_dcp_frame import frame_dirname
 from subject_generator.subject_dcp_pool import configure_logging
+from subject_generator.subject_dcp_filter_report import log_filter_counts
+from subject_generator.subject_dcp_filters import needs_cs
+from subject_generator.subject_dcp_sweep_records import CANDIDATE_DIR
 from subject_generator.subject_dcp_run import run_search
 
 __all__ = ["frame_dirname", "load_frame_configs", "run_campaign"]
@@ -83,6 +86,12 @@ def frame_name(config: dict) -> str:
                          invertible=config.get("invertible", True))
 
 
+def _log_campaign_filters(groups: dict[tuple[tuple[str, int], ...], list[Path]]) -> None:
+    for criteria, paths in groups.items():
+        if len(paths) > 1:
+            log_filter_counts(frames=paths, filters=dict(criteria), label=f"campaign ({len(paths)} frames)")
+
+
 def run_campaign(
     *, configs: list[dict], out: Path, tempo: int, workers: int,
     log_file: Path | None, max_units: int,
@@ -97,6 +106,7 @@ def run_campaign(
     names = [frame_name(cfg) for cfg in configs]
     assert len(names) == len(set(names)), "duplicate frame in sweep plan; combine its modes in one frame"
     failed: list[str] = []
+    diagnostic_groups: dict[tuple[tuple[str, int], ...], list[Path]] = {}
     for i, cfg in enumerate(configs, start=1):
         metre: tuple[int, int] = tuple(cfg["metre"])
         bars: int = int(cfg["bars"])
@@ -105,6 +115,9 @@ def run_campaign(
         voices: int = int(cfg.get("voices", _DEFAULT_VOICES))
         invertible: bool = cfg.get("invertible", True)   # a boolean: load_frame_configs checked it
         sub = out if voices == 3 else out / frame_name(cfg)
+        filters = cfg.get("filters") or {}
+        if voices == 2 and needs_cs(filters):
+            diagnostic_groups.setdefault(tuple(sorted(filters.items())), []).append(sub / CANDIDATE_DIR)
         _logger.info("=== CAMPAIGN frame %d/%d: %s ===", i, len(configs), frame_name(cfg))
         try:  # lawcheck: L001 an independent frame failure must not discard or prevent the remaining frames
             with (nullcontext() if frame_watcher is None else frame_watcher(sub)):
@@ -120,6 +133,7 @@ def run_campaign(
         except Exception:
             _logger.exception("frame %s failed; continuing with remaining frames", frame_name(cfg))
             failed.append(frame_name(cfg))
+    _log_campaign_filters(diagnostic_groups)
     _logger.info("=== CAMPAIGN finished: %d frame(s) under %s ===",
                  len(configs), out)
     assert not failed, f"{len(failed)} sweep frame(s) failed after continuation: {', '.join(failed)}"

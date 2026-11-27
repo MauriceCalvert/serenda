@@ -23,6 +23,8 @@ from subject_generator.subject_dcp_pool import (
     enumerate_sweep_skeletons,
     search_one,
 )
+from subject_generator.subject_dcp_filter_report import log_filter_counts
+from subject_generator.subject_dcp_filters import needs_cs
 from subject_generator.subject_dcp_sweep_records import CANDIDATE_DIR, SWEEP_RECORD, record_progress
 from subject_generator.subject_dcp_provenance import sweep_subject_source
 from subject_generator.subject_dcp_stream import run_pool, settle_failed_units
@@ -153,6 +155,8 @@ def run_search(
         task=task, workers=workers, log_file=log_file, on_progress=_rewrite,
     )
     _logger.info("Stage 2: %d pairs checked in %s", pairs_collected, out)
+    if filters and needs_cs(filters):
+        log_filter_counts(frames=(out / CANDIDATE_DIR,), filters=filters, label=out.name)
     # A crashed unit is recorded (failed_units) and the partial results ARE written. One a
     # MemoryError killed twice is logged and the sweep completes; any other crash fails non-zero
     # so a batch never mistakes a faulted sweep for a finished one (never swallowed).

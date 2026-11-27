@@ -65,12 +65,28 @@ def layer_distances(filters: dict[str, int]) -> tuple[int, ...]:
                  if interval in allowed and (interval != octave or not filters.get("nooctave")))
 
 
+def pair_filter_order(filters: dict[str, int]) -> tuple[str, ...]:
+    return tuple(name for name in ("double", "triple", "octave", "nooctave", "tenth", "twelfth",
+                                    "stretto", "mirror") if filters.get(name))
+
+
+def pair_filter_results(*, pair: GeneratedSubjectPair, filters: dict[str, int],
+                        intervals: set[int], double_intervals: set[int] | None = None) -> dict[str, bool]:
+    duo = intervals if double_intervals is None else double_intervals
+    checks = {
+        "double": bool(duo),
+        "triple": bool(intervals),
+        "octave": _INTERVALS["octave"] in intervals,
+        "nooctave": _INTERVALS["octave"] not in intervals,
+        "tenth": _INTERVALS["tenth"] in intervals,
+        "twelfth": _INTERVALS["twelfth"] in intervals,
+        "stretto": len(pair.stretto_offsets) >= filters.get("stretto", 0),
+        "mirror": len(pair.inversion_stretto_offsets) >= filters.get("mirror", 0),
+    }
+    return {name: checks[name] for name in pair_filter_order(filters)}
+
+
 def matches(*, pair: GeneratedSubjectPair, filters: dict[str, int],
             intervals: set[int], double_intervals: set[int] | None = None) -> bool:
-    duo = intervals if double_intervals is None else double_intervals
-    return ((not filters.get("double") or bool(duo))
-            and (not filters.get("triple") or bool(intervals))
-            and required_intervals(filters) <= intervals
-            and not (filters.get("nooctave") and _INTERVALS["octave"] in intervals)
-            and len(pair.stretto_offsets) >= filters.get("stretto", 0)
-            and len(pair.inversion_stretto_offsets) >= filters.get("mirror", 0))
+    return all(pair_filter_results(pair=pair, filters=filters, intervals=intervals,
+                                   double_intervals=double_intervals).values())

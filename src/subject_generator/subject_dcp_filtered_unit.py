@@ -10,7 +10,8 @@ from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from counterpoint.solve_layered import FrozenVoice
 from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor, sweep_pair_draws
 from subject_generator.subject_dcp_complex import PairDraw
-from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, layer_distances, matches, needs_cs, required_clean_exchanges, required_intervals
+from subject_generator.subject_dcp_filter_report import CS2_PITCH_VARIETY, PAIR_CERTIFICATION
+from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, layer_distances, matches, needs_cs, pair_filter_results, required_clean_exchanges, required_intervals
 from subject_generator.subject_dcp_strict_result import strict_result
 from subject_generator.subject_dcp_pitch_variety import varied_pitches
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
@@ -63,26 +64,33 @@ def _qualifying_pairs(draw: PairDraw, search: _Search) -> list[GeneratedSubjectP
             for triple in _layer(pair, search)]
 
 
-def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search) -> list[DcpSubjectResult]:
+def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search,
+            diagnostics: list[dict[str, bool]]) -> list[DcpSubjectResult]:
     accepted: list[DcpSubjectResult] = []
     for ordinal, pair in enumerate(pairs, start=start):
-        if pair.cs2_degrees is not None and not varied_pitches(
-                degrees=pair.cs2_degrees,
-                key=pair.home_key, alterations=pair.cs2_alteration):
-            continue
+        checks: dict[str, bool] = {}
+        diagnostics.append(checks)
+        if search.filters.get("cs2"):
+            checks[CS2_PITCH_VARIETY] = pair.cs2_degrees is not None and varied_pitches(
+                degrees=pair.cs2_degrees, key=pair.home_key, alterations=pair.cs2_alteration)
+            if not checks[CS2_PITCH_VARIETY]:
+                continue
         result = evaluate_pair(pair=pair, brief=search.brief, seed=search.seed,
                                restrike_max=search.restrike_max, fresh=True)
+        checks[PAIR_CERTIFICATION] = result is not None
         if result is None:
             continue
         if search.filters.get(CLEAN_COUNTERPOINT):
             result = strict_result(result)
+            checks[CLEAN_COUNTERPOINT] = result is not None
             if result is None:
                 continue
         intervals = set(result.pair.invertible_at)
         for profile in (result.triple_profiles or {}).values():
             intervals.intersection_update(profile.distances)
-        if matches(pair=result.pair, filters=search.filters, intervals=intervals,
-                   double_intervals=set(result.pair.invertible_at)):
+        checks.update(pair_filter_results(pair=result.pair, filters=search.filters, intervals=intervals,
+                                          double_intervals=set(result.pair.invertible_at)))
+        if all(checks.values()):
             accepted.append(replace(result, ordinal=ordinal, skeleton=tuple(search.skeleton)))
     return accepted
 
@@ -103,7 +111,7 @@ def search_filtered(*, brief: ResolvedBrief, seed: int, restrike_max: int | None
         clean_counterpoint=bool(filters.get(CLEAN_COUNTERPOINT)), clean_exchanges=required_clean_exchanges(filters))
     search = _Search(brief, seed, restrike_max, harmonies, filters, develop_phrasing)
     pairs, _ = run_subject_draws(draws=((s, partial(_qualifying_pairs, d, search)) for s, d in draws),
-        path=path, brief=brief, seed=seed, tempo=tempo, accept=partial(_accept, search=search))
+        path=path, brief=brief, seed=seed, tempo=tempo, accept=partial(_accept, search=search), diagnose=True)
     return pairs, []
 
 

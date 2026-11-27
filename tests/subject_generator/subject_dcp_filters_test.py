@@ -8,12 +8,27 @@ import yaml
 
 from counterpoint.subject_search_meterless import search_subjects
 from subject_generator.subject_dcp_brief import build_search_brief
+from subject_generator.subject_dcp_filter_report import filter_counts
 from subject_generator.subject_dcp_filtered_unit import search_filtered
 from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, filters_of, layer_distances, matches, required_clean_exchanges, tonal_match
 from subject_generator.subject_dcp_mapping import mapped_subjects
 from subject_generator.subject_dcp_stage_one import map_units
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from tools.dcp_subject_search import _build_parser, _open_run
+
+
+def check_filter_counts_keep_independent_passes_and_unassessed_pairs_separate() -> None:
+    order = ("pair_certification", "tenth", "mirror")
+    rows = [
+        {"pair_certification": False},
+        {"pair_certification": True, "tenth": False, "mirror": True},
+        {"pair_certification": True, "tenth": True, "mirror": False},
+    ]
+    assert filter_counts(order, rows) == {
+        "pair_certification": {"alone": 2, "evaluated": 3, "cumulative": 2},
+        "tenth": {"alone": 1, "evaluated": 2, "cumulative": 1},
+        "mirror": {"alone": 1, "evaluated": 2, "cumulative": 0},
+    }
 
 
 def check_tonal_selection_precedes_the_unit_limit() -> None:
