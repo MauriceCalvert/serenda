@@ -59,13 +59,21 @@ Run this in another PowerShell window while the sweep runs. Use the run director
 printed by the sweep.
 
 ```powershell
-.venv\Scripts\python.exe tools\dcp_watch_samples.py 'output\subjectgen\<run>'
+.venv\Scripts\python.exe tools\dcp_watch_samples.py 'output\subjectgen\<run>' --device stretto
 ```
 
-The watcher writes one full demonstration MIDI per certified combination in the
-frame's `samples` folder, using the same notes and bar placement as Composer's
-Subject-tab MusicXML. It picks up already published receipts and new arrivals.
-Use `--once` to process the current files and exit, or Ctrl+C to stop watching.
+The watcher writes one full demonstration MIDI per eligible subject in the frame's
+`auditions\<device>` folder. Choose `stretto`, `mirror-stretto`, or a two-voice
+exchange at the `octave`, `tenth`, or `twelfth`. Without a device filter the
+watcher ranks the rhythmic interlock and writes to `auditions\general`.
+
+For stretto it compares the best certified overlap, ordering by its quality and
+then its length. For an exchange it compares strong-beat intervals in the weaker
+of the upright and exchanged positions. It breaks comparable takes by rhythmic
+interlock and duration variety, measured relative to the lines' note counts.
+The MIDI follows Composer's Subject-tab MusicXML, including the other sections
+of the winning combination. The watcher picks up existing receipts and new
+arrivals. Use `--once` to process the current files and exit, or Ctrl+C to stop.
 
 ## Preparing the library
 

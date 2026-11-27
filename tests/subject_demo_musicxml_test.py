@@ -90,6 +90,16 @@ def check_score_midi_matches_the_composer_musicxml(tmp_path: Path) -> None:
     assert _midi_sounds(midi) == _xml_sounds(parse(result["path"]).getroot())
 
 
+def check_exchange_selection_reads_the_actual_demo_positions() -> None:
+    from subject_generator.subject_dcp_audition_choice import choose_audition
+
+    row, frame = _row()
+    devices = {8: "octave", 10: "tenth", 12: "twelfth"}
+    for interval in row["invertible_at"]:
+        assert choose_audition([row], frame=frame, device=devices[interval]) == row
+    assert row["invertible_at"]
+
+
 def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Path) -> None:
     from tools.dcp_watch_samples import scan_run
 
@@ -102,9 +112,10 @@ def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Pa
     assert scan_run(run=tmp_path, tempo=110, seen=seen) == (0, 0)
     (receipts / "candidate_bad.yaml").write_text(":", encoding="utf-8")
     row["stem"] = "candidate_valid_combination"
-    (receipts / "candidate_valid.yaml").write_text(yaml.safe_dump({"combinations": [row]}), encoding="utf-8")
+    second = {**row, "stem": "candidate_valid_second"}
+    (receipts / "candidate_valid.yaml").write_text(yaml.safe_dump({"combinations": [row, second]}), encoding="utf-8")
     assert scan_run(run=tmp_path, tempo=110, seen=seen) == (1, 1)
-    assert (folder / "samples" / "candidate_valid_combination.mid").is_file()
+    assert [p.name for p in (folder / "auditions" / "general").glob("*.mid")] == ["candidate_valid.mid"]
     assert scan_run(run=tmp_path, tempo=110, seen=seen) == (0, 0)
     assert scan_run(run=tmp_path, tempo=110, seen={}) == (0, 1)
 
