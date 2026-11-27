@@ -21,10 +21,12 @@ limit. Stage 2 can start before the unmetered search finishes. Within each key
 and opening degree, units claim their subjects in sweep order. Independent
 groups proceed as soon as their inputs are ready. A failed Stage 1 unit is
 retried before a later unit in the same group can claim a duplicate. A resume
-reuses the unmetered checkpoints and skips subjects with completed receipts. It accepts 2/4, 3/4, 4/4 and 6/8
+reuses the unmetered checkpoints and skips subjects with completed receipts. It accepts 2/2, 3/4, 4/4 and 6/8
 and admits one or two whole bars, with every intermediate barline between notes.
-Start a new sweep to apply these restrictions to plans created before the change. A subject can close on a strong beat or on
-a later beat of the final bar. In one bar of 4/4 this gives a minim on beat 3
+A two-quarter subject stays in the unmetered batch because it cannot fill a
+whole bar in any of these metres.
+Start a new sweep to apply these restrictions to plans created before the change. Every bar of the subject needs at least two notes. The closing note can land
+on a strong beat or on a later beat of the final bar. In one bar of 4/4 this gives a minim on beat 3
 or a crotchet on beat 4. Limited batches alternate closing values within each
 note count. Both voices strike the closing sonority together.
 The counterpoint grid also covers the metric subdivisions of the frame when
@@ -115,7 +117,9 @@ must vary their note values before the closing hold, change melodic direction,
 and recover every leap of a fourth or larger with a contrary step. The spelled answer and the actual pitches of every included section are
 checked for forbidden melodic intervals and functional minor inflections.
 In a section, a sounding dominant partner can also warrant the raised 7th.
-Every included polyphonic section must be consonant at every
+Every sounding voice in an audition section needs at least two notes in each
+bar where it sounds. Completely silent bars are allowed. Every included
+polyphonic section must be consonant at every
 attack and release. Fourths between upper voices are allowed over a
 consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with

@@ -8,14 +8,16 @@ from pathlib import Path
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from counterpoint.solve_layered import FrozenVoice
+from counterpoint.subject_bar_density import rhythm_has_no_single_note_bars
 from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor, sweep_pair_draws
 from subject_generator.subject_dcp_complex import PairDraw
-from subject_generator.subject_dcp_filter_report import CS2_PITCH_VARIETY, PAIR_CERTIFICATION
+from subject_generator.subject_dcp_filter_report import CS2_PITCH_VARIETY, PAIR_BAR_DENSITY, PAIR_CERTIFICATION
 from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, layer_distances, matches, needs_cs, pair_filter_results, required_clean_exchanges, required_intervals
 from subject_generator.subject_dcp_strict_result import strict_result
 from subject_generator.subject_dcp_pitch_variety import varied_pitches
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
 from subject_generator.subject_dcp_subject_progress import run_subject_draws
+from theory.metre import bar_length
 
 _LAYER_DRAWS: int = 4
 
@@ -67,9 +69,14 @@ def _qualifying_pairs(draw: PairDraw, search: _Search) -> list[GeneratedSubjectP
 def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search,
             diagnostics: list[dict[str, bool]]) -> list[DcpSubjectResult]:
     accepted: list[DcpSubjectResult] = []
+    bar = bar_length(metre=search.brief.metre)
     for ordinal, pair in enumerate(pairs, start=start):
         checks: dict[str, bool] = {}
         diagnostics.append(checks)
+        checks[PAIR_BAR_DENSITY] = all(rhythm_has_no_single_note_bars(line, bar=bar) for line in
+                                       (pair.subject_durations, pair.cs1_durations, pair.cs2_durations or ()))
+        if not checks[PAIR_BAR_DENSITY]:
+            continue
         if search.filters.get("cs2"):
             checks[CS2_PITCH_VARIETY] = pair.cs2_degrees is not None and varied_pitches(
                 degrees=pair.cs2_degrees, key=pair.home_key, alterations=pair.cs2_alteration)

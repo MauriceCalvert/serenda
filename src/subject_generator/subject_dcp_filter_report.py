@@ -10,6 +10,7 @@ from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, pair_filte
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 PAIR_FILTER_RESULTS: str = "pair_filter_results"
 PAIR_CERTIFICATION: str = "pair_certification"
+PAIR_BAR_DENSITY: str = "pair_bar_density"
 CS2_PITCH_VARIETY: str = "cs2_pitch_variety"
 
 
@@ -36,7 +37,7 @@ def filter_counts(
 
 
 def log_filter_counts(*, frames: Iterable[Path], filters: dict[str, int], label: str) -> None:
-    order = ((CS2_PITCH_VARIETY,) if filters.get("cs2") else ()) + (PAIR_CERTIFICATION,)
+    order = (PAIR_BAR_DENSITY,) + ((CS2_PITCH_VARIETY,) if filters.get("cs2") else ()) + (PAIR_CERTIFICATION,)
     if filters.get(CLEAN_COUNTERPOINT):
         order += (CLEAN_COUNTERPOINT,)
     order += pair_filter_order(filters)
@@ -47,9 +48,9 @@ def log_filter_counts(*, frames: Iterable[Path], filters: dict[str, int], label:
         if receipt.suffix not in (".done", ".yaml"):
             continue
         data = yaml.safe_load(receipt.read_text(encoding="utf-8"))
-        rows.extend(data.get(PAIR_FILTER_RESULTS, []))
-        if PAIR_FILTER_RESULTS not in data:
-            historical += data["pairs_collected"]
+        current = [row for row in data.get(PAIR_FILTER_RESULTS, []) if PAIR_BAR_DENSITY in row]
+        rows.extend(current)
+        historical += data["pairs_collected"] - len(current)
     _logger.info("Stage 2 filters in %s: %d diagnosed pairs, %d from older receipts without diagnostics",
                  label, len(rows), historical)
     for name, count in filter_counts(order, rows).items():

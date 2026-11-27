@@ -5,6 +5,7 @@ from fractions import Fraction
 import pytest
 
 from common.note_event import NoteEvent
+from counterpoint.subject_bar_density import no_single_note_bars
 from subject_generator import subject_dcp_audition_choice as audition
 from subject_generator.subject_dcp_melodic_audition import section_melody_legal
 from subject_generator.subject_dcp_clean_audition import clean_at_every_attack, has_shaped_ending, has_varied_counterlines
@@ -63,6 +64,17 @@ def check_audition_refuses_dissonance_at_weak_attacks_and_releases() -> None:
     assert not clean_at_every_attack([bass, third, sixth])
     weak_second = NoteEvent(q / 2, q / 2, 61, 1, 70)
     assert not clean_at_every_attack([bass, weak_second])
+
+
+def check_a_sustained_note_counts_in_each_bar_it_sounds_in() -> None:
+    bar = Fraction(1, 2)
+    quarter = bar / 2
+    spans = [(Fraction(0), quarter), (quarter, 2 * bar)]
+    assert not no_single_note_bars(spans, bar=bar)
+    spans[1] = (quarter, bar + quarter)
+    assert no_single_note_bars([*spans, (bar + quarter, 2 * bar)], bar=bar)
+    assert no_single_note_bars([(2 * bar + start, 2 * bar + end) for start, end in
+                                [*spans, (bar + quarter, 2 * bar)]], bar=bar)
 
 
 def check_stretto_cannot_leave_a_single_held_dyad_in_a_partial_bar() -> None:

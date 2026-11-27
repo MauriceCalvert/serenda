@@ -5,12 +5,13 @@ from itertools import accumulate
 
 from common.domain import Subject
 from counterpoint.pair_export import subject_zones
+from counterpoint.subject_bar_density import rhythm_has_no_single_note_bars
 from counterpoint.subject_search_meterless import UNMETERED_GESTURE, UnmeteredSubject
 from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COUNTS, SUBJECT_NOTE_UNIT
 from theory.metre import beat_length, has_half_bar, is_strong_beat_onset, strong_beat_onsets_in_range
 from theory.metre_beats import is_beat_onset
 
-CANDIDATE_METRES: tuple[tuple[int, int], ...] = ((2, 4), (3, 4), (4, 4), (6, 8))
+CANDIDATE_METRES: tuple[tuple[int, int], ...] = ((2, 2), (3, 4), (4, 4), (6, 8))
 MAX_SUBJECT_BARS: int = 2
 _ALLOWED_SPANS: frozenset[Fraction] = frozenset(q * QUARTER for q in QUARTER_COUNTS)
 
@@ -46,7 +47,7 @@ def _closing_onset(onset: Fraction, metre: tuple[int, int], bars: int, develop_p
 
 def fits_frame(durations: tuple[Fraction, ...], *, metre: tuple[int, int], bars: int,
                develop_phrasing: bool = True) -> bool:
-    """Require whole bars and an aligned arrival, with no straddled barline."""
+    """Require an aligned arrival, movement in every bar, and no split note."""
     if (metre not in CANDIDATE_METRES or bars not in range(1, MAX_SUBJECT_BARS + 1)
             or len(durations) not in NOTE_COUNTS or min(durations) < SUBJECT_NOTE_UNIT):
         return False
@@ -54,7 +55,8 @@ def fits_frame(durations: tuple[Fraction, ...], *, metre: tuple[int, int], bars:
     ends = tuple(accumulate(durations))
     return (ends[-1] in _ALLOWED_SPANS and ends[-1] == bars * bar
             and _closing_onset(ends[-2], metre, bars, develop_phrasing)
-            and all(b * bar in ends for b in range(1, bars)))
+            and all(b * bar in ends for b in range(1, bars))
+            and rhythm_has_no_single_note_bars(durations, bar=bar))
 
 
 def mapped_subjects(pool: tuple[UnmeteredSubject, ...], *, metre: tuple[int, int], bars: int,

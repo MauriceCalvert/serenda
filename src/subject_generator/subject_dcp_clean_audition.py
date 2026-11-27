@@ -8,6 +8,7 @@ from common.domain import GeneratedSubjectPair, ResolvedBrief
 from common.domain_model_parts import PITCH_CLASSES
 from common.note_event import NoteEvent
 from counterpoint.law_audition_counterpoint import changes_direction, recovers_leaps, varied_rhythm
+from counterpoint.subject_bar_density import no_single_note_bars
 from midi.subject_demo import build_demo
 from midi.subject_demo_timeline import DemoTimeline
 from output.subject_demo_mx_layout import PlacedSection, place_sections
@@ -72,7 +73,9 @@ def has_shaped_ending(events: list[NoteEvent], *, last_bar: Fraction, bar: Fract
 def _section_clean(section: PlacedSection, *, label: str, bar: Fraction, key: str) -> bool:
     events = [ev for line in section.lines.values() for ev in line]
     last_bar = (section.first_bar + section.bars - 2) * bar
-    return (section_melody_legal(section.lines, key=key) and clean_at_every_attack(events)
+    return (all(no_single_note_bars(((ev.onset, ev.onset + ev.duration) for ev in line), bar=bar)
+                for line in section.lines.values())
+            and section_melody_legal(section.lines, key=key) and clean_at_every_attack(events)
             and (not label.startswith(_STRETTO) or has_shaped_ending(events, last_bar=last_bar, bar=bar)))
 
 

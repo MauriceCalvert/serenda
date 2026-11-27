@@ -1,6 +1,7 @@
 """Render one selected subject audition from an atomic sweep receipt."""
 import logging
 import re
+from fractions import Fraction
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
@@ -12,6 +13,7 @@ from subject_generator.subject_dcp_audition_choice import ordered_auditions
 from subject_generator import subject_dcp_clean_audition
 from subject_generator.subject_dcp_clean_audition import CleanAudition, has_varied_counterlines, prepare_clean_audition
 from subject_generator.subject_dcp_brief import sweep_key
+from subject_generator.subject_dcp_mapping import fits_frame
 from subject_generator.subject_dcp_pitch_variety import varied_pitches
 
 _LOG = logging.getLogger("dcp_watch_samples")
@@ -23,7 +25,9 @@ def render_receipt(*, receipt: Path, revision: int, frame: dict, tempo: int, dev
     payload = yaml.safe_load(receipt.read_text(encoding="utf-8"))
     rows = payload.get("combinations") if isinstance(payload, dict) else None
     if rows == [] and payload.get("subject"):
-        return int(device is None and _publish_solo(receipt))
+        durations = tuple(Fraction(value) for value in payload["subject"]["durations"])
+        return int(device is None and fits_frame(durations, metre=tuple(frame["metre"]), bars=frame["bars"])
+                   and _publish_solo(receipt))
     assert isinstance(rows, list) and rows and all(isinstance(row, dict) for row in rows), (
         f"{receipt} needs a nonempty list of combination mappings")
     folder = receipt.parent.parent / _AUDITIONS_DIR / (device or "general")
