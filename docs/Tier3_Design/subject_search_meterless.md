@@ -12,7 +12,9 @@ dominant each need an adjacent pair of distinct chord tones that includes the
 chord's third. In minor the dominant witness uses the raised leading tone.
 A leap of a fourth or greater requires an immediate contrary step. The
 subject excludes augmented intervals and major sevenths. A diminished fourth
-or seventh needs a contrary semitone.
+or seventh needs a contrary semitone. In minor, raised degree 6 must ascend
+into raised 7, and raised 7 must rise by semitone to tonic or belong to a
+locally implied dominant.
 
 Stage 2 shares the same batch across frames. Its default metres are 2/8,
 4/16, 2/4, 3/4, 4/4 and 6/8. It admits one or two whole bars, with every
@@ -107,7 +109,10 @@ of the upright and exchanged positions. It breaks comparable takes by rhythmic
 interlock and duration variety, measured relative to the lines' note counts.
 The audition uses the sections of Composer's Subject-tab demo. Counterlines
 must vary their note values before the closing hold, change melodic direction,
-and recover every leap of a fourth or larger with a contrary step. Every included polyphonic section must be consonant at every
+and recover every leap of a fourth or larger with a contrary step. The spelled answer and the actual pitches of every included section are
+checked for forbidden melodic intervals and functional minor inflections.
+In a section, a sounding dominant partner can also warrant the raised 7th.
+Every included polyphonic section must be consonant at every
 attack and release. Fourths between upper voices are allowed over a
 consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with

@@ -6,6 +6,7 @@ import pytest
 
 from common.note_event import NoteEvent
 from subject_generator import subject_dcp_audition_choice as audition
+from subject_generator.subject_dcp_melodic_audition import section_melody_legal
 from subject_generator.subject_dcp_clean_audition import clean_at_every_attack, has_shaped_ending, has_varied_counterlines
 
 
@@ -38,6 +39,19 @@ def check_a_recurring_countersubject_cell_wins_among_matching_takes() -> None:
     assert audition.choose_audition([plain, echo], frame=frame, device="stretto") == echo
     assert audition.choose_audition([plain, {**echo, "stretto_offsets": []}],
                                    frame=frame, device="stretto") == plain
+
+
+@pytest.mark.parametrize(("pitches", "legal"), [
+    ((66, 68, 69), True),    # F-sharp, G-sharp, A
+    ((65, 68, 69), False),   # augmented second
+    ((66, 67, 69), False),   # raised sixth without the melodic-minor ascent
+    ((64, 68, 64), True),    # arpeggiated dominant
+    ((60, 68, 67), False),   # unsupported leading tone
+])
+def check_audition_minor_inflection(pitches: tuple[int, ...], legal: bool) -> None:
+    q = Fraction(1, 4)
+    line = [NoteEvent(i * q, q, pitch, 0, 70) for i, pitch in enumerate(pitches)]
+    assert section_melody_legal({0: line}, key="Am") is legal
 
 
 def check_audition_refuses_dissonance_at_weak_attacks_and_releases() -> None:

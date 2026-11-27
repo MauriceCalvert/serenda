@@ -11,6 +11,7 @@ from counterpoint.law_audition_counterpoint import changes_direction, recovers_l
 from midi.subject_demo import build_demo
 from midi.subject_demo_timeline import DemoTimeline
 from output.subject_demo_mx_layout import PlacedSection, place_sections
+from subject_generator.subject_dcp_melodic_audition import answer_melody_legal, section_melody_legal
 from subject_generator.subject_dcp_render import pair_from_survivor
 from theory.metre import bar_length
 
@@ -68,10 +69,10 @@ def has_shaped_ending(events: list[NoteEvent], *, last_bar: Fraction, bar: Fract
     return len({ev.onset for ev in events if ev.onset >= last_bar}) >= _MIN_TAIL_ATTACK_TIMES
 
 
-def _section_clean(section: PlacedSection, *, label: str, bar: Fraction) -> bool:
+def _section_clean(section: PlacedSection, *, label: str, bar: Fraction, key: str) -> bool:
     events = [ev for line in section.lines.values() for ev in line]
     last_bar = (section.first_bar + section.bars - 2) * bar
-    return (clean_at_every_attack(events)
+    return (section_melody_legal(section.lines, key=key) and clean_at_every_attack(events)
             and (not label.startswith(_STRETTO) or has_shaped_ending(events, last_bar=last_bar, bar=bar)))
 
 
@@ -82,13 +83,15 @@ def prepare_clean_audition(row: dict, *, frame: dict, device: str | None) -> Cle
 
 def prepare_clean_pair(*, pair: GeneratedSubjectPair, brief: ResolvedBrief,
                        device: str | None) -> CleanAudition | None:
+    if not answer_melody_legal(pair):
+        return None
     timeline = build_demo(pair, brief)
     labels = [label.partition(". ")[2] for _, label in timeline.markers]
     home = "Upright " if pair.cs2_degrees is None else "Triple ("
     required = _DEVICES if device is None else (_PREFIXES[device],)
     bar = bar_length(metre=timeline.metre)
     keep = tuple(i for i, section in enumerate(place_sections(timeline))
-                 if _section_clean(section, label=labels[i], bar=bar))
+                 if _section_clean(section, label=labels[i], bar=bar, key=timeline.home_key))
     if not any(labels[i].startswith(home) for i in keep):
         return None
     if not any(labels[i].startswith(required) for i in keep):

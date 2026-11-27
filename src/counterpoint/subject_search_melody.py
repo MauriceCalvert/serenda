@@ -1,5 +1,5 @@
 """Tonal and melodic legality for the unmetered subject search."""
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from random import Random
 
@@ -7,6 +7,8 @@ from common.constants import DIATONIC_DEGREE_COUNT, LIBRARY_LINE_RESTRIKE_MAX, S
 from common.domain_model_parts import PITCH_CLASSES
 from theory.harmony_scale import MAJOR_SCALE_ST, degrees_to_midi_with_octave, parse_key
 from theory.leading_tone import LEADING_TONE_DEGREE, RAISED, leading_tone_alterations
+
+from theory.subject_minor_inflection import minor_inflections_legal
 
 OPENING_DEGREES: tuple[int, ...] = (1, 5)
 _CLOSING_DEGREES: frozenset[int] = frozenset({1, 3, 5})
@@ -49,9 +51,13 @@ def _recovers(leap: int, step: int) -> bool:
 
 
 def intervals_legal(melody: SubjectMelody) -> bool:
+    return spelled_intervals_legal(levels=melody.levels, pitches=melody.pitches, recover_leaps=True)
+
+
+def spelled_intervals_legal(*, levels: Sequence[int], pitches: Sequence[int], recover_leaps: bool = False) -> bool:
     """Judge spelled intervals and their immediate recovery, including the last leap."""
-    staff = [b - a for a, b in zip(melody.levels, melody.levels[1:])]
-    chromatic = [b - a for a, b in zip(melody.pitches, melody.pitches[1:])]
+    staff = [b - a for a, b in zip(levels, levels[1:])]
+    chromatic = [b - a for a, b in zip(pitches, pitches[1:])]
     for steps, semitones, recovery, chromatic_recovery in zip(staff, chromatic, staff[1:] + [0], chromatic[1:] + [0]):
         degree_steps = abs(steps)
         size = abs(semitones)
@@ -60,10 +66,11 @@ def intervals_legal(melody: SubjectMelody) -> bool:
         upper = (*MAJOR_SCALE_ST, PITCH_CLASSES)[degree_steps]
         if size > upper or (degree_steps == DIATONIC_DEGREE_COUNT - 1 and size == upper):
             return False
-        if degree_steps >= SUBJECT_LEAP_RECOVERY_STEPS and not _recovers(steps, recovery):
+        if recover_leaps and degree_steps >= SUBJECT_LEAP_RECOVERY_STEPS and not _recovers(steps, recovery):
             return False
         diminished = size < upper - int(degree_steps not in _PERFECT_STEPS)
-        if diminished and (degree_steps not in _DIMINISHED_STEPS or abs(chromatic_recovery) != 1):
+        if diminished and (degree_steps not in _DIMINISHED_STEPS
+                           or abs(chromatic_recovery) != 1 or not _recovers(steps, recovery)):
             return False
     return True
 
@@ -94,6 +101,8 @@ def search_melody(*, count: int, opening_degree: int, key: str, rng: Random) -> 
         if (melody.degrees[-1] in _CLOSING_DEGREES
                 and max(melody.pitches) - min(melody.pitches) <= PITCH_CLASSES
                 and len({p % PITCH_CLASSES for p in melody.pitches}) >= SUBJECT_SWEEP_MIN_PITCH_CLASSES
-                and outlines_harmony(melody, minor=minor) and intervals_legal(melody)):
+                and outlines_harmony(melody, minor=minor)
+                and intervals_legal(melody)
+                and (not minor or minor_inflections_legal(melody.degrees, melody.pitches, melody.alterations))):
             return melody
     raise AssertionError(f"no legal {count}-note subject opens on {opening_degree} in {key}")
