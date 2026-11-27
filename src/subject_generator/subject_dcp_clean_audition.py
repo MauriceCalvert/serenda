@@ -1,5 +1,6 @@
 """Audition gates on the actual score placement and counterline material."""
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import combinations
 
 from common.constants import PIECE_CONSONANT_SEMITONE_CLASSES
@@ -11,6 +12,7 @@ from midi.subject_demo import build_demo
 from midi.subject_demo_timeline import DemoTimeline
 from output.subject_demo_mx_layout import PlacedSection, place_sections
 from subject_generator.subject_dcp_render import pair_from_survivor
+from theory.metre import bar_length
 
 _UPPER_FOURTH: int = 5
 _PREFIXES: dict[str, str] = {
@@ -18,6 +20,8 @@ _PREFIXES: dict[str, str] = {
     "octave": "Invertible @ 8 ", "tenth": "Invertible @ 10 ", "twelfth": "Invertible @ 12 ",
 }
 _DEVICES: tuple[str, ...] = (*_PREFIXES.values(), "Combination: ")
+_STRETTO: tuple[str, str] = (_PREFIXES["stretto"], _PREFIXES["mirror-stretto"])
+_MIN_TAIL_ATTACK_TIMES: int = 2
 
 
 @dataclass(frozen=True)
@@ -52,8 +56,18 @@ def clean_at_every_attack(events: list[NoteEvent]) -> bool:
     return True
 
 
-def _section_clean(section: PlacedSection) -> bool:
-    return clean_at_every_attack([ev for line in section.lines.values() for ev in line])
+def has_shaped_ending(events: list[NoteEvent], *, last_bar: Fraction, bar: Fraction) -> bool:
+    """A partial final bar must do more than hold a single new sonority."""
+    if max(ev.onset + ev.duration for ev in events) == last_bar + bar:
+        return True
+    return len({ev.onset for ev in events if ev.onset >= last_bar}) >= _MIN_TAIL_ATTACK_TIMES
+
+
+def _section_clean(section: PlacedSection, *, label: str, bar: Fraction) -> bool:
+    events = [ev for line in section.lines.values() for ev in line]
+    last_bar = (section.first_bar + section.bars - 2) * bar
+    return (clean_at_every_attack(events)
+            and (not label.startswith(_STRETTO) or has_shaped_ending(events, last_bar=last_bar, bar=bar)))
 
 
 def prepare_clean_audition(row: dict, *, frame: dict, device: str | None) -> CleanAudition | None:
@@ -67,7 +81,9 @@ def prepare_clean_pair(*, pair: GeneratedSubjectPair, brief: ResolvedBrief,
     labels = [label.partition(". ")[2] for _, label in timeline.markers]
     home = "Upright " if pair.cs2_degrees is None else "Triple ("
     required = _DEVICES if device is None else (_PREFIXES[device],)
-    keep = tuple(i for i, section in enumerate(place_sections(timeline)) if _section_clean(section))
+    bar = bar_length(metre=timeline.metre)
+    keep = tuple(i for i, section in enumerate(place_sections(timeline))
+                 if _section_clean(section, label=labels[i], bar=bar))
     if not any(labels[i].startswith(home) for i in keep):
         return None
     if not any(labels[i].startswith(required) for i in keep):

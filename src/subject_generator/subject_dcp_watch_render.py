@@ -9,6 +9,7 @@ import yaml
 
 from output.subject_demo_score_midi import write_timeline_midi
 from subject_generator.subject_dcp_audition_choice import ordered_auditions
+from subject_generator import subject_dcp_clean_audition
 from subject_generator.subject_dcp_clean_audition import CleanAudition, has_varied_counterlines, prepare_clean_audition
 from subject_generator.subject_dcp_brief import sweep_key
 from subject_generator.subject_dcp_pitch_variety import varied_pitches
@@ -27,7 +28,9 @@ def render_receipt(*, receipt: Path, revision: int, frame: dict, tempo: int, dev
         f"{receipt} needs a nonempty list of combination mappings")
     folder = receipt.parent.parent / _AUDITIONS_DIR / (device or "general")
     path = folder / receipt.with_suffix(".mid").name
-    if path.is_file() and path.stat().st_mtime_ns >= max(revision, Path(__file__).stat().st_mtime_ns):
+    revision = max(revision, Path(__file__).stat().st_mtime_ns,
+                   Path(subject_dcp_clean_audition.__file__).stat().st_mtime_ns)
+    if path.is_file() and path.stat().st_mtime_ns >= revision:
         return 0
     eligible = [row for row in rows if _varied(row) and has_varied_counterlines(row)]
     for row in ordered_auditions(eligible, frame=frame, device=device):
@@ -35,6 +38,8 @@ def render_receipt(*, receipt: Path, revision: int, frame: dict, tempo: int, dev
         if sample is not None:
             _write_sample(row=row, receipt=receipt, sample=sample, path=path, tempo=tempo)
             return 1
+    if path.is_file() and path.stat().st_mtime_ns < revision:
+        path.replace(path.with_suffix(".rejected"))
     return 0
 
 

@@ -6,7 +6,7 @@ import pytest
 
 from common.note_event import NoteEvent
 from subject_generator import subject_dcp_audition_choice as audition
-from subject_generator.subject_dcp_clean_audition import clean_at_every_attack, has_varied_counterlines
+from subject_generator.subject_dcp_clean_audition import clean_at_every_attack, has_shaped_ending, has_varied_counterlines
 
 
 def _take(name: str, *, quality: float = 0, overlap: float = 0,
@@ -49,6 +49,18 @@ def check_audition_refuses_dissonance_at_weak_attacks_and_releases() -> None:
     assert not clean_at_every_attack([bass, third, sixth])
     weak_second = NoteEvent(q / 2, q / 2, 61, 1, 70)
     assert not clean_at_every_attack([bass, weak_second])
+
+
+def check_stretto_cannot_leave_a_single_held_dyad_in_a_partial_bar() -> None:
+    bar = Fraction(1)
+    half = Fraction(1, 2)
+    start = [NoteEvent(Fraction(0), bar, 60, 0, 70)]
+    tail = [NoteEvent(bar, half, 60, 0, 70), NoteEvent(bar, half, 64, 1, 70)]
+    assert not has_shaped_ending(start + tail, last_bar=bar, bar=bar)
+    moving = NoteEvent(bar + half / 2, half / 2, 67, 0, 70)
+    assert has_shaped_ending(start + tail[1:] + [tail[0]._replace(duration=half / 2), moving],
+                             last_bar=bar, bar=bar)
+    assert has_shaped_ending(start + [ev._replace(duration=bar) for ev in tail], last_bar=bar, bar=bar)
 
 
 def check_audition_rejects_a_constant_pulse_and_a_straight_contour() -> None:

@@ -108,7 +108,9 @@ and recover every leap of a fourth or larger with a contrary step. Every include
 attack and release. Fourths between upper voices are allowed over a
 consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with
-that device. MIDI markers identify the sections. The watcher picks up existing receipts and new
+that device. A stretto may extend into a partial final bar when there are
+at least two distinct attack times in that bar. MIDI markers identify the
+sections. The watcher picks up existing receipts and new
 arrivals. Use `--once` to process the current files and exit, or Ctrl+C to stop.
 
 ## Preparing the library

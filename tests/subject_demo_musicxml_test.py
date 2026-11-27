@@ -147,6 +147,11 @@ def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Pa
     full = folder / "auditions" / "clean" / "general" / "candidate_valid.mid"
     selected = folder / "auditions" / "clean" / device / "candidate_valid.mid"
     assert _midi_sounds(selected) == _midi_sounds(full)
+    row["cs_durations"] = ["1/8"] * 4 + ["1/2"]
+    (receipts / "candidate_valid.yaml").write_text(yaml.safe_dump({"combinations": [row]}), encoding="utf-8")
+    assert scan_run(run=tmp_path, tempo=110, seen={}) == (0, 1)
+    assert full.with_suffix(".rejected").is_file()
+    assert not full.is_file()
 
 
 def check_every_voice_fills_every_measure(tmp_path: Path) -> None:
