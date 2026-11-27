@@ -55,8 +55,8 @@ subjects. `--cs` requires a countersubject and `--cs2` layers a second one onto
 the newly generated pair. Each countersubject uses at least three pitch classes. A fresh two-voice run
 requires varied note values before the closing hold and motion both ways.
 Each CS leap of a fourth or larger is followed by a contrary step.
-The solver enforces simultaneous consonance in the upright duet, and the
-sweep retains only certified polyphonic devices that sound consonant in the
+The solver enforces simultaneous consonance in the upright duet and targeted
+exchanges. The sweep retains only certified polyphonic devices that sound consonant in the
 demo. Resuming a saved plan retains its original rules.
 `--stretto N` and `--mirror N` require at least N certified delays in that
 combination. `--octave`, `--tenth` and `--twelfth` require those exchanges.

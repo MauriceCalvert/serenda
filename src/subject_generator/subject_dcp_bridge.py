@@ -133,15 +133,15 @@ def _sweep_skeleton(*, brief: ResolvedBrief, seed: int, pinned: list[str] | None
 def sweep_pair_draws(
     *, brief: ResolvedBrief, seed: int, restrike_max: int | None,
     harmonic_slots: list[str] | None, subjects: list[Subject] | None, develop_phrasing: bool = True,
-    clean_counterpoint: bool = False,
+    clean_counterpoint: bool = False, clean_exchanges: tuple[int, ...] = (),
 ) -> tuple[Iterator[tuple[Subject, PairDraw]], list[str]]:
     """Yield all counterpoint combinations for one frozen subject at a time."""
     skeleton = _sweep_skeleton(brief=brief, seed=seed, pinned=harmonic_slots)
     slots = resolve_slots(brief.home_key, skeleton, brief.subject_length_bars, brief.metre)
     return iter_complex_pair_draws(
-        brief=brief, seed=seed, slots=slots, ranges=_solver_ranges(brief=brief), modes=INVERTIBILITY_MODES,
+        brief=brief, seed=seed, slots=slots, ranges=_solver_ranges(brief=brief), modes=(MODE_PLAIN,) if clean_exchanges else INVERTIBILITY_MODES,
         arrival_degrees=arrival_degrees_for(slots[-1].numeral), restrike_max=restrike_max, subjects=subjects,
-        develop_phrasing=develop_phrasing, clean_counterpoint=clean_counterpoint), skeleton
+        develop_phrasing=develop_phrasing, clean_counterpoint=clean_counterpoint, clean_exchanges=clean_exchanges), skeleton
 
 
 def frozen_subject_pairs(

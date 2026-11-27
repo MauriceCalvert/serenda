@@ -51,6 +51,13 @@ def required_intervals(filters: dict[str, int]) -> set[int]:
     return {interval for name, interval in _INTERVALS.items() if filters.get(name)}
 
 
+def required_clean_exchanges(filters: dict[str, int]) -> tuple[int, ...]:
+    if not filters.get(CLEAN_COUNTERPOINT):
+        return ()
+    required = required_intervals(filters)
+    return tuple(steps for steps, named in INTERVAL_NUMBER.items() if named in required)
+
+
 def layer_distances(filters: dict[str, int]) -> tuple[int, ...]:
     allowed = required_intervals(filters) or set(INTERVAL_NUMBER.values())
     octave = _INTERVALS["octave"]

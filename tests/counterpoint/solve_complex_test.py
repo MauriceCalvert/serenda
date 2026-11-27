@@ -21,6 +21,8 @@ from counterpoint.duration_window import default_window
 from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
 from counterpoint.gesture_rhythm import RhythmSource
 from counterpoint.law_audition_counterpoint import add_audition_counterpoint
+from counterpoint.law_audition_exchange import add_audition_exchanges
+from counterpoint.law_freeze import Seat
 from counterpoint.law_close import closes, closing_chords
 from counterpoint.library import fill_library
 from counterpoint.pair_export import subject_zones, to_generated_pair
@@ -51,6 +53,18 @@ def check_audition_constraint_rejects_unrecovered_leaps_and_dissonance(
     vt = SimpleNamespace(consonant=[const(int(consonant))])
     add_audition_counterpoint(gm, vt, md, durations)
     assert (cp_model.CpSolver().solve(model) == cp_model.OPTIMAL) is legal
+
+
+@pytest.mark.parametrize(("position", "valid"), [(0, True), (4, False)])
+def check_named_audition_exchanges_are_both_consonant(position: int, valid: bool) -> None:
+    model = cp_model.CpModel()
+    frame = SimpleNamespace(clean_exchanges=(9, 11), key="C")
+    gm = SimpleNamespace(frame=frame, model=model, n_cells=1, pos=[[], [model.new_constant(position)]])
+    # E4. Moving C up by the two named diatonic distances yields E and G.
+    # Moving G yields B and D, with D dissonant underneath the requested exchange order.
+    subject = Seat(positions=(30,), midis=(64,), cell_midis=(64,))
+    add_audition_exchanges(gm, subject=subject)
+    assert (cp_model.CpSolver().solve(model) == cp_model.OPTIMAL) is valid
 
 
 class _Brief:

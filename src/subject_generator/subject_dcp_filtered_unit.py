@@ -10,7 +10,7 @@ from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from counterpoint.solve_layered import FrozenVoice
 from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor, sweep_pair_draws
 from subject_generator.subject_dcp_complex import PairDraw
-from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, layer_distances, matches, needs_cs, required_intervals
+from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, layer_distances, matches, needs_cs, required_clean_exchanges, required_intervals
 from subject_generator.subject_dcp_strict_result import strict_result
 from subject_generator.subject_dcp_pitch_variety import varied_pitches
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
@@ -100,7 +100,7 @@ def search_filtered(*, brief: ResolvedBrief, seed: int, restrike_max: int | None
         return pairs, []
     draws, harmonies = sweep_pair_draws(brief=brief, seed=seed, restrike_max=restrike_max,
         harmonic_slots=skeleton, subjects=subjects, develop_phrasing=develop_phrasing,
-        clean_counterpoint=bool(filters.get(CLEAN_COUNTERPOINT)))
+        clean_counterpoint=bool(filters.get(CLEAN_COUNTERPOINT)), clean_exchanges=required_clean_exchanges(filters))
     search = _Search(brief, seed, restrike_max, harmonies, filters, develop_phrasing)
     pairs, _ = run_subject_draws(draws=((s, partial(_qualifying_pairs, d, search)) for s, d in draws),
         path=path, brief=brief, seed=seed, tempo=tempo, accept=partial(_accept, search=search))

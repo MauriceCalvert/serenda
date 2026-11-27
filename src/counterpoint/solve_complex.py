@@ -43,6 +43,7 @@ from counterpoint.duration_window import CS_NOTE_VALUE_SHARE, DurationWindow
 from counterpoint.extract import SolvedPair
 from counterpoint.frame import SolveFrame, VOICE_COUNTERSUBJECT
 from counterpoint.law_audition_counterpoint import add_audition_counterpoint, varied_rhythm
+from counterpoint.law_audition_exchange import add_audition_exchanges
 from counterpoint.law_close import add_final_chord
 from counterpoint.law_freeze import Seat, add_frozen_voice, seat_top
 from counterpoint.law_restrike import add_restrike_cap
@@ -108,6 +109,7 @@ def solve_frozen_subject(
             add_restrike_cap(gm=gm, md=md, v=VOICE_COUNTERSUBJECT, cap=restrike_max)
             if frame.clean_counterpoint:
                 add_audition_counterpoint(gm, vt, md, durations)
+                add_audition_exchanges(gm, subject=seat)
             return gm, vt, md
 
         out.extend(solve_priced(build=build, price_class=price_class, keep_class_only=minor,
