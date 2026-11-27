@@ -7,8 +7,9 @@ the per-rep fragment is DIMINISHED (design S16) into figured lines that fill the
 rep span -- structural pitches on their onsets, gaps and tail filled by stepwise
 passing/neighbour motion, so the trade FLOWS like the surround rather than dropping a
 sparse skeleton and a rest -- then seated in its OWN registers (S16.1): the subject in
-the leader voice and the CS in the follower voice, EACH at its own opening octave (the
-joint-solve register contract), never an abstract lift. counterpoint.episode_exchange
+the leader voice and the CS in the follower voice, each at its own opening octave (the
+joint-solve register contract). An octave trade uses the repetition frame's resolved anchors
+for the swapped lines. counterpoint.episode_exchange
 re-certifies every figured variant AT THAT SEATED REGISTER -- parallels / dissonance /
 exposed second / masked resolution plus range / literal_repeat on the
 concrete MIDI -- and ranks fewest beat octaves first (W4: counted on the pair it will seat,
@@ -62,6 +63,7 @@ from episode.render_types import RepetitionResult, _EpisodeContext, _RepetitionO
 
 
 # Full diminutions per line, beyond the minimal tail-fill; the objective picks the flow.
+_OCTAVE_EXCHANGE: int = 8
 _DIMINUTION_VARIANTS: int = 4
 
 
@@ -171,6 +173,10 @@ def _certified_exchange_output(
         degree=sl.upper_deg[0], steps=sl.trans)
     foll_oct: int = ctx.spec.opening_octave[frame.follower_voice] + octave_carry(
         degree=sl.lower_deg[0], steps=sl.trans)
+    # An octave trade uses the two swapped lines in the register frame
+    # already resolved for this repetition by the episode planner.
+    if ctx.spec.exchange_interval == _OCTAVE_EXCHANGE and frame.leader_voice != ctx.spec.lead_voice:
+        lead_oct, foll_oct = sl.leader_anchor_oct, sl.follower_anchor_oct
     pairs: list[tuple[SliceVoice, SliceVoice]] = dovetail_candidates(
         (list(sl.upper_deg_t), list(sl.upper_dur), list(sl.upper_pls_t), lead_oct),
         (list(sl.lower_deg_t), list(sl.lower_dur), list(sl.lower_pls_t), foll_oct),
