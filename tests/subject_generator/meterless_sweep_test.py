@@ -1,14 +1,17 @@
 """Falsifiers for subject legality, metre mapping and resumable checkpoints."""
 import json
+from collections.abc import Iterator
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
+from random import Random
 
 import mido
 import pytest
 import yaml
 
 from common.domain import Subject
+from counterpoint import subject_search_melody
 from counterpoint.subject_accent_preference import accent_cost
 from counterpoint.subject_search_melody import intervals_legal, outlines_harmony, spell_melody
 from counterpoint.subject_search_meterless import search_subjects
@@ -56,6 +59,29 @@ def check_spelled_intervals_require_immediate_recovery(
     key: str, degree: int, levels: tuple[int, ...], legal: bool,
 ) -> None:
     assert intervals_legal(spell_melody(levels=levels, opening_degree=degree, key=key)) == legal
+
+
+def check_degree_prefilter_spells_only_eligible_contours(monkeypatch: pytest.MonkeyPatch) -> None:
+    wrong_ending = (0, 2, 1, -1, 0, 1)
+    no_tonic_outline = (0, 1, 2, 3, 1, 0)
+    eligible = (0, 2, 1, -1, 0, 2)
+    spell = subject_search_melody._spell_degrees
+    spelled: list[tuple[int, ...]] = []
+
+    def record(*, levels: tuple[int, ...], degrees: list[int],
+               opening_degree: int, key: str) -> subject_search_melody.SubjectMelody:
+        spelled.append(levels)
+        return spell(levels=levels, degrees=degrees, opening_degree=opening_degree, key=key)
+
+    def contours(_levels: tuple[int, ...], _remaining: int, _repeats: int,
+                 _rng: Random) -> Iterator[tuple[int, ...]]:
+        return iter((wrong_ending, no_tonic_outline, eligible))
+
+    monkeypatch.setattr(subject_search_melody, "_contours", contours)
+    monkeypatch.setattr(subject_search_melody, "_spell_degrees", record)
+    result = subject_search_melody.search_melody(count=len(eligible), opening_degree=1, key="C", rng=Random(0))
+    assert result.levels == eligible
+    assert spelled == [eligible]
 
 
 def check_mapping_accent_and_barline() -> None:

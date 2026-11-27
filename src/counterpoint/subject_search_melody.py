@@ -26,24 +26,40 @@ class SubjectMelody:
     pitches: tuple[int, ...]
 
 
+def _degree_at(level: int, opening_degree: int) -> int:
+    return (opening_degree - 1 + level) % DIATONIC_DEGREE_COUNT + 1
+
+
 def spell_melody(*, levels: tuple[int, ...], opening_degree: int, key: str) -> SubjectMelody:
     """Spell the relative contour using the same minor inflection as the solver."""
-    degrees = [(opening_degree - 1 + level) % DIATONIC_DEGREE_COUNT + 1 for level in levels]
+    return _spell_degrees(levels=levels, degrees=[_degree_at(level, opening_degree) for level in levels],
+                          opening_degree=opening_degree, key=key)
+
+
+def _spell_degrees(*, levels: tuple[int, ...], degrees: list[int],
+                   opening_degree: int, key: str) -> SubjectMelody:
     alterations = leading_tone_alterations(degrees, list(levels), key)
     pitches = degrees_to_midi_with_octave(degrees=degrees, pitch_levels=list(levels), home_key=key,
                                           opening_degree=opening_degree, opening_octave=4, alterations=alterations)
     return SubjectMelody(tuple(degrees), levels, tuple(alterations), tuple(pitches))
 
 
+def _outlines_tonic(degrees: Sequence[int]) -> bool:
+    return any(a in _TONIC and b in _TONIC and a != b and 3 in (a, b)
+               for a, b in zip(degrees, degrees[1:]))
+
+
 def outlines_harmony(melody: SubjectMelody, *, minor: bool) -> bool:
     """Each triad needs a local pair of distinct chord tones including its third."""
-    pairs = tuple(zip(melody.degrees, melody.degrees[1:]))
-    tonic = any(a != b and {a, b} <= _TONIC and 3 in (a, b) for a, b in pairs)
-    dominant = any(a != b and {a, b} <= _DOMINANT
+    return _outlines_tonic(melody.degrees) and _outlines_dominant(melody, minor=minor)
+
+
+def _outlines_dominant(melody: SubjectMelody, *, minor: bool) -> bool:
+    pairs = zip(melody.degrees, melody.degrees[1:])
+    return any(a != b and {a, b} <= _DOMINANT
                    and ((a == LEADING_TONE_DEGREE and (not minor or melody.alterations[i] == RAISED))
                         or (b == LEADING_TONE_DEGREE and (not minor or melody.alterations[i + 1] == RAISED)))
                    for i, (a, b) in enumerate(pairs))
-    return tonic and dominant
 
 
 def _recovers(leap: int, step: int) -> bool:
@@ -97,11 +113,15 @@ def search_melody(*, count: int, opening_degree: int, key: str, rng: Random) -> 
     """Search one count, taking the first complete contour that satisfies the rules."""
     minor = parse_key(key)[1] == "minor"
     for levels in _contours((0,), count - 1, 0, rng):
-        melody = spell_melody(levels=levels, opening_degree=opening_degree, key=key)
-        if (melody.degrees[-1] in _CLOSING_DEGREES
-                and max(melody.pitches) - min(melody.pitches) <= PITCH_CLASSES
+        if _degree_at(levels[-1], opening_degree) not in _CLOSING_DEGREES:
+            continue
+        degrees = [_degree_at(level, opening_degree) for level in levels]
+        if not _outlines_tonic(degrees):
+            continue
+        melody = _spell_degrees(levels=levels, degrees=degrees, opening_degree=opening_degree, key=key)
+        if (max(melody.pitches) - min(melody.pitches) <= PITCH_CLASSES
                 and len({p % PITCH_CLASSES for p in melody.pitches}) >= SUBJECT_SWEEP_MIN_PITCH_CLASSES
-                and outlines_harmony(melody, minor=minor)
+                and _outlines_dominant(melody, minor=minor)
                 and intervals_legal(melody)
                 and (not minor or minor_inflections_legal(melody.degrees, melody.pitches, melody.alterations))):
             return melody

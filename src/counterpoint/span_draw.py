@@ -91,7 +91,7 @@ def _class(raw: object, *, path: Path, index: int) -> SpanClass:
 def span_classes(path: Path = SPAN_TABLE_PATH) -> tuple[SpanClass, ...]:
     """The mined span classes in ascending `length_bars`, validated once per path, or a refusal naming the mine."""
     assert path.is_file(), f"missing {path}; the countersubject span law draws from it -- {_REGENERATE}"
-    doc: object = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc: object = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
     assert isinstance(doc, dict) and isinstance(doc.get(_SECTION), dict), (
         f"{path} has no `{_SECTION}` mapping; {_REGENERATE}")
     raw_classes: object = doc[_SECTION].get("classes")
