@@ -101,7 +101,7 @@ def run_campaign(
     min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start, develop_phrasing: bool = True,
     frame_watcher: Callable[[Path], AbstractContextManager[None]] | None = None,
 ) -> None:
-    """Share unmetered candidates across frames and continue after a frame failure."""
+    """Share the composed unmetered batches across frames and continue after a frame failure."""
     assert configs, "run_campaign needs at least one frame config"
     configure_logging(log_file=log_file)
     cache: StageOneCache = {}

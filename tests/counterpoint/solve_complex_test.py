@@ -45,7 +45,7 @@ def check_audition_constraint_rejects_unrecovered_leaps_and_dissonance(
     durations = [Fraction(1, 8)] * len(levels)
     moves = [0] + [b - a for a, b in zip(levels, levels[1:])]
     const = model.new_constant
-    gm = SimpleNamespace(model=model, geom=SimpleNamespace(unit=durations[0]),
+    gm = SimpleNamespace(model=model, geom=SimpleNamespace(unit=durations[0]), frame=SimpleNamespace(metre=(4, 4)),
                          pos=[[], [const(level) for level in levels]])
     md = SimpleNamespace(up=[[], [const(int(d > 0)) for d in moves]],
                          moved=[[], [const(int(d != 0)) for d in moves]],
@@ -58,8 +58,9 @@ def check_audition_constraint_rejects_unrecovered_leaps_and_dissonance(
 @pytest.mark.parametrize(("position", "valid"), [(0, True), (4, False)])
 def check_named_audition_exchanges_are_both_consonant(position: int, valid: bool) -> None:
     model = cp_model.CpModel()
-    frame = SimpleNamespace(clean_exchanges=(9, 11), key="C")
-    gm = SimpleNamespace(frame=frame, model=model, n_cells=1, pos=[[], [model.new_constant(position)]])
+    frame = SimpleNamespace(clean_exchanges=(9, 11), key="C", metre=(4, 4))
+    gm = SimpleNamespace(frame=frame, model=model, n_cells=1, geom=SimpleNamespace(unit=Fraction(1, 16)),
+                         pos=[[], [model.new_constant(position)]])
     # E4. Moving C up by the two named diatonic distances yields E and G.
     # Moving G yields B and D, with D dissonant underneath the requested exchange order.
     subject = Seat(positions=(30,), midis=(64,), cell_midis=(64,))

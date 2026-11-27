@@ -10,9 +10,8 @@ from counterpoint.cs_build_table import cs_figure_table
 from counterpoint.frame import INVERTIBILITY_MODES, VOICE_SUBJECT, SolveFrame
 from counterpoint.library import fill_library
 from counterpoint.rhythm_draw import close_cap_cells
-from counterpoint.subject_search_meterless import search_subjects
 from counterpoint.subject_search_rhythm import frozen_window
-from subject_generator.subject_dcp_mapping import mapped_subjects
+from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
 
 COMPLEX_SUBJECTS_PER_UNIT: int = 12
 _COMPLEX_CS_DRAWS_PER_MODE: int = 4
@@ -40,12 +39,24 @@ def iter_complex_pair_draws(
 ) -> Iterator[tuple[Subject, PairDraw]]:
     """Expose each candidate and its deferred solve so a resume can skip it."""
     if subjects is None:
-        pool = search_subjects(key=brief.home_key, opening_degree=brief.opening_degree, seed=seed)
-        subjects = mapped_subjects(pool, metre=brief.metre, bars=brief.subject_length_bars,
-                                   limit=COMPLEX_SUBJECTS_PER_UNIT, develop_phrasing=develop_phrasing)
+        subjects = composed_subjects(brief=brief, seed=seed)
     fill = _Fill(brief, slots, ranges, modes, arrival_degrees, restrike_max, develop_phrasing, clean_counterpoint, clean_exchanges)
     for subject in subjects:
         yield subject, partial(_fill_subject, subject=subject, fill=fill)
+
+
+def composed_subjects(*, brief: ResolvedBrief, seed: int) -> list[Subject]:
+    """The LIBRARY composer's batch for one unit: Bach's voice-faithful heads, a drawn operation chain and a
+    close drawn from Bach's endings (operator ruling E1). Subject i draws on the stream
+    (home_key, opening_degree, seed, i), so no two units share one and the batch is deterministic in the unit."""
+    from counterpoint.gesture_rhythm import RhythmSource
+    from counterpoint.subject_library_compose import compose_batch
+    metre = tuple(brief.metre)
+    return compose_batch(
+        n=COMPLEX_SUBJECTS_PER_UNIT, metre=metre, n_bars=brief.subject_length_bars, home_key=brief.home_key,
+        opening_degree=brief.opening_degree, archetype=brief.archetype, seed=seed,
+        rhythm=RhythmSource(name=brief.subject_rhythm_source, metre=metre),
+        head_rhythm_policy=sweep_head_rhythm_policy(length_bars=brief.subject_length_bars))
 
 
 def _fill_subject(*, subject: Subject, fill: _Fill) -> list[GeneratedSubjectPair]:

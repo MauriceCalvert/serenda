@@ -11,6 +11,7 @@ _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 PAIR_FILTER_RESULTS: str = "pair_filter_results"
 PAIR_CERTIFICATION: str = "pair_certification"
 PAIR_BAR_DENSITY: str = "pair_bar_density"
+PAIR_DIATONIC: str = "pair_diatonic"
 CS2_PITCH_VARIETY: str = "cs2_pitch_variety"
 
 
@@ -37,7 +38,7 @@ def filter_counts(
 
 
 def log_filter_counts(*, frames: Iterable[Path], filters: dict[str, int], label: str) -> None:
-    order = (PAIR_BAR_DENSITY,) + ((CS2_PITCH_VARIETY,) if filters.get("cs2") else ()) + (PAIR_CERTIFICATION,)
+    order = (PAIR_BAR_DENSITY, PAIR_DIATONIC) + ((CS2_PITCH_VARIETY,) if filters.get("cs2") else ()) + (PAIR_CERTIFICATION,)
     if filters.get(CLEAN_COUNTERPOINT):
         order += (CLEAN_COUNTERPOINT,)
     order += pair_filter_order(filters)

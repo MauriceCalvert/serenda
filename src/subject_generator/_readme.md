@@ -9,7 +9,8 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
 
 **Current DCP sweep**
 
-`subject_dcp_stage_one` shares parallel unmetered `counterpoint.subject_search_meterless` searches
+`subject_dcp_compose_pool` runs the library composer (`counterpoint.subject_library_compose`) once per
+total length and hands its lines on, unmetered. `subject_dcp_stage_one` shares those parallel batches
 across frames. `subject_dcp_mapping` assigns frozen lines to compatible frames before the bridge
 tries countersubjects. `subject_dcp_subject_progress` persists each subject and all its certified
 combinations as it completes. `subject_dcp_sweep_records` owns the run plan and progress record.

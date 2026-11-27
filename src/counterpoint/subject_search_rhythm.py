@@ -1,10 +1,8 @@
-"""Draw a rhythm within a note-count and duration budget, without a metre."""
+"""The metre-free duration grid of an unmetered subject, and the window a frozen line is solved on."""
 from fractions import Fraction
-from functools import lru_cache
-from random import Random
 
 from common.constants import QUARTERS_PER_WHOLE, SUBJECT_SWEEP_NOTE_COUNTS
-from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, DurationWindow, default_window
+from counterpoint.duration_window import DurationWindow, default_window
 from theory.metre_beats import subdivision_length
 
 QUARTER: Fraction = Fraction(1, QUARTERS_PER_WHOLE)
@@ -23,28 +21,3 @@ def frozen_window(*lines: tuple[Fraction, ...] | list[Fraction], metre: tuple[in
         unit /= _FINE_GRID_DIVISOR
     assert all(value > 0 and not value % unit for value in values), f"off-grid frozen subject values: {values}"
     return DurationWindow(longest=base.longest, ratiospan=unit / base.longest)
-
-
-def _weight(cells: int, unit: Fraction) -> float:
-    return CORPUS_NOTE_VALUE_SHARE.get(cells * unit, min(CORPUS_NOTE_VALUE_SHARE.values()))
-
-
-@lru_cache(maxsize=None)
-def _rhythm_mass(notes: int, cells: int, unit: Fraction) -> float:
-    if notes == 1:
-        return _weight(cells, unit)
-    return sum(_weight(k, unit) * _rhythm_mass(notes - 1, cells - k, unit)
-               for k in range(1, cells - notes + 2))
-
-
-def draw_rhythm(*, count: int, cells: int, final: int, unit: Fraction, rng: Random) -> tuple[Fraction, ...]:
-    """Draw corpus-weighted partitions conditional on filling the duration exactly."""
-    remaining = cells - final
-    durations: list[Fraction] = []
-    for notes_left in range(count - 1, 1, -1):
-        choices = range(1, remaining - notes_left + 2)
-        weights = [_weight(k, unit) * _rhythm_mass(notes_left - 1, remaining - k, unit) for k in choices]
-        value, = rng.choices(choices, weights)
-        durations.append(value * unit)
-        remaining -= value
-    return (*durations, remaining * unit, final * unit)

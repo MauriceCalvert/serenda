@@ -33,15 +33,18 @@ def _brief():
                               harmonic_rhythm="bar")
 
 
-_SEARCH: dict[str, str] = {"product": "complex", "subject_search": "meterless_search",
-                           "rhythm_source": "corpus_note_values"}
+# The library composer's construction keys every library sweep stamps (addendum A10).
+_LIBRARY: dict[str, str] = {"head_source": "voice_faithful", "spin": "operator_chain", "laying": "metric_grid",
+                            "unit_stream": "key_degree_seed", "endings": "bach_full"}
+_STAMP: dict[str, str] = {"product": "complex", "archetype": "mixed", "rhythm_source": "inventions",
+                          "head_rhythms": "corpus", **_LIBRARY}
 
 
-def check_a_sweep_stamps_its_unmetered_search_rhythm_source_and_cap() -> None:
+def check_a_sweep_stamps_its_class_quota_rhythm_table_composer_and_cap() -> None:
     """An invertible sweep also records that its solved countersubjects price the metric class (M3c.2) and then
     shadowing (law_shadow, 2026-10-03)."""
     assert sweep_subject_source(brief=_brief(), restrike_max=LIBRARY_LINE_RESTRIKE_MAX) == {
-        **_SEARCH, "restrike_max": LIBRARY_LINE_RESTRIKE_MAX,
+        **_STAMP, "restrike_max": LIBRARY_LINE_RESTRIKE_MAX,
         "class_price": "lexicographic", "shadow_price": "lexicographic"}
 
 
@@ -75,7 +78,7 @@ def check_a_line_sweep_stamps_its_constructed_countersubject() -> None:
     line_brief = build_search_brief(mode="major", seed=0, length_bars=1, metre=(4, 4), harmonic_rhythm="bar",
                                     invertible=False)
     assert sweep_subject_source(brief=line_brief, restrike_max=LIBRARY_LINE_RESTRIKE_MAX) == {
-        **_SEARCH, "restrike_max": LIBRARY_LINE_RESTRIKE_MAX, "countersubject": "constructed"}
+        **_STAMP, "restrike_max": LIBRARY_LINE_RESTRIKE_MAX, "countersubject": "constructed"}
 
 
 def check_the_header_stamp_round_trips_through_yaml() -> None:

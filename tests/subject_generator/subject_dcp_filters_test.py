@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from counterpoint.subject_search_meterless import search_subjects
+from subject_generator.subject_dcp_compose_pool import compose_pool
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_filter_report import filter_counts
 from subject_generator.subject_dcp_filtered_unit import search_filtered
@@ -32,12 +32,16 @@ def check_filter_counts_keep_independent_passes_and_unassessed_pairs_separate() 
 
 
 def check_tonal_selection_precedes_the_unit_limit() -> None:
-    real = search_subjects(key="Am", opening_degree=1, seed=0, min_notes=7)
-    tonal = search_subjects(key="Am", opening_degree=5, seed=0, min_notes=7)
-    options = {"metre": (4, 4), "bars": 1, "limit": 1}
-    ordinary, = mapped_subjects(real + tonal, **options)
+    candidates = (compose_pool(key="Am", opening_degree=1, seed=0, min_notes=7)
+                  + compose_pool(key="Am", opening_degree=5, seed=0, min_notes=7))
+    options = {"metre": (4, 4), "bars": 1}
+    fitting = [(line, subject) for line in candidates for subject in mapped_subjects((line,), **options, limit=1)]
+    real = tuple(line for line, subject in fitting if not tonal_match(subject))
+    tonal = tuple(line for line, subject in fitting if tonal_match(subject))
+    assert real and tonal, "the composed pool must hold both kinds for this test to bind"
+    ordinary, = mapped_subjects(real + tonal, **options, limit=1)
     assert not tonal_match(ordinary)
-    selected, = mapped_subjects(real + tonal, **options, select=tonal_match)
+    selected, = mapped_subjects(real + tonal, **options, limit=1, select=tonal_match)
     assert tonal_match(selected)
 
 
@@ -85,7 +89,7 @@ def check_double_and_triple_require_certified_exchanges() -> None:
 
 
 def check_solo_search_writes_and_resumes_a_subject_receipt(tmp_path: Path) -> None:
-    pool = search_subjects(key="Am", opening_degree=5, seed=0, min_notes=7)
+    pool = compose_pool(key="Am", opening_degree=5, seed=0, min_notes=7)
     _, units, _ = map_units(seeds=[0], units=[("minor", 5, None)], cache={("Am", 5, 0): pool},
                             metre=(4, 4), bars=1, limit=1, filters={"tonal": 1})
     brief = build_search_brief(mode="minor", seed=0, length_bars=1, metre=(4, 4), harmonic_rhythm="bar")

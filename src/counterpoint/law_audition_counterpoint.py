@@ -9,6 +9,7 @@ from counterpoint.frame import VOICE_COUNTERSUBJECT
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel
 from counterpoint.vertical import Verticals
+from theory.metre import is_strong_beat_onset
 
 
 def varied_rhythm(durations: Sequence[Fraction | str]) -> bool:
@@ -27,11 +28,21 @@ def recovers_leaps(levels: Sequence[int]) -> bool:
                for leap, step in zip(moves, moves[1:] + [0]))
 
 
+def consonant_cells(*, cells: int, unit: Fraction, metre: tuple[int, int]) -> frozenset[int]:
+    """The grid cells whose sonority must be consonant. A dissonance may sound only on a weak position, and only
+    when the next strong beat resolves it, so the strong beats stay consonant (which is what resolves every weak
+    dissonance before them) and so does everything after the last strong beat, where nothing follows to resolve it."""
+    strong = {cell for cell in range(cells) if is_strong_beat_onset(cell * unit, metre)}
+    last = max(strong, default=-1)
+    return frozenset(cell for cell in range(cells) if cell in strong or cell > last)
+
+
 def add_audition_counterpoint(gm: GridModel, vertical: Verticals, melody: Melodic,
                              durations: Sequence[Fraction]) -> None:
-    """Keep every simultaneous interval consonant and require motion both ways."""
-    for consonant in vertical.consonant:
-        gm.model.add(consonant == 1)
+    """Keep the strong beats (and the unresolved tail) consonant and require motion both ways."""
+    keep = consonant_cells(cells=len(vertical.consonant), unit=gm.geom.unit, metre=gm.frame.metre)
+    for cell in keep:
+        gm.model.add(vertical.consonant[cell] == 1)
     rises = sum(melody.up[VOICE_COUNTERSUBJECT])
     changes = sum(melody.moved[VOICE_COUNTERSUBJECT])
     gm.model.add(rises > 0)

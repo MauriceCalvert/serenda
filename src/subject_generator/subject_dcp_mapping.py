@@ -49,7 +49,7 @@ def fits_frame(durations: tuple[Fraction, ...], *, metre: tuple[int, int], bars:
                develop_phrasing: bool = True) -> bool:
     """Require an aligned arrival, movement in every bar, and no split note."""
     if (metre not in CANDIDATE_METRES or bars not in range(1, MAX_SUBJECT_BARS + 1)
-            or len(durations) not in NOTE_COUNTS or min(durations) < SUBJECT_NOTE_UNIT):
+            or len(durations) < NOTE_COUNTS.start or min(durations) < SUBJECT_NOTE_UNIT):
         return False
     bar = Fraction(*metre)
     ends = tuple(accumulate(durations))
@@ -90,5 +90,6 @@ def _freeze(candidate: UnmeteredSubject, *, metre: tuple[int, int]) -> Subject:
     return Subject(
         degrees=melody.degrees, pitch_levels=melody.levels, durations=candidate.durations,
         alteration=melody.alterations if any(melody.alterations) else None,
-        zones=subject_zones(len(candidate.durations), head_notes=None),
+        zones=subject_zones(len(candidate.durations), head_notes=candidate.head_notes,
+                            spin_notes=candidate.spin_notes),
         gesture=UNMETERED_GESTURE, home_key=candidate.key, metre=metre)

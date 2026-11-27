@@ -1,0 +1,3 @@
+## 2026-11-27 (23:03) — Weak-beat resolution rule, no accidentals, and the swept register for composed subjects
+
+The sweep's consonance rule is now the one the specification states: a dissonance may sound only on a weak position and only when the next strong beat resolves it, in the solver, the exchanges and the audition. Strettos survive it (72 of 1,330 clean pairs; none before). --cs forces clean counterpoint again, subjects and countersubjects with an altered note are rejected, and audition sections must use only the key natural scale. A swept subject keeps the sweep gesture so the demo seats it at C4/C5 or A3/A4 (G4/G5, E4/E5 for a dominant opening).

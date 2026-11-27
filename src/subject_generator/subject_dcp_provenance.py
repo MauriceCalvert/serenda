@@ -45,16 +45,30 @@ _CLASS_PRICE: tuple[str, str] = ("class_price", "lexicographic")
 _SHADOW_PRICE: tuple[str, str] = ("shadow_price", "lexicographic")
 # The stamp's one count-valued key: the countersubject re-strike cap the sweep's makers and gates ran under.
 _RESTRIKE_KEY: str = "restrike_max"
+# How the LIBRARY composer builds its subjects (addendum A10): each value a plain word the stamp records.
+_LIBRARY_COMPOSER: dict[str, str] = {
+    "head_source": "voice_faithful",     # Bach's voice-faithful head vocabulary (P2/P3), not the canons' table
+    "spin": "operator_chain",            # the drawn operation chain (P5/P6, addendum A6)
+    "laying": "metric_grid",             # values laid under the metric grid (addendum A1/A2)
+    "unit_stream": "key_degree_seed",    # subject i's stream from (home_key, opening_degree, seed, i) (A8)
+    "endings": "bach_full",              # the final degree from Bach's endings over all seven degrees (E1)
+}
 # The gesture is written as a single-quoted YAML scalar; a quote inside it would end the scalar.
 _QUOTE: str = "'"
 
 
 def sweep_subject_source(*, brief: ResolvedBrief, restrike_max: int) -> dict[str, str | int]:
-    """Record the unmetered search, measured rhythm source and countersubject policy."""
-    from counterpoint.subject_search_meterless import UNMETERED_GESTURE
+    """The stamp for a library sweep whose units resolve *brief* and whose countersubjects re-strike at most
+    *restrike_max* notes (REQUIRED: the sweep binds the cap once, for this stamp and its gates): the product,
+    what decides its subjects -- the class-quota archetype, the rhythm table, the head-rhythm policy and the
+    library composer's construction -- and the cap. A LINE frame's stamp adds `countersubject: constructed`
+    (sg_engaging_subjects_solution.md 4.7); an INVERTIBLE frame's adds `class_price: lexicographic` (M3c.2) and
+    the shadow price."""
+    from subject_generator.subject_dcp_brief import sweep_head_rhythm_policy
     stamp: dict[str, str | int] = {
-        "product": PRODUCT_COMPLEX, "subject_search": UNMETERED_GESTURE,
-        "rhythm_source": "corpus_note_values", _RESTRIKE_KEY: restrike_max}
+        "product": PRODUCT_COMPLEX, "archetype": brief.archetype, "rhythm_source": brief.subject_rhythm_source,
+        "head_rhythms": sweep_head_rhythm_policy(length_bars=brief.subject_length_bars), **_LIBRARY_COMPOSER,
+        _RESTRIKE_KEY: restrike_max}
     if not brief.invertible:
         stamp["countersubject"] = _CONSTRUCTED
     else:

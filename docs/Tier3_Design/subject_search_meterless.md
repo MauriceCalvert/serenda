@@ -1,31 +1,31 @@
 # Meter-agnostic subject search
 
-Stage 1 samples frozen monophonic lines in C major and A minor. Counts run from
-4 to 10. Durations total 2, 3, 4, 6 or 8 quarter notes. The duration partition
-draws from the measured note-value mix in `data/counterpoint/subject_geometry.yaml`.
-The shortest value is a sixteenth note. The search skips any note count that
-cannot fit into the requested total duration on that grid.
+Stage 1 composes unmetered lines; Stage 2 assigns each line to every time signature it fits and
+certifies its counterpoint there.
 
-Each line opens on tonic or dominant and closes on tonic, mediant or dominant.
-It spans at most an octave and uses at least three pitch classes. The tonic and
-dominant each need an adjacent pair of distinct chord tones that includes the
-chord's third. In minor the dominant witness uses the raised leading tone.
-A leap of a fourth or greater requires an immediate contrary step. The
-subject excludes augmented intervals and major sevenths. A diminished fourth
-or seventh needs a contrary semitone. In minor, raised degree 6 must ascend
-into raised 7, and raised 7 must rise by semitone to tonic or belong to a
-locally implied dominant.
+**Stage 1 (2026-11-27).** The LIBRARY composer (`counterpoint.subject_library_compose`: Bach's
+voice-faithful heads, a drawn operation chain and a close drawn from Bach's endings) is run by
+`subject_dcp_compose_pool.compose_pool` once for each total length of 2, 3, 4, 6 or 8 quarter notes that a
+candidate metre and one or two bars fill exactly. Each line travels on unmetered, with its head and spin
+zones, in C major or A minor. The shortest value is a sixteenth note. A line is dropped only when it does not
+sit on that grid or its spelling disagrees with the composer's degrees; no melodic, interval or closing-degree
+rule gates it. Subject i of a unit draws on the stream (key, opening degree, seed, i), so a batch is
+deterministic in its unit. `--min-notes` and `--tonal` select among the composed lines.
+
+The sweep once enumerated lines by note count and length instead. That pool was narrow (224 distinct lines in
+538 receipts, one closing-hold shape) and every later gate only filtered it, so the enumerator is deleted.
+A run saved before 2026-11-27 resumes with its checkpoints, which hold those enumerated lines.
 
 Stage 2 shares the same batch across frames. The two stages share the worker
-limit. Stage 2 can start before the unmetered search finishes. Within each key
+limit. Stage 2 can start before Stage 1 finishes. Within each key
 and opening degree, units claim their subjects in sweep order. Independent
 groups proceed as soon as their inputs are ready. A failed Stage 1 unit is
 retried before a later unit in the same group can claim a duplicate. A resume
-reuses the unmetered checkpoints and skips subjects with completed receipts. It accepts 2/2, 3/4, 4/4 and 6/8
+reuses the Stage 1 checkpoints and skips subjects with completed receipts. It accepts 2/2, 3/4, 4/4 and 6/8
 and admits one or two whole bars, with every intermediate barline between notes.
 A two-quarter subject stays in the unmetered batch because it cannot fill a
 whole bar in any of these metres.
-Start a new sweep to apply these restrictions to plans created before the change. Every bar of the subject needs at least two notes. The closing note can land
+Start a new sweep to apply these restrictions to plans created before the change. A subject has at least four notes, with no upper limit, and every bar of it needs at least two. The closing note can land
 on a strong beat or on a later beat of the final bar. In one bar of 4/4 this gives a minim on beat 3
 or a crotchet on beat 4. Limited batches alternate closing values within each
 note count. Both voices strike the closing sonority together.
@@ -62,9 +62,14 @@ subjects. `--cs` requires a countersubject and `--cs2` layers a second one onto
 the newly generated pair. Each countersubject uses at least three pitch classes. A fresh two-voice run
 requires varied note values before the closing hold and motion both ways.
 Each CS leap of a fourth or larger is followed by a contrary step.
-The solver enforces simultaneous consonance in the upright duet and targeted
-exchanges. The sweep retains only certified polyphonic devices that sound consonant in the
-demo. Resuming a saved plan retains its original rules.
+`--cs` asks the solver for counterpoint that follows one consonance rule. A dissonance may sound only on a
+weak position, and only when the next strong beat resolves it. So every strong beat is consonant, and so is
+everything after the last strong beat, where nothing follows to resolve it; a note passing between strong
+beats is free. The solver applies the rule to the upright duet and to targeted exchanges, and the audition
+applies it to every section. Strettos once had to be consonant at every attack, which none of 206 clean pairs
+survived; under this rule 72 of 1,330 do. No accidental sounds in C major or A minor: a pair with an altered
+note in its subject or countersubject is rejected, and an audition section whose realised pitches leave the
+key's natural scale is dropped. Resuming a saved plan retains its original rules.
 `--stretto N` and `--mirror N` require at least N certified delays in that
 combination. `--octave`, `--tenth` and `--twelfth` require those exchanges.
 `--nooctave` excludes octave invertibility. `--double` requires a certified
@@ -119,9 +124,8 @@ checked for forbidden melodic intervals and functional minor inflections.
 In a section, a sounding dominant partner can also warrant the raised 7th.
 Every sounding voice in an audition section needs at least two notes in each
 bar where it sounds. Completely silent bars are allowed. Every included
-polyphonic section must be consonant at every
-attack and release. Fourths between upper voices are allowed over a
-consonant bass. An audition must include both the home statement and a
+polyphonic section must follow the consonance rule above and sound only the key's natural scale.
+Fourths between upper voices are allowed over a consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with
 that device. Stretto voices must release together. A stretto may extend into a partial final bar when there are
 at least two distinct attack times in that bar. MIDI markers identify the

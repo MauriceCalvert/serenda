@@ -134,13 +134,13 @@ def run_search(
     restrike_max: int = LIBRARY_LINE_RESTRIKE_MAX
     # WHICH composer builds this sweep's rows, stamped in the manifest header: read from the
     # brief every unit resolves, not from the CLI.
-    subject_source: dict[str, str | int] = sweep_subject_source(brief=build_search_brief(
+    stamp: dict[str, str | int] = sweep_subject_source(brief=build_search_brief(
         mode=modes_for(mode)[0], seed=seed_base, length_bars=length_bars, metre=metre,
         harmonic_rhythm=harmonic_rhythm, invertible=invertible), restrike_max=restrike_max)
 
     def _rewrite(pairs: int,
                  completed_units: list[tuple[str, int, int]], failed_units: list[tuple[str, int, int]]) -> None:
-        record_progress(path=record_path, frame=frame, source=subject_source, count=pairs,
+        record_progress(path=record_path, frame=frame, source=stamp, count=pairs,
                         complete=completed_units, failed=failed_units)
 
     task = partial(search_one, length_bars=length_bars, metre=metre,

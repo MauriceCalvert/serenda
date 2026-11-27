@@ -1,5 +1,6 @@
 """Run plans and progress records for the resumable offline subject sweep."""
 import json
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from tempfile import mkdtemp
@@ -13,6 +14,10 @@ CANDIDATE_DIR: str = "candidates"
 LIBRARY_EXPORT: str = "subjects.yaml"
 _PLAN: str = "run.json"
 _VERSION: int = 1
+# On Windows a watcher reading the record holds it open, and os.replace then refuses with PermissionError.
+# The reader lets go within moments, so the swap is retried for this many tries, this far apart.
+_REPLACE_TRIES: int = 40
+_REPLACE_PAUSE_SECONDS: float = 0.25
 
 
 @dataclass(frozen=True)
@@ -46,7 +51,15 @@ def _atomic_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     pending = path.with_suffix(path.suffix + ".pending")
     pending.write_text(content, encoding="utf-8")
-    pending.replace(path)
+    for attempt in range(_REPLACE_TRIES):
+        try:  # lawcheck: L001 a reader holding the record open makes the swap fail briefly on Windows; retry, then surface it
+            pending.replace(path)
+            return
+        except PermissionError:
+            assert attempt + 1 < _REPLACE_TRIES, (
+                f"{path} stayed locked by another process for {_REPLACE_TRIES * _REPLACE_PAUSE_SECONDS:.0f} s; "
+                "close whatever is reading it and resume the sweep")
+            time.sleep(_REPLACE_PAUSE_SECONDS)
 
 
 def record_progress(*, path: Path, frame: dict, source: dict[str, str | int], count: int,

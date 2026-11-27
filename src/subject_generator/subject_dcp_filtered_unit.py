@@ -11,7 +11,7 @@ from counterpoint.solve_layered import FrozenVoice
 from counterpoint.subject_bar_density import rhythm_has_no_single_note_bars
 from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor, sweep_pair_draws
 from subject_generator.subject_dcp_complex import PairDraw
-from subject_generator.subject_dcp_filter_report import CS2_PITCH_VARIETY, PAIR_BAR_DENSITY, PAIR_CERTIFICATION
+from subject_generator.subject_dcp_filter_report import CS2_PITCH_VARIETY, PAIR_BAR_DENSITY, PAIR_CERTIFICATION, PAIR_DIATONIC
 from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, layer_distances, matches, needs_cs, pair_filter_results, required_clean_exchanges, required_intervals
 from subject_generator.subject_dcp_strict_result import strict_result
 from subject_generator.subject_dcp_pitch_variety import varied_pitches
@@ -66,6 +66,22 @@ def _qualifying_pairs(draw: PairDraw, search: _Search) -> list[GeneratedSubjectP
             for triple in _layer(pair, search)]
 
 
+def _screened(pair: GeneratedSubjectPair, *, search: _Search, bar: Fraction, checks: dict[str, bool]) -> bool:
+    """The cheap checks made before certification, each recorded in *checks*: no single-note bar, no accidental,
+    and the second countersubject's pitch variety. False stops at the first one that fails."""
+    checks[PAIR_BAR_DENSITY] = all(rhythm_has_no_single_note_bars(line, bar=bar) for line in
+                                   (pair.subject_durations, pair.cs1_durations, pair.cs2_durations or ()))
+    if not checks[PAIR_BAR_DENSITY]:
+        return False
+    checks[PAIR_DIATONIC] = not any(any(line or ()) for line in (
+        pair.subject_alteration, pair.cs1_alteration, pair.cs2_alteration))
+    if not checks[PAIR_DIATONIC] or not search.filters.get("cs2"):
+        return checks[PAIR_DIATONIC]
+    checks[CS2_PITCH_VARIETY] = pair.cs2_degrees is not None and varied_pitches(
+        degrees=pair.cs2_degrees, key=pair.home_key, alterations=pair.cs2_alteration)
+    return checks[CS2_PITCH_VARIETY]
+
+
 def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search,
             diagnostics: list[dict[str, bool]]) -> list[DcpSubjectResult]:
     accepted: list[DcpSubjectResult] = []
@@ -73,15 +89,8 @@ def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search,
     for ordinal, pair in enumerate(pairs, start=start):
         checks: dict[str, bool] = {}
         diagnostics.append(checks)
-        checks[PAIR_BAR_DENSITY] = all(rhythm_has_no_single_note_bars(line, bar=bar) for line in
-                                       (pair.subject_durations, pair.cs1_durations, pair.cs2_durations or ()))
-        if not checks[PAIR_BAR_DENSITY]:
+        if not _screened(pair, search=search, bar=bar, checks=checks):
             continue
-        if search.filters.get("cs2"):
-            checks[CS2_PITCH_VARIETY] = pair.cs2_degrees is not None and varied_pitches(
-                degrees=pair.cs2_degrees, key=pair.home_key, alterations=pair.cs2_alteration)
-            if not checks[CS2_PITCH_VARIETY]:
-                continue
         result = evaluate_pair(pair=pair, brief=search.brief, seed=search.seed,
                                restrike_max=search.restrike_max, fresh=True)
         checks[PAIR_CERTIFICATION] = result is not None

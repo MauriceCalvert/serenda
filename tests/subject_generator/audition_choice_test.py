@@ -8,7 +8,7 @@ from common.note_event import NoteEvent
 from counterpoint.subject_bar_density import no_single_note_bars
 from subject_generator import subject_dcp_audition_choice as audition
 from subject_generator.subject_dcp_melodic_audition import section_melody_legal
-from subject_generator.subject_dcp_clean_audition import clean_at_every_attack, has_shaped_ending, has_varied_counterlines
+from subject_generator.subject_dcp_clean_audition import has_shaped_ending, is_diatonic, resolves_dissonance, has_varied_counterlines
 
 
 def _take(name: str, *, quality: float = 0, overlap: float = 0,
@@ -55,15 +55,33 @@ def check_audition_minor_inflection(pitches: tuple[int, ...], legal: bool) -> No
     assert section_melody_legal({0: line}, key="Am") is legal
 
 
-def check_audition_refuses_dissonance_at_weak_attacks_and_releases() -> None:
+def check_dissonance_is_allowed_on_a_weak_position_only_when_a_strong_beat_resolves_it() -> None:
     q = Fraction(1, 4)
-    bass = NoteEvent(Fraction(0), q, 60, 0, 70)
-    third = NoteEvent(Fraction(0), 2 * q, 64, 1, 70)
-    sixth = NoteEvent(Fraction(0), 2 * q, 69, 2, 70)
-    assert clean_at_every_attack([bass._replace(duration=2 * q), third, sixth])
-    assert not clean_at_every_attack([bass, third, sixth])
-    weak_second = NoteEvent(q / 2, q / 2, 61, 1, 70)
-    assert not clean_at_every_attack([bass, weak_second])
+    metre = (4, 4)
+    bass = NoteEvent(Fraction(0), 4 * q, 60, 0, 70)
+
+    def upper(*notes: tuple[Fraction, Fraction, int]) -> list[NoteEvent]:
+        return [bass, *(NoteEvent(onset, duration, pitch, 1, 70) for onset, duration, pitch in notes)]
+
+    # A third on beat 1, a passing second on beat 2, a third on beat 3 (strong), a passing second on beat 4:
+    # beat 4 is weak but no strong beat follows it, so nothing resolves it.
+    assert resolves_dissonance(upper((Fraction(0), q, 64), (q, q, 62), (2 * q, q, 64), (3 * q, q, 64)), metre=metre)
+    assert not resolves_dissonance(upper((Fraction(0), q, 64), (q, q, 62), (2 * q, q, 64), (3 * q, q, 62)), metre=metre)
+    # A dissonance ON a strong beat is refused even when the next note resolves it.
+    assert not resolves_dissonance(upper((Fraction(0), 2 * q, 64), (2 * q, q, 62), (3 * q, q, 64)), metre=metre)
+    # A sixteenth passing note between consonant beats is free.
+    sixteenth = q / 4
+    assert resolves_dissonance(upper((Fraction(0), q, 64), (q, sixteenth, 62), (q + sixteenth, 3 * q - sixteenth, 64)),
+                               metre=metre)
+
+
+def check_an_accidental_makes_a_section_not_diatonic() -> None:
+    q = Fraction(1, 4)
+    natural = [NoteEvent(i * q, q, pitch, 0, 70) for i, pitch in enumerate((57, 59, 60, 64, 65, 67, 69))]
+    raised_seventh = [*natural[:5], NoteEvent(5 * q, q, 68, 0, 70)]
+    assert is_diatonic(natural, key="Am") and is_diatonic(natural, key="C")
+    assert not is_diatonic(raised_seventh, key="Am")
+    assert not is_diatonic([NoteEvent(Fraction(0), q, 66, 0, 70)], key="C")
 
 
 def check_a_sustained_note_counts_in_each_bar_it_sounds_in() -> None:

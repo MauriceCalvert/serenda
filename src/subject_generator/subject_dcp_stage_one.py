@@ -9,8 +9,9 @@ from pathlib import Path
 from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
 from common.domain import Subject
 from counterpoint.subject_search_melody import spell_melody
-from counterpoint.subject_search_meterless import UnmeteredSubject, search_subjects
+from counterpoint.subject_search_meterless import UnmeteredSubject
 from subject_generator.subject_dcp_brief import sweep_key
+from subject_generator.subject_dcp_compose_pool import compose_pool
 from subject_generator.subject_dcp_filters import tonal_match
 from subject_generator.subject_dcp_mapping import mapped_subjects
 from subject_generator.subject_dcp_pool import MappedUnit, SweepUnit
@@ -29,23 +30,29 @@ StageOneResult = tuple[UnmeteredSubject, ...] | StageOneFailure
 StageOneCache = dict[StageOneKey, StageOneResult]
 
 
+def _restored(entry: list, *, key: str, opening: int) -> UnmeteredSubject:
+    levels, durations, *zoning = entry
+    head, spin = zoning[:2] if zoning else (None, None)
+    return UnmeteredSubject(spell_melody(levels=tuple(levels), opening_degree=opening, key=key),
+                            tuple(Fraction(d) for d in durations), key, head, spin)
+
+
 def search_stage_one(*, key: str, opening: int, seed: int,
                      checkpoints: Path | None,
                      min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start) -> tuple[UnmeteredSubject, ...]:
-    """Reuse a completed unmetered batch or search and persist it once."""
+    """Reuse a completed unmetered batch or compose it and persist it once."""
     if checkpoints is None:
-        return search_subjects(key=key, opening_degree=opening, seed=seed, min_notes=min_notes)
+        return compose_pool(key=key, opening_degree=opening, seed=seed, min_notes=min_notes)
     suffix = "" if min_notes == SUBJECT_SWEEP_NOTE_COUNTS.start else f"_n{min_notes}"
     path = checkpoints / f"{key}_d{opening}_s{seed}{suffix}.json"
     if path.is_file():
-        stored = json.loads(path.read_text(encoding="utf-8"))
-        return tuple(UnmeteredSubject(
-            melody=spell_melody(levels=tuple(levels), opening_degree=opening, key=key),
-            durations=tuple(Fraction(d) for d in durations), key=key) for levels, durations in stored)
-    pool = search_subjects(key=key, opening_degree=opening, seed=seed, min_notes=min_notes)
+        return tuple(_restored(entry, key=key, opening=opening)
+                     for entry in json.loads(path.read_text(encoding="utf-8")))
+    pool = compose_pool(key=key, opening_degree=opening, seed=seed, min_notes=min_notes)
     checkpoints.mkdir(parents=True, exist_ok=True)
     pending = path.with_suffix(".pending")
-    pending.write_text(json.dumps([(s.melody.levels, [str(d) for d in s.durations]) for s in pool]), encoding="utf-8")
+    pending.write_text(json.dumps([(s.melody.levels, [str(d) for d in s.durations], s.head_notes, s.spin_notes)
+                                   for s in pool]), encoding="utf-8")
     pending.replace(path)
     return pool
 

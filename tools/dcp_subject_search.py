@@ -1,4 +1,4 @@
-"""Search unmetered subjects, then map and certify them in counterpoint."""
+"""Compose subjects (or search unmetered lines), then certify them in counterpoint."""
 import argparse
 import time
 from functools import partial
