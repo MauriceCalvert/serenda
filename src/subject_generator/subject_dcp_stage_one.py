@@ -80,7 +80,16 @@ def prepare_stage_one(*, seeds: list[int], units: list[SweepUnit], cache: StageO
     if not missing:
         return
     _logger.info("Stage 1: searching %d unmetered units on %d workers", len(missing), min(workers, len(missing)))
-    failed = _search_wave(keys=missing, workers=workers, log_file=log_file, cache=cache, checkpoints=checkpoints, min_notes=min_notes)
+    retry_stage_one(failed=[], unstarted=missing, cache=cache, workers=workers,
+                    log_file=log_file, checkpoints=checkpoints, min_notes=min_notes)
+
+
+def retry_stage_one(*, failed: list[StageOneKey], unstarted: list[StageOneKey],
+                    cache: StageOneCache, workers: int, log_file: Path | None,
+                    checkpoints: Path | None, min_notes: int) -> None:
+    if unstarted:
+        failed = [*failed, *_search_wave(keys=unstarted, workers=workers, log_file=log_file,
+                                        cache=cache, checkpoints=checkpoints, min_notes=min_notes)]
     for key in failed:
         _search_wave(keys=[key], workers=1, log_file=log_file, cache=cache, checkpoints=checkpoints, min_notes=min_notes)
 

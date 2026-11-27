@@ -16,7 +16,12 @@ or seventh needs a contrary semitone. In minor, raised degree 6 must ascend
 into raised 7, and raised 7 must rise by semitone to tonic or belong to a
 locally implied dominant.
 
-Stage 2 shares the same batch across frames. It accepts 2/4, 3/4, 4/4 and 6/8
+Stage 2 shares the same batch across frames. The two stages share the worker
+limit. Stage 2 can start before the unmetered search finishes. Within each key
+and opening degree, units claim their subjects in sweep order. Independent
+groups proceed as soon as their inputs are ready. A failed Stage 1 unit is
+retried before a later unit in the same group can claim a duplicate. A resume
+reuses the unmetered checkpoints and skips subjects with completed receipts. It accepts 2/4, 3/4, 4/4 and 6/8
 and admits one or two whole bars, with every intermediate barline between notes.
 Start a new sweep to apply these restrictions to plans created before the change. A subject can close on a strong beat or on
 a later beat of the final bar. In one bar of 4/4 this gives a minim on beat 3

@@ -4,7 +4,7 @@ The CS2 layerer reads the ONE curated manifest and UNIONS its `prizes:` and `sub
 spans (operator ruling 2026-09-01; the retired complete `subject_all.yaml` is gone), so a
 prize truncated out of the capped `subjects:` span is still layered. Promotion refuses an
 un-finalized manifest (a prize row with an empty stem, or a prize stem whose `.mid` is
-absent). And the pool's manifest-rewrite cadence (every `_REWRITE_EVERY` units, not per
+absent). And the pool's manifest-rewrite cadence (every `SWEEP_PROGRESS_INTERVAL` units, not per
 unit) leaves the SAME final ranking as a rewrite-every-unit run; a unit a MemoryError killed is
 re-run once, and one killed twice is logged while the sweep completes.
 """
@@ -146,11 +146,11 @@ def check_rewrite_cadence_leaves_the_same_final_progress(monkeypatch: pytest.Mon
         return _rw
 
     unit_id = lambda s, ua: (ua[0], ua[1], s)   # noqa: E731 (test-local)
-    monkeypatch.setattr(pool, "_REWRITE_EVERY", 25)
+    monkeypatch.setattr(pool, "SWEEP_PROGRESS_INTERVAL", 25)
     total_b, done_b, failed_b, _ = pool.run_pool(
         seeds=seeds, unit_args=units, unit_id=unit_id, task=_cadence_task, workers=1,
         log_file=None, on_progress=_capture("batched"))
-    monkeypatch.setattr(pool, "_REWRITE_EVERY", 1)
+    monkeypatch.setattr(pool, "SWEEP_PROGRESS_INTERVAL", 1)
     total_e, done_e, failed_e, _ = pool.run_pool(
         seeds=seeds, unit_args=units, unit_id=unit_id, task=_cadence_task, workers=1,
         log_file=None, on_progress=_capture("every"))

@@ -6,19 +6,19 @@ from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass
 from pathlib import Path
 
-from subject_generator.subject_dcp_pool import UnitResult
+from subject_generator.subject_dcp_pool import MappedUnit, UnitResult
 from subject_generator.subject_dcp_progress import ProgressMeter
 from subject_generator.subject_dcp_worker_pool import new_worker_pool, submit_unit
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
-_REWRITE_EVERY: int = 25
+SWEEP_PROGRESS_INTERVAL: int = 25
 _Unit = tuple[str, int, int]
 _Task = Callable[..., UnitResult]
-_Progress = Callable[[int, list[_Unit], list[_Unit]], None]
+Progress = Callable[[int, list[_Unit], list[_Unit]], None]
 
 
 @dataclass(frozen=True)
-class _Outcome:
+class PoolOutcome:
     unit: _Unit
     seed: int
     arg: object
@@ -34,31 +34,31 @@ class _Outcome:
         return isinstance(self.failure, MemoryError)
 
 
-def _outcome(*, future: Future, unit: _Unit, seed: int, arg: object) -> _Outcome:
+def pool_outcome(*, future: Future, unit: _Unit, seed: int, arg: object) -> PoolOutcome:
     failure = future.exception()
     if failure is not None:
         _logger.error("unit %s FAILED (%s: %s); continuing", unit, type(failure).__name__, failure)
-        return _Outcome(unit, seed, arg, failure, 0)
+        return PoolOutcome(unit, seed, arg, failure, 0)
     pairs, _ = future.result()
-    return _Outcome(unit, seed, arg, None, pairs)
+    return PoolOutcome(unit, seed, arg, None, pairs)
 
 
-def _totals(outcomes: list[_Outcome]) -> tuple[int, list[_Unit], list[_Unit]]:
+def pool_totals(outcomes: list[PoolOutcome]) -> tuple[int, list[_Unit], list[_Unit]]:
     return (sum(o.pairs for o in outcomes),
             [o.unit for o in outcomes if o.failure is None],
             [o.unit for o in outcomes if o.failure is not None])
 
 
-def _retry_batch(*, units: list[_Outcome], task: _Task, workers: int, log_file: Path | None) -> list[_Outcome]:
+def _retry_batch(*, units: list[PoolOutcome], task: _Task, workers: int, log_file: Path | None) -> list[PoolOutcome]:
     _logger.warning("retrying %d units after worker or memory failure", len(units))
     with new_worker_pool(workers=min(len(units), workers), log_file=log_file) as pool:
         submitted = {submit_unit(pool, task, item.seed, item.arg): item for item in units}
-        return [_outcome(future=f, unit=submitted[f].unit, seed=submitted[f].seed, arg=submitted[f].arg)
+        return [pool_outcome(future=f, unit=submitted[f].unit, seed=submitted[f].seed, arg=submitted[f].arg)
                 for f in as_completed(submitted)]
 
 
-def _retry_interrupted(interrupted: list[_Outcome], *, task: _Task,
-                       workers: int, log_file: Path | None) -> list[_Outcome]:
+def _retry_interrupted(interrupted: list[PoolOutcome], *, task: _Task,
+                       workers: int, log_file: Path | None) -> list[PoolOutcome]:
     memory = [outcome for outcome in interrupted if outcome.starved]
     recovered = _retry_batch(units=memory, task=task, workers=workers, log_file=log_file) if memory else []
     for outcome in interrupted:
@@ -69,11 +69,11 @@ def _retry_interrupted(interrupted: list[_Outcome], *, task: _Task,
 
 def run_pool(
     *, seeds: list[int], unit_args: list[object], unit_id: Callable[[int, object], _Unit],
-    task: _Task, workers: int, log_file: Path | None, on_progress: _Progress,
+    task: _Task, workers: int, log_file: Path | None, on_progress: Progress,
 ) -> tuple[int, list[_Unit], list[_Unit], list[_Unit]]:
     """Workers persist candidate results; the parent records unit-level progress."""
     assert len(seeds) == len(unit_args), "provide one seed per unit"
-    outcomes: list[_Outcome] = []
+    outcomes: list[PoolOutcome] = []
     total = len(seeds)
     meter = ProgressMeter(total=total, desc="DCP sweep")
     milestone = max(1, total // 20)
@@ -82,19 +82,40 @@ def run_pool(
                      for s, arg in zip(seeds, unit_args)}
         for done, future in enumerate(as_completed(submitted), start=1):
             unit, seed, arg = submitted[future]
-            outcomes.append(_outcome(future=future, unit=unit, seed=seed, arg=arg))
-            if done % _REWRITE_EVERY == 0 or done == total:
-                on_progress(*_totals(outcomes))
+            outcomes.append(pool_outcome(future=future, unit=unit, seed=seed, arg=arg))
+            if done % SWEEP_PROGRESS_INTERVAL == 0 or done == total:
+                on_progress(*pool_totals(outcomes))
             meter.update(postfix="")
             if not meter.on and (done % milestone == 0 or done == total):
                 _logger.info("progress: %d/%d units done", done, total)
     meter.close()
-    interrupted = [o for o in outcomes if o.recoverable]
-    if interrupted:
-        outcomes = [o for o in outcomes if not o.recoverable]
-        outcomes.extend(_retry_interrupted(interrupted, task=task, workers=workers, log_file=log_file))
-    on_progress(*_totals(outcomes))
-    return (*_totals(outcomes), [o.unit for o in outcomes if o.starved])
+    outcomes = retry_outcomes(outcomes, task=task, workers=workers, log_file=log_file)
+    on_progress(*pool_totals(outcomes))
+    return (*pool_totals(outcomes), [o.unit for o in outcomes if o.starved])
+
+
+def retry_outcomes(outcomes: list[PoolOutcome], *, task: _Task,
+                   workers: int, log_file: Path | None) -> list[PoolOutcome]:
+    interrupted = [outcome for outcome in outcomes if outcome.recoverable]
+    if not interrupted:
+        return outcomes
+    return [*(outcome for outcome in outcomes if not outcome.recoverable),
+            *_retry_interrupted(interrupted, task=task, workers=workers, log_file=log_file)]
+
+
+def extend_pool(jobs: list[tuple[int, MappedUnit]], *, task: _Task, workers: int, log_file: Path | None,
+                on_progress: Progress, prefix: tuple[int, list[_Unit], list[_Unit], list[_Unit]]
+                ) -> tuple[int, list[_Unit], list[_Unit], list[_Unit]]:
+    pairs, complete, failed, starved = prefix
+    seeds, units = zip(*jobs, strict=True)
+
+    def report(count: int, done: list[_Unit], failures: list[_Unit]) -> None:
+        on_progress(pairs + count, [*complete, *done], [*failed, *failures])
+
+    count, done, failures, memory = run_pool(
+        seeds=list(seeds), unit_args=list(units), unit_id=lambda seed, unit: (unit[0], unit[1], seed),
+        task=task, workers=workers, log_file=log_file, on_progress=report)
+    return pairs + count, [*complete, *done], [*failed, *failures], [*starved, *memory]
 
 
 def settle_failed_units(*, failed_units: list[_Unit], starved_units: list[_Unit], what: str) -> None:

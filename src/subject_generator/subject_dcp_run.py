@@ -14,7 +14,9 @@ from common.constants import LIBRARY_LINE_RESTRIKE_MAX, SUBJECT_SWEEP_NOTE_COUNT
 from counterpoint.subject_search_melody import OPENING_DEGREES
 from subject_generator.subject_dcp_complex import COMPLEX_SUBJECTS_PER_UNIT
 from subject_generator.subject_dcp_mapping import CANDIDATE_METRES, eligible_frames
-from subject_generator.subject_dcp_stage_one import StageOneCache, map_units, prepare_stage_one
+from subject_generator.subject_dcp_stage_one import StageOneCache
+from subject_generator.subject_dcp_pipeline import run_pipeline
+from subject_generator.subject_dcp_pipeline_order import FrameOrder
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_layered import run_layered_sweep
 from subject_generator.subject_dcp_pool import (
@@ -27,7 +29,7 @@ from subject_generator.subject_dcp_filter_report import log_filter_counts
 from subject_generator.subject_dcp_filters import needs_cs
 from subject_generator.subject_dcp_sweep_records import CANDIDATE_DIR, SWEEP_RECORD, record_progress
 from subject_generator.subject_dcp_provenance import sweep_subject_source
-from subject_generator.subject_dcp_stream import run_pool, settle_failed_units
+from subject_generator.subject_dcp_stream import settle_failed_units
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 
@@ -118,11 +120,8 @@ def run_search(
         tonal_first=bool(filters and filters.get("tonal")),
     )
     cache: StageOneCache = {} if stage_one_cache is None else stage_one_cache
-    prepare_stage_one(seeds=unit_seeds, units=unit_args, cache=cache, workers=workers, log_file=log_file,
-                      checkpoints=stage_one_path, min_notes=min_notes)
-    mapped_seeds, mapped_units, stage_one_failed = map_units(
-        seeds=unit_seeds, units=unit_args, cache=cache, metre=metre, bars=length_bars,
-        limit=COMPLEX_SUBJECTS_PER_UNIT, develop_phrasing=develop_phrasing, filters=filters)
+    order = FrameOrder(cache=cache, metre=metre, bars=length_bars, limit=COMPLEX_SUBJECTS_PER_UNIT,
+                       develop_phrasing=develop_phrasing, tonal=bool(filters and filters.get("tonal")))
     out.mkdir(parents=True, exist_ok=True)
     record_path = out / SWEEP_RECORD
     frame: dict = {
@@ -142,7 +141,7 @@ def run_search(
     def _rewrite(pairs: int,
                  completed_units: list[tuple[str, int, int]], failed_units: list[tuple[str, int, int]]) -> None:
         record_progress(path=record_path, frame=frame, source=subject_source, count=pairs,
-                        complete=completed_units, failed=[*stage_one_failed, *failed_units])
+                        complete=completed_units, failed=failed_units)
 
     task = partial(search_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm, invertible=invertible,
@@ -150,10 +149,10 @@ def run_search(
                    develop_phrasing=develop_phrasing, filters=filters)
     if not record_path.exists():
         _rewrite(0, [], [])
-    pairs_collected, _, failed_units, starved_units = run_pool(
-        seeds=mapped_seeds, unit_args=mapped_units,
-        unit_id=lambda s, ua: (ua[0], ua[1], s),   # (mode, opening_degree, seed)
-        task=task, workers=workers, log_file=log_file, on_progress=_rewrite,
+    pairs_collected, failed_units, starved_units = run_pipeline(
+        jobs=list(zip(unit_seeds, unit_args, strict=True)), order=order, task=task,
+        workers=workers, log_file=log_file, on_progress=_rewrite,
+        checkpoints=stage_one_path, min_notes=min_notes,
     )
     _logger.info("Stage 2: %d pairs checked in %s", pairs_collected, out)
     if filters and needs_cs(filters):
@@ -161,4 +160,4 @@ def run_search(
     # A crashed unit is recorded (failed_units) and the partial results ARE written. One a
     # MemoryError killed twice is logged and the sweep completes; any other crash fails non-zero
     # so a batch never mistakes a faulted sweep for a finished one (never swallowed).
-    settle_failed_units(failed_units=[*stage_one_failed, *failed_units], starved_units=starved_units, what="sweep")
+    settle_failed_units(failed_units=failed_units, starved_units=starved_units, what="sweep")

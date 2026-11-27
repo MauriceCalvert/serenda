@@ -282,7 +282,7 @@ def check_a_killed_sweep_keeps_progress_without_a_library_manifest(
     """The sweep's progress is durable independently of candidate receipts and packing."""
     import subject_generator.subject_dcp_run as run
     ranked: list[DcpSubjectResult] = _results([_plain_row(), _prize_row()])
-    monkeypatch.setattr(run, "run_pool", _killing_pool(ranked))
+    monkeypatch.setattr(run, "run_pipeline", _killing_pool(ranked))
     with pytest.raises(_Killed):
         run.run_search(mode="major", length_bars=2, metre=(4, 4), harmonic_rhythm="bar", seeds=1,
                        seed_base=0, tempo=110, out=tmp_path, workers=1, log_file=None,

@@ -203,7 +203,7 @@ def check_the_two_voice_sweep_binds_the_library_cap(monkeypatch: pytest.MonkeyPa
         stamps.append(real_stamp(**kwargs))
         return stamps[-1]
     monkeypatch.setattr(run, "sweep_subject_source", recorded_stamp)
-    monkeypatch.setattr(run, "run_pool", _pool_spy(captured))
+    monkeypatch.setattr(run, "run_pipeline", _pool_spy(captured))
     with pytest.raises(_Stop):
         run.run_search(mode="major", length_bars=1, metre=(4, 4), harmonic_rhythm="bar", seeds=1, seed_base=0,
                        tempo=60, out=tmp_path, workers=1, log_file=None, skeletons=False, max_units=1,
