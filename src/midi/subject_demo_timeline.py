@@ -100,8 +100,8 @@ class DemoTimeline:
                 degrees=ln["degrees"], pitch_levels=ln["pitch_levels"],
                 home_key=self.home_key, opening_degree=ln["degrees"][0],
                 opening_octave=ln["opening_octave"],
-                alterations=leading_tone_alterations(
-                    ln["degrees"], ln["pitch_levels"], self.home_key))
+                alterations=(ln["alteration"] if "alteration" in ln else leading_tone_alterations(
+                    ln["degrees"], ln["pitch_levels"], self.home_key)))
             t: Fraction = ln.get("offset", Fraction(0))
             for p, d in zip(pitches, ln["durations"]):
                 raw.append((t, d, p, ln["channel"], ln["velocity"]))

@@ -23,6 +23,7 @@ This is the ONE source of the section layout: the MIDI/note writers
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
+from counterpoint.certify import derived_notes
 from counterpoint.stretto_tail import StatedLine, companion_line, lead_line, subject_line
 from midi.subject_demo_seat import (
     CS_ANCHOR_OCT,
@@ -38,7 +39,6 @@ from midi.subject_sweep_register import UNMETERED_GESTURE, subject_octave
 from midi.triple_demo import order_label, seated_order, triple_capabilities
 from theory.harmony import melodic_inversion
 from theory.harmony_realise import realise_statement_voices
-from theory.leading_tone import leading_tone_alterations
 
 # re-exported so callers reach the layout, its timeline and its seater from one name.
 __all__ = ["DemoTimeline", "build_demo", "canonical_key"]
@@ -50,22 +50,19 @@ def _stretto_leader(pair: GeneratedSubjectPair, delay: Fraction) -> dict:
     `planner.entry_planner_lines._line_for_voice` builds it for a composed piece and as the
     stretto certifier judges it, for the self and the mirror stretto alike.
 
-    Its alteration is not passed: `DemoTimeline.pair_lines` spells every line by the melodic
-    rule (theory.leading_tone), and on the joined line that rule reproduces the line's own
-    certified alteration (the subject's, then cs1's tail) for every one of the 1,467 certified
-    strettos of the 2,044 committed 2-voice rows (measured 2026-09-23)."""
+    The demonstration preserves the certified leader's chromatic spelling."""
     line: StatedLine = lead_line(
         subject=subject_line(pair), companion=companion_line(pair), delay=delay)
     return dict(degrees=list(line.degrees), durations=list(line.durations),
                 pitch_levels=list(line.pitch_levels), opening_octave=SUBJECT_ANCHOR_OCT,
+                alteration=line.alteration,
                 channel=LEAD_CHANNEL, velocity=V_LEAD,
                 roles=[(0, "Subject (leader)"), (len(pair.subject_degrees), "Countersubject")])
 
 
 def _emit_developments(
-    tl: DemoTimeline, *, pair: GeneratedSubjectPair, key: str, metre: tuple[int, int],
+    tl: DemoTimeline, *, pair: GeneratedSubjectPair,
     n: int, s_deg: list[int], s_dur: list[Fraction], s_pl: list[int],
-    c_deg: list[int], c_dur: list[Fraction], c_pl: list[int],
     inv_deg: list[int], inv_pl: list[int],
     shifts: dict[int, int], strettos: list[tuple[Fraction, float]],
     mirrors: list[tuple[Fraction, float]],
@@ -76,15 +73,7 @@ def _emit_developments(
     statement, so the section sounds the window the certifier judged."""
     for interval in sorted(shifts):
         shift: int = shifts[interval]
-        base: int = CS_ANCHOR_OCT * 7 + (c_deg[0] - 1) + shift
-        cs_shifted: list[int] = [((d - 1 + shift) % 7) + 1 for d in c_deg]
-        deriv = realise_statement_voices(voices=[
-            # CS now on top, re-spelled at its shifted degrees; subject below keeps its own
-            (cs_shifted, c_dur, c_pl, base // 7,
-             leading_tone_alterations(cs_shifted, c_pl, key)),
-            (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT,
-             leading_tone_alterations(s_deg, s_pl, key)),
-        ], key=key, metre=metre)
+        deriv = derived_notes(pair=pair, shift=shift, key=tl.home_key)
         tl.realised(f"{n}. Invertible @ {interval} (CS over S, shift {shift})",
                     deriv, chan_by_voice={0: 1, 1: 0},
                     vel_by_voice={0: V_FOLLOW, 1: V_LEAD},
@@ -95,7 +84,7 @@ def _emit_developments(
             _stretto_leader(pair=pair, delay=off),
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
                  opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
-                 offset=off, roles=[(0, "Subject (follower)")])])
+                 offset=off, alteration=pair.subject_alteration, roles=[(0, "Subject (follower)")])])
         n += 1
     # The pair's CERTIFIED mirror delays, read like the direct ones above -- never recomputed:
     # a recompute here dropped the subject's alteration and ignored the leader's continuation,
@@ -159,7 +148,7 @@ def _build_triple_demo(
                  roles=[(0, "Subject (leader)")]),
             dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
                  opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL,
-                 velocity=V_FOLLOW, offset=off, roles=[(0, "Subject (follower)")])])
+                 velocity=V_FOLLOW, offset=off, alteration=pair.subject_alteration, roles=[(0, "Subject (follower)")])])
         n += 1
     inv_deg, inv_pl = melodic_inversion(degrees=s_deg, pitch_levels=s_pl, opening_degree=s_deg[0])
     for off, _ov, q in pair.inversion_stretto_offsets:
@@ -202,15 +191,15 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
             opening_octave=CS_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
             role="Countersubject")
     upright = realise_statement_voices(voices=[
-        (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT, leading_tone_alterations(s_deg, s_pl, key)),
-        (c_deg, c_dur, c_pl, CS_ANCHOR_OCT, leading_tone_alterations(c_deg, c_pl, key)),
+        (s_deg, s_dur, s_pl, SUBJECT_ANCHOR_OCT, pair.subject_alteration),
+        (c_deg, c_dur, c_pl, CS_ANCHOR_OCT, pair.cs1_alteration),
     ], key=key, metre=metre)
     tl.realised("3. Upright (S over CS)", upright,
                 chan_by_voice={0: 0, 1: 1}, vel_by_voice={0: V_LEAD, 1: V_FOLLOW},
                 roles={0: [(0, "Subject")], 1: [(0, "Countersubject")]})
     _emit_developments(
-        tl, pair=pair, key=key, metre=metre, n=4, s_deg=s_deg, s_dur=s_dur, s_pl=s_pl,
-        c_deg=c_deg, c_dur=c_dur, c_pl=c_pl, inv_deg=inv_deg, inv_pl=inv_pl,
+        tl, pair=pair, n=4, s_deg=s_deg, s_dur=s_dur, s_pl=s_pl,
+        inv_deg=inv_deg, inv_pl=inv_pl,
         shifts=shifts, strettos=strettos,
         mirrors=[(o, q) for o, _ov, q in pair.inversion_stretto_offsets])
     return tl

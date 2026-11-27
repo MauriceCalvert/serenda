@@ -3,14 +3,13 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from random import Random
 
-from common.constants import DIATONIC_DEGREE_COUNT, LIBRARY_LINE_RESTRIKE_MAX
+from common.constants import DIATONIC_DEGREE_COUNT, LIBRARY_LINE_RESTRIKE_MAX, SUBJECT_SWEEP_MIN_PITCH_CLASSES
 from common.domain_model_parts import PITCH_CLASSES
 from theory.harmony_scale import MAJOR_SCALE_ST, degrees_to_midi_with_octave, parse_key
 from theory.leading_tone import LEADING_TONE_DEGREE, RAISED, leading_tone_alterations
 
 OPENING_DEGREES: tuple[int, ...] = (1, 5)
 _CLOSING_DEGREES: frozenset[int] = frozenset({1, 3, 5})
-_MIN_PITCH_CLASSES: int = 3
 _FOURTH_STEPS: int = 3
 _DIMINISHED_STEPS: frozenset[int] = frozenset({3, 6})
 _PERFECT_STEPS: frozenset[int] = frozenset({0, 3, 4, DIATONIC_DEGREE_COUNT})
@@ -95,7 +94,7 @@ def search_melody(*, count: int, opening_degree: int, key: str, rng: Random) -> 
         melody = spell_melody(levels=levels, opening_degree=opening_degree, key=key)
         if (melody.degrees[-1] in _CLOSING_DEGREES
                 and max(melody.pitches) - min(melody.pitches) <= PITCH_CLASSES
-                and len({p % PITCH_CLASSES for p in melody.pitches}) >= _MIN_PITCH_CLASSES
+                and len({p % PITCH_CLASSES for p in melody.pitches}) >= SUBJECT_SWEEP_MIN_PITCH_CLASSES
                 and outlines_harmony(melody, minor=minor) and intervals_legal(melody)):
             return melody
     raise AssertionError(f"no legal {count}-note subject opens on {opening_degree} in {key}")

@@ -1,0 +1,68 @@
+"""Subject selection and capability filters for fresh CLI sweeps."""
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+import yaml
+
+from counterpoint.subject_search_meterless import search_subjects
+from subject_generator.subject_dcp_brief import build_search_brief
+from subject_generator.subject_dcp_filtered_unit import search_filtered
+from subject_generator.subject_dcp_filters import layer_distances, matches, tonal_match
+from subject_generator.subject_dcp_mapping import mapped_subjects
+from subject_generator.subject_dcp_stage_one import map_units
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from tools.dcp_subject_search import _build_parser, _open_run
+
+
+def check_tonal_selection_precedes_the_unit_limit() -> None:
+    real = search_subjects(key="Am", opening_degree=1, seed=0, min_notes=7)
+    tonal = search_subjects(key="Am", opening_degree=5, seed=0, min_notes=7)
+    options = {"metre": (4, 4), "bars": 1, "limit": 1}
+    ordinary, = mapped_subjects(real + tonal, **options)
+    assert not tonal_match(ordinary)
+    selected, = mapped_subjects(real + tonal, **options, select=tonal_match)
+    assert tonal_match(selected)
+
+
+def check_the_grail_options_survive_resume(tmp_path: Path) -> None:
+    parser = _build_parser()
+    args = parser.parse_args(["--out", str(tmp_path), "--metre", "4/4", "--length-bars", "1",
+                              "--min-notes", "7", "--tonal", "--cs", "--cs2", "--stretto", "1",
+                              "--nooctave", "--mirror", "1", "--tenth", "--twelfth"])
+    run, plan = _open_run(args)
+    assert _open_run(parser.parse_args(["--resume", str(run)]))[1] == plan
+    filters = plan.configs[0]["filters"]
+    pairs = SimpleNamespace(stretto_offsets=[1], inversion_stretto_offsets=[1])
+    assert layer_distances(filters) == (9, 11)
+    assert matches(pair=pairs, filters=filters, intervals={10, 12})
+    assert not matches(pair=pairs, filters=filters, intervals={8, 10, 12})
+    assert not matches(pair=pairs, filters=filters, intervals={12})
+    pairs.inversion_stretto_offsets.clear()
+    assert not matches(pair=pairs, filters=filters, intervals={10, 12})
+
+
+@pytest.mark.parametrize("flags", [("--octave", "--nooctave"), ("--mirror", "-1")])
+def check_invalid_filters_are_rejected(flags: tuple[str, ...]) -> None:
+    with pytest.raises(SystemExit):
+        _build_parser().parse_args(flags)
+
+
+def check_solo_search_writes_and_resumes_a_subject_receipt(tmp_path: Path) -> None:
+    pool = search_subjects(key="Am", opening_degree=5, seed=0, min_notes=7)
+    _, units, _ = map_units(seeds=[0], units=[("minor", 5, None)], cache={("Am", 5, 0): pool},
+                            metre=(4, 4), bars=1, limit=1, filters={"tonal": 1})
+    brief = build_search_brief(mode="minor", seed=0, length_bars=1, metre=(4, 4), harmonic_rhythm="bar")
+    kwargs = {"brief": brief, "seed": 0, "restrike_max": None, "skeleton": None,
+              "subjects": units[0][3], "path": tmp_path, "tempo": 100, "develop_phrasing": True,
+              "filters": {"tonal": 1}}
+    assert search_filtered(**kwargs) == (0, [])
+    receipt, = tmp_path.glob("*.yaml")
+    content = yaml.safe_load(receipt.read_text(encoding="utf-8"))
+    assert content["subject"]["answer_type"] == "tonal"
+    assert content["combinations"] == []
+    midi = receipt.with_suffix(".mid")
+    stamp = midi.stat().st_mtime_ns
+    assert search_filtered(**kwargs) == (0, [])
+    assert midi.stat().st_mtime_ns == stamp

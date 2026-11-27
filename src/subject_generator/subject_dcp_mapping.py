@@ -1,4 +1,5 @@
 """Stage 2 projects frozen subject candidates onto whole-bar DCP frames."""
+from collections.abc import Callable
 from fractions import Fraction
 from itertools import accumulate
 
@@ -57,7 +58,8 @@ def fits_frame(durations: tuple[Fraction, ...], *, metre: tuple[int, int], bars:
 
 def mapped_subjects(pool: tuple[UnmeteredSubject, ...], *, metre: tuple[int, int], bars: int,
                     limit: int, seen: set[UnmeteredSubject] | None = None,
-                    develop_phrasing: bool = True) -> list[Subject]:
+                    develop_phrasing: bool = True,
+                    select: Callable[[Subject], bool] | None = None) -> list[Subject]:
     """Freeze compatible candidates in a frame, round-robin over note counts."""
     previous = set() if seen is None else seen
     groups: dict[int, dict[Fraction | None, list[UnmeteredSubject]]] = {}
@@ -65,6 +67,8 @@ def mapped_subjects(pool: tuple[UnmeteredSubject, ...], *, metre: tuple[int, int
         values = candidate.durations
         if candidate not in previous and fits_frame(
                 values, metre=metre, bars=bars, develop_phrasing=develop_phrasing):
+            if select is not None and not select(_freeze(candidate, metre=metre)):
+                continue
             close = values[-1] if develop_phrasing else None
             groups.setdefault(len(values), {}).setdefault(close, []).append(candidate)
     chosen = _across_groups([_across_groups(list(by_close.values()))

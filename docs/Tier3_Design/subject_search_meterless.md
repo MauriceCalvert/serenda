@@ -41,12 +41,22 @@ measured capabilities.
 ## Running and resuming
 
 ```powershell
-.venv\Scripts\python.exe tools\dcp_subject_search.py --min-notes 7
+.venv\Scripts\python.exe tools\dcp_subject_search.py --min-notes 7 --cs
 .venv\Scripts\python.exe tools\dcp_subject_search.py --resume output\subjectgen\<run>
 .venv\Scripts\python.exe tools\dcp_pack_subjects.py output\subjectgen\<run>
 ```
 
 `--min-notes` sets the lower bound for fresh subjects, from 4 through 10.
+`--tonal` limits the subject pool before the frame quota and before any
+counterpoint solve. A fresh run without contrapuntal requirements writes solo
+subjects. `--cs` requires a countersubject and `--cs2` layers a second one onto
+the newly generated pair. Each countersubject uses at least three pitch classes.
+`--stretto N` and `--mirror N` require at least N certified delays in that
+combination. `--octave`, `--tenth` and `--twelfth` require those exchanges.
+`--nooctave` excludes octave invertibility. In three voices an interval counts
+when all three pairs certify it. Device requirements implicitly request a
+countersubject so the system can certify its accompaniment and tails.
+
 The search allocates a unique run directory beneath `output\subjectgen` and
 saves its plan, including that bound. A frame has its own subdirectory. The candidate stem hashes
 the frozen pitches, spelling and rhythm, with the frozen CS1 included for
@@ -71,7 +81,7 @@ printed by the sweep.
 .venv\Scripts\python.exe tools\dcp_watch_samples.py 'output\subjectgen\<run>' --device stretto
 ```
 
-The watcher writes one full demonstration MIDI per eligible subject in the frame's
+The watcher writes one MIDI per eligible subject in the frame's
 `auditions\<device>` folder. Choose `stretto`, `mirror-stretto`, or a two-voice
 exchange at the `octave`, `tenth`, or `twelfth`. Without a device filter the
 watcher writes to `auditions\general`. It favours takes with a recurring
@@ -81,8 +91,9 @@ Among equally developed countersubjects, the stretto comparison orders the best
 certified overlap by quality and then length. For an exchange it compares strong-beat intervals in the weaker
 of the upright and exchanged positions. It breaks comparable takes by rhythmic
 interlock and duration variety, measured relative to the lines' note counts.
-The MIDI follows Composer's Subject-tab MusicXML, including the other sections
-of the winning combination. The watcher picks up existing receipts and new
+The MIDI uses the matching sections of Composer's Subject-tab score. Exchange
+samples play the upright and requested exchange. Stretto samples play the
+requested kind of stretto. With no device filter the MIDI plays the full demo. The watcher picks up existing receipts and new
 arrivals. Use `--once` to process the current files and exit, or Ctrl+C to stop.
 
 ## Preparing the library

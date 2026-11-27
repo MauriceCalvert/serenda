@@ -41,7 +41,7 @@ def modes_for(mode: str) -> list[str]:
 def _build_units(
     *, skeletons: bool, mode: str, length_bars: int,
     metre: tuple[int, int], harmonic_rhythm: str,
-    seeds_arg: int, seed_base: int, max_units: int,
+    seeds_arg: int, seed_base: int, max_units: int, tonal_first: bool = False,
 ) -> tuple[list[int], list[SweepUnit], int | None]:
     """The sweep units: one per (mode, opening_degree, enumerated skeleton) in
     --skeletons mode, else (mode, opening_degree, None) per seed. The opening degree
@@ -52,6 +52,7 @@ def _build_units(
     *max_units* when > 0."""
     seeds: list[int] = []
     unit_args: list[SweepUnit] = []
+    openings = OPENING_DEGREES[::-1] if tonal_first else OPENING_DEGREES
     if skeletons:
         for m in modes_for(mode):
             skels: list[tuple[str, ...]] = enumerate_sweep_skeletons(
@@ -60,14 +61,14 @@ def _build_units(
             )
             _logger.info("skeleton mode %s: %d distinct harmonic skeletons",
                          m, len(skels))
-            for od in OPENING_DEGREES:
+            for od in openings:
                 for skel in skels:
                     seeds.append(len(seeds))
                     unit_args.append((m, od, skel))
         enumerated: int | None = len(unit_args)
     else:
         for m in modes_for(mode):
-            for od in OPENING_DEGREES:
+            for od in openings:
                 for sv in range(seed_base, seed_base + seeds_arg):
                     seeds.append(sv)
                     unit_args.append((m, od, None))
@@ -88,6 +89,7 @@ def run_search(
     invertible: bool = True,
     stage_one_cache: StageOneCache | None = None, stage_one_path: Path | None = None,
     min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start, develop_phrasing: bool = True,
+    filters: dict[str, int] | None = None,
 ) -> None:
     """Map unmetered candidates and certify one frame using resumable workers."""
     assert invertible or voice_count == 2, (
@@ -110,13 +112,14 @@ def run_search(
         skeletons=skeletons, mode=mode, length_bars=length_bars,
         metre=metre, harmonic_rhythm=harmonic_rhythm,
         seeds_arg=seeds, seed_base=seed_base, max_units=max_units,
+        tonal_first=bool(filters and filters.get("tonal")),
     )
     cache: StageOneCache = {} if stage_one_cache is None else stage_one_cache
     prepare_stage_one(seeds=unit_seeds, units=unit_args, cache=cache, workers=workers, log_file=log_file,
                       checkpoints=stage_one_path, min_notes=min_notes)
     mapped_seeds, mapped_units, stage_one_failed = map_units(
         seeds=unit_seeds, units=unit_args, cache=cache, metre=metre, bars=length_bars,
-        limit=COMPLEX_SUBJECTS_PER_UNIT, develop_phrasing=develop_phrasing)
+        limit=COMPLEX_SUBJECTS_PER_UNIT, develop_phrasing=develop_phrasing, filters=filters)
     out.mkdir(parents=True, exist_ok=True)
     record_path = out / SWEEP_RECORD
     frame: dict = {
@@ -141,7 +144,7 @@ def run_search(
     task = partial(search_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm, invertible=invertible,
                    restrike_max=restrike_max, checkpoints=out / CANDIDATE_DIR, tempo=tempo,
-                   develop_phrasing=develop_phrasing)
+                   develop_phrasing=develop_phrasing, filters=filters)
     if not record_path.exists():
         _rewrite(0, [], [])
     pairs_collected, _, failed_units, starved_units = run_pool(

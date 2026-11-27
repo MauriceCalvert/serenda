@@ -114,7 +114,8 @@ def _cs2_has_rhythmic_motion(*, pair: GeneratedSubjectPair, brief: ResolvedBrief
     )
 
 
-def triple_admitted(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, restrike_max: int | None) -> bool:
+def triple_admitted(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, restrike_max: int | None,
+                    require_octave: bool = True) -> bool:
     """Does a cs2-bearing pair pass the whole triple gate (design S8 sec 3/6)? Clean on
     both new sounding pairs (CS2 within *restrike_max* re-strikes when capped), a moving third
     line, AND admitted by certify_triple (every
@@ -125,7 +126,7 @@ def triple_admitted(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, restrik
         return False
     if not _cs2_has_rhythmic_motion(pair=pair, brief=brief):
         return False
-    if not certify_triple(pair, pair.home_key, pair.metre).admitted:
+    if not certify_triple(pair, pair.home_key, pair.metre, require_octave=require_octave).admitted:
         _logger.debug(
             "subject %s: triple NOT admitted (a pair non-octave-invertible or the home "
             "tessitura full-texture faulty)", pair.subject_degrees,

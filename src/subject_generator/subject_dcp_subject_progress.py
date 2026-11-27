@@ -7,6 +7,8 @@ from tempfile import TemporaryDirectory
 
 import yaml
 
+from counterpoint.answer import derive_answer_type
+
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from midi.subject_sweep_register import subject_solo_events
 from midi.subject_writer_midi import write_event_midi
@@ -33,10 +35,18 @@ def _combination_stem(stem: str, pair: GeneratedSubjectPair) -> str:
     return f"{stem}_{digest}"
 
 
+def _solo_row(subject: Subject) -> dict:
+    degrees = list(subject.degrees)
+    levels = list(subject.pitch_levels)
+    return {"home_key": subject.home_key, "degrees": degrees, "pitch_levels": levels,
+            "durations": [str(value) for value in subject.durations], "alteration": subject.alteration,
+            "answer_type": derive_answer_type(degrees, levels, subject.zones.kopfmotiv_end)}
+
+
 def _write_receipt(*, subject: Subject, path: Path, picked: list[DcpSubjectResult],
-                   pairs: int, tempo: int, context: str) -> None:
+                   pairs: int, tempo: int, context: str, solo: bool = False) -> None:
     stem = candidate_stem(subject, context=context)
-    receipt = path / (f"{stem}.yaml" if picked else f"{stem}.done")
+    receipt = path / (f"{stem}.yaml" if picked or solo else f"{stem}.done")
     lines = [f"pairs_collected: {pairs}"]
     lines.append("combinations:" if picked else "combinations: []")
     priced = sorted(((pair_accent_cost(r.pair), r.ordinal, r) for r in picked), key=lambda x: x[:2])
@@ -49,9 +59,11 @@ def _write_receipt(*, subject: Subject, path: Path, picked: list[DcpSubjectResul
         emit_survivor(lines=lines, result=result, stem=combination, include_legacy_score=False)
         lines.append(f"    strong_beat_bare_fifths: {fifths}")
         lines.append(f"    strong_beat_preferred_intervals: {-preferred}")
+    if solo:
+        lines.extend(yaml.safe_dump({"subject": _solo_row(subject)}).splitlines())
     with TemporaryDirectory(dir=path) as tmp:
         scratch = Path(tmp)
-        if picked:
+        if picked or solo:
             midi = scratch / f"{stem}.mid"
             write_event_midi(events=subject_solo_events(subject), home_key=subject.home_key,
                              metre=subject.metre, path=midi, tempo_bpm=tempo)
@@ -68,7 +80,7 @@ def _receipt_path(path: Path, stem: str) -> Path:
 
 def run_subject_draws(
     *, draws: Iterator[tuple[Subject, PairDraw]], path: Path, brief: ResolvedBrief,
-    seed: int, tempo: int, accept: Callable[..., list[DcpSubjectResult]], context: str = "",
+    seed: int, tempo: int, accept: Callable[..., list[DcpSubjectResult]], context: str = "", solo: bool = False,
 ) -> tuple[int, int]:
     """A YAML receipt is the commit marker, written after its MIDI when accepted."""
     path.mkdir(parents=True, exist_ok=True)
@@ -81,14 +93,14 @@ def run_subject_draws(
         try:  # lawcheck: L001 isolate a failed subject while retaining completed receipts and trying later subjects
             if receipt.is_file():
                 data = yaml.safe_load(receipt.read_text(encoding="utf-8"))
-                assert not data["combinations"] or (path / f"{stem}.mid").is_file(), (
+                assert not (data["combinations"] or data.get("subject")) or (path / f"{stem}.mid").is_file(), (
                     f"MIDI missing for completed subject {stem}")
                 pair_count += data["pairs_collected"]
                 accepted_count += len(data["combinations"])
                 continue
             pairs: list[GeneratedSubjectPair] = draw()
             accepted = accept(pairs, start=pair_count)
-            _write_receipt(subject=subject, path=path, picked=accepted, pairs=len(pairs), tempo=tempo, context=context)
+            _write_receipt(subject=subject, path=path, picked=accepted, pairs=len(pairs), tempo=tempo, context=context, solo=solo)
             pair_count += len(pairs)
             accepted_count += len(accepted)
         except Exception as exc:

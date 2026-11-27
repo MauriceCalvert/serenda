@@ -61,7 +61,7 @@ def search_one(
     seed: int, unit: SweepUnit | MappedUnit, *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str, restrike_max: int | None,
     invertible: bool = True, checkpoints: Path | None = None, tempo: int = 110,
-    develop_phrasing: bool = True,
+    develop_phrasing: bool = True, filters: dict[str, int] | None = None,
 ) -> UnitResult:
     """Build the genre-free frame for one sweep unit and run its search (process-pool
     task; the brief builds inside the worker). *unit* is
@@ -78,6 +78,13 @@ def search_one(
         metre=metre, harmonic_rhythm=harmonic_rhythm,
         opening_degree=opening_degree, invertible=invertible,
     )
+    if filters is not None:
+        from subject_generator.subject_dcp_filtered_unit import search_filtered
+        assert checkpoints is not None and len(unit) == 4, "filtered sweeps need mapped subjects and receipts"
+        return search_filtered(brief=brief, seed=seed, restrike_max=restrike_max,
+                               skeleton=list(skeleton) if skeleton is not None else None,
+                               subjects=unit[3], path=checkpoints, tempo=tempo,
+                               develop_phrasing=develop_phrasing, filters=filters)
     return search_seed(
         brief=brief, seed=seed, restrike_max=restrike_max,
         harmonic_slots=list(skeleton) if skeleton is not None else None,

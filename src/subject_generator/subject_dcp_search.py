@@ -223,6 +223,7 @@ def _cs_has_rhythmic_motion(
 
 def evaluate_pair(
     *, pair: GeneratedSubjectPair, brief: ResolvedBrief, seed: int, restrike_max: int | None,
+    fresh: bool = False,
 ) -> DcpSubjectResult | None:
     """Gate one collected pair: statement walk, countersubject motion, the second entry, then DCP
     certification for its frame (DcpCertification.admits). The certified distance set is what the output
@@ -242,7 +243,7 @@ def evaluate_pair(
     if not _cs_has_rhythmic_motion(pair=pair, brief=brief) or not pair.answer_clean:
         return None
     certification: DcpCertification = DcpCertification.from_pair(pair)
-    if not certification.admits(invertible=brief.invertible):
+    if not fresh and not certification.admits(invertible=brief.invertible):
         _logger.debug(
             "seed %d subject %s: not invertible where its %s frame needs (faults %s)",
             seed, pair.subject_degrees, "invertible" if brief.invertible else "line",
@@ -254,7 +255,7 @@ def evaluate_pair(
     # the whole triple must be ADMITTED (every pair octave-invertible AND the home tessitura
     # full-texture clean -- the reject-on-faulty of #0076). A 2-voice pair skips it entirely,
     # byte-identical.
-    if pair.cs2_degrees is not None and not triple_admitted(pair=pair, brief=brief, restrike_max=restrike_max):
+    if pair.cs2_degrees is not None and not triple_admitted(pair=pair, brief=brief, restrike_max=restrike_max, require_octave=not fresh):
         return None
     offsets: list[OffsetResult] = viable_stretto_offsets(
         subject_degrees=pair.subject_degrees,

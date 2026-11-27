@@ -52,6 +52,14 @@ def _device_key(row: dict, *, frame: dict, device: str | None) -> tuple:
     return ()
 
 
+def device_sections(device: str | None) -> tuple[str, ...]:
+    if device in _EXCHANGE_INTERVALS:
+        return ("Upright ", f"Invertible @ {_EXCHANGE_INTERVALS[device]} ")
+    if device in _STRETTO_FIELDS:
+        return ("Direct stretto @ " if device == "stretto" else "Mirror stretto @ ",)
+    return ()
+
+
 def _exchange_costs(row: dict, *, frame: dict, interval: int) -> tuple[AccentCost, AccentCost]:
     """Price the upright and exchange exactly where the demo seats and plays them."""
     pair, brief = pair_from_survivor(row=row, frame=frame)

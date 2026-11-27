@@ -1,0 +1,57 @@
+"""Requirements for a fresh subject sweep, saved with the frame plan."""
+from argparse import ArgumentParser, ArgumentTypeError, Namespace
+
+from common.domain import GeneratedSubjectPair, Subject
+from counterpoint.answer import derive_answer_type
+from counterpoint.certify import INTERVAL_NUMBER
+
+_FLAGS: tuple[str, ...] = ("tonal", "cs", "cs2", "octave", "nooctave", "tenth", "twelfth")
+_INTERVALS: dict[str, int] = dict(zip(("octave", "tenth", "twelfth"), INTERVAL_NUMBER.values(), strict=True))
+
+
+def _count(value: str) -> int:
+    number = int(value)
+    if number < 0:
+        raise ArgumentTypeError("use a nonnegative count")
+    return number
+
+
+def add_filters(parser: ArgumentParser) -> None:
+    exclusive = parser.add_mutually_exclusive_group()
+    for name in _FLAGS:
+        group = exclusive if name in ("octave", "nooctave") else parser
+        group.add_argument(f"--{name}", action="store_true")
+    for name in ("stretto", "mirror"):
+        parser.add_argument(f"--{name}", type=_count, default=0, metavar="N")
+
+
+def filters_of(args: Namespace) -> dict[str, int]:
+    return {name: int(getattr(args, name)) for name in (*_FLAGS, "stretto", "mirror") if getattr(args, name)}
+
+
+def needs_cs(filters: dict[str, int]) -> bool:
+    return any(name != "tonal" for name in filters)
+
+
+def tonal_match(subject: Subject) -> bool:
+    return derive_answer_type(
+        list(subject.degrees), list(subject.pitch_levels), subject.zones.kopfmotiv_end) == "tonal"
+
+
+def required_intervals(filters: dict[str, int]) -> set[int]:
+    return {interval for name, interval in _INTERVALS.items() if filters.get(name)}
+
+
+def layer_distances(filters: dict[str, int]) -> tuple[int, ...]:
+    allowed = required_intervals(filters) or set(INTERVAL_NUMBER.values())
+    octave = _INTERVALS["octave"]
+    return tuple(step for step, interval in INTERVAL_NUMBER.items()
+                 if interval in allowed and (interval != octave or not filters.get("nooctave")))
+
+
+def matches(*, pair: GeneratedSubjectPair, filters: dict[str, int],
+            intervals: set[int]) -> bool:
+    return (required_intervals(filters) <= intervals
+            and not (filters.get("nooctave") and _INTERVALS["octave"] in intervals)
+            and len(pair.stretto_offsets) >= filters.get("stretto", 0)
+            and len(pair.inversion_stretto_offsets) >= filters.get("mirror", 0))

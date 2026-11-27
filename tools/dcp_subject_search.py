@@ -10,6 +10,7 @@ cap_blas_threads()
 from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
 from machine_lock import heavy_job
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
+from subject_generator.subject_dcp_filters import add_filters, filters_of
 from subject_generator.subject_dcp_mapping import MAX_SUBJECT_BARS, eligible_frames
 from subject_generator.subject_dcp_sweep_records import SweepPlan, open_sweep, resume_sweep
 
@@ -51,6 +52,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-units", type=int, default=0, help="Cap units per frame for a short sweep (0 = all)")
     parser.add_argument("--invertible", choices=("true", "false"), default="true",
                         help="Use constructed countersubjects when false (two voices, crotchet metres)")
+    add_filters(parser)
     return parser
 
 
@@ -71,9 +73,16 @@ def _sweep_configs(args: argparse.Namespace) -> list[dict]:
 
 
 def _open_run(args: argparse.Namespace) -> tuple[Path, SweepPlan]:
+    filters = filters_of(args)
     if args.resume is not None:
+        assert not filters, "resume uses the saved capability filters"
         return args.resume.resolve(), resume_sweep(args.resume)
-    plan = SweepPlan(configs=_sweep_configs(args), seeds=args.seeds, seed_base=args.seed_base,
+    configs = _sweep_configs(args)
+    assert not filters or all(cfg.get("voices", 2) == 2 for cfg in configs), "use --cs2 for a fresh filtered triple sweep"
+    configs = [{**cfg, "filters": filters} if cfg.get("voices", 2) == 2 else cfg for cfg in configs]
+    assert not filters.get("nooctave") or all(cfg.get("invertible", True) for cfg in configs), (
+        "--nooctave is incompatible with constructed --invertible false frames")
+    plan = SweepPlan(configs=configs, seeds=args.seeds, seed_base=args.seed_base,
                      skeletons=args.skeletons or args.configs is not None, max_units=args.max_units,
                      tempo=args.tempo, min_notes=args.min_notes)
     assert plan.tempo > 0 and plan.max_units >= 0 and (plan.seeds > 0 or plan.skeletons), (

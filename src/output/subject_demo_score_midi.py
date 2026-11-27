@@ -9,11 +9,18 @@ from theory.metre import bar_length
 
 
 def write_score_demo_midi(
-    *, pair: GeneratedSubjectPair, brief: ResolvedBrief, path: Path, tempo: int,
+    *, pair: GeneratedSubjectPair, brief: ResolvedBrief, path: Path, tempo: int, sections_with: tuple[str, ...] = (),
 ) -> None:
     timeline = build_demo(pair, brief)
     sections = place_sections(timeline)
-    events = [event for section in sections for line in section.lines.values() for event in line]
-    duration = sum(section.bars for section in sections) * bar_length(metre=timeline.metre)
+    bar = bar_length(metre=timeline.metre)
+    events = []
+    duration = 0 * bar
+    for (_, label), section in zip(timeline.markers, sections, strict=True):
+        if sections_with and not label.partition(". ")[2].startswith(sections_with):
+            continue
+        shift = duration - (section.first_bar - 1) * bar
+        events.extend(event._replace(onset=event.onset + shift) for line in section.lines.values() for event in line)
+        duration += section.bars * bar
     write_event_midi(events=events, home_key=timeline.home_key, metre=timeline.metre,
                      path=path, tempo_bpm=tempo, end_at=duration)

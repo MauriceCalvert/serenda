@@ -1,5 +1,6 @@
 """The annotated MusicXML subject demonstration (output.subject_demo_musicxml)."""
 import sys
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 from xml.etree.ElementTree import Element, parse
@@ -88,6 +89,21 @@ def check_score_midi_matches_the_composer_musicxml(tmp_path: Path) -> None:
     midi = tmp_path / "score.mid"
     write_score_demo_midi(pair=pair, brief=brief, path=midi, tempo=110)
     assert _midi_sounds(midi) == _xml_sounds(parse(result["path"]).getroot())
+
+
+def check_filtered_midi_ends_with_the_requested_exchange(tmp_path: Path) -> None:
+    row, frame = _row()
+    pair, brief = pair_from_survivor(row=row, frame=frame)
+    interval = row["invertible_at"][0]
+    midi = tmp_path / "exchange.mid"
+    write_score_demo_midi(pair=pair, brief=brief, path=midi, tempo=110,
+                         sections_with=("Upright ", f"Invertible @ {interval} "))
+    expected = _midi_sounds(midi)
+    assert max(end for _, _, _, end in expected) == 2 * frame["bars"] * Fraction(*frame["metre"])
+    transposed = replace(pair, home_key="Dm" if pair.home_key.endswith("m") else "D")
+    write_score_demo_midi(pair=transposed, brief=brief, path=midi, tempo=110,
+                         sections_with=("Upright ", f"Invertible @ {interval} "))
+    assert _midi_sounds(midi) == expected
 
 
 def check_exchange_selection_reads_the_actual_demo_positions() -> None:

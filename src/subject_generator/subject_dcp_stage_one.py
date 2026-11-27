@@ -11,6 +11,7 @@ from common.domain import Subject
 from counterpoint.subject_search_melody import spell_melody
 from counterpoint.subject_search_meterless import UnmeteredSubject, search_subjects
 from subject_generator.subject_dcp_brief import sweep_key
+from subject_generator.subject_dcp_filters import tonal_match
 from subject_generator.subject_dcp_mapping import mapped_subjects
 from subject_generator.subject_dcp_pool import MappedUnit, SweepUnit
 from subject_generator.subject_dcp_worker_pool import new_worker_pool, submit_unit
@@ -86,19 +87,21 @@ def prepare_stage_one(*, seeds: list[int], units: list[SweepUnit], cache: StageO
 
 def map_units(*, seeds: list[int], units: list[SweepUnit], cache: StageOneCache,
               metre: tuple[int, int], bars: int, limit: int, develop_phrasing: bool = True,
+              filters: dict[str, int] | None = None,
               ) -> tuple[list[int], list[MappedUnit], list[tuple[str, int, int]]]:
     """Assign only the successful, compatible candidates to this frame."""
     mapped_seeds: list[int] = []
     mapped_units: list[MappedUnit] = []
     failed: list[tuple[str, int, int]] = []
     seen: set[UnmeteredSubject] = set()
+    select = tonal_match if filters and filters.get("tonal") else None
     for seed, (mode, opening, skeleton) in zip(seeds, units, strict=True):
         result = cache[sweep_key(mode), opening, seed]
         if isinstance(result, StageOneFailure):
             failed.append((mode, opening, seed))
             continue
         subjects: list[Subject] = mapped_subjects(result, metre=metre, bars=bars, limit=limit, seen=seen,
-                                                 develop_phrasing=develop_phrasing)
+                                                 develop_phrasing=develop_phrasing, select=select)
         mapped_seeds.append(seed)
         mapped_units.append((mode, opening, skeleton, subjects))
     return mapped_seeds, mapped_units, failed

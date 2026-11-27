@@ -111,6 +111,7 @@ def run_campaign(
                 skeletons=skeletons, max_units=max_units,
                 setup_logging=False, voice_count=voices, invertible=invertible, stage_one_cache=cache,
                 stage_one_path=out / "unmetered", min_notes=min_notes, develop_phrasing=develop_phrasing,
+                filters=cfg.get("filters"),
             )
         except Exception:
             _logger.exception("frame %s failed; continuing with remaining frames", frame_name(cfg))

@@ -15,7 +15,7 @@ def pack_frame(record: Path, dest: Path) -> bool:
     for receipt in sorted(candidates.glob("candidate_*.yaml")):
         assert receipt.with_suffix(".mid").is_file(), f"missing MIDI for {receipt}"
         result = yaml.safe_load(receipt.read_text(encoding="utf-8"))
-        assert result["combinations"], f"no certified combinations in {receipt}"
+        assert result["combinations"] or result.get("subject"), f"no certified combinations in {receipt}"
         rows.extend(result["combinations"])
     if not rows:
         return False

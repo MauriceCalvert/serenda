@@ -121,7 +121,7 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
             if f.kind in PAIR_GATE_HARD_KINDS] + leading_note_relations(notes, beat_length(metre=pair.metre))
 
 
-def derived_notes(*, pair: GeneratedSubjectPair, shift: int) -> list:
+def derived_notes(*, pair: GeneratedSubjectPair, shift: int, key: str | None = None) -> list:
     """The derivative combination's notes -- the countersubject raised by *shift* diatonic steps above the subject,
     in the pair's own key (`_derived_faults`' docstring says which alteration each line keeps). One home of the
     realisation the invertibility certifier and the library's class count (`subject_dcp_class`) both read."""
@@ -141,7 +141,7 @@ def derived_notes(*, pair: GeneratedSubjectPair, shift: int) -> list:
             (list(pair.subject_degrees), list(pair.subject_durations),
              list(pair.subject_pitch_levels), _SUBJECT_ANCHOR_OCT, pair.subject_alteration),
         ],
-        key=pair.home_key, metre=pair.metre,
+        key=pair.home_key if key is None else key, metre=pair.metre,
     )
 
 
@@ -314,7 +314,7 @@ def clean_orders(
 
 
 def certify_triple(
-    pair: GeneratedSubjectPair, key: str, metre: tuple[int, int],
+    pair: GeneratedSubjectPair, key: str, metre: tuple[int, int], *, require_octave: bool = True,
 ) -> TripleCertification:
     """Certify a triple (design S8 sec 4.3): the three per-pair invertibility profiles, the
     clean deployment orderings, and the admission verdict. ADMITTED iff every pair is
@@ -324,7 +324,7 @@ def certify_triple(
     profiles = triple_profiles(pair)
     orders = clean_orders(pair, key, metre)
     admitted = (
-        all(_OCTAVE_INTERVAL in profiles[p].distances for p in TRIPLE_PAIRS)
+        (not require_octave or all(_OCTAVE_INTERVAL in profiles[p].distances for p in TRIPLE_PAIRS))
         and _HOME_ORDER in orders
     )
     return TripleCertification(profiles=profiles, clean_orders=orders, admitted=admitted)
