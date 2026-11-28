@@ -5,10 +5,10 @@ from fractions import Fraction
 import pytest
 
 from common.note_event import NoteEvent
-from counterpoint.subject_bar_density import no_single_note_bars
+from counterpoint.subject_bar_density import no_single_note_bars, no_single_note_inner_bars
 from subject_generator import subject_dcp_audition_choice as audition
 from subject_generator.subject_dcp_melodic_audition import section_melody_legal
-from subject_generator.subject_dcp_clean_audition import has_shaped_ending, is_diatonic, resolves_dissonance, has_varied_counterlines
+from subject_generator.subject_dcp_clean_audition import is_diatonic, resolves_dissonance, has_varied_counterlines
 
 
 def _take(name: str, *, quality: float = 0, overlap: float = 0,
@@ -99,24 +99,16 @@ def check_a_sustained_note_counts_in_each_bar_it_sounds_in() -> None:
                                 [*spans, (bar + quarter, 2 * bar)]], bar=bar)
 
 
-def check_stretto_cannot_leave_a_single_held_dyad_in_a_partial_bar() -> None:
+def check_a_stretto_entry_or_tail_bar_may_hold_one_note_but_an_inner_bar_may_not() -> None:
     bar = Fraction(1)
-    half = Fraction(1, 2)
-    start = [NoteEvent(Fraction(0), bar, 60, 0, 70)]
-    tail = [NoteEvent(bar, half, 60, 0, 70), NoteEvent(bar, half, 64, 1, 70)]
-    assert not has_shaped_ending(start + tail, last_bar=bar, bar=bar)
-    moving = NoteEvent(bar + half / 2, half / 2, 67, 0, 70)
-    assert has_shaped_ending(start + tail[1:] + [tail[0]._replace(duration=half / 2), moving],
-                             last_bar=bar, bar=bar)
-    assert has_shaped_ending(start + [ev._replace(duration=bar) for ev in tail], last_bar=bar, bar=bar)
-
-
-def check_stretto_cannot_end_with_one_voice_after_the_other_releases() -> None:
-    bar = Fraction(1)
-    half = Fraction(1, 2)
-    first = NoteEvent(Fraction(0), bar, 60, 0, 70)
-    tail = [NoteEvent(bar, half, 64, 1, 70), NoteEvent(bar + half, half, 67, 1, 70)]
-    assert not has_shaped_ending([first, *tail], last_bar=bar, bar=bar)
+    quarter = bar / 4
+    entry_and_tail = [(bar - quarter, bar), (bar, bar + quarter / 2)]
+    assert not no_single_note_bars(entry_and_tail, bar=bar)
+    assert no_single_note_inner_bars(entry_and_tail, bar=bar)
+    three_bars = [(Fraction(0), quarter), (quarter, 2 * quarter), (bar + quarter, 2 * bar), (2 * bar, 3 * bar)]
+    assert not no_single_note_inner_bars(three_bars, bar=bar)
+    assert no_single_note_inner_bars([*three_bars[:2], (bar, bar + quarter), (bar + quarter, 2 * bar),
+                                      (2 * bar, 3 * bar)], bar=bar)
 
 
 def check_audition_rejects_a_constant_pulse_and_a_straight_contour() -> None:

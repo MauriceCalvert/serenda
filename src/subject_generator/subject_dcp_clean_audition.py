@@ -8,7 +8,7 @@ from common.domain import GeneratedSubjectPair, ResolvedBrief
 from common.domain_model_parts import PITCH_CLASSES
 from common.note_event import NoteEvent
 from counterpoint.law_audition_counterpoint import changes_direction, recovers_leaps, varied_rhythm
-from counterpoint.subject_bar_density import no_single_note_bars
+from counterpoint.subject_bar_density import no_single_note_bars, no_single_note_inner_bars
 from midi.subject_demo import build_demo
 from midi.subject_demo_timeline import DemoTimeline
 from output.subject_demo_mx_layout import PlacedSection, place_sections
@@ -24,7 +24,6 @@ _PREFIXES: dict[str, str] = {
 }
 _DEVICES: tuple[str, ...] = (*_PREFIXES.values(), "Combination: ")
 _STRETTO: tuple[str, str] = (_PREFIXES["stretto"], _PREFIXES["mirror-stretto"])
-_MIN_TAIL_ATTACK_TIMES: int = 2
 
 
 @dataclass(frozen=True)
@@ -74,26 +73,13 @@ def is_diatonic(events: list[NoteEvent], *, key: str) -> bool:
     return all(event.pitch % PITCH_CLASSES in allowed for event in events)
 
 
-def has_shaped_ending(events: list[NoteEvent], *, last_bar: Fraction, bar: Fraction) -> bool:
-    """Close together, with real movement in any partial final bar."""
-    releases = {ev.channel: ev.onset + ev.duration for ev in
-                sorted(events, key=lambda note: note.onset + note.duration)}
-    final_releases = set(releases.values())
-    if len(final_releases) != 1:
-        return False
-    if last_bar + bar in final_releases:
-        return True
-    return len({ev.onset for ev in events if ev.onset >= last_bar}) >= _MIN_TAIL_ATTACK_TIMES
-
-
 def _section_clean(section: PlacedSection, *, label: str, bar: Fraction, key: str, metre: tuple[int, int]) -> bool:
     events = [ev for line in section.lines.values() for ev in line]
-    last_bar = (section.first_bar + section.bars - 2) * bar
-    return (all(no_single_note_bars(((ev.onset, ev.onset + ev.duration) for ev in line), bar=bar)
+    dense = no_single_note_inner_bars if label.startswith(_STRETTO) else no_single_note_bars
+    return (all(dense(((ev.onset, ev.onset + ev.duration) for ev in line), bar=bar)
                 for line in section.lines.values())
             and section_melody_legal(section.lines, key=key) and is_diatonic(events, key=key)
-            and resolves_dissonance(events, metre=metre)
-            and (not label.startswith(_STRETTO) or has_shaped_ending(events, last_bar=last_bar, bar=bar)))
+            and resolves_dissonance(events, metre=metre))
 
 
 def prepare_clean_audition(row: dict, *, frame: dict, device: str | None) -> CleanAudition | None:

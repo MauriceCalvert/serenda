@@ -123,12 +123,12 @@ and recover every leap of a fourth or larger with a contrary step. The spelled a
 checked for forbidden melodic intervals and functional minor inflections.
 In a section, a sounding dominant partner can also warrant the raised 7th.
 Every sounding voice in an audition section needs at least two notes in each
-bar where it sounds. Completely silent bars are allowed. Every included
+bar where it sounds; in a stretto the bar where a voice enters and the bar where it finishes are exempt. Completely silent bars are allowed. Every included
 polyphonic section must follow the consonance rule above and sound only the key's natural scale.
 Fourths between upper voices are allowed over a consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with
-that device. Stretto voices must release together. A stretto may extend into a partial final bar when there are
-at least two distinct attack times in that bar. MIDI markers identify the
+that device. A stretto's voices may finish at different times; its closing sonority follows the
+consonance rule above. MIDI markers identify the
 sections. The watcher picks up existing receipts and new
 arrivals. Use `--once` to process the current files and exit, or Ctrl+C to stop.
 

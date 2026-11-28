@@ -23,6 +23,10 @@ from theory.metre_beats import beat_onsets_in_range, next_strong_beat_onset
 # Consonant on a WEAK beat (counted toward quality): the full set incl. P4/P5.
 WEAK_CONSONANCE_ST: frozenset[int] = frozenset({0, 3, 4, 5, 7, 8, 9})
 _TRITONE_ST: int = 6
+# A perfect fourth or fifth on a STRONG beat: either voice may be the lower in a stretto, so the fifth is the less
+# safe interval, but the specification asks only that thirds, sixths and octaves be favoured over a bare fifth.
+# It is therefore COSTED (no consonant point, one unit of cost) and no longer rejects the offset.
+_STRONG_COSTED_ST: frozenset[int] = frozenset({5, 7})
 _SEMITONE_COST: int = 4
 
 def _check_verdict(
@@ -30,8 +34,8 @@ def _check_verdict(
 ) -> tuple[bool, int, int]:
     """Classify one overlap check-point by its interval class (semitones mod 12):
     ``(is_reject, consonant_delta, cost_delta)``. Flat guard clauses, not an
-    if/elif dispatch (A001). A strong beat admits only the invertible consonances;
-    a weak beat rejects only the tritone and costs a passing dissonance.
+    if/elif dispatch (A001). A strong beat admits the invertible consonances and costs a
+    perfect fourth or fifth; a weak beat rejects only the tritone and costs a passing dissonance.
 
     *suspended* is the caller's verdict that this strong-beat dissonance is a prepared
     suspension (`subject_checker_suspension.admits_suspension`, #0511). It does not make
@@ -39,6 +43,8 @@ def _check_verdict(
     treatment the same dissonance gets one beat later, instead of rejecting the offset."""
     if is_strong and interval_st in INVERTIBLE_CONSONANCE_ST:
         return False, 1, 0
+    if is_strong and interval_st in _STRONG_COSTED_ST:
+        return False, 0, 1
     if is_strong and not suspended:
         return True, 0, 0
     if interval_st == _TRITONE_ST:
@@ -96,7 +102,7 @@ def held_accent_rejects(
         interval: int = abs(leader.events[sounding_index(events=leader.events, onset=t)].midi
                             - follower.events[sounding_index(events=follower.events, onset=t)].midi
                             ) % 12  # lawcheck: L028 interval class
-        if interval in INVERTIBLE_CONSONANCE_ST or admits_suspension(
+        if interval in INVERTIBLE_CONSONANCE_ST or interval in _STRONG_COSTED_ST or admits_suspension(
                 leader=leader, follower=follower, onset=t, interval_st=interval,
                 resolve_by=next_strong_beat_onset(t, metre)):
             continue

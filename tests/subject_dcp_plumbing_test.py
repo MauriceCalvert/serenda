@@ -82,13 +82,14 @@ def check_stretto_reads_the_metre_for_which_beats_are_strong() -> None:
     lead, lead_pl = [1, 1, 1, 1], [0, 0, 0, 0]
     on_downbeat = evaluate_stretto_offset(
         lead, lead_pl, [q] * 4, [1, 1, 5, 3], [0, 0, 4, 2], [q] * 4, off, m, "C")
-    assert not on_downbeat.viable, "a struck fourth on the bar-2 downbeat rejects the offset"
-    # The SAME fourth on either weak beat of the triple bar is tolerated.
+    assert on_downbeat.dissonance_cost == 1, "a struck fourth on the bar-2 downbeat is COSTED, not counted consonant"
+    # The SAME fourth on either weak beat of the triple bar counts as consonant: the metre decides.
     for ans, ans_pl, beat in (
             ([5, 1, 1, 3], [0, 3, 3, 5], 2), ([1, 5, 1, 3], [0, 4, 7, 9], 3)):
         weak = evaluate_stretto_offset(
             lead, lead_pl, [q] * 4, ans, ans_pl, [q] * 4, off, m, "C")
         assert weak.viable, f"the same fourth on beat {beat} of 3/4 is tolerated"
+        assert weak.quality > on_downbeat.quality, f"the fourth on beat {beat} is weak, so it costs nothing"
 
 
 # --- #0519: the contour reaches the gate, and only the DIRECTION gate can move ---------
@@ -307,8 +308,9 @@ def check_a_suspension_makes_the_offset_viable_end_to_end() -> None:
         "struck on the beat instead of held over: no sustain, no suspension")
     assert not run([1, 1, 2], [0, 0, 1], [q, h, q], [1, 2, 5], [0, 1, 4]).viable, (
         "resolving UP by step is not a resolution")
-    assert not run([1, 1, 7], [0, 0, -1], [q, h, q], [1, 4, 5], [0, 3, 4]).viable, (
-        "a bare perfect fifth on the strong beat still rejects (correction 1)")
+    fifth = run([1, 1, 7], [0, 0, -1], [q, h, q], [1, 4, 5], [0, 3, 4])
+    assert fifth.viable and fifth.dissonance_cost == 1 and fifth.consonant_count == 2, (
+        f"a bare perfect fifth on the strong beat is COSTED (a point with no consonance), not rejected: {fifth}")
     assert not run([1, 1, 7], [0, 0, -1], [q, h, q], [2, 2, 5], [0, 0, 3]).viable, (
         "the held C is a seventh at its own attack too, so nothing prepared it")
 
@@ -332,6 +334,17 @@ def check_a_note_struck_at_the_point_is_no_suspension_even_when_it_is_consonant(
     held = _sus([_ev(F(0), F(1, 2), 1, 72), _ev(F(1, 2), F(1), 7, 71)], [35, 34])
     assert _is_suspension(voice=held, other=partner, onset=F(1, 4), resolve_by=F(1)), (
         "held over from a consonance and resolving down a step, it is the figure")
+
+
+def check_a_strong_beat_tritone_still_rejects_but_a_perfect_fourth_or_fifth_is_costed() -> None:
+    """MUST-REJECT: a tritone (and any other strong-beat dissonance) on an accent rejects the offset. A perfect
+    fourth or fifth there is only costed: no consonant point, one unit of cost."""
+    from subject_generator.subject_dcp_stretto_points import _check_verdict
+    assert _check_verdict(is_strong=True, interval_st=6, suspended=False) == (True, 0, 0)
+    assert _check_verdict(is_strong=True, interval_st=1, suspended=False) == (True, 0, 0)
+    assert _check_verdict(is_strong=True, interval_st=7, suspended=False) == (False, 0, 1)
+    assert _check_verdict(is_strong=True, interval_st=5, suspended=False) == (False, 0, 1)
+    assert _check_verdict(is_strong=True, interval_st=4, suspended=False) == (False, 1, 0)
 
 
 def check_a_stretto_judges_the_accent_neither_voice_strikes() -> None:
