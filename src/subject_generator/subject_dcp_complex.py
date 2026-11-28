@@ -88,5 +88,5 @@ def _frozen_frame(*, subject: Subject, fill: _Fill) -> SolveFrame:
     return SolveFrame(
         metre=fill.brief.metre, window=window, slots=fill.slots, voice_ranges=fill.ranges,
         n_bars=fill.brief.subject_length_bars, develop_countersubject=fill.develop_phrasing,
-        clean_counterpoint=fill.clean_counterpoint, clean_exchanges=fill.clean_exchanges, natural_minor=True,
+        clean_counterpoint=fill.clean_counterpoint, clean_exchanges=fill.clean_exchanges,
         voice_max_cells={VOICE_SUBJECT: close_cap_cells(window=window, close=max(subject.durations))})

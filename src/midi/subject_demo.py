@@ -135,7 +135,7 @@ def _build_triple_demo(
     assert pair.cs2_degrees is not None and pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
     x_deg, x_pl, x_dur = list(pair.cs2_degrees), list(pair.cs2_pitch_levels), list(pair.cs2_durations)
     swept = pair.gesture == UNMETERED_GESTURE
-    tl = DemoTimeline(home_key=key, metre=metre, natural_minor=swept)
+    tl = DemoTimeline(home_key=key, metre=metre)
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
             opening_octave=subject_octave(key, s_pl) if swept else SUBJECT_ANCHOR_OCT,
             channel=LEAD_CHANNEL, velocity=V_LEAD, role="Subject", seat=not swept)
@@ -201,7 +201,7 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
     inv_deg, inv_pl = melodic_inversion(degrees=s_deg, pitch_levels=s_pl,
                                         opening_degree=s_deg[0])
     swept = pair.gesture == UNMETERED_GESTURE
-    tl = DemoTimeline(home_key=key, metre=metre, natural_minor=swept)
+    tl = DemoTimeline(home_key=key, metre=metre)
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
             opening_octave=subject_octave(key, s_pl) if swept else SUBJECT_ANCHOR_OCT,
             channel=LEAD_CHANNEL, velocity=V_LEAD, role="Subject", seat=not swept)

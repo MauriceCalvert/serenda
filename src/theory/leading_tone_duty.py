@@ -35,13 +35,9 @@ _WINDOW: int = 2          # LN-a: the next two notes
 _LEAP: int = 2            # a leap is a diatonic third or wider
 
 
-def leading_notes(*, degrees: Sequence[int], levels: Sequence[int], key: str,
-                  natural_minor: bool = False) -> list[bool]:
+def leading_notes(*, degrees: Sequence[int], levels: Sequence[int], key: str) -> list[bool]:
     """Which notes of the line are leading notes: degree 7 in a major key; in a minor key a degree 7 the
-    melodic rule raises (theory.leading_tone), so the subtonic of a descending line is none. A *natural_minor*
-    line has no leading note at all: its degree 7 is always the subtonic and owes nothing."""
-    if natural_minor and parse_key(key)[1] == _MINOR:
-        return [False] * len(degrees)
+    melodic rule raises (theory.leading_tone), so the subtonic of a descending line is none."""
     if parse_key(key)[1] != _MINOR:
         return [degree == LEADING_TONE_DEGREE for degree in degrees]
     alteration: list[int] = leading_tone_alterations(list(degrees), list(levels), key)
@@ -63,12 +59,12 @@ def _peak_window(*, levels: Sequence[int], i: int) -> Sequence[int] | None:
 
 
 def duty_broken(*, levels: Sequence[int], degrees: Sequence[int], key: str, bound_from: int,
-                closed: bool, natural_minor: bool = False) -> bool:
+                closed: bool) -> bool:
     """True when a leading-note duty is BROKEN in the line: LN-b anywhere its leaving note lies at or after
     *bound_from*; LN-a where the window reaching *bound_from* is complete (or the line *closed*) and holds no
     higher note. An open duty at the end of an unclosed line is carried, not broken."""
     assert len(levels) == len(degrees), f"{len(levels)} pitch levels against {len(degrees)} degrees"
-    leading: list[bool] = leading_notes(degrees=degrees, levels=levels, key=key, natural_minor=natural_minor)
+    leading: list[bool] = leading_notes(degrees=degrees, levels=levels, key=key)
     for i in range(len(levels) - 1):          # the last note is exempt: nothing follows it
         if not leading[i]:
             continue
@@ -81,12 +77,11 @@ def duty_broken(*, levels: Sequence[int], degrees: Sequence[int], key: str, boun
     return False
 
 
-def open_duties(*, levels: Sequence[int], degrees: Sequence[int], key: str, bound_from: int,
-                natural_minor: bool = False) -> tuple[int, ...]:
+def open_duties(*, levels: Sequence[int], degrees: Sequence[int], key: str, bound_from: int) -> tuple[int, ...]:
     """The leading notes whose duty is still OPEN at the line's end, carried into the next notes: a peak with
     an incomplete, unpaid window, or the last note entered from below. In minor a trailing degree 7 owes its
     duty only if the next note does not step down from it (it is then the subtonic)."""
-    leading: list[bool] = leading_notes(degrees=degrees, levels=levels, key=key, natural_minor=natural_minor)
+    leading: list[bool] = leading_notes(degrees=degrees, levels=levels, key=key)
     last: int = len(levels) - 1
     owing: list[int] = []
     for i in range(len(levels)):

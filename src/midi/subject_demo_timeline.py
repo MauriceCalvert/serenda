@@ -33,7 +33,6 @@ class DemoTimeline:
     # caller did not name; the MIDI/note/PDF writers never read it.
     section_roles: list[Roles] = field(default_factory=list)
     pos: Fraction = Fraction(0)
-    natural_minor: bool = False   # a swept subject's demo sounds the natural scale: no melodic raise
 
     def commit(self, label: str, raw: list[RawEvent], roles: Roles | None = None, *, seat: bool = True) -> None:
         """Seat *raw* (LOCAL onsets from 0), then place it at self.pos and advance.
@@ -82,8 +81,7 @@ class DemoTimeline:
         pitches: list[int] = degrees_to_midi_with_octave(
             degrees=degrees, pitch_levels=pitch_levels, home_key=self.home_key,
             opening_degree=degrees[0], opening_octave=opening_octave,
-            alterations=leading_tone_alterations(degrees, pitch_levels, self.home_key,
-                                                 natural_minor=self.natural_minor))
+            alterations=leading_tone_alterations(degrees, pitch_levels, self.home_key))
         raw: list[RawEvent] = []
         t: Fraction = Fraction(0)
         for p, d in zip(pitches, durations):
@@ -103,7 +101,7 @@ class DemoTimeline:
                 home_key=self.home_key, opening_degree=ln["degrees"][0],
                 opening_octave=ln["opening_octave"],
                 alterations=(ln["alteration"] if "alteration" in ln else leading_tone_alterations(
-                    ln["degrees"], ln["pitch_levels"], self.home_key, natural_minor=self.natural_minor)))
+                    ln["degrees"], ln["pitch_levels"], self.home_key)))
             t: Fraction = ln.get("offset", Fraction(0))
             for p, d in zip(pitches, ln["durations"]):
                 raw.append((t, d, p, ln["channel"], ln["velocity"]))

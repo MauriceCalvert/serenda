@@ -71,9 +71,9 @@ weak position, and only when the next strong beat resolves it. So every strong b
 the closing sonority, which resolves whatever weak dissonance precedes it; a note passing between strong
 beats is free. The solver applies the rule to the upright duet and to targeted exchanges, and the audition
 applies it to every section. Strettos once had to be consonant at every attack, which none of 206 clean pairs
-survived; under this rule 72 of 1,330 do. No accidental sounds in C major or A minor: a pair with an altered
-note in its subject or countersubject is rejected, and an audition section whose realised pitches leave the
-key's natural scale is dropped. Resuming a saved plan retains its original rules.
+survived; under this rule 72 of 1,330 do. A minor line takes the melodic raises (below), so an audition section
+whose realised pitches leave the key's scale, the natural minor plus its raised sixth and seventh, is dropped.
+Resuming a saved plan retains its original rules.
 `--stretto N` and `--mirror N` require at least N certified delays in that
 combination. `--octave`, `--tenth` and `--twelfth` require those exchanges.
 `--nooctave` excludes octave invertibility. `--double` requires a certified
@@ -144,12 +144,13 @@ interlock and duration variety, measured relative to the lines' note counts.
 The audition uses the sections of Composer's Subject-tab demo. Counterlines
 must vary their note values before the closing hold, change melodic direction,
 and recover every leap of a fourth or larger with a contrary step. The spelled answer and the actual pitches of every included section are
-checked for forbidden melodic intervals. A swept subject sounds the NATURAL scale of its key: a
-minor line never raises its sixth or seventh, in the subject, the solver's countersubjects and the
-demo (operator ruling 2026-11-28).
+checked for forbidden melodic intervals. A swept minor subject follows the melodic rule everywhere: the
+seventh not left by a descending step is the raised leading tone, and a sixth stepping up into it is raised too, in
+the subject, the solver's countersubjects (the leading-tone law) and the demo. The earlier natural-minor ruling
+(2026-11-28) is withdrawn (operator, same day): a minor piece must sound plaintive, and its dominant needs its leading tone.
 Every sounding voice in an audition section needs at least two notes in each
 bar where it sounds; in a stretto the bar where a voice enters and the bar where it finishes are exempt. Completely silent bars are allowed. Every included
-polyphonic section must follow the consonance rule above and sound only the key's natural scale.
+polyphonic section must follow the consonance rule above and sound only the key's scale, with the melodic raises in minor.
 Fourths between upper voices are allowed over a consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with
 that device. A swept subject's stretto is the OVERLAP alone (`counterpoint.stretto_truncate`): the

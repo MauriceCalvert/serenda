@@ -63,18 +63,6 @@ def add_leading_tone(gm: GridModel, solved_voices: tuple[int, ...]) -> None:
     _cross_relation(gm=gm, fl=fl, solved_voices=solved_voices)
 
 
-def add_natural_minor(gm: GridModel) -> None:
-    """Forbid every raised spelling in every voice and cell: the minor frame sounds the natural scale, so the
-    solver offers the sixth and seventh only as the white keys of A minor. The leading-tone law is not added
-    (it decides between spellings, and only one is left)."""
-    key: str = gm.frame.key
-    for v in range(gm.n_voices):
-        lo, hi = gm.frame.voice_ranges[v]
-        rows: list[tuple[int, int]] = raised_rows(key, lo, hi)
-        for c in range(gm.n_cells):
-            gm.model.add_forbidden_assignments([gm.pos[v][c], gm.midi[v][c]], rows)
-
-
 def _spelling_flags(gm: GridModel, key: str) -> _Flags:
     fl: _Flags = _Flags()
     for v in range(gm.n_voices):

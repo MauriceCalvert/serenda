@@ -16,6 +16,8 @@ from output.subject_demo_mx_layout import PlacedSection, place_sections
 from subject_generator.subject_dcp_melodic_audition import answer_melody_legal, section_melody_legal
 from subject_generator.subject_dcp_render import pair_from_survivor
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
+
+MINOR_RAISED_ST: tuple[int, ...] = (9, 11)    # the melodic minor's raised sixth and seventh above the tonic
 from theory.metre import bar_length, strong_beat_onsets_in_range
 
 _UPPER_FOURTH: int = 5
@@ -70,12 +72,11 @@ def resolves_dissonance(events: list[NoteEvent], *, metre: tuple[int, int]) -> b
 
 
 def is_diatonic(events: list[NoteEvent], *, key: str) -> bool:
-    """No accidental: every sounding pitch belongs to the key's natural scale (the white keys in C and A minor).
-
-    The realiser raises the leading tone in minor wherever a line rises 7 to 1; a section that did so is not
-    diatonic, however diatonic the subject and countersubject are."""
+    """Every sounding pitch belongs to the key's scale: the major scale, or in minor the natural scale with its
+    melodic raises (the raised sixth and seventh, 2026-11-28: a minor line is plaintive because it leads to the
+    tonic by the raised seventh, so the raise is the key's own, not an accidental)."""
     root, mode = parse_key(key)
-    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    scale = MAJOR_SCALE_ST if mode == "major" else (*MINOR_SCALE_ST, *MINOR_RAISED_ST)
     allowed = {(root + step) % PITCH_CLASSES for step in scale}  # lawcheck: L028 pitch-class fold
     return all(event.pitch % PITCH_CLASSES in allowed for event in events)
 

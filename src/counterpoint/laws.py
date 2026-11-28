@@ -25,7 +25,7 @@ from counterpoint.law_beat_octaves import add_beat_octaves
 from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
-from counterpoint.law_leading_tone import add_leading_tone, add_natural_minor
+from counterpoint.law_leading_tone import add_leading_tone
 from counterpoint.law_parallels import add_parallel_perfect
 from theory.harmony_scale import parse_key
 from counterpoint.melodic import Melodic, build_melodic
@@ -55,9 +55,7 @@ def build_legal_model(
     add_exposed_second(gm=gm, vt=vt, md=md)
     add_voice_crossing(gm=gm, vt=vt)
     add_invertibility(gm=gm, vt=vt, md=md)
-    if parse_key(frame.key)[1] == "minor" and frame.natural_minor:
-        add_natural_minor(gm=gm)
-    elif parse_key(frame.key)[1] == "minor":
+    if parse_key(frame.key)[1] == "minor":
         voices: tuple[int, ...] = (
             tuple(range(frame.n_voices)) if leading_tone_voices is None else leading_tone_voices)
         add_leading_tone(gm=gm, solved_voices=voices)

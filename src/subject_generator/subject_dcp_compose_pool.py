@@ -79,7 +79,7 @@ def compose_pool(*, key: str, opening_degree: int, seed: int,
         batch = compose_batch(
             n=COMPOSED_PER_FRAME, metre=metre, n_bars=bars, home_key=brief.home_key, opening_degree=opening_degree,
             archetype=brief.archetype, seed=seed, rhythm=RhythmSource(name=brief.subject_rhythm_source, metre=metre),
-            head_rhythm_policy=sweep_head_rhythm_policy(length_bars=bars), natural_minor=True)
+            head_rhythm_policy=sweep_head_rhythm_policy(length_bars=bars))
         pool.extend(variant for subject in batch
                     if (line := _unmetered(subject, key=key, opening_degree=opening_degree)) is not None
                     for variant in _variants(line, metre=metre, opening=opening_degree, min_notes=min_notes))
