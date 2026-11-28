@@ -33,11 +33,13 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import cache
 
 from theory.metre import bar_length
 from theory.metre_beats import beat_onsets_in_range, is_beat_onset, subdivision_length
 
 
+@cache
 def admits(*, onset: Fraction, value: Fraction, metre: tuple[int, int]) -> bool:
     """M1 + M2 for one note of *value* at *onset*: from the subdivision up it starts on the subdivision grid,
     and it ends at or before the next bar line."""
@@ -47,6 +49,7 @@ def admits(*, onset: Fraction, value: Fraction, metre: tuple[int, int]) -> bool:
     return (value < grid or onset % grid == 0) and onset % bar + value <= bar
 
 
+@cache
 def _covered(*, onset: Fraction, value: Fraction, metre: tuple[int, int]) -> int:
     """How many beats sound INSIDE the note: after its onset and before its end, struck by nothing."""
     return sum(1 for beat in beat_onsets_in_range(start=onset, end=onset + value, metre=metre) if beat != onset)
@@ -68,10 +71,7 @@ class MetricState:
     def admits(self, value: Fraction) -> bool:
         """M1-M3 for a note of *value* laid next: M1 and M2 (`admits`), and it leaves no two consecutive beats
         covered -- neither two inside it, nor one inside it right after a covered beat it does not strike."""
-        if not admits(onset=self.onset, value=value, metre=self.metre):
-            return False
-        inside: int = _covered(onset=self.onset, value=value, metre=self.metre)
-        return inside < 2 and not (inside and self.covered and not self.on_beat)
+        return _state_admits(self, value)
 
     def after(self, value: Fraction) -> MetricState:
         """The state once a note of *value* sounds at the onset. Unchecked, so a head Bach wrote with a
@@ -79,6 +79,15 @@ class MetricState:
         inside: int = _covered(onset=self.onset, value=value, metre=self.metre)
         return MetricState(metre=self.metre, onset=self.onset + value,
                            covered=bool(inside) or (self.covered and not self.on_beat))
+
+
+@cache
+def _state_admits(state: MetricState, value: Fraction) -> bool:
+    """`MetricState.admits`, remembered: the state is frozen and the answer depends on nothing else."""
+    if not admits(onset=state.onset, value=value, metre=state.metre):
+        return False
+    inside: int = _covered(onset=state.onset, value=value, metre=state.metre)
+    return inside < 2 and not (inside and state.covered and not state.on_beat)
 
 
 def state_after(*, values: Sequence[Fraction], metre: tuple[int, int]) -> MetricState:

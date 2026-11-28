@@ -119,7 +119,7 @@ def _row(raw: Mapping, n: int, where: Path) -> HeadRow:
 def read_table(path: Path) -> dict[int, tuple[HeadRow, ...]]:
     """The checked joint head table at *path*, by head note count."""
     assert path.is_file(), f"missing {path}; {_REGENERATE}"
-    heads = yaml.safe_load(path.read_text(encoding="utf-8")).get("heads")
+    heads = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader).get("heads")   # libyaml: same YAML, far faster
     assert heads and all(n in heads for n in HEAD_LENGTHS), (
         f"{path} has no heads table for every n in {list(HEAD_LENGTHS)}; {_REGENERATE}")
     return {n: tuple(_row(raw, n, path) for raw in heads[n]) for n in HEAD_LENGTHS}

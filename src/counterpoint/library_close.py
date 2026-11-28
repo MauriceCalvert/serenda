@@ -37,6 +37,7 @@ THEN PITCH, `library_close`:
 import random
 from collections.abc import Sequence
 from fractions import Fraction
+from functools import cache
 
 from common.constants import DIATONIC_DEGREE_COUNT
 from counterpoint.gesture_spin import Note, weighted_key
@@ -59,18 +60,24 @@ def _values_seat(state: MetricState, lead: Fraction, final: Fraction) -> bool:
             and state.after(lead).admits(final))
 
 
+@cache
+def _seated_pairs(end: Fraction, metre: tuple[int, int], unit: Fraction) -> dict[tuple[Fraction, Fraction], int]:
+    """Bach's (lead, final) value pairs, with their counts, that seat backward from *end* on the *unit* grid: a
+    function of the end, the metre and the grid alone, so it is worked out once per process."""
+    bar: Fraction = bar_length(metre)
+    grid: set[Fraction] = {bar - onset for onset in grid_onsets_in_range(
+        start=Fraction(0), end=bar, metre=metre, step=unit)}     # every grid value up to a bar (M2)
+    return {pair: n for pair, n in close_value_pairs(grid).items()
+            if pair[0] + pair[1] <= end and _values_seat(MetricState(metre=metre, onset=end - pair[0] - pair[1]), *pair)}
+
+
 def draw_close_values(*, end: Fraction, metre: tuple[int, int], unit: Fraction,
                       rng: random.Random) -> tuple[int, int] | None:
     """The close's (lead, final) values in cells of *unit*, drawn by Bach's count over his pairs on the grid that
     seat backward from *end* (the subject's end, whole notes from its bar-1 downbeat); None when none seats."""
     assert end > 0 and unit > 0 and (end / unit).denominator == 1, (
         f"a subject ending at {end} on a {unit} grid: the end is positive and on the grid the chain lays in")
-    bar: Fraction = bar_length(metre)
-    grid: set[Fraction] = {bar - onset for onset in grid_onsets_in_range(
-        start=Fraction(0), end=bar, metre=metre, step=unit)}     # every grid value up to a bar (M2)
-    seated: dict[tuple[Fraction, Fraction], int] = {
-        pair: n for pair, n in close_value_pairs(grid).items()
-        if pair[0] + pair[1] <= end and _values_seat(MetricState(metre=metre, onset=end - pair[0] - pair[1]), *pair)}
+    seated = _seated_pairs(end, metre, unit)
     if not seated:
         return None
     lead, final = weighted_key(seated, list(seated), rng)

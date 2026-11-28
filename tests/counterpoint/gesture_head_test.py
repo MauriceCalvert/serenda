@@ -26,7 +26,7 @@ def check_draw_head_is_the_core_over_the_canon_tables() -> None:
         for policy in HEAD_RHYTHM_POLICIES:
             for seed in _SEEDS:
                 for start in (1, 5):
-                    via_core = _draw_from(cls=cls, window=window, start_degree=start, rng=random.Random(seed),
+                    via_core = _draw_from(source="canon", cls=cls, window=window, start_degree=start, rng=random.Random(seed),
                                           rhythm_policy=policy, shapes=shapes_by_count(),
                                           rhythms_listed=rhythms_by_count(),
                                           rhythms_weighted=weighted_rhythms_by_count())

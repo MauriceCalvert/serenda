@@ -52,7 +52,26 @@ def _legal_rhythms(*, policy: str, legal: frozenset[Fraction], shapes: _Shapes,
     return out
 
 
-def _draw_from(*, cls: str, window: DurationWindow, start_degree: int, rng: random.Random,
+_PREPARED: dict[tuple, tuple] = {}
+
+
+def _prepared(*, source: str, cls: str, legal: frozenset[Fraction], policy: str, shapes: _Shapes,
+              rhythms_listed: Mapping[int, Sequence[_Rhythm]],
+              rhythms_weighted: Mapping[int, Sequence[tuple[_Rhythm, int]]]) -> tuple:
+    """(the window-legal rhythms per head length, the class's shapes, their counts): a function of the table
+    *source* and the class, window and policy alone, so it is worked out once per process, not once per draw."""
+    key = (source, cls, legal, policy)
+    if key not in _PREPARED:
+        rhythms = _legal_rhythms(policy=policy, legal=legal, shapes=shapes, rhythms_listed=rhythms_listed,
+                                 rhythms_weighted=rhythms_weighted)
+        pool = [(shape, count) for n, pairs in shapes.items() if rhythms[n][0]
+                for shape, count in pairs if classify(shape) == cls]
+        assert pool, f"no head shape of class {cls!r} has a window-legal {policy} rhythm"
+        _PREPARED[key] = (rhythms, [s for s, _ in pool], [c for _, c in pool])
+    return _PREPARED[key]
+
+
+def _draw_from(*, source: str, cls: str, window: DurationWindow, start_degree: int, rng: random.Random,
                rhythm_policy: str, shapes: _Shapes, rhythms_listed: Mapping[int, Sequence[_Rhythm]],
                rhythms_weighted: Mapping[int, Sequence[tuple[_Rhythm, int]]]) -> Head:
     """A head of class *cls* from the given tables: a count-weighted shape of that class on a window-legal
@@ -62,12 +81,10 @@ def _draw_from(*, cls: str, window: DurationWindow, start_degree: int, rng: rand
     assert 1 <= start_degree <= 7, f"start_degree {start_degree} outside [1,7]"
     assert rhythm_policy in HEAD_RHYTHM_POLICIES, (
         f"head rhythm policy must be one of {list(HEAD_RHYTHM_POLICIES)}, got {rhythm_policy!r}")
-    rhythms = _legal_rhythms(policy=rhythm_policy, legal=frozenset(window.legal_durations), shapes=shapes,
-                             rhythms_listed=rhythms_listed, rhythms_weighted=rhythms_weighted)
-    pool = [(shape, count) for n, pairs in shapes.items() if rhythms[n][0]
-            for shape, count in pairs if classify(shape) == cls]
-    assert pool, f"no head shape of class {cls!r} has a window-legal {rhythm_policy} rhythm"
-    shape = rng.choices([s for s, _ in pool], weights=[c for _, c in pool])[0]
+    rhythms, pool_shapes, pool_counts = _prepared(
+        source=source, cls=cls, legal=frozenset(window.legal_durations), policy=rhythm_policy, shapes=shapes,
+        rhythms_listed=rhythms_listed, rhythms_weighted=rhythms_weighted)
+    shape = rng.choices(pool_shapes, weights=pool_counts)[0]
     options, counts = rhythms[len(shape)]
     rhythm = (rng.choice(options) if rhythm_policy == HEAD_RHYTHM_DISTINCTIVE
               else rng.choices(options, weights=counts)[0])
@@ -78,8 +95,8 @@ def _draw_from(*, cls: str, window: DurationWindow, start_degree: int, rng: rand
 def draw_head(*, cls: str, window: DurationWindow, start_degree: int, rng: random.Random,
               rhythm_policy: str) -> Head:
     """A head of class *cls* from the canons' head_source (gesture_source), on its opening rhythms."""
-    return _draw_from(cls=cls, window=window, start_degree=start_degree, rng=rng, rhythm_policy=rhythm_policy,
-                      shapes=shapes_by_count(), rhythms_listed=rhythms_by_count(),
+    return _draw_from(source="canon", cls=cls, window=window, start_degree=start_degree, rng=rng,
+                      rhythm_policy=rhythm_policy, shapes=shapes_by_count(), rhythms_listed=rhythms_by_count(),
                       rhythms_weighted=weighted_rhythms_by_count())
 
 
@@ -87,6 +104,6 @@ def draw_library_head(*, cls: str, window: DurationWindow, start_degree: int, rn
                       rhythm_policy: str) -> Head:
     """A head of class *cls* from the library's voice-faithful heads (subject_heads_library), on the
     rhythms Bach played on them."""
-    return _draw_from(cls=cls, window=window, start_degree=start_degree, rng=rng, rhythm_policy=rhythm_policy,
-                      shapes=library_shapes_by_count(), rhythms_listed=library_rhythms_by_count(),
+    return _draw_from(source="library", cls=cls, window=window, start_degree=start_degree, rng=rng,
+                      rhythm_policy=rhythm_policy, shapes=library_shapes_by_count(), rhythms_listed=library_rhythms_by_count(),
                       rhythms_weighted=library_weighted_rhythms_by_count())

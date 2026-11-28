@@ -16,6 +16,8 @@ warranted spelling `realised_midi` returns, so they are byte-identical to before
 A held note keeps the spelling of the cell it was attacked in (the pos/midi carry).
 """
 
+from functools import cache
+
 from common.domain import HarmonicSlot
 from theory.harmony_scale import (
     MAJOR_SCALE_ST,
@@ -46,6 +48,7 @@ def _scale(mode: str) -> tuple[int, ...]:
     return MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
 
 
+@cache
 def natural_midi(pos: int, tonic_pc: int, mode: str) -> int:
     """Natural (unwarranted) MIDI for a diatonic position in the key."""
     return diatonic_pos_to_midi(pos=pos, root_pc=tonic_pc, scale=_scale(mode))
@@ -88,7 +91,13 @@ def cell_pos_midi_table(
     """The allowed (diatonic pos, realised MIDI) pairs for one cell of one voice,
     filtered to the voice's concert-MIDI compass [lo, hi]. Bound to the model as an
     AddAllowedAssignments table at attack cells; on sustain the pos/midi carry. In a minor
-    key a degree-6 or degree-7 position contributes BOTH spellings (stage E)."""
+    key a degree-6 or degree-7 position contributes BOTH spellings (stage E). The table is a function of its
+    arguments, built once per process; every call gets its own copy."""
+    return list(_cell_table(slot, key, lo, hi))
+
+
+@cache
+def _cell_table(slot: HarmonicSlot, key: str, lo: int, hi: int) -> tuple[tuple[int, int], ...]:
     tonic_pc, mode = tonic_and_mode(key)
     assert MIDI_LO <= lo <= hi <= MIDI_HI, (
         f"the voice compass [{lo}, {hi}] is not a MIDI range inside [{MIDI_LO}, {MIDI_HI}]; the position scan "
@@ -102,7 +111,7 @@ def cell_pos_midi_table(
         f"no diatonic position in {key!r} lands in the compass [{lo}, {hi}] for the "
         f"slot at {slot.start}; the voice register cannot state this harmony"
     )
-    return table
+    return tuple(table)
 
 
 def degree_positions(degree: int) -> tuple[int, ...]:

@@ -1,0 +1,5 @@
+## 2026-11-28 (17:30) — Cache the Stage 1 hotspots: 91 s to 23 s per unit, identical pools
+
+Profiled one sweep unit (A minor, opening 1) through both stages. Stage 1 was 91 s: the head draw re-classified every shape per draw (gesture_head _draw_from, 28 s), metric_grid.admits/after were recomputed per note (22 s), draw_close_values rebuilt the seatable close pairs per draw (14 s), and the committed head table loaded with the pure-Python YAML loader (11 s). Now cached or libyaml: 23 s, a pool byte-identical to the committed code (2182 and 2174 lines on two seeds).
+Stage 2 (114 s for 12 subjects): 69% is CP-SAT solve (469 solves, ~39 per subject, single-threaded and deterministic-time bounded already), 17% model building. Added caches for natural_midi and the per-cell spelling table (small). Not touched: a MINOR draw runs the lexicographic solve twice (the class-only master repeats the plain and class stages); sharing that prefix would save about two of eight solves per minor draw but needs an equality check against the current output.
+Tests not run (operator: skip until design final).
