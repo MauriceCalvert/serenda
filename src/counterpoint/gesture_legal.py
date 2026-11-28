@@ -58,12 +58,12 @@ FAULT_ASYMMETRY: str = "asymmetry"
 
 def legality_faults(degrees: tuple[int, ...], pitch_levels: tuple[int, ...],
                     durations: tuple[Fraction, ...], key: str,
-                    metre: tuple[int, int]) -> tuple[str, ...]:
+                    metre: tuple[int, int], *, min_notes: int = _MIN_NOTES) -> tuple[str, ...]:
     """The names of the subject-legality checks the realised single line FAILS, empty when it is
     legal. The composer reads only whether this is empty (is_legal); the import path reports the
     names."""
     faults: list[str] = []
-    if len(pitch_levels) < _MIN_NOTES:
+    if len(pitch_levels) < min_notes:
         faults.append(FAULT_NOTE_COUNT)
     if len(set(durations[:-1])) < _MIN_VALUES_BEFORE_CLOSE:
         faults.append(FAULT_NOTE_VALUES)

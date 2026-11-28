@@ -9,13 +9,18 @@ voice-faithful heads, a drawn operation chain and a close drawn from Bach's endi
 3, 4, 6 and 8 quarter notes. Stage 2 can map those lines onto other metres without changing Stage 1
 checkpoints. Each line travels on unmetered, with its head and spin
 zones, in C major or A minor. The shortest value is a sixteenth note. A line is dropped only when it does not
-sit on that grid or its spelling disagrees with the composer's degrees; no melodic, interval or closing-degree
-rule gates it. Subject i of a unit draws on the stream (key, opening degree, seed, i), so a batch is
+sit on that grid or its spelling disagrees with the composer's degrees.
+Variants are also checked by the subject legality gate. Subject i of a unit draws on the stream (key, opening degree, seed, i), so a batch is
 deterministic in its unit. `--min-notes` and `--tonal` select among the composed lines.
 
 The sweep once enumerated lines by note count and length instead. That pool was narrow (224 distinct lines in
 538 receipts, one closing-hold shape) and every later gate only filtered it, so the enumerator is deleted.
 A run saved before 2026-11-27 resumes with its checkpoints, which hold those enumerated lines.
+
+Each sweep head has at least five notes. When needed, the head includes the
+start of the composed continuation. The sweep derives versions with the
+remaining continuation, the cadence, or both omitted. Each countersubject
+must have at least four notes. Start a fresh run to use these source rules.
 
 Stage 2 shares the same batch across frames. The two stages share the worker
 limit. Stage 2 can start before Stage 1 finishes. Within each key

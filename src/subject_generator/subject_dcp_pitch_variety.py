@@ -6,6 +6,9 @@ from common.domain_model_parts import PITCH_CLASSES
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 
 
+MIN_COUNTERSUBJECT_NOTES: int = 4
+
+
 def varied_pitches(*, degrees: Sequence[int], key: str, alterations: list[int] | None) -> bool:
     """Count chromatically spelled pitch classes independently of octave."""
     scale = MINOR_SCALE_ST if parse_key(key)[1] == "minor" else MAJOR_SCALE_ST

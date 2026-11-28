@@ -18,7 +18,7 @@ from subject_generator import subject_dcp_clean_audition
 from subject_generator.subject_dcp_clean_audition import CleanAudition, has_varied_counterlines, prepare_clean_audition
 from subject_generator.subject_dcp_brief import sweep_key
 from subject_generator.subject_dcp_mapping import fits_frame
-from subject_generator.subject_dcp_pitch_variety import varied_pitches
+from subject_generator.subject_dcp_pitch_variety import MIN_COUNTERSUBJECT_NOTES, varied_pitches
 from theory.harmony_scale import parse_key
 
 _LOG = logging.getLogger("dcp_watch_samples")
@@ -99,8 +99,8 @@ def _publish_solo(receipt: Path, subject: dict) -> bool:
 def _varied(row: dict) -> bool:
     for voice in ("cs", "cs2"):
         degrees = row.get(f"{voice}_degrees")
-        if degrees and not varied_pitches(degrees=degrees,
-                key=sweep_key(row["home_mode"]), alterations=row.get(f"{voice}_alteration")):
+        if degrees and (len(degrees) < MIN_COUNTERSUBJECT_NOTES or not varied_pitches(degrees=degrees,
+                key=sweep_key(row["home_mode"]), alterations=row.get(f"{voice}_alteration"))):
             return False
     return True
 

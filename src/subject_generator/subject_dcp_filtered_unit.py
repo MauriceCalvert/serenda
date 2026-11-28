@@ -12,10 +12,10 @@ from counterpoint.subject_bar_density import rhythm_has_no_single_note_bars
 from subject_generator.subject_dcp_clean_audition import prepare_clean_pair
 from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor, sweep_pair_draws
 from subject_generator.subject_dcp_complex import PairDraw
-from subject_generator.subject_dcp_filter_report import CS2_PITCH_VARIETY, PAIR_BAR_DENSITY, PAIR_CERTIFICATION, PAIR_DIATONIC
+from subject_generator.subject_dcp_filter_report import COUNTERSUBJECT_NOTE_COUNT, CS2_PITCH_VARIETY, PAIR_BAR_DENSITY, PAIR_CERTIFICATION, PAIR_DIATONIC
 from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, DEVICES, layer_distances, matches, needs_cs, pair_filter_results, required_clean_exchanges, required_intervals
 from subject_generator.subject_dcp_strict_result import strict_result
-from subject_generator.subject_dcp_pitch_variety import varied_pitches
+from subject_generator.subject_dcp_pitch_variety import MIN_COUNTERSUBJECT_NOTES, varied_pitches
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
 from subject_generator.subject_dcp_subject_progress import run_subject_draws
 from theory.metre import bar_length
@@ -70,6 +70,10 @@ def _qualifying_pairs(draw: PairDraw, search: _Search) -> list[GeneratedSubjectP
 def _screened(pair: GeneratedSubjectPair, *, search: _Search, bar: Fraction, checks: dict[str, bool]) -> bool:
     """The cheap checks made before certification, each recorded in *checks*: no single-note bar, no accidental,
     and the second countersubject's pitch variety. False stops at the first one that fails."""
+    checks[COUNTERSUBJECT_NOTE_COUNT] = all(len(line) >= MIN_COUNTERSUBJECT_NOTES for line in
+                                          (pair.cs1_durations, pair.cs2_durations) if line is not None)
+    if not checks[COUNTERSUBJECT_NOTE_COUNT]:
+        return False
     checks[PAIR_BAR_DENSITY] = all(rhythm_has_no_single_note_bars(line, bar=bar) for line in
                                    (pair.subject_durations, pair.cs1_durations, pair.cs2_durations or ()))
     if not checks[PAIR_BAR_DENSITY]:
