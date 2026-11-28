@@ -47,7 +47,7 @@ from subject_generator.subject_dcp_rhythm_life import (
     RHYTHM_VARIETY_WEIGHT,
 )
 from counterpoint.span_windows import windowed_ceiling
-from counterpoint.stretto_hold import stretto_companion
+from counterpoint.stretto_truncate import stretto_companion
 from theory.harmony_degrees import answer_pitch_levels
 from subject_generator.subject_dcp_statement_gate import (
     cs_meets_onsets_per_bar,

@@ -1,0 +1,6 @@
+## 2026-11-28 (17:52) — Minor prefix sharing, no 2-denominator metres, truncated swept strettos
+
+- Minor prefix sharing: solve_class.solve_with_alternatives works the plain and class stages once and adds only the prefix's final solve; solve_priced (a minor draw's class-only master) and solve_layered (a minor CS2's plain alternative) use it. Receipts byte-identical to the old solver on a minor unit (6 subjects), 61 s against 85 s under equal load. The layered path was not exercised.
+- No 2-denominator metres: CANDIDATE_METRES is now 3/4, 4/4, 6/8, 12/8 (2/2 and 3/2 dropped).
+- Stretto of a swept subject is the overlap alone (counterpoint/stretto_truncate, replacing the held-leader module): the leader is the bare statement, the follower is truncated where it ends, in the certifier (_judge truncate) and in the demo (_follower). Every stretto section is one bar for a one-bar subject; nothing falls into the next bar (operator: the countersubject's F3 across the barline in C-6-5-0-4-3-A-2).
+Tests were NOT run and NOT updated (operator: no tests): tests/subject_generator/meterless_sweep_test.py still pins the six-metre list and the 2/2, 3/2 closing-length cases, and the stretto certifier fixtures predate the truncated window.

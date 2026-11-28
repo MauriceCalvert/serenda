@@ -10,7 +10,7 @@ is the OffsetResult.quality field (consonant/total), which is serenda's explicit
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
-from counterpoint.stretto_hold import stretto_companion
+from counterpoint.stretto_truncate import stretto_companion
 from theory.harmony_degrees import answer_pitch_levels, melodic_inversion
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import (

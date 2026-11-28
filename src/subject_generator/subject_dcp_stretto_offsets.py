@@ -20,7 +20,7 @@ the bare statements (see `viable_stretto_offsets`).
 """
 from fractions import Fraction
 
-from counterpoint.stretto_hold import held_line
+from counterpoint.stretto_truncate import truncated
 from counterpoint.stretto_tail import StatedLine, lead_line
 from subject_generator.subject_dcp_stretto import OffsetResult, evaluate_stretto_offset
 
@@ -36,17 +36,26 @@ def _leader_onsets(durations: list[Fraction]) -> list[Fraction]:
 
 
 def _leader(subject: StatedLine, companion: StatedLine | None, delay: Fraction) -> StatedLine:
-    """The leader's whole line: the subject and cs1's tail, or a swept subject's held closing note (no companion)."""
-    return held_line(subject, delay) if companion is None else lead_line(
-        subject=subject, companion=companion, delay=delay)
+    """The leader's whole line: the subject and cs1's tail, or a swept subject's bare statement (no companion)."""
+    return subject if companion is None else lead_line(subject=subject, companion=companion, delay=delay)
 
 
 def _judge(
     *, lead: StatedLine, span: Fraction, follower_degrees: list[int],
     follower_pitch_levels: list[int], follower_durations: list[Fraction],
     follower_alteration: list[int] | None, offset: Fraction, metre: tuple[int, int], key: str,
+    truncate: bool = False,
 ) -> OffsetResult:
-    """One delay, the leader playing its whole line (statement + companion tail)."""
+    """One delay, the leader playing its whole line (statement + companion tail). With *truncate* (a swept
+    subject) the follower stops where the leader's statement ends, so the window judged is the overlap alone."""
+    if truncate:
+        cut = truncated(StatedLine(degrees=tuple(follower_degrees), durations=tuple(follower_durations),
+                                   pitch_levels=tuple(follower_pitch_levels),
+                                   alteration=None if follower_alteration is None else tuple(follower_alteration)),
+                        span - offset)
+        follower_degrees, follower_durations, follower_pitch_levels = (
+            list(cut.degrees), list(cut.durations), list(cut.pitch_levels))
+        follower_alteration = None if cut.alteration is None else list(cut.alteration)
     return evaluate_stretto_offset(
         leader_degrees=list(lead.degrees), leader_pitch_levels=list(lead.pitch_levels),
         leader_durations=list(lead.durations),
@@ -79,8 +88,9 @@ def viable_stretto_offsets(
     is reported, the answer stretto must also pass).
 
     *companion* is the pair's cs1, whose tail the leader plays over the follower's overhang
-    (module docstring); None for a swept subject, whose leader holds its closing note instead
-    (`counterpoint.stretto_hold`). Either way the judged line is the line that sounds (L031).
+    (module docstring); None for a swept subject, whose stretto is the overlap alone: the leader is the
+    bare statement and the follower is truncated where it ends (`counterpoint.stretto_truncate`). Either way
+    the judged line is the line that sounds (L031).
 
     *subject_alteration* (the solver's raised leading tone) SOUNDS on the leader in both
     verticals and on the SELF-stretto follower (a delayed copy is the same line, same leading
@@ -106,7 +116,8 @@ def viable_stretto_offsets(
         ss: OffsetResult = _judge(
             lead=lead, span=span, follower_degrees=subject_degrees,
             follower_pitch_levels=subject_pitch_levels, follower_durations=subject_durations,
-            follower_alteration=subject_alteration, offset=offset, metre=metre, key=key)
+            follower_alteration=subject_alteration, offset=offset, metre=metre, key=key,
+            truncate=companion is None)
         if not ss.viable:
             continue
         # The ANSWER pass keeps the bare statements. No entry treatment renders an answer
@@ -165,7 +176,7 @@ def viable_inversion_stretto_offsets(
             lead=_leader(subject, companion, offset), span=span,
             follower_degrees=inversion_degrees, follower_pitch_levels=inversion_pitch_levels,
             follower_durations=subject_durations, follower_alteration=None,
-            offset=offset, metre=metre, key=key)
+            offset=offset, metre=metre, key=key, truncate=companion is None)
         if r.viable:
             out.append(r)
     return out

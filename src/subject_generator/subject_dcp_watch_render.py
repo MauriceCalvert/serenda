@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 import yaml
 
-from counterpoint import stretto_hold
+from counterpoint import stretto_truncate
 from midi import subject_demo, subject_demo_devices
 from output.subject_demo_score_midi import write_timeline_midi
 from subject_generator.subject_dcp_audition_choice import ordered_auditions
@@ -22,7 +22,7 @@ from subject_generator.subject_dcp_pitch_variety import MIN_COUNTERSUBJECT_NOTES
 from theory.harmony_scale import parse_key
 
 _LOG = logging.getLogger("dcp_watch_samples")
-_RENDER_MODULES = (sys.modules[__name__], subject_dcp_clean_audition, subject_demo, subject_demo_devices, stretto_hold)
+_RENDER_MODULES = (sys.modules[__name__], subject_dcp_clean_audition, subject_demo, subject_demo_devices, stretto_truncate)
 _FILE_STEM = re.compile(r"[A-Za-z0-9_-]+")
 
 

@@ -27,8 +27,8 @@ limit. Stage 2 can start before Stage 1 finishes. Within each key
 and opening degree, units claim their subjects in sweep order. Independent
 groups proceed as soon as their inputs are ready. A failed Stage 1 unit is
 retried before a later unit in the same group can claim a duplicate. A resume
-reuses the Stage 1 checkpoints and skips subjects with completed receipts. It accepts 2/2, 3/2, 3/4, 4/4, 6/8 and 12/8
-and admits one or two whole bars, with every intermediate barline between notes.
+reuses the Stage 1 checkpoints and skips subjects with completed receipts. It accepts 3/4, 4/4, 6/8 and 12/8
+(no metre with a 2 for its denominator) and admits one or two whole bars, with every intermediate barline between notes.
 Start a new sweep to include added metres. Resuming uses the saved frame list. A subject has at least four notes, with no upper limit, and every bar of it needs at least two. The closing note can land
 on a strong beat or on a later beat of the final bar. In one bar of 4/4 this gives a minim on beat 3
 or a crotchet on beat 4. Limited batches alternate closing values within each
@@ -152,9 +152,10 @@ bar where it sounds; in a stretto the bar where a voice enters and the bar where
 polyphonic section must follow the consonance rule above and sound only the key's natural scale.
 Fourths between upper voices are allowed over a consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with
-that device. A stretto's leader HOLDS its closing note through the follower's overhang
-(`counterpoint.stretto_hold`), so both voices release together and no new attack falls in the
-bar after the statement; the certifier judges that same held line. Its closing sonority follows the
+that device. A swept subject's stretto is the OVERLAP alone (`counterpoint.stretto_truncate`): the
+leader is the bare statement and the follower is truncated where it ends, its last note cut at the bar
+line, so both voices end together and nothing falls into the next bar; the certifier judges that same
+truncated window. Its closing sonority follows the
 consonance rule above. The demo also sounds the transform DEVICES (`midi.subject_demo_devices`):
 the subject and countersubject as themselves, inverted, augmented or diminished, every pair of
 distinct items from one downbeat. The shorter line repeats until the longer finishes, and a

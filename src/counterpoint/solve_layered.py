@@ -58,7 +58,7 @@ from counterpoint.objective_attack_duet import duet_attack_terms
 from counterpoint.rhythm_answer import countersubject_durations
 from counterpoint.objective_cs_motif import motif_terms
 from counterpoint.rhythm_draw import close_cap_cells
-from counterpoint.solve_class import shadow_family, solve_lexicographic
+from counterpoint.solve_class import shadow_family, solve_with_alternatives
 from counterpoint.solve_register import shared_domain, stack_ranges
 from counterpoint.span_windows import SpanWindow, draw_span_windows, line_onsets
 from counterpoint.vertical import Verticals, build_verticals
@@ -192,15 +192,16 @@ def solve_layered(
             frozen=seats, bound=max(w.bound for w in windows), domain=shared_domain(frame)))
         build = partial(_draw_model, frame=draw_frame, seats=seats, subject=subject, cs1=cs1, durations=durations,
                         windows=windows, restrike_max=restrike_max, distances=distances)
-        solved: SolvedPair | None = solve_lexicographic(
-            build=build, families=(shadow_family(hi=0, lo=VOICE_CS2),) if price_shadow else ())
+        # A MINOR library draw also keeps master's unpriced CS2 when it differs (solve_class.solve_priced, the same
+        # reason): the frame's capability-first choice keeps the minor grail rung. The plain solve is the priced
+        # solve's own first stage, so it is worked once.
+        solved, plains = solve_with_alternatives(
+            build=build, families=(shadow_family(hi=0, lo=VOICE_CS2),) if price_shadow else (),
+            alternatives=(0,) if price_shadow and minor else ())
         if solved is not None:
             out.append(solved)
-        # A MINOR library draw also keeps master's unpriced CS2 when it differs (solve_class.solve_priced, the same
-        # reason): the frame's capability-first choice keeps the minor grail rung.
-        plain: SolvedPair | None = solve_lexicographic(build=build, families=()) if solved and price_shadow and minor else None
-        if plain is not None and [v.midis for v in plain.voices] != [v.midis for v in solved.voices]:
-            out.append(plain)
+        if plains and [v.midis for v in plains[0].voices] != [v.midis for v in solved.voices]:
+            out.append(plains[0])
     return out
 
 

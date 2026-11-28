@@ -16,7 +16,7 @@ objective posted; a family's minimise replaces it on the copies that minimise.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ortools.sat.python import cp_model
 
@@ -82,36 +82,75 @@ def _bounded(*, build: Build, families: tuple[Family, ...], bounds: list[int]) -
     return gm, vt
 
 
-def solve_lexicographic(*, build: Build, families: tuple[Family, ...]) -> SolvedPair | None:
-    """One draw: the plain solve, then each family priced in turn (module docstring). None where the plain model is
-    infeasible (reject-on-infeasible, #0076). Only VALUES outlive a stage: one model is alive at a time."""
+@dataclass(frozen=True)
+class _Chain:
+    """One draw's lexicographic solve part-way: the plain model (it carries the geometry the families count on),
+    the plain solve's pair, the incumbent's values, the bound each priced family has set so far, and whether any
+    family improved on the plain solve."""
+    gm: GridModel
+    kept: SolvedPair
+    incumbent: Values
+    bounds: tuple[int, ...] = ()
+    improved: bool = False
+
+
+def _start(build: Build) -> _Chain | None:
+    """The plain solve; None where the plain model is infeasible (reject-on-infeasible, #0076)."""
     gm, _vt, _md = build()
     plain = max_solver()
     if plain.solve(gm.model) not in _FOUND:
         return None
-    kept: SolvedPair = extract_pair(gm=gm, value=plain.value)
-    incumbent: Values = _values(gm, plain)
-    bounds: list[int] = []
-    improved: bool = False
-    for family in families:
-        count: int = family.count(gm, incumbent)
-        if count > 0:
-            gma, vta = _bounded(build=build, families=families, bounds=bounds)
-            gma.model.minimize(sum(family.terms(gma, vta)))
-            _hint(gma, incumbent)
-            least = max_solver()
-            found: Values | None = _values(gma, least) if least.solve(gma.model) in _FOUND else None
-            if found is not None and family.count(gm, found) < count:
-                incumbent, count, improved = found, family.count(gm, found), True
-        bounds.append(count)
-    if not improved:
-        return kept
-    gmb, _vtb = _bounded(build=build, families=families, bounds=bounds)
-    _hint(gmb, incumbent)
+    return _Chain(gm=gm, kept=extract_pair(gm=gm, value=plain.value), incumbent=_values(gm, plain))
+
+
+def _priced(chain: _Chain, family: Family, *, build: Build, families: tuple[Family, ...]) -> _Chain:
+    """The chain after *family* is priced: a fresh copy of the model minimises it under the bounds so far."""
+    count: int = family.count(chain.gm, chain.incumbent)
+    incumbent, improved = chain.incumbent, chain.improved
+    if count > 0:
+        gma, vta = _bounded(build=build, families=families, bounds=list(chain.bounds))
+        gma.model.minimize(sum(family.terms(gma, vta)))
+        _hint(gma, chain.incumbent)
+        least = max_solver()
+        found: Values | None = _values(gma, least) if least.solve(gma.model) in _FOUND else None
+        if found is not None and family.count(chain.gm, found) < count:
+            incumbent, count, improved = found, family.count(chain.gm, found), True
+    return replace(chain, incumbent=incumbent, bounds=(*chain.bounds, count), improved=improved)
+
+
+def _finished(chain: _Chain, *, build: Build, families: tuple[Family, ...]) -> SolvedPair:
+    """The chain's pair: the plain solve's where no family improved (or the last solve found nothing), else the
+    preference objective solved under every bound the chain has set."""
+    if not chain.improved:
+        return chain.kept
+    gmb, _vtb = _bounded(build=build, families=families, bounds=list(chain.bounds))
+    _hint(gmb, chain.incumbent)
     best = max_solver()
     if best.solve(gmb.model) not in _FOUND:
-        return kept
+        return chain.kept
     return extract_pair(gm=gmb, value=best.value)
+
+
+def solve_with_alternatives(*, build: Build, families: tuple[Family, ...], alternatives: tuple[int, ...] = (),
+                            ) -> tuple[SolvedPair | None, list[SolvedPair]]:
+    """One draw: the plain solve, then each family priced in turn (module docstring), and with it the solve over
+    each PREFIX of *families* named in *alternatives* (0 the plain solve alone, 1 the first family only). A prefix's
+    stages are the chain's own first stages -- the solver is deterministic and every call builds the same model --
+    so they are worked once and only the prefix's final solve is added. None (and no alternatives) where the plain
+    model is infeasible. Only VALUES outlive a stage: one model is alive at a time."""
+    chain = _start(build)
+    if chain is None:
+        return None, []
+    prefixes: list[_Chain] = [chain]
+    for family in families:
+        prefixes.append(_priced(prefixes[-1], family, build=build, families=families))
+    return (_finished(prefixes[-1], build=build, families=families),
+            [_finished(prefixes[k], build=build, families=families) for k in alternatives])
+
+
+def solve_lexicographic(*, build: Build, families: tuple[Family, ...]) -> SolvedPair | None:
+    """One draw: the plain solve, then each family priced in turn (module docstring)."""
+    return solve_with_alternatives(build=build, families=families)[0]
 
 
 def solve_priced(*, build: Callable[[], tuple[GridModel, Verticals, Melodic]], price_class: bool,
@@ -121,16 +160,16 @@ def solve_priced(*, build: Callable[[], tuple[GridModel, Verticals, Melodic]], p
     the lexicographic one over the metric class and then shadowing -- and, with *keep_class_only* (a MINOR library
     draw), ALSO the class-only countersubject master's sweep solved, when it differs, so the frame's capability-first
     choice can keep a grail the shadow price would cost (`subject_dcp_result_rank._repriced` prefers the fewer shadows
-    among equally capable peers). *build* posts no objective; the preference objective is added here."""
+    among equally capable peers). The master shares the plain and class stages with the priced solve. *build* posts
+    no objective; the preference objective is added here."""
     def posted() -> tuple[GridModel, Verticals, Melodic]:
         gm, vt, md = build()
         add_objective(gm=gm, vt=vt, md=md, extra_terms=tuple(extra_terms(gm)) if extra_terms else ())
         return gm, vt, md
-    first: SolvedPair | None = solve_lexicographic(build=posted, families=LIBRARY_FAMILIES if price_class else ())
+    first, masters = solve_with_alternatives(
+        build=posted, families=LIBRARY_FAMILIES if price_class else (),
+        alternatives=(1,) if price_class and keep_class_only else ())
     if first is None:
         return []
-    if not (price_class and keep_class_only):
-        return [first]
-    master: SolvedPair | None = solve_lexicographic(build=posted, families=LIBRARY_FAMILIES[:1])
-    same: bool = master is None or [v.midis for v in master.voices] == [v.midis for v in first.voices]
-    return [first] if same else [first, master]
+    same: bool = not masters or [v.midis for v in masters[0].voices] == [v.midis for v in first.voices]
+    return [first] if same else [first, masters[0]]

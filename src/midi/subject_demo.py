@@ -10,8 +10,8 @@ inverted subject alone. Every section is auto-seated for tessitura (subject_demo
 
 A stretto section sounds what the certifier judged for every delay it lists. A composed pair's LEADER
 plays ``counterpoint.stretto_tail.lead_line`` (W7 spec section 7) -- its statement, then cs1's tail over
-the follower's overhang. A SWEPT subject's leader instead holds its closing note through the overhang
-(``counterpoint.stretto_hold``), so no second cadence is struck in the bar after the statement. A leader that
+the follower's overhang. A SWEPT subject's stretto is the overlap alone (``counterpoint.stretto_truncate``):
+the leader is the bare statement and the follower is cut where it ends, so nothing falls into the next bar. A leader that
 stopped at its statement showed strettos that sang where the composed piece failed
 (``prize_Am_71_05``). The TRIPLE demo's strettos keep the bare statement, because the triple's
 composer is the weave, whose stretto (``weave.weave_stretto.stretto_notes``) plays the subject
@@ -25,7 +25,7 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.certify import derived_notes
-from counterpoint.stretto_hold import held_line, stretto_companion
+from counterpoint.stretto_truncate import stretto_companion, truncated
 from counterpoint.stretto_tail import StatedLine, lead_line, subject_line
 from midi.subject_demo_seat import (
     CS_ANCHOR_OCT,
@@ -55,7 +55,7 @@ def _stretto_leader(pair: GeneratedSubjectPair, delay: Fraction) -> dict:
 
     The demonstration preserves the certified leader's chromatic spelling."""
     companion = stretto_companion(pair)
-    line: StatedLine = held_line(subject_line(pair), delay) if companion is None else lead_line(
+    line: StatedLine = subject_line(pair) if companion is None else lead_line(
         subject=subject_line(pair), companion=companion, delay=delay)
     return dict(degrees=list(line.degrees), durations=list(line.durations),
                 pitch_levels=list(line.pitch_levels), opening_octave=SUBJECT_ANCHOR_OCT,
@@ -63,6 +63,21 @@ def _stretto_leader(pair: GeneratedSubjectPair, delay: Fraction) -> dict:
                 channel=LEAD_CHANNEL, velocity=V_LEAD,
                 roles=[(0, "Subject (leader)")] + (
                     [] if companion is None else [(len(pair.subject_degrees), "Countersubject")]))
+
+
+def _follower(pair: GeneratedSubjectPair, *, degrees: list[int], durations: list[Fraction], levels: list[int],
+              alteration: list[int] | None, delay: Fraction, **line: object) -> dict:
+    """The stretto FOLLOWER's line dict, entering at *delay*. A swept subject's stretto is the overlap alone, so
+    its follower stops where the leader's statement ends (`counterpoint.stretto_truncate`); a composed pair's
+    follower sounds to its own end."""
+    if stretto_companion(pair) is None:
+        cut = truncated(StatedLine(degrees=tuple(degrees), durations=tuple(durations), pitch_levels=tuple(levels),
+                                   alteration=None if alteration is None else tuple(alteration)),
+                        sum(durations, Fraction(0)) - delay)
+        degrees, durations, levels = list(cut.degrees), list(cut.durations), list(cut.pitch_levels)
+        alteration = None if cut.alteration is None else list(cut.alteration)
+    return dict(degrees=degrees, durations=durations, pitch_levels=levels, alteration=alteration, offset=delay,
+                channel=FOLLOW_CHANNEL, velocity=V_FOLLOW, **line)
 
 
 def _emit_developments(
@@ -87,9 +102,8 @@ def _emit_developments(
     for off, q in strettos:
         tl.pair_lines(f"{n}. Direct stretto @ {off} (q={round(float(q), 2)})", lines=[
             _stretto_leader(pair=pair, delay=off),
-            dict(degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
-                 opening_octave=SUBJECT_ANCHOR_OCT - 1, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
-                 offset=off, alteration=pair.subject_alteration, roles=[(0, "Subject (follower)")])])
+            _follower(pair, degrees=s_deg, durations=s_dur, levels=s_pl, alteration=pair.subject_alteration,
+                      delay=off, opening_octave=SUBJECT_ANCHOR_OCT - 1, roles=[(0, "Subject (follower)")])])
         n += 1
     # The pair's CERTIFIED mirror delays, read like the direct ones above -- never recomputed:
     # a recompute here dropped the subject's alteration and ignored the leader's continuation,
@@ -98,9 +112,8 @@ def _emit_developments(
         tl.pair_lines(
             f"{n}. Mirror stretto @ {off} (q={round(float(q), 2)})", lines=[
                 _stretto_leader(pair=pair, delay=off),
-                dict(degrees=inv_deg, durations=s_dur, pitch_levels=inv_pl,
-                     opening_octave=SUBJECT_ANCHOR_OCT, channel=FOLLOW_CHANNEL, velocity=V_FOLLOW,
-                     offset=off, roles=[(0, "Subject inverted (follower)")])])
+                _follower(pair, degrees=inv_deg, durations=s_dur, levels=inv_pl, alteration=None, delay=off,
+                          opening_octave=SUBJECT_ANCHOR_OCT, roles=[(0, "Subject inverted (follower)")])])
         n += 1
     tl.solo(f"{n}. Subject inverted (mirror)", degrees=inv_deg, durations=s_dur,
             pitch_levels=inv_pl, opening_octave=SUBJECT_ANCHOR_OCT,
