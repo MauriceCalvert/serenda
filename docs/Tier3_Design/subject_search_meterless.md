@@ -5,8 +5,9 @@ certifies its counterpoint there.
 
 **Stage 1 (2026-11-27).** The LIBRARY composer (`counterpoint.subject_library_compose`: Bach's
 voice-faithful heads, a drawn operation chain and a close drawn from Bach's endings) is run by
-`subject_dcp_compose_pool.compose_pool` once for each total length of 2, 3, 4, 6 or 8 quarter notes that a
-candidate metre and one or two bars fill exactly. Each line travels on unmetered, with its head and spin
+`subject_dcp_compose_pool.compose_pool` on the existing 3/4, 4/4 and 6/8 source frames, which cover
+3, 4, 6 and 8 quarter notes. Stage 2 can map those lines onto other metres without changing Stage 1
+checkpoints. Each line travels on unmetered, with its head and spin
 zones, in C major or A minor. The shortest value is a sixteenth note. A line is dropped only when it does not
 sit on that grid or its spelling disagrees with the composer's degrees; no melodic, interval or closing-degree
 rule gates it. Subject i of a unit draws on the stream (key, opening degree, seed, i), so a batch is
@@ -21,11 +22,9 @@ limit. Stage 2 can start before Stage 1 finishes. Within each key
 and opening degree, units claim their subjects in sweep order. Independent
 groups proceed as soon as their inputs are ready. A failed Stage 1 unit is
 retried before a later unit in the same group can claim a duplicate. A resume
-reuses the Stage 1 checkpoints and skips subjects with completed receipts. It accepts 3/4, 4/4 and 6/8 (2/2 is excluded)
+reuses the Stage 1 checkpoints and skips subjects with completed receipts. It accepts 2/2, 3/2, 3/4, 4/4, 6/8 and 12/8
 and admits one or two whole bars, with every intermediate barline between notes.
-A two-quarter subject stays in the unmetered batch because it cannot fill a
-whole bar in any of these metres.
-Start a new sweep to apply these restrictions to plans created before the change. A subject has at least four notes, with no upper limit, and every bar of it needs at least two. The closing note can land
+Start a new sweep to include added metres. Resuming uses the saved frame list. A subject has at least four notes, with no upper limit, and every bar of it needs at least two. The closing note can land
 on a strong beat or on a later beat of the final bar. In one bar of 4/4 this gives a minim on beat 3
 or a crotchet on beat 4. Limited batches alternate closing values within each
 note count. Both voices strike the closing sonority together.

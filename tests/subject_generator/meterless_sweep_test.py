@@ -14,7 +14,7 @@ from counterpoint.subject_search_melody import spell_melody, spelled_intervals_l
 from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COUNTS, frozen_window
 from midi.subject_sweep_register import subject_solo_events
 from subject_generator.subject_dcp_certify import DcpCertification
-from subject_generator.subject_dcp_compose_pool import compose_pool
+from subject_generator.subject_dcp_compose_pool import compose_pool, composing_frames
 from subject_generator.subject_dcp_mapping import eligible_frames, fits_frame, mapped_subjects
 from subject_generator.subject_dcp_render import pair_from_survivor
 from subject_generator.subject_dcp_search import DcpSubjectResult
@@ -73,11 +73,29 @@ def check_mapping_accent_and_barline() -> None:
     assert not fits_frame((_QUAVER,) * 8 + (Fraction(1, 2),), metre=(4, 4), bars=3)
     frames = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True)
     assert {bars * Fraction(*metre) / QUARTER for metre, bars in frames} == set(QUARTER_COUNTS) - {2}
-    assert ((3, 4), 1) in frames and ((4, 4), 1) in frames
-    assert not any(metre == (2, 2) for metre, _ in frames)
+    assert {metre for metre, bars in frames if bars == 1} == {
+        (2, 2), (3, 2), (3, 4), (4, 4), (6, 8), (12, 8)}
     legacy = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True,
                              develop_phrasing=False)
     assert ((3, 4), 1) not in legacy
+
+
+def check_composing_pool_keeps_its_checkpoint_source_frames() -> None:
+    assert list(composing_frames()) == [
+        (metre, bars) for metre in ((3, 4), (4, 4), (6, 8)) for bars in (1, 2)]
+
+
+@pytest.mark.parametrize(("metre", "closing"), [
+    ((2, 2), Fraction(1, 2)), ((3, 2), Fraction(1, 2)), ((12, 8), Fraction(3, 8)),
+])
+def check_added_metres_map_a_subject_with_an_aligned_close(
+    metre: tuple[int, int], closing: Fraction,
+) -> None:
+    first = Fraction(*metre) - closing
+    rhythm = (first - 2 * _QUAVER, _QUAVER, _QUAVER, closing)
+    assert fits_frame(rhythm, metre=metre, bars=1)
+    early_close = (*rhythm[:-2], rhythm[-2] - _SEMIQUAVER, closing + _SEMIQUAVER)
+    assert not fits_frame(early_close, metre=metre, bars=1)
 
 
 def check_mapping_rejects_a_final_note_that_occupies_the_entire_last_bar() -> None:
@@ -100,7 +118,7 @@ def check_mapping_refuses_fast_notes_and_non_campaign_metres() -> None:
     assert not fits_frame(rhythm, metre=(4, 4), bars=1)
     eligible = (_QUAVER,) * 4 + (Fraction(1, 2),)
     assert fits_frame(eligible, metre=(4, 4), bars=1)
-    for metre in ((2, 2), (2, 4), (2, 8), (4, 16), (5, 4)):
+    for metre in ((2, 4), (2, 8), (4, 16), (5, 4)):
         assert not fits_frame(eligible, metre=metre, bars=2)
         assert not eligible_frames(metre=metre, bars=None, harmonic_rhythm="bar", invertible=True)
 

@@ -11,7 +11,7 @@ from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, QUARTER_COU
 from theory.metre import beat_length, has_half_bar, is_strong_beat_onset, strong_beat_onsets_in_range
 from theory.metre_beats import is_beat_onset
 
-CANDIDATE_METRES: tuple[tuple[int, int], ...] = ((3, 4), (4, 4), (6, 8))
+CANDIDATE_METRES: tuple[tuple[int, int], ...] = ((2, 2), (3, 2), (3, 4), (4, 4), (6, 8), (12, 8))
 MAX_SUBJECT_BARS: int = 2
 _ALLOWED_SPANS: frozenset[Fraction] = frozenset(q * QUARTER for q in QUARTER_COUNTS)
 

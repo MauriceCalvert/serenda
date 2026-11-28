@@ -5,7 +5,8 @@ the LIBRARY composer (Bach's voice-faithful heads, a drawn operation chain, a cl
 write the lines, then hands them on as unmetered subjects, so Stage 2 assigns each to every time signature it fits.
 
 The composer lays its values under a metric grid, so it composes against a representative (metre, bars) for
-each total length: every allowed length of two bars or fewer that some candidate metre fills exactly.
+its established source frames. Output metres are assigned downstream, so changing them does not change
+the seeded lines produced when resuming a sweep.
 """
 from collections.abc import Iterator
 from fractions import Fraction
@@ -15,17 +16,18 @@ from counterpoint.subject_search_melody import OPENING_DEGREES, spell_melody
 from counterpoint.subject_search_meterless import UnmeteredSubject
 from counterpoint.subject_search_rhythm import NOTE_COUNTS, QUARTER, SUBJECT_NOTE_UNIT
 from subject_generator.subject_dcp_brief import build_search_brief, sweep_head_rhythm_policy
-from subject_generator.subject_dcp_mapping import CANDIDATE_METRES, MAX_SUBJECT_BARS
+from subject_generator.subject_dcp_mapping import MAX_SUBJECT_BARS
 
 # How many subjects the composer is asked for per composing frame: a multiple of the sweep's per-unit subject
 # count, because Stage 2 keeps only the lines that fit a given time signature.
 COMPOSED_PER_FRAME: int = 48
 _MINOR_KEY_SUFFIX: str = "m"
+_COMPOSING_METRES: tuple[tuple[int, int], ...] = ((3, 4), (4, 4), (6, 8))
 
 
 def composing_frames() -> Iterator[tuple[tuple[int, int], int]]:
     """Each (metre, bars) of at most MAX_SUBJECT_BARS bars that is a whole number of quarters long."""
-    for metre in CANDIDATE_METRES:
+    for metre in _COMPOSING_METRES:
         for bars in range(1, MAX_SUBJECT_BARS + 1):
             if (Fraction(*metre) * bars / QUARTER).denominator == 1:
                 yield metre, bars
