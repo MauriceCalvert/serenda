@@ -127,12 +127,12 @@ run separately, pass its run directory to the standalone watcher.
 The watcher writes one MIDI per eligible subject into the run's single
 first-level `auditions` folder, whatever frame the subject came from. Choose
 `stretto`, `mirror-stretto`, or a two-voice exchange at the `octave`, `tenth`, or
-`twelfth`; a device-specific file ends `-<device>`. A file is named
-`M-Q-R-S-T-U-D-V`, each field one base-36 digit except V: M the mode (C major, A
+`twelfth`; a device-specific file ends `_<device>` (a dash in the device name becomes an underscore). A file is named
+`MQRSTUDV`, no separators, each field one base-36 digit except V: M the mode (C major, A
 minor); Q, R and S the note counts of the subject, countersubject and second
 countersubject (0 when absent); T the certified strettos, direct plus mirror; U
 the certified invertible distances; D the distinct clean devices; V a sequence
-number that tells equal names apart (for example `A-B-8-0-2-3-L-1`). A rerender
+number that tells equal names apart (for example `AB8023L1`). A rerender
 of a receipt keeps its file while the fields still match. Within eligible takes it prefers less
 semitone-class and tritone overlap in the upright duet, a varied pulse and
 contour in each countersubject, and a recurring melodic and rhythmic cell.
@@ -186,3 +186,15 @@ the run's `library` subdirectory. Combinations retain their inversion distances,
 direct and mirror stretto offsets, and strong-beat interval counts. Use
 `tools\dcp_promote_subjects.py --src <run>\library` when ready to install the
 prepared export in the committed subject library.
+
+## One flat subjects file
+
+`tools\dcp_collect_subjects.py <run> [more runs] [--min-devices N] [--out <file>]` reads the receipts of one or
+more runs, with the `.audition` claims the watcher leaves beside them, and writes ONE `subjects.yaml` (default
+`data\counterpoint\subjects.yaml`, atomically, whole). A subject without a clean audition is left out; one found
+by two runs is kept once, the later run winning. Each subject is one entry whatever frame it came from: `id` (the
+audition's eight-character name with a sequence unique in the file), `audition` (its own file name), `stem`, `key`,
+`opening_degree`, `metre`, `bars`, `devices`, `line` (the subject's degrees, durations, pitch levels, alteration
+when any, head and spin note counts) and `combinations` (the receipt's kept combinations, best first, the subject
+fields lifted into `line`). The per-frame library under `data\counterpoint\subjects` is untouched, and nothing
+reads the flat file yet.

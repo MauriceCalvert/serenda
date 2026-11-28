@@ -138,14 +138,14 @@ def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Pa
     second = {**row, "stem": "candidate_valid_second"}
     (receipts / "candidate_valid.yaml").write_text(yaml.safe_dump({"combinations": [row, second]}), encoding="utf-8")
     assert scan_run(run=tmp_path, tempo=110, seen=seen) == (1, 1)
-    assert [p.name for p in (tmp_path / "auditions").glob("*.mid")] == ["C-5-5-0-0-1-1-1.mid"]
+    assert [p.name for p in (tmp_path / "auditions").glob("*.mid")] == ["C5500111.mid"]
     assert scan_run(run=tmp_path, tempo=110, seen=seen) == (0, 0)
     assert scan_run(run=tmp_path, tempo=110, seen={}) == (0, 1)
     interval = row["invertible_at"][0]
     device = {8: "octave", 10: "tenth", 12: "twelfth"}[interval]
     assert scan_run(run=tmp_path, tempo=110, seen={}, device=device) == (1, 1)
-    full = tmp_path / "auditions" / "C-5-5-0-0-1-1-1.mid"
-    selected = tmp_path / "auditions" / f"C-5-5-0-0-1-1-1-{device}.mid"
+    full = tmp_path / "auditions" / "C5500111.mid"
+    selected = tmp_path / "auditions" / f"C5500111_{device}.mid"
     assert _midi_sounds(selected) == _midi_sounds(full)
     row["cs_durations"] = ["1/8"] * 4 + ["1/2"]
     (receipts / "candidate_valid.yaml").write_text(yaml.safe_dump({"combinations": [row]}), encoding="utf-8")

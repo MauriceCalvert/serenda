@@ -13,7 +13,9 @@ from counterpoint import stretto_truncate
 from midi import subject_demo, subject_demo_devices
 from output.subject_demo_score_midi import write_timeline_midi
 from subject_generator.subject_dcp_audition_choice import ordered_auditions
-from subject_generator.subject_dcp_audition_name import AUDITIONS_DIR, audition_prefix, reserve, row_prefix
+from subject_generator import subject_dcp_audition_name
+from subject_generator.subject_dcp_audition_name import (
+    AUDITIONS_DIR, audition_prefix, device_tail, has_prefix, reserve, row_prefix)
 from subject_generator import subject_dcp_clean_audition
 from subject_generator.subject_dcp_clean_audition import CleanAudition, has_varied_counterlines, prepare_clean_audition
 from subject_generator.subject_dcp_brief import sweep_key
@@ -22,7 +24,8 @@ from subject_generator.subject_dcp_pitch_variety import MIN_COUNTERSUBJECT_NOTES
 from theory.harmony_scale import parse_key
 
 _LOG = logging.getLogger("dcp_watch_samples")
-_RENDER_MODULES = (sys.modules[__name__], subject_dcp_clean_audition, subject_demo, subject_demo_devices, stretto_truncate)
+_RENDER_MODULES = (sys.modules[__name__], subject_dcp_clean_audition, subject_demo, subject_demo_devices, stretto_truncate,
+                   subject_dcp_audition_name)
 _FILE_STEM = re.compile(r"[A-Za-z0-9_-]+")
 
 
@@ -46,8 +49,8 @@ def _place(receipt: Path, *, prefix: str, device: str | None) -> Path:
     """The audition path for *prefix*: the one this receipt already holds when its fields still match, else a
     fresh claim on the next free sequence number (the old file goes, so one receipt keeps one audition)."""
     held = _existing(receipt, device=device)
-    tail = "" if device is None else f"-{device}"
-    if held is not None and held.name.startswith(f"{prefix}-") and held.name.endswith(f"{tail}.mid"):
+    tail = device_tail(device)
+    if held is not None and has_prefix(held.name, prefix=prefix, tail=tail):
         return held
     if held is not None:
         held.unlink(missing_ok=True)

@@ -48,7 +48,7 @@ def check_managed_watcher_drains_only_its_frame(tmp_path: Path) -> None:
             time.sleep(0.05)
         assert _auditions(first), (first / "watch.log").read_text(encoding="utf-8")
         _receipt(first, "candidate_final", quarters=4)
-    assert [p.name for p in _auditions(first)] == ["C-1-0-0-0-0-0-1.mid", "C-1-0-0-0-0-0-2.mid"], (
+    assert [p.name for p in _auditions(first)] == ["C1000001.mid", "C1000002.mid"], (
         "one first-level folder, named by the subject's fields, the sequence telling the two apart")
     assert elsewhere is None
     assert not list(first.glob(".watch-*"))
@@ -65,6 +65,6 @@ def check_campaign_spawns_one_watcher_per_output_folder(tmp_path: Path, monkeypa
     monkeypatch.setattr(campaign, "run_search", simulated_frame)
     campaign.run_campaign(configs=frames, out=tmp_path, tempo=90, workers=1, log_file=None,
                           max_units=1, frame_watcher=partial(watch_frame, tempo=90))
-    assert [p.name for p in _auditions(tmp_path / "any")] == ["C-1-0-0-0-0-0-1.mid", "C-1-0-0-0-0-0-2.mid"], (
+    assert [p.name for p in _auditions(tmp_path / "any")] == ["C1000001.mid", "C1000002.mid"], (
         "both frames publish into the run's single audition folder")
     assert not list(tmp_path.glob("*/.watch-*"))

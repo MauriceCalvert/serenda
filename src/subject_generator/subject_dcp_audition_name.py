@@ -3,13 +3,14 @@
 Every audition of a run sits in ONE first-level folder of the run, `auditions/`, named so the folder sorts by what a
 subject can do:
 
-    M-Q-R-S-T-U-D-V      for example  A-B-8-0-2-3-L-1
+    MQRSTUDV      for example  AB8023L1
 
-each field one base-36 digit (0-9, A-Z) except the sequence V, which counts on as far as it must:
+each field one base-36 digit (0-9, A-Z) with no separator, except the sequence V, which comes last and counts
+on as far as it must (the seven fixed digits tell where it starts):
 M the mode (C major, A minor); Q, R, S the number of notes in the subject, the countersubject and the second
 countersubject (0 when absent); T the certified strettos, direct plus mirror; U the certified invertible distances;
 D the distinct clean devices (`--devices`); V a sequence number that tells two subjects with the same fields apart.
-A device-specific audition ends `-<device>`."""
+A device-specific audition ends `_<device>` (a dash inside the device's name becomes an underscore)."""
 from itertools import count
 from pathlib import Path
 
@@ -42,7 +43,7 @@ def audition_prefix(*, mode: str, subject_notes: int, cs_notes: int, cs2_notes: 
               digit(cs2_notes, what="the second countersubject's note count"),
               digit(strettos, what="the stretto count"), digit(invertible, what="the invertible-distance count"),
               digit(devices, what="the device count"))
-    return "-".join(fields)
+    return "".join(fields)
 
 
 def row_prefix(row: dict, *, devices: int) -> str:
@@ -54,12 +55,24 @@ def row_prefix(row: dict, *, devices: int) -> str:
         invertible=len(row.get("invertible_at") or ()), devices=devices)
 
 
+def device_tail(device: str | None) -> str:
+    """The end of a device-specific audition's name: `_<device>` with any dash made an underscore, none otherwise."""
+    return "" if device is None else "_" + device.replace("-", "_")
+
+
+def has_prefix(name: str, *, prefix: str, tail: str) -> bool:
+    """Whether *name* is `<prefix><V><tail>.mid` for some sequence V of base-36 digits."""
+    sequence = name[len(prefix):len(name) - len(f"{tail}.mid")]
+    return name.startswith(prefix) and name.endswith(f"{tail}.mid") and bool(sequence) and all(
+        digit in _DIGITS for digit in sequence)
+
+
 def reserve(folder: Path, *, prefix: str, tail: str = "") -> Path:
-    """Claim the next free `<prefix>-<V><tail>.mid` in *folder*. The claim is an exclusive create, so watchers in
+    """Claim the next free `<prefix><V><tail>.mid` in *folder*. The claim is an exclusive create, so watchers in
     other processes cannot take the same name; the caller replaces the empty claim with the audition."""
     folder.mkdir(parents=True, exist_ok=True)
     for sequence in count(1):
-        path = folder / f"{prefix}-{base36(sequence)}{tail}.mid"
+        path = folder / f"{prefix}{base36(sequence)}{tail}.mid"
         try:  # lawcheck: L001 an exclusive create is the cross-process claim on a name
             with path.open("xb"):
                 return path
