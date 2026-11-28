@@ -74,21 +74,25 @@ def check_preview_recovers_a_saved_layout_that_launch_refuses(tmp_path: Path) ->
         compose_brief(request, tmp_path)
 
 
-def check_automatic_subject_metre_requires_an_eligible_prize(tmp_path: Path) -> None:
+def check_automatic_subject_metre_requires_an_eligible_catalogue_row(tmp_path: Path) -> None:
     request = {"genre": "invention", "seed": 1000, "home_key": "C"}
-    assert preview(request)["metres"] == ["4/4"]
-    with pytest.raises(AssertionError, match="No eligible prize"):
+    result = preview(request)
+    assert "3/4" in result["metres"]
+    automatic, _ = compose_brief({**request, "metre": [3, 4]}, tmp_path)
+    assert automatic["subject_stem"] == result["subject_choice"]["stem"]
+    assert "subject_prizes_only" not in automatic
+    with pytest.raises(AssertionError, match="No library subject fits"):
         compose_brief({**request, "metre": [6, 8]}, tmp_path)
 
 
 def check_subject_selection_and_name_pin_the_preview_frame(tmp_path: Path) -> None:
-    """The seed prefers two bars, while the eligible Grail preview draws one."""
+    """An automatic catalogue choice is also an exact selectable filename."""
     selection = {
         "genre": "invention", "consort": "harpsichord", "seed": 1001,
-        "home_key": "Dm", "intricacy": "grail", "metre": [4, 4],
+        "home_key": "C", "intricacy": "grail", "metre": [3, 4],
     }
     choice = preview(selection)["subject_choice"]
-    assert choice["frame"] == "4-4_1bar_bar_2v"
+    assert choice["frame"] == "3-4_1bar_bar_2v"
     from composer_inputs import import_subject
 
     direct = import_subject({**selection, "action": "select", "subject_choice": choice}, tmp_path)

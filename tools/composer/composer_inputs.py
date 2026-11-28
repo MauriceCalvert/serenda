@@ -11,7 +11,7 @@ from composer_affekts import affect_options
 from composer_options import resolve_binding
 from composer_variants import seeded_variant
 from common.constants import KEY_PC
-from brief.brief_prize_frames import PrizeOption, draws_prizes, prize_options
+from composer_automatic_subject import automatic_subject
 from composer_subject_actions import subject_pin, subject_request, with_library_subject_length
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
@@ -69,14 +69,6 @@ def _resolve(brief: dict) -> ResolvedBrief:
     return resolve(GENRES_DIR, AFFECTS_DIR, brief)
 
 
-def _automatic_prize(brief: dict, resolved: ResolvedBrief) -> PrizeOption | None:
-    option = next(prize_options(brief=brief, resolved=resolved), None)
-    assert option is not None or not draws_prizes(resolved), (
-        "No eligible library subject. Change the key, metre or subject length, or choose a custom subject."
-    )
-    return option
-
-
 def preview_instruments(*, consort: str | None, voice_count: int, layout: str | None = None) -> tuple[str, ...]:
     if consort is None:
         return load_default_binding(voice_count=voice_count).instruments
@@ -105,9 +97,8 @@ def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
     assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."
     title = resolved.title or resolved.genre.replace("_", " ").title()
     pins = subject_pin(data, uploads, resolved)
-    if not pins and draws_prizes(resolved):
-        _automatic_prize(brief, resolved)
-        pins = {"subject_prizes_only": True}
+    if not pins and (choice := automatic_subject(brief, resolved, resolve=_resolve)) is not None:
+        pins = {"subject_stem": choice.subject, "home_key": choice.home_key, "subject_length_bars": choice.bars}
     return {**brief, **pins}, title
 
 

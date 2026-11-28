@@ -41,6 +41,15 @@ def flat_subject(stem: object) -> tuple[str, dict, dict] | None:
     item = next((entry for entry in _entries() if entry["id"] == stem.upper()), None)
     if item is None:
         return None
+    return _realised(item)
+
+
+def flat_manifest(frame_name: str) -> dict | None:
+    matches = [_realised(item) for item in _entries() if _frame(item)[0] == frame_name]
+    return {"frame": matches[0][1], "subjects": [row for _, _, row in matches]} if matches else None
+
+
+def _realised(item: dict) -> tuple[str, dict, dict]:
     name, frame = _frame(item)
     line = {_LINE_FIELDS[key]: value for key, value in item["line"].items() if key in _LINE_FIELDS}
     rows = ({**values, **line} for values in item["combinations"])

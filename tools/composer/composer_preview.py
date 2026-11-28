@@ -6,16 +6,16 @@ import re
 from assembly.suite_plan import load_suite_plan
 from brief.brief_genre_names import musical_preset_name, public_genre_name
 from brief.brief_intricacy import intricacy_choices
-from brief.brief_prize_frames import PrizeOption, draws_prizes
+from composer_automatic_subject import SubjectOption, automatic_subject, draws_library_subject
 from common.constants import KEY_PC
 from common.domain_brief import ResolvedBrief
 from composer_affekts import affect_options
 from composer_brief_load import choose_brief, load_brief
-from composer_inputs import _automatic_prize, _resolve, preview, preview_instruments, read_yaml, resolve_input
+from composer_inputs import _resolve, preview, preview_instruments, read_yaml, resolve_input
 from composition_model import get_model
 from composer_options import consort_options, preview_binding
 from composer_subject_import import subject_frame
-from composer_subject_library import library_frames
+from subject_generator.subject_dcp_flat_library import flat_entries
 from composer_variants import variant_names
 from driver_scoring import GENRES_DIR
 from planner.peer_rhythm_source import profiled_metres
@@ -24,8 +24,8 @@ from subject_generator.subject_import_tune import tune_sources
 
 def _eligible_metres(
     brief: dict, resolved: ResolvedBrief, preferred: str | None,
-) -> tuple[dict[str, tuple[ResolvedBrief, PrizeOption | None]], str]:
-    eligible: dict[str, tuple[ResolvedBrief, PrizeOption | None]] = {}
+) -> tuple[dict[str, tuple[ResolvedBrief, SubjectOption | None]], str]:
+    eligible: dict[str, tuple[ResolvedBrief, SubjectOption | None]] = {}
     warning = ""
     current = tuple(resolved.metre)
     candidates = {current} if brief.get("tune") else profiled_metres() | {current}
@@ -33,14 +33,14 @@ def _eligible_metres(
         match = re.fullmatch(r"([1-9][0-9]{0,2})/([1-9][0-9]?)", preferred)
         if match:
             candidates = candidates | {(int(match[1]), int(match[2]))}
-    if draws_prizes(resolved):
-        frame_metres = {frame.partition("_")[0] for frame in library_frames()}
+    if draws_library_subject(resolved):
+        frame_metres = {row["frame"].partition("_")[0] for row in flat_entries()}
         candidates = {metre for metre in candidates if f"{metre[0]}-{metre[1]}" in frame_metres} | {current}
     for metre in sorted(candidates):
         candidate = {**brief, "metre": list(metre)}
         try:  # lawcheck: L001 the same resolver and subject source preflight both menu choices and Compose
             point = resolved if metre == current else _resolve(candidate)
-            option = _automatic_prize(candidate, point)
+            option = automatic_subject(candidate, point, resolve=_resolve)
         except (AssertionError, ValueError) as error:
             if metre == current:
                 warning = str(error)
@@ -114,7 +114,7 @@ def preview_controls(data: dict) -> dict:
 
 
 def preview_subject(data: dict) -> dict:
-    """Resolve the tune, metre and first eligible prize without rebuilding the scoring menus."""
+    """Resolve the tune, metre and eligible library subject without rebuilding the scoring menus."""
     brief = resolve_input(data)
     preset = read_yaml(GENRES_DIR / f"{musical_preset_name(brief['genre'])}.yaml")
     if preset.get("form") == "assembly":
