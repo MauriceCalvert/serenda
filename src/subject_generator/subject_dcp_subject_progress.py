@@ -12,7 +12,7 @@ from counterpoint.answer import derive_answer_type
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from midi.subject_sweep_register import subject_solo_events
 from midi.subject_writer_midi import write_event_midi
-from subject_generator.subject_dcp_accent import pair_accent_cost
+from subject_generator.subject_dcp_combinations import best_combinations
 from subject_generator.subject_dcp_complex import PairDraw
 from subject_generator.subject_dcp_filter_report import PAIR_FILTER_RESULTS
 from subject_generator.subject_dcp_report_survivor import emit_survivor
@@ -27,13 +27,6 @@ def candidate_stem(subject: Subject, *, context: str = "") -> str:
               tuple(str(d) for d in subject.durations), context)
     digest = sha256(repr(frozen).encode("ascii")).hexdigest()
     return f"candidate_{subject.home_key}_d{subject.degrees[0]}_{digest}"
-
-
-def _combination_stem(stem: str, pair: GeneratedSubjectPair) -> str:
-    counters = (pair.cs1_degrees, pair.cs1_pitch_levels, pair.cs1_durations, pair.cs1_alteration,
-                pair.cs2_degrees, pair.cs2_pitch_levels, pair.cs2_durations, pair.cs2_alteration)
-    digest = sha256(repr(counters).encode("ascii")).hexdigest()
-    return f"{stem}_{digest}"
 
 
 def _solo_row(subject: Subject) -> dict:
@@ -51,13 +44,8 @@ def _write_receipt(*, subject: Subject, path: Path, picked: list[DcpSubjectResul
     receipt = path / (f"{stem}.yaml" if picked or solo else f"{stem}.done")
     lines = [f"pairs_collected: {pairs}"]
     lines.append("combinations:" if picked else "combinations: []")
-    priced = sorted(((pair_accent_cost(r.pair), r.ordinal, r) for r in picked), key=lambda x: x[:2])
-    seen: set[str] = set()
-    for (fifths, preferred), _, result in priced:
-        combination = _combination_stem(stem, result.pair)
-        if combination in seen:
-            continue
-        seen.add(combination)
+    kept, found = best_combinations(stem, picked)
+    for combination, (fifths, preferred), result in kept:
         emit_survivor(lines=lines, result=result, stem=combination, include_legacy_score=False)
         lines.append(f"    strong_beat_bare_fifths: {fifths}")
         lines.append(f"    strong_beat_preferred_intervals: {-preferred}")
@@ -76,7 +64,7 @@ def _write_receipt(*, subject: Subject, path: Path, picked: list[DcpSubjectResul
         staged.write_text("\n".join(lines) + "\n", encoding="utf-8")
         staged.replace(receipt)
     if picked or solo:
-        _logger.info("Accepted %s (%d combinations)", stem, len(seen))
+        _logger.info("Accepted %s (%d of %d combinations kept)", stem, len(kept), found)
 
 
 def _receipt_path(path: Path, stem: str) -> Path:

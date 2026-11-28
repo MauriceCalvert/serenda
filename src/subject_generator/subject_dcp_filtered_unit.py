@@ -87,11 +87,11 @@ def _screened(pair: GeneratedSubjectPair, *, search: _Search, bar: Fraction, che
     return checks[CS2_PITCH_VARIETY]
 
 
-def _certifies_devices(pair: GeneratedSubjectPair, search: _Search) -> bool:
-    """The pair certifies at least the requested number of DISTINCT devices: its clean device sections, judged by
-    the same audition that renders them (subject_dcp_clean_audition), so a counted device is one that sounds."""
+def _device_count(pair: GeneratedSubjectPair, search: _Search) -> int:
+    """The DISTINCT devices the pair certifies: its clean device sections, judged by the same audition that
+    renders them (subject_dcp_clean_audition), so a counted device is one that sounds."""
     audition = prepare_clean_pair(pair=pair, brief=search.brief, device=None)
-    return audition is not None and len(audition.devices) >= search.filters[DEVICES]
+    return 0 if audition is None else len(audition.devices)
 
 
 def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search,
@@ -118,10 +118,11 @@ def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search,
             intervals.intersection_update(profile.distances)
         checks.update(pair_filter_results(pair=result.pair, filters=search.filters, intervals=intervals,
                                           double_intervals=set(result.pair.invertible_at)))
-        if all(checks.values()) and search.filters.get(DEVICES):
-            checks[DEVICES] = _certifies_devices(result.pair, search)
+        devices = _device_count(result.pair, search) if all(checks.values()) else 0
+        if search.filters.get(DEVICES) and all(checks.values()):
+            checks[DEVICES] = devices >= search.filters[DEVICES]
         if all(checks.values()):
-            accepted.append(replace(result, ordinal=ordinal, skeleton=tuple(search.skeleton)))
+            accepted.append(replace(result, ordinal=ordinal, skeleton=tuple(search.skeleton), devices=devices))
     return accepted
 
 

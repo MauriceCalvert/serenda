@@ -98,6 +98,11 @@ searches and counterpoint solves. The worker count can change when resuming.
 Runs started under the original closing and countersubject rules resume under
 those rules.
 
+A receipt keeps at most three combinations of a subject, best first: the most clean
+devices, then the fewest bare strong-beat fifths and the most preferred intervals
+(`COMBINATIONS_KEPT`). The log reads `Accepted <subject> (3 of 7 combinations kept)`. The
+audition then ranks those few again with its own rules.
+
 `--devices N` keeps a pair only when its clean audition certifies at least N distinct
 devices (every invertible distance, the direct and mirror strettos, and each transform
 device count once); it implies `--cs`, and the other options stay hard requirements on top.

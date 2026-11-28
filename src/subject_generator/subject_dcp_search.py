@@ -97,6 +97,9 @@ class DcpSubjectResult:
     # too, reported like CS1's. Default 0 so a 2-voice survivor is byte-identical.
     cs2_dovetail: int = 0
     cs2_rhythm_changes: int = 0
+    # The distinct clean devices the pair certifies (subject_dcp_clean_audition); ranks the combinations a
+    # receipt keeps, best first. 0 where a sweep did not count them.
+    devices: int = 0
     # The harmonic skeleton the unit actually solved over (Roman numerals). Recorded on
     # the result so the catalogue writes the REAL skeleton, never the per-bar heuristic
     # annotation that used to stand in for it. Empty only in test fixtures.
