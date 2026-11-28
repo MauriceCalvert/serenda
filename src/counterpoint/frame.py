@@ -58,6 +58,8 @@ class SolveFrame:
     develop_countersubject: bool = False
     clean_counterpoint: bool = False
     clean_exchanges: tuple[int, ...] = ()
+    # A minor frame sounds the NATURAL scale: no degree is ever raised (the subject generator's ruling, 2026-11-28).
+    natural_minor: bool = False
 
     def cap_cells(self, voice: int) -> int:
         """The note-length ceiling for *voice* in grid cells: its per-voice override, or the

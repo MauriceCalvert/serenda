@@ -45,7 +45,7 @@ from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
 from counterpoint.law_freeze import Seat, add_frozen_voice, seat_top, seat_under
-from counterpoint.law_leading_tone import add_leading_tone
+from counterpoint.law_leading_tone import add_leading_tone, add_natural_minor
 from counterpoint.law_parallels import add_parallel_perfect
 from counterpoint.law_restrike import add_restrike_cap
 from counterpoint.law_rhythm import add_attack_pattern
@@ -144,7 +144,9 @@ def _draw_model(*, frame: SolveFrame, seats: list[Seat], subject: FrozenVoice, c
     add_restrike_cap(gm=gm, md=md, v=VOICE_CS2, cap=restrike_max)
     # CS2 is the one freely-spelled voice; S and CS1 keep their library-certified spelling
     # (law_leading_tone clause C spans only the pairs with CS2). A minor frame only.
-    if parse_key(frame.key)[1] == "minor":
+    if parse_key(frame.key)[1] == "minor" and frame.natural_minor:
+        add_natural_minor(gm=gm)
+    elif parse_key(frame.key)[1] == "minor":
         add_leading_tone(gm=gm, solved_voices=(VOICE_CS2,))
     pair_terms, subject_pair = _new_pair_terms(gm=gm, md=md, distances=distances)
     gm.model.maximize(sum(attack_melodic_terms(gm=gm, md=md) + pair_terms

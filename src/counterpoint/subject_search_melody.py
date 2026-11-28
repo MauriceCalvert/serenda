@@ -25,14 +25,15 @@ def _degree_at(level: int, opening_degree: int) -> int:
 
 
 def spell_melody(*, levels: tuple[int, ...], opening_degree: int, key: str) -> SubjectMelody:
-    """Spell the relative contour using the same minor inflection as the solver."""
+    """Spell the relative contour in the NATURAL scale of the key: a swept subject never raises a degree, so a
+    minor line is the white keys of A minor (operator ruling 2026-11-28)."""
     return _spell_degrees(levels=levels, degrees=[_degree_at(level, opening_degree) for level in levels],
                           opening_degree=opening_degree, key=key)
 
 
 def _spell_degrees(*, levels: tuple[int, ...], degrees: list[int],
                    opening_degree: int, key: str) -> SubjectMelody:
-    alterations = leading_tone_alterations(degrees, list(levels), key)
+    alterations = leading_tone_alterations(degrees, list(levels), key, natural_minor=True)
     pitches = degrees_to_midi_with_octave(degrees=degrees, pitch_levels=list(levels), home_key=key,
                                           opening_degree=opening_degree, opening_octave=4, alterations=alterations)
     return SubjectMelody(tuple(degrees), levels, tuple(alterations), tuple(pitches))

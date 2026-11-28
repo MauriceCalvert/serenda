@@ -76,3 +76,14 @@ def check_rule_matches_the_solver_emitted_spelling() -> None:
                 f"solver spelled {line.alterations} but the rule spells {expected} for "
                 f"degrees={line.degrees} pitch_levels={line.pitch_levels}"
             )
+
+
+def check_natural_minor_raises_nothing_and_owes_no_leading_note_duty() -> None:
+    """MUST-REJECT the raise: the lines above that the melodic rule raises, read natural, stay all zeros; and a
+    natural-minor line has no leading note, so the abandoned-leading-note duty does not bind it."""
+    from theory.leading_tone_duty import duty_broken
+    assert leading_tone_alterations([5, 6, 7, 1], [0, 1, 2, 3], "Am", natural_minor=True) == [0, 0, 0, 0]
+    assert leading_tone_alterations([7, 3], [0, -4], "Am", natural_minor=True) == [0, 0]
+    broken = dict(levels=[0, 1, -3], degrees=[6, 7, 3], key="Am", bound_from=0, closed=True)
+    assert duty_broken(**broken), "the melodic rule's leading note abandoned by a leap breaks LN-b"
+    assert not duty_broken(**broken, natural_minor=True), "the natural subtonic owes nothing"

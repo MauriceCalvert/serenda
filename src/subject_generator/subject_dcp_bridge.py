@@ -225,7 +225,7 @@ def layer_cs2_on_survivor(
     window = frozen_window(subject.durations, cs1.durations, metre=brief.metre)
     frame: SolveFrame = SolveFrame(
         metre=brief.metre, window=window, slots=slots, voice_ranges=ranges,
-        n_bars=brief.subject_length_bars, n_voices=3, develop_countersubject=develop_phrasing,
+        n_bars=brief.subject_length_bars, n_voices=3, develop_countersubject=develop_phrasing, natural_minor=True,
         voice_max_cells={VOICE_SUBJECT: close_cap_cells(window=window, close=max(subject.durations))},
     )
     solved = solve_layered(

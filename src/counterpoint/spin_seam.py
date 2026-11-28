@@ -67,6 +67,7 @@ class SpinContext:
     h: int
     table: SpinTable
     unit: Fraction
+    natural_minor: bool = False   # a minor line sounds the natural scale: no raise, no leading-note duty
 
     def __post_init__(self) -> None:
         assert self.h == len(self.head_levels) == len(self.head_values) and self.head_levels[0] == 0, (
@@ -85,7 +86,7 @@ def line_degrees(*, levels: Sequence[int], opening_degree: int) -> list[int]:
 def realised(*, levels: Sequence[int], ctx: SpinContext) -> tuple[list[int], list[int]]:
     """The line's MIDI (anchor-free: intervals and span only) and its per-note alteration, spelled whole."""
     degrees: list[int] = line_degrees(levels=levels, opening_degree=ctx.opening_degree)
-    alteration: list[int] = leading_tone_alterations(degrees, list(levels), ctx.home_key)
+    alteration: list[int] = leading_tone_alterations(degrees, list(levels), ctx.home_key, natural_minor=ctx.natural_minor)
     root_pc, mode = parse_key(ctx.home_key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == _MAJOR else MINOR_SCALE_ST
     midi: list[int] = [diatonic_pos_to_midi(pos=ctx.opening_degree - 1 + level, root_pc=root_pc, scale=scale) + alt
@@ -134,7 +135,8 @@ def admissible(*, line_levels: Sequence[int], cand_levels: Sequence[int], ctx: S
                      restatement=restatement, leap_fill_seam=leap_fill_seam)
             and max(midi) - min(midi) <= AMBITUS_CAP_ST
             and restrikes(joined, alteration) <= LIBRARY_LINE_RESTRIKE_MAX
-            and not duty_broken(levels=joined, degrees=degrees, key=ctx.home_key, bound_from=ctx.h, closed=False))
+            and not duty_broken(levels=joined, degrees=degrees, key=ctx.home_key, bound_from=ctx.h, closed=False,
+                                     natural_minor=ctx.natural_minor))
 
 
 def draw_entry(*, operation: str, ctx: SpinContext, rng: random.Random) -> int:

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
 
-from subject_generator.subject_dcp_stage_one import StageOneCache
+from subject_generator.subject_dcp_stage_one import StageOneCache, prepare_stage_one
 
 from subject_generator.subject_dcp_frame import frame_dirname
 from subject_generator.subject_dcp_pool import configure_logging
@@ -20,7 +20,7 @@ from subject_generator.subject_dcp_mapping import CANDIDATE_METRES
 from subject_generator.subject_dcp_filter_report import log_filter_counts
 from subject_generator.subject_dcp_filters import needs_cs
 from subject_generator.subject_dcp_sweep_records import CANDIDATE_DIR
-from subject_generator.subject_dcp_run import run_search
+from subject_generator.subject_dcp_run import build_units, run_search
 
 __all__ = ["frame_dirname", "load_frame_configs", "run_campaign"]
 
@@ -91,7 +91,31 @@ def frame_name(config: dict) -> str:
 def _log_campaign_filters(groups: dict[tuple[tuple[str, int], ...], list[Path]]) -> None:
     for criteria, paths in groups.items():
         if len(paths) > 1:
-            log_filter_counts(frames=paths, filters=dict(criteria), label=f"campaign ({len(paths)} frames)")
+            log_filter_counts(frames=paths, filters=dict(criteria), label="all subjects")
+
+
+def _compose_once(*, configs: list[dict], cache: StageOneCache, out: Path, workers: int, log_file: Path | None,
+                  seeds: int, seed_base: int, max_units: int, min_notes: int, skeletons: bool) -> None:
+    """Compose every unmetered unit the frames will read, once and in one pool, before any frame certifies: the
+    subjects belong to no metre until a frame claims them, so composing waits on none of them. A skeleton sweep
+    enumerates its units per frame, so it composes inside each frame instead."""
+    if skeletons:
+        _logger.info("Stage 2: certifying each subject under the metre it fits")
+        return
+    all_seeds: list[int] = []
+    all_units: list = []
+    for cfg in configs:
+        if int(cfg.get("voices", _DEFAULT_VOICES)) == 3:
+            continue
+        unit_seeds, unit_args, _ = build_units(
+            skeletons=False, mode=str(cfg.get("mode", _DEFAULT_MODE)), length_bars=int(cfg["bars"]),
+            metre=tuple(cfg["metre"]), harmonic_rhythm=str(cfg["harmonic_rhythm"]), seeds_arg=seeds,
+            seed_base=seed_base, max_units=max_units, tonal_first=bool((cfg.get("filters") or {}).get("tonal")))
+        all_seeds += unit_seeds
+        all_units += unit_args
+    prepare_stage_one(seeds=all_seeds, units=all_units, cache=cache, workers=workers, log_file=log_file,
+                      checkpoints=out / "unmetered", min_notes=min_notes)
+    _logger.info("Stage 2: certifying each subject under the metre it fits")
 
 
 def run_campaign(
@@ -107,6 +131,8 @@ def run_campaign(
     cache: StageOneCache = {}
     names = [frame_name(cfg) for cfg in configs]
     assert len(names) == len(set(names)), "duplicate frame in sweep plan; combine its modes in one frame"
+    _compose_once(configs=configs, cache=cache, out=out, workers=workers, log_file=log_file, seeds=seeds,
+                  seed_base=seed_base, max_units=max_units, min_notes=min_notes, skeletons=skeletons)
     failed: list[str] = []
     diagnostic_groups: dict[tuple[tuple[str, int], ...], list[Path]] = {}
     for i, cfg in enumerate(configs, start=1):
@@ -120,7 +146,7 @@ def run_campaign(
         filters = cfg.get("filters") or {}
         if voices == 2 and needs_cs(filters):
             diagnostic_groups.setdefault(tuple(sorted(filters.items())), []).append(sub / CANDIDATE_DIR)
-        _logger.info("=== CAMPAIGN frame %d/%d: %s ===", i, len(configs), frame_name(cfg))
+        _logger.debug("metre group %d/%d: %s", i, len(configs), frame_name(cfg))
         try:  # lawcheck: L001 an independent frame failure must not discard or prevent the remaining frames
             with (nullcontext() if frame_watcher is None else frame_watcher(sub)):
                 run_search(
@@ -136,6 +162,5 @@ def run_campaign(
             _logger.exception("frame %s failed; continuing with remaining frames", frame_name(cfg))
             failed.append(frame_name(cfg))
     _log_campaign_filters(diagnostic_groups)
-    _logger.info("=== CAMPAIGN finished: %d frame(s) under %s ===",
-                 len(configs), out)
+    _logger.info("=== Sweep finished under %s ===", out)
     assert not failed, f"{len(failed)} sweep frame(s) failed after continuation: {', '.join(failed)}"

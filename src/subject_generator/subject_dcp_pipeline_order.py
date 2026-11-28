@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from counterpoint.subject_search_meterless import UnmeteredSubject
 from subject_generator.subject_dcp_brief import sweep_key
 from subject_generator.subject_dcp_mapping import mapped_subjects
-from subject_generator.subject_dcp_filters import tonal_match
+from subject_generator.subject_dcp_filters import subject_select
 from subject_generator.subject_dcp_pool import MappedUnit, SweepUnit
 from subject_generator.subject_dcp_stage_one import StageOneCache, StageOneFailure, StageOneKey
 
@@ -33,6 +33,7 @@ class FrameOrder:
     limit: int
     develop_phrasing: bool
     tonal: bool
+    filters: dict[str, int] = field(default_factory=dict)   # the sweep's requirements: the subject screens read them
     groups: list[deque[FrameUnit]] = field(default_factory=list)
     seen: set[UnmeteredSubject] = field(default_factory=set)
     ready: deque[MappedJob] = field(default_factory=deque)
@@ -51,9 +52,10 @@ class FrameOrder:
                 if result is None or isinstance(result, StageOneFailure):
                     break
                 seed, (mode, opening, skeleton) = group.popleft()
+                select = subject_select({**self.filters, "tonal": int(self.tonal)})
                 subjects = mapped_subjects(result, metre=self.metre, bars=self.bars, limit=self.limit,
                                            seen=self.seen, develop_phrasing=self.develop_phrasing,
-                                           select=tonal_match if self.tonal else None)
+                                           select=select)
                 self.ready.append((seed, (mode, opening, skeleton, subjects)))
 
     def blocked(self) -> list[tuple[str, int, int]]:

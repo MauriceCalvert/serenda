@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, pair_filter_order
+from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, DEVICES, pair_filter_order
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 PAIR_FILTER_RESULTS: str = "pair_filter_results"
@@ -34,7 +34,7 @@ def log_filter_counts(*, frames: Iterable[Path], filters: dict[str, int], label:
     order = (PAIR_BAR_DENSITY, PAIR_DIATONIC) + ((CS2_PITCH_VARIETY,) if filters.get("cs2") else ()) + (PAIR_CERTIFICATION,)
     if filters.get(CLEAN_COUNTERPOINT):
         order += (CLEAN_COUNTERPOINT,)
-    order += pair_filter_order(filters)
+    order += pair_filter_order(filters) + ((DEVICES,) if filters.get(DEVICES) else ())
     rows: list[dict[str, bool]] = []
     historical = 0
     receipts = (path for frame in frames for path in sorted(frame.glob("candidate_*.*")))

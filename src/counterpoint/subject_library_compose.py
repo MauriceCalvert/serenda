@@ -111,7 +111,7 @@ def draft_faults(draft: LibraryDraft) -> tuple[str, ...]:
                   for at, restatement, leap_fill in _seams(draft)),
         TRITONE: abs(midi[-1] - midi[-2]) % _OCTAVE_ST != _TRITONE_ST,
         LEADING_NOTE: not duty_broken(levels=levels, degrees=degrees, key=ctx.home_key, bound_from=ctx.h,
-                                      closed=True),
+                                      closed=True, natural_minor=ctx.natural_minor),
         BROKEN_CHORDS: sum(operation.kind in broken_chords(ctx.head_class) for operation in draft.operations)
         <= _BROKEN_CHORD_FIGURES_MAX,
     }
@@ -121,7 +121,7 @@ def draft_faults(draft: LibraryDraft) -> tuple[str, ...]:
 
 def library_attempts(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: str, opening_degree: int,
                      rng: random.Random, rhythm: RhythmSource, head_rhythm_policy: str,
-                     attempts: int) -> Iterator[Attempt]:
+                     attempts: int, natural_minor: bool = False) -> Iterator[Attempt]:
     """The composer's drafts of one subject, in order, each with the refusals it earns: a draft and its
     DRAFT_FAULTS (empty: admitted), or a draft's named refusal (subject_library_draft.DRAFT_REFUSALS) and ()."""
     assert isinstance(metre, tuple) and attempts >= 1, (
@@ -134,7 +134,7 @@ def library_attempts(*, cls: str, metre: tuple[int, int], n_bars: int, home_key:
     for _ in range(attempts):
         draft: LibraryDraft | str = library_draft(
             cls=cls, metre=metre, n_bars=n_bars, home_key=home_key, opening_degree=opening_degree, drawn=drawn,
-            head_rhythm_policy=head_rhythm_policy, rng=rng)
+            head_rhythm_policy=head_rhythm_policy, rng=rng, natural_minor=natural_minor)
         yield draft, (() if isinstance(draft, str) else draft_faults(draft))
 
 
@@ -142,7 +142,8 @@ def subject_of(draft: LibraryDraft) -> Subject:
     """The admitted *draft* as a Subject: spelled with the leading-tone raise, legato, its zones truthful."""
     ctx = draft.ctx
     degrees: tuple[int, ...] = tuple(line_degrees(levels=draft.levels, opening_degree=ctx.opening_degree))
-    alteration: list[int] = leading_tone_alterations(list(degrees), list(draft.levels), ctx.home_key)
+    alteration: list[int] = leading_tone_alterations(list(degrees), list(draft.levels), ctx.home_key,
+                                                     natural_minor=ctx.natural_minor)
     return Subject(
         degrees=degrees, pitch_levels=draft.levels, durations=tuple(cells * ctx.unit for cells in draft.cells),
         alteration=tuple(alteration) if any(alteration) else None,
@@ -153,11 +154,12 @@ def subject_of(draft: LibraryDraft) -> Subject:
 
 def compose_library_subject(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: str, opening_degree: int,
                             rng: random.Random, rhythm: RhythmSource, head_rhythm_policy: str,
-                            attempts: int = LIBRARY_ATTEMPTS) -> Subject | None:
+                            attempts: int = LIBRARY_ATTEMPTS, natural_minor: bool = False) -> Subject | None:
     """One library subject of head class *cls*, or None when none of *attempts* drafts passes every refusal."""
     for draft, faults in library_attempts(cls=cls, metre=metre, n_bars=n_bars, home_key=home_key,
                                           opening_degree=opening_degree, rng=rng, rhythm=rhythm,
-                                          head_rhythm_policy=head_rhythm_policy, attempts=attempts):
+                                          head_rhythm_policy=head_rhythm_policy, attempts=attempts,
+                                          natural_minor=natural_minor):
         if not isinstance(draft, str) and not faults:
             return subject_of(draft)
     return None
@@ -172,7 +174,8 @@ def unit_calls(*, n: int, archetype: str, home_key: str, opening_degree: int,
 
 
 def compose_batch(*, n: int, metre: tuple[int, int], n_bars: int, home_key: str, opening_degree: int,
-                  archetype: str, seed: int, rhythm: RhythmSource, head_rhythm_policy: str) -> list[Subject]:
+                  archetype: str, seed: int, rhythm: RhythmSource, head_rhythm_policy: str,
+                  natural_minor: bool = False) -> list[Subject]:
     """Up to *n* library subjects across the class schedule for *archetype*, deterministic in the unit's
     (home_key, opening_degree, seed); a class draw that composes nothing is skipped."""
     out: list[Subject] = []
@@ -180,7 +183,7 @@ def compose_batch(*, n: int, metre: tuple[int, int], n_bars: int, home_key: str,
                                seed=seed):
         subject: Subject | None = compose_library_subject(
             cls=cls, metre=metre, n_bars=n_bars, home_key=home_key, opening_degree=opening_degree, rng=rng,
-            rhythm=rhythm, head_rhythm_policy=head_rhythm_policy)
+            rhythm=rhythm, head_rhythm_policy=head_rhythm_policy, natural_minor=natural_minor)
         if subject is not None:
             out.append(subject)
     return out

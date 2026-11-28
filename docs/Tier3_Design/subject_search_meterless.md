@@ -93,6 +93,15 @@ searches and counterpoint solves. The worker count can change when resuming.
 Runs started under the original closing and countersubject rules resume under
 those rules.
 
+`--devices N` keeps a pair only when its clean audition certifies at least N distinct
+devices (every invertible distance, the direct and mirror strettos, and each transform
+device count once); it implies `--cs`, and the other options stay hard requirements on top.
+Before any countersubject is solved, `--tonal`, `--stretto` and `--mirror` screen the
+subjects on their bare statements (`subject_dcp_stretto_screen`): a subject that cannot
+stretto against its answer or its inversion at any delay is dropped. A sweep composes every
+Stage 1 unit once before the first frame certifies, and each subject is certified under the
+one metre it fits; the log names no frames.
+
 ## Auditioning arrivals
 
 The generator starts a watcher for each frame it sweeps, including on resume.
@@ -105,10 +114,16 @@ run separately, pass its run directory to the standalone watcher.
 .venv\Scripts\python.exe tools\dcp_watch_samples.py 'output\subjectgen\<run>' --device stretto --once
 ```
 
-The watcher writes one MIDI per eligible subject in the frame's
-`auditions\clean\<device>` folder. Choose `stretto`, `mirror-stretto`, or a two-voice
-exchange at the `octave`, `tenth`, or `twelfth`. Without a device filter the
-watcher writes to `auditions\clean\general`. Within eligible takes it prefers less
+The watcher writes one MIDI per eligible subject into the run's single
+first-level `auditions` folder, whatever frame the subject came from. Choose
+`stretto`, `mirror-stretto`, or a two-voice exchange at the `octave`, `tenth`, or
+`twelfth`; a device-specific file ends `-<device>`. A file is named
+`M-Q-R-S-T-U-D-V`, each field one base-36 digit except V: M the mode (C major, A
+minor); Q, R and S the note counts of the subject, countersubject and second
+countersubject (0 when absent); T the certified strettos, direct plus mirror; U
+the certified invertible distances; D the distinct clean devices; V a sequence
+number that tells equal names apart (for example `A-B-8-0-2-3-L-1`). A rerender
+of a receipt keeps its file while the fields still match. Within eligible takes it prefers less
 semitone-class and tritone overlap in the upright duet, a varied pulse and
 contour in each countersubject, and a recurring melodic and rhythmic cell.
 
@@ -119,15 +134,21 @@ interlock and duration variety, measured relative to the lines' note counts.
 The audition uses the sections of Composer's Subject-tab demo. Counterlines
 must vary their note values before the closing hold, change melodic direction,
 and recover every leap of a fourth or larger with a contrary step. The spelled answer and the actual pitches of every included section are
-checked for forbidden melodic intervals and functional minor inflections.
-In a section, a sounding dominant partner can also warrant the raised 7th.
+checked for forbidden melodic intervals. A swept subject sounds the NATURAL scale of its key: a
+minor line never raises its sixth or seventh, in the subject, the solver's countersubjects and the
+demo (operator ruling 2026-11-28).
 Every sounding voice in an audition section needs at least two notes in each
 bar where it sounds; in a stretto the bar where a voice enters and the bar where it finishes are exempt. Completely silent bars are allowed. Every included
 polyphonic section must follow the consonance rule above and sound only the key's natural scale.
 Fourths between upper voices are allowed over a consonant bass. An audition must include both the home statement and a
 playable polyphonic device. A device filter requires a clean section with
-that device. A stretto's voices may finish at different times; its closing sonority follows the
-consonance rule above. MIDI markers identify the
+that device. A stretto's leader HOLDS its closing note through the follower's overhang
+(`counterpoint.stretto_hold`), so both voices release together and no new attack falls in the
+bar after the statement; the certifier judges that same held line. Its closing sonority follows the
+consonance rule above. The demo also sounds the transform DEVICES (`midi.subject_demo_devices`):
+the subject and countersubject as themselves, inverted, augmented or diminished, every pair of
+distinct items from one downbeat. The shorter line repeats until the longer finishes, and a
+device with a note shorter than a sixteenth is skipped. MIDI markers identify the
 sections. The watcher picks up existing receipts and new
 arrivals. Use `--once` to process the current files and exit, or Ctrl+C to stop.
 

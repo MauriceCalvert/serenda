@@ -175,5 +175,5 @@ def draw_chain(*, ctx: SpinContext, budget: int, band: str, held: int, rng: rand
                                      unit=ctx.unit)
     assert end is not None, f"the chain {laid} does not seat from {start}: every value was laid seated"
     duties = open_duties(levels=line, degrees=line_degrees(levels=line, opening_degree=ctx.opening_degree),
-                         key=ctx.home_key, bound_from=ctx.h)
+                         key=ctx.home_key, bound_from=ctx.h, natural_minor=ctx.natural_minor)
     return SpinChain(k=k, slots=laid, hold=hold, state=end, duties=duties)

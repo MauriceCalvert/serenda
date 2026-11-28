@@ -12,7 +12,7 @@ from counterpoint.subject_search_melody import spell_melody
 from counterpoint.subject_search_meterless import UnmeteredSubject
 from subject_generator.subject_dcp_brief import sweep_key
 from subject_generator.subject_dcp_compose_pool import compose_pool
-from subject_generator.subject_dcp_filters import tonal_match
+from subject_generator.subject_dcp_filters import subject_select
 from subject_generator.subject_dcp_mapping import mapped_subjects
 from subject_generator.subject_dcp_pool import MappedUnit, SweepUnit
 from subject_generator.subject_dcp_worker_pool import new_worker_pool, submit_unit
@@ -110,7 +110,7 @@ def map_units(*, seeds: list[int], units: list[SweepUnit], cache: StageOneCache,
     mapped_units: list[MappedUnit] = []
     failed: list[tuple[str, int, int]] = []
     seen: set[UnmeteredSubject] = set()
-    select = tonal_match if filters and filters.get("tonal") else None
+    select = subject_select(filters or {})
     for seed, (mode, opening, skeleton) in zip(seeds, units, strict=True):
         result = cache[sweep_key(mode), opening, seed]
         if isinstance(result, StageOneFailure):

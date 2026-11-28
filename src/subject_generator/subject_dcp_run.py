@@ -42,7 +42,7 @@ def modes_for(mode: str) -> list[str]:
     return ["major", "minor"] if mode == "both" else [mode]
 
 
-def _build_units(
+def build_units(
     *, skeletons: bool, mode: str, length_bars: int,
     metre: tuple[int, int], harmonic_rhythm: str,
     seeds_arg: int, seed_base: int, max_units: int, tonal_first: bool = False,
@@ -113,7 +113,7 @@ def run_search(
         f"frame {metre} in {length_bars} bars cannot carry this subject sweep")
     if setup_logging:
         configure_logging(log_file=log_file)
-    unit_seeds, unit_args, _ = _build_units(
+    unit_seeds, unit_args, _ = build_units(
         skeletons=skeletons, mode=mode, length_bars=length_bars,
         metre=metre, harmonic_rhythm=harmonic_rhythm,
         seeds_arg=seeds, seed_base=seed_base, max_units=max_units,
@@ -121,7 +121,8 @@ def run_search(
     )
     cache: StageOneCache = {} if stage_one_cache is None else stage_one_cache
     order = FrameOrder(cache=cache, metre=metre, bars=length_bars, limit=COMPLEX_SUBJECTS_PER_UNIT,
-                       develop_phrasing=develop_phrasing, tonal=bool(filters and filters.get("tonal")))
+                       develop_phrasing=develop_phrasing, tonal=bool(filters and filters.get("tonal")),
+                       filters=dict(filters or {}))
     out.mkdir(parents=True, exist_ok=True)
     record_path = out / SWEEP_RECORD
     frame: dict = {
@@ -154,8 +155,8 @@ def run_search(
         workers=workers, log_file=log_file, on_progress=_rewrite,
         checkpoints=stage_one_path, min_notes=min_notes,
     )
-    _logger.info("Stage 2: %d pairs checked in %s", pairs_collected, out)
-    if filters and needs_cs(filters):
+    _logger.debug("Stage 2: %d pairs checked in %s", pairs_collected, out)
+    if filters and needs_cs(filters) and stage_one_cache is None:   # a campaign reports one funnel for all its subjects
         log_filter_counts(frames=(out / CANDIDATE_DIR,), filters=filters, label=out.name)
     # A crashed unit is recorded (failed_units) and the partial results ARE written. One a
     # MemoryError killed twice is logged and the sweep completes; any other crash fails non-zero

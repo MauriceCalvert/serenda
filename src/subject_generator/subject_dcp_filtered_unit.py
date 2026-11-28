@@ -9,10 +9,11 @@ from pathlib import Path
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from counterpoint.solve_layered import FrozenVoice
 from counterpoint.subject_bar_density import rhythm_has_no_single_note_bars
+from subject_generator.subject_dcp_clean_audition import prepare_clean_pair
 from subject_generator.subject_dcp_bridge import layer_cs2_on_survivor, sweep_pair_draws
 from subject_generator.subject_dcp_complex import PairDraw
 from subject_generator.subject_dcp_filter_report import CS2_PITCH_VARIETY, PAIR_BAR_DENSITY, PAIR_CERTIFICATION, PAIR_DIATONIC
-from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, layer_distances, matches, needs_cs, pair_filter_results, required_clean_exchanges, required_intervals
+from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, DEVICES, layer_distances, matches, needs_cs, pair_filter_results, required_clean_exchanges, required_intervals
 from subject_generator.subject_dcp_strict_result import strict_result
 from subject_generator.subject_dcp_pitch_variety import varied_pitches
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
@@ -82,6 +83,13 @@ def _screened(pair: GeneratedSubjectPair, *, search: _Search, bar: Fraction, che
     return checks[CS2_PITCH_VARIETY]
 
 
+def _certifies_devices(pair: GeneratedSubjectPair, search: _Search) -> bool:
+    """The pair certifies at least the requested number of DISTINCT devices: its clean device sections, judged by
+    the same audition that renders them (subject_dcp_clean_audition), so a counted device is one that sounds."""
+    audition = prepare_clean_pair(pair=pair, brief=search.brief, device=None)
+    return audition is not None and len(audition.devices) >= search.filters[DEVICES]
+
+
 def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search,
             diagnostics: list[dict[str, bool]]) -> list[DcpSubjectResult]:
     accepted: list[DcpSubjectResult] = []
@@ -106,6 +114,8 @@ def _accept(pairs: list[GeneratedSubjectPair], *, start: int, search: _Search,
             intervals.intersection_update(profile.distances)
         checks.update(pair_filter_results(pair=result.pair, filters=search.filters, intervals=intervals,
                                           double_intervals=set(result.pair.invertible_at)))
+        if all(checks.values()) and search.filters.get(DEVICES):
+            checks[DEVICES] = _certifies_devices(result.pair, search)
         if all(checks.values()):
             accepted.append(replace(result, ordinal=ordinal, skeleton=tuple(search.skeleton)))
     return accepted

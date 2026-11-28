@@ -44,7 +44,7 @@ class _Schedule:
             if self.order.ready:
                 job = self.order.ready.popleft()
                 if not self.started_solving:
-                    _logger.info("Stage 2: starting certification on ready Stage 1 units")
+                    _logger.debug("Stage 2: starting certification on ready Stage 1 units")
                     self.started_solving = True
                 self.pending[submit_unit(pool, self.task, *job)] = job
                 continue

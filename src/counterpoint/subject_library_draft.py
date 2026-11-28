@@ -111,6 +111,7 @@ def _drafted(ctx: SpinContext, chain: SpinChain, closing: list[Note]) -> Library
 
 
 def library_draft(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: str, opening_degree: int,
+                  natural_minor: bool = False,
                   drawn: RhythmDraw, head_rhythm_policy: str, rng: random.Random) -> LibraryDraft | str:
     """One draft of a library subject of head class *cls* filling *n_bars* bars of *metre* in *home_key* from
     *opening_degree*, on the subject's *drawn* rhythm envelope (its window and breath); a named refusal of
@@ -130,7 +131,7 @@ def library_draft(*, cls: str, metre: tuple[int, int], n_bars: int, home_key: st
     h: int = len(head.pitch_levels)
     ctx = SpinContext(head_levels=tuple(head.pitch_levels), head_values=tuple(head.durations), head_class=cls,
                       opening_degree=opening_degree, home_key=home_key, metre=metre, h=h, table=spin_tables()[h],
-                      unit=unit)
+                      unit=unit, natural_minor=natural_minor)
     chain: SpinChain | None = draw_chain(ctx=ctx, budget=budget, band=band_of(end - sum(head.durations)),
                                          held=drawn.breath_cells, rng=rng)
     if chain is None:

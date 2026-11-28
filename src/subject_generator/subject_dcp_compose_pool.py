@@ -20,7 +20,7 @@ from subject_generator.subject_dcp_mapping import MAX_SUBJECT_BARS
 
 # How many subjects the composer is asked for per composing frame: a multiple of the sweep's per-unit subject
 # count, because Stage 2 keeps only the lines that fit a given time signature.
-COMPOSED_PER_FRAME: int = 48
+COMPOSED_PER_FRAME: int = 144
 _MINOR_KEY_SUFFIX: str = "m"
 _COMPOSING_METRES: tuple[tuple[int, int], ...] = ((3, 4), (4, 4), (6, 8))
 
@@ -35,7 +35,7 @@ def composing_frames() -> Iterator[tuple[tuple[int, int], int]]:
 
 def _unmetered(subject: Subject, *, key: str, opening_degree: int) -> UnmeteredSubject | None:
     melody = spell_melody(levels=subject.pitch_levels, opening_degree=opening_degree, key=key)
-    if (melody.degrees != tuple(subject.degrees) or any(melody.alterations)
+    if (melody.degrees != tuple(subject.degrees)
             or any(value % SUBJECT_NOTE_UNIT for value in subject.durations)):
         return None
     return UnmeteredSubject(melody, tuple(subject.durations), key,
@@ -57,7 +57,7 @@ def compose_pool(*, key: str, opening_degree: int, seed: int,
         batch = compose_batch(
             n=COMPOSED_PER_FRAME, metre=metre, n_bars=bars, home_key=brief.home_key, opening_degree=opening_degree,
             archetype=brief.archetype, seed=seed, rhythm=RhythmSource(name=brief.subject_rhythm_source, metre=metre),
-            head_rhythm_policy=sweep_head_rhythm_policy(length_bars=bars))
+            head_rhythm_policy=sweep_head_rhythm_policy(length_bars=bars), natural_minor=True)
         pool.extend(line for subject in batch if len(subject.durations) >= min_notes
                     if (line := _unmetered(subject, key=key, opening_degree=opening_degree)) is not None)
     return tuple(dict.fromkeys(pool))

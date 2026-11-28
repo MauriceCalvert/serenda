@@ -88,7 +88,8 @@ def _approach(*, line: Sequence[int], lead: int, final: int, ctx: SpinContext,
                        and admissible(line_levels=line, cand_levels=[lead, final], ctx=ctx, restatement=False,
                                       leap_fill_seam=False)
                        and not duty_broken(levels=joined, key=ctx.home_key, bound_from=ctx.h, closed=True,
-                                           degrees=line_degrees(levels=joined, opening_degree=ctx.opening_degree)))
+                                           degrees=line_degrees(levels=joined, opening_degree=ctx.opening_degree),
+                                           natural_minor=ctx.natural_minor))
     return (approach if qualifies else None), midi[-1] == midi[0]
 
 

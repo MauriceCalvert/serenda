@@ -29,20 +29,21 @@ _STEP_UP: int = 1
 
 
 def leading_tone_alterations(
-    degrees: list[int], pitch_levels: list[int], key: str,
+    degrees: list[int], pitch_levels: list[int], key: str, *, natural_minor: bool = False,
 ) -> list[int]:
     """The per-note chromatic alteration (RAISED or 0) of one minor line, by melodic rule.
 
     *pitch_levels* is the line's cumulative diatonic staff offset (pl[0] = 0), so the step
     to the next note is `pl[i+1] - pl[i]` (a diatonic second is +-1). *degrees* is 1-based.
-    A major *key* returns all zeros. Pass 1 raises every leading tone not left by a
+    A major *key* returns all zeros, and so does a minor one read as *natural_minor* (the subject generator's
+    scale: no melodic raise anywhere, so the line sounds the white keys of A minor). Pass 1 raises every leading tone not left by a
     descending step; pass 2, reading pass 1, raises a submediant stepping up into a raised
     leading tone (the melodic-minor ascent)."""
     assert len(degrees) == len(pitch_levels), (
         f"degrees ({len(degrees)}) and pitch_levels ({len(pitch_levels)}) length mismatch"
     )
     alt: list[int] = [0] * len(degrees)
-    if parse_key(key)[1] != "minor":
+    if parse_key(key)[1] != "minor" or natural_minor:
         return alt
     for i, deg in enumerate(degrees):
         if deg == LEADING_TONE_DEGREE and not _steps(pitch_levels, i, _STEP_DOWN):

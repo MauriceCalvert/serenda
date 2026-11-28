@@ -10,6 +10,7 @@ from common.note_event import NoteEvent
 from counterpoint.law_audition_counterpoint import changes_direction, recovers_leaps, varied_rhythm
 from counterpoint.subject_bar_density import no_single_note_bars, no_single_note_inner_bars
 from midi.subject_demo import build_demo
+from midi.subject_demo_devices import DEVICE_PREFIX
 from midi.subject_demo_timeline import DemoTimeline
 from output.subject_demo_mx_layout import PlacedSection, place_sections
 from subject_generator.subject_dcp_melodic_audition import answer_melody_legal, section_melody_legal
@@ -22,7 +23,7 @@ _PREFIXES: dict[str, str] = {
     "stretto": "Direct stretto @ ", "mirror-stretto": "Mirror stretto @ ",
     "octave": "Invertible @ 8 ", "tenth": "Invertible @ 10 ", "twelfth": "Invertible @ 12 ",
 }
-_DEVICES: tuple[str, ...] = (*_PREFIXES.values(), "Combination: ")
+_DEVICES: tuple[str, ...] = (*_PREFIXES.values(), "Combination: ", DEVICE_PREFIX)
 _STRETTO: tuple[str, str] = (_PREFIXES["stretto"], _PREFIXES["mirror-stretto"])
 
 
@@ -30,6 +31,12 @@ _STRETTO: tuple[str, str] = (_PREFIXES["stretto"], _PREFIXES["mirror-stretto"])
 class CleanAudition:
     timeline: DemoTimeline
     sections: tuple[int, ...]
+
+    @property
+    def devices(self) -> frozenset[str]:
+        """The distinct devices this pair certifies: its clean device sections, one per device."""
+        labels = [label.partition(". ")[2] for _, label in self.timeline.markers]
+        return device_classes(labels, self.sections)
 
 
 def has_varied_counterlines(row: dict) -> bool:
@@ -80,6 +87,17 @@ def _section_clean(section: PlacedSection, *, label: str, bar: Fraction, key: st
                 for line in section.lines.values())
             and section_melody_legal(section.lines, key=key) and is_diatonic(events, key=key)
             and resolves_dissonance(events, metre=metre))
+
+
+def _device_class(label: str) -> str:
+    head = label.partition(" (")[0]
+    return head.partition(" @ ")[0] if head.startswith(_STRETTO) else head
+
+
+def device_classes(labels: list[str], keep: tuple[int, ...]) -> frozenset[str]:
+    """The distinct devices among the clean sections: each invertible distance, each combination and each
+    transform device is its own, and every delay of a stretto is one device."""
+    return frozenset(_device_class(labels[i]) for i in keep if labels[i].startswith(_DEVICES))
 
 
 def prepare_clean_audition(row: dict, *, frame: dict, device: str | None) -> CleanAudition | None:

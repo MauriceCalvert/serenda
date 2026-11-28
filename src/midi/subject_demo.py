@@ -8,9 +8,10 @@ its certified diatonic shift so it crosses above the subject, exactly
 MIRROR stretto (subject vs its own melodic inversion) at each viable delay, and the
 inverted subject alone. Every section is auto-seated for tessitura (subject_demo_seat).
 
-A stretto section sounds what a composed piece plays (W7 spec section 7): the LEADER plays
-``counterpoint.stretto_tail.lead_line`` -- its statement, then cs1's tail over the follower's
-overhang -- which is the line the certifier judged for every delay it lists. A leader that
+A stretto section sounds what the certifier judged for every delay it lists. A composed pair's LEADER
+plays ``counterpoint.stretto_tail.lead_line`` (W7 spec section 7) -- its statement, then cs1's tail over
+the follower's overhang. A SWEPT subject's leader instead holds its closing note through the overhang
+(``counterpoint.stretto_hold``), so no second cadence is struck in the bar after the statement. A leader that
 stopped at its statement showed strettos that sang where the composed piece failed
 (``prize_Am_71_05``). The TRIPLE demo's strettos keep the bare statement, because the triple's
 composer is the weave, whose stretto (``weave.weave_stretto.stretto_notes``) plays the subject
@@ -24,7 +25,8 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.certify import derived_notes
-from counterpoint.stretto_tail import StatedLine, companion_line, lead_line, subject_line
+from counterpoint.stretto_hold import held_line, stretto_companion
+from counterpoint.stretto_tail import StatedLine, lead_line, subject_line
 from midi.subject_demo_seat import (
     CS_ANCHOR_OCT,
     FOLLOW_CHANNEL,
@@ -34,6 +36,7 @@ from midi.subject_demo_seat import (
     V_LEAD,
     canonical_key,
 )
+from midi.subject_demo_devices import emit_device_sections
 from midi.subject_demo_timeline import DemoTimeline
 from midi.subject_sweep_register import UNMETERED_GESTURE, subject_octave
 from midi.triple_demo import order_label, seated_order, triple_capabilities, triple_duet_sections
@@ -51,13 +54,15 @@ def _stretto_leader(pair: GeneratedSubjectPair, delay: Fraction) -> dict:
     stretto certifier judges it, for the self and the mirror stretto alike.
 
     The demonstration preserves the certified leader's chromatic spelling."""
-    line: StatedLine = lead_line(
-        subject=subject_line(pair), companion=companion_line(pair), delay=delay)
+    companion = stretto_companion(pair)
+    line: StatedLine = held_line(subject_line(pair), delay) if companion is None else lead_line(
+        subject=subject_line(pair), companion=companion, delay=delay)
     return dict(degrees=list(line.degrees), durations=list(line.durations),
                 pitch_levels=list(line.pitch_levels), opening_octave=SUBJECT_ANCHOR_OCT,
                 alteration=line.alteration,
                 channel=LEAD_CHANNEL, velocity=V_LEAD,
-                roles=[(0, "Subject (leader)"), (len(pair.subject_degrees), "Countersubject")])
+                roles=[(0, "Subject (leader)")] + (
+                    [] if companion is None else [(len(pair.subject_degrees), "Countersubject")]))
 
 
 def _emit_developments(
@@ -116,8 +121,8 @@ def _build_triple_demo(
     c_deg, c_pl, c_dur = list(pair.cs1_degrees), list(pair.cs1_pitch_levels), list(pair.cs1_durations)
     assert pair.cs2_degrees is not None and pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
     x_deg, x_pl, x_dur = list(pair.cs2_degrees), list(pair.cs2_pitch_levels), list(pair.cs2_durations)
-    tl = DemoTimeline(home_key=key, metre=metre)
     swept = pair.gesture == UNMETERED_GESTURE
+    tl = DemoTimeline(home_key=key, metre=metre, natural_minor=swept)
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
             opening_octave=subject_octave(key, s_pl) if swept else SUBJECT_ANCHOR_OCT,
             channel=LEAD_CHANNEL, velocity=V_LEAD, role="Subject", seat=not swept)
@@ -182,9 +187,8 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
     strettos: list[tuple[Fraction, float]] = [(o, q) for o, _ov, q in pair.stretto_offsets]
     inv_deg, inv_pl = melodic_inversion(degrees=s_deg, pitch_levels=s_pl,
                                         opening_degree=s_deg[0])
-    tl = DemoTimeline(home_key=key, metre=metre)
-
     swept = pair.gesture == UNMETERED_GESTURE
+    tl = DemoTimeline(home_key=key, metre=metre, natural_minor=swept)
     tl.solo("1. Subject", degrees=s_deg, durations=s_dur, pitch_levels=s_pl,
             opening_octave=subject_octave(key, s_pl) if swept else SUBJECT_ANCHOR_OCT,
             channel=LEAD_CHANNEL, velocity=V_LEAD, role="Subject", seat=not swept)
@@ -203,4 +207,6 @@ def build_demo(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> DemoTimeline
         inv_deg=inv_deg, inv_pl=inv_pl,
         shifts=shifts, strettos=strettos,
         mirrors=[(o, q) for o, _ov, q in pair.inversion_stretto_offsets])
+    if swept:
+        emit_device_sections(tl, pair=pair)   # the transform devices: only the swept subjects' demos carry them
     return tl

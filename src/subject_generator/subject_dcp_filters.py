@@ -1,11 +1,14 @@
 """Requirements for a fresh subject sweep, saved with the frame plan."""
 from argparse import ArgumentParser, ArgumentTypeError, Namespace
+from collections.abc import Callable
 
 from common.domain import GeneratedSubjectPair, Subject
 from counterpoint.answer import derive_answer_type
 from counterpoint.certify import INTERVAL_NUMBER
+from subject_generator.subject_dcp_stretto_screen import may_stretto
 
 _FLAGS: tuple[str, ...] = ("tonal", "cs", "cs2", "octave", "nooctave", "tenth", "twelfth", "double", "triple")
+DEVICES: str = "devices"   # a count: the least number of distinct clean devices a pair must certify
 _INTERVALS: dict[str, int] = dict(zip(("octave", "tenth", "twelfth"), INTERVAL_NUMBER.values(), strict=True))
 
 
@@ -22,12 +25,14 @@ def add_filters(parser: ArgumentParser) -> None:
         group = exclusive if name in ("octave", "nooctave") else parser
         names = ("--twelfth", "--twelth") if name == "twelfth" else (f"--{name}",)
         group.add_argument(*names, action="store_true")
-    for name in ("stretto", "mirror"):
+    for name in ("stretto", "mirror", DEVICES):
         parser.add_argument(f"--{name}", type=_count, default=0, metavar="N")
 
 
 def filters_of(args: Namespace) -> dict[str, int]:
-    selected = {name: int(getattr(args, name)) for name in (*_FLAGS, "stretto", "mirror") if getattr(args, name)}
+    selected = {name: int(getattr(args, name)) for name in (*_FLAGS, "stretto", "mirror", DEVICES) if getattr(args, name)}
+    if selected.get(DEVICES):
+        selected["cs"] = 1
     if selected.get("triple"):
         selected["cs2"] = 1
     if selected.get("cs2"):
@@ -45,6 +50,16 @@ def needs_cs(filters: dict[str, int]) -> bool:
 def tonal_match(subject: Subject) -> bool:
     return derive_answer_type(
         list(subject.degrees), list(subject.pitch_levels), subject.zones.kopfmotiv_end) == "tonal"
+
+
+def subject_select(filters: dict[str, int]) -> Callable[[Subject], bool] | None:
+    """The subject-only screen a sweep applies before any countersubject is solved: the tonal answer when asked,
+    and the strettos the bare subject can never earn (subject_dcp_stretto_screen). None when nothing is asked."""
+    tonal = bool(filters.get("tonal"))
+    strettos = bool(filters.get("stretto") or filters.get("mirror"))
+    if not (tonal or strettos):
+        return None
+    return lambda subject: (not tonal or tonal_match(subject)) and (not strettos or may_stretto(subject, filters=filters))
 
 
 def required_intervals(filters: dict[str, int]) -> set[int]:

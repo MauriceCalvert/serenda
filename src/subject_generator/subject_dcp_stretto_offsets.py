@@ -20,6 +20,7 @@ the bare statements (see `viable_stretto_offsets`).
 """
 from fractions import Fraction
 
+from counterpoint.stretto_hold import held_line
 from counterpoint.stretto_tail import StatedLine, lead_line
 from subject_generator.subject_dcp_stretto import OffsetResult, evaluate_stretto_offset
 
@@ -32,6 +33,12 @@ def _leader_onsets(durations: list[Fraction]) -> list[Fraction]:
         t += dur
         onsets.append(t)
     return onsets[:-1]  # drop the final onset == total span (no overlap)
+
+
+def _leader(subject: StatedLine, companion: StatedLine | None, delay: Fraction) -> StatedLine:
+    """The leader's whole line: the subject and cs1's tail, or a swept subject's held closing note (no companion)."""
+    return held_line(subject, delay) if companion is None else lead_line(
+        subject=subject, companion=companion, delay=delay)
 
 
 def _judge(
@@ -61,7 +68,7 @@ def viable_stretto_offsets(
     answer_durations: list[Fraction],
     metre: tuple[int, int],
     key: str,
-    companion: StatedLine,
+    companion: StatedLine | None,
     subject_alteration: list[int] | None = None,
     answer_alteration: list[int] | None = None,
 ) -> list[OffsetResult]:
@@ -72,8 +79,8 @@ def viable_stretto_offsets(
     is reported, the answer stretto must also pass).
 
     *companion* is the pair's cs1, whose tail the leader plays over the follower's overhang
-    (module docstring). It is required: a certification that omits it judges a window the piece
-    does not sound (L031).
+    (module docstring); None for a swept subject, whose leader holds its closing note instead
+    (`counterpoint.stretto_hold`). Either way the judged line is the line that sounds (L031).
 
     *subject_alteration* (the solver's raised leading tone) SOUNDS on the leader in both
     verticals and on the SELF-stretto follower (a delayed copy is the same line, same leading
@@ -95,7 +102,7 @@ def viable_stretto_offsets(
     for offset in _leader_onsets(durations=subject_durations):
         if offset > max_offset:
             break
-        lead: StatedLine = lead_line(subject=subject, companion=companion, delay=offset)
+        lead: StatedLine = _leader(subject, companion, offset)
         ss: OffsetResult = _judge(
             lead=lead, span=span, follower_degrees=subject_degrees,
             follower_pitch_levels=subject_pitch_levels, follower_durations=subject_durations,
@@ -128,7 +135,7 @@ def viable_inversion_stretto_offsets(
     inversion_pitch_levels: list[int],
     metre: tuple[int, int],
     key: str,
-    companion: StatedLine,
+    companion: StatedLine | None,
     subject_alteration: list[int] | None = None,
 ) -> list[OffsetResult]:
     """Every note-onset delay at which the subject strettos viably against its own
@@ -155,7 +162,7 @@ def viable_inversion_stretto_offsets(
         if offset > max_offset:
             break
         r: OffsetResult = _judge(
-            lead=lead_line(subject=subject, companion=companion, delay=offset), span=span,
+            lead=_leader(subject, companion, offset), span=span,
             follower_degrees=inversion_degrees, follower_pitch_levels=inversion_pitch_levels,
             follower_durations=subject_durations, follower_alteration=None,
             offset=offset, metre=metre, key=key)
