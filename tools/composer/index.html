@@ -32,11 +32,15 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 #seek{--seek-start:calc(var(--roll-gutter) - 8px);display:block;width:calc(100% - var(--seek-start));margin:0 0 4px var(--seek-start)}
 #tooltip{position:fixed;z-index:5;pointer-events:none;max-width:min(310px,90vw);padding:8px 10px;background:#202c25;color:white;border-radius:4px;box-shadow:0 2px 8px #0003}
 [hidden]{display:none!important}:focus-visible{outline:2px solid #39775c;outline-offset:2px}
-#subject-panel{padding:0}.subject-layout{display:grid;grid-template-columns:minmax(180px,27%) minmax(0,1fr);min-height:100%}
+#subject-panel{padding:0}.subject-layout{display:grid;grid-template-columns:minmax(300px,40%) minmax(0,1fr);min-height:100%}
 .subject-library{border-right:1px solid #d7d9ca;background:#fbfaf1;padding:16px;min-width:0}
-.subject-library details details{margin-left:14px}.subject-library summary{padding:6px 0;cursor:pointer}
+.subject-library [data-tree]{overflow:auto}.subject-library table{min-width:290px;font-variant-numeric:tabular-nums}
+#subject-panel .subject-library :is(th,td){padding:5px 2px;text-align:center}
+.subject-library select{width:100%;min-width:0}.subject-library th button{text-align:center;white-space:nowrap;padding-inline:1px}
+.subject-library tbody tr{cursor:pointer}.subject-library tbody tr:hover{background:#edf2e6}
+.subject-library tbody tr[aria-pressed=true]{background:#dcece1;color:#174632;font-weight:600}
 .subject-library button{display:block;width:100%;margin:3px 0;text-align:left;overflow-wrap:anywhere}
-.subject-library button[aria-pressed=true]{color:white;background:#25483c}.subject-content{padding:16px;min-width:0}
+.subject-library [data-clear-subject-filters]{width:auto}.subject-library button[aria-pressed=true]{color:white;background:#25483c}.subject-content{padding:16px;min-width:0}
 /* The right pane stays put while the library list scrolls; a tall subject scrolls inside it. */
 .subject-content{position:sticky;top:0;align-self:start;max-height:calc(100dvh - 90px);overflow:auto}
 .subject-heading,.subject-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.subject-heading{justify-content:space-between}
@@ -65,7 +69,7 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 <pre id="messages-panel" class="panel" role="tabpanel" aria-live="polite"></pre>
 <section id="subject-panel" class="panel" role="tabpanel" aria-labelledby="subject-tab" hidden>
   <div class="subject-layout">
-    <div class="subject-library"><h2>Subject library</h2><div data-tree>Loading subject frames…</div></div>
+    <div class="subject-library"><div class="subject-heading"><h2>Subject library</h2><button type="button" data-clear-subject-filters>Clear filters</button></div><div data-tree>Loading subjects…</div><p data-library-count role="status"></p></div>
     <div class="subject-content">
       <div class="subject-heading">
         <div><p data-frame></p><h2 data-name>Choose a subject</h2></div>

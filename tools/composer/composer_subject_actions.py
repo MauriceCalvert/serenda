@@ -6,7 +6,7 @@ from pathlib import Path
 
 from common.domain_brief import ResolvedBrief
 from composer_subject_import import register_subject, registered_subject, subject_frame
-from composer_subject_library import (SOURCE_DIRECTORY, entries, find_subject, library_frames, manifest,
+from composer_subject_library import (SOURCE_DIRECTORY, entries, flat_entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
 from composer_subject_lookup import lookup_subject
 from composer_subject_xml import write_subject_musicxml
@@ -31,7 +31,7 @@ def with_library_subject_length(data: dict) -> dict:
     if choice is None:
         return data
     assert isinstance(choice, dict), "Choose a subject from the library."
-    bars = manifest(choice.get("frame"))["frame"]["bars"]
+    bars = find_subject(choice.get("frame"), choice.get("stem"))[0]["bars"]
     assert type(bars) is int and bars > 0, "The chosen subject frame needs a positive bar count."
     assert data.get("subject_length_bars", bars) == bars, (
         f"The chosen subject is {bars} bars. Clear or match the Brief's pinned subject length.")
@@ -89,6 +89,8 @@ def _musicxml(data: dict, uploads: Path) -> dict:
 
 def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
     action = data.get("action")
+    if action == "library":
+        return {"rows": flat_entries()}
     if action == "frames":
         return {"frames": list(library_frames())}
     if action == "entries":

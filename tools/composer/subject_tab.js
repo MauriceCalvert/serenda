@@ -7,7 +7,7 @@ const subjectBrowser = (() => {
   const play = get("[data-play]"), musicxml = get("[data-musicxml]"), select = get("[data-select]"), custom = get("[data-custom]");
   const status = get("[data-status]"), dialog = get("dialog"), files = get("#subject-source");
   const pitchNames = ["C","C♯","D","E♭","E","F","F♯","G","G♯","A","B♭","B"];
-  let current, active, audio, timer, pending = 0, loading = false, sourcesLoaded = false, playing = [];
+  let current, audio, timer, pending = 0, loading = false, sourcesLoaded = false, playing = [];
   const requestSubject = (action, data = {}) => api("/subject", {action, ...data});
   // Numbers inside a name sort as numbers: bar2 < bar10, seed 9 < seed 18.
   const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: "base"});
@@ -60,15 +60,15 @@ const subjectBrowser = (() => {
 
   function show(detail, identifier, button = null) {
     stop();
-    active?.setAttribute("aria-pressed", "false");
-    button?.setAttribute("aria-pressed", "true");
-    active = button;
+    tree.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+    if (button?.isConnected) button.setAttribute("aria-pressed", "true");
     current = {detail, identifier};
+    if (!button?.isConnected && sourcesLoaded && rows.length) tableRows();
     get("[data-name]").textContent = identifier.filename || detail.stem;
     const frame = detail.frame;
     get("[data-frame]").textContent = [
       frame.metre.join("/"), frame.bars + (frame.bars === 1 ? " bar" : " bars"),
-      frame.voice_count + " voices", frame.harmonic_rhythm.replaceAll("_", " "), detail.category
+      frame.voice_count + " voices", frame.harmonic_rhythm.replaceAll("_", " ")
     ].join(" · ");
     const facts = node("dl", "");
     for (const [label, value] of [
@@ -108,49 +108,79 @@ const subjectBrowser = (() => {
     }
   }
 
-  function addFrame(frame) {
-    const branch = node("details", "");
-    const summary = node("summary", frame.replace(/^(\d+)-(\d+)_(\d+)bar_(.+)_(\d+)v(_line)?$/,
-      (_, num, den, bars, rhythm, voices, line) =>
-        num + "/" + den + " · " + bars + (bars === "1" ? " bar" : " bars") + " · " + voices
-        + " voices" + (line ? " · Line" : "") + (rhythm === "bar" ? "" : " · " + rhythm.replaceAll("_", " "))));
-    branch.append(summary);
-    branch.addEventListener("toggle", async () => {
-      if (!branch.open || branch.dataset.loaded) return;
-      branch.dataset.loaded = "true";
-      const indicator = node("p", "Loading…");
-      branch.append(indicator);
-      try {
-        const {rows} = await requestSubject("entries", {frame});
-        for (const category of ["Prize", "Listed subject"]) {
-          const items = rows.filter(row => row.category === category);
-          if (!items.length) continue;
-          const group = node("details", "");
-          group.open = category === "Prize" || !rows.some(row => row.category === "Prize");
-          group.append(node("summary", category === "Prize" ? "Prizes" : "Listed subjects"));
-          for (const {stem} of items.sort((a, b) => natural(a.stem, b.stem))) {
-            const button = node("button", stem);
-            button.type = "button";
-            button.setAttribute("aria-pressed", "false");
-            button.addEventListener("click", () => loadDetail(frame, stem, button));
-            group.append(button);
-          }
-          branch.append(group);
-        }
-        indicator.remove();
-      } catch (error) {
-        indicator.textContent = error.message;
-        delete branch.dataset.loaded;
-      }
+
+  const columns = [
+    ["Mode", "Maj means major (C in the filename). Min means minor (A in the filename)."],
+    ["Sub", "Number of notes in the subject, the tune the voices imitate."],
+    ["CS", "Number of notes in the first countersubject, the line accompanying the subject. Zero means absent."],
+    ["CS2", "Number of notes in the second countersubject. Zero means absent."],
+    ["Str", "Number of certified direct and mirror stretto offsets. Stretto overlaps entries of the subject."],
+    ["Inv", "Number of certified distances at which the voices can exchange registers. See the details for the distances."],
+    ["Dev", "Number of distinct clean devices in the subject's audition."],
+  ];
+  let rows = [], filters = columns.map(() => ""), sortColumn = 0, sortDirection = 1;
+
+  function tableRows() {
+    const layout = node("table", "");
+    layout.setAttribute("aria-label", "Subject library");
+    const header = layout.createTHead(), titles = header.insertRow(), menus = header.insertRow();
+    const matches = (row, skip = -1) => filters.every((value, i) =>
+      i === skip || value === "" || value === String(row.values[i]));
+    const compare = (a, b) => typeof a === "number" ? a - b : natural(a, b);
+    columns.forEach(([label, description], i) => {
+      const heading = node("th", "");
+      heading.scope = "col";
+      const sorted = i === sortColumn;
+      heading.setAttribute("aria-sort", !sorted ? "none" : sortDirection === 1 ? "ascending" : "descending");
+      const button = node("button", label + (sorted ? sortDirection === 1 ? " ↑" : " ↓" : ""));
+      help(button, description + " Click to sort. Click the same heading again to reverse.");
+      button.onclick = () => {
+        sortDirection = sorted ? -sortDirection : 1;
+        sortColumn = i;
+        tableRows();
+        tree.querySelectorAll("th button")[i].focus();
+      };
+      heading.append(button);
+      titles.append(heading);
+      const menu = node("select", "");
+      menu.setAttribute("aria-label", "Filter " + label);
+      menu.add(new Option("All", ""));
+      const available = [...new Set(rows.filter(row => matches(row, i)).map(row => row.values[i]))].sort(compare);
+      for (const value of available) menu.add(new Option(value, value));
+      menu.value = filters[i];
+      help(menu, description + " Only values compatible with the other filters appear. Choose All to clear this filter.");
+      menu.onchange = () => {
+        filters[i] = menu.value;
+        tableRows();
+        tree.querySelectorAll("select")[i].focus();
+      };
+      const cell = node("td", "");
+      cell.append(menu);
+      menus.append(cell);
     });
-    tree.append(branch);
+    const visible = rows.filter(row => matches(row)).sort((a, b) =>
+      sortDirection * compare(a.values[sortColumn], b.values[sortColumn]) || natural(a.stem, b.stem));
+    const body = layout.createTBody();
+    for (const {frame, stem, values} of visible) {
+      const row = body.insertRow();
+      row.tabIndex = 0;
+      row.setAttribute("aria-pressed", String(current?.identifier.subject_choice?.stem === stem));
+      row.setAttribute("aria-label", "Preview " + stem);
+      help(row, "Open " + stem + " for " + frame.replaceAll("_", " ") + " to see its notes and certified devices. Enter or Space also opens the row.");
+      row.onclick = () => loadDetail(frame, stem, row);
+      row.onkeydown = event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); row.click(); }
+      };
+      for (const value of values) row.append(node("td", value));
+    }
+    get("[data-library-count]").textContent = visible.length + " of " + rows.length + " subjects";
+    tree.replaceChildren(layout);
   }
 
   async function restore(selection) {
     if (!selection) {
       ++pending;
-      active?.setAttribute("aria-pressed", "false");
-      active = null;
+      tree.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
       current = null;
       get("[data-name]").textContent = "Choose a subject";
       get("[data-frame]").textContent = "";
@@ -195,10 +225,11 @@ const subjectBrowser = (() => {
     if (sourcesLoaded) { notes(); return; }
     sourcesLoaded = true;
     try {
-      const {frames} = await requestSubject("frames");
-      tree.replaceChildren();
-      frames.sort(natural).forEach(addFrame);
-      if (!frames.length) tree.append(node("p", "No subject frames are available."));
+      const result = await requestSubject("library");
+      rows = result.rows.map(row => ({...row, values: [
+        row.stem[0] === "C" ? "Maj" : "Min", ...Array.from(row.stem.slice(1, 7), digit => parseInt(digit, 36)),
+      ]}));
+      tableRows();
     } catch (error) {
       sourcesLoaded = false;
       status.textContent = error.message;
@@ -327,6 +358,21 @@ const subjectBrowser = (() => {
     } catch (error) { stop(); status.textContent = error.message; }
   });
 
+  window.addEventListener("DOMContentLoaded", () => {
+    const clear = get("[data-clear-subject-filters]");
+    help(clear, "Reset all seven filters to All while keeping the current sort order.");
+    clear.onclick = () => {
+      filters = columns.map(() => "");
+      if (rows.length) tableRows();
+    };
+    help(play, "Play the selected subject by itself. Click again to stop playback.");
+    help(musicxml, "Write and open the annotated score for this subject and its certified devices.");
+    help(select, "Pin this subject to the Brief. The metre, mode and voice configuration must match.");
+    help(custom, "Import a monophonic MIDI file to preview and validate against the current Brief.");
+    help(get("[data-browse]"), "Choose a single-line MIDI file from another folder.");
+    help(files, "Choose from MIDI files in the imported sources folder.");
+    help(get("[value=open]"), "Validate the selected MIDI against the current Brief.");
+  });
   new ResizeObserver(notes).observe(details);
   return {open, stop, update};
 })();

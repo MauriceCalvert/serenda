@@ -72,7 +72,7 @@ def _resolve(brief: dict) -> ResolvedBrief:
 def _automatic_prize(brief: dict, resolved: ResolvedBrief) -> PrizeOption | None:
     option = next(prize_options(brief=brief, resolved=resolved), None)
     assert option is not None or not draws_prizes(resolved), (
-        "No eligible subject prize. Change the key, metre or subject length, or choose a custom subject."
+        "No eligible library subject. Change the key, metre or subject length, or choose a custom subject."
     )
     return option
 

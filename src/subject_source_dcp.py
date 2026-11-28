@@ -46,6 +46,7 @@ from common.constants import HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO, WEAVE_LINE
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from subject_generator.subject_dcp_frame import (
     PRIZES_MANIFEST, frame_dirname, library_root)
+from subject_generator.subject_dcp_flat_library import flat_subject
 from subject_source_dcp_pinned import pinned_rows
 from subject_source_dcp_select import _select_row
 
@@ -80,6 +81,17 @@ def pair_from_subject(subject: Subject) -> GeneratedSubjectPair:
         cs1_transform="solo", gesture=subject.gesture,
         subject_alteration=alt, cs1_alteration=alt, subject_sounding=snd,
     )
+
+
+def _flat_pair(flat: tuple[str, dict, dict], *, brief: ResolvedBrief,
+               frame_dir: str) -> GeneratedSubjectPair:
+    from subject_generator.subject_dcp_render import pair_from_survivor
+    name, frame, row = flat
+    assert name == frame_dir and row["home_mode"] == brief.mode, "The pinned subject needs its own frame and mode."
+    selected = _select_row(manifest={"frame": frame, "subjects": [row]}, brief=brief, frame_dir=frame_dir,
+                           manifest_path=library_root("committed").with_suffix(".yaml"), pinned=[])
+    pair, _ = pair_from_survivor(selected, frame)
+    return dataclasses.replace(pair, home_key=brief.home_key, source_stem=row["stem"])
 
 
 class DcpSubjectSource:
@@ -147,6 +159,9 @@ class DcpSubjectSource:
             harmonic_rhythm=brief.harmonic_rhythm, voice_count=min(brief.thematic_voices, WEAVE_LINE_COUNT),
             invertible=brief.invertible,
         )
+        if self._root is None and brief.subject_library == "committed":
+            if (flat := flat_subject(brief.subject_stem)) is not None:
+                return _flat_pair(flat, brief=brief, frame_dir=frame_dir)
         # WHICH library the pin reads (operator ruling 2026-09-19): the swept `committed` tree by
         # default, or the pin-only `imported` tree of subjects read from the operator's own `.mid`
         # (tools/dcp_subject_import.py). A NAME is resolved to a root, never joined as a path.

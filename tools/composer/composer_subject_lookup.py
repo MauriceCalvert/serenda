@@ -1,6 +1,6 @@
 """Find an explicitly named library subject inside the Brief's frame family."""
 
-from composer_subject_library import entries, library_frames, manifest
+from composer_subject_library import entries, flat_entries, library_frames, manifest
 
 
 def lookup_subject(name: object, *, frame: str) -> dict[str, str]:
@@ -8,7 +8,8 @@ def lookup_subject(name: object, *, frame: str) -> dict[str, str]:
     assert isinstance(name, str) and name.strip(), "Paste a subject name from the library."
     wanted = name.strip().casefold()
     metre, _, signature = frame.split("_", 2)
-    matches = [
+    matches = [row for row in flat_entries() if row["stem"].casefold() == wanted
+               and row["frame"].split("_", 2)[::2] == [metre, signature]] or [
         {"frame": candidate, "stem": stem}
         for candidate in library_frames()
         if candidate.split("_", 2)[::2] == [metre, signature]

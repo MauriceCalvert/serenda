@@ -9,6 +9,8 @@ from common.yaml_cache import read_yaml
 from subject_generator.subject_checker_pitch import line_midi
 from subject_generator.subject_dcp_frame import IMPORTED_ROOT, LIBRARY_ROOT, PRIZES_MANIFEST
 
+from subject_generator.subject_dcp_flat_library import flat_entries, flat_subject
+
 SOURCE_DIRECTORY = IMPORTED_ROOT / "_sources"
 MAX_MIDI_BYTES = 128 * 1024
 _PREVIEW_REGISTER = (60, 79)
@@ -36,6 +38,10 @@ def entries(data: dict) -> dict[str, tuple[str, dict]]:
 
 
 def find_subject(frame: object, stem: object) -> tuple[dict, str, dict]:
+    if (flat := flat_subject(stem)) is not None:
+        name, header, row = flat
+        assert frame == name, "The subject is in a different frame."
+        return header, "", row
     data = manifest(frame)
     item = entries(data).get(stem) if isinstance(stem, str) else None
     assert item is not None, "Choose a subject from this frame."

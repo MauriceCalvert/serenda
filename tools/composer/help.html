@@ -157,18 +157,18 @@
 
   <section id="subject-tab-guide">
     <h2>Subject tab</h2>
-    <p>A <strong>subject</strong> is the short tune that the voices take turns playing and developing. You can let Composer choose one automatically, or use this tab to hear and choose one yourself.</p>
-    <ol>
-      <li>Choose a genre such as <strong>Invention</strong>, then open the <strong>Subject</strong> tab. In the library on the left, open a group that matches your <strong>Time signature</strong> and <strong>Voices</strong> settings. A label like <strong>4/4 &middot; 1 bar &middot; 2 voices</strong> means a one-bar subject for a piece in 4/4 with two musical parts.</li>
-      <li>Open <strong>Prizes</strong> or <strong>Listed subjects</strong>, then click a name. Click <strong>Play</strong> in the Subject tab to hear the short tune by itself. You can listen to several before choosing.</li>
-      <li>Click <strong>Select</strong> to use that subject in your next composition. Composer checks whether it fits the Brief and puts its name in the Subject field. Click <strong>Compose</strong> to hear it developed into a piece. Clear the Subject field to let Composer choose automatically again.</li>
-    </ol>
-    <p>The details are optional. <strong>Pitch</strong> and <strong>Duration</strong> show the notes and how long each lasts. A <strong>countersubject</strong> is a second tune that can accompany the subject. <strong>Invertible at</strong> tells you when those two tunes can trade upper and lower positions. <strong>Stretto</strong> means a voice can start the subject before another voice finishes it. <strong>Mirror</strong> uses a version whose melodic steps go in the opposite direction.</p>
-    <h3>Listed subjects, prizes, and Intricacy</h3>
-    <p><strong>Listed subjects</strong> are regular library entries. They can support some of the techniques shown in the details. <strong>Prizes</strong> have passed four checks. They can trade places with a countersubject at the tenth and twelfth, and they support both self-stretto (overlapping copies of the tune) and mirror stretto (overlapping the tune with its inverted version).</p>
-    <p><strong>Intricacy</strong> describes which techniques an automatically chosen subject must support. <strong>Ordinary</strong> adds no technique requirement. <strong>Rich</strong> requires the two ways of trading places, <strong>Tour de force</strong> also requires self-stretto, and <strong>Grail</strong> adds mirror stretto.</p>
-    <p>In Composer, all four of those automatic settings draw from <strong>Prizes</strong>, so the chosen subject may support more techniques than the setting asks for. <strong>Solo</strong> generates a fresh tune without a certified countersubject. To use a regular library entry, choose it under <strong>Listed subjects</strong> and click <strong>Select</strong>. A compatible selection takes precedence over automatic choice.</p>
-    <p>To try your own melody, click <strong>Custom</strong> and open a single-line <code>.mid</code> file with one note at a time. <strong>Browse elsewhere</strong> lets you pick a file outside the folder shown. When the file passes validation, you can <strong>Play</strong> to listen to it and then click <strong>Select</strong> to use it.</p>
+    <p>The subject is the tune the voices imitate. Open a row in the library to see the tune, its metre and length, and the counterpoint it supports.</p>
+    <dl>
+      <dt>Mode</dt><dd>Maj is major and Min is minor.</dd>
+      <dt>Sub, CS, CS2</dt><dd>Number of notes in the subject and its first and second countersubjects. Zero means the line is absent.</dd>
+      <dt>Str</dt><dd>Count of certified direct and mirror stretto delays. A stretto overlaps two entries of the subject. A mirror entry reverses its melodic direction.</dd>
+      <dt>Inv</dt><dd>Count of certified distances at which the voices can trade upper and lower positions. The details list the distances.</dd>
+      <dt>Dev</dt><dd>Number of distinct clean devices counted in the audition.</dd>
+    </dl>
+    <p>Click a heading to sort by that column and click it again to reverse. The dropdowns below the headings show only values compatible with your other filters. Choose <strong>All</strong> to clear one filter or <strong>Clear filters</strong> to clear all seven. Hover over or focus a control to see its help popup.</p>
+    <p>The filename stores the seven displayed fields followed by a sequence number. Counts appear in decimal. For example, <code>AB8023L1</code> describes a minor subject with 11 notes, an 8-note CS, no CS2, 2 strettos, 3 inversion distances and 21 devices. The final <code>1</code> is the sequence.</p>
+    <p><strong>Play</strong> plays the subject by itself. <strong>MusicXML</strong> opens its annotated demonstration. <strong>Select</strong> pins the subject if it fits the Brief's mode, metre and scoring. Clear the Subject field to return to automatic selection.</p>
+    <p><strong>Custom</strong> validates a single-line MIDI against the Brief. Choose a file from the displayed folder or use <strong>Browse elsewhere</strong>. After validation, preview it with <strong>Play</strong> and pin it with <strong>Select</strong>.</p>
   </section>
 </main>
 <script>
