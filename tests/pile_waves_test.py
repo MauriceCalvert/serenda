@@ -21,7 +21,7 @@ from common.constants import MIN_EPISODE_BARS
 from common.domain import Combination, ExhibitionLedger
 from common.testing.dto_builders import a_brief, a_pair
 from planner.development_cells import TradeCell, lead_cell, pile_size_for, trade_cells
-from planner.development_draw import pile_opener
+from planner.development_draw import pile_opener, spaced_pile_opener
 from planner.development_links import LinkDraw
 from planner.development_tiler import SegmentLayout
 from counterpoint.stretto_tail import lead_line_with_continuation
@@ -162,6 +162,16 @@ def check_the_opener_pays_an_episode_per_wave() -> None:
     for bad in ((), (3, 0)):
         with pytest.raises(AssertionError, match="every wave holds at least one entry"):
             pile_opener(waves=bad, entry_bars=1)
+
+
+def check_the_opener_reserves_room_for_a_w1_gap_break() -> None:
+    """Three floor gaps would exceed the inventions bound if the last wave stands alone."""
+    waves: tuple[int, ...] = (2, 1, 1)
+    assert spaced_pile_opener(waves=waves, entry_bars=1, slice_name="inventions") == (
+        pile_opener(waves=waves, entry_bars=1) + 1)
+    waves = (2, 1, 2)
+    assert spaced_pile_opener(waves=waves, entry_bars=1, slice_name="inventions") == (
+        pile_opener(waves=waves, entry_bars=1))
 
 
 def check_a_waved_pile_closes_each_wave_on_a_floor_episode() -> None:

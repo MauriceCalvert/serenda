@@ -64,6 +64,27 @@ def equal_gap_run(
     return w1, journey
 
 
+def pile_spacing_reserve(
+    *, waves: tuple[int, ...], entry_bars: int, floor: int, slice_name: str,
+) -> int:
+    """Extra bars that let the final wave's episode break a forced equal-gap run.
+
+    Within each wave, entries abut. Between waves, the episode is fixed at the
+    floor. The last episode can vary, so reserve enough room for its gap to
+    differ from the preceding wave gaps by more than the ruler's tolerance.
+    """
+    if len(waves) == 1:
+        return 0
+    floor_gap: Fraction = Fraction(entry_bars + floor, entry_bars)
+    gaps: list[Fraction] = [
+        gap for entries in waves for gap in (*([Fraction(1)] * (entries - 1)), floor_gap)
+    ]
+    bound: int = bach_bound(slice_name=slice_name)
+    if equal_gap_run(gaps_sl=gaps)[0] <= bound or equal_gap_run(gaps_sl=gaps[:-1])[0] > bound:
+        return 0
+    return int(EQUAL_GAP_TOLERANCE * entry_bars) + 1
+
+
 def forced_gaps(
     *, bars: Sequence[int], area_starts: Sequence[int], area_lengths: Sequence[int],
     arrivals: Sequence[int], minimum: int,

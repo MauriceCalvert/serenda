@@ -9,10 +9,11 @@ The rule: the journey reserves, for EACH key area, exactly what the development 
     CARRIED interior cadence that resolves at the next arrival minus one. The tiler tiles around
     those cadence bars, so an area that did not pay for them is an area no block fits in.
   * The FAR POINT's area opens on the pile the exhibition ledger owes there
-    (`development_draw.pile_opener`), which is longer than `minimum` by one entry per piled
+    (`development_draw.spaced_pile_opener`), which is longer than `minimum` by one entry per piled
     combination, and by an episode for every extra WAVE the pile breaks into when its strettos
     cannot run back to back (`planner.pile_waves`, operator ruling 2026-09-28). The cadence bar is
-    still the cadence's, so the pile's excess is ON TOP of the
+    still the cadence's. The last wave also gets room for a longer episode if
+    another floor-length gap would exceed W1. The pile's excess is ON TOP of the
     uniform area, never in competition with it (the O3 fix, 2026-09-23: sinfonia C/1's 21-bar body
     sat on the uniform floor, its Em far point got 3 bars against a 4-bar pile opener, and all 64
     walks were refused).
@@ -38,7 +39,7 @@ from common.constants import CADENCE_TEMPLATES_PATH, DOMINANT_PREP_BARS_FINAL, M
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from cadence.cadence_interior_span import interior_arrival_bars
 from composition_model.woven import is_woven
-from planner.development_draw import pile_opener
+from planner.development_draw import spaced_pile_opener
 from planner.development_grammar import development_grammar
 from planner.development_panels import load_panel_corpus, shortest_sequence_panel
 from planner.development_stations import far_point_index
@@ -100,7 +101,7 @@ def _panel_room(
 
 def _pile_extra(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, entry_bars: int) -> int:
     """What the far point's opening ground needs past `minimum`: one entry per combination the
-    ledger piles there and an episode per extra wave (`pile_waves`), and 0 when it piles none."""
+    ledger piles there and any W1 spacing reserve in addition to an episode per extra wave (`pile_waves`), and 0 when it piles none."""
     assert pair is not None, (
         f"the {'-'.join(brief.subject_key_path)} journey has a far point, and the imitative "
         f"reservation sizes its area by the pile the pair's certified strettos owe there, so it "
@@ -108,4 +109,6 @@ def _pile_extra(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, entr
     waves: tuple[int, ...] = pile_waves(
         ledger=ledger_for(brief=brief, pair=pair), pair=pair, entry_bars=entry_bars,
         woven=is_woven(brief=brief, pair=pair))
-    return pile_opener(waves=waves, entry_bars=entry_bars) - (entry_bars + MIN_EPISODE_BARS)
+    opener: int = spaced_pile_opener(
+        waves=waves, entry_bars=entry_bars, slice_name=brief.device_grammar)
+    return opener - (entry_bars + MIN_EPISODE_BARS)

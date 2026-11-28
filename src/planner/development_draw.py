@@ -45,7 +45,7 @@ from planner.development_grammar import bars_of_grammar, development_grammar
 from planner.development_ground import realise
 from planner.development_links import LinkDraw, draw_links
 from planner.development_panels import PanelCorpus, draw_panel_bars, load_panel_corpus
-from planner.development_ruler import bach_bound, equal_gap_run, forced_gaps
+from planner.development_ruler import bach_bound, equal_gap_run, forced_gaps, pile_spacing_reserve
 from planner.development_spread import panel_caps
 from planner.development_layout_fit import fit_walk, prefix_fit
 from planner.development_stations import far_point_bar
@@ -81,18 +81,20 @@ def pile_opener(*, waves: tuple[int, ...], entry_bars: int) -> int:
     """The bars the far point's OPENING GROUND needs: the pile the ledger owes, in its WAVES
     (`planner.pile_waves`) -- each wave's entries, one per `entry_bars`, abutting, then the
     shortest renderable episode -- so a pile that breaks into bursts pays for the episode between
-    them (operator ruling 2026-09-28). One wave is the pile as it always was.
+    them (operator ruling 2026-09-28). `spaced_pile_opener` adds the W1 spacing reserve.
 
     When the ledger owes no pile (`waves == (1,)`) this is exactly `minimum`, a statement and an
-    episode, which every other key area opens with. ONE statement of what the fit check
-    (`development_tiler.lay_out`) and the spread (`development_spread.panel_caps`) demand of the far
-    point's area, read by this draw, its refusal and the journey's reservation
-    (`composition_model.imitative_reservation`), so the length the body is floored at and the
-    length the draw then demands cannot disagree."""
+    episode, which every other key area opens with."""
     assert waves and all(entries >= 1 for entries in waves), (
         f"pile waves {waves}: every wave holds at least one entry, and no pile is the arrival "
         f"alone, (1,) -- `pile_waves.pile_waves` builds them")
     return sum(waves) * entry_bars + len(waves) * MIN_EPISODE_BARS
+
+
+def spaced_pile_opener(*, waves: tuple[int, ...], entry_bars: int, slice_name: str) -> int:
+    """Physical room for the pile plus any space needed to vary its final gap under W1."""
+    return pile_opener(waves=waves, entry_bars=entry_bars) + pile_spacing_reserve(
+        waves=waves, entry_bars=entry_bars, floor=MIN_EPISODE_BARS, slice_name=slice_name)
 
 
 def draw_development(
@@ -149,7 +151,8 @@ def _attempt(
     """One draw: the accepted development, or the name of the condition it failed."""
     walk_rng, span_rng, link_rng = streams
     minimum: int = entry_bars + MIN_EPISODE_BARS
-    opener: int = pile_opener(waves=waves, entry_bars=entry_bars)
+    opener: int = spaced_pile_opener(
+        waves=waves, entry_bars=entry_bars, slice_name=brief.device_grammar)
     fits = prefix_fit(segments=segments, corpus=corpus, entry_bars=entry_bars,
                       floor=MIN_EPISODE_BARS, far_point=far_point, opener=opener)
     if exchanges := len(ledger.exchanges()):
@@ -223,9 +226,10 @@ def _refusal(
     minimum: int = entry_bars + MIN_EPISODE_BARS
     pile_floor: int = ledger.pile_floor()
     pile: str = (
-        f"the far point's opening ground needs {pile_opener(waves=waves, entry_bars=entry_bars)} "
+        f"the far point's opening ground needs "
+        f"{spaced_pile_opener(waves=waves, entry_bars=entry_bars, slice_name=brief.device_grammar)} "
         f"bars (the {pile_floor}-entry pile the ledger owes, in waves {list(waves)}, and an "
-        f"episode after each wave)" if pile_floor > 1 else
+        f"episode after each wave with room for W1 spacing)" if pile_floor > 1 else
         "the ledger owes no pile at the far point")
     return (
         f"{WALK_ATTEMPTS_MAX} draws of the {brief.device_grammar} walk over the development's key "
