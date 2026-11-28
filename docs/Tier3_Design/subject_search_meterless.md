@@ -133,8 +133,9 @@ arrivals. Use `--once` to process the current files and exit, or Ctrl+C to stop.
 
 ## Reading the sweep log
 
-Stage 2 logs each rejected pair by subject receipt ID and its 1-based pair
-number. The frame summary and campaign totals for frames with matching filters report how many pairs pass each check on its own,
+Stage 2 logs one line per accepted subject after writing its MIDI and receipt.
+Per-pair rejection reasons are saved in the receipt. The frame summary and campaign
+totals for frames with matching filters report how many pairs pass each check on its own,
 among the pairs that could be evaluated for that check. The cumulative column
 shows how many pass that check and every preceding check in the printed order.
 Early certification failures leave later checks unevaluated.

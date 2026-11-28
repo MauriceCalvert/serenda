@@ -15,13 +15,6 @@ PAIR_DIATONIC: str = "pair_diatonic"
 CS2_PITCH_VARIETY: str = "cs2_pitch_variety"
 
 
-def log_rejections(stem: str, rows: Iterable[dict[str, bool]]) -> None:
-    for index, checks in enumerate(rows, start=1):
-        rejected = [name for name, passed in checks.items() if not passed]
-        if rejected:
-            _logger.info("Stage 2 rejected %s pair %d: %s", stem, index, ", ".join(rejected))
-
-
 def filter_counts(
     order: tuple[str, ...], rows: Iterable[dict[str, bool]],
 ) -> dict[str, dict[str, int]]:

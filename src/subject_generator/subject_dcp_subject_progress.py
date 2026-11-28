@@ -14,7 +14,7 @@ from midi.subject_sweep_register import subject_solo_events
 from midi.subject_writer_midi import write_event_midi
 from subject_generator.subject_dcp_accent import pair_accent_cost
 from subject_generator.subject_dcp_complex import PairDraw
-from subject_generator.subject_dcp_filter_report import PAIR_FILTER_RESULTS, log_rejections
+from subject_generator.subject_dcp_filter_report import PAIR_FILTER_RESULTS
 from subject_generator.subject_dcp_report_survivor import emit_survivor
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
@@ -75,6 +75,8 @@ def _write_receipt(*, subject: Subject, path: Path, picked: list[DcpSubjectResul
         staged = scratch / receipt.name
         staged.write_text("\n".join(lines) + "\n", encoding="utf-8")
         staged.replace(receipt)
+    if picked or solo:
+        _logger.info("Accepted %s (%d combinations)", stem, len(seen))
 
 
 def _receipt_path(path: Path, stem: str) -> Path:
@@ -84,14 +86,12 @@ def _receipt_path(path: Path, stem: str) -> Path:
 
 def _evaluate_draw(
     pairs: list[GeneratedSubjectPair], *, accept: Callable[..., list[DcpSubjectResult]],
-    start: int, stem: str, diagnose: bool,
+    start: int, diagnose: bool,
 ) -> tuple[list[DcpSubjectResult], list[dict[str, bool]] | None]:
     if not diagnose:
         return accept(pairs, start=start), None
     diagnostics: list[dict[str, bool]] = []
-    accepted = accept(pairs, start=start, diagnostics=diagnostics)
-    log_rejections(stem, diagnostics)
-    return accepted, diagnostics
+    return accept(pairs, start=start, diagnostics=diagnostics), diagnostics
 
 
 def run_subject_draws(
@@ -117,7 +117,7 @@ def run_subject_draws(
                 continue
             pairs: list[GeneratedSubjectPair] = draw()
             accepted, diagnostics = _evaluate_draw(
-                pairs, accept=accept, start=pair_count, stem=stem, diagnose=diagnose)
+                pairs, accept=accept, start=pair_count, diagnose=diagnose)
             _write_receipt(subject=subject, path=path, picked=accepted, pairs=len(pairs), tempo=tempo,
                            context=context, solo=solo, diagnostics=diagnostics)
             pair_count += len(pairs)

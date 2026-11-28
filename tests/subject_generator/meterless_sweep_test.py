@@ -202,7 +202,10 @@ def _subject_and_result() -> tuple[Subject, DcpSubjectResult]:
                                      stretto_offsets=(), richness=0.0, skeleton=("I", "V"))
 
 
-def check_success_is_durable_before_next_draw_and_resume_skips_it(tmp_path: Path) -> None:
+def check_success_is_durable_before_next_draw_and_resume_skips_it(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO", logger="dcp_subject_search")
     subject, result = _subject_and_result()
     next_subject = replace(subject, home_key="Am")
     stem = candidate_stem(subject)
@@ -229,6 +232,8 @@ def check_success_is_durable_before_next_draw_and_resume_skips_it(tmp_path: Path
         raise AssertionError("completed subject solved twice")
 
     assert run_subject_draws(draws=iter(((subject, must_skip), (next_subject, must_skip))), **kwargs) == (1, 1)
+    assert [line for line in caplog.messages if line.startswith("Accepted ")] == [
+        f"Accepted {stem} (1 combinations)"]
 
 
 def check_failed_draw_does_not_stop_other_subjects(tmp_path: Path) -> None:

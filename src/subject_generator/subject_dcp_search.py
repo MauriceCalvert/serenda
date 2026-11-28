@@ -278,18 +278,6 @@ def evaluate_pair(
     # strettos against BOTH. Measured here so the prize gate and the joint-quality
     # rank see it, not just the demo writer.
     inv_offsets: list[OffsetResult] = inversion_stretto_offsets(pair=pair)
-    # Only announce the noteworthy survivors (invertible beyond the octave) at
-    # INFO -- octave-only double counterpoint is the baseline and would flood
-    # the console; it is still kept and counted, logged at DEBUG.
-    beyond_octave: tuple[int, ...] = tuple(
-        d for d in certification.certified_distances if d != 7
-    )
-    level: int = logging.INFO if beyond_octave else logging.DEBUG
-    _logger.log(
-        level, "seed %d: DCP survivor %s invertible@%s%s",
-        seed, pair.subject_degrees, list(certification.certified_distances),
-        f" ({len(offsets)} stretto)" if offsets else "",
-    )
     # Stamp the viable direct-stretto delays onto the PAIR as (offset, overlap, quality)
     # triples -- the same shape pair_from_survivor rebuilds from the manifest -- so a LIVE
     # sweep pair carries them too. Without this the demo of a streamed/top-N (live) pair
