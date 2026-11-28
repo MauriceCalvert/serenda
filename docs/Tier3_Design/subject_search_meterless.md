@@ -193,7 +193,8 @@ prepared export in the committed subject library.
 more runs, with the `.audition` claims the watcher leaves beside them, and writes ONE `subjects.yaml` (default
 `data\counterpoint\subjects.yaml`, atomically, whole). A subject without a clean audition is left out; one found
 by two runs is kept once, the later run winning. Each subject is one entry whatever frame it came from: `id` (the
-audition's eight-character name with a sequence unique in the file), `audition` (its own file name), `stem`, `key`,
+audition's seven fixed digits and a six-digit suffix of the subject's own hash, so an id never changes when
+other subjects come and go), `audition` (its own file name), `stem`, `key`,
 `opening_degree`, `metre`, `bars`, `devices`, `line` (the subject's degrees, durations, pitch levels, alteration
 when any, head and spin note counts) and `combinations` (the receipt's kept combinations, best first, the subject
 fields lifted into `line`). The per-frame library under `data\counterpoint\subjects` is untouched, and nothing

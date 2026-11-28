@@ -4,7 +4,9 @@ A subject is accepted when its receipt (`<run>/<frame>/candidates/candidate_*.ya
 the watcher found a clean audition for it (the `.audition` claim beside the receipt, which names the audition file).
 Each accepted subject becomes ONE entry, whatever frame it came from:
 
-    id             the audition's name MQRSTUDV (subject_dcp_audition_name) with a sequence unique in the FILE
+    id             the audition's seven fixed digits MQRSTUD (subject_dcp_audition_name) and a six-digit base-36
+                   suffix of the subject's own hash: a function of the subject alone, so an id never changes
+                   when other subjects come and go, and a rerun's diff holds only what really changed
     audition       the audition file's own name in its run, for finding the MIDI
     stem, key, opening_degree, metre, bars, devices
     line           the subject: degrees, durations, pitch_levels, alteration (when any), head_notes, spin_notes
@@ -25,6 +27,7 @@ _LIFTED: dict[str, str] = {"subject_degrees": "degrees", "subject_durations": "d
                            "subject_pitch_levels": "pitch_levels", "subject_alteration": "alteration",
                            "kopfmotiv_notes": "head_notes", "fortspinnung_notes": "spin_notes"}
 _DIGITS: str = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+_SUFFIX_DIGITS: int = 6                       # 36**6 values: two subjects sharing one by chance is a refusal, not a repair
 
 
 def _name_of(claim: Path) -> str:
@@ -49,6 +52,11 @@ def _entry(receipt: Path, *, frame: dict, audition: str, rows: list[dict]) -> di
             "combinations": [{k: v for k, v in row.items() if k not in _LIFTED} for row in rows]}
 
 
+def _suffix(stem: str) -> str:
+    """Six base-36 digits from the hash a stem ends in (`candidate_<key>_d<opening>_<sha256>`)."""
+    return base36(int(stem.rsplit("_", 1)[1], 16) % 36 ** _SUFFIX_DIGITS).rjust(_SUFFIX_DIGITS, "0")
+
+
 def collect_run(run: Path, *, min_devices: int = 0) -> list[dict]:
     """The accepted subjects of one run, with at least *min_devices* clean devices, in receipt order."""
     records = sorted(run.glob(f"*/{SWEEP_RECORD}"))
@@ -69,13 +77,13 @@ def collect_run(run: Path, *, min_devices: int = 0) -> list[dict]:
 
 def subjects_file(runs: list[Path], *, min_devices: int = 0) -> dict:
     """The one file's content for *runs*: each subject once (a later run replacing an earlier one), ordered by its
-    fixed digits and then its stem, each given an id whose sequence is unique in the file."""
+    id: the fixed digits of its audition name and a suffix of its own hash, so no id depends on another subject."""
     by_stem = {entry["stem"]: entry for run in runs for entry in collect_run(run, min_devices=min_devices)}
-    ordered = sorted(by_stem.values(), key=lambda entry: (entry["id"], entry["stem"]))
-    taken: dict[str, int] = {}
-    for entry in ordered:
-        taken[entry["id"]] = taken.get(entry["id"], 0) + 1
-        entry["id"] = f"{entry['id']}{base36(taken[entry['id']])}"
+    for entry in by_stem.values():
+        entry["id"] += _suffix(entry["stem"])
+    ordered = sorted(by_stem.values(), key=lambda entry: entry["id"])
+    assert len({entry["id"] for entry in ordered}) == len(ordered), (
+        f"two subjects share an id: widen _SUFFIX_DIGITS (now {_SUFFIX_DIGITS}) in {__name__}")
     return {"version": SUBJECTS_VERSION, "sources": [str(run) for run in runs], "subject_count": len(ordered),
             "subjects": ordered}
 
