@@ -26,6 +26,9 @@ from planner.key_planner_journey_shape import HISTORICAL_SHAPE, JourneyShape, ba
 # canonical.db, 15 inventions (operator 2026-08-21): non-home-mode bar fraction
 # MAX 0.44, median 0.238. The home mode leads; excursions cap at Bach's ceiling.
 MODE_EXCURSION_BAR_FRACTION_MAX: float = 0.44
+# A MINOR home visits the major only briefly (operator 2026-11-28: "all minor key plans must visit major keys only
+# briefly", a plaintive piece must stay very minor): a tighter ceiling than Bach's, for every genre.
+MINOR_HOME_EXCURSION_BAR_FRACTION_MAX: float = 0.20
 
 # Fractions are scale-free; a long reference length makes the proportional
 # rounding in `base_journey` negligible.
@@ -77,4 +80,5 @@ def keeps_home_mode_dominant(
     fraction: float = non_home_mode_bar_fraction(
         journey_labels=journey_labels, home_mode=home_mode, shape=shape,
     )
-    return fraction <= MODE_EXCURSION_BAR_FRACTION_MAX
+    ceiling: float = MINOR_HOME_EXCURSION_BAR_FRACTION_MAX if home_mode == "minor" else MODE_EXCURSION_BAR_FRACTION_MAX
+    return fraction <= ceiling

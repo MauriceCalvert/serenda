@@ -47,7 +47,9 @@ body_bars_range:     [44, 50]
 # closes. axes.md S7 permits an interior cadence only when it is subtle (elided, light,
 # tonicised-then-spun-through), never a heavy mid-piece halt; it sanctions no particular arrival,
 # the mirror-stretto climax included. The arrivals are made audible by the seam pivot below.
-continuous_flow:     true
+continuous_flow:     false
+# A LIGHT cadence in the middle (operator 2026-11-28): the invention's running comma (#0490), thinned not halted.
+carry_interior_cadence: true
 # Announce each key-area arrival with the elided applied-dominant pivot carried by the running
 # figure (interior-cadence confirmation design): the exchange seats ride the journey's arrivals,
 # and each is now confirmed (leading tone into the new tonic) with no cadence halt -- audible

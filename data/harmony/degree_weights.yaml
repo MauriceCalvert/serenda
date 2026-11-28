@@ -1,0 +1,20 @@
+# Degree-aware cost on the root-motion walk (operator 2026-11-28: a minor piece must sound plaintive and very
+# minor; "major harmony must be avoided"). Consumed by src/planner/harmonic_degree_weights.py, read by the sampler
+# in src/planner/harmonic_grammar_sampler.py.
+#
+# The walk draws a motion CLASS (step / third / fifth) and then a direction, never a degree, so a third from i
+# lands on III or VI at the class's own rate and the minor key ends up a third major triads (30-37% of the slots
+# of a Gm duetto). A weight here multiplies the chance of landing on that degree: it scales the class's weight by
+# the mean of its candidates' weights, then picks within the class by weight. A weight is a COST, never a veto
+# (CLAUDE.md "Out of the rut"): a degree still sounds where no other candidate is reachable.
+#
+# Absent degrees weigh 1.0. Major is untouched (no entry), so every major walk is byte-identical.
+#
+# minor: the three degrees whose diatonic triad is MAJOR -- III, VI and VII (B-flat, E-flat and F in G minor).
+# The dominant (degree 5) is not here: the planner upgrades it to the true major dominant with its leading tone
+# (L010), which is the one major chord a minor key wants. The subdued degrees stay reachable, so an episode
+# still passes through III or VI briefly, as Bach's does.
+minor:
+  3: 0.3
+  6: 0.3
+  7: 0.3

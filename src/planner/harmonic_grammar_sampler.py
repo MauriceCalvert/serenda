@@ -24,6 +24,7 @@ from common.constants_harmonic_grammar import (
     MOTION_REVERSAL_P,
     ROOT_MOTION_TRANSITION,
 )
+from planner.harmonic_degree_weights import choose, mean_weight
 from rng import RngSource
 from theory.grid_harmony import natural_scale_pcs
 
@@ -91,20 +92,21 @@ def _by_class(
 
 
 def _pick_direction(
-    *, cands: list[tuple[int, int]], prev_signed: int | None, cls: str, rng: RngSource,
+    *, cands: list[tuple[int, int]], prev_signed: int | None, cls: str, rng: RngSource, key: str,
 ) -> tuple[int, int]:
     """One candidate from *cands*, honouring the measured reversal preference when this move
     repeats the previous move's class. Where the class is not repeated, or where the scale offers
-    only one direction, the choice is free among what is there."""
+    only one direction, the choice is free among what is there -- by degree weight
+    (`planner.harmonic_degree_weights`: the minor key's major triads are a cost)."""
     if prev_signed is None or motion_class(semitones=prev_signed) != cls:
-        return rng.choice(cands)
+        return choose(cands=cands, key=key, rng=rng)
     reversing: list[tuple[int, int]] = [c for c in cands if c[1] * prev_signed < 0]
     continuing: list[tuple[int, int]] = [c for c in cands if c[1] * prev_signed > 0]
     if not reversing or not continuing:
-        return rng.choice(cands)
+        return choose(cands=cands, key=key, rng=rng)
     ticket: int = rng.randrange(_DRAW_RESOLUTION)
     reverse: bool = ticket < MOTION_REVERSAL_P[cls] * _DRAW_RESOLUTION
-    return rng.choice(reversing if reverse else continuing)
+    return choose(cands=reversing if reverse else continuing, key=key, rng=rng)
 
 
 def _next_degree(
@@ -116,10 +118,13 @@ def _next_degree(
     by_class: dict[str, list[tuple[int, int]]] = _by_class(
         from_pc=from_pc, key=key, avoid=avoid)
     weights: dict[str, float] = ROOT_MOTION_TRANSITION[prev_class]
+    # A class is as likely as its measured weight times the mean weight of the degrees it reaches, so a class that
+    # only reaches a subdued degree (the minor key's III or VI) is itself subdued.
     cls: str = _weighted_pick(
-        options=[(c, weights[c]) for c in MOTION_CLASSES if c in by_class], rng=rng)
+        options=[(c, weights[c] * mean_weight(key=key, degrees=[d for d, _s in by_class[c]]))
+                 for c in MOTION_CLASSES if c in by_class], rng=rng)
     nxt, signed = _pick_direction(
-        cands=by_class[cls], prev_signed=prev_signed, cls=cls, rng=rng)
+        cands=by_class[cls], prev_signed=prev_signed, cls=cls, rng=rng, key=key)
     return nxt, cls, signed
 
 
