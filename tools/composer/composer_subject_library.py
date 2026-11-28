@@ -48,6 +48,16 @@ def find_subject(frame: object, stem: object) -> tuple[dict, str, dict]:
     return data["frame"], *item
 
 
+def adopt_library_frame(data: dict, choice: object) -> tuple[dict, dict]:
+    if not data.get("adopt_frame"):
+        return data, {}
+    assert isinstance(choice, dict), "Choose a subject from the library."
+    frame, _, row = find_subject(choice.get("frame"), choice.get("stem"))
+    key = str(data.get("home_key", "C")).removesuffix("m")
+    adopted = {"metre": frame["metre"]}
+    return {**data, **adopted, "home_key": key + ("m" if row["home_mode"] == "minor" else "")}, adopted
+
+
 def subject_detail(frame: dict, category: str, row: dict) -> dict:
     """One representation for both library and validated imported subjects."""
     minor = row["home_mode"] == "minor"

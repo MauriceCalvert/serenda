@@ -118,7 +118,30 @@ const subjectBrowser = (() => {
     ["Inv", "Number of certified distances at which the voices can exchange registers. See the details for the distances."],
     ["Dev", "Number of distinct clean devices in the subject's audition."],
   ];
+  const librarySettings = "serenda.composer.subject-library";
   let rows = [], filters = columns.map(() => ""), sortColumn = 0, sortDirection = 1;
+
+  function saveLibrarySettings() {
+    localStorage.setItem(librarySettings, JSON.stringify({filters, sortColumn, sortDirection}));
+  }
+
+  function restoreLibrarySettings() {
+    let stored;
+    try { stored = JSON.parse(localStorage.getItem(librarySettings) || "null"); }
+    catch (error) { if (!(error instanceof SyntaxError)) throw error; }
+    if (!stored) return;
+    if (Number.isInteger(stored.sortColumn) && columns[stored.sortColumn]) sortColumn = stored.sortColumn;
+    sortDirection = stored.sortDirection === -1 ? -1 : 1;
+    if (!Array.isArray(stored.filters)) return;
+    let compatible = rows;
+    filters = columns.map((_, i) => {
+      const wanted = stored.filters[i];
+      const found = compatible.filter(row => String(row.values[i]) === wanted);
+      if (!found.length) return "";
+      compatible = found;
+      return wanted;
+    });
+  }
 
   function tableRows() {
     const layout = node("table", "");
@@ -137,6 +160,7 @@ const subjectBrowser = (() => {
       button.onclick = () => {
         sortDirection = sorted ? -sortDirection : 1;
         sortColumn = i;
+        saveLibrarySettings();
         tableRows();
         tree.querySelectorAll("th button")[i].focus();
       };
@@ -151,6 +175,7 @@ const subjectBrowser = (() => {
       help(menu, description + " Only values compatible with the other filters appear. Choose All to clear this filter.");
       menu.onchange = () => {
         filters[i] = menu.value;
+        saveLibrarySettings();
         tableRows();
         tree.querySelectorAll("select")[i].focus();
       };
@@ -229,6 +254,7 @@ const subjectBrowser = (() => {
       rows = result.rows.map(row => ({...row, values: [
         row.stem[0] === "C" ? "Maj" : "Min", ...Array.from(row.stem.slice(1, 7), digit => parseInt(digit, 36)),
       ]}));
+      restoreLibrarySettings();
       tableRows();
     } catch (error) {
       sourcesLoaded = false;
@@ -296,7 +322,7 @@ const subjectBrowser = (() => {
     try {
       const context = subjectBrief();
       const identifier = choice.identifier.subject_choice
-        ? await requestSubject("select", {...context, ...choice.identifier})
+        ? await requestSubject("select", {...context, ...choice.identifier, adopt_frame:true})
         : await requestSubject("select_import", {...context, ...choice.identifier});
       if (briefVersion !== previewVersion || choice !== current) return;
       applySubjectSelection(identifier);
@@ -363,11 +389,12 @@ const subjectBrowser = (() => {
     help(clear, "Reset all seven filters to All while keeping the current sort order.");
     clear.onclick = () => {
       filters = columns.map(() => "");
+      saveLibrarySettings();
       if (rows.length) tableRows();
     };
     help(play, "Play the selected subject by itself. Click again to stop playback.");
     help(musicxml, "Write and open the annotated score for this subject and its certified devices.");
-    help(select, "Pin this subject to the Brief. The metre, mode and voice configuration must match.");
+    help(select, "Pin this subject to the Brief and adopt its metre and mode. The voice configuration must match.");
     help(custom, "Import a monophonic MIDI file to preview and validate against the current Brief.");
     help(get("[data-browse]"), "Choose a single-line MIDI file from another folder.");
     help(files, "Choose from MIDI files in the imported sources folder.");

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from common.domain_brief import ResolvedBrief
 from composer_subject_import import register_subject, registered_subject, subject_frame
-from composer_subject_library import (SOURCE_DIRECTORY, entries, flat_entries, find_subject, library_frames, manifest,
+from composer_subject_library import (SOURCE_DIRECTORY, adopt_library_frame, entries, flat_entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
 from composer_subject_lookup import lookup_subject
 from composer_subject_xml import write_subject_musicxml
@@ -63,10 +63,11 @@ def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBri
         assert point.composition_model == "imitative", "Choose an imitative genre to select a subject."
         choice = lookup_subject(data.get("name"), frame=subject_frame(point))
         data = {**data, "subject_choice": choice}
-    resolved = resolve(with_library_subject_length(data))
     choice = data.get("subject_choice")
+    data, adopted = adopt_library_frame(data, choice)
+    resolved = resolve(with_library_subject_length(data))
     _library_pin(choice, resolved)
-    return {"subject_choice": choice, "filename": choice["stem"], "home_key": resolved.home_key}
+    return {"subject_choice": choice, "filename": choice["stem"], "home_key": resolved.home_key, **adopted}
 
 
 def _imported_row(token: object, uploads: Path) -> tuple[dict, dict]:

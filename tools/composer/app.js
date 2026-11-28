@@ -492,8 +492,13 @@ function subjectBrief() {
   return {...selected(), ...bindingSelection(), home_key:auto ? keyName(defaults.key, defaults.mode) : homeKey(),
     metre:$("metre").value.split("/").map(Number)};
 }
-function applySubjectSelection({home_key, ...selection}) {
-  if (homeKey() === "auto") {
+function applySubjectSelection({home_key, metre, ...selection}) {
+  if (metre) {
+    const label = metre.join("/");
+    if (![...$("metre").options].some(option => option.value === label)) $("metre").add(new Option(label, label));
+    $("metre").value = label;
+  }
+  if (metre || homeKey() === "auto") {
     $("key").value = home_key.replace(/m$/, "");
     $("mode").value = home_key.endsWith("m") ? "minor" : "major";
   }
