@@ -53,7 +53,7 @@ const subjectBrowser = (() => {
   function update() {
     const compatible = defaults?.form === "imitative";
     custom.disabled = busy || loading || !compatible;
-    if (rows.length && briefMetre() !== shownMetre) tableRows();
+    if (rows.length && briefView() !== shownMetre) tableRows();
     select.disabled = busy || loading || checkingMetre || !compatible || !current;
     play.disabled = loading || !current;
     musicxml.disabled = loading || !current;
@@ -126,7 +126,11 @@ const subjectBrowser = (() => {
   let rows = [], filters = columns.map(() => ""), sortColumn = 0, sortDirection = 1, shownMetre = "";
   // A library frame is named for its metre ("4-4_1bar_..."): the list holds only the Brief's time signature.
   const briefMetre = () => document.getElementById("metre").value;
-  const inMetre = row => !/^\d+\/\d+$/.test(briefMetre()) || row.frame.split("_")[0] === briefMetre().replace("/", "-");
+  // The Brief's mode too, once its key is set: a subject of the other mode would change the Mode tweak.
+  const briefMode = () => document.getElementById("key").value === "auto" ? "" : document.getElementById("mode").value;
+  const briefView = () => briefMetre() + "|" + briefMode();
+  const inMetre = row => (!/^\d+\/\d+$/.test(briefMetre()) || row.frame.split("_")[0] === briefMetre().replace("/", "-"))
+    && (briefMode() === "" || row.values[0] === (briefMode() === "minor" ? "Min" : "Maj"));
 
   function saveLibrarySettings() {
     localStorage.setItem(librarySettings, JSON.stringify({filters, sortColumn, sortDirection}));
@@ -154,7 +158,7 @@ const subjectBrowser = (() => {
     const layout = node("table", "");
     layout.setAttribute("aria-label", "Subject library");
     const header = layout.createTHead(), titles = header.insertRow(), menus = header.insertRow();
-    shownMetre = briefMetre();
+    shownMetre = briefView();
     const matches = (row, skip = -1) => inMetre(row) && filters.every((value, i) =>
       i === skip || value === "" || value === String(row.values[i]));
     const compare = (a, b) => typeof a === "number" ? a - b : natural(a, b);
@@ -411,7 +415,7 @@ const subjectBrowser = (() => {
     };
     help(play, "Play the selected subject by itself. Click again to stop playback.");
     help(musicxml, "Write and open the annotated score for this subject and its certified devices.");
-    help(select, "Pin this subject to the Brief and adopt its metre and mode. The voice configuration must match.");
+    help(select, "Pin this subject to the Brief. Its metre and mode match the Brief's, which stay as they are; an automatic key takes the subject's. The voice configuration must match.");
     help(custom, "Import a monophonic MIDI file to preview and validate against the current Brief.");
     help(get("[data-browse]"), "Choose a single-line MIDI file from another folder.");
     help(files, "Choose from MIDI files in the imported sources folder.");

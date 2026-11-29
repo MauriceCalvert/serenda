@@ -382,8 +382,14 @@ function bindingSelection() {
   return {voice_count:Number($("voices").value) || undefined, consort_layout:$("consort_layout").value};
 }
 $("tune").onchange = () => refresh(false, null, bindingSelection());
-$("seed").onchange = () => refresh(false, null, $("variant").value === "auto" ? {consort:""} : bindingSelection());
-async function refreshSubject({keepCustom = false, preferredMetre = $("metre").value} = {}) {
+// A new seed redraws the seed-dependent defaults but never the tweaks: the current settings are restored over them.
+// An auto variant still redraws its consort from the seed. The pin is cleared as before.
+$("seed").onchange = () => {
+  const saved = Object.fromEntries(settingsFields.map(id => [id, controls[id].type === "checkbox" ? controls[id].checked : controls[id].value]));
+  if ($("variant").value === "auto") saved.consort = "";
+  return refresh(false, saved);
+};
+async function refreshSubject({keepCustom = false, preferredMetre = $("metre").value, followTempo = true} = {}) {
   const version = ++previewVersion;
   const data = {...selected(),...bindingSelection(),tune:$("tune").value,home_key:homeKey(),
     intricacy:$("intricacy").value};
@@ -404,7 +410,7 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
       $("mode").value = result.mode;
       defaults = {...defaults, key:result.key, mode:result.mode};
     }
-    if (defaults && Number($("tempo").value) === defaults.tempo) $("tempo").value = result.tempo;
+    if (defaults && followTempo && Number($("tempo").value) === defaults.tempo) $("tempo").value = result.tempo;
     if (defaults) defaults = {...defaults, tempo:result.tempo, metre};
     showSubjectInTextbox(options, result);
     if (preferredMetre && metre && metre !== preferredMetre) message("Time signature " + preferredMetre + " is unavailable for these settings. Switched to " + metre + ".");
@@ -472,7 +478,7 @@ subject.addEventListener("input", () => {
 async function validateSubjectName() {
   if (subject.disabled) return;
   const name = subject.value.trim();
-  if (!name) { await refreshSubject(); return; }
+  if (!name) { await refreshSubject({followTempo:false}); return; }
   const edit = ++subjectEditVersion, briefVersion = previewVersion;
   subjectDraft = true;
   update();
@@ -500,7 +506,9 @@ function applySubjectSelection({home_key, metre, ...selection}) {
     if (![...$("metre").options].some(option => option.value === label)) $("metre").add(new Option(label, label));
     $("metre").value = label;
   }
-  if (metre || homeKey() === "auto") {
+  // A subject never changes the Key or Mode tweaks (the library list shows only subjects in the Brief's mode); only an
+  // automatic key takes the subject's.
+  if (homeKey() === "auto") {
     $("key").value = home_key.replace(/m$/, "");
     $("mode").value = home_key.endsWith("m") ? "minor" : "major";
   }
