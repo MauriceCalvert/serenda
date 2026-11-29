@@ -132,6 +132,18 @@ def book_preamble(*, title: str, composer: str, instrument: str) -> list[str]:
         "      \\fromproperty #'header:composer",
         "    }",
         "  }",
+        # The running head of pages 2 and on is the PIECE title, not LilyPond's default (the instrument, which is the
+        # consort), with the page number at the outer edge (operator 2026-11-29).
+        "  oddHeaderMarkup = \\markup \\fill-line {",
+        "    \"\"",
+        "    \\unless \\on-first-page-of-part \\fromproperty #'header:title",
+        "    \\if \\should-print-page-number \\fromproperty #'page:page-number-string",
+        "  }",
+        "  evenHeaderMarkup = \\markup \\fill-line {",
+        "    \\if \\should-print-page-number \\fromproperty #'page:page-number-string",
+        "    \\unless \\on-first-page-of-part \\fromproperty #'header:title",
+        "    \"\"",
+        "  }",
         "}",
         "",
     ]

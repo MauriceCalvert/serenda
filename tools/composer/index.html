@@ -34,7 +34,7 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 [hidden]{display:none!important}:focus-visible{outline:2px solid #39775c;outline-offset:2px}
 #subject-panel{padding:0;overflow:hidden}.subject-layout{display:grid;grid-template-columns:max-content minmax(0,1fr);height:100%;min-height:0}
 .subject-library{max-width:62vw;display:flex;flex-direction:column;border-right:1px solid #d7d9ca;background:#fbfaf1;padding:16px;min-width:0;min-height:0}
-.subject-library [data-tree]{min-height:0;overflow:auto}.subject-library table{width:max-content;font-variant-numeric:tabular-nums}
+.subject-library [data-tree]{min-height:0;overflow:auto}.subject-library thead{position:sticky;top:0;z-index:2;background:#fbfaf1;box-shadow:0 1px #d7d9ca}.subject-library table{width:max-content;font-variant-numeric:tabular-nums}
 #subject-panel .subject-library :is(th,td){padding:5px 2px;text-align:center}
 .subject-library select{width:100%;min-width:0}.subject-library th button{text-align:center;white-space:nowrap;padding-inline:1px}
 .subject-library tbody tr{cursor:pointer}.subject-library tbody tr:hover{background:#edf2e6}
