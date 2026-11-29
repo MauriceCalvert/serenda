@@ -126,14 +126,18 @@ def build_page(*, publish_dir: Path, template: str, vocabulary: dict | None = No
             .replace(TUNES_MARKER, "\n".join(_row(b, vocabulary) for b in tunes)))
 
 
-def main() -> int:
+def write_pages(publish_dir: Path = PUBLISH_DIR) -> None:
     for template, page, words in PAGES:
         vocabulary: object = None if words is None else yaml.safe_load((PAGE_DIR / words).read_text(encoding="utf-8"))
         assert vocabulary is None or isinstance(vocabulary, dict), f"{PAGE_DIR / str(words)} is not a YAML mapping"
-        out: Path = PUBLISH_DIR / page
-        out.write_text(build_page(publish_dir=PUBLISH_DIR, template=(PAGE_DIR / template).read_text(encoding="utf-8"),
+        out: Path = publish_dir / page
+        out.write_text(build_page(publish_dir=publish_dir, template=(PAGE_DIR / template).read_text(encoding="utf-8"),
                                   vocabulary=vocabulary), encoding="utf-8")
         print(f"wrote {out}")
+
+
+def main() -> int:
+    write_pages()
     return 0
 
 

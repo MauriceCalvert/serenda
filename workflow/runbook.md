@@ -703,6 +703,13 @@ and FLAC are re-humanised at the publish condition (0.4).
   (D015). Warnings do not gate.
 - `publish/` is gitignored but for each bundle's `.brief` (operator 2026-11-16): the brief republishes the piece,
   and every other file -- the audio, the score, `index.html` -- regenerates from it.
+- **Rebuild the exhibition** with `republish.cmd`. It discovers numbered bundles under `publish/`
+  and takes one brief from each. It keeps slot numbers, gaps and curated bundle names, and pins
+  the recorded subject when the brief identifies a draw. Works with movements publish together.
+  The command rebuilds the PDF, FLAC, video and other bundle files and generates both exhibition pages
+  in a staging directory beside `D:\downloads\publish`. It installs the new export only when every
+  bundle and both indexes succeed. On failure, the output names the failed bundles and staging path.
+  A successful rebuild backs up any previous export. Use `republish.cmd --list` to preview the discovered slots.
 - **The exhibition page** `publish/index.html`: `publish_html.cmd` (repo root; it runs `tools/publish_html.py` on
   the checkout's own venv) rewrites it from
   `tools/publish_page/template.html` (title, explanation, and the markers `<!-- PIECES -->` and `<!-- TUNES -->`),

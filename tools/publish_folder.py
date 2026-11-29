@@ -72,7 +72,7 @@ def _piece(folder: Path) -> tuple[Path, Path]:
     return brief, note
 
 
-def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
+def _brief_dict(brief_path: Path, *, pin_drawn: bool = False) -> tuple[dict, int, int | None]:
     """The compose inputs recorded in a resolved ``.brief``: the brief mapping, the seed, the bars."""
     loaded: object = yaml.safe_load(brief_path.read_text(encoding="utf-8"))
     assert isinstance(loaded, dict), f"{brief_path} is not a YAML mapping, so it is no brief"
@@ -83,6 +83,8 @@ def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
     assert isinstance(seed, int) and (bars is None or isinstance(bars, int)), (
         f"{brief_path}: seed {seed!r} and schedule_bars {bars!r} must be integers")
     brief: dict = {k: loaded[k] for k in _PASSED_KEYS if loaded.get(k) not in (None, "")}
+    if pin_drawn and (drawn := loaded.get("drawn_subject")) and "subject_stem" not in brief:
+        brief["subject_stem"] = drawn
     return brief, seed, bars
 
 

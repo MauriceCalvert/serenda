@@ -30,7 +30,7 @@ def _check_surface(suite: SuiteResult, folder: Path) -> None:
 
 def publish_assembly_folder(folder: Path, *, humanise: str, video: bool,
                             on_stage: Callable[[RenderStage], None] | None,
-                            publish_dir: Path = PUBLISH_DIR) -> Path:
+                            publish_dir: Path = PUBLISH_DIR, published_index: int | None = None) -> Path:
     briefs = sorted(folder.glob("*.brief"))
     assert len(briefs) == 1, "The assembly needs exactly one work brief."
     brief = yaml.safe_load(briefs[0].read_text(encoding="utf-8"))
@@ -46,7 +46,11 @@ def publish_assembly_folder(folder: Path, *, humanise: str, video: bool,
         suite = compose_suite(occasion=vectors.occasion, home_key=brief["home_key"], seed=brief["seed"],
                               output_dir=Path(temp) / "movements", humanise_profile=humanise,
                               ornamentation=inputs.get("ornamentation"))
-        _check_surface(suite, folder)
+        if published_index is None:
+            _check_surface(suite, folder)
+        else:
+            for movement in suite.movements:
+                assert_audition_clean(faults=movement.result.faults, context=f"Movement {movement.index}")
         work = staging / briefs[0].stem
         join_work([m.result for m in suite.movements], work=work, gap_seconds=MOVEMENT_PAUSE_SECONDS)
         title = inputs.get("title") or vectors.occasion.replace("_", " ").title()
@@ -56,4 +60,4 @@ def publish_assembly_folder(folder: Path, *, humanise: str, video: bool,
                             consort=brief["consort"], consort_layout=brief.get("consort_layout"),
                             movements=tuple(WorkMovement(m.occasion.replace("_", " ").title(), m.result)
                                             for m in suite.movements),
-                            publish_dir=publish_dir, video=video, gap_seconds=MOVEMENT_PAUSE_SECONDS, on_stage=on_stage)
+                            publish_dir=publish_dir, index=published_index, video=video, gap_seconds=MOVEMENT_PAUSE_SECONDS, on_stage=on_stage)
