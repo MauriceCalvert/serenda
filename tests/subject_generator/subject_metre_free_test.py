@@ -12,7 +12,7 @@ import yaml
 
 from counterpoint.subject_search_melody import spell_melody
 from counterpoint.subject_search_meterless import UnmeteredSubject
-from subject_generator import subject_dcp_flat_library
+from subject_generator import subject_dcp_catalogue_cache, subject_dcp_flat_library
 from subject_generator.subject_dcp_collect import SUBJECTS_VERSION, subjects_file
 from subject_generator.subject_dcp_mapping import mapped_subjects, shared_subjects, valid_frames
 from subject_generator.subject_dcp_sweep_records import CANDIDATE_DIR, SWEEP_RECORD
@@ -183,3 +183,36 @@ def check_an_old_catalogue_is_refused_with_the_fix_named(tmp_path: Path, monkeyp
     monkeypatch.setattr(subject_dcp_flat_library, "_PATH", path)
     with pytest.raises(AssertionError, match="dcp_collect_subjects"):
         subject_dcp_flat_library.flat_entries()
+
+
+def check_the_second_read_of_the_catalogue_takes_the_cache_not_the_yaml(catalogue: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    first = subject_dcp_flat_library.flat_entries()
+    assert catalogue.with_name(catalogue.name + ".cache.json").is_file()
+    subject_dcp_flat_library._indexed.cache_clear()
+    subject_dcp_flat_library._rows.cache_clear()
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("the YAML was parsed although a fresh cache exists")
+
+    monkeypatch.setattr(subject_dcp_catalogue_cache, "read_yaml", refuse)
+    assert subject_dcp_flat_library.flat_entries() == first
+
+
+def check_a_changed_catalogue_is_reread_not_served_from_a_stale_cache(catalogue: Path) -> None:
+    subject_dcp_flat_library.flat_entries()
+    data = yaml.safe_load(catalogue.read_text(encoding="utf-8"))
+    data["subjects"] = data["subjects"][:1]
+    catalogue.write_text(yaml.safe_dump(data), encoding="utf-8")
+    subject_dcp_flat_library._indexed.cache_clear()
+    subject_dcp_flat_library._rows.cache_clear()
+    assert len({r["stem"] for r in subject_dcp_flat_library.flat_entries()}) == 1
+
+
+def check_a_corrupt_cache_is_rebuilt_from_the_yaml(catalogue: Path) -> None:
+    subject_dcp_flat_library.flat_entries()
+    cache = catalogue.with_name(catalogue.name + ".cache.json")
+    cache.write_text('{"stamp": [1, 2], "da', encoding="utf-8")
+    subject_dcp_flat_library._indexed.cache_clear()
+    subject_dcp_flat_library._rows.cache_clear()
+    assert len(subject_dcp_flat_library.flat_entries()) == 3
+    assert "stamp" in cache.read_text(encoding="utf-8") and cache.read_text(encoding="utf-8").rstrip().endswith("}")

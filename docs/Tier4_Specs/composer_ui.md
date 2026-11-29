@@ -1,6 +1,6 @@
 # Composer UI
 
-Run `.\setup.cmd` from the Windows checkout (it starts Composer and opens it in your browser) and open [Composer on port 8793](http://127.0.0.1:8793/). For a foreground launch or an isolated test instance, run `.venv\Scripts\python.exe tools\composer\serve.py` and pass `--port` to override the port. Each composition has a separate directory under `output/composer`. The directory is named from its title, such as `capriccio_001`, followed by `capriccio_002` on the next run with that title.
+Run `.\launch_composer.cmd` from the Windows checkout (it opens the Composer in your browser) and open [Composer on port 8793](http://127.0.0.1:8793/). For a foreground launch or an isolated test instance, run `.venv\Scripts\python.exe tools\composer\serve.py` and pass `--port` to override the port. Each composition has a separate directory under `output/composer`. The directory is named from its title, such as `capriccio_001`, followed by `capriccio_002` on the next run with that title.
 
 Composer opens Help at startup. Select **Don't show this again** to start in Messages on future visits in the same browser. Help stays available after Trace, and you can clear the checkbox there to restore the startup guide.
 

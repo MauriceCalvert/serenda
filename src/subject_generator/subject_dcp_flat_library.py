@@ -9,9 +9,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
-import yaml
-
-from common.yaml_cache import read_yaml
+from subject_generator.subject_dcp_catalogue_cache import load_catalogue
 from subject_generator.subject_contour import contour, opening, span
 from subject_generator.subject_dcp_audition_name import row_prefix
 from subject_generator.subject_dcp_collect import SUBJECTS_VERSION
@@ -50,7 +48,7 @@ def _index() -> _Index:
 
 @lru_cache(maxsize=2)
 def _indexed(path: str, _size: int, _mtime: int) -> _Index:
-    data = read_yaml(_PATH, yaml.CSafeLoader)
+    data = load_catalogue(_PATH, _size, _mtime)
     assert data["version"] == SUBJECTS_VERSION and isinstance(data["subjects"], list), (
         f"Invalid subject catalogue {path}: version {data.get('version')!r}, expected {SUBJECTS_VERSION}; "
         f"rebuild it with tools/dcp/dcp_collect_subjects.py")

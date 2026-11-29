@@ -133,3 +133,5 @@ data/counterpoint/subjects/*/subject_all.yaml
 /corpus/sources/bach/*.mid
 /.claude/
 /.agents/
+# The catalogue's fast-load copy, rebuilt from the YAML (subject_dcp_flat_library._catalogue).
+/data/counterpoint/subjects.yaml.cache.json*
