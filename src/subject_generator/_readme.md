@@ -19,7 +19,8 @@ The separate `tools/dcp/dcp_pack_subjects.py` pass exports a flat library manife
 
 **Historical DCP bridge and committed-frame tooling**
 
-- `subject_dcp_bridge.py`, `subject_dcp_pool.py`, `subject_dcp_stream.py` (the streaming pool: a MemoryError-killed unit re-runs once; one killed twice is logged and the sweep completes), `subject_dcp_run.py`, `subject_dcp_search.py`,
+- `subject_dcp_supervised_pool.py` + `subject_dcp_pool_runs.py` + `subject_dcp_worker_channel.py` (the sweep's process pool, 2026-11-29: one fresh spawned process per unit under a watchdog that polls pipe and process handle, so a worker that dies or goes silent is killed, re-run twice, then failed as `WorkerLost`; it cannot stall, and replaces `ProcessPoolExecutor(max_tasks_per_child=1)`, which hung a finished 256-unit sweep), `subject_dcp_worker_pool.py` (the callers' entry),
+  `subject_dcp_bridge.py`, `subject_dcp_pool.py`, `subject_dcp_stream.py` (the streaming pool: a MemoryError-killed unit re-runs once; one killed twice is logged and the sweep completes), `subject_dcp_run.py`, `subject_dcp_search.py`,
   `subject_dcp_frame.py`, `subject_dcp_brief.py` — resolve a brief to a `counterpoint` frame and collect
   invertible-double-counterpoint pairs, which `subject_dcp_complex.py` builds (product B: composed subjects, each
   frozen against a solved countersubject, or on a LINE frame against countersubjects constructed by

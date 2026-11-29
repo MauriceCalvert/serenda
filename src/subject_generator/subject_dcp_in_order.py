@@ -6,17 +6,11 @@ serial run whatever the count. Split from `subject_dcp_stream` (the sweep's stre
 M008.
 """
 from collections.abc import Callable, Iterator
-from concurrent.futures import ProcessPoolExecutor
 from typing import TypeVar
 
-from subject_generator.subject_dcp_pool import configure_logging
+from subject_generator.subject_dcp_worker_pool import new_worker_pool
 
 _T = TypeVar("_T")
-
-
-def _worker_init() -> None:
-    """Process-pool initializer: the parent's console logging, quieted as a sweep worker's is."""
-    configure_logging(log_file=None)
 
 
 def in_order(*, task: Callable[[int], _T], count: int, workers: int) -> Iterator[_T]:
@@ -31,7 +25,7 @@ def in_order(*, task: Callable[[int], _T], count: int, workers: int) -> Iterator
     if processes == 1:
         yield from map(task, range(count))
         return
-    with ProcessPoolExecutor(
-        max_workers=processes, initializer=_worker_init, max_tasks_per_child=1,
-    ) as pool:
-        yield from pool.map(task, range(count))
+    with new_worker_pool(workers=processes, log_file=None) as pool:
+        futures = [pool.submit(task, index) for index in range(count)]
+        for future in futures:
+            yield future.result()

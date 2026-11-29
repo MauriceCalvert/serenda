@@ -2,8 +2,7 @@
 import logging
 from collections import deque
 from collections.abc import Callable
-from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
-from concurrent.futures.process import BrokenProcessPool
+from concurrent.futures import FIRST_COMPLETED, Future, wait
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -14,6 +13,7 @@ from subject_generator.subject_dcp_stage_one import StageOneKey, retry_stage_one
 from subject_generator.subject_dcp_stream import (
     SWEEP_PROGRESS_INTERVAL, Progress, PoolOutcome, pool_outcome, pool_totals, retry_outcomes, extend_pool,
 )
+from subject_generator.subject_dcp_supervised_pool import SupervisedPool
 from subject_generator.subject_dcp_worker_pool import new_worker_pool, submit_unit
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
@@ -35,12 +35,10 @@ class _Schedule:
     outcomes: list[PoolOutcome] = field(default_factory=list)
     delayed: list[StageOneKey] = field(default_factory=list)
     pending: dict[Future, StageOneKey | MappedJob] = field(default_factory=dict)
-    broken: bool = False
     started_solving: bool = False
 
-    def submit(self, pool: ProcessPoolExecutor) -> None:
-        while (len(self.pending) < self.workers and not self.broken
-               and (self.order.ready or self.pending_search)):
+    def submit(self, pool: SupervisedPool) -> None:
+        while len(self.pending) < self.workers and (self.order.ready or self.pending_search):
             if self.order.ready:
                 job = self.order.ready.popleft()
                 if not self.started_solving:
@@ -56,7 +54,6 @@ class _Schedule:
 
     def collect(self, future: Future) -> None:
         job = self.pending.pop(future)
-        self.broken |= isinstance(future.exception(), BrokenProcessPool)
         if len(job) == 3:
             self.collect_search(future, job)
             return

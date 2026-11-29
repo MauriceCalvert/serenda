@@ -1,0 +1,3 @@
+## 2026-11-29 (22:36) — Supervised sweep pool replaces the stalling executor
+
+The subject sweep's process pool is now supervised: one fresh spawned process per unit under a watchdog that polls the result pipe and the process handle. A worker that dies or goes silent is killed, re-run twice, then failed as WorkerLost; a fault in the watchdog fails every waiting unit. It replaces ProcessPoolExecutor(max_tasks_per_child=1), which hung a finished 256-unit sweep (all checkpoints written, parent idle, no workers). Stages 1, 2 and in_order all use it. A first version closed the parent's pipe end too early and Windows children died with access denied; fixed and covered by a slow-start regression test.
