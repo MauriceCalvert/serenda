@@ -12,7 +12,7 @@ from pathlib import Path
 from setup_process import REPORTS, SetupError
 from setup_python import prepare_python, verify_python
 from setup_server import open_composer
-from setup_windows_apps import prepare_apps
+from setup_windows_apps import prepare_apps, prepare_native_runtime
 
 
 def _configure_logging() -> None:
@@ -32,6 +32,7 @@ def _setup(*, no_launch: bool, python_only: bool) -> None:
         except OSError as error:
             raise SetupError("Another setup is running or the setup folder is locked. Try again after it exits.") from error
         _configure_logging()
+        prepare_native_runtime(check=False)
         prepare_python()
         if python_only:
             return
@@ -45,6 +46,7 @@ def _setup(*, no_launch: bool, python_only: bool) -> None:
 def _check() -> int:
     failed = False
     try:  # lawcheck: L001 report app readiness even after a failed Python check
+        prepare_native_runtime(check=True)
         verify_python()
     except SetupError as error:
         logging.error("%s", error)

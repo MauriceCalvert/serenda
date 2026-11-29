@@ -28,6 +28,26 @@ def _sforzando() -> Path | None:
                  if candidate.is_file() or candidate.is_dir()), None)
 
 
+def _visual_cpp() -> Path | None:
+    windows = os.environ.get("SystemRoot")
+    if not windows:
+        return None
+    library = Path(windows) / "System32"
+    required = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+    return library if all((library / name).is_file() for name in required) else None
+
+
+_VISUAL_CPP = WindowsApp(
+    "Microsoft Visual C++ Redistributable", "Microsoft.VCRedist.2015+.x64",
+    "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist", _visual_cpp,
+)
+
+
+def prepare_native_runtime(*, check: bool) -> None:
+    _prepare_app(_VISUAL_CPP, check=check)
+
+
+
 _APPS = (
     WindowsApp("REAPER", "Cockos.REAPER", "https://www.reaper.fm/download.php",
                lambda: installed_tool("reaper")),

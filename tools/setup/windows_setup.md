@@ -9,11 +9,11 @@ From an extracted or cloned checkout, run these commands in PowerShell.
 
 The first command creates the checkout's Python environment, installs missing render tools and opens Composer in your Windows default browser. Composer listens only on this PC. Repeat setup at any time. It checks the existing installation and reuses the Composer server it already started if that process is still reachable.
 
-Setup supports 64-bit Windows with Python 3.12 through 3.14. On a PC without a compatible Python, it uses WinGet to install Python 3.13. It also uses WinGet for missing REAPER, LilyPond and sforzando VST3 installations. Windows may ask you to approve an installer. REAPER licensing is handled by REAPER.
+Setup supports 64-bit Windows with Python 3.12 through 3.14. On a PC without a compatible Python, it uses WinGet to install Python 3.13. It also uses WinGet for the Microsoft Visual C++ runtime required by OR-Tools and for missing REAPER, LilyPond and sforzando VST3 installations. Windows may ask you to approve an installer. REAPER licensing is handled by REAPER.
 
 - Run `.\setup.cmd --check` to inspect the current checkout without installing packages, launching Composer or opening a browser.
 - Run `.\setup.cmd --no-launch` to install and verify the prerequisites without starting Composer.
-- Run `.\setup.cmd --python-only` to prepare just the checkout's Python environment.
+- Run `.\setup.cmd --python-only` to prepare the checkout's Python environment and its native runtime.
 
 FFmpeg comes with the Python dependencies. Composer obtains its managed instrument sample packs when a render first needs them. The first render may take longer. Optional corpus databases for research and optional score editors are separate from Composer setup.
 

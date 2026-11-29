@@ -11,8 +11,8 @@ the voices are the tune, a certified level line or a walking line, and on the la
 from fractions import Fraction
 from pathlib import Path
 
-from common.domain import (CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan, GeneratedSubjectPair, Note,
-                           ResolvedBrief, Scoring)
+from common.domain import (CadenceSpec, DramaturgicArc, FigurationSpec, FormalPlan, GeneratedSubjectPair, HarmonicGrid,
+                           Note, ResolvedBrief, Scoring)
 from common.domain_register import RegisterFrame
 from composition_model.base import PlanSpans
 from composition_model.cantus_answer_rhythm import answering_attacks

@@ -81,3 +81,14 @@ def check_lilypond_is_discovered_before_shell_path_refresh(monkeypatch, tmp_path
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setattr(pdf_compile.shutil, "which", lambda _: None)
     assert pdf_compile.lilypond_path() == executable.resolve()
+
+
+def check_visual_cpp_detection_requires_the_native_libraries(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("SystemRoot", str(tmp_path))
+    library = tmp_path / "System32"
+    library.mkdir()
+    for name in ("msvcp140.dll", "vcruntime140.dll"):
+        (library / name).touch()
+    assert apps._visual_cpp() is None
+    (library / "vcruntime140_1.dll").touch()
+    assert apps._visual_cpp() == library
