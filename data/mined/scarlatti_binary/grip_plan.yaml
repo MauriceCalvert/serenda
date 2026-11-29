@@ -1,5 +1,5 @@
 # The grip plan: where and how each hand chords (lockstep grips), measured per metre.
-# Written by tools/mine_keyboard_texture.py (scarlatti_genre.md S2.8; scarlatti_grips/design.md S6.3); never
+# Written by tools/research/mine_keyboard_texture.py (scarlatti_genre.md S2.8; scarlatti_grips/design.md S6.3); never
 # hand-edited. Rows are anonymous, one per chord-using sonata (rate >= 0.05 per eligible onset in that
 # hand, ruling R3).
 corpus_stamp:

@@ -19,7 +19,7 @@ passing 5 became a repeated note and its neighbour a chromatic slide, the bend b
 bar 2 of every seed-1000 minor invention. A passing dominant is a scale note, not a tonal event.
 
 **And a mutation may never FLATTEN the subject's step into a repeated note** (2026-09-21, #0510;
-`data/mined/_corpus/tonal_answer.yaml`, `tools/mine_tonal_answer.py`). The test above judges each
+`data/mined/_corpus/tonal_answer.yaml`, `tools/research/mine_tonal_answer.py`). The test above judges each
 degree 5 alone, so the mutation could land in the middle of a conjunct move -- and where the
 subject STEPS UP into a mutated note, the answer sounds the note it has just sung. Bach does not:
 over the 24 tonal answers of that population, the fourth is a contiguous RUN (22 hold exactly

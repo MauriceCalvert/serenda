@@ -7,7 +7,7 @@ A weight is the unit or a corpus measurement, never tuned by ear (the todo's gua
 | basis | terms | weight |
 |---|---|---|
 | `unit` -- the term IS a checker warning, or the one cause of it | `d013` (parallel_perfect), `class` (metric_parallels / beat_octaves), `pinned` (chord_not_stated / unrooted_arrival: the plan's root left), `role` (unrooted_arrival: a breath landing off its member), `apex` (the register plan's apex, C3 S2.2: a planned structural fact the checker cannot see) | `UNIT` |
-| `bach` -- Bob- or design-named, no checker kind | `repeat`, `tritone`, `pdiss` (a parallel second / seventh, Bob's b30 of arch Bb_1021), `leap` (graded by size, below), `persist`, `contrary`, `seesaw`, `diss`, `perf`, `hidden`, `attack`, `sits`, `shape`, `rub` (a semitone against a figure note sounding over the note: no checker kind -- `exposed_second_over_sustain` needs an attacked second left by leap), `clear` (inside the figure's audible gap, #0264: no crossing) | `UNIT x min(1, r(parallel_perfect) / r(term))`: Bach's own rate of the term against his rate of the unit's kind, read on the 2-part inventions (`data/mined/inventions/spun_cost_rates.yaml`, `tools/mine_spun_cost_rates.py`) |
+| `bach` -- Bob- or design-named, no checker kind | `repeat`, `tritone`, `pdiss` (a parallel second / seventh, Bob's b30 of arch Bb_1021), `leap` (graded by size, below), `persist`, `contrary`, `seesaw`, `diss`, `perf`, `hidden`, `attack`, `sits`, `shape`, `rub` (a semitone against a figure note sounding over the note: no checker kind -- `exposed_second_over_sustain` needs an attacked second left by leap), `clear` (inside the figure's audible gap, #0264: no crossing) | `UNIT x min(1, r(parallel_perfect) / r(term))`: Bach's own rate of the term against his rate of the unit's kind, read on the 2-part inventions (`data/mined/inventions/spun_cost_rates.yaml`, `tools/research/mine_spun_cost_rates.py`) |
 | `move` -- a plan fact or a size, read at every opportunity | `lane`, `contour`, `want` (per note), `step` (per diatonic step of a move) | `UNIT x r(parallel_perfect)`: the price of a term Bach would write at EVERY opportunity, the least a `bach` term can cost |
 | `tie` -- M1w's last tie-break, never a price | `seat` (per diatonic position from the seat) | 1 point: no span's total can outweigh one point of any other term |
 
@@ -55,7 +55,7 @@ def weights(*, path: Path = RATES_PATH) -> dict[str, int]:
     *path*; refused where the table is not the miner's, or names no rate a `bach` term needs."""
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(raw, dict) and raw.get("schema") == _RATES_SCHEMA, (
-        f"{path}: not a {_RATES_SCHEMA} table -- re-mine it with tools/mine_spun_cost_rates.py")
+        f"{path}: not a {_RATES_SCHEMA} table -- re-mine it with tools/research/mine_spun_cost_rates.py")
     unit_rate = raw["unit"]["rate"]
     assert isinstance(unit_rate, float) and 0 < unit_rate < 1, f"{path}: the unit's rate {unit_rate!r} is no rate"
     terms = raw["terms"]
@@ -71,7 +71,7 @@ def weights(*, path: Path = RATES_PATH) -> dict[str, int]:
             out[name] = round(UNIT * unit_rate)
             continue
         assert name in terms and isinstance(terms[name].get("rate"), (int, float)) and terms[name]["rate"] >= 0, (
-            f"{path}: no Bach rate for the `{name}` term -- re-mine with tools/mine_spun_cost_rates.py")
+            f"{path}: no Bach rate for the `{name}` term -- re-mine with tools/research/mine_spun_cost_rates.py")
         rate: float = float(terms[name]["rate"])
         out[name] = UNIT if rate <= unit_rate else round(UNIT * unit_rate / rate)
     assert all(0 < w <= UNIT for w in out.values()), f"{path}: a weight outside (0, UNIT]: {out}"
@@ -85,7 +85,7 @@ def leap_weights(*, path: Path = RATES_PATH) -> tuple[int, ...]:
     unit_rate: float = raw["unit"]["rate"]
     survival = raw.get("leap", {}).get("survival")
     assert isinstance(survival, dict) and survival and sorted(survival) == list(range(len(survival))), (
-        f"{path}: no `leap.survival` row per size 0..n -- re-mine with tools/mine_spun_cost_rates.py")
+        f"{path}: no `leap.survival` row per size 0..n -- re-mine with tools/research/mine_spun_cost_rates.py")
     return tuple(UNIT if share <= unit_rate else round(UNIT * unit_rate / share)
                  for share in (float(survival[s]) for s in range(len(survival))))
 

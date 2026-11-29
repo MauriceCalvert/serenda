@@ -2,7 +2,7 @@
 
 A same-key D.sequence panel repeats ONE unit (a bar, or a statement's own bars) at ONE interval;
 statements inside a unit share its transposition. The folded fifth alternates with its octave
-complement to hold its register, as Bach's line does (`tools/probe_sequence_line_step.py`).
+complement to hold its register, as Bach's line does (`tools/research/probe_sequence_line_step.py`).
 Every check here is authored; nothing is compared with past output (E008).
 """
 from __future__ import annotations

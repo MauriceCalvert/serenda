@@ -1,7 +1,7 @@
 # data/mined/preludes/prelude_journey.yaml
 # The HARMONIC JOURNEY vocabulary of the Bach prelude slice, for the planned-journey
 # spine (docs/Tier3_Design/harmonic_journey_spine.md S6.1/S6.2). Regenerable:
-#   python tools/mine_prelude_journey.py --slice preludes
+#   python tools/research/mine_prelude_journey.py --slice preludes
 #
 # key_area tokens are HOME-RELATIVE romans (home = the FIRST key area), cased by the
 # area's own mode; consecutive duplicates run-length-collapsed with bars summed.

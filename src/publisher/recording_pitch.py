@@ -106,7 +106,7 @@ def note_cents(window: np.ndarray, rate: int, expect_hz: float, *, band_cents: f
     of mono, opening past the attack) on the LOWEST of its first *partials* harmonics that
     stands out, each searched within *band_cents*; None where not one does. For a caller that
     already knows the pitch each note should sound -- the render probe of a generated patch
-    (``tools/probe_patch_intonation.py``), which reads absolute pitch, not a found reference.
+    (``tools/research/probe_patch_intonation.py``), which reads absolute pitch, not a found reference.
 
     The fundamental where it stands out, exactly as a piece's notes are read; a higher partial
     only where it does not, as on the cello's lowest fifth (measured 2026-09-29: 28 of the 40

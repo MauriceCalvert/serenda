@@ -1,8 +1,8 @@
 """The corpus-RANK vocabulary of the kept S0/S2 tools (prelude_voices.md S4.3; nvoice_parts.md S9.1 S42): the named
 register ranks of an N-voice corpus texture, top down.
 
-One home (A007) for the names the rank tools spell: the register-frame miners (`tools/mine_register_frame.py`,
-`tools/mine_register_frame_ranks.py`), the S0 census tools (`tools/nvoice_rank.py` re-exports these,
+One home (A007) for the names the rank tools spell: the register-frame miners (`tools/research/mine_register_frame.py`,
+`tools/research/mine_register_frame_ranks.py`), the S0 census tools (`tools/research/nvoice_rank.py` re-exports these,
 `census_nvoice_seats.py`, `nvoice_finals_census.py`). The ENGINE reads none of it since the parts core's K7: the
 register hull artefacts are keyed by ROW name (`planner.register_rank_rows`), the rows a formation's parts name
 their homes by, and a miner writes each rank under its row (`ROW_OF_RANK`). Declaration order is register order,

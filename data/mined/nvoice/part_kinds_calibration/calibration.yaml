@@ -23,8 +23,8 @@ provenance:
       data/mined/nvoice/texture_2v/predictions.yaml, data/mined/nvoice/texture_2v/provenance.json, data/mined/nvoice/texture_3v/harmony_anchor.yaml,
       data/mined/nvoice/texture_3v/negative_results.yaml, data/mined/nvoice/texture_3v/provenance.json, data/mined/nvoice/weave_support_4v/provenance.json,
       data/mined/nvoice/weave_support_4v/weave_support_4v.yaml, data/mined/preludes_3v/register_frame.yaml, data/selection/part_map.yaml,
-      data/selection/populations.yaml, tools/nvoice_part_kinds_calibration.py]
-    dirty_import_closure_files: [tools/nvoice_part_kinds_calibration.py]
+      data/selection/populations.yaml, tools/research/nvoice_part_kinds_calibration.py]
+    dirty_import_closure_files: [tools/research/nvoice_part_kinds_calibration.py]
     dirty_draw_path_data_files: [data/mined/nvoice/companion_profile/companion_profile.yaml, data/mined/nvoice/companion_profile/provenance.json,
       data/mined/nvoice/figure_memory/provenance.json, data/mined/nvoice/figure_memory/voicing.yaml, data/mined/nvoice/finals_census/finals_census.yaml,
       data/mined/nvoice/finals_census/provenance.json, data/mined/nvoice/frame_ranks_2v/frame_ranks_report.yaml, data/mined/nvoice/frame_ranks_2v/provenance.json,

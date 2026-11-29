@@ -6,7 +6,7 @@
 # successive sounding beats both at interval class 0, split by what the voices
 # did between them. Census: src/analysis/harmony/beat_verticals.py.
 # Regenerable:
-#   python tools/mine_beat_verticals.py --db <canonical.db> --slice inventions
+#   python tools/research/mine_beat_verticals.py --db <canonical.db> --slice inventions
 corpus:
   schema:      canonical
   db_label:    canonical.db

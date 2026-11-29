@@ -234,10 +234,10 @@ New modules:
 - src/analysis/device/extract_subject_openings.py (~70 SLOC): SubjectOpening dataclass; select_subject_part, single_line_prefix and restates. The restatement test moves to extract_subject_restatement.py if the module passes 80. It reuses extract_countersubject_streams' timing and sounding-end conventions.
 - src/analysis/device/extract_subject_openings_io.py (~60): read_openings(conn) -> (list[SubjectOpening], Counter of skips). It never calls metre_of, which asserts that there is no metre change.
 - src/analysis/device/subject_heads_table.py (~50): heads_table(openings) -> dict, plus the emit.
-- tools/mine_subject_openings.py: A010, following mine_countersubject_figures.py. --db opens mode=ro and asserts with the main checkout named; --out-dir defaults to data/mined/_corpus. P4 extends it.
+- tools/research/mine_subject_openings.py: A010, following mine_countersubject_figures.py. --db opens mode=ro and asserts with the main checkout named; --out-dir defaults to data/mined/_corpus. P4 extends it.
 
 Run from the worktree against main's DB (about 25 s):
-.venv\Scripts\python.exe tools\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db
+.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db
 
 UNTOUCHED: subject_geometry.yaml, analyse_subject_geometry.py and build_subject_geometry.py. The canons' head_source and the timing/bass shares behind every countersubject rhythm are therefore byte-identical by construction.
 
@@ -313,7 +313,7 @@ Deviations from the text above:
 - The countersubject mine's timing, spelling and sounding-end conventions are reused through private imports of extract_countersubject_streams / _io (those modules untouched); beat_of re-implements metre_of's compound-beat one-liner without its one-metre assertion.
 - HEAD_LENGTHS lives in counterpoint.subject_heads_library, because counterpoint cannot import analysis (A009); the analysis table imports it.
 - answer_onset is the EARLIEST restatement across every other part's top and bottom lines (the prototype took the first found in part order).
-- Sizes (M008 statements): extract_subject_openings 78, extract_subject_openings_io 36, extract_subject_restatement 14, note_value_class 10, subject_heads_table 30, tools/mine_subject_openings.py 38 (51 after P4).
+- Sizes (M008 statements): extract_subject_openings 78, extract_subject_openings_io 36, extract_subject_restatement 14, note_value_class 10, subject_heads_table 30, tools/research/mine_subject_openings.py 38 (51 after P4).
 
 Extended 2026-09-29 (the metre addendum: where a head STARTS). The table gains a fifth joint key, `start`, so a shape stays paired with where in the bar Bach started it:
 - `start` is one of HEAD_STARTS (common.constants_subject_library, split from constants_figuration at its M008 cap): `downbeat` on the bar line, `beat` on a later beat (3/den in a compound metre, else 1/den), `half_beat` on the beat's first division (a half in a simple metre, a third in a compound one), `finer` anywhere else. It is metric, so it needs no speed normalisation.
@@ -368,7 +368,7 @@ New: src/counterpoint/subject_heads_library.py (~45 SLOC), lru_cached:
 - library_weighted_rhythms_by_count()
 - library_prior()
 - library_schedule(n, archetype)
-It asserts on a missing file, a missing n = 3..6 or a class mismatch, naming tools\mine_subject_openings.py.
+It asserts on a missing file, a missing n = 3..6 or a class mismatch, naming tools\research\mine_subject_openings.py.
 
 Edits:
 - src/counterpoint/gesture_class.py (33 to ~38 SLOC)
@@ -484,7 +484,7 @@ New modules (each 80 SLOC or less, each function 30 or less):
 - src/analysis/device/spin_census_params.py (~60): per-operation parameter tables. The census is split rather than taking the M008 opt-out marker.
 - src/counterpoint/spin_table.py (~45): frozen dataclasses and the loader. It asserts every SPIN_OPERATIONS name is present for every h, and REFUSES a section named bigram or transition and any list-valued leaf. Both throws name the regenerate command.
 
-Edit: tools/mine_subject_openings.py also writes data/mined/_corpus/subject_spin.yaml.
+Edit: tools/research/mine_subject_openings.py also writes data/mined/_corpus/subject_spin.yaml.
 
 ### Why it is musical
 
@@ -539,7 +539,7 @@ tests/counterpoint/spin_table_test.py, MUST-REJECT:
 
 ### As built (2026-09-29)
 
-Built with no STOP. The scratch parser (ops.py) is promoted into spin_parse.py, spin_parse_cells.py and spin_parse_figures.py, reusing theory.cell_sequence for seq, seq_new, frag and the run exclusion; the census is spin_census.py and spin_census_params.py; the loader is counterpoint/spin_table.py. tools/mine_subject_openings.py also writes data/mined/_corpus/subject_spin.yaml (32 s for both tables, DB read-only), reads it back through the loader and prints the headlines and diagnostics per h; subject_heads.yaml and subject_geometry.yaml are byte-unchanged. Subjects per h = 3/4/5/6: 476/446/441/418 of the 531 imitated. No composer reads the table yet (P5/P6). The keys are defined in data/mined/_corpus/_readme.md.
+Built with no STOP. The scratch parser (ops.py) is promoted into spin_parse.py, spin_parse_cells.py and spin_parse_figures.py, reusing theory.cell_sequence for seq, seq_new, frag and the run exclusion; the census is spin_census.py and spin_census_params.py; the loader is counterpoint/spin_table.py. tools/research/mine_subject_openings.py also writes data/mined/_corpus/subject_spin.yaml (32 s for both tables, DB read-only), reads it back through the loader and prints the headlines and diagnostics per h; subject_heads.yaml and subject_geometry.yaml are byte-unchanged. Subjects per h = 3/4/5/6: 476/446/441/418 of the 531 imitated. No composer reads the table yet (P5/P6). The keys are defined in data/mined/_corpus/_readme.md.
 
 The hand-labelled fixtures (the 15 inventions plus BWV 846, 847, 849, 851, 857 and 861, at h = 3) were written from the DB notes before the parser ran; BWV 849 and 857 are refused by P2's plodding gate and were read from the same subject part with the gate bypassed. The first run disagreed on 4: BWV 777, 786 and 861 exposed a real pedal-definition bug and BWV 786 a seq_mod bug, both fixed at source (below); BWV 783 was a labelling slip (A B C-sharp B C-sharp is a turn5 by the stated definition), corrected and recorded in the fixture comment.
 
@@ -560,7 +560,7 @@ Deviations from the text above:
 - No ornament collapse (the population has none; the prototype collapsed notes shorter than 1/32).
 - hold_role leaves out held notes that fall on OTHER notes. rhythm_kept counts a restatement as kept only when every restated block's values equal its source's in order (retro compared in order, not reversed).
 - Supporting additions: SubjectOpening gained a mode field (the arp root as a scale degree in the key); SPIN_RESTATEMENT_OPERATIONS in constants_figuration; seq_new kind 'other' is recorded (measured, never offered); osc length and direction count pedals only; a new module spin_census_report.py (not in the list above), an M008-forced split that keeps the miner an argv-and-IO shell.
-- Sizes (M008 statements): spin_parse 33, spin_parse_cells 51, spin_parse_figures 78, spin_census 55, spin_census_params 29, spin_census_report 25, spin_table 48, cell_sequence 27, tools/mine_subject_openings.py 51, constants_figuration 79.
+- Sizes (M008 statements): spin_parse 33, spin_parse_cells 51, spin_parse_figures 78, spin_census 55, spin_census_params 29, spin_census_report 25, spin_table 48, cell_sequence 27, tools/research/mine_subject_openings.py 51, constants_figuration 79.
 
 Owed to P5/P6 (the addendum), from these numbers: P5's 'seq steps up about 48%, down 34%, same 18%' is the prototype's; the mined h = 3 marginal is 40.5 / 29.7 / 29.7. P6's stop rule 'sequence steps up below 35%' is not met by Bach's own table at every h (up 31.8% at h = 4, 26.7% at h = 6, with same-step 44.7% at h = 4), so a composer drawing faithfully could trip it: restate it per h or against the mined table. Verification's diagnostic 'a long note after the head (Bach 53-56%)' reads 44.7% by note values. The loader's unison-only entry refusal is required and passes on the committed table, but at h = 5 and 6 inv and retro are about 0.5% of occurrences, so a regenerated corpus could leave a rare operation entering only by the unison and the whole table would be refused (the 21-fixture population already does so at h = 4, seq): refuse, or treat such an operation as undrawable at that h, is a design decision. seq_mod stores only 'how'; about half of Bach's seq_mod modify the MIRRORED head, which P5's composer cannot author.
 
@@ -850,7 +850,7 @@ Gate falsifiers:
 - neither checks the subject line.
 
 WHO PASSES WHAT:
-- the cap: collect_complex_pairs -> fill_library -> solve_frozen_subject; constructed_pairs -> compose_countersubject -> walk -> LineState; search_seed -> evaluate_pair -> _statement_clean / triple_admitted; the layered sweep's partial(layer_one, ...) -> layer_cs2_on_survivor -> solve_layered and evaluate_pair; tools/dcp_rerank_manifest.py:64 (re-gating library rows).
+- the cap: collect_complex_pairs -> fill_library -> solve_frozen_subject; constructed_pairs -> compose_countersubject -> walk -> LineState; search_seed -> evaluate_pair -> _statement_clean / triple_admitted; the layered sweep's partial(layer_one, ...) -> layer_cs2_on_survivor -> solve_layered and evaluate_pair; tools/dcp/dcp_rerank_manifest.py:64 (re-gating library rows).
 - None (R1 says 'LIBRARY SWEEP only'): frozen_subject_pairs (subject_dcp_bridge:159), subject_dcp_import.py:141, subject_dcp_import_layer.py:54's layer_one, and inversion_counter.py:89, which is compose-time.
 
 Recorded as an operator-ruled bound, and as a stated exception to legal-set §2 commitment 3 for the solved CS voices only (the §20 span-law pattern).
@@ -869,7 +869,7 @@ Edits:
 - src/subject_generator/subject_dcp_layered.py: bound in the existing partial at :155
 - src/subject_generator/subject_dcp_search.py: _statement_clean +1; parameter on evaluate_pair and search_seed
 - src/subject_generator/subject_dcp_triple_gate.py: +1; parameter on triple_admitted
-- src/subject_generator/subject_dcp_complex.py, subject_dcp_import.py, subject_dcp_import_layer.py, tools/dcp_rerank_manifest.py: pass the value
+- src/subject_generator/subject_dcp_complex.py, subject_dcp_import.py, subject_dcp_import_layer.py, tools/dcp/dcp_rerank_manifest.py: pass the value
 
 ### Why it is musical
 
@@ -906,7 +906,7 @@ Scope tests:
 
 ### As built (2026-09-29)
 
-Built as designed: law_restrike.py (13 statements) called for CS1 in solve_complex and CS2 in solve_layered and never registered in build_legal_model; LineState refuses a place() once the placed positions re-strike more than the cap; both statement gates refuse an over-cap CS1 / CS2 when restrike_max is set, reading no subject line. The cap is bound to LIBRARY_LINE_RESTRIKE_MAX in subject_dcp_run's partial(search_one), subject_dcp_layered's partial(layer_one) and tools/dcp_rerank_manifest.py; None is passed in frozen_subject_pairs (both its fill_library and constructed_pairs calls), subject_dcp_import.solve_imported, subject_dcp_import_layer.layer_import and inversion_counter. Targeted tests: 311 across 20 files, including law_restrike_test (5) and tests/subject_generator/restrike_scope_test.py (33); lawcheck clean. The legal-set record is counterpoint_solver_legal_set.md section 20.1.
+Built as designed: law_restrike.py (13 statements) called for CS1 in solve_complex and CS2 in solve_layered and never registered in build_legal_model; LineState refuses a place() once the placed positions re-strike more than the cap; both statement gates refuse an over-cap CS1 / CS2 when restrike_max is set, reading no subject line. The cap is bound to LIBRARY_LINE_RESTRIKE_MAX in subject_dcp_run's partial(search_one), subject_dcp_layered's partial(layer_one) and tools/dcp/dcp_rerank_manifest.py; None is passed in frozen_subject_pairs (both its fill_library and constructed_pairs calls), subject_dcp_import.solve_imported, subject_dcp_import_layer.layer_import and inversion_counter. Targeted tests: 311 across 20 files, including law_restrike_test (5) and tests/subject_generator/restrike_scope_test.py (33); lawcheck clean. The legal-set record is counterpoint_solver_legal_set.md section 20.1.
 
 Predictions against the build (scratch: 24 subjects of the committed 1-bar invertible frame, drawn with Random(20260929), 12 major and 12 minor, x 5 modes x 4 paired draws):
 - Baseline infeasible rate 3.13% -> 15 of 480 = 3.12% uncapped. Matches.
@@ -921,7 +921,7 @@ Deviations from the text above:
 - The chain's intermediate hops take the required keyword too: collect_pairs, collect_pairs_via_solver, _line_pairs, walk, triple_admitted, _statement_clean and _cs2_statement_clean.
 - LineState counts re-strikes over POSITIONS with the one counter (restrikes(placed, None)), recomputed at every placement including the last. This equals the gates' MIDI count on every returned line: the envelope admits an equal position only as an equal-MIDI repeat, verify_line replays that with the final spelling, and degrees plus the raised sixth and seventh hold no enharmonic pair.
 - 'A refusal changes no rng consumption within a beat' holds for the refusal itself only (the cap draws nothing; a refused candidate is passed over in the order already drawn); later draws still re-route after a refusal, exactly as after an envelope refusal. The walk's docstring says the narrower true thing.
-- Docstrings edited with the behaviour: objective_attack ('repeat like a bass' is capped in the library sweep) and tools/dcp_rerank_manifest.py (rows re-gated under the cap, an over-cap row reported LOST).
+- Docstrings edited with the behaviour: objective_attack ('repeat like a bass' is capped in the library sweep) and tools/dcp/dcp_rerank_manifest.py (rows re-gated under the cap, an over-cap row reported LOST).
 
 Open, carried: no manifest or provenance stamp records the effective cap a sweep ran with (L031's corollary, D003); it is owed with P6's provenance stamp keys. Until the 2-voice frames are re-swept, the capped gate refuses every committed 2-voice row whose CS1 is over the cap, so the layered sweep refuses every triple over such a row: a 3-voice sweep run before the 2-voice re-sweep would lose those subjects (S9 already orders 2-voice first). tests/counterpoint/cs_build_test.py and solve_complex_test.py still reach the old composer entry points (compose_batch, zones_must_spin=True); P6 repoints them.
 
@@ -969,7 +969,7 @@ subject_dcp_report_survivor.py:143: the one emit_gesture call becomes emit_row_p
 
 subject_dcp_report.py: _emit_header 24 to 28, and one _ORDER_QUALITY comment replaces _ORDER_INVERTIBLE and _ORDER_LINE.
 
-tools/dcp_subject_readme.py: the faults column. tools/dcp_rerank_manifest.py (76/80): at most +2.
+tools/dcp/dcp_subject_readme.py: the faults column. tools/dcp/dcp_rerank_manifest.py (76/80): at most +2.
 
 Tests: tests/subject_dcp_search_test.py is rewritten for the new order (check_grail_leads... becomes 'the grail pair is the subject's kept CS'; the class-share check reads library_prior()).
 
@@ -1037,12 +1037,12 @@ Deviations from the text above:
 - head_class_of MOVED from subject_dcp_result_rank to subject_dcp_quality_order (and _sweep_order became public sweep_order there): quality_order needs it and result_rank imports quality_order, so keeping it would be an import cycle. Tests import it from quality_order.
 - The one-frame assertion (never mix invertible and line survivors) moved from rank_results into _one_row_per_subject.
 - THE IMPORTED TREE is not in this order. An imported manifest (subject_dcp_import_write, product 'imported') gets its own _ORDER_IMPORT comment -- newest import first, then by capability (rank_countersubjects, unchanged) -- and none of the quality stamps, which would be false there; its rows still store faults. That is +2 statements in _emit_header; the five stamps are one helper call (_emit_quality), +1; 27 in all.
-- The readme faults column is counted LIVE from each row's subject line (subject_faults, with subject_alteration), never read from the stored 'faults', so a committed frame that predates stored faults is indexed truly with no fallback. The logic lives in subject_dcp_readme; tools/dcp_subject_readme.py is the facade whose docstring lists the columns.
+- The readme faults column is counted LIVE from each row's subject line (subject_faults, with subject_alteration), never read from the stored 'faults', so a committed frame that predates stored faults is indexed truly with no fallback. The logic lives in subject_dcp_readme; tools/dcp/dcp_subject_readme.py is the facade whose docstring lists the columns.
 - The rerank's disagreement report prints the count and then every disagreement line; no display cap was added, to stay within +2 statements.
 - The old capability-order rank tests were CONVERTED, not deleted: each is now a countersubject-choice test (one subject, several pairs; the kept pair is the capable one whichever order the pairs arrive in).
 - The promoted-manifest property checks (stored faults equal the live recount; no faulted row before a fault-free one in either span) live in tests/subject_dcp_quality_manifest_test.py with must-reject fixtures. They SKIP unstamped frames, so today they judge none of the six committed frames; they bind after S9. The third property ('note-count mix inside stratum A') cannot be computed from a manifest, which lists only an excerpt: it is carried by the unit test check_the_listed_span_keeps_the_note_count_mix, whose fixture rows are all in stratum A.
 
-Found by this build, outside it: the killed-run finalizer (tools/dcp_finalize_manifest.py -> subject_dcp_finalize) named prizes by their prize-span position and listed rows by theirs, which agree only when grails lead the order; under quality first its stray-prize assertion refused to finalize any killed sweep that lists a grail (loudly, never silently), and an unlisted grail's rank is not in a killed manifest. A completed sweep names every row by full rank and never reached it, so the re-sweep was not blocked. *(As built 2026-09-29, the finalizer rework: every row is NAMED BY RANK at every rewrite -- subject_dcp_run._rewrite and subject_dcp_layered._rewrite pass subject_dcp_output.rank_stems, the naming write_top_n uses at the end -- so a killed run leaves every row named, with no demos and no csv. subject_dcp_finalize is rewritten to name by RANK from the manifest alone: a subjects row by its position, a listed prize at its ranked copy's position (matched by the ranking's own subject identity), an unlisted prize at its sweep name's NN, which must lie beyond the listed span (prize_ranks). It renders a prize whose .mid / .note / .yaml are not all present and stamps only null stems. It refuses a name disagreeing with its rank (_names, over both spans), a prize span not rising in rank, a subject listed twice, a non-grail in the prize span or a listed grail missing from it, and a LEGACY all-null killed manifest holding an unlisted grail, with 're-run the sweep'. Tests: tests/subject_dcp_finalize_test.py. Docs: data/counterpoint/subjects/_readme.md section '2 - finalize', src/subject_generator/_readme.md, fingerprints_w7_subjects.md section 4.)*
+Found by this build, outside it: the killed-run finalizer (tools/dcp/dcp_finalize_manifest.py -> subject_dcp_finalize) named prizes by their prize-span position and listed rows by theirs, which agree only when grails lead the order; under quality first its stray-prize assertion refused to finalize any killed sweep that lists a grail (loudly, never silently), and an unlisted grail's rank is not in a killed manifest. A completed sweep names every row by full rank and never reached it, so the re-sweep was not blocked. *(As built 2026-09-29, the finalizer rework: every row is NAMED BY RANK at every rewrite -- subject_dcp_run._rewrite and subject_dcp_layered._rewrite pass subject_dcp_output.rank_stems, the naming write_top_n uses at the end -- so a killed run leaves every row named, with no demos and no csv. subject_dcp_finalize is rewritten to name by RANK from the manifest alone: a subjects row by its position, a listed prize at its ranked copy's position (matched by the ranking's own subject identity), an unlisted prize at its sweep name's NN, which must lie beyond the listed span (prize_ranks). It renders a prize whose .mid / .note / .yaml are not all present and stamps only null stems. It refuses a name disagreeing with its rank (_names, over both spans), a prize span not rising in rank, a subject listed twice, a non-grail in the prize span or a listed grail missing from it, and a LEGACY all-null killed manifest holding an unlisted grail, with 're-run the sweep'. Tests: tests/subject_dcp_finalize_test.py. Docs: data/counterpoint/subjects/_readme.md section '2 - finalize', src/subject_generator/_readme.md, fingerprints_w7_subjects.md section 4.)*
 
 ## The ranking (R5) in full
 
@@ -1126,7 +1126,7 @@ WHY NOT A WEIGHTED INTEREST SCORE: subject_interest was retired for scoring the 
 - Then the CALIBRATION READ: 24 bare subjects from the committed frames, Bob isolated. Archive his verbatim for the operator. It is NON-blocking.
 - No composed note moves.
 - S2 (P2 + P3). The heads mine.
-- extract_subject_openings(.py, _io.py), subject_heads_table.py, tools/mine_subject_openings.py.
+- extract_subject_openings(.py, _io.py), subject_heads_table.py, tools/research/mine_subject_openings.py.
 - Run it once against D:\projects\serenda\corpus\canonical.db (read-only) to get data/mined/_corpus/subject_heads.yaml.
 - subject_heads_library.py, then the gesture_class cores + library_schedule, the gesture_head core + draw_library_head, and the CLASS_FIGURE move.
 - Targeted tests: extract_subject_openings, subject_heads_library, gesture_class, gesture_head.
@@ -1150,7 +1150,7 @@ WHY NOT A WEIGHTED INTEREST SCORE: subject_interest was retired for scoring the 
 - S7 (P8). Rank and storage.
 - subject_dcp_quality_order.py (split from subject_dcp_result_rank); emit_row_provenance; the header fields; the readme column; the rerank disagreement report.
 - Rewrite tests/subject_dcp_search_test.py's rank checks.
-- Confirm READ-ONLY with tools\dcp_rerank_manifest.py on the committed 1-bar frames against the P8 preview predictions. It writes nothing.
+- Confirm READ-ONLY with tools\dcp\dcp_rerank_manifest.py on the committed 1-bar frames against the P8 preview predictions. It writes nothing.
 - S8. GATE before any sweep.
 - Targeted tests of every touched module, split across processes, never the full suite; workflow/tools/validate.py; lawcheck.
 - Measure M006/M008 statement counts DIRECTLY (check_m008._statement_lines) for every new and edited module: subject_dcp_pool 80 or less, emit_survivor 30 or less, subject_dcp_result_rank under 80.
@@ -1160,7 +1160,7 @@ WHY NOT A WEIGHTED INTEREST SCORE: subject_interest was retired for scoring the 
   - every subject keeps survivors;
   - answer-clean grails per mode (0 is a hard stop; a projection under 20 per mode means ask Q4);
   - the 3v layering input size.
-- S9. FULL RE-SWEEP with tools\dcp_resweep_all.cmd at DCP_WORKERS=32: the four 2v frames, promote, the two 3v frames, promote.
+- S9. FULL RE-SWEEP with tools\dcp\dcp_resweep_all.cmd at DCP_WORKERS=32: the four 2v frames, promote, the two 3v frames, promote.
 - About 70-90 min, because the 3v input grows; about 12 GB of commit.
 - NOTHING else runs alongside (32 GB, no pagefile).
 - The script promotes 2v before 3v, so a 3v failure leaves a half-promoted worktree library. Report it and re-run the 3v stage; never hand-repair.
@@ -1236,7 +1236,7 @@ RE-RUN after the rebase (2026-09-30), on the heads and spin tables re-mined on t
 - the readme table re-measured (pairs, self-stretto, mirror-stretto, prizes, 3v admitted triples).
 
 - RESULT (2026-09-30; rebased onto the countersubject close, `countersubject_close.md`): all six frames re-swept
-  and promoted by `tools\dcp_resweep_all.cmd` (32 workers; the run's steps 4-8 by the same commands after frame 3).
+  and promoted by `tools\dcp\dcp_resweep_all.cmd` (32 workers; the run's steps 4-8 by the same commands after frame 3).
   Every frame passes: the stamp carries restrike_max 1 and the composer words; 0 subject, CS1 and CS2 lines over
   the cap; every listed row fault-free (the prize span keeps every grail, a faulted one at its back: 2, 1 and 0
   in the three prize-bearing frames); every row's lines share their last value and close (597/597, 508/508,
@@ -1407,7 +1407,7 @@ fast-forwarded into master under the operator's delegation (2026-09-30, renewed 
 
 ## Doc updates owed in the same commit
 
-*(2026-09-29, the docs pass for the BUILT parts P1-P4, P7, P8: discharged -- sg_engaging_subjects_solution.md section 4.8 (the rulings and what of each is built), section 4.5's order, a section 4.2 step 1 pointer and the three section 10 lines on the rung, fault ids and the spin table; counterpoint_solver_legal_set.md section 20.1 (law_restrike) and the order in sections 11.3 and 11.13; algorithmic_fingerprints.md W7 'Owed next (3)' and fingerprints_w7_subjects.md; data/counterpoint/subjects/_readme.md (R1 on the countersubjects, the listed order, faults, header stamps, the readme column, the imported tree's order, the rerank report, the stem renumbering) and data/counterpoint/imported/_readme.md; data/mined/_corpus/_readme.md and data/mined/_readme.md; the src/analysis/device, counterpoint, subject_generator, theory and (new) midi readmes; the docstrings of gesture_source, analyse_subject_geometry and constants_figuration (the P2/P3/P7/P8 modules carry their own); the runbook's tools\mine_subject_openings.py and tools\bob_subject_sheet.py. STILL OWED, with P5/P6 or after the re-sweep: section 4.2 steps 2, 4, 5 and 6 as built for the library; the gesture_compose, gesture_close, gesture_spin and subject_source_dcp docstrings; the provenance stamp keys (and the effective restrike cap, D003); tools\subject_library_census.py in the runbook; the committed-library table re-measured, the 3v input growth and the dcp_resweep_all timing; the calibration and gate verdicts; the log entry.)*
+*(2026-09-29, the docs pass for the BUILT parts P1-P4, P7, P8: discharged -- sg_engaging_subjects_solution.md section 4.8 (the rulings and what of each is built), section 4.5's order, a section 4.2 step 1 pointer and the three section 10 lines on the rung, fault ids and the spin table; counterpoint_solver_legal_set.md section 20.1 (law_restrike) and the order in sections 11.3 and 11.13; algorithmic_fingerprints.md W7 'Owed next (3)' and fingerprints_w7_subjects.md; data/counterpoint/subjects/_readme.md (R1 on the countersubjects, the listed order, faults, header stamps, the readme column, the imported tree's order, the rerank report, the stem renumbering) and data/counterpoint/imported/_readme.md; data/mined/_corpus/_readme.md and data/mined/_readme.md; the src/analysis/device, counterpoint, subject_generator, theory and (new) midi readmes; the docstrings of gesture_source, analyse_subject_geometry and constants_figuration (the P2/P3/P7/P8 modules carry their own); the runbook's tools\research\mine_subject_openings.py and tools\bob_subject_sheet.py. STILL OWED, with P5/P6 or after the re-sweep: section 4.2 steps 2, 4, 5 and 6 as built for the library; the gesture_compose, gesture_close, gesture_spin and subject_source_dcp docstrings; the provenance stamp keys (and the effective restrike cap, D003); tools\subject_library_census.py in the runbook; the committed-library table re-measured, the 3v input growth and the dcp_resweep_all timing; the calibration and gate verdicts; the log entry.)*
 
 *(2026-09-29, the docs pass for the finalizer rework and the miner extensions: discharged -- data/counterpoint/subjects/_readme.md (section '2 - finalize' by rank, the naming paragraph, the re-render tool, E1 beside the 2026-09-15 arrival rule); src/subject_generator/_readme.md (subject_dcp_finalize, rank_stems at every rewrite); fingerprints_w7_subjects.md section 4 (`_names` / `prize_ranks`); the subject_dcp_readme docstrings and dcp_render_entry's refusal message; data/mined/_corpus/_readme.md (the heads' `start` key and provenance fields; subject_spin.yaml's `endings`); data/mined/_readme.md; the src/analysis/device, counterpoint and common readmes (extract_subject_extent, subject_endings_census, the close modules, subject_endings, the on-beat rhythm filter, constants_subject_library; and spin_table's A9 roles/entries refusal, which had replaced the unison-only refusal both readmes still stated); the runbook's section 6a4 (the endings loader and the printed starts and endings); sg_engaging_subjects_solution.md (E1 beside every current statement of the uniform chord-tone arrival, and section 4.8); and the P2, P3, P4, P6 and P8 notes above. STILL OWED with the close's build: the `close` section's keys in data/mined/_corpus/_readme.md once a committed table carries it.)*
 
@@ -1451,7 +1451,7 @@ data/mined/_readme.md: composition now reads three live mined files, not one.
 - tools/corpus/analyse_subject_geometry.py: head_source is now the canons' frozen table.
 - src/common/constants_figuration.py: the D018/E007 records at LIBRARY_LINE_RESTRIKE_MAX (operator ruling 2026-09-29, R1; scope and exemptions) and at SEQUENCE_STATEMENTS_MAX (the operator on prize_C_82_00; a bound, not a draw).
 - workflow/runbook.md:
-- tools\mine_subject_openings.py, run from a worktree with --db D:\projects\serenda\corpus\canonical.db;
+- tools\research\mine_subject_openings.py, run from a worktree with --db D:\projects\serenda\corpus\canonical.db;
 - tools\subject_library_census.py;
 - tools\bob_subject_sheet.py (calibration and gate reads).
 - Log entry via workflow\tools\log.py, with the calibration verbatim, the census numbers, the sweep table and Bob's gate verdict. Outside the repo: the memory's LIVE DIRECTION line collapses to a catalog pointer when this lands.
@@ -1590,8 +1590,8 @@ gains exactly the keys decided: `head_source: voice_faithful`, `spin: operator_c
 non-negative int; a string, a bool or a float is refused), after `product`, `archetype`, `rhythm_source` and
 `head_rhythms`; a line frame still adds `countersubject: constructed`. The layered 3v sweep reads the committed 2v
 frame's stamp and refuses it, through `assert_swept_at`, when it records no `restrike_max` or another value than the
-cap it layers under, naming the 2v re-sweep and promotion (`tools/dcp_subject_search.py`, then
-`tools/dcp_promote_subjects.py`) to run first; so every frame committed before 2026-09-30 is refused until re-swept,
+cap it layers under, naming the 2v re-sweep and promotion (`tools/dcp/dcp_subject_search.py`, then
+`tools/dcp/dcp_promote_subjects.py`) to run first; so every frame committed before 2026-09-30 is refused until re-swept,
 which S9's 2v-before-3v order already does. Tests: `tests/subject_dcp_provenance_test.py`. The imported tree is not a
 sweep and keeps its own stamp (`product: imported`, `source`).
 

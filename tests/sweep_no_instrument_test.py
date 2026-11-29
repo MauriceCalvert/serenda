@@ -3,7 +3,7 @@
 A subject pair is register-free, so the sweep that makes the library must not read an instrument: its solver's pitch
 domain once came from a harpsichord's hands (`driver_scoring.keyboard_scoring`), and the 3-voice layering reached the
 compose-side subject source, whose draw gates load instrument data. This walks the sweep's static import closure --
-module-level AND function-scoped imports, so a lazy import cannot hide -- from `tools/dcp_subject_search.py` and
+module-level AND function-scoped imports, so a lazy import cannot hide -- from `tools/dcp/dcp_subject_search.py` and
 refuses any instrument module in it.
 
 The shared domain vocabulary under `common/` is the one boundary not followed: every subsystem speaks those types

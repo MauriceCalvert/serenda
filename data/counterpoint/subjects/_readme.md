@@ -40,7 +40,7 @@ published or approved piece PINS, which the frame's pin-only store keeps (sectio
 and `--subject <stem>` pins any row, the stem matched ignoring case (`prize_c_42_09` names
 `prize_C_42_09`; two rows differing only by case would be refused as ambiguous, operator ruling
 2026-09-28). A name does not promise demo files: only the prizes and the
-top `--demos` are rendered, and `tools\dcp_render_entry.py --stem <stem>` renders any named row on
+top `--demos` are rendered, and `tools\dcp\dcp_render_entry.py --stem <stem>` renders any named row on
 demand (`--prizes N` / `--ranked N` the first N rows of either span).
 
 **Which composer built a frame** (2026-09-15). The manifest header, and `provenance.json` after
@@ -192,7 +192,7 @@ in every frame but starved the 2-bar triple -- 4 admitted, the layered solve tim
 §20 of `counterpoint_solver_legal_set.md`.)*
 
 **THE COMMITTED LIBRARY TODAY -- re-swept 2026-09-30 under SUBJECT QUALITY FIRST and THE COUNTERSUBJECT CLOSE.**
-Every frame was re-swept and promoted by `tools\dcp_resweep_all.cmd` on the branch that built
+Every frame was re-swept and promoted by `tools\dcp\dcp_resweep_all.cmd` on the branch that built
 `docs/Tier3_Design/subject_quality_first.md` (the library composer: Bach's voice-faithful heads, the drawn
 operation chain, Bach's endings, at most ONE re-struck note in the subject, CS1 and CS2, the quality-first order)
 rebased onto `countersubject_close.md` (every countersubject closes with its subject on the home chord, IV, or the
@@ -298,7 +298,7 @@ folder here: `custom/` held four hand-authored operator sources and moved to
 is swept output and says so above.
 
 **Subjects the operator wrote himself live NEXT DOOR, not here** (ruling 2026-09-19). A monophonic
-`.mid` imported by `tools\dcp_subject_import.py` gets its countersubject, answer and CS2 from this
+`.mid` imported by `tools\dcp\dcp_subject_import.py` gets its countersubject, answer and CS2 from this
 same machinery, but its rows are written to `data/counterpoint/imported/<frame>/` -- a PIN-ONLY
 tree no blind seed draw reads, which ACCUMULATES rather than being cleared, so a re-sweep of a
 frame here can never delete one. A compose names it with `--subject-library imported --subject
@@ -332,9 +332,9 @@ metres and certifies its counterpoint. The recorded legacy workflow below descri
 committed frames and the old manifests they shipped with.
 
 ```powershell
-.venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 24
-.venv\Scripts\python.exe tools\dcp_subject_search.py --resume output\subjectgen\<run>
-.venv\Scripts\python.exe tools\dcp_pack_subjects.py output\subjectgen\<run>
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --seeds 24
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --resume output\subjectgen\<run>
+.venv\Scripts\python.exe tools\dcp\dcp_pack_subjects.py output\subjectgen\<run>
 ```
 
 The sweep prints its run directory and defaults to 32 workers. `--metre` and `--length-bars`
@@ -437,7 +437,7 @@ into a repeated note and a chromatic slide. A prize's stretto against its answer
 the answer's own accidentals. All three frames were re-swept under it.
 
 **And a mutation may never FLATTEN a rising step into a repeated note** (2026-09-21, #0510; the fresh corpus read is
-`data/mined/_corpus/tonal_answer.yaml`, `tools/mine_tonal_answer.py`). The test above judges each degree 5 alone, so
+`data/mined/_corpus/tonal_answer.yaml`, `tools/research/mine_tonal_answer.py`). The test above judges each degree 5 alone, so
 a subject that CLIMBS by step to its dominant and then leaves it by a leap had that crest mutated — and the answer
 then sounded the note it had just sung, which blind Bob heard as *"the stair isn't there"*. Over the 24 tonal answers
 of the same population the fourth is a contiguous RUN (22 answers hold exactly one), **no run begins on a rising step
@@ -465,7 +465,7 @@ cannot help a 2-slot frame — it admits exactly one.
 
 **2-voice invention library — PRIZE-mining (low-slot frame → seed sweep, NOT `--skeletons`):**
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 500 --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_2bar_bar_2v
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --seeds 500 --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_2bar_bar_2v
 ```
 Raise `--seeds` for more distinct prizes; watch the prize count flatten (saturation) in the live
 tallies.
@@ -473,11 +473,11 @@ tallies.
 **The committed 1-bar library** (≈10 min at `--workers 32`, which needs ≈12 GB of free commit memory;
 33 prizes in the sweep before 2026-09-17):
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\subjects_complex_v3\4-4_1bar_bar_2v
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --seeds 100 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\subjects_complex_v3\4-4_1bar_bar_2v
 ```
 **Multi-skeleton frame (≥3 slots) — complete skeleton coverage via `--skeletons`:**
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --skeletons --length-bars 4 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_4bar_bar_2v
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --skeletons --length-bars 4 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp\4-4_4bar_bar_2v
 ```
 
 **3-voice sinfonia frame** (layers CS2 onto the committed 2-voice frame — reads its
@@ -486,7 +486,7 @@ swept + promoted first). `--out` is the **parent**: the layered sweep names its 
 `4-4_1bar_bar_3v` subfolder under it (it knows its frame), so a 3-voice run can never land in
 a 2-voice-named folder:
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 6 --out output\subjects_dcp
 ```
 Since 2026-09-30 the layered sweep REFUSES a committed 2-voice frame whose `subject_source` records no
 `restrike_max`, or a value other than the cap it layers under (`subject_dcp_provenance.assert_swept_at`, addendum
@@ -496,7 +496,7 @@ re-swept.
 
 Add `--max-units 20` for a quick sanity slice before the full run.
 
-### 2 · finalize (after a killed run, or to name an older frame) — `tools\dcp_finalize_manifest.py`
+### 2 · finalize (after a killed run, or to name an older frame) — `tools\dcp\dcp_finalize_manifest.py`
 
 A run killed before its final stage leaves `subject_prizes.yaml` with **every row already named by
 its rank** — since 2026-09-29 the sweep names every row at every manifest rewrite
@@ -522,16 +522,16 @@ alone, no re-solve (`subject_generator.subject_dcp_finalize`):
 
 Promote refuses an unnamed row, so run this first on a legacy manifest.
 ```
-.venv\Scripts\python.exe tools\dcp_finalize_manifest.py output\subjects_dcp\4-4_1bar_bar_2v
+.venv\Scripts\python.exe tools\dcp\dcp_finalize_manifest.py output\subjects_dcp\4-4_1bar_bar_2v
 ```
 
-### 3 · promote — `tools\dcp_promote_subjects.py`
+### 3 · promote — `tools\dcp\dcp_promote_subjects.py`
 
 Copies the manifest + the demos + a provenance stamp verbatim from the scratch `--src` into
 the committed library here, keyed by each manifest's frame header. `--src` is the **parent**
 of the frame folder(s).
 ```
-.venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\subjects_dcp
+.venv\Scripts\python.exe tools\dcp\dcp_promote_subjects.py --src output\subjects_dcp
 ```
 A promote never touches a frame's `pinned_subjects.yaml` (below). It REFUSES, before writing anything:
 - a manifest that reuses one of the store's stems;
@@ -554,7 +554,7 @@ Today it holds two rows, both from `5234e80e6`:
 Add a row only for a piece that pins it; delete it when nothing does. A seed-drawn published piece pins nothing, so
 a re-sweep redraws it. Q1 set B reports that move, and republishing is the operator's call.
 
-### Re-render rows — `tools\dcp_render_entry.py`
+### Re-render rows — `tools\dcp\dcp_render_entry.py`
 
 Every manifest row is a lossless render source (pitch levels + skeleton + frame header), so any
 row rebuilds its demo family without re-solving. The tool takes the rows a manifest names
@@ -563,7 +563,7 @@ complete, names every row, and a legacy one is named by the finalizer above) and
 `prizes:` span (`--prizes N`) and of the `subjects:` span (`--ranked N`, named by position), and
 writes them under `<manifest dir>\renders` unless `--out` names another folder:
 ```
-.venv\Scripts\python.exe tools\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --stem prize_Am_15_193 --out d:\downloads\serenda\renders
+.venv\Scripts\python.exe tools\dcp\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --stem prize_Am_15_193 --out d:\downloads\serenda\renders
 ```
 
 **After a change to the demo renderer** (`midi\subject_demo.py`) the committed demos here are the
@@ -574,10 +574,10 @@ moved. The `.pdf` is never the trigger -- Ghostscript stamps every engraving wit
 fresh ID, so it never matches -- and so a change to the engraving ALONE
 (`output\subject_demo_pdf.py`) is not refreshed by it: re-promote the frame for that.
 ```
-.venv\Scripts\python.exe tools\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --committed
+.venv\Scripts\python.exe tools\dcp\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --committed
 ```
 
-### Re-rank a committed frame — `tools\dcp_rerank_manifest.py`
+### Re-rank a committed frame — `tools\dcp\dcp_rerank_manifest.py`
 
 Read-then-report: re-gate and re-rank a committed frame's rows through the CURRENT rules
 (without re-solving) and print the diff — how many rows re-evaluate clean vs are lost to a
@@ -585,7 +585,7 @@ gate the sweep predated, and the prize count before vs after. It writes nothing;
 re-ranked manifest is a separate operator decision, and only a **re-sweep** recovers pairs the
 old dedup discarded (they are not in the manifest to recover):
 ```
-.venv\Scripts\python.exe tools\dcp_rerank_manifest.py data\counterpoint\subjects\4-4_1bar_bar_2v
+.venv\Scripts\python.exe tools\dcp\dcp_rerank_manifest.py data\counterpoint\subjects\4-4_1bar_bar_2v
 ```
 Since 2026-09-29 a committed frame is re-gated as the LIBRARY it is: under R1's countersubject re-strike cap, so a
 row whose CS1 (or CS2) re-strikes more than once is reported LOST, and re-ranked in the quality-first order. The
@@ -600,9 +600,9 @@ prizes 39 -> 37.
 ### Historical re-sweep after 2026-09-17 — every frame, 2-voice first
 
 The register-neutral solve and the span law change every countersubject, so every frame is re-swept, in this
-order. **`tools\dcp_resweep_all.cmd` runs the whole sequence in one go** and stops at the first step that fails,
+order. **`tools\dcp\dcp_resweep_all.cmd` runs the whole sequence in one go** and stops at the first step that fails,
 before anything after it is promoted (`$env:DCP_WORKERS` sets fewer than its default 24 workers, his count for the
-re-sweep since 2026-10-07); it holds the machine lock for the whole run, and `tools\dcp_resweep_all.cmd <step>` resumes at a step, keeping the ones before it.
+re-sweep since 2026-10-07); it holds the machine lock for the whole run, and `tools\dcp\dcp_resweep_all.cmd <step>` resumes at a step, keeping the ones before it.
 A unit a MemoryError kills is re-run once after its sweep's pool drains; one killed on both runs is logged at the end,
 recorded in the manifest's `failed_units`, and the step still completes (operator ruling 2026-10-07: *"these
 occasional memory errors are inevitable"*). Any other crashed unit fails the step. By hand, from the checkout root
@@ -613,14 +613,14 @@ the 1-bar invertible frame's 500 listed subjects; a line frame, which lists each
 nearly all). *(Under the quality-first order of 2026-09-29 a subject's place depends on its own line and its sweep
 position, and on its countersubjects only through whether it survives at all.)*
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --out output\resweep\4-4_1bar_bar_2v
-.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --invertible false --out output\resweep\4-4_1bar_bar_2v_line
-.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --out output\resweep\4-4_2bar_bar_2v
-.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --invertible false --out output\resweep\4-4_2bar_bar_2v_line
-.venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\resweep
-.venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\resweep3
-.venv\Scripts\python.exe tools\dcp_subject_search.py --voices 3 --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\resweep3
-.venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\resweep3
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --out output\resweep\4-4_1bar_bar_2v
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --invertible false --out output\resweep\4-4_1bar_bar_2v_line
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --out output\resweep\4-4_2bar_bar_2v
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --seeds 100 --seed-base 0 --workers 32 --invertible false --out output\resweep\4-4_2bar_bar_2v_line
+.venv\Scripts\python.exe tools\dcp\dcp_promote_subjects.py --src output\resweep
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --voices 3 --length-bars 1 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\resweep3
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --voices 3 --length-bars 2 --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --out output\resweep3
+.venv\Scripts\python.exe tools\dcp\dcp_promote_subjects.py --src output\resweep3
 ```
 The last sweeps took about 10, 5, 31 and 3 minutes (2-voice, in that order) and 2 and 10 minutes (3-voice) at 32
 workers, which need about 12 GB of free commit memory. What each frame should show is predicted in §20 of

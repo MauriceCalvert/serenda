@@ -14,7 +14,7 @@ The S2 inner-row fields -- an entry's `metre`, runner-state bars, homes and `phi
 `reach`, the gaps' `outer` entry -- and with them the runner-state and gap names a row could not spell, were split
 out of this schema at the parts core's K8 (nvoice_parts.md S9.1 S43) into the STAGED
 `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, values unchanged, which only the kept S0 census tools
-read (`tools/register_frame_ranks_load.py`); a field the schema no longer carries is refused as an unknown key. One
+read (`tools/research/register_frame_ranks_load.py`); a field the schema no longer carries is refused as an unknown key. One
 returned at KB3.8a.1 (S10.6 item 224), renamed for what it now is: from three rows each parameter set states its
 `member_band`, the row's bar-median p05/p95 re-expressed about its `home` (the band a secondary's member seats are
 drawn in); a 2-row artefact never states it. An

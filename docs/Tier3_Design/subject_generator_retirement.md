@@ -124,7 +124,7 @@ The retirement replaces it with **one** source; the legacy (old-generator) sourc
 
 ## 3.1 Where the composer draws DCP subjects from (the store)
 
-**Today: nowhere.** `tools/dcp_subject_search.py` writes `output/subjects_dcp/` (per-run
+**Today: nowhere.** `tools/dcp/dcp_subject_search.py` writes `output/subjects_dcp/` (per-run
 `.note`/`.yaml`/manifest), and that path is **gitignored scratch** — a fresh checkout has none of
 it and it is not indexed for selection. There is no committed DCP library and no `DcpSubjectSource`.
 This is the gap that must close before `DcpSubjectSource` can exist.

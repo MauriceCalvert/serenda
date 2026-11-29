@@ -128,7 +128,7 @@ HULL_MAX_WORK_SHARE: float = 0.90   # read by planner.register_frame_load (S6.7)
 # with 5-8 bars out non-significant in all three classes (0.96 / 1.01 / 1.14). It is the
 # measured extent of an effect, and S3's own caveat records that the per-movement spread D018
 # would draw from is UNMEASURED -- there is no population. The harmonic quantity that does have
-# one is a DIFFERENT quantity: `tools/probe_close_lead_in.py` puts the at-home run immediately
+# one is a DIFFERENT quantity: `tools/research/probe_close_lead_in.py` puts the at-home run immediately
 # before the close at median 1 bar (departing n=77: p10 0, median 1, p90 2, max 8; never-left
 # n=128: p10 0, median 1, p90 3, max 6), with room for 3 at-home bars in only 7/77 and 16/128.
 # Drawing from THAT would collapse a texture window to ~1 bar off a harmonic measurement.

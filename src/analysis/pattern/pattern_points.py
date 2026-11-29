@@ -11,7 +11,7 @@ then a whole-step translation of levels.
 A POINT is one onset as `(tick, staff, level)`: the pattern discoverer matches material on points, so the onset's
 other pitches -- what a chord adds -- never decide a match, and chord status stays the measured variable.
 
-Pure: the reader (`tools/scarlatti_chord_placement.py`) owns the database.
+Pure: the reader (`tools/research/scarlatti_chord_placement.py`) owns the database.
 """
 from __future__ import annotations
 

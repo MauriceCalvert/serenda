@@ -41,7 +41,7 @@ SPIN_HEADER: tuple[str, ...] = (
     "# every leaf is a count. No interval, level or operation list and no transition is stored: the library",
     "# composer draws an operation chain by position role and each operation's parameters from these marginals.",
     "# Every key is defined in data/mined/_corpus/_readme.md.",
-    "# Regenerable: .venv\\Scripts\\python.exe tools\\mine_subject_openings.py --db <main>\\corpus\\canonical.db")
+    "# Regenerable: .venv\\Scripts\\python.exe tools\\research\\mine_subject_openings.py --db <main>\\corpus\\canonical.db")
 SPIN_POPULATION: str = (
     "the imitated openings of subject_heads.yaml (selection imitated): the subject part's single line from its "
     "first attack to answer_onset, 16 notes at most, values speed-normalised like the heads; a subject enters "

@@ -15,8 +15,8 @@ re-proposed (the specs' §1 rule). The campaign doc's §9 carries the same list 
 | This spec said | Built as | Why |
 |---|---|---|
 | preludes phase 2: 97 selected, 96 barrable (§2.2) | **102 / 102** | the cello-suite split put BWV 1007–1012 into the slice; nothing was dropped [2026-09-22: 96 again since #0523 (`924f55268`) excluded solo strings at the slice descriptor] |
-| every tool-written file in a regenerated folder is re-run so the folder carries one stamp (§2.3) | `break_grammar.yaml`, `prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` LEFT on 2026-08-03 | `tools/mine_cello_prelude_arc.py` pins the first three as its KEYBOARD reference; re-mining them would put the six cello preludes inside their own comparator. Visibly stale beats silently contaminated. Owed: an operator ruling on the slice [2026-09-22: RULED 2026-09-21, #0523: solo strings are excluded; `break_grammar.yaml` and `prelude_journey.yaml` re-mined in `924f55268`. `register_frame.yaml` HARD-STOPPED there, as did `inventions/register_frame.yaml` and `sinfonias/weave_grammar.yaml`, which S1 also left on 2026-08-03; all three are ruled regenerated (charter §5.1 item 9), not yet done] |
-| `prelude_interior_cadence.yaml` is deleted and its consumers updated (§4.4) | the file KEPT as a frozen record, its TOOL deleted, its one runtime reader annotated | same reason; repointing it is the ruling, not a rename [2026-09-22: the ruling is made (#0523); the file is still on 2026-08-03 and `_KEYBOARD_CADENCE` in `tools/mine_cello_prelude_arc.py` still reads it: the repoint is not done] |
+| every tool-written file in a regenerated folder is re-run so the folder carries one stamp (§2.3) | `break_grammar.yaml`, `prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` LEFT on 2026-08-03 | `tools/research/mine_cello_prelude_arc.py` pins the first three as its KEYBOARD reference; re-mining them would put the six cello preludes inside their own comparator. Visibly stale beats silently contaminated. Owed: an operator ruling on the slice [2026-09-22: RULED 2026-09-21, #0523: solo strings are excluded; `break_grammar.yaml` and `prelude_journey.yaml` re-mined in `924f55268`. `register_frame.yaml` HARD-STOPPED there, as did `inventions/register_frame.yaml` and `sinfonias/weave_grammar.yaml`, which S1 also left on 2026-08-03; all three are ruled regenerated (charter §5.1 item 9), not yet done] |
+| `prelude_interior_cadence.yaml` is deleted and its consumers updated (§4.4) | the file KEPT as a frozen record, its TOOL deleted, its one runtime reader annotated | same reason; repointing it is the ruling, not a rename [2026-09-22: the ruling is made (#0523); the file is still on 2026-08-03 and `_KEYBOARD_CADENCE` in `tools/research/mine_cello_prelude_arc.py` still reads it: the repoint is not done] |
 | T1 measures the duetti and sinfonias by the onset method (§4.1) | a SECOND instrument added: the corpus's head-to-answer distance, with an `overlaps_head` guard | the onset method measures 3 of 4 duetti and 0 of 15 sinfonias. The two agree exactly on all six inventions the first can measure |
 | a work T1 skipped is measured with the `head` row's span (§4.2) | that fallback REMOVED; the theme distance is used, else the work is refused by name | `interpret_theme.HEAD` is five intervals, so a head row is six notes by construction and never a subject length |
 | `in_sequence` reads a T5 run at `min_bars=2` (§4.2, §4.4 pass 4) | the DETECT floor, `min_bars=3` | at floor 2 the flag saturates — all twelve of BWV 772's exact entries sit inside a two-bar run |
@@ -91,7 +91,7 @@ honours it). The second is the ordinary route: the artefacts are committed on th
   after a mine; that stays true here.
 - `motion_preludes/` and `canon2v/` stay on the 2026-08-03 stamp (no consumer of this campaign
   reads them); the readme records that.
-- The nvoice staging idiom of `s/prelude-voices` (`tools/nvoice_provenance.py`, triple addressing)
+- The nvoice staging idiom of `s/prelude-voices` (`tools/research/nvoice_provenance.py`, triple addressing)
   is not on `master` and is not copied (A007): this session uses the master template idiom
   (`slice_movements` + `stamp_of`), §3.
 
@@ -135,14 +135,14 @@ Every tool-written file in a regenerated folder is re-run so the folder carries 
 
 | slice | file | command |
 |---|---|---|
-| inventions | `invention_journey.yaml` | `.venv\Scripts\python.exe tools\mine_invention_journey.py --db corpus\canonical.db --slice inventions` |
-| inventions | `register_frame.yaml` | `tools\mine_register_frame.py` per its own usage line |
+| inventions | `invention_journey.yaml` | `.venv\Scripts\python.exe tools\research\mine_invention_journey.py --db corpus\canonical.db --slice inventions` |
+| inventions | `register_frame.yaml` | `tools\research\mine_register_frame.py` per its own usage line |
 | inventions | `subject_length.yaml` | **T1 (§4.1)** — there is no tool today; T1 replaces the tool-less file |
 | inventions, duetti, sinfonias | `interior_cadence.yaml` (new) | **T4 (§4.4)** over each slice — W3 reads `cleaned.by_station` for every genre that names the slice; an explicit deliverable of this session |
-| preludes | `prelude_journey.yaml` | `.venv\Scripts\python.exe tools\mine_prelude_journey.py --db corpus\canonical.db --slice preludes` |
+| preludes | `prelude_journey.yaml` | `.venv\Scripts\python.exe tools\research\mine_prelude_journey.py --db corpus\canonical.db --slice preludes` |
 | preludes | `interior_cadence.yaml` (was `prelude_interior_cadence.yaml`) | **T4 (§4.4)** |
 | preludes | `break_grammar.yaml`, `register_frame.yaml` if present | their tools' usage lines |
-| sinfonias | `weave_grammar.yaml` | `tools\mine_sinfonia_weave.py` per its usage line |
+| sinfonias | `weave_grammar.yaml` | `tools\research\mine_sinfonia_weave.py` per its usage line |
 
 A file whose tool no longer exists is deleted and named in the log. `subject_length.yaml`'s old
 header names an untracked output script as its source; T1's file replaces it.
@@ -174,8 +174,8 @@ def optional_flag(argv: list[str], name: str, default: str) -> str
 def flag_present(argv: list[str], name: str) -> bool
 ```
 
-`tools/mine_prelude_cadence.py` (becomes T4), `tools/mine_prelude_journey.py`,
-`tools/mine_invention_journey.py` and `tools/mine_prelude_break.py` switch to it in the same commit
+`tools/mine_prelude_cadence.py` (becomes T4), `tools/research/mine_prelude_journey.py`,
+`tools/research/mine_invention_journey.py` and `tools/research/mine_prelude_break.py` switch to it in the same commit
 (one line each). No `argparse`. The helper lives under `src/` on the `analysis.io.selection.add_slice_args`
 precedent; `check_a010` rejects only a `__main__` guard under `src/`, so this is legal — but each of
 the four tools' docstrings says "A010: argv is parsed by hand out here, outside `src/`", which becomes
@@ -293,7 +293,7 @@ is the stored inter-onset interval (rest-shortened, gate-truncated under `durati
 "sounding at t" is `offset <= t < offset + duration`. Whole-note offsets become `Fraction` through
 `beat_grid.as_fraction`.
 
-### 4.1 T1 — subject length (`tools/mine_subject_length.py`, core `src/analysis/form/subject_span.py`)
+### 4.1 T1 — subject length (`tools/research/mine_subject_length.py`, core `src/analysis/form/subject_span.py`)
 
 **Feeds:** item 8; T2's pile threshold; `brief_resolver_subject_length` (the `bars:` map).
 
@@ -320,7 +320,7 @@ def subject_span(*, voices: dict[str, list[tuple[Fraction, Fraction, int]]], met
 ```yaml
 # data/mined/inventions/subject_length.yaml
 # Subject length per movement: voice B's entry after voice A ... (purpose lines)
-# Regenerable: .venv\Scripts\python.exe tools\mine_subject_length.py --db corpus\canonical.db --slice inventions
+# Regenerable: .venv\Scripts\python.exe tools\research\mine_subject_length.py --db corpus\canonical.db --slice inventions
 corpus: {schema: canonical, db_label: canonical.db, derivations: [...]}
 population: {slice: inventions, works_in_slice: 15, measured: 6, skipped: 9}
 caveats: [...]
@@ -339,7 +339,7 @@ three-voice work measures voice B the same way (the third voice is ignored).
 
 **Must-reject:** a single-voice input; unsorted rows; a metre with `num <= 1`.
 
-### 4.2 T2 — entry spacing and stations (`tools/mine_entry_spacing.py`, cores `src/analysis/form/entry_population.py`, `entry_spacing.py`)
+### 4.2 T2 — entry spacing and stations (`tools/research/mine_entry_spacing.py`, cores `src/analysis/form/entry_population.py`, `entry_spacing.py`)
 
 **Feeds:** items 2 and 7's companion (the distribution W1's five-seed test is held to), W2's pile
 placement law.
@@ -433,7 +433,7 @@ restatements inside running figuration; the blocks of 803 are a sequential inver
 **Must-reject:** a row with role `episode`; a confidence of 0.7; an unsorted entry tuple passed to
 `gaps_in_bars`; a pile call with a non-positive subject length.
 
-### 4.3 T3 — beat verticals (`tools/mine_beat_verticals.py`, core `src/analysis/harmony/beat_verticals.py`)
+### 4.3 T3 — beat verticals (`tools/research/mine_beat_verticals.py`, core `src/analysis/harmony/beat_verticals.py`)
 
 **Feeds:** item 3 — W4's ceiling, per piece.
 
@@ -472,11 +472,11 @@ the per-piece distribution, never one mean.
 
 **Must-reject:** a third voice; an unsorted voice; a grid that does not start at 0.
 
-### 4.4 T4 — interior cadences with hygiene and stations (`tools/mine_interior_cadence.py`, cores `src/analysis/harmony/cadence_mine.py` (existing), `cadence_hygiene.py` (new), `journey_stations.py` (§3.3))
+### 4.4 T4 — interior cadences with hygiene and stations (`tools/research/mine_interior_cadence.py`, cores `src/analysis/harmony/cadence_mine.py` (existing), `cadence_hygiene.py` (new), `journey_stations.py` (§3.3))
 
 **Feeds:** item 4 — W3's grade table per genre.
 
-`tools/mine_prelude_cadence.py` is generalised into `tools/mine_interior_cadence.py` (the old file
+`tools/mine_prelude_cadence.py` is generalised into `tools/research/mine_interior_cadence.py` (the old file
 deleted; it already took `--slice`). The output name has ONE home: `_OUT_NAME =
 "interior_cadence.yaml"` stays in `src/analysis/harmony/cadence_mine_report.py` (33/80, new under
 M008 — an EDITED module of this session): its per-work block key `"preludes:"` becomes the
@@ -484,7 +484,7 @@ slice-neutral `per_work:`, its prose ("one prelude", "every mined prelude", "of 
 slice") loses the genre word, and its regenerate line comes from `render_head` so the deleted tool is
 named nowhere (a tool's output never names a slice: M010). The preludes' old
 `prelude_interior_cadence.yaml` is deleted and its consumers updated — two documents AND one runtime
-reader, `tools/mine_cello_prelude_arc.py` (`_KEYBOARD_CADENCE` re-pointed; its `_yaml_blocks` asserts
+reader, `tools/research/mine_cello_prelude_arc.py` (`_KEYBOARD_CADENCE` re-pointed; its `_yaml_blocks` asserts
 exactly one TOP-LEVEL `per_piece_count:` / `type_distribution:` / `confirmed_area:` line, so the raw
 series keeps those three blocks top-level — `raw:` nests only the per-work rows — and the `source:`
 string it writes and `data/mined/cello_preludes/arc.yaml:428` are updated; §8). The raw read is
@@ -527,7 +527,7 @@ count falls well below 338 and the median stays 1.
 **Must-reject** (in addition to `cadence_mine`'s existing two): a row with an unknown type reaching
 `clean`; a negative bar; `entry_bars` containing 0.
 
-### 4.5 T5 — sequence spans below the detector floor (`tools/mine_sequence_spans.py`, core `src/analysis/device/detect_seq_runs.py`)
+### 4.5 T5 — sequence spans below the detector floor (`tools/research/mine_sequence_spans.py`, core `src/analysis/device/detect_seq_runs.py`)
 
 **Feeds:** item 5.
 
@@ -558,7 +558,7 @@ and pooled, at `min_bars=2` and at `3`: the run-length distribution AND, per dir
 `tests/analysis/detect_test.py` `_SEQ` fixture extended with a 2-bar sequence the `min_bars=3` call
 must NOT report and the `min_bars=2` call MUST.
 
-### 4.6 T6 — episode material (`tools/mine_episode_material.py`, core `src/analysis/form/episode_material.py`)
+### 4.6 T6 — episode material (`tools/research/mine_episode_material.py`, core `src/analysis/form/episode_material.py`)
 
 **Feeds:** item 6 — W6's alphabet and the follower-transform reading.
 
@@ -596,7 +596,7 @@ what "free" means: no exact window match of any of the three.
 **Must-reject:** an episode span with `off_hi <= off_lo`; a material dict missing a key of
 `MATERIAL[:-1]`; a metre with `num <= 1`.
 
-### 4.7 T7 — panels per walk (`tools/mine_walk_panels.py`, no new core)
+### 4.7 T7 — panels per walk (`tools/research/mine_walk_panels.py`, no new core)
 
 **Feeds:** item 7 — W1's prediction of panels per piece.
 
@@ -680,7 +680,7 @@ ask before committing.
 - `docs/Tier3_Design/interior_cadence_confirmation.md` §5 (the file rename, the cleaned counts, the
   hygiene) and §8; `docs/Tier3_Design/harmonic_journey_spine.md` lines on `prelude_journey.yaml`;
   `docs/Tier3_Design/planner_authority_measurements.md` population sizes stated against 2026-08-03.
-- `tools/mine_cello_prelude_arc.py` (`_KEYBOARD_CADENCE` → `interior_cadence.yaml`; the `source:`
+- `tools/research/mine_cello_prelude_arc.py` (`_KEYBOARD_CADENCE` → `interior_cadence.yaml`; the `source:`
   string it writes) and `data/mined/cello_preludes/arc.yaml:428` (the recorded source path).
 - The four mining templates' A010 docstring sentence (§3.1); `src/analysis/harmony/cadence_mine_report.py`
   prose (§4.4).

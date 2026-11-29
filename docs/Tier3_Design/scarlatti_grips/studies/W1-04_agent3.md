@@ -142,7 +142,7 @@ The cadence stamp puts ONE pitch per voice per onset: soprano and bass only, the
   "role": "Validates figure_plan.yaml per metre by EXACT key sets (exact_keys) and count consistency.",
   "classification": "must_change",
   "chord_impact": "A chord table in the YAML is refused as an unknown key, and without it the planner has no rates.",
-  "proposed_handling": "Add the chord block (per hand: rate by onset position or duration, size and kind counts) with exact-key validation. Re-mine with tools/mine_keyboard_texture.py."
+  "proposed_handling": "Add the chord block (per hand: rate by onset position or duration, size and kind counts) with exact-key validation. Re-mine with tools/research/mine_keyboard_texture.py."
  },
  {
   "path": "src/common/domain_figure_plan.py",
@@ -160,7 +160,7 @@ The cadence stamp puts ONE pitch per voice per onset: soprano and bass only, the
   "role": "The miner's reader: the RH figure is the TOP note of each onset of the upper staff. Chords are discarded.",
   "classification": "must_change",
   "chord_impact": "No chord statistics exist to draw from. It also shows that Scarlatti's RH line is the TOP of its dyads, which matters for the head convention.",
-  "proposed_handling": "Mine the chord facts beside the figure (via tools/mine_keyboard_texture.py and analysis.keyboard_texture_table), recording member position relative to the line (below or above), interval, duration and metric position. This is the study step R10 requires before composing."
+  "proposed_handling": "Mine the chord facts beside the figure (via tools/research/mine_keyboard_texture.py and analysis.keyboard_texture_table), recording member position relative to the line (below or above), interval, duration and metric position. This is the study step R10 requires before composing."
  },
  {
   "path": "src/surface/surface_render.py",

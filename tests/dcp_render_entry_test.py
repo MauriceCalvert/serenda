@@ -1,4 +1,4 @@
-"""Checks for the manifest row renderer's selections (tools/dcp_render_entry.py).
+"""Checks for the manifest row renderer's selections (tools/dcp/dcp_render_entry.py).
 
 `--stem` renders a finalized row under its own name and refuses a name the manifest does not
 carry; `--committed` selects exactly the rows whose demo is committed beside the manifest and

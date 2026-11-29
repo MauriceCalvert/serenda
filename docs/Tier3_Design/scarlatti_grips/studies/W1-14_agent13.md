@@ -154,7 +154,7 @@
   "proposed_handling": "Prefer the surface: block (surface_recipe), the only per-genre surface switch. Otherwise register the key here, with a must-reject fixture in tests/genre_block_keys_test.py."
  },
  {
-  "path": "tools/mine_keyboard_texture.py",
+  "path": "tools/research/mine_keyboard_texture.py",
   "symbol": "_staff_bars",
   "line": 35,
   "role": "The scarlatti.db reader behind figure_plan.yaml. It takes the upper STAFF's TOP note and the lower STAFF's BOTTOM note per onset and discards every other pitch.",
@@ -240,7 +240,7 @@
   "symbol": "fill_line (third-statement guard) -- rationale only",
   "was": "must_audit, on the stated ground that 'the checker's literal-repeat gate reads chords intact (checker.repetition.notes_by_voice)'",
   "should_be": "must_audit, with the ground corrected",
-  "why": "check_piece passes literal_repeat `by_voice` LINE heads (piece_checker.py:200). Only the .note pre-audition gate (tools/repetition_load -> find_loops via notes_by_voice) reads chord rows, as consecutive (onset, -pitch) events. Chords that vary under a literally repeated line do not rescue the compose gate, and the CLI gate can disagree with it."
+  "why": "check_piece passes literal_repeat `by_voice` LINE heads (piece_checker.py:200). Only the .note pre-audition gate (tools/research/repetition_load -> find_loops via notes_by_voice) reads chord rows, as consecutive (onset, -pitch) events. Chords that vary under a literally repeated line do not rescue the compose gate, and the CLI gate can disagree with it."
  }
 ]
 

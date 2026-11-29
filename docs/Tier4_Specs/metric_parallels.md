@@ -137,7 +137,7 @@ G_4's "octave locking", which is contrary beat octaves with no intervening verti
 **Query definitions.** The Bach rows read `corpus/canonical.db` read-only through the committed
 loaders `analysis.io.mined_slice` (`slice_movements`, `works_to_movements`) and
 `analysis.io.movement_voices` (`voice_rows`, `metre_or_refusal`, `mean_midi`), exactly as
-`tools/mine_beat_verticals.py` reads them. A movement whose metre is refused, or that does not have
+`tools/research/mine_beat_verticals.py` reads them. A movement whose metre is refused, or that does not have
 exactly two actuator streams, is skipped. The upper stream is the one with the higher mean MIDI.
 
 - **Sounding pitch:** the TOP note live at t (`offset <= t < offset + duration`), the convention of
@@ -725,6 +725,6 @@ render does; run with attempt 1's rule over `q1_c2_before` it reproduces `q1_c2_
   nothing (A.0 R33). Each uncured member is traced with the first protection that blocks every cure
   (`line {member} uncured: {protection}`). The archive's Bach weak-attack measure was reproduced and committed as
   M1.0 F4 (`data/mined/nvoice/figure_memory/weak_attacks.yaml`), the class and its named sites are columns of the
-  figure-memory reporter (`tools/figure_memory_report.py`), and the archive is deleted with M1's landing (S7.6).
+  figure-memory reporter (`tools/research/figure_memory_report.py`), and the archive is deleted with M1's landing (S7.6).
 - **What stands.** C1: the class is reported (`metric_parallels`), so every piece's trace names the
   instances Bob hears; the named sites stay residual, as they were before this lane.

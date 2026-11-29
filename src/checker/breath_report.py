@@ -5,7 +5,7 @@ ceiling census's verdict, `output/nvoice_parts/br/ceiling/verdict.md` S3.2; docs
 His rule (2026-10-01) is stated in time: "after 30 seconds of continuous motion, start looking for a place to place a
 breath". `check_piece` holds no tempo, so this is no checker kind: the driver calls it beside the final gate with the
 brief's `tempo_bpm` (the one clock; `theory.tempo_seconds.seconds_of` is the one crossing into seconds) and prints its
-one line in the .trace, and `tools/breath_census.py` runs it over a Q1 root. A piece that never breathes is reported,
+one line in the .trace, and `tools/research/breath_census.py` runs it over a Q1 root. A piece that never breathes is reported,
 never refused: a breath count would be the metric target BR refused.
 
 A STRETCH is the time between two interruptions (`checker.breath_report_stops`: a runner rest of a quaver or more, a

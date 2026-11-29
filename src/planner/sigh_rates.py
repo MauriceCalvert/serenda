@@ -1,7 +1,7 @@
 """The arioso sigh's RATES (docs/Tier3_Design/toccata.md S6t.2): the one sigh at three speeds, so the arioso's surface
 rate renews every stretch while its figure stays -- 910/1's arioso sighs at the quarter (b19-21), at the eighth (b22) and
 divided in 16ths (b20, b29, b35), its carrier playing 1 to 12 attacks a half bar in about equal thirds slow, middle and
-fast (`tools/toccata_arioso_study.py`). S4f's devices kept every attack of the sigh, so they re-timed its four eighths and
+fast (`tools/research/toccata_arioso_study.py`). S4f's devices kept every attack of the sigh, so they re-timed its four eighths and
 never changed its rate (S6t.1 cause A: *"one cell turns over thirty times"*).
 
 - QUARTER: the sigh's FALL alone, at the quarter: Bach's two-note sigh. In the top the appoggiatura a scale step above

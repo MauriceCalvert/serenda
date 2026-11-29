@@ -564,7 +564,7 @@ own tuning (each region's `tune=` sounds in both twins), so the patch has a prob
 every region played alone and read against its key's declared pitch:
 
 ```
-.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello
+.venv\Scripts\python.exe tools\research\probe_patch_intonation.py --consort cello
 ```
 
 (exit 0 when the median region is within 3 cents and none beyond 10; about 20 s; delete
@@ -758,11 +758,11 @@ capriccio's sequence stacks and arioso octaves). The readers:
 - `tools\check_piece_cli.py` decodes the sidecar (`output.note_lines.mark_lines`), so it checks the line the compose
   gate checked: on the same arguments the in-memory and the re-read piece give the same faults. Keep the `.lines` with
   its `.note` when you move a piece; without it the CLI reads the right hand's lowest row as its line.
-- `tools\repetition_cli.py` (`tools\repetition_load.py`) reads the rows with chords intact: a lenient superset of the
+- `tools\research\repetition_cli.py` (`tools\research\repetition_load.py`) reads the rows with chords intact: a lenient superset of the
   line gate (a chord's members only ever make a cell less literal).
-- `tools\breath_census.py` and `tools\bob_sheet.py` read rows; Bob reads the gesture by the hand convention above
+- `tools\research\breath_census.py` and `tools\bob_sheet.py` read rows; Bob reads the gesture by the hand convention above
   (`workflow/bob.md`) and is never given the sidecar.
-- `tools\grip_scan.py` (census and the S11.4 scan) reads through the CLI's decoder.
+- `tools\research\grip_scan.py` (census and the S11.4 scan) reads through the CLI's decoder.
 
 End-to-end (seed 1000):
 
@@ -874,7 +874,7 @@ It reads the registration beside it first and refuses one it does not implement;
 dirty draw path (`src/`, `data/`). About two minutes for the 82 plans:
 
 ```bash
-.venv/Scripts/python.exe tools/census_nvoice_plans.py
+.venv/Scripts/python.exe tools/research/census_nvoice_plans.py
 ```
 
 Exit 0 always; the verdicts are `predictions.yaml`, the refused plans `negative_results.yaml`. `--topic
@@ -893,7 +893,7 @@ bounds come from the named shipped formation. From the worktree, reading the mai
 seconds:
 
 ```bash
-.venv/Scripts/python.exe tools/nvoice_part_kinds_calibration.py --corpus D:/projects/serenda/corpus --bounds-from trio_3 --listed trio_sonata,obbligato
+.venv/Scripts/python.exe tools/research/nvoice_part_kinds_calibration.py --corpus D:/projects/serenda/corpus --bounds-from trio_3 --listed trio_sonata,obbligato
 ```
 
 It writes `data/mined/nvoice/part_kinds_calibration/calibration.yaml`: the per-class rows with every hit by movement
@@ -910,7 +910,7 @@ opening heads voice-faithfully and his spin census, writing BOTH `data\mined\_co
 against the main checkout's corpus, which it opens read-only; about 32-38 s:
 
 ```
-.venv\Scripts\python.exe tools\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db
+.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db
 ```
 
 `--out-dir` defaults to `data\mined\_corpus`. It reads both tables back through the library's own loaders
@@ -975,7 +975,7 @@ prelude); in both, before the REGISTER block.
 **Over a Q1 root (every genre), or one compose's folder:** read-only, a few seconds for the whole of Q1:
 
 ```
-.venv\Scripts\python.exe tools\breath_census.py D:\q1\<root> [--pieces] [--json <rows.json>]
+.venv\Scripts\python.exe tools\research\breath_census.py D:\q1\<root> [--pieces] [--json <rows.json>]
 ```
 
 It prints a table per genre over distinct pieces (by `.note` md5): pieces, the longest stretch's median and maximum
@@ -994,7 +994,7 @@ sign -- written to `data\mined\motion_preludes\swell_corun.yaml` (keys: `data\mi
 main checkout's corpus, a few seconds:
 
 ```
-.venv\Scripts\python.exe tools\mine_swell_corun.py --db D:\projects\serenda\corpus\canonical.db
+.venv\Scripts\python.exe tools\research\mine_swell_corun.py --db D:\projects\serenda\corpus\canonical.db
 ```
 
 Its rules are its docstring, stated before the first run. Two runs are byte-identical.
@@ -1009,7 +1009,7 @@ piece can be composed on it like any library subject. The subject is FROZEN, exa
 one is; only the countersubject is solved, so your line comes back note for note.
 
 ```
-.venv\Scripts\python.exe tools\machine_lock.py run --label "import mine" -- .venv\Scripts\python.exe tools\dcp_subject_import.py --midi data\counterpoint\imported\_sources\mine.mid --key C --name mine
+.venv\Scripts\python.exe tools\machine_lock.py run --label "import mine" -- .venv\Scripts\python.exe tools\dcp\dcp_subject_import.py --midi data\counterpoint\imported\_sources\mine.mid --key C --name mine
 ```
 
 The `.mid` must sit in `data\counterpoint\imported\_sources\` (an out-of-repo path is refused, so the

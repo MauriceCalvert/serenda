@@ -171,9 +171,9 @@ Every weave relaxes it off a cadence (fugue4 step 5, 2026-10-03, `docs/Tier3_Des
   Prefer the copy's third or fifth; it is a scale tone consonant with everything sounding, named in
   provenance — the dwell is a *material* tone. (The weave's old blanket ban on free material was ruled
   ERRONEOUS on 2026-10-04: free material is allowed under the same gates.) **Where it sits** (finding #0410, measured by
-  `tools/mine_sinfonia_dwell.py` over the 15 keyboard Sinfonias: 303 inner-voice holds of a crotchet or
+  `tools/research/mine_sinfonia_dwell.py` over the 15 keyboard Sinfonias: 303 inner-voice holds of a crotchet or
   more while both outer voices attack inside them):
-  - **Who holds** (finding **#0411**, `weave_support`, measured by `tools/mine_sinfonia_weave.py`
+  - **Who holds** (finding **#0411**, `weave_support`, measured by `tools/research/mine_sinfonia_weave.py`
     over the same 15 Sinfonias). The law above says WHERE a held tone sits and never said WHICH
     voice holds, and the weave answered that with a constant: `march_candidates` named `n - 2` --
     the voice between the outer pair -- for every copy of every episode of every woven piece. Bach
@@ -195,7 +195,7 @@ Every weave relaxes it off a cadence (fugue4 step 5, 2026-10-03, `docs/Tier3_Des
     where exactly two of four lines attack in Bach's 94 trusted 4-line keyboard/organ movements, the
     holding pair is soprano+bass 25.6%, tenor+bass 23.7%, alto+bass 17.5%, alto+tenor 14.2%,
     soprano+tenor 10.6%, soprano+alto 8.4% (`data/mined/nvoice/weave_support_4v/`,
-    `tools/mine_weave_support_4v.py`, whose read reproduces the sinfonia shares above as a stop). The
+    `tools/research/mine_weave_support_4v.py`, whose read reproduces the sinfonia shares above as a stop). The
     pair's two dwells are drawn by `weave_dwell.dwell_pair` (the upper first, the lower against the
     attacks plus the upper, so the pair fills the chord), both held CLEAR of the cells moving past them
     (`weave_dwell.held_clear`, the free part's W-4 rule: no unison, no second against a note longer than a
@@ -230,7 +230,7 @@ Every weave relaxes it off a cadence (fugue4 step 5, 2026-10-03, `docs/Tier3_Des
 
     **Imposing the margin was BUILT and REFUSED by the ear (2026-09-23, #0411, `91b45aa7e`, reverted in
     the commit after).** Blind Bob had named the fault on sinfonia C/1002 -- *"the lead meets the inner
-    voice on LITERAL UNISON"* -- and the measurement (`tools/probe_hold_sides.py`, one instrument for
+    voice on LITERAL UNISON"* -- and the measurement (`tools/research/probe_hold_sides.py`, one instrument for
     Bach and ours) placed it at the hold's ONSET: Bach never strikes a long hold on the pitch of the
     voice above an inner hold or of the inner voice beside an outer one (an inner hold starts at least a
     minor third under the treble in 129 of 129, a treble hold above the inner voice in 116 of 116, a bass
@@ -418,7 +418,7 @@ pitch class, is byte-identical entire.
 Recorded so it is not re-proposed without its re-entry condition. The alteration (sec 2.5a) raises
 what a slot warrants; it cannot make the material TOUCH the warranted degree, and where two voices
 cross the 6th and 7th in opposite directions the augmented-second cascade withdraws the raise it
-minted. Finding **#0411** measured the consequence with `tools/probe_station_dominant.py` (one
+minted. Finding **#0411** measured the consequence with `tools/research/probe_station_dominant.py` (one
 instrument, Bach and ours): the PLAN is not the cause -- a minor station of Bach's 15 Sinfonias is
 dominant in 23/159 half-bars (0.145), ours in 7/46 (0.152) -- but the STATEMENT is: his stations
 attack their leading tone in 72/218 half-bars (0.330), ours in 4/46 (0.087), and 7 of four bodies'

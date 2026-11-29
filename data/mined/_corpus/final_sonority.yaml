@@ -9,7 +9,7 @@
 # final chord is exactly where a hand plays two notes at once.
 # Census: src/analysis/harmony/final_sonority.py. For #0399.
 # Regenerable:
-#   python tools/mine_final_sonority.py --db <canonical.db> --max-actuators 2
+#   python tools/research/mine_final_sonority.py --db <canonical.db> --max-actuators 2
 corpus:
   schema:      canonical
   db_label:    canonical.db

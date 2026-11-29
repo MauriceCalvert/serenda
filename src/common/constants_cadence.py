@@ -35,13 +35,13 @@ CADENCE_FINAL_FAMILY_PATH: Path = _ROOT / "data" / "cadences" / "final_family.ya
 CADENCE_WEIGHT_PATH: Path = _ROOT / "data" / "cadences" / "weight.yaml"
 
 # The corpus final-cadence vocabulary (operator ruling 2026-08-21): real Bach
-# finals extracted by tools/extract_bach_finals.py, from which a running final
+# finals extracted by tools/research/extract_bach_finals.py, from which a running final
 # draws a gesture appropriate to the piece's last bars. Checked in so compose
 # never touches the gitignored corpus DB.
 CADENCE_BACH_FINALS_PATH: Path = _ROOT / "data" / "cadences" / "bach_finals.json"
 # The compound-metre closes RE-BARRED into their sibling metres (his ruling (a1), 2026-10-02: a 12/8 movement's last
 # bar is a 2-bar 6/8 close, its last four 3/8 bars another), mined beside the natives by
-# `tools/extract_bach_finals_rebarred.py` so the natives stay untouched; a draw reads them only where its natives
+# `tools/research/extract_bach_finals_rebarred.py` so the natives stay untouched; a draw reads them only where its natives
 # cannot vary (CADENCE_NATIVE_VARIETY_MIN below).
 CADENCE_BACH_FINALS_REBARRED_PATH: Path = _ROOT / "data" / "cadences" / "bach_finals_rebarred.json"
 # A draw reads the re-barred closes only where its walk over the NATIVES admits fewer seatable finals than this: a

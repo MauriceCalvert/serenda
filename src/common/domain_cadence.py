@@ -122,7 +122,7 @@ class CadenceSpec:
     # cannot reproduce a joint fact: our close landed on the mined gather target and still spoke
     # sixteen semitones under a floor the body had held for thirty-six bars. Over 82 two-voice
     # Bach movements the close's lowest note sits a median ONE SEMITONE ABOVE the body's floor and
-    # goes under it at all in ten, by at most seven (`tools/probe_close_floor.py`). So it is a
+    # goes under it at all in ten, by at most seven (`tools/research/probe_close_floor.py`). So it is a
     # WINDOW the seat is chosen inside, never a second target competing with the gather.
     # Stamped by `attach_register_plan` beside `gather_target`, for a RETRIEVED final only (the
     # template close is floored by its own planner, cadence_planner_octaves). None wherever no

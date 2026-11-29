@@ -1,6 +1,6 @@
 # FORMATIONS: which corpus movements the PARTS census reads, in which ensemble class, with which instruments.
 #
-# The parts census (tools/nvoice_parts_census.py) measures crossing, fusion, lead rotation, homes and
+# The parts census (tools/research/nvoice_parts_census.py) measures crossing, fusion, lead rotation, homes and
 # rests by BODY TOPOLOGY, for the parts-based N-voice core the operator ruled on 2026-09-28: a voice is a
 # PART bound to an actuator, never its register rank; distinct bodies cross freely, one body keeps its
 # order. The definitions are docs/Tier4_Specs/nvoice_parts_census.md (fixed before the first run).
@@ -15,7 +15,7 @@
 # `scored_parts:` is the part count of the SCORE where the class template does not say it; fewer
 # surviving lines than that refuses the movement as `reduced`.
 #
-# Loaded by tools/nvoice_formation_load.py (exact keys; a typo is refused, never read as absent), which reads the
+# Loaded by tools/research/nvoice_formation_load.py (exact keys; a typo is refused, never read as absent), which reads the
 # census's fusion and collision thresholds from data/formations/_pair_relations.yaml (below, `census:`).
 schema: nvoice_formations/1
 
@@ -23,12 +23,12 @@ schema: nvoice_formations/1
 # The fusion and collision DEFINITIONS -- coincidence_tolerance, doubling_pc_share, proximity_semitones,
 # fused_coverage_min, fused_sync_min, fused_semblant_min and sustained_fusion_bars -- live in the production file
 # data/formations/_pair_relations.yaml since the parts core's K9d (values unchanged), which the checker's part kinds
-# read too; the census reads them through that file's src loader (tools/nvoice_formation_load.py), and this block
+# read too; the census reads them through that file's src loader (tools/research/nvoice_formation_load.py), and this block
 # may not restate one (an unknown key is refused).
 census:
   # A doubles B when B attacks within `coincidence_tolerance` (data/formations/_pair_relations.yaml) at >= this share
   # of A's onsets AND their top pitch classes agree at >= `doubling_pc_share` (same file) of those onsets: the
-  # part-map proposer's actuator doubling (tools/nvoice_part_propose.py), an exact or octave duplicate of a line.
+  # part-map proposer's actuator doubling (tools/research/nvoice_part_propose.py), an exact or octave duplicate of a line.
   doubling_onset_share: 0.95
   near_miss_margin: 0.1            # a doubling or realisation this far under its threshold is flagged
   stray_notes_below: 16            # an actuator with fewer notes is no line

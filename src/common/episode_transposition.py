@@ -8,7 +8,7 @@ An episode moves its line two ways (W6 section 3.1):
     statement's own bars, when it is longer) at a time. Statements inside one unit share its
     transposition: the model is the unit, not the statement.
 
-Bach's sequence line follows its root step per bar (`tools/probe_sequence_line_step.py`: -1 moves
+Bach's sequence line follows its root step per bar (`tools/research/probe_sequence_line_step.py`: -1 moves
 -1, +1 moves +1), and at the folded fifth (+/-3) it alternates with the octave complement (+3 / -4)
 to hold its register, so a falling-fifths sequence descends a step every two bars. The rep frame,
 the cross-rep boundary and the checker's exchange recovery all read `rep_transposition`, so the

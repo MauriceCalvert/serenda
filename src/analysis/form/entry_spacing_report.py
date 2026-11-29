@@ -1,6 +1,6 @@
 """Hand-rolled YAML of the mined entry spacing (never yaml.dump).
 
-Split out of `tools/mine_entry_spacing.py` (M008): the CLI reads and measures, this renders.
+Split out of `tools/research/mine_entry_spacing.py` (M008): the CLI reads and measures, this renders.
 Two series are always written -- `exact` (the corpus's exact head restatements) and `all`
 (those plus the contour rows) -- and the piles, stretches and links are drawn from the one
 the artefact's `population_ruling` names, so a reader can see both distributions and still

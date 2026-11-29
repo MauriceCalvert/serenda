@@ -7,7 +7,7 @@
 # sits at on the movement's key journey. Area tokens are HOME-RELATIVE romans
 # (home = the first key area), cased by mode.
 # Regenerable:
-#   python tools/mine_interior_cadence.py --db <canonical.db> --slice inventions
+#   python tools/research/mine_interior_cadence.py --db <canonical.db> --slice inventions
 corpus:
   schema:      canonical
   db_label:    canonical.db

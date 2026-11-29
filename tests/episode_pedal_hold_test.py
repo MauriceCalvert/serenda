@@ -2,7 +2,7 @@
 """The dominant pedal HOLDS the whole build-up as one note (#0465).
 
 Operator ruling: "the bass holds one note through the entire build-up and the upper hand
-moves over it". The corpus agrees (`tools/probe_dominant_pedal.py` over the two-part
+moves over it". The corpus agrees (`tools/research/probe_dominant_pedal.py` over the two-part
 inventions): of six parks under a moving upper voice four are ONE note, the two that
 re-strike carry at most 1.71 attacks a bar, and Bach's one dominant park -- BWV 774 b29 --
 is a single note over 2.17 bars.

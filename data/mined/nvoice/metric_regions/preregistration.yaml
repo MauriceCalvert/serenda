@@ -1,6 +1,6 @@
 # PRE-REGISTRATION: M3.0, Bach by region (output/nvoice_parts/m3/design.md S2), fixed BEFORE the corpus is read.
 #
-# `tools/mine_metric_regions.py` reads this file FIRST and WHOLE (`nvoice_preregistration`'s exact-key reader): a
+# `tools/research/mine_metric_regions.py` reads this file FIRST and WHOLE (`nvoice_preregistration`'s exact-key reader): a
 # missing or unknown key, a wrong type, a population populations.yaml does not declare, or a refusal reason the reader
 # does not implement stops the run before canonical.db is opened. NOTHING BUT THE DESIGN EDITS THIS FILE, and its
 # sha256 (as git stores it) is pinned in provenance.json.

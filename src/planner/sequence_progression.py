@@ -56,7 +56,7 @@ def load_sequence_steps(
     assert where.is_file(), (
         f"missing {where}: the genre's device_grammar names the {slice_name!r} slice, whose sequence "
         f"steps a D.sequence panel draws -- run "
-        f"`tools/mine_sequence_spans.py --db <canonical.db> --slice {slice_name}`")
+        f"`tools/research/mine_sequence_spans.py --db <canonical.db> --slice {slice_name}`")
     doc: object = yaml.safe_load(where.read_text(encoding="utf-8"))
     floor: object = ((doc or {}).get("pooled") or {}).get(_FLOOR) if isinstance(doc, dict) else None
     assert isinstance(floor, dict), f"{where}: no `pooled.{_FLOOR}` mapping"

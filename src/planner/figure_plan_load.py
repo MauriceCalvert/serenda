@@ -1,4 +1,4 @@
-"""Load the FIGURE PLAN table (`data/mined/<slice>/figure_plan.yaml`, `tools/mine_keyboard_texture.py`).
+"""Load the FIGURE PLAN table (`data/mined/<slice>/figure_plan.yaml`, `tools/research/mine_keyboard_texture.py`).
 
 How the right hand restates its figure, bar by bar, per metre (scarlatti_genre.md S2.7): the bar-pair tiers, the
 restatement chain, the shifts, how a non-restating bar's figure recurs and keeps its rhythm, the bar cells with
@@ -57,7 +57,7 @@ def _cell(*, raw: object, bar: Fraction, source: str) -> tuple[tuple[Fraction, .
         f"{source}.cell: expected a non-empty list of fraction strings, got {durs!r}")
     cell: tuple[Fraction, ...] = tuple(Fraction(d) for d in durs)
     assert all(d > 0 for d in cell) and sum(cell, Fraction(0)) == bar, (
-        f"{source}.cell: {list(durs)} is not a positive bar of {bar}; re-run tools/mine_keyboard_texture.py")
+        f"{source}.cell: {list(durs)} is not a positive bar of {bar}; re-run tools/research/mine_keyboard_texture.py")
     return cell, count(raw=fields["n"], source=f"{source}.n")
 
 
@@ -80,7 +80,7 @@ def _metre(*, raw: object, metre: str, source: str) -> MetreFigures:
         f"{source}.shifts: expected a non-empty mapping of integer steps to counts, got {shifts_raw!r}")
     shifts: dict[int, int] = {k: count(raw=v, source=f"{source}.shifts.{k}") for k, v in shifts_raw.items()}
     assert sum(shifts.values()) == restated, (
-        f"{source}: {sum(shifts.values())} shifts for {restated} restated pairs; re-run tools/mine_keyboard_texture.py")
+        f"{source}: {sum(shifts.values())} shifts for {restated} restated pairs; re-run tools/research/mine_keyboard_texture.py")
     recur: Share = _share(raw=fields["recur"], keys=("n", "earlier"), source=f"{source}.recur")
     kept: Share = _share(raw=fields["rhythm_kept"], keys=("n", "kept"), source=f"{source}.rhythm_kept")
     assert recur.n == others == kept.n, (
@@ -115,7 +115,7 @@ def load_figure_plan(*, slice_name: str, metre: tuple[int, int]) -> MetreFigures
         f"figure_plan must name one slice folder under data/mined, got {slice_name!r}; fix the genre file")
     path = MINED_DIR / slice_name / FIGURE_PLAN_FILE
     assert path.exists(), (
-        f"no figure plan at {path}; mine it: .venv\\Scripts\\python.exe tools\\mine_keyboard_texture.py "
+        f"no figure plan at {path}; mine it: .venv\\Scripts\\python.exe tools\\research\\mine_keyboard_texture.py "
         f"--db <main checkout>\\corpus\\scarlatti.db")
     return parse_figure_plan(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)),
                              metre=metre, source=str(path))

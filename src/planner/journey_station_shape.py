@@ -39,7 +39,7 @@ def load_station_shape(*, slice_name: str, path: Path | None = None) -> JourneyS
     assert isinstance(shares, dict) and set(shares) == set(_STATIONS), (
         f"{where}: `pooled.{ruling}.station_bar_shares` must map exactly {list(_STATIONS)} to "
         f"shares, got {shares!r} -- re-mine the slice "
-        f"(`tools/mine_entry_spacing.py --db <canonical.db> --slice {slice_name}`)")
+        f"(`tools/research/mine_entry_spacing.py --db <canonical.db> --slice {slice_name}`)")
     for station, share in shares.items():
         assert isinstance(share, (int, float)) and 0.0 < float(share) < 1.0, (
             f"{where}: station `{station}` has share {share!r}, not a fraction strictly "

@@ -1,18 +1,18 @@
 # PRE-REGISTRATION: sec 10 S0's rank-register-frame bands at N=2.
 #
 # `docs/Tier3_Design/prelude_voices.md` revision 4 sec 10 S0: "homes top 70-72, bass 53-55" and
-# "G3 >= 8 share >= .90". `tools/mine_register_frame_ranks.py` reads this file BEFORE the corpus is opened
+# "G3 >= 8 share >= .90". `tools/research/mine_register_frame_ranks.py` reads this file BEFORE the corpus is opened
 # and refuses a registration it does not implement. A band is read at the measured value, never the other
 # way round: a miss is reported in `frame_ranks_report.yaml`, never tuned away. NOTHING BUT THE DESIGN
 # EDITS THIS FILE, and editing it is no longer a code change (#0524).
 #
 # `home_band` is a LIST because its rows are staged in the file's order; each `rank` must be one of this
-# texture's own (`tools/nvoice_rank.py`). `dock_sign` is null here: the middle dock is sec 10 S0's N=3 row,
+# texture's own (`tools/research/nvoice_rank.py`). `dock_sign` is null here: the middle dock is sec 10 S0's N=3 row,
 # and a registration carrying the other N's half would be a registration for the other run.
 #
 # The CLEARANCE class boundary (C<=4 / C>4) is deliberately NOT here. It is not a prediction but the
 # DEFINITION of the classes every staged table is keyed by, and it stays in the tool for the reason
-# `tools/nvoice_rank.py` states -- every reader switches on those names, so a YAML re-spelling could only
+# `tools/research/nvoice_rank.py` states -- every reader switches on those names, so a YAML re-spelling could only
 # drift. The tool now BUILDS both keys from the one boundary rather than typing them beside it.
 schema: nvoice_frame_ranks_preregistration
 version: 1

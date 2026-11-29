@@ -1,5 +1,5 @@
 """The free opening's witness ROWS and their parsers (docs/Tier3_Design/toccata.md S6c.2, S6d.2): one dataclass and
-one validating parser per row family of the mined artefact (`tools/mine_toccata_openings.py`), split out of
+one validating parser per row family of the mined artefact (`tools/research/mine_toccata_openings.py`), split out of
 `planner.opening_witnesses` at the M008 gate. Absolutely defensive: every row by exact key-set equality, every value by
 type and range, refused naming the file, the row and the key.
 """

@@ -1,6 +1,6 @@
 """A staged slice's SUBJECT LENGTH per work, as the mines that measure against it read it.
 
-`data/mined/<slice>/subject_length.yaml` (`tools/mine_subject_length.py`) states each work's subject
+`data/mined/<slice>/subject_length.yaml` (`tools/research/mine_subject_length.py`) states each work's subject
 length by two instruments. A mine that needs "how long is this movement's subject" reads it one
 way: the ONSET measurement where it exists, else the corpus's own head-to-answer distance, and
 NOTHING for a work whose stated answer begins inside its head (a stretto or a mislabelled
@@ -26,7 +26,7 @@ def subject_lengths(*, slice_name: str) -> dict[str, tuple[Fraction, str]]:
     population BY NAME, never against an invented one."""
     path = Path(mined_dir(slice_name)) / _TABLE
     assert path.is_file(), (
-        f"missing {path}: run tools/mine_subject_length.py --slice {slice_name} first -- a "
+        f"missing {path}: run tools/research/mine_subject_length.py --slice {slice_name} first -- a "
         f"measurement against the subject's own length needs the subject-length mine")
     doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(doc, dict), f"{path}: not a mapping -- regenerate it"

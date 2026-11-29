@@ -1,5 +1,5 @@
 # The two-tune table: one hand's two interleaved tunes in Scarlatti's right hand, measured on the 69 DCML sonatas.
-# Written by tools/mine_two_tunes.py (scarlatti_two_tunes.md S5.1, T3); never hand-edited. Read by
+# Written by tools/research/mine_two_tunes.py (scarlatti_two_tunes.md S5.1, T3); never hand-edited. Read by
 # planner/two_tune_load. bars_total / starts / topic_bars: the 3/8 sonatas' bars, their qualifying right-hand
 # topics and the bars those topics sound in (the rates a piece reaches at least);
 # statements: each topic's statements (1: one run; 2+: a figure restated); bars: an unrestated topic's length;

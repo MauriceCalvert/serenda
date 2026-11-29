@@ -28,7 +28,7 @@ How a note that takes the fourth is SPELLED is `counterpoint.answer_transpositio
 (operator ruling 2026-09-29, *"Stay in the home key"*): the home key's own scale step, not the exact fourth (#0436),
 which above a major subdominant is the lowered seventh (in minor, above the sixth or raised seventh, the lowered
 second or raised third) -- outside the home key the run is answered in. Over the 24 tonal answers of Bach's
-inventions, sinfonias and WTC fugues (`tools/mine_tonal_answer.py`'s population, read 2026-09-29), the line against
+inventions, sinfonias and WTC fugues (`tools/research/mine_tonal_answer.py`'s population, read 2026-09-29), the line against
 the answer sounds none of its 68 notes under a fourth run outside both keys, and it crosses the 35 changes of the
 answer's step by no chromatic semitone and no tritone. A transport-made augmented or diminished interval at a run's
 edge is not addressed (`docs/Tier4_Specs/fingerprints_w1_form.md` 4.7c records the count).

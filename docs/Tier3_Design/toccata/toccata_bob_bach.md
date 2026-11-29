@@ -23,7 +23,7 @@ protocol (S5): one isolated reader per piece, given only `workflow/bob.md`, the 
 The `.note` holds:
 - the work's preferred movements in order, offsets and bars running on;
 - each note's corpus bar and beat (the beat in the time signature's unit);
-- its value: the MIDI gate rounded to the nearest plain or dotted value, as `tools/toccata_digest.py` reads Bach (the
+- its value: the MIDI gate rounded to the nearest plain or dotted value, as `tools/research/toccata_digest.py` reads Bach (the
   inter-onset `Duration` truncates a held note in a polyphonic stream);
 - its track: the actuator's MIDI order, 0-based;
 - no header that names the source; junk notes excluded.

@@ -8,7 +8,7 @@
 # half-span the offset walker allows -- exactly what a swept subject is judged
 # on. Rule: src/analysis/harmony/stretto_alignment.py. For W7, #0511, #0519.
 # Regenerable:
-#   python tools/mine_stretto_alignment.py --db <canonical.db> --slice duetti
+#   python tools/research/mine_stretto_alignment.py --db <canonical.db> --slice duetti
 corpus:
   schema:      canonical
   db_label:    canonical.db

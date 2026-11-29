@@ -1,5 +1,5 @@
 {
- "tool": "tools/nvoice_s1_4_reporter.py",
+ "tool": "tools/research/nvoice_s1_4_reporter.py",
  "run_at": "2026-09-24T17:04:14+02:00",
  "plans": [
   [

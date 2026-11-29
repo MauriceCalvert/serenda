@@ -12728,7 +12728,7 @@ movements:
   open: []
   identity_fixes:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches G5(79)): NOT flagged where the build reads --
-    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
+    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/research/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
   text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
@@ -12938,7 +12938,7 @@ movements:
     note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament here'
   identity_fixes:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches D5(74)): NOT flagged where the build reads --
-    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
+    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/research/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
   text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
@@ -13033,7 +13033,7 @@ movements:
   open: []
   identity_fixes:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches B4(71)): NOT flagged where the build reads --
-    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
+    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/research/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
   text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
@@ -13132,7 +13132,7 @@ movements:
   open: []
   identity_fixes:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches C5(72)): NOT flagged where the build reads --
-    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
+    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/research/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
   text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
@@ -13289,7 +13289,7 @@ movements:
   open: []
   identity_fixes:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches B4(71)): NOT flagged where the build reads --
-    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
+    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/research/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
@@ -13391,7 +13391,7 @@ movements:
   open: []
   identity_fixes:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches A4(69)): NOT flagged where the build reads --
-    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
+    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/research/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
@@ -13517,7 +13517,7 @@ movements:
   open: []
   identity_fixes:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches D5(74)): NOT flagged where the build reads --
-    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
+    catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/research/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
   text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 supersedes:

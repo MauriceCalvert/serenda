@@ -312,7 +312,7 @@ Doc drift found (read-only, not fixed): common/domain_note.py:33-35 says the .mi
  },
  {
   "path": "src/weave/weave_note.py",
-  "symbol": "to_notes (+ weave_walk_seat.as_notes:95, render_finalise:94/118, corpus_check.movement_notes:169, tools/nvoice_checker_calibration:242)",
+  "symbol": "to_notes (+ weave_walk_seat.as_notes:95, render_finalise:94/118, corpus_check.movement_notes:169, tools/research/nvoice_checker_calibration:242)",
   "line": 51,
   "role": "Rebuild Notes by naming fields one by one.",
   "classification": "unaffected",

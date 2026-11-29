@@ -2,7 +2,7 @@
 # `docs/Tier3_Design/prelude_voices.md` sec 4.4 N=3, sec 9 "Still open": the realised-clock question and the
 # trading-only quantiles).
 #
-# `tools/nvoice_s2_clock.py` reads this file FIRST, whole, before it builds a plan, and refuses one it does not
+# `tools/research/nvoice_s2_clock.py` reads this file FIRST, whole, before it builds a plan, and refuses one it does not
 # implement. It was authored before the tool measured anything; the run's provenance pins its sha256. NOTHING BUT
 # THE DESIGN EDITS THIS FILE, and editing it is not a code change (#0524).
 #

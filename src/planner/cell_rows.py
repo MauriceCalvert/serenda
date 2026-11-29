@@ -1,6 +1,6 @@
 """The CELL vocabulary of the toccata Adagios (docs/Tier3_Design/toccata.md S6i.3): Bach's half bars taken WHOLE -- the
 top line and the bass line (each's onsets inside the half bar and its semitone steps from its head through every note
-it attacks) and the INNER LINE (an inner attack an onset, chained by pitch, and its steps: S6j.5) -- mined by `tools/mine_toccata_adagios.py` (`cells`) into the
+it attacks) and the INNER LINE (an inner attack an onset, chained by pitch, and its steps: S6j.5) -- mined by `tools/research/mine_toccata_adagios.py` (`cells`) into the
 genre slice's `t2.yaml`.
 
 An IDEA of the Adagio body takes one cell whole (`planner.idea_plan`). Absolutely defensive: each row by exact key-set

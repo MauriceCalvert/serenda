@@ -31,7 +31,7 @@ and the third did not. Bach's canons at the second, third and fourth on one manu
 ONE register and let it cross.
 
 **How much of `seat_centres` the corpus actually warrants** (measured 2026-09-14,
-`tools/mine_canon_register.py` -> `data/mined/_corpus/canon_register.yaml`; the canonic pair
+`tools/research/mine_canon_register.py` -> `data/mined/_corpus/canon_register.yaml`; the canonic pair
 detected from the notes, the titles the independent check):
 
 - For a DIRECT map the plan is corpus-correct, and precisely so. Bach's realised median gap IS the

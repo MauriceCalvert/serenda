@@ -1,5 +1,5 @@
 # The phrase plan: where a binary movement closes inside each half, measured from expert cadence marks.
-# Written by tools/mine_binary_phrases.py (scarlatti_phrase_design.md S2.1, P1); never hand-edited. Read by
+# Written by tools/research/mine_binary_phrases.py (scarlatti_phrase_design.md S2.1, P1); never hand-edited. Read by
 # planner/binary_phrases_load. gaps: bars between successive cadences (the half's start the first boundary);
 # interior: per third of the half, the interior closes by type (the evaded close, 3%, has no gesture).
 # material: per third of the piece, the expert phrases new / returning the previous / an earlier phrase

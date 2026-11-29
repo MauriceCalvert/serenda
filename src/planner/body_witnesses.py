@@ -1,5 +1,5 @@
 """Loader for the Adagio BODY's witness rows (docs/Tier3_Design/toccata.md S6h): one `adagio_body` row per chordal
-Adagio of Bach's manualiter toccatas, mined into a `data/mined/<slice>/` file by `tools/mine_toccata_adagios.py`.
+Adagio of Bach's manualiter toccatas, mined into a `data/mined/<slice>/` file by `tools/research/mine_toccata_adagios.py`.
 
 A row is the measured facts of one Adagio from its first bar to its home close, each its own: its length, the keys it
 dwells in, its suspensions (a bar, by place), the top line's notes a bar over its chordal bars and in the two bars

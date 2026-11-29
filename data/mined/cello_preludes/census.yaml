@@ -1,16 +1,16 @@
 # THE CHORD CENSUS on the HAND-READ ROOTS of Bach's solo-cello preludes (M-A).
-# Measured by tools/mine_cello_prelude_census.py. Family = BWV 1007, 1008, 1009; every span runs from one
-# HAND root change to the next (the grid in tools/mine_cello_prelude_chains.py, published by chains.yaml).
+# Measured by tools/research/mine_cello_prelude_census.py. Family = BWV 1007, 1008, 1009; every span runs from one
+# HAND root change to the next (the grid in tools/research/mine_cello_prelude_chains.py, published by chains.yaml).
 # Which members sound, the lowest note's degree, the quality, the in-bar changes and the sevenths are all
 # [HAND] on the roots and [MEAS] on the notes. The M2 chord reader is used ONLY to be scored against this
 # census (`reader_disagreement`); its quality is not design-grade (cello_prelude.md S0, S7).
 # Members are decided at a weight floor (`meta.parameters.member_min_weight_share`), so every quality is
 # threshold-dependent [WEAK]: `quality_weight_floor_sensitivity` re-counts them at three floors, and each
 # row carries `quality_all_sounding`, the reading with no floor at all.
-# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_census.py --db <main>\corpus\canonical.db
+# Regenerate: .venv\Scripts\python.exe tools\research\mine_cello_prelude_census.py --db <main>\corpus\canonical.db
 meta:
   measure: M-A the chord census on the HAND-READ roots
-  tool: tools/mine_cello_prelude_census.py
+  tool: tools/research/mine_cello_prelude_census.py
   slice:
     catalog: BWV
     catalog_numbers: ['1007', '1008', '1009']
@@ -31,7 +31,7 @@ meta:
     implied_harmony: {path: data/mined/cello_preludes/implied_harmony.yaml, sha256: 5120745dde68b7b945ce285aa6878fc32b6ecb115b4193770d8df2696fb9c0ac, stamp: asserted
         equal}
     plan: {path: data/mined/cello_preludes/plan.yaml, sha256: 380da387ab00fea509d7d49c4094ab7601a0e98b93bf8a9424fd6a43a262ecf5, stamp: asserted equal}
-  harmonic_authority: the hand root grid _HAND_ROOTS in tools/mine_cello_prelude_chains.py, imported, never copied; the reader is scored, never trusted
+  harmonic_authority: the hand root grid _HAND_ROOTS in tools/research/mine_cello_prelude_chains.py, imported, never copied; the reader is scored, never trusted
   parameters:
     member_min_weight_share: 0.1
     sensitivity_shares: [0.05, 0.1, 0.15]

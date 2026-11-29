@@ -2,7 +2,7 @@
 S4.2): `period_pair` (keyboard N=2, the carrier swap, `planner.device_schedule_owner.plan_owner_schedule`), the one law
 the Form runs. (KB3.2's `rotation` for a new formation went with KB3: KB3 was ruled WONTFIX 2026-10-06 and its dark code
 deleted 2026-10-07 (survey_2026-10-07_constraints S4).) The Form (`DeviceScheduleModel.build_spans`) and
-the plan mirror (`tools/nvoice_plan_blocks.device_blocks`) both call it, so the schedule a census re-derives is the
+the plan mirror (`tools/research/nvoice_plan_blocks.device_blocks`) both call it, so the schedule a census re-derives is the
 one the piece was built with.
 """
 from __future__ import annotations

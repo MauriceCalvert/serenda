@@ -55,7 +55,7 @@ logger: logging.Logger = logging.getLogger(__name__)
 # change". What follows is not silence: the run-on over a prep span is the held pedal with a
 # SOLO figure line over it (`render_free_tail_voices._free_tail_pedal_voices`), which is what
 # Bach's upper voice does over a pedal -- 5.5 notes to the bar over BWV 774 b29's two-bar
-# hold (`tools/probe_dominant_pedal.py`).
+# hold (`tools/research/probe_dominant_pedal.py`).
 _PREP_STATEMENTS: int = 2
 
 # CUTTING THE COUNT when consecutive statements would sound identical was IMPLEMENTED,

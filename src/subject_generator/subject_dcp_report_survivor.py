@@ -110,12 +110,12 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str,
     """One ranked survivor's manifest block. The block carries the REALISABLE lines --
     pitch levels (the unwrapped contour; degrees wrap mod 7 and cannot be realised
     alone), the chromatic alterations when any, and the head length -- so any row can
-    be rendered to .mid without re-solving its unit (tools/dcp_render_entry.py)."""
+    be rendered to .mid without re-solving its unit (tools/dcp/dcp_render_entry.py)."""
     pair = result.pair
     _w = lines.append
     # Every sweep write names each row by its rank (survivor_stem) -- the in-progress rewrite a
     # killed run leaves behind as well as the final one -- so an empty stem, written `null`, is
-    # only a LEGACY killed manifest's; tools/dcp_finalize_manifest.py names those rows, so no
+    # only a LEGACY killed manifest's; tools/dcp/dcp_finalize_manifest.py names those rows, so no
     # promoted row is null.
     _w(f"  - stem: {stem if stem else 'null'}")
     _w(f"    seed: {result.seed}")

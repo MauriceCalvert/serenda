@@ -1,5 +1,5 @@
 {
- "tool": "tools/mine_weave_support_4v.py",
+ "tool": "tools/research/mine_weave_support_4v.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

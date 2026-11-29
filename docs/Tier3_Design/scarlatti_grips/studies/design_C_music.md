@@ -135,7 +135,7 @@ arrivals and finals carry no grips by construction. The approach bar inside the 
 
 ### 2.2 The mining (R10: study -> rules -> compose)
 
-`tools/mine_keyboard_texture.py:_staff_bars` (line 35) reduces each staff onset to one pitch -- `max` (upper) or
+`tools/research/mine_keyboard_texture.py:_staff_bars` (line 35) reduces each staff onset to one pitch -- `max` (upper) or
 `min` (lower) per `onset_tick`. Every chord tone and every release is thrown away. **Leave it as it is.** It is the
 figure's reading, and the figure plan stays byte-identical. **Add a second reader of the same staves in the same tool.**
 It returns full onset groups, `{onset_tick: {pitch: release_tick}}`, with zero-gate duplicates dropped (wf1/11,
@@ -604,7 +604,7 @@ parallels are 79-87% octave doublings moving as one gesture (wf1/13), which is h
 - **Parity means the grip reading introduces no divergence.** The CLI already differs from the compose gate for
   reasons that are not grips: no spans, no grid, default pairs.
 - **Test:** a composed grip fixture's in-memory faults equal its re-read faults, for every kind the CLI can compute.
-- `tools/repetition_cli` reads rows chords intact (`repetition.py:101-131`) and stays as documented. It is a stricter
+- `tools/research/repetition_cli` reads rows chords intact (`repetition.py:101-131`) and stays as documented. It is a stricter
   pre-audition aid: an LH dyad drumming for 3 or more bars reads there as an oscillation that compose spares
   (`_one_cell_drones`). This is stated in the runbook, not changed.
 
@@ -896,11 +896,11 @@ are measured with the lawcheck's own `_statement_lines` (`c03_m008.py`): module 
 | **S2 Checker sonority** | five rules (S6) | `piece_checker.py` `check_piece` 28 -> 29 (cap 30, tight); `piece_checker_geometry._check_ranges` 10 -> 12; `piece_checker_chromatic._check_chromatic_warrant` 16 -> 19 (module 58 -> 61); `piece_checker_struck_second._pair_faults` 14 -> 19 (module 29 -> 35); `piece_checker_crossing` relations +2 (module 36 -> 38) |
 | **S3 Emission** | grip channel; chord letters | `emission/emit.py` `spell_and_emit` 11 -> 14 (grandfathered); **new** `emission/grip_emit.py` about 35; **new** `theory/chord_letters.py` about 20; `grid_harmony_spelling.py` **untouched** (79/80) |
 | **S4 `.lines`** | sidecar, re-read convention | **new** `output/note_lines.py` about 25; `driver_outputs.py` 76 -> 77 (cap 80, tight); `tools/check_piece_cli.py` `load_note_csv` 6 -> 8 |
-| **S5 Mining and plan** | -- | **new** `analysis/keyboard_grips.py` about 45 and `analysis/keyboard_grips_table.py` about 30; `tools/mine_keyboard_texture.py` 47 -> about 55 (`main` 17 -> 21); **new** `data/mined/scarlatti_binary/grip_plan.yaml`; **new** `planner/grip_plan_load.py` about 45; **new** `planner/grip_plan.py` about 40 (each function <= 15); **new** `common/domain_grip_plan.py` about 15; `common/domain_figure_plan.py` 22 -> 27 (`__post_init__` 13 -> 17); `planner/figure_plan.py` `figure_plan_for_piece` 2 -> 5 (module 48 -> 51); `composition_model/periodic.py:371` +1 keyword (grandfathered, `build_spans` 17) |
+| **S5 Mining and plan** | -- | **new** `analysis/keyboard_grips.py` about 45 and `analysis/keyboard_grips_table.py` about 30; `tools/research/mine_keyboard_texture.py` 47 -> about 55 (`main` 17 -> 21); **new** `data/mined/scarlatti_binary/grip_plan.yaml`; **new** `planner/grip_plan_load.py` about 45; **new** `planner/grip_plan.py` about 40 (each function <= 15); **new** `common/domain_grip_plan.py` about 15; `common/domain_figure_plan.py` 22 -> 27 (`__post_init__` 13 -> 17); `planner/figure_plan.py` `figure_plan_for_piece` 2 -> 5 (module 48 -> 51); `composition_model/periodic.py:371` +1 keyword (grandfathered, `build_spans` 17) |
 | **S6 Surface** | grip family; search; contract; `prefer_hold`; recipe | **new** `surface/surface_grip.py` about 35 and `surface/surface_grip_search.py` about 60 (DP <= 25); `surface/surface_contract.py` 18 -> about 30 (`assert_grips` about 10); `surface/surface_render.py` `render_surface` 20 -> 23 (module 29 -> 32); `common/domain_surface.py` 11 -> 12; `surface/surface_recipe.py` 12 (follows `fields()`; a fixture for the closed key set); `surface/surface_beat_bass.py` `beat_bass` 20 -> 22; `gait/gait_bass.py` 72 -> 73 (field; two ranking-key terms in existing lambdas; `_swept` gated; `_gait_bass_candidates` 25 -> 25-26); `gait/gait_span.py` 75 -> 76 (`_bass_beats` 13 -> 13, a pass-through keyword); `data/genres/scarlatti.yaml` `grip: lockstep` |
 | **S7 Performance** | sidecar flag; line-only humanising; members phrase alike | `driver_sidecar.py` 63 -> 66 (`humanise_events_and_articulation_from_sidecar` 10 -> 13); **new** `humanisation/grip_perform.py` about 15; `exordium/exordium_played_length.py` 53 -> 54 (`_performed_note` 11 -> 12); `humanisation/chords.py` docstring |
 | **S8 Engraving** | member accidentals; chord staff unit | `output/ly_note_tokens.py` `note_token` 16 -> 18; `output/ly_voice.py` 73 -> 75 (`_chord_members` 8 -> 9, `voice_music` 25 -> 25); **new** `output/chord_staff.py` about 12; `output/staff_layout.py` `resolve_layout` 19 -> 20; `staff_assign._grand_staff` 29/30 **untouched** |
-| **S9 Small** | four items | (1) `driver_capability.py` `part_instrument` 8 -> 8 (monophonic derived). (2) `output/ornament_realise.realise_ornaments` 9 -> 11 (grip assert). (3) docs (S11). (4) `tools/probe_notes_moved.compare` 4 -> 5 (counts additions; opt-out tool) |
+| **S9 Small** | four items | (1) `driver_capability.py` `part_instrument` 8 -> 8 (monophonic derived). (2) `output/ornament_realise.realise_ornaments` 9 -> 11 (grip assert). (3) docs (S11). (4) `tools/research/probe_notes_moved.compare` 4 -> 5 (counts additions; opt-out tool) |
 | **S10 Gate** | -- | tests (S10 table); lawcheck plus the direct M008 measurement of every new and edited module (CLAUDE.md Testing); the Q1 byte-identity run against master with S9's allowed list; the C/1 `grip: none` proof; the four-piece compose; the S12 scan; Bob; delivery; the scarlatti_genre.md *As built*; the log |
 
 **Tight spots:** `check_piece` 29/30, `driver_outputs` 77/80, `gait_bass._gait_bass_candidates` 25-26/30,

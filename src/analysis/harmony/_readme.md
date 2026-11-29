@@ -29,7 +29,7 @@ re-derived interval.
 ## Who asks
 
 Finding #0291 question 3 — whether the renderer should voice a planned seventh literally —
-via `tools/mine_seventh_realisation.py`.
+via `tools/research/mine_seventh_realisation.py`.
 
 - `beat_verticals.py` — how often two voices sound a perfect octave ON THE BEAT, and by what
   motion they reach a second one a beat later (`held` / `oblique` / `similar` / `contrary`).
@@ -44,25 +44,25 @@ via `tools/mine_seventh_realisation.py`.
   per-voice lines. #0399's calibration of its proposed `final_sonority` checker rule refused
   159 of 285 barrable movements as double-stopped, and a final chord is exactly where a hand
   plays two notes at once — so the exclusion was correlated with the thing measured. Reading
-  the pitches needs no voice model and restores them. `tools/mine_final_sonority.py`.
+  the pitches needs no voice model and restores them. `tools/research/mine_final_sonority.py`.
 - `strong_beat_dissonance.py` — what two voices sound on a STRONG beat, and how Bach TREATS a
   dissonance there: suspension, appoggiatura, accented passing, or unjustified — the three
   shapes `checker.piece_checker_dissonance._justified_index` names, asked of Bach instead of
   of our output, and taken from the better-justified of the two voices. For #0511: the stretto
   certifier REJECTS an offset outright for any strong-beat dissonance, and a suspension is one
   by definition. An OPEN beat is counted apart; a share with no denominator is `None`.
-  `tools/mine_strong_beat_dissonance.py`.
+  `tools/research/mine_strong_beat_dissonance.py`.
 - `held_dissonance.py` — a dissonance HELD into a strong beat (one voice attacked before it):
   is it still sounding at the NEXT strong beat, and what does a suspension's falling step land
   on, and when? For W7: the checker's suspension branch and the solver law that mirrors it had
   no bound on either. Bach, two-voice inventions and duetti: 0 of 111 held dissonances reach the
   next accent, all 53 suspensions resolve before it, 6 of 53 onto another dissonance.
-  `tools/mine_held_dissonance.py`.
+  `tools/research/mine_held_dissonance.py`.
 - `weak_beat_leaps.py` — a WEAK-beat attack of one voice against a note the other HOLDS,
   dissonant: a step shape (passing, neighbour, appoggiatura, escape) or leapt into AND out of?
   For W7: the stretto certifier costs all of them as passing. Bach leaps in and out of 4.6% of
   the inventions' readable cases and 13.3% of the duetti's, so it is not a rule.
-  `tools/mine_weak_beat_leaps.py`.
+  `tools/research/mine_weak_beat_leaps.py`.
 - `cadence_hygiene.py` — the four artefacts of the `degree-arrival` detector, removed
   SEPARATELY and COUNTED: duplicate rows, rows a bar apart (BWV 846 states one at every half
   bar), a row sitting on a detected entry, and a row inside a detected sequence. The cleaned
@@ -74,7 +74,7 @@ via `tools/mine_seventh_realisation.py`.
   (a follower note still sounding at the leader's next attack, i.e. syncopation), the half-span
   bound, and the relaxed `tail` clause (W7, operator ruling 2026-09-21) — because collapsing
   them to one bit is what hid that the tail refused 97% of the two-bar frame's delays.
-  `tools/mine_stretto_alignment.py`, `tools/probe_stretto_gate.py`.
+  `tools/research/mine_stretto_alignment.py`, `tools/research/probe_stretto_gate.py`.
 - `journey_approach.py` — how Bach APPROACHES a key-area arrival (harmonic_journey_spine.md
   S6.4, S9): whether the chord just before the new area's first chord is the incoming key's
   dominant root, and whether it is an APPLIED dominant (a pitch class foreign to the outgoing

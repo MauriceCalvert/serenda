@@ -10,7 +10,7 @@ corpus_stamp:
   - select@2.1.0@2026-10-08T11:45:41
 schema: toccata_fugue_ideas
 slice: toccata_fugues
-tool: tools/mine_toccata_ideas.py
+tool: tools/research/mine_toccata_ideas.py
 source: docs/Tier3_Design/toccata/toccata_fragments.md S6.2 (cuts) and S6.4 (variation)
 heads:
   910/2:

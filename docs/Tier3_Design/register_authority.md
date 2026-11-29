@@ -953,7 +953,7 @@ escalation reference), **already-scheduled** (named stage), or **permanent revie
 ### 6.x · The ENTRY's register is one decision for the pair, and nothing next to it reads it (#0414, 2026-09-23)
 
 Homed here by #0414's closing Resolution. Measured with one instrument for Bach and ours (canonical.db, exact
-entries; `tools/mine_entry_register.py` writes the entry floors to `data/mined/{inventions,duetti}/entry_register.yaml`):
+entries; `tools/research/mine_entry_register.py` writes the entry floors to `data/mined/{inventions,duetti}/entry_register.yaml`):
 at an entry the LOWER voice leads, Bach's partner holds its home register and his bass DROPS for its entry --
 median vertical 20 semitones, 1 entry in 33 with the voices ever within a major third, the bass's floor 38
 (inventions) / 41 (Duetti). Ours seats the partner by an interval from the lead's OPENING pitch

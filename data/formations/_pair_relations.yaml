@@ -8,24 +8,24 @@
 # so the census and the checker read one file. Loaded by src/common/pair_relations_load.py (a closed key set, typed
 # values, every refusal naming the fix); read by the checker's two part kinds (src/checker/part_fusion_ruler.py,
 # src/checker/part_collision_ruler.py) and, through that loader, by the parts census
-# (tools/nvoice_formation_load.py builds its CensusParams from it). Not a formation: every reader of
+# (tools/research/nvoice_formation_load.py builds its CensusParams from it). Not a formation: every reader of
 # data/formations/*.yaml skips a stem starting with `_`, as it skips _defaults.yaml.
 #
 # CHANGING coincidence_tolerance OR doubling_pc_share MOVES THE PART-MAP PROPOSER'S OUTPUT: re-run
-# `tools/nvoice_parts_census.py propose` and re-review every `review: auto` entry of data/selection/part_map.yaml,
+# `tools/research/nvoice_parts_census.py propose` and re-review every `review: auto` entry of data/selection/part_map.yaml,
 # since the census stops on an entry that no longer matches a fresh proposal.
 schema: pair_relations
 
 # Two onsets at most this far apart (whole notes, inclusive: a 32nd) are one attack, for every reader: the
-# part-map proposer's doubling match (tools/nvoice_part_propose.py), the census's legacy clock refusal
-# (tools/nvoice_parts_census.py), the census's crossing cues (tools/nvoice_parts_pairs.py), fusion's synchrony and
-# semblant motion in the census and the checker (tools/nvoice_parts_fusion.py, src/checker/part_fusion_ruler.py),
+# part-map proposer's doubling match (tools/research/nvoice_part_propose.py), the census's legacy clock refusal
+# (tools/research/nvoice_parts_census.py), the census's crossing cues (tools/research/nvoice_parts_pairs.py), fusion's synchrony and
+# semblant motion in the census and the checker (tools/research/nvoice_parts_fusion.py, src/checker/part_fusion_ruler.py),
 # and part_collision's joint-attack pairing (src/checker/part_collision_ruler.py); changing it moves the
 # proposer's output, so re-run `propose` and re-review every `review: auto` entry of part_map.yaml.
 coincidence_tolerance: 0.03125
 
 # Two lines that sound one pitch class this share of the time are one line doubled, for both readers: the part-map
-# proposer's actuator doubling (tools/nvoice_part_propose.py, beside `doubling_onset_share` and `near_miss_margin`,
+# proposer's actuator doubling (tools/research/nvoice_part_propose.py, beside `doubling_onset_share` and `near_miss_margin`,
 # which stay in data/selection/formations.yaml's `census:` block) and fusion's doubled-bar exemption in the census
 # and the checker (a bar both parts cover, sounding one pitch class this share of their both-sounding time, is
 # DOUBLED and never fused); it was revised from 0.95 after the first proposal run, where 40 colla-parte copies
@@ -34,7 +34,7 @@ coincidence_tolerance: 0.03125
 doubling_pc_share: 0.9
 
 # Two parts at most this many semitones apart lie within an octave: fusion's proximity condition in the census and
-# the checker, and the census's within-octave share (tools/nvoice_parts_pairs.py), the measure recorder_trio's
+# the checker, and the census's within-octave share (tools/research/nvoice_parts_pairs.py), the measure recorder_trio's
 # refusal used.
 proximity_semitones: 12
 
@@ -48,7 +48,7 @@ fused_sync_min: 0.8
 fused_semblant_min: 0.8
 
 # A fused span of at least this many bars is a SUSTAINED fusion, "bars on end": the census counts such spans
-# (tools/nvoice_parts_census.py), and it must equal every formation's `fusion_max_bars` + 1, which the checker
+# (tools/research/nvoice_parts_census.py), and it must equal every formation's `fusion_max_bars` + 1, which the checker
 # asserts where it builds a formation's scope (src/checker/pair_scope.py), so the census's "sustained" and the
 # plan's veto cannot drift apart.
 sustained_fusion_bars: 2

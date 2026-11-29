@@ -200,7 +200,7 @@ the beat-parallels archive holds, the weak attacks, before M1.2 deletes the arch
 pre-registered decision rule over Bach alone. None is a target: his 2026-09-19 ruling makes a corpus gap a diagnostic,
 never the work item. M1.0 measures Bach only; every "ours" side is the M1.1 reporter's (A.0 R29).
 
-**The convention** (S0's, `tools/nvoice_preregistration.py`):
+**The convention** (S0's, `tools/research/nvoice_preregistration.py`):
 - **Home.** `data/mined/nvoice/figure_memory/`, with one `preregistration.yaml` (schema `figure_memory/1`). It is read
   whole and key-checked before the corpus is opened, and a registration the tool does not implement stops the run.
 - **Artefacts.** One per item, as `{summary, rows}`. `provenance.json` is written last and holds:
@@ -209,18 +209,18 @@ never the work item. M1.0 measures Bach only; every "ours" side is the M1.1 repo
   - the registration's sha256;
   - the code state (`nvoice_code_state.code_state`);
   - each definition, with its source file.
-- **Populations** are named in `data/selection/populations.yaml`, re-derived and staged by `tools/nvoice_corpus.py`
+- **Populations** are named in `data/selection/populations.yaml`, re-derived and staged by `tools/research/nvoice_corpus.py`
   (`populations.yaml:20-21`), and never listed in code. M1.0 adds two:
   - `m1_pilot`: the pilot's 11 movements, BWV 846 847 850 851 855 872 999 939 940 941 942, preferred ordinal 1
     (`understand/corpus_carry_probe.py:44`), kept exactly (the `from: members` form, `populations.yaml:209-219`);
   - `m1_carry` (CARRY below): motion_preludes ∪ prel2fig ∪ fig13 ∪ lute, preferred ordinal 1
     (`understand/corpus.md` S2.4). It does NOT contain 855, 939, 940, 941 or 942, so it cannot reproduce the pilot.
   - Both mix 2- and 3-actuator movements (846 sounds 3 actuators, 847 2; fig13 is `voices: 3`), and the schema takes
-    one `voices` count (`tools/nvoice_population_load.py:34-35, 58`). M1.0 extends it to a list of counts, with a
+    one `voices` count (`tools/research/nvoice_population_load.py:34-35, 58`). M1.0 extends it to a list of counts, with a
     must-reject fixture, rather than narrow either set. A member a recipe refuses is a stop, never a silent drop.
   - The archive's `c2b_bach/bach_run.py` hard-codes prel2fig; that literal is not harvested.
-- **The tool.** `tools/mine_figure_memory.py` is a CLI carrying the `# lawcheck: M008` analysis marker, with one module
-  per item, and it opens `canonical.db` read-only. `tools/mine_figure_memory_test.py` holds must-reject fixtures:
+- **The tool.** `tools/research/mine_figure_memory.py` is a CLI carrying the `# lawcheck: M008` analysis marker, with one module
+  per item, and it opens `canonical.db` read-only. `tools/research/mine_figure_memory_test.py` holds must-reject fixtures:
   - an extra or a missing registration key;
   - a population member absent from the corpus;
   - a movement with a `tMovementMetre` row, refused and counted;
@@ -323,7 +323,7 @@ archive.)
 
 **F7 · Echo at N=2 owner changes** (M1.1: S5's column, report only, C4)
 - **Population:** prel2fig. Owner changes come from `texture_2v`'s runner states (129, `clock.yaml:14-15`).
-- **Definition:** the census ruler, `tools/nvoice_parts_lead.handoff_marks` (`echo_intervals: 4`, semitone-exact).
+- **Definition:** the census ruler, `tools/research/nvoice_parts_lead.handoff_marks` (`echo_intervals: 4`, semitone-exact).
 - **Registration:** a prior of .139 (the N=3/4 keyboard baseline, `parts_census/census.yaml:8171`). No band.
 - **Artefact:** `echo.yaml`.
 
@@ -843,7 +843,7 @@ R14).**
   1. **A1** (`planner/register_principal_clearance.py:45-58`, `runner_roots`). The body reads the accessor where it
      re-ran `figure_seat` (`:55-56`). `scoring` drops, since it served only `figure_seat`'s compass. Its three
      callers each drop that keyword: the A1 hook (`register_script_costs.py:163`), the ledger's `principal_runner`
-     anchor (`register_ledger_build.py:127`) and `tools/nvoice_s1_3_plan.py:125`.
+     anchor (`register_ledger_build.py:127`) and `tools/research/nvoice_s1_3_plan.py:125`.
   2. **The support seat** (`pair_seats`, `support_seat.py:136-181`). `support_octave` picks against the planned
      root, never `figure_seat`'s (`:222-228`), and the lane assert (`:176-180`) stays.
      - Why it must: today a `voice_led` shift moves the figure (`spun_gesture.py:251`) while the support is seated
@@ -855,7 +855,7 @@ R14).**
      (`register_principal_clearance.py:79-81`) and the lane the support seats on judge one root.
   - **Their figure half dies.** After M1 nothing reads the figure seat that `pair_seats` / `pair_seats_at` return
     (fill 1 builds the figure). They become `planned_support_seat` and `planned_support_seat_at`, which gain `w` and
-    return the support seat alone. The census tools that call them take the new names: `tools/nvoice_s1_1a_plan.py:182`,
+    return the support seat alone. The census tools that call them take the new names: `tools/research/nvoice_s1_1a_plan.py:182`,
     `nvoice_s1_3_plan.py:327` and `plan_census_arch.py:119`.
   - **Not readers.**
     - Fill 1 seats the figure with `figure_seat` alone and writes the door. It cannot read a lane: `support_target`
@@ -1077,12 +1077,12 @@ they live in `common/`.
   `stamp_door`, the completeness domain `spun_windows`, and `assert_filled`, each stated once for both fills.
 
 **The plan mirror** (A.0 R25).
-- **The chain.** `tools/nvoice_plan_read.py`'s `STAGES` gains `lines` (`:53`), and `_chain` calls
+- **The chain.** `tools/research/nvoice_plan_read.py`'s `STAGES` gains `lines` (`:53`), and `_chain` calls
   `plan_spun_lines` after `attach_register_plan` (`:155-157`). Fill 1 runs inside `formal_planner.plan`, so its
   refusals fall in stage `plan`.
 - **The printer comes under the repo.** Today it is `serenda-wt\_prompts\nvoice_parts_tools\mirror_run.py`
   (`:19-28`), outside the repo, and it prints `stage_reached turns= textured=` and the refusal. It becomes
-  `tools/nvoice_plan_mirror.py`, and each plan's line gains the `lines` stage's counts, read from the door:
+  `tools/research/nvoice_plan_mirror.py`, and each plan's line gains the `lines` stage's counts, read from the door:
   - `runner=` and `principal=`: the windows per class;
   - `shifted=`: runner windows on a non-zero shift, the rows A1's seat read can move;
   - `departures=` and `residuals=`.
@@ -1215,25 +1215,25 @@ they live in `common/`.
 | `planner/entry_planner_crossing.py` | 19 | 19 | the rename |
 | `device_schedule/device_schedule_plan_tree_block.py` | 37 | 37 | the seed text out; the tally's lines |
 | `driver.py` | 66, grandfathered | 68 | fill 2's one call |
-| `tools/nvoice_plan_read.py` | 75 | 77 | stage `lines` |
-| `tools/nvoice_plan_mirror.py` | -- | 25, marker | NEW: the mirror printer brought under the repo (M008 marker) |
-| `tools/figure_memory_report.py` | -- | 57, marker | NEW: the reporter's CLI (M008 marker), with its eight column modules below (S7.6) |
-| `tools/figure_memory_report_read.py` | -- | 59 | NEW: one compose read |
-| `tools/figure_memory_report_plan.py` | -- | 34 | NEW: the plan rebuilt by the mirror and proved the compose's own |
-| `tools/figure_memory_report_vertical.py` | -- | 35 | NEW: D013, the class, the named sites, the pedal seams |
-| `tools/figure_memory_report_open.py` | -- | 26 | NEW: the openings and the barline perfects |
-| `tools/figure_memory_report_surface.py` | -- | 12 | NEW: weak attacks, root rate, replays, the barline move |
-| `tools/figure_memory_report_runner.py` | -- | 34 | NEW: the runner columns (no `free`: the carry's, M1c's) |
-| `tools/figure_memory_report_marks.py` | -- | 22 | NEW: hand-over, echo, L's provenance |
-| `tools/figure_memory_report_out.py` | -- | 48 | NEW: the pooled row, the table, the compare |
-| `tools/nvoice_reporter_shell.py` | 44 | 29 | `spun_models`, `spun_population` and `provenance_record` deleted |
-| `tools/nvoice_s1_1a_plan.py` | 80 | 79 | `planned_support_seat` / `_at` (S3.4) |
-| `tools/nvoice_s1_3_plan.py` | 156, marker | 156, marker | `planned_runner_root` and `planned_support_seat` / `_at` (S3.4) |
-| `tools/plan_census_arch.py` | 68 | 67 | `planned_support_seat` / `_at` (S3.4) |
-| `tools/plan_census_seats.py` | 67 | 75 | the planned root read from the door (S8.1) |
-| `tools/plan_census_ladder.py` | 75 | 76 | the register stage named, not `STAGES[-1]` (`lines` follows it) |
-| `tools/nvoice_plan_blocks.py` | 80 | 80 | the owner comparison reads the turns without their echo marks (S5) |
-| `tools/probe_bar_repeats.py` | 147, marker | 191, marker | the arch's flat trace read, and the runner's barline move (S7.2, S7.4 item 8) |
+| `tools/research/nvoice_plan_read.py` | 75 | 77 | stage `lines` |
+| `tools/research/nvoice_plan_mirror.py` | -- | 25, marker | NEW: the mirror printer brought under the repo (M008 marker) |
+| `tools/research/figure_memory_report.py` | -- | 57, marker | NEW: the reporter's CLI (M008 marker), with its eight column modules below (S7.6) |
+| `tools/research/figure_memory_report_read.py` | -- | 59 | NEW: one compose read |
+| `tools/research/figure_memory_report_plan.py` | -- | 34 | NEW: the plan rebuilt by the mirror and proved the compose's own |
+| `tools/research/figure_memory_report_vertical.py` | -- | 35 | NEW: D013, the class, the named sites, the pedal seams |
+| `tools/research/figure_memory_report_open.py` | -- | 26 | NEW: the openings and the barline perfects |
+| `tools/research/figure_memory_report_surface.py` | -- | 12 | NEW: weak attacks, root rate, replays, the barline move |
+| `tools/research/figure_memory_report_runner.py` | -- | 34 | NEW: the runner columns (no `free`: the carry's, M1c's) |
+| `tools/research/figure_memory_report_marks.py` | -- | 22 | NEW: hand-over, echo, L's provenance |
+| `tools/research/figure_memory_report_out.py` | -- | 48 | NEW: the pooled row, the table, the compare |
+| `tools/research/nvoice_reporter_shell.py` | 44 | 29 | `spun_models`, `spun_population` and `provenance_record` deleted |
+| `tools/research/nvoice_s1_1a_plan.py` | 80 | 79 | `planned_support_seat` / `_at` (S3.4) |
+| `tools/research/nvoice_s1_3_plan.py` | 156, marker | 156, marker | `planned_runner_root` and `planned_support_seat` / `_at` (S3.4) |
+| `tools/research/plan_census_arch.py` | 68 | 67 | `planned_support_seat` / `_at` (S3.4) |
+| `tools/research/plan_census_seats.py` | 67 | 75 | the planned root read from the door (S8.1) |
+| `tools/research/plan_census_ladder.py` | 75 | 76 | the register stage named, not `STAGES[-1]` (`lines` follows it) |
+| `tools/research/nvoice_plan_blocks.py` | 80 | 80 | the owner comparison reads the turns without their echo marks (S5) |
+| `tools/research/probe_bar_repeats.py` | 147, marker | 191, marker | the arch's flat trace read, and the runner's barline move (S7.2, S7.4 item 8) |
 | `workflow/tools/lawcheck/check_a009.py` | 40 | 40 | `LAYER_MAP` gains `realizer` |
 | `composition_model/device_schedule_entry.py` | 51 | DELETED | DELETED: its rows and candidates are fill 1's `planner/spun_runner_entry.py`; its stamp and `GaitVariant.figure_entries` go (item 172) |
 | `realizer/companion_state.py` | 50 | DELETED | DELETED (item 179) |
@@ -1253,8 +1253,8 @@ anything. `spun_weave` and `spun_refit` are not edited in M1 (CHORALE's tail bra
 to import `RawNote` from its one home (and `spun_weave`'s docstring); the other modules the tree edits for a docstring, a comment,
 an import or a renamed call alone -- `spun_seat`, `spun_peer_change`, `register/seat_window`, `common/domain_harmony`,
 `common/domain_plan_figuration`, `device_schedule_seat`, `theory/harmony_scale`, `checker/piece_checker` (the
-re-export's rename), `tools/nvoice_cells`, `tools/plan_census_candidates`, `tools/plan_census_solo`,
-`tools/probe_lower_chordtone` and `tools/probe_notes_moved` -- keep their statement counts and are not rowed above.)*
+re-export's rename), `tools/research/nvoice_cells`, `tools/research/plan_census_candidates`, `tools/research/plan_census_solo`,
+`tools/research/probe_lower_chordtone` and `tools/research/probe_notes_moved` -- keep their statement counts and are not rowed above.)*
 
 ### 3.6 · M1p: the one-statement preludes -- CLOSED at its design stop (2026-10-06), CHORALE deleted
 
@@ -1332,7 +1332,7 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
   By then the lanes, the root pins and the runner plan (S3) exist. It has three callers, so nothing restates the
   order a third time (A-M17):
   - `driver.compose`;
-  - the plan mirror's `_chain`, as a new stage (`tools/nvoice_plan_read.py:53, 141-157`);
+  - the plan mirror's `_chain`, as a new stage (`tools/research/nvoice_plan_read.py:53, 141-157`);
   - the reporter (S7).
 - **What it writes.** Per spun (bar, w), the principal part's planned notes (`RawNote`: onset, duration, natural
   MIDI, degree), into the plan object's principal fill (S3.5). The runner's planned notes are fixed input.
@@ -1485,7 +1485,7 @@ CO-RUNNER (`planner.spun_line_corun`), and each solved family hands the solve a 
   catalogue): a term that IS a checker warning or its one cause costs the unit (`d013`, `class`, `pinned`, `role`,
   `apex`); a term the checker does not report costs Bach's own rate of it against his rate of a parallel perfect,
   read on the 2-part inventions (`unit x min(1, r(parallel_perfect) / r(term))`, `data/mined/inventions/
-  spun_cost_rates.yaml`, `tools/mine_spun_cost_rates.py`: 30 parallel line-charges over 7,972 moves); a plan fact
+  spun_cost_rates.yaml`, `tools/research/mine_spun_cost_rates.py`: 30 parallel line-charges over 7,972 moves); a plan fact
   read at every opportunity (`lane`, `floor`, `contour`, `want`, `step`) the unit's own per-move rate; `seat`, M1w's
   last tie-break, one point (a span's summed distance never outweighs a priced term). Measured weights, in warnings:
   pdiss 1 (Bach 17 struck parallel seconds / sevenths in 7,972 moves, under his parallels), tritone .29, repeat .22,
@@ -2094,7 +2094,7 @@ only a turn that hands over carries one).
 - **Arch:** at the end of `build_spans`, after fill 1. `_trace_turns` (`prelude_arch.py:285-288`, called at `:400`)
   moves after the stamp, so the turn lines print the marks.
 
-**The census's semitone echo** (`tools/nvoice_parts_lead.handoff_marks`, 4 exact intervals) is reported beside the
+**The census's semitone echo** (`tools/research/nvoice_parts_lead.handoff_marks`, 4 exact intervals) is reported beside the
 plan's mark, on Bach (M1.0 F7) and on ours (the M1.1 reporter). It is never required.
 
 **N=2 marks are `report`** (`nvoice_parts.md` S4.3). M1 forces no echo: where the incoming span carries a different
@@ -2139,7 +2139,7 @@ cell, the mark is absent and nothing bends to make it.
 
 **The trace.** Every turn line prints its marks after the cause, for example
 `turn b8-10  runner v1 (phase) mark echo | v0 peer principal`. `texture_plan.turn_line` (`planner/texture_plan.py:107`)
-is the one writer, in tree and flat modes alike. The census tool's turn regex (`tools/nvoice_parts_ours.py:43`) reads
+is the one writer, in tree and flat modes alike. The census tool's turn regex (`tools/research/nvoice_parts_ours.py:43`) reads
 up to the cause's parenthesis, so it still matches.
 
 **Predicted at M1.1,** per piece, registered before the stamp runs and computed without it (from the plan's turns,
@@ -2324,12 +2324,12 @@ pins (`aaffec60b`, `4892475d6`), and git keeps the artefacts ("either we address
   `data/mined/_readme.md:113-114` rows.
 - **Tools:** `nvoice_s1_5a_render.py`, `nvoice_s1_5a_reporter.py` and its `_test.py`, `nvoice_s1_5a_rows.py`,
   `nvoice_s1_5b_reporter.py` and its `_test.py`, and `nvoice_s1_5b_seams.py` and its `_test.py`.
-- **`tools/nvoice_reporter_shell.py` is kept,** still used by the S1.1a, S1.3 and S1.4 reporters and by
+- **`tools/research/nvoice_reporter_shell.py` is kept,** still used by the S1.1a, S1.3 and S1.4 reporters and by
   `census_nvoice_plans`; its docstring (`:2-3`) is edited.
   - Its `spun_models`, `spun_population` and `provenance_record` (`:73-90`, `:114-136`) are DELETED with their
     tests (`nvoice_reporter_shell_test.py:55`, `:62`, `:97`). Once the S1.5a and S1.5b reporters go they have
     no caller, and the M1 reporter needs none of them: its population is the Q1 composes, and it stages no data.
-- **`tools/plan_census_candidates.seam_class` is kept.**
+- **`tools/research/plan_census_candidates.seam_class` is kept.**
 - **The pedal-seam census lives on as a column of the M1 reporter (S7).** Per piece it gives the seams by class
   (`seam_class`) and each pedal-entered seam's entry parallels (`seam_carry.seam_parallels`), before and after.
 
@@ -2338,7 +2338,7 @@ pins (`aaffec60b`, `4892475d6`), and git keeps the artefacts ("either we address
   - `companion_state_test.py`;
   - `figure_entry_plan_test.py` *(KEPT at M1-S: the programme stands)*;
   - `spun_seed_test.py`;
-  - the three shell helpers' cases in `tools/nvoice_reporter_shell_test.py`;
+  - the three shell helpers' cases in `tools/research/nvoice_reporter_shell_test.py`;
   - `spun_second_voice_contract_test.py`, replaced by a new contract test: every `SpunWindow` / `SpunOnset` field
     required, every adapter accepting it, and a must-reject fixture with a defaulted field.
 - **Rewritten, because their subject changed** (E008: never new-equals-old):
@@ -2358,10 +2358,10 @@ pins (`aaffec60b`, `4892475d6`), and git keeps the artefacts ("either we address
   - The fixtures carry a runner door, because `runner_roots` and the later-window lane read it:
     `register_principal_clearance_test.py`, `register_apex_seat_test.py`, `register_ladder_test.py`,
     `register_tacet_span_test.py`, `register_lanes_test.py` (`:69`), `register_ledger_test.py` (`:307`, `:333`,
-    `:382`), `register_later_windows_test.py` (`:80`, `:150`) and `tools/nvoice_s1_3_reporter_test.py` (`:57`).
+    `:382`), `register_later_windows_test.py` (`:80`, `:150`) and `tools/research/nvoice_s1_3_reporter_test.py` (`:57`).
   - S3.2's own: `spun_rotation_opens_on_root_test.py`, `spun_rotation_ladder_is_chord_derived_test.py` and
     `spun_snap_states_the_seventh_test.py`.
-  - The import path in `tools/probe_lower_chordtone.py`.
+  - The import path in `tools/research/probe_lower_chordtone.py`.
 - **New, each with the fixtures it must reject:**
   - `domain_line_plan_test.py`: a class/provenance mismatch, a secondary, a T role, unsorted notes, an onset outside
     the window, an empty window, an `opening` without a statement or a statement without an `opening`, a
@@ -2372,7 +2372,7 @@ pins (`aaffec60b`, `4892475d6`), and git keeps the artefacts ("either we address
     span with no `root_pin` or no `spun_cell` refused (#0381).
   - `line_kernel_test.py`: G is the first unvetoed candidate in the family's order; the kernel imports no spun module.
   - A render test: a door-less spun span is refused; a pedal span's emit carries no lines.
-  - `tools/nvoice_plan_mirror_test.py`: a non-spun plan prints zero counts; a refused plan prints its stage.
+  - `tools/research/nvoice_plan_mirror_test.py`: a non-spun plan prints zero counts; a refused plan prints its stage.
 
 **Doc drift, fixed in the M1.2 commit** (the behaviour changes there, A.0 R11):
 - `src/realizer/_readme.md:16-32`, `src/common/_readme.md:57`, `src/planner/_readme.md:12` (plus the new modules),
@@ -2380,7 +2380,7 @@ pins (`aaffec60b`, `4892475d6`), and git keeps the artefacts ("either we address
   `src/register/skeleton.py:36` (`realizer.companion_state`);
 - `data/mined/_readme.md:113-114`, `data/grammars/device_schedule/_readme.md:199-206` (`figure_entry` becomes the
   three keys `figure_carry`, `opening_members` and `handoffs`);
-- `tools/nvoice_cells.py:3`, `tools/plan_census_candidates.py:24` and `tools/probe_notes_moved.py:62` (the deleted
+- `tools/research/nvoice_cells.py:3`, `tools/research/plan_census_candidates.py:24` and `tools/research/probe_notes_moved.py:62` (the deleted
   S1.5b tools);
 - `docs/Tier3_Design/recipe_driven_realizer.md:216` (`spun_prior`, `window_close`) and `:516`, `:1201`
   (`SpunSpanRender`);
@@ -2518,11 +2518,11 @@ The reporter counts instances with those same production functions: one authorit
 - `snap28`.
 
 **New:**
-- **The context builder.** The plan mirror (`tools/nvoice_plan_read.plan_read`) plus its new `lines` stage
+- **The context builder.** The plan mirror (`tools/research/nvoice_plan_read.plan_read`) plus its new `lines` stage
   (`plan_spun_lines`, S4.1), so the reporter restates no driver order.
 - **The reporter's own machinery:** the layer switches (S7.3), the fidelity comparison, the named-site reader keyed to
   S8.3, and the runtime batch (S7.1).
-- **`tools/probe_bar_repeats.py`, extended:**
+- **`tools/research/probe_bar_repeats.py`, extended:**
   - to the arch: it reads the `Faults:` line, takes bars and leads from `L2p Phase`, and takes roots from
     `L2h Harmony bar` through the canonical numeral reader;
   - with a fourth statistic, the runner's barline move (≤ 2 st and ≥ 8 st);
@@ -2532,7 +2532,7 @@ The reporter counts instances with those same production functions: one authorit
 - **The hand-over approach column** (A.0 R20, A-M13): per piece, the hand-over approaches whose target lies more than
   an octave from the planned first runner note of the entry bar.
 - **Pedal seams.** A pedal-seam count replaces `tools/nvoice_s1_5b_reporter.py`'s census (C9).
-- **Form.** `tools/figure_memory_report.py` is a CLI carrying the `# lawcheck: M008` analysis marker, with its
+- **Form.** `tools/research/figure_memory_report.py` is a CLI carrying the `# lawcheck: M008` analysis marker, with its
   modules. It runs one process per piece, on up to 32 workers.
 
 ### 7.3 The layers: one cause per moved note
@@ -2752,14 +2752,14 @@ M1h and M1p run the tool on their own before and after surfaces.
   equality assert (`planner/spun_runner_b0.py`, which compared LINE's approved objective with the entry
   programme). *(At M1-S the tree IS a3l's features, always on, with no switch; LINE, its approved objective and R32's
   guard, `spun_runner_line.approved_line`, are not in the tree: `7ce224cc`, for M1c.)*
-- **Kept: `tools/figure_memory_report.py`** (`measure` over a folder of composes, `compare` of two reports), built to
+- **Kept: `tools/research/figure_memory_report.py`** (`measure` over a folder of composes, `compare` of two reports), built to
   the columns S7.4's registered predictions and stops and S8.3's named sites read, each from the module that owns
   its definition: D013 by place (within a span, at a spun seam, to the close, to a pedal); runner, barline and
   later-statement openings on an altered fifth, and the barline perfects; the downbeat-root rate, replays and the
   barline move (`probe_bar_repeats`); weak attacks held and not resolved (M1.0 F4's own module); the metric class,
   per piece and at each named site; the runner columns (opening members, the barline move, the within-bar monotone
   opening runs; the `free` column, the free-anchor share read off the carry's candidate nodes, is DROPPED with the
-  carry at M1-S and returns with M1c, `tools/figure_memory_report_runner.py`); the hand-over approach column; echo; the pedal-seam count; L's departures,
+  carry at M1-S and returns with M1c, `tools/research/figure_memory_report_runner.py`); the hand-over approach column; echo; the pedal-seam count; L's departures,
   cures and residuals; E010.
 - **Not built**, though S7.2 and the list above name them: the RUB column (A.0 R13 dropped RUB as a cost; Bach's
   rate is M1.0 F8's, committed as context), the c1-c6 instance counts, the archive's independent screens
@@ -2800,7 +2800,7 @@ SD's praeludium. That is 55 distinct composes.
 - `q1.py published`: 006 MOVES and every other bundle is IDENTICAL. 003 and 007 keep their refusals, and 007's three
   logs differ from `D:\q1\k12c` by checkout path only, as at K12c.
 
-**The plan mirror** (A.0 R25). The mirror comes into the repo as `tools/nvoice_plan_mirror.py` (NEW, `# lawcheck: M008`
+**The plan mirror** (A.0 R25). The mirror comes into the repo as `tools/research/nvoice_plan_mirror.py` (NEW, `# lawcheck: M008`
 analysis marker), replacing the out-of-repo `serenda-wt\_prompts\nvoice_parts_tools\mirror_run.py`. Like that script it
 is run from each tree with that tree's `src` and `tools` on the path. Per plan of the S0 population (82 plans):
 - **Its plan line,** as `mirror_run.py` prints it today (stage reached, turns, textured spans, refusal; 82 plans, 78
@@ -2809,10 +2809,10 @@ is run from each tree with that tree's `src` and `tools` on the path. Per plan o
   windows per class (runner, principal), its departures and its residuals. A refusal at `lines` prints as the refusal.
   Predicted: 0 refusals at `lines` and 0 at fill 1 (the parallel D.solo refusal, moved from the render, S3.5).
 - **Every census item's rows** (`census_nvoice_plans.measured`), written per artefact and diffed. The census CLI refuses
-  a dirty draw path (`tools/nvoice_code_state.py:110-114`), so the uncommitted M1.2 tree is read through the mirror.
+  a dirty draw path (`tools/research/nvoice_code_state.py:110-114`), so the uncommitted M1.2 tree is read through the mirror.
   The moving rows, declared by name:
   - `seat_clearance.yaml` (item (i)): every row at a window whose planned shift is non-zero, since `pair_seats` reads
-    the door (A.0 R14). `tools/plan_census_seats.py` reads its planned root from the door too (`RunnerPlan.seat_midi`
+    the door (A.0 R14). `tools/research/plan_census_seats.py` reads its planned root from the door too (`RunnerPlan.seat_midi`
     for `register_targets`, `:137, 150`), so a shifted window is never classed `mismatch` (`:118`);
   - `arch_bass_seats.yaml`: `legacy_seat` and `moves` at the bass-led SPIN bars with a non-zero shift (`pair_seats_at`
     reads the door);
@@ -2820,7 +2820,7 @@ is run from each tree with that tree's `src` and `tools` on the path. Per plan o
   - every other row and artefact: identical.
   - Stop: a moved row outside these, or a `seat_clearance` row at a shifted window that does not move.
 - **The mirror's own contract** asks for one confirming compose per genre whenever compose's plan prefix changes
-  (`tools/nvoice_plan_read.py:12-14`). Q1's prelude Bb_1, praeludium G_4 and arch F_1007 serve: the mirror's `lines`
+  (`tools/research/nvoice_plan_read.py:12-14`). Q1's prelude Bb_1, praeludium G_4 and arch F_1007 serve: the mirror's `lines`
   counts for each equal the plan lines of its Q1 `.trace`.
 
 **Stops:** a CN move, an undeclared difference, or a declared difference that does not appear.
@@ -2848,8 +2848,8 @@ is run from each tree with that tree's `src` and `tools` on the path. Per plan o
 1. It runs `q1.py diff <BEFORE> D:\q1\m1` and `q1.py published D:\q1\m1`.
 2. It compares every moved `.note` with the reporter's prediction (S8.1).
 3. A folder that holds `_q1_INVALID.txt` is never read (`tools/q1_diff.py`); he re-runs the compose.
-4. It reads the plan mirror on the base tree and on the M1.2 tree (`tools/nvoice_plan_mirror.py`, S8.1), and the
-   chromatic probe (`tools/probe_retrieved_chromatic.py`).
+4. It reads the plan mirror on the base tree and on the M1.2 tree (`tools/research/nvoice_plan_mirror.py`, S8.1), and the
+   chromatic probe (`tools/research/probe_retrieved_chromatic.py`).
 
 ### 8.3 The named sites (re-anchored on the BEFORE; item 183)
 
@@ -3705,7 +3705,7 @@ and R38 apply over today's runner, and the prediction is re-registered from the 
 
 ### 12.9 · The gate
 
-1. **Plan level, before any compose.** One process per plan (`tools/nvoice_plan_read.plan_read`), registered in a
+1. **Plan level, before any compose.** One process per plan (`tools/research/nvoice_plan_read.plan_read`), registered in a
    prediction file first:
    - **Fill 1's moves vs attempt 1 per piece**, exactly S12.8. Every moved bar is a revert to the pre-stage
      statement, except R37's second-voice notes.
@@ -3964,7 +3964,7 @@ are M1p's. Every other decision is built as written. A.1's rows on LINE and CHOR
 | Fill 1 placement | Last planning pass of `stamp_spans`, then the echo stamp, which reads its statements; after `plan_texture` on the arch, before `_trace_turns`. Before A1 (which reads it) and before the root pins. `apply_gather` touches only the pedal gather span and its bars' harmony; fill 2 re-checks the bounds |
 | BarSeat (C5) | `stamp_figure_register` returns its seats. The re-run and equality assert are deleted with `device_schedule_entry`. The shift is decided per BAR on it (A.0 R14; plan P2, CON-11): every window of a bar, a tail included, takes the bar's shift, and each window's seat is its own trajectory seat + 12 x shift |
 | Fill 2 and the mirror (A-M17) | One function, `plan_spun_lines`, with three callers: the driver after `attach_register_plan`, `_chain` stage `lines`, the reporter. The identity without spun spans. It writes no trace |
-| What A1 reads (A-M9, S3.4) | The planned SEAT ROOT (shift included), through `runner_roots`, which drops its unread `scoring`; its three callers (`register_script_costs.py:163`, `register_ledger_build.py:127`, `tools/nvoice_s1_3_plan.py:125`) drop one keyword. **Corrects the synthesis's "extreme"**: A1's arithmetic is seat-to-root (`support_seat.py:93-97`), and an extreme read moves lanes on today's figure (not one cause; re-opens S1.3). The extreme is the runner's own business |
+| What A1 reads (A-M9, S3.4) | The planned SEAT ROOT (shift included), through `runner_roots`, which drops its unread `scoring`; its three callers (`register_script_costs.py:163`, `register_ledger_build.py:127`, `tools/research/nvoice_s1_3_plan.py:125`) drop one keyword. **Corrects the synthesis's "extreme"**: A1's arithmetic is seat-to-root (`support_seat.py:93-97`), and an extreme read moves lanes on today's figure (not one cause; re-opens S1.3). The extreme is the runner's own business |
 | Every reader of the figure seat (A.0 R14; plan P1) | ONE accessor, `planned_runner_root`, reads the door, and A1, the support seat (`pair_seats` -> `planned_support_seat`) and the later-window lane (`pair_seats_at` -> `planned_support_seat_at`, via `register_later_windows`) all read it. Reason: with A1 alone on the shifted seat, a lane clearing only the shifted root trips the support seat's lane assert on a piece that composes today, and the later-window lanes stay judged against the unshifted root. The figure half of the pair seat has no reader after M1, so the two return the support seat alone |
 | Completeness | Asserted at each fill over the texture's seats of that class and the spun (bar, w). A secondary is refused at M1. Runner-alone: runner windows only. One shift per (part, bar); `opening` None exactly on a tail window |
 | Render contract | `render_spun_span` emits the door with 5 params, returns `SpunEmit(notes, lines)`, and refuses a door-less span. The family dispatch collapses to one call plus a label table |
@@ -3986,7 +3986,7 @@ are M1p's. Every other decision is built as written. A.1's rows on LINE and CHOR
 | The M1.1 tree and M008 (A.0 R26; CON-8) | The M1.1 tree holds BOTH implementations: today's render path untouched (layer (a) composes through it) and the new modules; (a0) compares the new per-onset G with it. M008 is measured on the M1.2 commit tree, every new or edited module, directly. **SUPERSEDES** "budgets measured at M1.1" |
 | The module map (A.0 R26; plan P13, CON-12) | Complete: every module the design edits, found by grep, including the preset loader and type (the carry parsers split up front into `texture_preset_carry.py`), `support_seat`, `register_later_windows`, `root_pin`, the echo stamp (`spun_echo_marks.py`), the trace formatter (`spun_plan_trace.py`), the renamed checker walks and their importers, and the tools. `spun_request` is re-estimated at ~62 |
 | Parallel D.solo refusal | Moves from the render (`realize_spun_delegate.py:149-153`) to fill 1, so it falls in the mirror's stage `plan`. Predicted on 0 plans (declared, A.0 R25) |
-| The mirror's declared move (A.0 R25; plan P5) | The printer comes under the repo as `tools/nvoice_plan_mirror.py`, and each plan's line gains the `lines` stage's counts from the door (windows per class, `shifted`, departures, residuals); refusals at `plan` and `lines` predicted 0. The S0 census rows that read the walk seat and lane (`seat_clearance.yaml` item (i), `ladder.yaml`, `arch_bass_seats.yaml`) move at every shifted window and are declared by name: the praeludium plans (seeds 1-8) at (a'1), every shifted window at (b). One confirming compose per population genre, on the M1.1 and M1.2 trees (the mirror's own contract) |
+| The mirror's declared move (A.0 R25; plan P5) | The printer comes under the repo as `tools/research/nvoice_plan_mirror.py`, and each plan's line gains the `lines` stage's counts from the door (windows per class, `shifted`, departures, residuals); refusals at `plan` and `lines` predicted 0. The S0 census rows that read the walk seat and lane (`seat_clearance.yaml` item (i), `ladder.yaml`, `arch_bass_seats.yaml`) move at every shifted window and are declared by name: the praeludium plans (seeds 1-8) at (a'1), every shifted window at (b). One confirming compose per population genre, on the M1.1 and M1.2 trees (the mirror's own contract) |
 | `seam_carry` | Keeps the pedal-log half; `window_close`, `spun_prior` and its `RawNote` are deleted |
 | S1.5a/S1.5b data and tools (C9) | DELETED. The records keep the numbers and pins; git keeps the files. The pedal-seam count moves into the M1 reporter as a column |
 | The reporter shell's dead helpers (plan P9) | `spun_models`, `spun_population` and `provenance_record` are DELETED with their tests: no caller once S1.5a/S1.5b go, and the M1 reporter's population is the Q1 composes, with no staged data ("either we address or delete") |
@@ -4037,6 +4037,6 @@ are M1p's. Every other decision is built as written. A.1's rows on LINE and CHOR
 | G38. What about notes outside the spun spans? | Predicted identical: A1 is a piece-level register row, so every non-spun span's register targets and the close's request are checked from the mirror at (a'1) and (c) |
 | G39. Which populations does M1.0 add? | `m1_pilot` (the 11 pilot movements) and `m1_carry` (CARRY), in `populations.yaml`. Both mix 2- and 3-actuator movements, so the schema's single `voices` count becomes a list, never a narrowed population |
 | G40. What does F3 decide, and on what? | S3.1's carry across gaps stands iff Bach's own-hand median is below his outgoing-hand median over the same owner changes: Bach alone (R29, CON-7). The 3.5 st is context from another object and population |
-| G41. How is the mirror read on an uncommitted tree? | Through `tools/nvoice_plan_mirror.py` (the out-of-repo `mirror_run.py`, brought in), which calls `census_nvoice_plans.measured` per plan: the census CLI refuses a dirty draw path. `plan_census_seats` reads the planned root from the door, so a shifted window is not `mismatch` |
+| G41. How is the mirror read on an uncommitted tree? | Through `tools/research/nvoice_plan_mirror.py` (the out-of-repo `mirror_run.py`, brought in), which calls `census_nvoice_plans.measured` per plan: the census CLI refuses a dirty draw path. `plan_census_seats` reads the planned root from the door, so a shifted window is not `mismatch` |
 | G42. Where do the preset's new keys fit under M008? | A planned split, `planner/texture_preset_carry.py`: the loader is at 46 and the three keys add 25-30 statements |
 | G43. What replaces change 4? | A reported column (R20): hand-over approaches whose target lies more than an octave from the planned first runner note of the entry bar, per piece |

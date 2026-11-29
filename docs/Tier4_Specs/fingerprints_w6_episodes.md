@@ -211,7 +211,7 @@ within-statement half-bar motion, and that coupling is settled into the campaign
 
 1. **The corpus step is per BAR.** A run is constant root motion over ADJACENT BARS
    (`sequence_spans.yaml` caveat 1; `detect_seq_runs`), so Bach's sequence model is one bar.
-2. **The LINE follows the root.** New measurement, `tools/probe_sequence_line_step.py`: the floor-3
+2. **The LINE follows the root.** New measurement, `tools/research/probe_sequence_line_step.py`: the floor-3
    runs of all three slices, adjacent bars aligned note for note, each voice's per-bar diatonic step.
    - At root step -1 the line moves -1 in 35 aligned pairs (18 of them exact), with no rival.
    - At +1 it moves +1 (10 pairs). At -2 it moves -2 (5 pairs, thin).
@@ -311,7 +311,7 @@ The last is not this section's: it is the within-unit variety of the carriers an
   - **Each unit is realised afresh.** The carrier ladder chooses per repetition, so unit 2 is not
     unit 1 moved: *"One chord per bar, each broken up differently"* (invention bars 25-28, a
     folded-fifth panel).
-  - Bach's model is one bar-long figure. `tools/probe_sequence_line_step.py` finds half of his
+  - Bach's model is one bar-long figure. `tools/research/probe_sequence_line_step.py` finds half of his
     aligned step -1 pairs EXACT (18 of 35) and the rest varied, so the model is repeated, often
     literally.
 

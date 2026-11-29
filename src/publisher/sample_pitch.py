@@ -6,7 +6,7 @@ decoded sample through ``pitch_cents``: a sample that does not sound the key its
 gives it is dropped rather than renamed to fit, and the offset of every other one is recorded.
 That offset is read over the take's body, which is not what the ear gets of a short note, so it
 is only the patch's STARTING tune: the patch cancels each sample's pitch as the render plays it,
-read by ``tools/probe_patch_intonation.py`` (``publisher.patch_calibration``).
+read by ``tools/research/probe_patch_intonation.py`` (``publisher.patch_calibration``).
 """
 import numpy as np
 

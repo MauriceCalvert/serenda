@@ -7,8 +7,8 @@
 # engine's own close (an audition frame, not Bach's form: S6c.5).
 #
 # Every musical number is drawn per piece from the mined witness rows of the `plan_models` slice (in 4/4: the free
-# openings of BWV 910, 911 and 913, data/mined/manualiter_toccata/t1.yaml, tools/mine_toccata_openings.py; the
-# Adagio bodies of 910, 911, 913, 915 and 916, t2.yaml, tools/mine_toccata_adagios.py), each row taken whole; nothing
+# openings of BWV 910, 911 and 913, data/mined/manualiter_toccata/t1.yaml, tools/research/mine_toccata_openings.py; the
+# Adagio bodies of 910, 911, 913, 915 and 916, t2.yaml, tools/research/mine_toccata_adagios.py), each row taken whole; nothing
 # here tunes them.
 occasion:            capriccio
 form:                sectional

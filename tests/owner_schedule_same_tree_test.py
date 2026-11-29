@@ -5,7 +5,7 @@ What it proves on real plans of both spun-path Forms: every span is led by the o
 and the schedule owns exactly the figuration bars. What it cannot prove, because `build_spans` makes one
 `plan_owner_schedule` call that both sides read: that the call's ARGUMENTS are right (plan_break's output
 blocks, the break plan's migration, the drawn solo register, the piece length). That wiring is proved against an
-independent re-derivation by `tools/nvoice_plan_blocks.device_blocks` (its real-plan test, and the census's
+independent re-derivation by `tools/research/nvoice_plan_blocks.device_blocks` (its real-plan test, and the census's
 self-check (c) over every body bar of every device plan).
 
 Genres are read from the roster, never named (M010). (The migration ban's real-plan check went with the one

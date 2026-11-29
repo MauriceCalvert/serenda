@@ -3,7 +3,7 @@
 Normative closed sets read by the domain type that refuses anything else
 (`common.domain_owner_schedule.OwnerSchedule`), the planners that build it
 (`planner.device_schedule_owner`, `composition_model.prelude_arch`) and the census that proves it
-against the plan (`tools/nvoice_plan_blocks.py`), so they live here per the constants law. Beside
+against the plan (`tools/research/nvoice_plan_blocks.py`), so they live here per the constants law. Beside
 them, one ruled number: R8's keyboard hand span, here until KB3 moves it into the keyboard formation's
 `hand_span` (nvoice_parts.md S9.1 S47).
 """

@@ -3,7 +3,7 @@
 # `docs/Tier3_Design/prelude_voices.md` revision 4 sec 9 R15, sec 10 S0 "Sequence trio (R15)". Written
 # before the first run. THE DESIGN STATES NO BAND FOR R15, so these are the tool's own INFERENCE and they
 # say so; a miss is reported in `sequence_trio.yaml`, never tuned away. The verdict rule and every
-# definition stay in `tools/mine_sequence_trio.py`: those are the rules the CODE EXECUTES, and several are
+# definition stay in `tools/research/mine_sequence_trio.py`: those are the rules the CODE EXECUTES, and several are
 # built from its own constants (the 2-SE multiple, the device list), so a YAML copy could only drift.
 schema: nvoice_sequence_trio_preregistration
 version: 1

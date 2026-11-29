@@ -138,7 +138,7 @@ def load_station_table(*, slice_name: str, path: Path | None = None) -> StationT
     assert where.is_file(), (
         f"missing {where}: the genre's cadence_vocabulary names the {slice_name!r} slice, whose "
         f"interior cadences grade the key seams -- run "
-        f"`tools/mine_interior_cadence.py --db <canonical.db> --slice {slice_name}`")
+        f"`tools/research/mine_interior_cadence.py --db <canonical.db> --slice {slice_name}`")
     doc: object = yaml.safe_load(where.read_text(encoding="utf-8"))
     cleaned: object = doc.get("cleaned") if isinstance(doc, dict) else None
     assert isinstance(cleaned, dict) and all(

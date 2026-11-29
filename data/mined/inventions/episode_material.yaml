@@ -5,7 +5,7 @@
 # of its bars the two voices mirror rhythmically, and whether one voice HOLDS
 # while the other attacks. Core: src/analysis/form/episode_material.py.
 # Regenerable:
-#   python tools/mine_episode_material.py --db <canonical.db> --slice inventions
+#   python tools/research/mine_episode_material.py --db <canonical.db> --slice inventions
 corpus:
   schema:      canonical
   db_label:    canonical.db

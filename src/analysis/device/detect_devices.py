@@ -24,7 +24,7 @@ def body_bars(piece: DecoratedPiece) -> list:
 
     Public because a measurement over the same decorated set must walk the same bars: a
     second definition of "the body" would make a mined run span and a detected one
-    incomparable (A007). `tools/mine_sequence_spans.py` is the caller outside this pass."""
+    incomparable (A007). `tools/research/mine_sequence_spans.py` is the caller outside this pass."""
     return [b for b in sorted(piece.bars) if piece.bars[b]]
 
 

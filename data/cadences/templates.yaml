@@ -414,7 +414,7 @@ comma_puntata:
       durations: ["3/4", "1/2"]
 
 # The DOWNBEAT ARRIVALS: the carried interior closes of 3/8 (cadence_interior_draw's families; the scarlatti phrase
-# plan, P1), as SCARLATTI'S OWN interior cadence bars in 3/8 sound (`tools/scarlatti_cadence_bars.py`, the experts'
+# plan, P1), as SCARLATTI'S OWN interior cadence bars in 3/8 sound (`tools/research/scarlatti_cadence_bars.py`, the experts'
 # marks in the 3/8 sonatas: 97 PAC, 59 IAC, 85 HC). The arrival falls on the DOWNBEAT (85 / 97, 44 / 59, 58 / 85); the
 # bass lands on it and holds the bar (its commonest arrival bar, x18 PAC, x23 HC); and the right hand NEVER stops --
 # silent before the bar's end 0-2% -- it lands and moves on through the chord to the next bar (the commonest PAC right

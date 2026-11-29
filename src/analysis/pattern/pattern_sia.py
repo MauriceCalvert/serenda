@@ -1,5 +1,5 @@
 """Exact SEED patterns by SIA / SIATEC and the Forth & Wiggins weighted cover (Meredith, Lemstrom & Wiggins 2002;
-Forth & Wiggins 2009), over the points of `analysis.pattern.pattern_points` -- ported from `tools/toccata_siatec.py`
+Forth & Wiggins 2009), over the points of `analysis.pattern.pattern_points` -- ported from `tools/research/toccata_siatec.py`
 with the STAFF a coordinate that never translates: a pattern may span both staves, and one translation (time shift,
 level shift) moves both.
 

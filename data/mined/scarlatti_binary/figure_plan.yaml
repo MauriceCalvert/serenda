@@ -1,5 +1,5 @@
 # The figure plan: how the right hand restates its figure bar by bar, measured per metre.
-# Written by tools/mine_keyboard_texture.py (scarlatti_genre.md S2.7); never hand-edited. Read by
+# Written by tools/research/mine_keyboard_texture.py (scarlatti_genre.md S2.7); never hand-edited. Read by
 # planner/figure_plan_load. Shifts in diatonic steps; cells in whole-note units, commonest first.
 corpus_stamp:
   schema: canonical

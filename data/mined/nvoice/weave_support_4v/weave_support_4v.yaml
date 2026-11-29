@@ -1,4 +1,4 @@
-# regenerate: .venv\Scripts\python.exe tools\mine_weave_support_4v.py --db corpus\canonical.db
+# regenerate: .venv\Scripts\python.exe tools\research\mine_weave_support_4v.py --db corpus\canonical.db
 # Of the quarter beats where exactly two of four lines attack, which PAIR holds (percent).
 roles:
 - soprano

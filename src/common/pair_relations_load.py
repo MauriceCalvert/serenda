@@ -7,7 +7,7 @@ checker's part kinds read it here and the census reads it through this loader, s
 The two veto BOUNDS a pair is held to are the formation's (`Formation.fusion_max_bars`, `collision_max_beats`),
 never this file's; `assert_fusion_coupled` ties the census's "sustained" to the first of them.
 
-Exact keys, typed values (each field's type is `CensusParams`' in `tools/nvoice_formation.py`: a count is an int
+Exact keys, typed values (each field's type is `CensusParams`' in `tools/research/nvoice_formation.py`: a count is an int
 >= 0 and never a bool, a share or a tolerance any number returned as a float, so the census's echo keeps its bytes),
 and a refusal naming the fix. In `common/`, beside `formation_load`, so the checker and the tools may read it (A009).
 """

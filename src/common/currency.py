@@ -9,7 +9,7 @@ the 16th and the 32nd because the staircase 856 climbs passes through it; "8th" 
 
 One definition, two readers that must agree: the prelude break-grammar mine
 (`analysis.form.break_windows`, a window's currency) and the Bach-finals vocabulary
-(`tools/extract_bach_finals.py`, the currency of the body a final closes and of the close
+(`tools/research/extract_bach_finals.py`, the currency of the body a final closes and of the close
 itself), which the running-final draw compares against the piece's own running note value
 (`cadence.finals_surface`).
 """

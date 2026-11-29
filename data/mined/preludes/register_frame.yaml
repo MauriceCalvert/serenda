@@ -1,4 +1,4 @@
-# regenerate: .venv\Scripts\python.exe tools\mine_register_frame.py --db corpus\canonical.db --slice prelude
+# regenerate: .venv\Scripts\python.exe tools\research\mine_register_frame.py --db corpus\canonical.db --slice prelude
 # S0 register-authority hull artefact (register_authority_specs.md sec 9.1); never yaml.dump. seam_bounds are corpus-wide (reach is physical); a type with trusted:false is under the min-n floor -- S1 uses a robust default for it. apex_h is raw ceiling-home; de-trend with apex_h_log_slope * ln(bars) (design sec 3.2). Keyed by ROW name (`schema: rows`, the parts core's K7): the FIRST row of `rows:` carries the frame's apex span and its quantile-drawn fields (apex_h, opening); the dispersion states apex_h and opening for that row alone, and planner/register_frame_load enforces it.
 corpus_stamp:
   schema: canonical

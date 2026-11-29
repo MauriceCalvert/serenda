@@ -53,7 +53,7 @@ def _indexed(path: str, _size: int, _mtime: int) -> _Index:
     data = read_yaml(_PATH, yaml.CSafeLoader)
     assert data["version"] == SUBJECTS_VERSION and isinstance(data["subjects"], list), (
         f"Invalid subject catalogue {path}: version {data.get('version')!r}, expected {SUBJECTS_VERSION}; "
-        f"rebuild it with tools/dcp_collect_subjects.py")
+        f"rebuild it with tools/dcp/dcp_collect_subjects.py")
     records = tuple((entry, record, *_frame(entry, record)) for entry in data["subjects"] for record in entry["frames"])
     by_frame: dict[str, list[int]] = {}
     by_stem: dict[str, list[int]] = {}

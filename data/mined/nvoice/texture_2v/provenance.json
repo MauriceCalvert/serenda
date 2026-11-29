@@ -1,5 +1,5 @@
 {
- "tool": "tools/mine_texture_grammar.py",
+ "tool": "tools/research/mine_texture_grammar.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

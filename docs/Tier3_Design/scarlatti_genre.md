@@ -84,7 +84,7 @@ the right hand: 1-5% of its onsets. Melody over a thinner accompaniment, not two
 ### 2.6 The journey inside the halves (third pass, 2026-10-09)
 
 Read from the experts' LOCAL key on every chord (`tScoreChord.key_pc`, `key_minor`) against the repeat map's double
-bar, 68 sonatas (`tools/mine_binary_plan.py` writes it; `data/mined/scarlatti_binary/binary_plan.yaml`):
+bar, 68 sonatas (`tools/research/mine_binary_plan.py` writes it; `data/mined/scarlatti_binary/binary_plan.yaml`):
 
 - **A settles early.** The first half reaches the key it closes in at a median 32% of its length (major; minor 36%;
   quartiles 23-50% and 26-57%) and stays there: about two thirds of A is IN the new key -- a real modulation, not the
@@ -100,7 +100,7 @@ bar, 68 sonatas (`tools/mine_binary_plan.py` writes it; `data/mined/scarlatti_bi
 
 The question G3's lead line turns on (finding #0372's, for this genre): is the right hand a motif restated at once --
 a head the line can be DERIVED from -- or a line no head explains? Read from `scarlatti.db` (69 sonatas), the upper
-staff's top note per onset grouped by notated bar, each bar compared with the bar before (`tools/mine_keyboard_texture.py`
+staff's top note per onset grouped by notated bar, each bar compared with the bar before (`tools/research/mine_keyboard_texture.py`
 writes it, `analysis/keyboard_texture.py`). A bar RESTATES its predecessor when it has the same onsets and the same
 pitches (*exact*), the same intervals (*transposed*), intervals within a semitone and the same direction (*diatonic*,
 a sequence in the scale), or the same directions alone (*contour*). Contrast: Bach's 15 two-part inventions and 48 WTC
@@ -151,7 +151,7 @@ of the bar before.
 The operator on G3c (2026-10-09): *"sounds nothing like scarlatti, there are no chords"*. The study and its design are
 `docs/Tier3_Design/scarlatti_grips/` (`design.md`; the studies W1-01..W3-01 beside it); the facts the plan draws are
 MINED, in the same run as the figure plan, into `data/mined/scarlatti_binary/grip_plan.yaml`
-(`tools/mine_keyboard_texture.py --grips-out`, `analysis/keyboard_grips{,_shape,_chain,_table}.py`), which leaves
+(`tools/research/mine_keyboard_texture.py --grips-out`, `analysis/keyboard_grips{,_shape,_chain,_table}.py`), which leaves
 `figure_plan.yaml` byte-identical. 3/8 only, the genre's metre: its 22 single-metre sonatas.
 
 **What a grip is.** A GRIP is one hand's lockstep chord: two or more distinct pitches at one onset of one staff, all
@@ -301,7 +301,7 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
      a listener hears ONE clear move away and back per half. The gait's 16-bar-dance phrasing stretched over 46-70
      bars will sound repetitive -- that is G2's and G3's to fix, a FLAW, not a G1 refusal.
 
-   *As built (2026-10-09):* the miner (`tools/mine_binary_plan.py`, `analysis/binary_journey.py`), the table
+   *As built (2026-10-09):* the miner (`tools/research/mine_binary_plan.py`, `analysis/binary_journey.py`), the table
    (`data/mined/scarlatti_binary/binary_plan.yaml`), the draw (`planner/binary_plan.py`, `binary_plan_load.py`), the
    spine and invariant changes (`composition_model/periodic.py`, `planner/plan_invariants.py`), the genre and its
    occasion row; tests `binary_journey_test`, `binary_plan_test`, `periodic_test`. Every dance is unchanged: it names
@@ -382,7 +382,7 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
      measured not tuned). Bob will hear figures, not a tune: a FLAW (one figure for 50-70 bars) is expected, a BLOCKER
      would be a clash at a pulse or a vanishing part.
 
-   *As built (2026-10-09):* the miner (`tools/mine_keyboard_texture.py`, `analysis/keyboard_texture{,_table}.py`), the
+   *As built (2026-10-09):* the miner (`tools/research/mine_keyboard_texture.py`, `analysis/keyboard_texture{,_table}.py`), the
    table (`data/mined/scarlatti_binary/figure_plan.yaml`), the plan (`common/domain_figure_plan.py`,
    `planner/figure_plan{,_load}.py`, `FigurationSpec.figure_plan`), the primitives (`surface/surface_figure.py`,
    `surface/surface_beat_bass.py`, `melody_fill.fill_line` rebuilt), the head and the departure
@@ -507,7 +507,7 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
    - **"none"**: RH <= 5%, LH <= 15% of planned onsets, pooled.
    - **Hard stops** (S11.4): any checker ERROR in the four; any NEW warning against G3c's per-piece counts; a grip off
      the 8th grid, on a shorter line note, in a cadence span, on the wrong side of its line, a hand over 12 or 3 keys,
-     a key in both hands (`tools/grip_scan.py scan`); a line row moved; `check_piece_cli` on `.note` + `.lines`
+     a key in both hands (`tools/research/grip_scan.py scan`); a line row moved; `check_piece_cli` on `.note` + `.lines`
      disagreeing with the in-process check; "none" over RH 10% / LH 30% pooled; a piece striking no grip in a hand; a
      Q1 move outside design S8.2; a second recompose or any surprise.
    - **Already seen in the dark rehearsals** (B8b, the four seeds composed locally with the switch on, then reverted):

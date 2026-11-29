@@ -9,7 +9,7 @@ all four hold, tested in this order on the slice table (`checker.part_slices`):
 3. proximity: they stay within `proximity_semitones` in every slice where both sound (else APART);
 4. synchrony: at least `fused_sync_min` of the union of their in-bar onsets are common. Each onset of the LOWER-index
    part is matched to the EARLIEST onset of the other within `coincidence_tolerance`, inclusive, many-to-one, and
-   the union is |A| + |B| - common (the census's pairing, `tools/nvoice_parts_fusion`, verbatim);
+   the union is |A| + |B| - common (the census's pairing, `tools/research/nvoice_parts_fusion`, verbatim);
 5. semblant motion: at each common onset each part's move is its top attacked there minus its top at its OWN
    previous attack (common or not, across rests and bar lines; a first attack has no move); where both move, at
    least `fused_semblant_min` of such pairs share a sign, and none at all is not fused.

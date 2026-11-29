@@ -33,9 +33,9 @@ genre YAML.]
 
 **What the extraction corrected (read before anything else):**
 1. There is no `--frame` flag. The frame is the tuple (`--metre`, `--length-bars`, `--harmonic-rhythm`,
-   `--voices`, `--invertible`) of `tools/dcp_subject_search.py`; `--configs` runs a SKELETON campaign
+   `--voices`, `--invertible`) of `tools/dcp/dcp_subject_search.py`; `--configs` runs a SKELETON campaign
    (`subject_dcp_campaign.run_campaign` hard-codes `skeletons=True, seeds=0`), the wrong mode for
-   prize-mining — the committed sweeps are seed sweeps (`tools/dcp_resweep_all.cmd`).
+   prize-mining — the committed sweeps are seed sweeps (`tools/dcp/dcp_resweep_all.cmd`).
 2. R6's "4,151 / 1,407 invertible" are `invertible_all_three`; `invertible_subjects` are 4,264 and
    4,270. The mirror gate is not the starving one (`with_inversion_stretto` 61/62/3 against
    `with_stretto` 3/3/2).
@@ -109,7 +109,7 @@ invention}.yaml`, `tools/dcp_blind_demos.py` (new), `midi/subject_demo.py`, docs
 > [2026-09-22: NOT BUILT, and its premise is REFUTED. The double gate (self against answer) was not
 > what starved the 2-bar frames: `_follower_onsets_aligned` refused 88.5 % of the 1-bar frame's and
 > 97.2 % of the 2-bar frame's candidate delays before either gate judged a vertical
-> (`algorithmic_fingerprints.md` §4 W7 "The fact (R6)", and §9). `tools/probe_stretto_gate.py`
+> (`algorithmic_fingerprints.md` §4 W7 "The fact (R6)", and §9). `tools/research/probe_stretto_gate.py`
 > (`6093bbd7f`) already censuses the self / answer / mirror passes read-only. Whether this sweep-side
 > tally is still wanted is unsettled.]
 
@@ -153,15 +153,15 @@ side and the attestation are unchanged until §4 rules).
 From the main checkout (the library is committed data; `_readme.md` § "Re-sweep after 2026-09-17"):
 
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --length-bars 2 --seeds 400 --seed-base 0 --out output\resweep\4-4_2bar_bar_2v
-.venv\Scripts\python.exe tools\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --length-bars 2 --seeds 400 --seed-base 0 --invertible false --out output\resweep\4-4_2bar_bar_2v_line
-.venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\resweep --dest data\counterpoint\subjects
-.venv\Scripts\python.exe tools\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --voices 3 --length-bars 2 --out output\resweep3
-.venv\Scripts\python.exe tools\dcp_promote_subjects.py --src output\resweep3 --dest data\counterpoint\subjects
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --length-bars 2 --seeds 400 --seed-base 0 --out output\resweep\4-4_2bar_bar_2v
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --length-bars 2 --seeds 400 --seed-base 0 --invertible false --out output\resweep\4-4_2bar_bar_2v_line
+.venv\Scripts\python.exe tools\dcp\dcp_promote_subjects.py --src output\resweep --dest data\counterpoint\subjects
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --voices 3 --length-bars 2 --out output\resweep3
+.venv\Scripts\python.exe tools\dcp\dcp_promote_subjects.py --src output\resweep3 --dest data\counterpoint\subjects
 ```
 In THAT order: the 3-voice sweep layers onto the COMMITTED 2-voice invertible frame
 (`subject_dcp_layered` reads `LIBRARY_ROOT / <frame> / subject_prizes.yaml` and asserts "sweep +
-promote the 2-voice invention frame first" — `tools/dcp_resweep_all.cmd` and `_readme.md` fix the
+promote the 2-voice invention frame first" — `tools/dcp/dcp_resweep_all.cmd` and `_readme.md` fix the
 same order), and `output\resweep3` is promoted by its own command. **No finalize step:** a complete
 run names every row itself (`write_top_n` → `survivor_stem` for every ranked survivor, `prize_*` /
 `subject_*` by `is_prize`), and promotion admits a prizeless, fully-named frame (`_refuse_unfinalized`
@@ -293,7 +293,7 @@ exhibition (W2) then has the tail zones (W6) and whatever the 2-bar row certifie
 > overhang -- the line the composer plays and the certifier judges, where it used to stop at its
 > statement and so could sing a stretto the composed piece fails (`prize_Am_71_05`). The triple
 > demo's strettos stay statement-only: the sinfonia composes through the weave, whose stretto has
-> no tail. The committed library is refreshed to it (`tools\dcp_render_entry.py --committed`, which
+> no tail. The committed library is refreshed to it (`tools\dcp\dcp_render_entry.py --committed`, which
 > replaces a demo only where its `.mid`/`.note`/`.yaml` moved): exactly the 2-voice rows with a
 > stretto moved and nothing else did -- 1-bar 382/382, 1-bar line 63/71, 2-bar 20/20, 2-bar line
 > 0/20, both 3-voice frames 0 (272, 20). `--stem`, which `_readme.md` documented and the tool
@@ -328,7 +328,7 @@ recomputed, and `--stem` was built instead (the note above).]
   definitions) — the two dead definitions and their comments are DELETED; nothing is imported.
   [Done at the parts core's K10 (nvoice_parts.md S10.6 item 124), where `subject_source_dcp_select.py`'s own
   `_WEAVE_VOICE_FLOOR` also went: its arch gate keys on the frame manifest's line count, `WEAVE_LINE_COUNT`.]
-- `tools/dcp_frames.yaml` header ("the invention's subject frame") corrected: the invention draws
+- `tools/dcp/dcp_frames.yaml` header ("the invention's subject frame") corrected: the invention draws
   the line frame.
 - `domain_brief.py` `invertible` comment ("No line frame is built yet") and `grammar.md:241-245`
   corrected: two line frames are promoted.

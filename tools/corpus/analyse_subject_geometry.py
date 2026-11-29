@@ -15,7 +15,7 @@ SOURCE the solver loads its per-voice mixes from (duration_window.CORPUS_/CS_NOT
 and its `head_source` tables are the head vocabulary the gesture composer draws from
 (counterpoint.gesture_source): the closed canons' frozen table, and the library sweep's until its
 library composer lands. The library's own voice-faithful heads are a separate mine
-(tools/mine_subject_openings.py, subject_quality_first.md P2); this report is unchanged by it.
+(tools/research/mine_subject_openings.py, subject_quality_first.md P2); this report is unchanged by it.
 
 Every measurement is reported with full statistical detail: a numeric spread is
 (n, min, max, mean, median, std, p10, p25, p75, p90, cardinality); a categorical spread is

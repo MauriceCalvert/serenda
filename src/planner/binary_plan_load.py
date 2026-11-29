@@ -1,4 +1,4 @@
-"""Load the BINARY PLAN table (`data/mined/<slice>/binary_plan.yaml`, `tools/mine_binary_plan.py`).
+"""Load the BINARY PLAN table (`data/mined/<slice>/binary_plan.yaml`, `tools/research/mine_binary_plan.py`).
 
 The measured key journey inside two repeated halves (scarlatti_genre.md S2.6): every movement's first-half fraction,
 and per mode the medials (`V`, `v`, `bIII`, ... or `half` / `home`) with their counts and how often the second half
@@ -79,7 +79,7 @@ def parse_binary_plan(*, raw: object, source: str) -> BinaryTable:
     first_half: tuple[float, ...] = _fractions(raw=fields["first_half"], source=f"{source}.first_half")
     population: int = count(raw=fields["population"], source=f"{source}.population")
     assert population == len(first_half), (
-        f"{source}: population {population} but {len(first_half)} first-half fractions; re-run tools/mine_binary_plan.py")
+        f"{source}: population {population} but {len(first_half)} first-half fractions; re-run tools/research/mine_binary_plan.py")
     modes: dict = exact_keys(raw=fields["modes"], keys=_MODES, source=f"{source}.modes")
     return BinaryTable(first_half=first_half,
                        modes={m: _mode(raw=modes[m], source=f"{source}.modes.{m}") for m in sorted(_MODES)})
@@ -91,6 +91,6 @@ def load_binary_plan(*, slice_name: str) -> BinaryTable:
         f"binary_plan must name one slice folder under data/mined, got {slice_name!r}; fix the genre file")
     path = MINED_DIR / slice_name / BINARY_PLAN_FILE
     assert path.exists(), (
-        f"no binary plan at {path}; mine it: .venv\\Scripts\\python.exe tools\\mine_binary_plan.py "
+        f"no binary plan at {path}; mine it: .venv\\Scripts\\python.exe tools\\research\\mine_binary_plan.py "
         f"--db <main checkout>\\corpus\\scarlatti.db")
     return parse_binary_plan(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), source=str(path))

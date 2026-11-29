@@ -46,7 +46,7 @@ class CanonRhythmTable:
 def _document() -> dict:
     assert _TABLE_PATH.is_file(), (
         f"missing {_TABLE_PATH}; the canon subject rhythm is DRAWN from it -- regenerate it with "
-        f"`python tools/mine_canon_rhythm.py --db <main checkout>/corpus/canonical.db` (the corpus "
+        f"`python tools/research/mine_canon_rhythm.py --db <main checkout>/corpus/canonical.db` (the corpus "
         f"is gitignored and lives in the main checkout only)")
     doc = yaml.safe_load(_TABLE_PATH.read_text(encoding="utf-8"))
     classes = (doc or {}).get("classes")
@@ -66,7 +66,7 @@ def _shares(raw: object, *, field: str, cls: str) -> dict[Fraction, float]:
     assert abs(sum(out.values()) - 1.0) <= len(out) * _SHARE_QUANTUM, (
         f"{_TABLE_PATH} class {cls!r} `{field}` shares sum to {sum(out.values())}, not 1 (within "
         f"the {len(out)} x {_SHARE_QUANTUM} the mine's own rounding allows); the table is corrupt "
-        f"-- re-mine it with tools/mine_canon_rhythm.py")
+        f"-- re-mine it with tools/research/mine_canon_rhythm.py")
     return out
 
 

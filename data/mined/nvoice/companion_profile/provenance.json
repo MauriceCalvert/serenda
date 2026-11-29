@@ -1,5 +1,5 @@
 {
- "tool": "tools/mine_companion_profile.py",
+ "tool": "tools/research/mine_companion_profile.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

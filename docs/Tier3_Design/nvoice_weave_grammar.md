@@ -11,7 +11,7 @@ the grammar that weave must reproduce, so the weaver is **grounded, not an inven
 It is the sibling of `nvoice_r3_5_inner_voice_measurement.md` (same population, the inner voice's
 register/prominence/material) and feeds the same make-or-break target
 (`nvoice_perceptual_target.md` §1/§2). Every claim traces to a number from
-`tools/mine_sinfonia_weave.py`; the machine-readable artefact is
+`tools/research/mine_sinfonia_weave.py`; the machine-readable artefact is
 `data/mined/sinfonias/weave_grammar.yaml`.
 
 ---
@@ -273,7 +273,7 @@ and dovetail statistics.
 
 ---
 
-*Produced 2026-08-29 by `tools/mine_sinfonia_weave.py` over the 15 keyboard Sinfonias from
+*Produced 2026-08-29 by `tools/research/mine_sinfonia_weave.py` over the 15 keyboard Sinfonias from
 `corpus/canonical.db`. Numbers reproducible: `--db corpus\canonical.db`; the corpus-stamped grammar
 artefact is `data/mined/sinfonias/weave_grammar.yaml`. Validated by reproducing r3_5's tessitura and
 the handoff's fragmentation numbers exactly. This is the R5 dep-b grounding — the written report the

@@ -1,6 +1,6 @@
 # data/mined/_corpus/close_shape.yaml -- STAGED. Promotion into data/grammars/ is
 # a separate, deliberate act; re-mining this file moves the close of EVERY piece.
-# Regenerable: python tools/mine_close_shape.py
+# Regenerable: python tools/research/mine_close_shape.py
 #
 # `length_cdf` is over 433 movements. `dominant_upper` is a SEPARATE
 # measurement over the 68 TWO-VOICE closes that yielded a nameable

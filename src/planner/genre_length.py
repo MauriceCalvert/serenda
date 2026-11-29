@@ -93,7 +93,7 @@ def load_genre_lengths(*, path: Path = GENRE_LENGTH_PATH) -> GenreLengths:
         return _CACHE[key]
     assert path.is_file(), (
         f"genre lengths not found: {path}. Regenerate with "
-        f"`python tools/mine_genre_length.py`")
+        f"`python tools/research/mine_genre_length.py`")
     _CACHE[key] = parse_genre_lengths(data=yaml.safe_load(path.read_text(encoding="utf-8")),
                                       source=str(path))
     return _CACHE[key]

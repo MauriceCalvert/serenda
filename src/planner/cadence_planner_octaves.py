@@ -66,7 +66,7 @@ _DESCENT_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande", "comma_corrent
 # its own approach, so the bass PLUNGED into the close and climbed out of it: the
 # opposite of grounding, and -22 semitones into the first note of sarabande Am/1000,
 # against a corpus whose two-voice close steps into its own by a median -1 and whose
-# deepest is -19 (`tools/probe_close_floor.py`, n=76). It now aims the LAST note, and
+# deepest is -19 (`tools/research/probe_close_floor.py`, n=76). It now aims the LAST note, and
 # the close's register is floored at the root it seats -- nothing in the close speaks
 # below the note the piece ends on.
 #

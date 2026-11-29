@@ -9,7 +9,7 @@ double bar is the first measure whose `next` jumps back (the first half's repeat
 - the SETTLE fraction: where in A the final run of chords in the medial key begins (a modulating medial only);
 - whether B REOPENS in the medial key, and where away it REGAINS home: the start of B's final run in the home key.
 
-Pure: the reader (`tools/mine_binary_plan.py`) owns the database; `binary_table` folds the rows into the
+Pure: the reader (`tools/research/mine_binary_plan.py`) owns the database; `binary_table` folds the rows into the
 `data/mined/scarlatti_binary/binary_plan.yaml` table `planner.binary_plan_load` reads.
 """
 from __future__ import annotations

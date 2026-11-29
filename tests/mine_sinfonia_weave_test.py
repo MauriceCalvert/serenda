@@ -1,4 +1,4 @@
-"""Falsifiable checks for the sinfonia weave miner (tools/mine_sinfonia_weave.py).
+"""Falsifiable checks for the sinfonia weave miner (tools/research/mine_sinfonia_weave.py).
 
 Pure measurement functions on SYNTHETIC voices with hand-computed expected values -- no DB
 (the corpus run is the tool's own report). The load-bearing reject is rest detection: a cell

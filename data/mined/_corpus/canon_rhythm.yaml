@@ -6,7 +6,7 @@
 # crotchet or a rest. `canonic` is the strict pair (actuator ordinals 1-2), `bass` the free
 # bass (ordinal 3, asserted BELOW both by register). A class below the movement floor is
 # written insufficient_n and refuses at the draw; nothing is smoothed over.
-# Regenerable: python tools/mine_canon_rhythm.py
+# Regenerable: python tools/research/mine_canon_rhythm.py
 meta:
   corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-21T16:14:30", "load@2.0.0@2026-09-21T16:14:30", "pin@2.0.0@2026-09-21T16:14:30", "quantise@2.0.0@2026-09-21T16:14:30", "select@2.0.0@2026-09-21T16:14:30"]}
   movements: 23

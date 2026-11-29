@@ -2,7 +2,7 @@
 
 The cadence writer no longer stamps a hand-written clausula for a running final;
 it draws one of Bach's actual finals (`data/cadences/bach_finals.json`, built by
-tools/extract_bach_finals.py; where a slice's natives cannot vary, also the compound closes re-barred into
+tools/research/extract_bach_finals.py; where a slice's natives cannot vary, also the compound closes re-barred into
 the piece's metre, `bach_finals_rebarred.json`, `cadence_line_walks.widens`), filtered to the ones APPROPRIATE for the piece's
 last bars and seed-selected among the survivors -- seed demoted to a tiebreak
 over an already-fitting set, never the selector over the whole heavy menu.
@@ -138,7 +138,7 @@ def _library(path: Path = CADENCE_BACH_FINALS_PATH,
     views = tuple(json.loads(rebarred.read_text(encoding="ascii"))["finals"])
     assert views and all(tuple(e["rebarred_from"]) != tuple(e["metre"]) for e in views), (
         f"{rebarred}: the re-barred closes must be non-empty, each in a metre other than its movement's own -- "
-        f"re-mine with tools/extract_bach_finals_rebarred.py")
+        f"re-mine with tools/research/extract_bach_finals_rebarred.py")
     return _natives(path) + views
 
 

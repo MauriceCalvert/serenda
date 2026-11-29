@@ -2,7 +2,7 @@
 
 One invariant is load-bearing outside this package: a reader finds the raw aggregate by
 looking for EXACTLY ONE top-level line named `per_piece_count:`, `type_distribution:` or
-`confirmed_area:` (`tools/mine_cello_prelude_arc._yaml_blocks`). The cleaned aggregate
+`confirmed_area:` (`tools/research/mine_cello_prelude_arc._yaml_blocks`). The cleaned aggregate
 repeats those names one level down, so they must stay indented -- a second top-level line
 with any of them would break that reader silently.
 
@@ -28,7 +28,7 @@ def _document() -> str:
     result = {"stamp": _STAMP, "slice_name": "inventions", "n_works": 15,
               "per_movement": _RAW, "cleaned_per_movement": _CLEAN, "skipped": [],
               "confidence_floor": 0.5,
-              "regenerate": "python tools/mine_interior_cadence.py --slice inventions"}
+              "regenerate": "python tools/research/mine_interior_cadence.py --slice inventions"}
     return render(result=result, agg=aggregate(per_movement=_RAW),
                   cleaned={"agg": aggregate(per_movement=_CLEAN),
                            "hygiene": {"dropped_duplicate": 0, "dropped_spacing": 0,

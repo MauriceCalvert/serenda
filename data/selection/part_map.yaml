@@ -1,7 +1,7 @@
 # The REVIEWED part map: which actuator of each source file is which PART, and why the rest are not.
-# Auto-proposed by tools/nvoice_parts_census.py propose, then reviewed. `review: checked` entries carry
+# Auto-proposed by tools/research/nvoice_parts_census.py propose, then reviewed. `review: checked` entries carry
 # the reviewer's decision in `note:`; `review: auto` entries are the proposer's output, and the census
-# stops if one no longer matches a fresh proposal. Loaded by tools/nvoice_part_map_load.py.
+# stops if one no longer matches a fresh proposal. Loaded by tools/research/nvoice_part_map_load.py.
 schema: nvoice_part_map/1
 movements:
 - address:

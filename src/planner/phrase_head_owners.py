@@ -1,7 +1,7 @@
 """The phrase plan's HEADS, H1 (scarlatti_phrase_design.md S11): which phrase's subject each phrase's head comes from.
 
 Scarlatti's NEW phrases bring new heads (86% restate no earlier phrase's head; derivation by inversion or contour is at
-chance -- `tools/scarlatti_phrase_heads.py`), so each new phrase OWNS a head: the Kopfmotiv of a subject of its own,
+chance -- `tools/research/scarlatti_phrase_heads.py`), so each new phrase OWNS a head: the Kopfmotiv of a subject of its own,
 which `periodic.build_spans` composes from the subject source (D020). The first phrase's head is the piece's subject's.
 A RETURN sings its source's head. A new phrase REUSES an earlier head at the measured rate (the table's `heads`), the
 first phrase's at its measured share of the reuses, otherwise one of the other earlier owners' (drawn alike). Drawn on

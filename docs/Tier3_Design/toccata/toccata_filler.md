@@ -3,7 +3,7 @@
 The operator asked for *"an analysis that describes the filler material"*: everything in the nine keyboard-toccata
 fugues that is not the subject or the countersubject. toccata_fragments.md found that 77-91% of the outer-line
 strikes in every fugue sit inside a repeated fragment, and gave the subject (S) and countersubject (C) cuts
-(S6.2). This study asks what the remainder is. Every figure below is printed by `tools/toccata_filler.py`, which
+(S6.2). This study asks what the remainder is. Every figure below is printed by `tools/research/toccata_filler.py`, which
 takes about two minutes for all nine; the tables can be regenerated and are not kept beyond this page.
 
 **Verdict.** The filler is most of the music, it is continuous, and every fugue uses the same kind. Only 15-39%
@@ -26,7 +26,7 @@ our gaps. They reach at least half of 42% of our gaps of a bar or more, close to
 
 ## 1. Method
 
-Tool: `tools/toccata_filler.py [--fugue 911/2 ...] [--no-miner]`. It reuses `toccata_fragments` (`_notes`,
+Tool: `tools/research/toccata_filler.py [--fugue 911/2 ...] [--no-miner]`. It reuses `toccata_fragments` (`_notes`,
 `_lines`, `_key`, `_fragments`, `_step_class`) and `toccata_ideas` (`_cut`, `_scan`, `Template`, `Hit`).
 
 1. **Ideas and filler.** The ideas are the S6.2 cuts, scanned over both outer lines by `_scan` (rhythm ≥ 0.85).

@@ -100,7 +100,7 @@ _DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (sepa
 # its far point is already intensified and the climax diminution is declined there.
 _MOVING_PEER_FAMILY: str = FIGURE_FAMILY_DIALOGUE
 # The device whose block rests a voice (its non-runner seated T, not rendered since S1.4 B1) -- read by the
-# census tools (tools/plan_census_solo); the plan itself reads the owner turns' `solo` cause, so a solo block,
+# census tools (tools/research/plan_census_solo); the plan itself reads the owner turns' `solo` cause, so a solo block,
 # already a density collapse, declines the liquidation augment (#0344) by that cause (S1.0 C21).
 _SOLO_DEVICE: str = "D.solo"
 

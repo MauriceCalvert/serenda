@@ -1,7 +1,7 @@
 # The STRICT scope of every formation class a value is MINED from (docs/Tier3_Design/nvoice_parts.md, "How to read
 # the citations": the mined Bach scope is stricter than the census's). The census class keeps, as a diagnostic,
 # Bach's arrangements of other composers' music and works of doubtful attribution; every MINED value excludes them,
-# under the 2026-09-28 ruling that other composers' data is evidence only. Read by tools/promote_part_homes.py,
+# under the 2026-09-28 ruling that other composers' data is evidence only. Read by tools/research/promote_part_homes.py,
 # which refuses a class with no entry here. A class gains an entry with its first promote tool (#0380: no data
 # without its reader) -- obbligato's (1025 after Weiss; 1020, 1031 doubtful) and trusted4's land with theirs.
 #

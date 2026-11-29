@@ -23,7 +23,7 @@ _HEADER: tuple[str, ...] = (
     "# crotchet or a rest. `canonic` is the strict pair (actuator ordinals 1-2), `bass` the free",
     "# bass (ordinal 3, asserted BELOW both by register). A class below the movement floor is",
     "# written insufficient_n and refuses at the draw; nothing is smoothed over.",
-    "# Regenerable: python tools/mine_canon_rhythm.py",
+    "# Regenerable: python tools/research/mine_canon_rhythm.py",
 )
 
 

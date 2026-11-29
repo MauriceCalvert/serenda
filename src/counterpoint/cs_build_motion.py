@@ -15,7 +15,7 @@ figure he names is "the same two-note alternation, played twice", which changes 
 and still says nothing. A held note and a restruck one are the same stillness, and so is an
 oscillation between two pitches.
 
-**MEASURED ON BACH BEFORE IT WAS DESIGNED** (`tools/probe_joint_stall.py`, over the
+**MEASURED ON BACH BEFORE IT WAS DESIGNED** (`tools/research/probe_joint_stall.py`, over the
 countersubject-figure mine's own 54 windows -- voice A's line against the first answer):
 
   * The grain is the HALF BAR. Over the 35 x/4 movements the construction builds for (126 half

@@ -10,7 +10,7 @@ corpus_stamp:
   - select@2.2.0@2026-10-08T23:23:47
 schema: witnesses
 slice: toccata_adagios
-tool: tools/mine_toccata_adagios.py
+tool: tools/research/mine_toccata_adagios.py
 adagio_body:
 - work: BWV 910/1
   metre: 4/4

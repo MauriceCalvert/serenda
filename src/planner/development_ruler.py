@@ -127,5 +127,5 @@ def bach_bound(*, slice_name: str, path: Path | None = None) -> int:
     assert bound >= 1, (
         f"{where}: no work has a single gap above {PILE_BAND + EQUAL_GAP_TOLERANCE} of its "
         f"subject, so the ruler would refuse every development gap -- re-mine the slice "
-        f"(`tools/mine_entry_spacing.py --slice {slice_name}`)")
+        f"(`tools/research/mine_entry_spacing.py --slice {slice_name}`)")
     return bound

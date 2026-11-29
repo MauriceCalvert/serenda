@@ -1,5 +1,5 @@
 {
- "tool": "tools/nvoice_checker_calibration.py",
+ "tool": "tools/research/nvoice_checker_calibration.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

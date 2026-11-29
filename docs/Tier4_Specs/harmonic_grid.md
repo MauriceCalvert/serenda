@@ -56,7 +56,7 @@ that downstream consumers read:
   attacks, and since #0037 that function tests what a suspension IS
   — a dissonance held and resolved down by step — which a consonant
   pedal is not, so nothing merged them. The corpus agrees
-  (`tools/probe_dominant_pedal.py` over the two-part inventions:
+  (`tools/research/probe_dominant_pedal.py` over the two-part inventions:
   4 of 6 parks under a moving upper voice are ONE note, and Bach's
   one dominant park, BWV 774 b29, is a single note over 2.17 bars).
   A prep repetition also no longer loses the device to an ordinary

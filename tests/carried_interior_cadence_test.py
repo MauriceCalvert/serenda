@@ -246,7 +246,7 @@ _ARRIVALS: tuple[tuple[str, int, int], ...] = (   # (name, the arrival's bass de
 
 @pytest.mark.parametrize(("name", "bass", "lands"), _ARRIVALS)
 def check_a_3_8_arrival_lands_rooted_on_the_downbeat_and_moves_on(name: str, bass: int, lands: int) -> None:
-    """The 3/8 carried closes as Scarlatti's own interior cadence bars sound (tools/scarlatti_cadence_bars.py): the
+    """The 3/8 carried closes as Scarlatti's own interior cadence bars sound (tools/research/scarlatti_cadence_bars.py): the
     bass is ONE degree, the arrival's root, struck on the downbeat and HELD through the bar; the soprano lands on its
     named degree there and keeps going to the bar's end -- he stops the right hand before the barline 0-2% of the
     time. Must reject the first build's arrivals, which flicked up a third or fifth and fell silent on the last

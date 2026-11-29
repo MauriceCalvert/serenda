@@ -28,7 +28,7 @@ check that has never rejected anything is visibly untested.
   than the formation's `fusion_max_bars`), `part_collision_attacks.py` (the pair's joint attacks, paired one-to-one,
   and the cadence-arrival exemption's two rules) and `part_collision_ruler.py` (unison runs and held unisons past
   `collision_max_beats`). The core takes bar lines and a beat per bar and returns structured hits, so
-  `tools/nvoice_part_kinds_calibration.py` runs it on the census clock; the definitions are
+  `tools/research/nvoice_part_kinds_calibration.py` runs it on the census clock; the definitions are
   `data/formations/_pair_relations.yaml` (`common/pair_relations_load.py`).
 - Rules: `piece_checker_parallels.py` (parallel perfects at common offsets),
   `piece_checker_beat_octaves.py` (W4: an octave/unison on two consecutive BEATS with a
@@ -95,7 +95,7 @@ check that has never rejected anything is visibly untested.
   bariolage (BWV 1006/1 bars 16-28, 1007/1 bars 31-33), not a loop. Judged per run inside
   `repetition._voice_loops`, before the union; the piece checker scopes it to `bowed_solo`.
 - `note_stream_reader.py` — reads a `.note` file (corpus samples or engine output) into
-  per-voice rows; the canon metrics, `tools/canon_measure.py` and `tools/breath_census.py` read
+  per-voice rows; the canon metrics, `tools/canon_measure.py` and `tools/research/breath_census.py` read
   through it.
 
 **The breath report** (report mode: no fault kind, never gating; `docs/Tier4_Specs/breath_report.md`)
@@ -104,7 +104,7 @@ check that has never rejected anything is visibly untested.
   one clock, `theory.tempo_seconds`): every stretch between interruptions from the start to the
   last attack, each past 30 s listed with its excess and past 65 s flagged, and every planned
   phrase breath no interruption marks named missed; its one `.trace` line. `check_piece` holds no
-  tempo, so the driver calls it beside the gate; `tools/breath_census.py` runs it over a Q1 root.
+  tempo, so the driver calls it beside the gate; `tools/research/breath_census.py` runs it over a Q1 root.
 - `breath_report_stops.py` — the interruptions: a runner rest of a quaver or more (the plan's
   runner per bar, else the busiest voice), a general hold of a felt beat where the motion stops.
 - `breath_report_arrival.py` — the third: an articulated arrival (a key-free surface clausula

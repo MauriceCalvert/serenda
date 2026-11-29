@@ -1,7 +1,7 @@
 # data/mined/inventions/invention_journey.yaml
 # The KEY-AREA JOURNEY alphabet of the Bach two-part inventions, PER HOME MODE, for the
 # invention route (composition_model.imitative.journey_labels). Regenerable:
-#   python tools/mine_invention_journey.py --slice inventions
+#   python tools/research/mine_invention_journey.py --slice inventions
 #
 # key_area tokens are HOME-RELATIVE romans (home = the FIRST key area), cased by the
 # area's own mode; consecutive duplicates run-length-collapsed with bars summed. 'share'

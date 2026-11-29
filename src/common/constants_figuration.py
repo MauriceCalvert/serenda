@@ -291,7 +291,7 @@ SPIN_OPERATIONS: tuple[str, ...] = (
 SPIN_RESTATEMENT_OPERATIONS: tuple[str, ...] = ("seq", "inv", "retro", "seq_mod", "frag")
 
 # WHICH of J.S. Bach's opening heads the LIBRARY draws (R2 + Q1, operator rulings 2026-09-29;
-# subject_quality_first.md P2/P3). The voice-faithful heads mine (tools/mine_subject_openings.py) labels
+# subject_quality_first.md P2/P3). The voice-faithful heads mine (tools/research/mine_subject_openings.py) labels
 # each head by how its subject part was chosen: `imitated` -- another part restates the part's 5-note
 # opening within 12 bars; `melody` -- no part does, so the highest part entering within a beat of the
 # first attack is taken (the dance, aria and chorale incipits); `one_part` -- a one-part movement's opening. Q1: the library draws ONLY from the
@@ -308,7 +308,7 @@ NOTE_VALUE_IRREGULAR: str = "irregular"
 # WHICH subject library a draw reads (operator ruling 2026-09-19). `committed` is the SWEPT DCP
 # library under data/counterpoint/subjects/ -- the seed-indexed pool every shipped genre draws.
 # `imported` is the separate tree under data/counterpoint/imported/, whose rows were built from
-# an operator's OWN monophonic .mid subject (tools/dcp_subject_import.py): it is PIN-ONLY, so no
+# an operator's OWN monophonic .mid subject (tools/dcp/dcp_subject_import.py): it is PIN-ONLY, so no
 # blind seed draw can land on one, and a re-sweep of a committed frame cannot delete it. These are
 # an ENUM of two names, never a path fragment: the root is looked up by name
 # (subject_dcp_frame.library_root), so no operator text ever becomes a path component.

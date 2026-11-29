@@ -15,7 +15,7 @@
 # crossing per onset SLICE). Reconciling them would move measured values, so they are
 # stated side by side rather than merged, and each gate says which family it belongs to.
 #
-# Read by `tools/nvoice_selection_load.py`. The five role tokens (R, R', C, H, T) are NOT
+# Read by `tools/research/nvoice_selection_load.py`. The five role tokens (R, R', C, H, T) are NOT
 # here: they are the vocabulary the readers switch on, they live in `nvoice_bar_role.py`,
 # and this file's `roles:` block holds only the thresholds that assign them.
 schema: nvoice_selection_families/1
@@ -92,7 +92,7 @@ families:
       940.1, 941.1 of the pilot), yet the pilot is kept exactly. So a member is accepted when
       it is barred, is no refused source, and sounds a LISTED actuator count; what the reading
       tool cannot read (a metre change, a double stop) it refuses and counts itself
-      (tools/figure_memory_corpus.py), never this family.
+      (tools/research/figure_memory_corpus.py), never this family.
     # Read AT the population's listed actuator counts: a movement sounding another count is refused
     # at this population and names its count.
     candidacy: matching_live_count

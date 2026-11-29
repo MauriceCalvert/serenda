@@ -3,7 +3,7 @@ them (prelude_break_plan.md S5.3 B3).
 
 A `half_bar` piece moves its harmony inside the bar: the bar's planned root sounds on the first
 half and a SECOND chord, drawn here, on the second (`harmonic_planner_clock` places it). The draw
-reads two tables measured by `tools/mine_half_bar_clock.py` over the preludes slice
+reads two tables measured by `tools/research/mine_half_bar_clock.py` over the preludes slice
 (`data/mined/_corpus/half_bar_clock.yaml`, beside `chord_quality.yaml`, the same population):
 the within-bar move X->Y of a bar that changes chord at its half, and the move Y->Z from that
 second chord into the next downbeat. Both are read at the `all`-contracts population -- the
@@ -73,7 +73,7 @@ def _pooled(*, block: dict, name: str, path: Path) -> dict[str, int]:
     counts = block.get(name)
     assert isinstance(counts, dict) and counts, (
         f"{path}: `{_POPULATION}.{name}` must be a non-empty mapping of signed fold -> count; "
-        f"re-run tools/mine_half_bar_clock.py")
+        f"re-run tools/research/mine_half_bar_clock.py")
     out: dict[str, int] = {}
     for fold, count in counts.items():
         assert isinstance(fold, int) and isinstance(count, int) and count >= 0, (
@@ -88,7 +88,7 @@ def load_clock_table(*, path: Path = HALF_BAR_CLOCK_PATH) -> ClockTable:
     """The mined tables, validated (external data) and pooled."""
     assert path.is_file(), (
         f"{path} not found: a half_bar piece draws its second chords from it. Mine it with "
-        f"python tools/mine_half_bar_clock.py --db <canonical.db> --slice preludes")
+        f"python tools/research/mine_half_bar_clock.py --db <canonical.db> --slice preludes")
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(raw, dict) and isinstance(raw.get(_POPULATION), dict), (
         f"{path}: no `{_POPULATION}` population block")

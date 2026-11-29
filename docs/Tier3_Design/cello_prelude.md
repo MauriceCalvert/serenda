@@ -1808,7 +1808,7 @@ mirror of §8.13, deliberately, because the bass chain works and its gate taught
 
 **The measurement comes first (M-K).** Under R7 every promoted number is a verbatim mined leaf, and the
 two joint tables of §13.3 exist in no mined file — they were derived here from `chord_window_series`. So
-`tools/mine_cello_prelude_census.py` gains a `top_anchors` statistic mirroring its `bass_anchors` (one per
+`tools/research/mine_cello_prelude_census.py` gains a `top_anchors` statistic mirroring its `bass_anchors` (one per
 bar, on the same hand roots, over the R1 family): `into_free[member][move]`, `into_fixed`, the step and
 leap sizes, the band, **`by_bass_move`**, and the gap band. That is promoted into
 `data/grammars/cello_prelude/walk_top.yaml` and a `top` block in each model file, and

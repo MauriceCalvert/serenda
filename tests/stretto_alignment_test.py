@@ -11,7 +11,7 @@ Two things must hold together and neither had a test.
 
 2. `analysis.harmony.stretto_alignment.align_verdict` restates the same walk so the corpus and
    the library can be judged by one rule. If the two ever drift, every number in
-   `data/mined/*/stretto_alignment.yaml` and in `tools/probe_stretto_gate.py` silently
+   `data/mined/*/stretto_alignment.yaml` and in `tools/research/probe_stretto_gate.py` silently
    describes a gate that is not the one composing. `check_restated_rule_matches_the_gate`
    is that equivalence, over both hand-built cases and the real library.
 """

@@ -1,5 +1,5 @@
 # IMPLIED HARMONY of Bach's solo-cello preludes (BWV 1007-1012, movement 1) and their harmonic clock.
-# Measured by tools/mine_cello_prelude_harmony.py from corpus/canonical.db (never the .note files).
+# Measured by tools/research/mine_cello_prelude_harmony.py from corpus/canonical.db (never the .note files).
 # The reader is a single-line chord reader (method in the tool docstring): per bar, the
 # fewest chords whose templates explain every note as a chord tone, a pedal, or a stepwise and
 # forward-resolving non-chord tone. Bars 1-based; `at` fractions are (bar - first bar) / bars.
@@ -10,7 +10,7 @@
 # M7 major7, + augmented. `degree_tkeyarea` reads the corpus tKeyArea key of the bar; `degree_home` the
 # catalogue key. BWV 1011 is measured as two parts (intro 4/4 bars 1-26, fugue 3/8 bars 27-223).
 # BWV 1006/1 (solo violin) is a comparator; BWV 846/1 a reader check. n = 6: per-prelude values first.
-# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_harmony.py --db <main>\corpus\canonical.db
+# Regenerate: .venv\Scripts\python.exe tools\research\mine_cello_prelude_harmony.py --db <main>\corpus\canonical.db
 meta:
   slice:
     catalog: BWV

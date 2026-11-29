@@ -91,7 +91,7 @@ def parse_lower_texture(*, raw: object, metre: tuple[int, int], source: str) -> 
     lower: object = raw.get("metres", {}).get(key, {}).get("lower") if isinstance(raw, dict) else None
     src: str = f"{source}.metres.{key}.lower"
     assert isinstance(lower, dict) and LOWER_TEXTURE_KEYS | {"rows", "shape_by_band"} <= set(lower), (
-        f"{src}: needs {sorted(LOWER_TEXTURE_KEYS)} beside rows and shape_by_band; re-run tools/mine_keyboard_texture.py")
+        f"{src}: needs {sorted(LOWER_TEXTURE_KEYS)} beside rows and shape_by_band; re-run tools/research/mine_keyboard_texture.py")
     longest, restrike = _per_row(raw=lower, source=src)
     return LowerTexture(
         shape_by_role_band=_role_table(raw=lower["shape_by_role_band"], by_band=lower["shape_by_band"],

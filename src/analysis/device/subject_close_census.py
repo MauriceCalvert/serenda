@@ -3,7 +3,7 @@
 """Bach's subject CLOSES: how each imitated subject reaches its LAST note before the answer (subject_quality_first.md,
 addendum A5, 2026-09-29). The library's close draws the interval into its final and the (lead, final) values from
 this table through counterpoint.subject_endings (`read_close`, `close_approaches`, `close_value_pairs`); the miner is
-tools/mine_subject_openings.py, which writes it as the `close` section of data/mined/_corpus/subject_spin.yaml, beside
+tools/research/mine_subject_openings.py, which writes it as the `close` section of data/mined/_corpus/subject_spin.yaml, beside
 the `endings` section of the same subjects.
 
 POPULATION: the endings census's (analysis.device.subject_endings_census) -- the IMITATED openings whose single line

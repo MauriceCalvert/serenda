@@ -8,7 +8,7 @@
 # is counted apart, never folded into a denominator.
 # Census: src/analysis/harmony/strong_beat_dissonance.py. For #0511.
 # Regenerable:
-#   python tools/mine_strong_beat_dissonance.py --db <canonical.db> --slice inventions
+#   python tools/research/mine_strong_beat_dissonance.py --db <canonical.db> --slice inventions
 corpus:
   schema:      canonical
   db_label:    canonical.db

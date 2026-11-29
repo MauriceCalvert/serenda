@@ -24,7 +24,7 @@ the later slot's level in both: 18 pianissimo-slot regions played at the mezzo-p
 outlier, and the builder names it.
 
 **Pitch.** Every region's ``tune`` cancels its sample's pitch AS PLAYED: read through the render,
-region by region, by ``tools/probe_patch_intonation.py`` (the record's ``played``) -- a closed
+region by region, by ``tools/research/probe_patch_intonation.py`` (the record's ``played``) -- a closed
 loop, since the render is what the ear hears. The loop needs a patch to render before it has a
 reading, so a freshly measured record carries none, and its patch is tuned by the pitch the
 samples were prepared with (``cents``, read over the take's body). That is the loop's STARTING

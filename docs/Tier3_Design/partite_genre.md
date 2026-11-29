@@ -176,7 +176,7 @@ seam test), because the import cannot know which row follows.
 
 ### 3.5 The import
 
-`tools/dcp_subject_import.py` gets:
+`tools/dcp/dcp_subject_import.py` gets:
 - `--level {quaver,semiquaver}`, LINE frame only, so `--invertible false` is required with it;
 - `--draws-per-mode N`, overriding `IMPORT_CS_DRAWS_PER_MODE` for this run.
 
@@ -723,7 +723,7 @@ reads such a tune from its source at compose time. The piece it was built for wa
 
 ### 13.1 The wall, and why it is not the partite's
 
-The import (`tools\dcp_subject_import.py`) refuses such a tune twice:
+The import (`tools\dcp\dcp_subject_import.py`) refuses such a tune twice:
 - **It opens on an upbeat**, a pick-up into the bar.
 - **Its first downbeat is a degree other than 1 or 5.**
 

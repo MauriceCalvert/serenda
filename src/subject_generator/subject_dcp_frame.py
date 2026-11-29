@@ -48,7 +48,7 @@ PINNED_MANIFEST: str = "pinned_subjects.yaml"
 LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
 
 # The IMPORTED library (operator ruling 2026-09-19): rows built from an operator's own monophonic
-# .mid subject (tools/dcp_subject_import.py), in their OWN tree so a re-sweep of a committed frame
+# .mid subject (tools/dcp/dcp_subject_import.py), in their OWN tree so a re-sweep of a committed frame
 # cannot delete them and no blind seed draw can land on one. Same per-frame layout and same manifest
 # filename -- only the root differs, so every reader below works on either tree unchanged.
 IMPORTED_ROOT: Path = _ROOT / "data" / "counterpoint" / "imported"

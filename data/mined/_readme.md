@@ -31,32 +31,32 @@ D.trade) ... this slice is not one texture with episodes"* — so the run fails 
 every time, leaving phases 1-10a staged. It is **evidence only**: three Tier-3 design docs cite
 its measurements and no code reads it, a legitimate state for a mined slice.
 `sinfonias/` also holds `weave_grammar.yaml`, written by
-`tools/mine_sinfonia_weave.py` rather than this pipeline. It is READ LIVE at compose time:
+`tools/research/mine_sinfonia_weave.py` rather than this pipeline. It is READ LIVE at compose time:
 `src/weave/weave_support.GRAMMAR_PATH` loads its `support_role_identity` for the weave's
 support-role rotation (#0411, `598292435`; `weaver_episode` is the caller, `tests/weave_support_test.py`
 its test), so rewriting it moves every woven piece and is a #0523 hard stop, not a refresh. The
 operator ruled on 2026-09-22 that it IS regenerated on the rebuilt corpus, Bob gating the pieces
 before commit (`docs/Tier3_Design/algorithmic_fingerprints.md` §5.1 item 9); not yet done.
-`nvoice/weave_support_4v/` (`tools/mine_weave_support_4v.py`) is the FOUR-part counterpart of that read, also
+`nvoice/weave_support_4v/` (`tools/research/mine_weave_support_4v.py`) is the FOUR-part counterpart of that read, also
 READ LIVE: `weave_support.GRAMMAR_4V_PATH` loads its `support_pair_identity` (which pair of soprano, alto, tenor,
 bass holds while two weave, over `trusted4`) for a four-part weave's episodes; regenerating it moves every 4-part
 woven piece. Its tool refuses to write unless its read reproduces the sinfonias' `support_role_identity`.
-`nvoice/episode_sequences/` (`tools/mine_episode_sequences.py`, 2026-10-03) counts J. S. Bach's SEQUENCE RUNS (>= 3 units of
+`nvoice/episode_sequences/` (`tools/research/mine_episode_sequences.py`, 2026-10-03) counts J. S. Bach's SEQUENCE RUNS (>= 3 units of
 one constant folded root step, bar and half bar, tHarmony) in the organ trio sonatas, the trio sonatas and the four-voice
 WTC fugues, with how often consecutive runs share a step; READ LIVE by `planner.episode_sequence_draw` (the woven genres'
 `episode_sequences`), so regenerating it moves every fugue4, organ trio and trio sonata.
-`woven/journey_transitions.yaml` (`tools/mine_journey_transitions.py`, 2026-10-06) counts J. S. Bach's key-area
+`woven/journey_transitions.yaml` (`tools/research/mine_journey_transitions.py`, 2026-10-06) counts J. S. Bach's key-area
 TRANSITIONS (`tKeyArea`, run-collapsed, as Roman numerals of the home key) per home mode over the woven genres' kin
 (preferred sinfonias, fugues and trios of 3-4 actuators); READ LIVE by `imitative.imitative_journey_order` to order a
 woven piece's development route (plan_fidelity_spec.md S30), so regenerating it moves every fugue4, organ trio and
 trio sonata.
 `nvoice/` is the N-voice prelude design's S0 measurement home (`docs/Tier3_Design/prelude_voices.md`
 §10), one folder per topic, each with a `provenance.json` holding the corpus stamp and its populations
-as (catalog, number, ordinal) triples; `nvoice/populations/` is written by `tools/nvoice_corpus.py` and records each pinned population's
+as (catalog, number, ordinal) triples; `nvoice/populations/` is written by `tools/research/nvoice_corpus.py` and records each pinned population's
 re-derivation, its rejects, the bar-clock census and the criteria the run read. `nvoice/parts_census/` is the parts
-census (`tools/nvoice_parts_census.py`), and `nvoice/part_kinds_calibration/calibration.yaml` the Bach calibration of
+census (`tools/research/nvoice_parts_census.py`), and `nvoice/part_kinds_calibration/calibration.yaml` the Bach calibration of
 the checker's two part kinds, `part_fusion` and `part_collision`, on that census's clock and part map
-(`tools/nvoice_part_kinds_calibration.py`; `docs/Tier3_Design/checker_bach_calibration.md`, the K9d head note): its
+(`tools/research/nvoice_part_kinds_calibration.py`; `docs/Tier3_Design/checker_bach_calibration.md`, the K9d head note): its
 provenance is `nvoice_code_state.code_state` (HEAD plus every uncommitted file the run read), the corpus folder and
 its DB stamps, the part map's sha256, and the definitions and bounds it applied, each with its source file. It is the staged
 PROOF, not the pin: the authored populations and criteria are `data/selection/` (a different file,
@@ -65,7 +65,7 @@ said about them.
 A topic folder also holds its own AUTHORED inputs beside its measured outputs, and they are told apart by
 being read rather than written: `preregistration.yaml` is the design's PREDICTION for that run -- the §10
 S0 bands, the values §3.2/§3.5 quotes with no band, R15's E1-E5 -- read before the corpus is opened and
-refused if the tool does not implement it (`tools/nvoice_preregistration.py`), so editing what the design
+refused if the tool does not implement it (`tools/research/nvoice_preregistration.py`), so editing what the design
 predicts is not a code change (#0524). `finals_census/prior_sec_3_4.yaml` is the one exception to the file
 NAME and says why in its header: it is a PRIOR, a previous measurement's answer kept so the census can
 state what it overturned, not a prediction and not a population. Neither belongs in `data/selection/`,
@@ -73,21 +73,21 @@ which holds which movements a measurement READS and by what criteria.
 `texture_2v/`, `texture_3v/` and `companion_profile/` also stage the PLAN READINGS S2 draws from (re-staged
 2026-09-25, prelude_voices.md §10 S0), each beside the measured table it re-reads and never in its place: a
 `plan_vocabulary` block (the table over the outcomes a plan's options hold, every other outcome excluded and
-counted -- `tools/texture_grammar_stats.py`) in `secondary_roles` and `arcs`, and the C-only density bands as a
+counted -- `tools/research/texture_grammar_stats.py`) in `secondary_roles` and `arcs`, and the C-only density bands as a
 table of their own, `density_plan_vocabulary.yaml`, beside `density.yaml`; a `plan_options` block in every
 `articulation_*` file (legal positions and C or H voices only, over attack/tie, an R' voice's rows excluded and
 counted, with the legal-only hold exchange rooted at its tie_legal level); `trading_rates` / `trading_rates_outer`
 in `clock.yaml`; the new `downbeat_attack_all_voice_strict.yaml`; and in `companion_profile.yaml`, R10's pool's
 secondary-C profile and per-piece densities in its `floor_units` candidate block, with `verdicts['4/4'].ruled`
 pointing to it (the one metre R10(a) ruled).
-`s1_1a_arch/` is S1.1a's DARK REPORTER (`tools/nvoice_s1_1a_reporter.py`, prelude_voices.md §10 S1.1a): per prelude_arch
+`s1_1a_arch/` is S1.1a's DARK REPORTER (`tools/research/nvoice_s1_1a_reporter.py`, prelude_voices.md §10 S1.1a): per prelude_arch
 seed of the census population, its legacy plan and its plan with `register_slice: preludes` overlaid, both composed in
 process and joined per bar (the legacy seat, the DP seat, the lane, the new seat and its move class, the walk / figure /
 pedal notes changed), with the gate, the ladder rungs and the staff homes per seed. Measured over HEAD's plans and
 renders, stamped like `plan_census_2v/` (HEAD, the dirty draw path); the prediction S1.1a's build is confirmed against.
 A pre-S1.1a measurement: once S1.1a landed (the genre declares the slice) the reporter refuses at its own preconditions,
 so the topic is reproduced at the commit its provenance names.
-`s1_3_seat/` is S1.3's DARK REPORTER (`tools/nvoice_s1_3_reporter.py`, prelude_voices.md §10 S1.3): per plan of the census
+`s1_3_seat/` is S1.3's DARK REPORTER (`tools/research/nvoice_s1_3_reporter.py`, prelude_voices.md §10 S1.3): per plan of the census
 population, HEAD's own register chain solved four ways -- HEAD; S13, HEAD's own walk candidates with the A1 clearance
 hook (`src/planner/register_principal_clearance.py`, wired at S1.3's B1, since when the reporter refuses at its
 precondition and is reproduced at `0b3bb9343`); and two DIAGNOSTICS of the rejected
@@ -100,7 +100,7 @@ census (i) (`plan_census_2v/seat_clearance.yaml`, whose sha256 the provenance st
 registration's). Stamped like `plan_census_2v/` (HEAD, an empty dirty draw path). A pre-S1.3 measurement: once B1
 wires A1 into the walk spans the reporter refuses at its own precondition, so the topic is reproduced at the commit its
 provenance names.
-`s1_4_solo/` is S1.4's DARK REPORTER (`tools/nvoice_s1_4_reporter.py`, prelude_voices.md §10 S1.4): per plan of the census
+`s1_4_solo/` is S1.4's DARK REPORTER (`tools/research/nvoice_s1_4_reporter.py`, prelude_voices.md §10 S1.4): per plan of the census
 population, HEAD's own register chain solved three ways -- HEAD; S14, each T walk bar (a D.solo span's non-runner, its
 texture seat role T) replaced by production's voiceless tacet node (`register_script_costs.tacet_nodes`); and the
 GAPLESS diagnostic, those bars deleted -- each followed by the later windows, the ledger, the report-only validator and
@@ -123,16 +123,16 @@ the census as staged before S1.4 B3, which dropped the flag and the pools' `solo
 beside the population's and the registration's. Stamped like `plan_census_2v/` (HEAD, an empty dirty draw path). A
 pre-S1.4 measurement: since S1.4's B3 asserts presence in the register step the reporter refuses at its own
 precondition, before it reads a census artefact, so the topic is reproduced at the commit its provenance names.
-`s1_5a_companion/` (S1.5a's dark reporter) and `s1_5b_seam/` (S1.5b's dark seam reporter) were DELETED at the parts core's M1 with their tools (`docs/Tier3_Design/figure_memory.md` §6, C9: "either we address or delete"): the companion thread they measured is replaced by the line plan, and their numbers stand in `prelude_voices.md` §10 with their commit pins (`aaffec60b`, `4892475d6`); git keeps the files. The pedal-seam census lives on as a column of the figure-memory reporter (`tools/figure_memory_report.py`).
-`s2_clock/` is S2.1's N=3 CLOCK MEASUREMENT (`tools/nvoice_s2_clock.py`; the S2 build plan's S2.1, prelude_voices.md §4.4), taken before any clock code: its `preregistration.yaml`, authored first and pinned by sha256 in the provenance, names the population (S0 (v)'s prelude seeds, read off `plan_census_2v/`'s population as a proxy for prelude3's blocks), the N=3 law (ratio 1.60, key 7, halving None, each asserted against `texture_3v/clock.yaml` and the law's key), the two readings (`trading_rates_outer` decides, `trading_rates` beside) and the decision. `clock_n3.yaml` holds, per seed, HEAD's trade blocks proved against the plan and re-rolled under that law at every P (both R6 scopes), the one draw per piece on salt 739 and each draw's P by realised-rate matching (map b) and by nominal inversion (map a), a tie taken on the drawn rate's exact decimal; its summary counts, per reading, the seeds realisable in band, each map's draws in band, the zero draws that land on a P realising no owner change, and the realised medians by P with the seeds each is over; `predictions.yaml` holds the registered decision. A seed whose contract never trades is refused (census (v)'s `sweep`). A 0.0 Bach rate is admitted (rates on [0, 1]) and named `no_outer_owner_change` -- the drawn Bach rate's case, not the realised schedule's. Stamped like `plan_census_2v/` (HEAD, an empty dirty draw path), with the census topic left out of the data scan: the plan chain never reads it, and the population file it reads is pinned by sha256.
-`metric_regions/` is the N-voice parts lane's M3.0 (`tools/mine_metric_regions.py`, `output/nvoice_parts/m3/design.md` §2, the imitative seats' Bach context): Bach only, no compose. Its `preregistration.yaml` (schema `metric_regions`, version 1, read whole before canonical.db is opened) names the three populations (`m3_inventions`, `m3_duetti`, `m3_sinfonias`, the `actuators` family in `data/selection/populations.yaml`), F2's registered expectation, F3's STOP reproduction -- the metric CLASS (`metric_members`) and KIND (`check_movement`) per work on all 32 measured movements, and the two refusals (BWV 779 a double stop, BWV 801 9/16), a miss stopping the run with nothing written -- and F4's decision table (a share ≥ 2/3 reads, ≤ 1/3 the converse). Artefacts, each `{summary, rows}`: `regions.yaml` (F1, the class and the kind by region -- statement > seam > joint > run > rest -- under both statement series, `exact` and `all`, per slice and pooled), `statements.yaml` (F2), `reproduction.yaml` (F3), `joints.yaml` (F4, per run joint: restatement per voice, the head vertical per pair, members on the joint, the running figure's voice; T1-T3); then `provenance.json` LAST. Runs are computed live (`sequence_runs` over `parse(decorate(...))`); the read is `tools/metric_regions_read.py`. Context, never a target or a cost.
+`s1_5a_companion/` (S1.5a's dark reporter) and `s1_5b_seam/` (S1.5b's dark seam reporter) were DELETED at the parts core's M1 with their tools (`docs/Tier3_Design/figure_memory.md` §6, C9: "either we address or delete"): the companion thread they measured is replaced by the line plan, and their numbers stand in `prelude_voices.md` §10 with their commit pins (`aaffec60b`, `4892475d6`); git keeps the files. The pedal-seam census lives on as a column of the figure-memory reporter (`tools/research/figure_memory_report.py`).
+`s2_clock/` is S2.1's N=3 CLOCK MEASUREMENT (`tools/research/nvoice_s2_clock.py`; the S2 build plan's S2.1, prelude_voices.md §4.4), taken before any clock code: its `preregistration.yaml`, authored first and pinned by sha256 in the provenance, names the population (S0 (v)'s prelude seeds, read off `plan_census_2v/`'s population as a proxy for prelude3's blocks), the N=3 law (ratio 1.60, key 7, halving None, each asserted against `texture_3v/clock.yaml` and the law's key), the two readings (`trading_rates_outer` decides, `trading_rates` beside) and the decision. `clock_n3.yaml` holds, per seed, HEAD's trade blocks proved against the plan and re-rolled under that law at every P (both R6 scopes), the one draw per piece on salt 739 and each draw's P by realised-rate matching (map b) and by nominal inversion (map a), a tie taken on the drawn rate's exact decimal; its summary counts, per reading, the seeds realisable in band, each map's draws in band, the zero draws that land on a P realising no owner change, and the realised medians by P with the seeds each is over; `predictions.yaml` holds the registered decision. A seed whose contract never trades is refused (census (v)'s `sweep`). A 0.0 Bach rate is admitted (rates on [0, 1]) and named `no_outer_owner_change` -- the drawn Bach rate's case, not the realised schedule's. Stamped like `plan_census_2v/` (HEAD, an empty dirty draw path), with the census topic left out of the data scan: the plan chain never reads it, and the population file it reads is pinned by sha256.
+`metric_regions/` is the N-voice parts lane's M3.0 (`tools/research/mine_metric_regions.py`, `output/nvoice_parts/m3/design.md` §2, the imitative seats' Bach context): Bach only, no compose. Its `preregistration.yaml` (schema `metric_regions`, version 1, read whole before canonical.db is opened) names the three populations (`m3_inventions`, `m3_duetti`, `m3_sinfonias`, the `actuators` family in `data/selection/populations.yaml`), F2's registered expectation, F3's STOP reproduction -- the metric CLASS (`metric_members`) and KIND (`check_movement`) per work on all 32 measured movements, and the two refusals (BWV 779 a double stop, BWV 801 9/16), a miss stopping the run with nothing written -- and F4's decision table (a share ≥ 2/3 reads, ≤ 1/3 the converse). Artefacts, each `{summary, rows}`: `regions.yaml` (F1, the class and the kind by region -- statement > seam > joint > run > rest -- under both statement series, `exact` and `all`, per slice and pooled), `statements.yaml` (F2), `reproduction.yaml` (F3), `joints.yaml` (F4, per run joint: restatement per voice, the head vertical per pair, members on the joint, the running figure's voice; T1-T3); then `provenance.json` LAST. Runs are computed live (`sequence_runs` over `parse(decorate(...))`); the read is `tools/research/metric_regions_read.py`. Context, never a target or a cost.
 
-`figure_memory/` is figure memory's M1.0 (`tools/mine_figure_memory.py`, `docs/Tier3_Design/figure_memory.md` §2.1): one miner run over the corpus, Bach only, committed before any M1.1 code -- no `src/` change, no compose. Its `preregistration.yaml` (schema `figure_memory`, version 1, read whole by `tools/figure_memory_registration.py` before canonical.db is opened) registers, per item F1-F8, the populations it reads by role, each population reading's refusals (`metre_change`, `double_stop`, counted by the shared reader `tools/figure_memory_corpus.py`, never silent), F1's carry-regime rule (pattern iff shape carried in ≥ .20 of bar pairs, ±.05 unclassified), the priors the run must REPRODUCE (F1 on `m1_pilot`: the pilot probe's 11 rows; F4 on prel2fig: the beat-parallels archive's 2,599 weak attacks, 24.6% dissonant, 16.1% perfect, 384 held, 130 held unresolved) -- a mismatch stops the run and writes nothing -- F3's decision rule (the carry across gaps stands iff Bach's own-hand median is below his outgoing-hand median) and the context priors quoted with no band (F2, F5, F7). One `{summary, rows}` artefact per item -- `carry.yaml`, `opening.yaml`, `hand_carry.yaml`, `weak_attacks.yaml`, `perfect_family.yaml`, `voicing.yaml`, `echo.yaml`, `rub.yaml`, each from its own module `tools/figure_memory_f<N>_<item>.py` -- then `provenance.json` LAST: the corpus stamp, each population read as catalogue triples with its refusal counts, the registration's sha256 (as git stores it), `nvoice_code_state.code_state`, and each item's definitions with their source files and its checks. None of these numbers is a target (a corpus gap is a diagnostic, never the work item); an item's "ours" side is the figure-memory reporter's (`tools/figure_memory_report.py`), through the same module. Its two populations, `m1_pilot` and `m1_carry`, are `data/selection/populations.yaml`'s, judged by the `actuators` family.
-`plan_census_2v/plan_population.yaml` is the third authored kind (schema `nvoice_plan_population`): the S0 N=2 census reads PLANS, not corpus movements, so its population is a list of (genre, seed range, home key) the tool builds plans for, read by `tools/nvoice_plan_population_load.py` -- a plan list, not a movement list, so it does not belong in `data/selection/` either. That topic's other files are measured over HEAD's plan data, not the corpus, so its `provenance.json` stamps HEAD, the registration and population sha256 and an empty dirty draw path instead of a corpus stamp (`tools/census_nvoice_plans.py`). Every nvoice plan provenance pin (the census's, the S1 reporters' and S2.1's) is the digest of the file AS GIT STORES IT, CRLF read as LF (`nvoice_reporter_shell.file_sha256`, the corpus build's `text_digest_of` rule), so a pin reproduces on every checkout; a pin staged before 2026-09-25 may be the raw digest of a CRLF working copy, and moves once on its next re-stage.
-`preludes_3v/` is not a pipeline slice either: it is the PRODUCTION home of the N-voice prelude design's promoted 3-voice artefacts (`docs/Tier3_Design/prelude_voices.md` §4.3, the S2 build). Today only the S0 census tools read it (`tools/census_nvoice_seats.py`, `tools/nvoice_finals_census.py`), so no composed piece moves with it; once keyboard N=3 is built (the parts core's KB3, which draws its middle row as the middle part's own `artefact_row` home; the frame draw refuses a 3-row artefact until then) it is read at plan time, and from then a re-mine that moves a value moves a plan. It holds one file so far, `register_frame.yaml`: the fig13 register frame, measured by corpus rank and keyed by ROW name (`schema: rows`, `rows: [upper, middle, lower]`, the ranks top, mid and bass written under their rows since the parts core's K7, values unchanged; `docs/Tier3_Design/nvoice_parts.md` §10.6 item 70; population 13 under the Q4 `floor_exception`), promoted at S2.2 from `nvoice/frame_ranks_3v/` -- moved, not copied (L017) -- and read only through `src/planner/register_frame_load` (`load_register_frame(slice_name="preludes_3v")`), the loader its S0 reader retired into. Since the parts core's K8 it carries the row schema ONLY: the S2 rank fields it carried until then (each movement's metre, runner-state bars and homes and phi, each row's bar-median home and reach, the outer gap, the rank floors) were split mechanically, every value unchanged, into the staged `nvoice/frame_ranks_3v/register_frame_ranks.yaml` (table below; `nvoice_parts.md` §10.6 items 77-78), which production never reads. It is regenerated, never hand-edited: `tools/mine_register_frame_ranks.py --voices 3` writes it here, its header naming that loader and R7 ruled (b), and the staged rank-field file from the same run, while the run's report, preregistration and provenance stay in `nvoice/frame_ranks_3v/` (the provenance's `artefact` names this file). Stamped on the live corpus (2026-09-23 build); movements are catalogue triples, never ids (#0484).
+`figure_memory/` is figure memory's M1.0 (`tools/research/mine_figure_memory.py`, `docs/Tier3_Design/figure_memory.md` §2.1): one miner run over the corpus, Bach only, committed before any M1.1 code -- no `src/` change, no compose. Its `preregistration.yaml` (schema `figure_memory`, version 1, read whole by `tools/research/figure_memory_registration.py` before canonical.db is opened) registers, per item F1-F8, the populations it reads by role, each population reading's refusals (`metre_change`, `double_stop`, counted by the shared reader `tools/research/figure_memory_corpus.py`, never silent), F1's carry-regime rule (pattern iff shape carried in ≥ .20 of bar pairs, ±.05 unclassified), the priors the run must REPRODUCE (F1 on `m1_pilot`: the pilot probe's 11 rows; F4 on prel2fig: the beat-parallels archive's 2,599 weak attacks, 24.6% dissonant, 16.1% perfect, 384 held, 130 held unresolved) -- a mismatch stops the run and writes nothing -- F3's decision rule (the carry across gaps stands iff Bach's own-hand median is below his outgoing-hand median) and the context priors quoted with no band (F2, F5, F7). One `{summary, rows}` artefact per item -- `carry.yaml`, `opening.yaml`, `hand_carry.yaml`, `weak_attacks.yaml`, `perfect_family.yaml`, `voicing.yaml`, `echo.yaml`, `rub.yaml`, each from its own module `tools/figure_memory_f<N>_<item>.py` -- then `provenance.json` LAST: the corpus stamp, each population read as catalogue triples with its refusal counts, the registration's sha256 (as git stores it), `nvoice_code_state.code_state`, and each item's definitions with their source files and its checks. None of these numbers is a target (a corpus gap is a diagnostic, never the work item); an item's "ours" side is the figure-memory reporter's (`tools/research/figure_memory_report.py`), through the same module. Its two populations, `m1_pilot` and `m1_carry`, are `data/selection/populations.yaml`'s, judged by the `actuators` family.
+`plan_census_2v/plan_population.yaml` is the third authored kind (schema `nvoice_plan_population`): the S0 N=2 census reads PLANS, not corpus movements, so its population is a list of (genre, seed range, home key) the tool builds plans for, read by `tools/research/nvoice_plan_population_load.py` -- a plan list, not a movement list, so it does not belong in `data/selection/` either. That topic's other files are measured over HEAD's plan data, not the corpus, so its `provenance.json` stamps HEAD, the registration and population sha256 and an empty dirty draw path instead of a corpus stamp (`tools/research/census_nvoice_plans.py`). Every nvoice plan provenance pin (the census's, the S1 reporters' and S2.1's) is the digest of the file AS GIT STORES IT, CRLF read as LF (`nvoice_reporter_shell.file_sha256`, the corpus build's `text_digest_of` rule), so a pin reproduces on every checkout; a pin staged before 2026-09-25 may be the raw digest of a CRLF working copy, and moves once on its next re-stage.
+`preludes_3v/` is not a pipeline slice either: it is the PRODUCTION home of the N-voice prelude design's promoted 3-voice artefacts (`docs/Tier3_Design/prelude_voices.md` §4.3, the S2 build). Today only the S0 census tools read it (`tools/research/census_nvoice_seats.py`, `tools/research/nvoice_finals_census.py`), so no composed piece moves with it; once keyboard N=3 is built (the parts core's KB3, which draws its middle row as the middle part's own `artefact_row` home; the frame draw refuses a 3-row artefact until then) it is read at plan time, and from then a re-mine that moves a value moves a plan. It holds one file so far, `register_frame.yaml`: the fig13 register frame, measured by corpus rank and keyed by ROW name (`schema: rows`, `rows: [upper, middle, lower]`, the ranks top, mid and bass written under their rows since the parts core's K7, values unchanged; `docs/Tier3_Design/nvoice_parts.md` §10.6 item 70; population 13 under the Q4 `floor_exception`), promoted at S2.2 from `nvoice/frame_ranks_3v/` -- moved, not copied (L017) -- and read only through `src/planner/register_frame_load` (`load_register_frame(slice_name="preludes_3v")`), the loader its S0 reader retired into. Since the parts core's K8 it carries the row schema ONLY: the S2 rank fields it carried until then (each movement's metre, runner-state bars and homes and phi, each row's bar-median home and reach, the outer gap, the rank floors) were split mechanically, every value unchanged, into the staged `nvoice/frame_ranks_3v/register_frame_ranks.yaml` (table below; `nvoice_parts.md` §10.6 items 77-78), which production never reads. It is regenerated, never hand-edited: `tools/research/mine_register_frame_ranks.py --voices 3` writes it here, its header naming that loader and R7 ruled (b), and the staged rank-field file from the same run, while the run's report, preregistration and provenance stay in `nvoice/frame_ranks_3v/` (the provenance's `artefact` names this file). Stamped on the live corpus (2026-09-23 build); movements are catalogue triples, never ids (#0484).
 `_corpus/` is not a slice: its corpus-wide tables have their own `_readme.md`. Two of them joined
 the live mined files on 2026-09-29 (`docs/Tier3_Design/subject_quality_first.md` P2-P4), both written
-by `tools/mine_subject_openings.py`: `_corpus/subject_heads.yaml` is read live by
+by `tools/research/mine_subject_openings.py`: `_corpus/subject_heads.yaml` is read live by
 `counterpoint/subject_heads_library.py`, whose `library_prior` orders every subject-library sweep
 frame (a re-mine that moves a class share re-orders the library), and each head row records where
 Bach STARTED it in its bar (`start`), so the library draws rhythms only from heads started on a beat;
@@ -143,9 +143,9 @@ composer (`counterpoint/subject_library_compose.py`, P5/P6 and the addendum) rea
 and class quota, its operation chain and its close, so a re-mine that moves either moves every subject the
 next sweep composes. Beside the
 pipeline's own files, other tools write into a slice folder (the full list is
-§ *Tools that write into a slice folder* below), among them `tools/mine_prelude_journey.py`
+§ *Tools that write into a slice folder* below), among them `tools/research/mine_prelude_journey.py`
 (`prelude_journey.yaml`) and
-`tools/mine_prelude_break.py` (`break_grammar.yaml` — per piece the two-voice contract, the
+`tools/research/mine_prelude_break.py` (`break_grammar.yaml` — per piece the two-voice contract, the
 harmonic clock, the form events with their crest window, and the pooled rates; the prelude break
 plan's alphabet, `docs/Tier3_Design/prelude_break_plan.md` §5.2). `tools/mine_prelude_cadence.py`
 no longer exists (replaced by `mine_interior_cadence.py` at `b5c6baace`); its
@@ -170,7 +170,7 @@ its owners judge the moved numbers. What moved with it is listed under *The 2026
 
 `break_grammar.yaml` and `prelude_journey.yaml` were re-mined with the rest: the exclusion is
 what unblocked them, since the reason they were frozen was that regenerating them would put the
-cello preludes inside their own comparator (`tools/mine_cello_prelude_arc.py` reads both as its
+cello preludes inside their own comparator (`tools/research/mine_cello_prelude_arc.py` reads both as its
 **keyboard reference**). **`register_frame.yaml` was NOT**, and that is a hard stop, not an
 oversight: its `seam_bounds` and `apex_h_log_slope` are measured over the CORPUS-WIDE
 strict-2-voice population (312 movements, 283 after the solo-string exclusion, 282 since BWV 1006
@@ -190,12 +190,12 @@ break grammar, `composition_model.device_schedule_spine` the journey. Rewriting 
 every composed prelude, so it is an ear-gated act and not a refresh (operator ruling 2026-09-21:
 hard-stop at each table the engine reads as a live contract). Nothing breaks meanwhile: each
 carries its OWN stamp and every reader of their raw `movement:` ids checks it
-(`tools/mine_half_bar_clock._members`), so a stale read fails loudly rather than addressing other
+(`tools/research/mine_half_bar_clock._members`), so a stale read fails loudly rather than addressing other
 music. The same ruling is why `data/mined/_corpus/countersubject_span.yaml`, `close_shape.yaml`
 and `genre_length.yaml` were not regenerated either — that folder's `_readme.md` says which and
 why.
 
-**`motion_preludes/swell_corun.yaml`** (A3b.0, `tools/mine_swell_corun.py`) is a RECORD beside the break grammar,
+**`motion_preludes/swell_corun.yaml`** (A3b.0, `tools/research/mine_swell_corun.py`) is a RECORD beside the break grammar,
 not a pipeline artefact: per member that draws a swell, what the swell is made of -- its `mechanism` (`ornament`,
 `figure_fill`, `co_run` or `none`, tested in that order), the `figure_stream` and the `second_stream` (actuator
 ordinals), the running unit, and for a co-run its per-bar `bar_classes` (B both run, F the figure runs, C the second
@@ -286,12 +286,12 @@ R7 ruling). Since the parts core's K8 the same run also writes the staged rank f
 | `manualiter_toccata/fugue_ideas.yaml` | `mine_toccata_ideas.py` | The nine toccata fugues' IDEAS (`docs/Tier3_Design/toccata/toccata_fragments.md` S6): subject heads, sequenced cells, sizes, the variation odds, countersubjects locked, entry pairs, key changes from episodes; `slice: toccata_fugues`, the name a brief's `restatement_variation` gives (`paired_ideas.paired_slices`). |
 | `manualiter_toccata/sequence_links.yaml` | `toccata_links.py --out` | How Bach's sequences restate, vary and break their units (`toccata_implement.md` S4c), the same slice: read by the fugue's walked episodes (`planner.link_rules`, `planner.episode_variation`). |
 | `preludes_3v/register_frame.yaml` | `mine_register_frame_ranks.py --voices 3` | The fig13 register frame (measured by rank, written by row name, `schema: rows`), PROMOTED at S2.2 (see `preludes_3v/` above): written into the fixed slice `preludes_3v`, not a `--slice` argument, under the file name production's loader reads (`planner.register_frame_load.REGISTER_FRAME_FILE`); its report, preregistration and provenance stay in `nvoice/frame_ranks_3v/`, and since the parts core's K8 its S2 rank fields too (next row) -- save two that RETURNED at KB3.8a.1 (`nvoice_parts.md` S10.6 item 224): each row's `member_band` (its reach re-expressed about its M1 home) and the ruled `companion_floors` (R7(b) per adjacent row pair, A2 per outer runner row). |
-| `nvoice/frame_ranks_3v/register_frame_ranks.yaml` | `mine_register_frame_ranks.py --voices 3` | The fig13 frame's S2 RANK FIELDS (`schema: frame_ranks`): each movement's metre, runner-state bars and homes and phi, each row's bar-median home and reach, the outer gap, and the rank floors by bar set. SPLIT mechanically out of `preludes_3v/register_frame.yaml` at the parts core's K8 (`docs/Tier3_Design/nvoice_parts.md` §9.1 S43-S44), every value unchanged, and written by the same run since: one to one with it by catalogue triple under the same corpus stamp, slice and rows. STAGED, not a pipeline artefact: production never reads it; the kept S0 census tools read it through `tools/register_frame_ranks_load.py`, which refuses it unless it is the promoted file's own. |
+| `nvoice/frame_ranks_3v/register_frame_ranks.yaml` | `mine_register_frame_ranks.py --voices 3` | The fig13 frame's S2 RANK FIELDS (`schema: frame_ranks`): each movement's metre, runner-state bars and homes and phi, each row's bar-median home and reach, the outer gap, and the rank floors by bar set. SPLIT mechanically out of `preludes_3v/register_frame.yaml` at the parts core's K8 (`docs/Tier3_Design/nvoice_parts.md` §9.1 S43-S44), every value unchanged, and written by the same run since: one to one with it by catalogue triple under the same corpus stamp, slice and rows. STAGED, not a pipeline artefact: production never reads it; the kept S0 census tools read it through `tools/research/register_frame_ranks_load.py`, which refuses it unless it is the promoted file's own. |
 
 A file whose tool no longer exists is a RECORD, not a regenerable artefact:
 `preludes/prelude_interior_cadence.yaml` is one — its tool was replaced by
 `mine_interior_cadence.py`, and it is kept on the 2026-08-03 stamp because
-`tools/mine_cello_prelude_arc.py` pins it as a keyboard reference. It is the pre-cello-split
+`tools/research/mine_cello_prelude_arc.py` pins it as a keyboard reference. It is the pre-cello-split
 census of the same 96 works the slice holds again, so the #0523 exclusion did not disturb it.
 
 ## Reading it
@@ -425,7 +425,7 @@ regenerating it is its owner's act, not a refresh:
   `ranks: [top, bass]`), and the parts core's K7 again, by ROW name (`schema: rows`, `rows: [upper, lower]`,
   the first row carrying the apex span and the quantile-drawn fields; `docs/Tier3_Design/nvoice_parts.md`
   §10.6 items 70-71), every value unchanged both times. Never re-mined here: their re-mine is the ear-gated one
-  ruled 2026-09-22 (above), and `tools/mine_register_frame.py` now writes the row schema.
+  ruled 2026-09-22 (above), and `tools/research/mine_register_frame.py` now writes the row schema.
 - **`cello_preludes/`** and the shared harmony promoted from it (`data/grammars/bowed_prelude/`): re-mined with
   the harmony re-promotion (the violin's V4), and Stage 0 moves their CONTENT, not only their ids -- each
   committed cello movement loads as one actuator where the played file had two. Its six ids (368-403) and its
@@ -478,11 +478,11 @@ refuses one staged against another generation. No composed note moves.
 
 **Also re-stamped, every other artefact that carried the 2026-09-23 stamp** (operator ruling
 2026-09-30, *"Swap now, re-stamp N-voice data"*), each by its own tool and in dependency order:
-the three `entry_seam.yaml` (`tools/mine_entry_seam.py`); `nvoice/frame_ranks_2v/`,
-`nvoice/frame_ranks_3v/` with `preludes_3v/register_frame.yaml` (`tools/mine_register_frame_ranks.py`);
-`nvoice/texture_2v/`, `nvoice/texture_3v/` (`tools/mine_texture_grammar.py`); then, reading that
-frame, `nvoice/seat_census_3v/` (`tools/census_nvoice_seats.py`), `nvoice/finals_census/`
-(`tools/nvoice_finals_census.py`) and `nvoice/companion_profile/` (`tools/mine_companion_profile.py`);
+the three `entry_seam.yaml` (`tools/research/mine_entry_seam.py`); `nvoice/frame_ranks_2v/`,
+`nvoice/frame_ranks_3v/` with `preludes_3v/register_frame.yaml` (`tools/research/mine_register_frame_ranks.py`);
+`nvoice/texture_2v/`, `nvoice/texture_3v/` (`tools/research/mine_texture_grammar.py`); then, reading that
+frame, `nvoice/seat_census_3v/` (`tools/research/census_nvoice_seats.py`), `nvoice/finals_census/`
+(`tools/research/nvoice_finals_census.py`) and `nvoice/companion_profile/` (`tools/research/mine_companion_profile.py`);
 and, over the installed corpus folder's legacy DBs too, `nvoice/parts_census/` and
 `nvoice/part_kinds_calibration/`. No measured value moved in any of them. Beside the stamps, only
 provenance moved: the code state the N-voice tools record, the finals census's digests of the

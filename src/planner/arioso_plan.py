@@ -19,7 +19,7 @@ and 4, S6k.1; R1's reading of 910/1 b19-40: "no theme is imitated ... sigh figur
   BROADENED re-times the stretch's last half bar alone. Every half bar plays the sigh in its carrier at its rate: never
   fragmented (Bach sighs in every bar).
 - **The ornaments** (`planner.ornament_devices`). A stretch is ORNAMENTED at `ORNAMENTED_SHARE`, the bars of Bach's
-  chordal ariosos carrying a 32nd figure (`tools/toccata_arioso_study.py`: 30 of 61, 910/1, 913/1 and 916/2): every
+  chordal ariosos carrying a 32nd figure (`tools/research/toccata_arioso_study.py`: 30 of 61, 910/1, 913/1 and 916/2): every
   half bar's sigh, in its carrier, takes its trill or turn where one applies.
 - **The accompaniment** (`planner.arioso_accompaniment`, toccata.md S6v): where the sigh's own inner line is none an
   inner part plays, each stretch's half bars carry an inner line drawn from Bach's, which the walker plays.

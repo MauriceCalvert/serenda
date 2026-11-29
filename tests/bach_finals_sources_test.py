@@ -11,7 +11,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
 
 from extract_bach_finals import FINAL_SOURCES_SQL  # noqa: E402
 

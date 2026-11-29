@@ -1,5 +1,5 @@
 {
- "tool": "tools/census_nvoice_seats.py",
+ "tool": "tools/research/census_nvoice_seats.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

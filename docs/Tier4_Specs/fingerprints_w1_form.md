@@ -85,7 +85,7 @@ left as specified.
 - **New modules.** `development_panels` (`PanelCorpus`, `load_panel_corpus`, `draw_panel_bars`),
   `development_spread` (`panel_caps`, `apportion`, `slices`), `development_ground` (`realise`),
   `development_ruler` (`equal_gap_run`, `forced_gaps`, `bach_bound`, `EQUAL_GAP_TOLERANCE`,
-  `PILE_BAND`), and the mine `src/analysis/form/panel_layout.py` + `tools/mine_panel_layout.py`,
+  `PILE_BAND`), and the mine `src/analysis/form/panel_layout.py` + `tools/research/mine_panel_layout.py`,
   which writes `data/mined/<slice>/panel_layout.yaml`. Its `span_runs` come from
   `analysis/device/extract_span_bars.span_runs`, the same histograms the grammar's `span_bars`
   medians are taken from (one computation).
@@ -108,7 +108,7 @@ left as specified.
 **Design:** `algorithmic_fingerprints.md` §2 R1, §4 W1, §9. Corpus ground: S0's
 `data/mined/<slice>/entry_spacing.yaml` (T2), `walk_panels.yaml` (T7), the promoted
 `data/grammars/device_schedule/inventions.yaml`; since the layout settle also
-`data/mined/<slice>/panel_layout.yaml` (`tools/mine_panel_layout.py`: the panel-span histograms
+`data/mined/<slice>/panel_layout.yaml` (`tools/research/mine_panel_layout.py`: the panel-span histograms
 and the key-area caps).
 
 **Prerequisites:** S0 landed (the artefacts above exist on `master` with the frozen stamp). The
@@ -410,7 +410,7 @@ def load_link_populations(*, slice_name: str, path: Path | None = None) -> dict[
     """Exact-key loader of entry_spacing.yaml: per work, the POSITIVE `gap - subject` values of the
     ruled population, in bars (`per_work.<work>.<population_ruling>.gaps_bars` minus
     `subject_whole_notes / Fraction(*metre)`). Refuses a missing file naming
-    tools/mine_entry_spacing.py, a missing key naming the work, a non-'n/d' value, a
+    tools/research/mine_entry_spacing.py, a missing key naming the work, a non-'n/d' value, a
     non-positive subject length, and a work with an EMPTY positive population (it cannot be a
     member). NEVER reads `links_in_ground` -- see the correction above."""
 def draw_links(*, slice_name: str, seed: int, k: int = HULL_BLEND_K) -> LinkDraw
@@ -1008,7 +1008,7 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
 - **The entry seam: ONE law, measured on Bach, built (2026-09-30, lane `s/entry-seam`).** *The next attempt's design*
   above, with #0008 folded in as ruled. Measurement, law and prediction were written here before the confirming screen.
 
-  *Measured* (`tools/mine_entry_seam.py`, core `analysis/form/entry_seam_read.py`, written to
+  *Measured* (`tools/research/mine_entry_seam.py`, core `analysis/form/entry_seam_read.py`, written to
   `data/mined/{inventions,duetti,sinfonias}/entry_seam.yaml`). At every join where a corpus `tTheme` episode row ends and
   an entry row begins: each voice's move from its last note before the join into its first note of the entry, classed
   by the LAW'S OWN classifier (`counterpoint.entry_seam_law.join_move`, so the measurement tests the law as written),

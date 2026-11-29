@@ -112,7 +112,7 @@ bars before the final cadence bar — the last time the piece leaves home and do
 > the bar tonic. The reasoning was this section's own sentence, that the close is *"the last time the
 > piece leaves home and does not come back"*, under which any tonic contact is coming back.
 >
-> **MEASURED AND REFUTED, 2026-08-06, on the first run of `tools/mine_close_shape.py`.** It is not a
+> **MEASURED AND REFUTED, 2026-08-06, on the first run of `tools/research/mine_close_shape.py`.** It is not a
 > different-but-valid population; it is degenerate:
 >
 > | | this rule | published (752) |
@@ -161,7 +161,7 @@ bars before the final cadence bar — the last time the piece leaves home and do
 >
 > ### THE MEASUREMENT — 2026-08-06, reproducible, and it does not resemble the 752 figures
 >
-> `python tools/mine_close_shape.py` over `canonical.db`, 1021 candidates, 0 duplicates, 5 dropped
+> `python tools/research/mine_close_shape.py` over `canonical.db`, 1021 candidates, 0 duplicates, 5 dropped
 > for carrying no harmony, 583 dropped for having no close:
 >
 > | | measured | old, unreproducible |
@@ -226,7 +226,7 @@ bars before the final cadence bar — the last time the piece leaves home and do
 >
 > **Everything below this box is the OLD, unreproducible 752 population and is superseded on
 > re-mine.** It is left in place only so the re-derived figures can be compared against what the
-> design was built on. `tools/mine_close_shape.py` regenerates it from the two rules above; the
+> design was built on. `tools/research/mine_close_shape.py` regenerates it from the two rules above; the
 > expected population is ~1016, and **the statistics will move.**
 
 **Length is a free per-piece draw. Nothing predicts it.**
@@ -243,7 +243,7 @@ bars before the final cadence bar — the last time the piece leaves home and do
 moves it — medians run 1.0 to 3.0 across 22 genres.
 
 **RE-BASED 2026-08-06 onto the 433-movement population.** Spearman ρ over average ranks, p by normal
-approximation (n = 433), from `tools/mine_close_shape.py`.
+approximation (n = 433), from `tools/research/mine_close_shape.py`.
 
 | predictor | Spearman ρ | p | was (752) |
 |---|---|---|---|
@@ -676,7 +676,7 @@ Measured 2026-08-07 over the **`preludes` slice: 96 movements, 5,755 seventh spa
 spans**, and over its **35-movement two-actuator subset** (2,128 / 1,673). Regenerable:
 
 ```
-python tools/mine_seventh_realisation.py
+python tools/research/mine_seventh_realisation.py
 ```
 
 #0291 ruled that this is measured *before* its questions 1 and 2 are answered at all, because the
@@ -1012,8 +1012,8 @@ over the instruments AND the tables** gates FILING; (3) the **measured-once free
 FILING, never at first output**. Everything under §11.1–§11.5's *pre-registration* headers is
 written before the mine. The tables land under a *MEASURED* header only after the adversarial gate.
 
-**Tooling.** `tools/mine_register_frame.py` (CLI, A010) + instrument siblings
-`tools/mine_register_m1.py … _m5.py` (`# lawcheck: M008 analysis tool`). Nothing in `src/` imports
+**Tooling.** `tools/research/mine_register_frame.py` (CLI, A010) + instrument siblings
+`tools/research/mine_register_m1.py … _m5.py` (`# lawcheck: M008 analysis tool`). Nothing in `src/` imports
 them. Reruns regenerate the tables; the per-slice hull artefacts land at
 `data/mined/<slice>/register_frame.yaml` (grammar in the spec §9.1).
 
@@ -1050,7 +1050,7 @@ them. Reruns regenerate the tables; the per-slice hull artefacts land at
   `Offset`/`bar` are read only via the harness, which recomputes from `onset_tick`; §7).
   `tHarmony.onset`/`span` share `Row.offset`'s movement-relative whole-note axis; `onset_tick` is
   file-absolute and never used for bar math.
-- **Close window per movement** = `tools/mine_close_shape.py`'s prevailing-harmony rule
+- **Close window per movement** = `tools/research/mine_close_shape.py`'s prevailing-harmony rule
   (§2, #0283/2026-08-06): the terminal run of non-tonic-function bars before the final cadence
   bar; a bar's function is whichever holds the most span, span attributed to the bar it starts in,
   exact tie → tonic, zero-length run → no close. M1 (body-only) excludes it; M5 (gather) measures
@@ -1199,7 +1199,7 @@ are S1 items.
 > re-measurement. §11.7 is kept, per this document's culture, so the next reader sees what the
 > gate caught and does not re-derive it. The original first-pass block follows.
 
-`tools/mine_register_frame.py --db corpus\canonical.db`, canonical.db stamp
+`tools/research/mine_register_frame.py --db corpus\canonical.db`, canonical.db stamp
 `{decorate,load,pin,quantise,select}@2.0.0@2026-08-03`. Population: **294** strict-2-voice
 preferred → 263 barrable (31 unbarred, reported) → 262 with both voices measurable. Pilot (M1
 shape/apex): 246 movements ≥16 bars. **These figures are pre-freeze: the measured-once freeze

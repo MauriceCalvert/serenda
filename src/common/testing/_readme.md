@@ -13,7 +13,7 @@ a valid domain object without hand-assembling one.
   require a texture preset, their genres read by Form, never named). The prefix ends at `formal_planner.plan`,
   so its plans carry the line plan's runner windows (fill 1) but no principal windows: fill 2,
   `planner.spun_lines.plan_spun_lines`, runs after the register plan (figure_memory.md S3.5).
-  `tools/nvoice_plan_read.py` keeps its own staged copy of the same prefix, because the census records a refusal
+  `tools/research/nvoice_plan_read.py` keeps its own staged copy of the same prefix, because the census records a refusal
   per stage (its `lines` stage is fill 2). Its two roster reads, `spun_path_forms` and `genres_on`, need the
   spun-path genres by Form without naming one (M010); the nvoice reporters' shell helper that also read them
   (`spun_models`) was deleted with S1.5a's and S1.5b's reporters at the parts core's M1.

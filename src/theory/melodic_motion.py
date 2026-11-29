@@ -2,7 +2,7 @@
 
 `docs/Tier3_Design/cello_prelude.md` S19, and the sibling of `theory.root_motion` (which classes a move
 from one chord ROOT to the next). ONE definition, read by the cello-prelude strands mine
-(`tools/mine_cello_prelude_strands.py` publishes `figure_level.<strand>.motion.by_class` on it). The weave's
+(`tools/research/mine_cello_prelude_strands.py` publishes `figure_level.<strand>.motion.by_class` on it). The weave's
 upper strand drew its window-to-window moves from that very table until the weave was deleted
 (`docs/Tier3_Design/cello_prelude_passage.md` S5.5); the strands mine stays, a source of the census the shared
 walk grammar is promoted from.

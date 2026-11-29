@@ -175,7 +175,7 @@ it reproducible and turns it into the data the composer draws from (A003/D018 �
    the ≥ 1/2 share; two voices attacking together read stagger 0; a fifth reads consonant, a second not.
 2. `tools/canon_measure.py`: a BREATHING block per voice and a PAIR block (stagger, dissonant dyads),
    each beside its band from §2.1.
-3. `tools/mine_canon_rhythm.py` + `analysis/device/extract_canon_rhythm.py` → `data/mined/_corpus/
+3. `tools/research/mine_canon_rhythm.py` + `analysis/device/extract_canon_rhythm.py` → `data/mined/_corpus/
    canon_rhythm.yaml`, the `mine_peer_rhythm.py` pattern (corpus stamp, population as a QUERY never as
    ids, staged to `_corpus`): population `vMovement WHERE genre = 'canon' AND actuators IN (2, 3)`;
    canonic voices = ordinals 1–2, free bass = ordinal 3, **asserted** per 3-actuator movement by register

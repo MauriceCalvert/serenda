@@ -17,7 +17,7 @@ running texture the type mix leans toward PAC. This mine characterises the SHAPE
 interior confirmation (what TYPE, and on WHICH area); it does NOT claim a per-arrival
 confirmation RATE, which the under-count would falsify.
 
-Pure over tuples the thin DB reader (`tools/mine_interior_cadence.py`) pulls; reuses
+Pure over tuples the thin DB reader (`tools/research/mine_interior_cadence.py`) pulls; reuses
 `journey_mine`'s home-relative tokeniser rather than a hand-rolled `(root - tonic) % 12`.
 """
 from __future__ import annotations

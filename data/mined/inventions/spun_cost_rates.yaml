@@ -1,5 +1,5 @@
 schema: spun_cost_rates/1
-tool: tools/mine_spun_cost_rates.py
+tool: tools/research/mine_spun_cost_rates.py
 population:
   slice: inventions
   bwv:

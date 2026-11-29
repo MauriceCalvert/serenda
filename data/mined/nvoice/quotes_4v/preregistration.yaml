@@ -29,8 +29,8 @@ git:
   - '?? data/mined/nvoice/'
   - '?? docs/Tier3_Design/prelude_voices.md'
   - '?? tests/degree_of_pc_test.py'
-  - '?? tools/nvoice_corpus.py'
-  - '?? tools/nvoice_corpus_test.py'
+  - '?? tools/research/nvoice_corpus.py'
+  - '?? tools/research/nvoice_corpus_test.py'
   - '?? workflow/findings/0481-staged-mined-slices-address-pre-cello-split-movement-ids.md'
   note: >-
     data/mined/nvoice/ held only populations/ at writing. No quote tool existed: the tool that runs this
@@ -68,7 +68,7 @@ parameters:
   population:
     name: fig4_solo_clean
     selection: >-
-      tools/nvoice_corpus.py FIG4_SOLO_CLEAN via load_population: LINES4 census (keyboard/organ scope, doubling
+      tools/research/nvoice_corpus.py FIG4_SOLO_CLEAN via load_population: LINES4 census (keyboard/organ scope, doubling
       merge, 4 live monophonic lines, no metre change), trust gate (rank stability >= .8, slice crossing <= .2,
       >= 8 full bars), FIG_SOLO (not a fugue, one census runner in >= .35 of full bars), minus the contaminated
       three. A member that no longer passes selection stops the run.

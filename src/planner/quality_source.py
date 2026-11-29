@@ -5,7 +5,7 @@ One accessor, so the path is written once and the table is parsed once per proce
 expensive relative to a compose, but the PROFILE is per piece and per seed, so the cache
 holds the table only and the profile is drawn on every call.
 
-**The path is the STAGED artefact, deliberately.** `tools/mine_chord_quality.py` writes
+**The path is the STAGED artefact, deliberately.** `tools/research/mine_chord_quality.py` writes
 `data/mined/_corpus/`, and promotion into `data/grammars/` is a separate, considered act
 (S10.3) that has not happened: the table has not been auditioned. Promotion is this one
 constant plus moving the file -- and until then the engine reads what was actually mined,

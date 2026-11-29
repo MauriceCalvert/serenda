@@ -1,7 +1,7 @@
 """The phrase plan's LINE, P4 (scarlatti_phrase_design.md S2.4): each phrase's contour, and where the right hand
 breaks into an arpeggio.
 
-Measured (`tools/scarlatti_line_shape.py`, `tools/scarlatti_line_leaps.py`): Scarlatti's phrases peak EARLY (median
+Measured (`tools/research/scarlatti_line_shape.py`, `tools/research/scarlatti_line_leaps.py`): Scarlatti's phrases peak EARLY (median
 0.26 of the phrase, 56% in its first third) and range wider the longer they are (15 / 17 / 19 / 23 semitones for 1-4 /
 5-8 / 9-16 / 17+ bars); his line reaches a chord tone by a leap 36% of the time whatever the harmony, a non-chord tone
 16%, and a leap follows a leap 57% of the time against 26% after a step -- a broken chord persists. Our line peaked

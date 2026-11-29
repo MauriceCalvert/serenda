@@ -107,7 +107,7 @@ def check_shipped_artefact_refuses_solo_strings():
 
     The peer is the second voice of a CLAVIER dialogue. An unaccompanied string is one line whose
     double stops the encoding spreads across two actuators, so `actuators == 2` alone admits it --
-    which is what `tools/mine_peer_rhythm.py`'s solo-string clause exists to stop. The works are
+    which is what `tools/research/mine_peer_rhythm.py`'s solo-string clause exists to stop. The works are
     named here rather than resolved from `tWork.scoring` because a test over the SHIPPED artefact
     has no corpus in front of it; the mine itself must never name a number (`selection_source`).
     BWV 1006 stays off this list only until `peer_rhythm.yaml` is re-mined: the catalogue now
@@ -122,7 +122,7 @@ def check_shipped_artefact_refuses_solo_strings():
     present = sorted({row.catalog_number for row in table.densities} & solo_string)
     assert not present, (
         f"the shipped peer-rhythm table holds unaccompanied string works {present}; the mine's "
-        f"solo-string clause is not firing (tools/mine_peer_rhythm.py, #0523)")
+        f"solo-string clause is not firing (tools/research/mine_peer_rhythm.py, #0523)")
 
 
 def check_missing_metre_throws(tmp_path):

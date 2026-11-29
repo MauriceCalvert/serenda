@@ -6,7 +6,7 @@ While two voices weave (an episode copy, a stretto), the third HOLDS. The held t
 scale tone consonant with the attacking dyad that does NOT double its bass (doubling the root
 parallels the sequence's own step motion into consecutive octaves) -- a material tone (the weave's
 old ban on free material was ruled erroneous 2026-10-04) -- and it sits where Bach's held inner
-voice sits (tools/mine_sinfonia_dwell.py over the 15
+voice sits (tools/research/mine_sinfonia_dwell.py over the 15
 keyboard Sinfonias, finding #0410):
 
 - in the LANE on its own SIDE of the weaving pair (``support_side``): a hold of a dotted crotchet or

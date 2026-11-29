@@ -122,7 +122,7 @@ def check_turn_line_states_the_turns_cause_and_bars_not_the_spans() -> None:
 
 def check_turn_line_prints_the_hand_off_marks_after_the_cause() -> None:
     """figure_memory.md S5, S7.5: the marks of the hand-off INTO the turn follow its cause, sorted; the census's turn
-    regex (`tools/nvoice_parts_ours.py`) reads up to the cause's parenthesis, so it still matches."""
+    regex (`tools/research/nvoice_parts_ours.py`) reads up to the cause's parenthesis, so it still matches."""
     turn = OwnerTurn(start=9, bars=2, owner=_B, cause="phase", mark=frozenset({"echo"}))
     spans = [_textured(start=9, bars=2, lead=_B, family="spun_dialogue", cause="phase")]
     line = turn_line(turn=turn, spans=spans)

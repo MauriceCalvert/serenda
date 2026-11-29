@@ -26,7 +26,7 @@ work's G minor. It ends on D minor, the dominant of G, straight into the G-minor
 fails twice, here and in 916's E-minor Adagio. The corpus hid it: its anchored opening key area calls bars 1-5
 G minor (S5).
 
-Tool: `.venv\Scripts\python.exe tools\toccata_keys.py journey|fugues|entries|moves|summary`. Every number below is
+Tool: `.venv\Scripts\python.exe tools\research\toccata_keys.py journey|fugues|entries|moves|summary`. Every number below is
 its output, and the full tables are regenerable.
 
 ## 1. Method

@@ -1,4 +1,4 @@
-"""The E011 screen (tools/probe_notes_moved.py) counts the notes MOVED as the larger of the notes the
+"""The E011 screen (tools/research/probe_notes_moved.py) counts the notes MOVED as the larger of the notes the
 after-piece no longer sounds and the notes it newly sounds -- (onset, pitch, voice) as a multiset --
 never by row position.
 

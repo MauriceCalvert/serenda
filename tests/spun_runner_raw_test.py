@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
 from nvoice_plan_read import plan_read  # noqa: E402
 
 from common.testing.spun_plans import genres_on  # noqa: E402

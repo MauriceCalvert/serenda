@@ -32,8 +32,8 @@ from planner.cell_rows import CellRow
 from planner.opening_draw import draw_opening
 from theory.metre import bar_length
 
-# The slice's witness files under data/mined/<plan_models>/: the free opening's (tools/mine_toccata_openings.py) and
-# the Adagio body's (tools/mine_toccata_adagios.py).
+# The slice's witness files under data/mined/<plan_models>/: the free opening's (tools/research/mine_toccata_openings.py) and
+# the Adagio body's (tools/research/mine_toccata_adagios.py).
 _OPENING_FILE: str = "t1.yaml"
 _BODY_FILE: str = "t2.yaml"
 

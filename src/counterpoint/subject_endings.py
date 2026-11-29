@@ -11,7 +11,7 @@ a subject may end off the final chord and run on into the countersubject as Bach
 TONIC_ARRIVAL) and every other caller of the uniform draw are untouched.
 
 THE ENDINGS are the `endings` section of data/mined/_corpus/subject_spin.yaml
-(analysis.device.subject_endings_census, written by tools/mine_subject_openings.py): `by_opening[d0][d]` counts
+(analysis.device.subject_endings_census, written by tools/research/mine_subject_openings.py): `by_opening[d0][d]` counts
 Bach's imitated subjects that open on scale degree d0 and whose last note before the answer is degree d.
 `ending_weights(arrival, opening)` is the row of the subject's own opening degree, restricted to the ARRIVAL
 degrees and renormalised to sum to 1, in degree order so a draw over it is a pure function of the rng. A
@@ -45,7 +45,7 @@ from common.constants import DIATONIC_DEGREE_COUNT, MINED_DIR, NOTE_VALUE_IRREGU
 
 _TABLE: Path = MINED_DIR / "_corpus" / "subject_spin.yaml"
 _REGENERATE: str = (
-    r"regenerate it: .venv\Scripts\python.exe tools\mine_subject_openings.py "
+    r"regenerate it: .venv\Scripts\python.exe tools\research\mine_subject_openings.py "
     r"--db <main checkout>\corpus\canonical.db")
 _DEGREES: frozenset[int] = frozenset(range(1, DIATONIC_DEGREE_COUNT + 1))
 

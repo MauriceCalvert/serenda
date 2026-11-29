@@ -1,4 +1,4 @@
-"""Load the PHRASE PLAN table (`data/mined/<slice>/binary_phrases.yaml`, `tools/mine_binary_phrases.py`).
+"""Load the PHRASE PLAN table (`data/mined/<slice>/binary_phrases.yaml`, `tools/research/mine_binary_phrases.py`).
 
 Where a binary movement closes inside each half (scarlatti_phrase_design.md S2.1, P1): the sample of bars between
 successive cadences, per third of the half the interior closes by type -- HC, PAC, IAC, DC
@@ -28,7 +28,7 @@ MATERIAL_KINDS: tuple[str, ...] = ("new", "previous", "earlier")
 # Where a new phrase's first chord falls, in the table's order (analysis.phrase_texture.STARTS).
 TEXTURE_STARTS: tuple[str, ...] = ("opening", "middle", "approach")
 HANDS: tuple[str, ...] = ("upper", "lower")
-# A phrase's length bands for its measured range (tools/scarlatti_line_shape.py's): first bar of each band.
+# A phrase's length bands for its measured range (tools/research/scarlatti_line_shape.py's): first bar of each band.
 RANGE_BANDS: tuple[str, ...] = ("1-4", "5-8", "9-16", "17+")
 _BAND_FLOORS: tuple[int, ...] = (1, 5, 9, 17)
 
@@ -120,7 +120,7 @@ def parse_binary_phrases(*, raw: object, source: str) -> PhraseTable:
     raw_gaps: object = fields["gaps"]
     assert isinstance(raw_gaps, list) and raw_gaps, f"{source}.gaps: expected a non-empty list of bar counts"
     gaps: tuple[int, ...] = tuple(count(raw=g, source=f"{source}.gaps[{i}]") for i, g in enumerate(raw_gaps))
-    assert list(gaps) == sorted(gaps), f"{source}.gaps: must ascend; re-run tools/mine_binary_phrases.py"
+    assert list(gaps) == sorted(gaps), f"{source}.gaps: must ascend; re-run tools/research/mine_binary_phrases.py"
     interior: dict = exact_keys(raw=fields["interior"], keys=frozenset(THIRDS), source=f"{source}.interior")
     material: dict = exact_keys(raw=fields["material"], keys=frozenset(THIRDS), source=f"{source}.material")
     rhyme: dict = exact_keys(raw=fields["rhyme"], keys=frozenset({"n", "returns"}), source=f"{source}.rhyme")
@@ -144,6 +144,6 @@ def load_binary_phrases(*, slice_name: str) -> PhraseTable:
         f"the binary phrases table must name one slice folder under data/mined, got {slice_name!r}; fix the genre file")
     path = MINED_DIR / slice_name / BINARY_PHRASES_FILE
     assert path.exists(), (
-        f"no binary phrases table at {path}; mine it: .venv\\Scripts\\python.exe tools\\mine_binary_phrases.py "
+        f"no binary phrases table at {path}; mine it: .venv\\Scripts\\python.exe tools\\research\\mine_binary_phrases.py "
         f"--db <main checkout>\\corpus\\scarlatti.db")
     return parse_binary_phrases(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), source=str(path))

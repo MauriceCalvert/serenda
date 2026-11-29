@@ -68,9 +68,9 @@ design and its prediction go into `docs/Tier3_Design/scarlatti_genre.md` as a G3
 | LilyPond prints the head's accidental suffix on every member | yes | `src/output/ly_note_tokens.py:49-60` (`suffix` from `tag` = the head's); `ly_voice._chord_members:25-35` passes members without their tags |
 | The keyboard_2 body has no hand reach check | yes | `data/formations/keyboard_2.yaml` `hand_span: null`; `playability_hand_reach.reach_bodies:31-50` skips it |
 | `Instrument.monophonic` is hard-coded and has no reader | yes | `src/driver_capability.py:113`; `grep .monophonic` finds only `dto_builders.py:81` |
-| The harpsichord hand span (10) is read by generation | **partly** | `composition_model/sectional_chordal.py:63-71` (`bass_window`: `ceiling = compass[1] - hand.span`, `reach = hand.span`) is the only composing reader. `body_reach` *replaces* the span (`playability_body_reach.py:45-61`). `tools/census_nvoice_seats_test.py:164` **asserts the instrument file differs from R8's 12**. |
+| The harpsichord hand span (10) is read by generation | **partly** | `composition_model/sectional_chordal.py:63-71` (`bass_window`: `ceiling = compass[1] - hand.span`, `reach = hand.span`) is the only composing reader. `body_reach` *replaces* the span (`playability_body_reach.py:45-61`). `tools/research/census_nvoice_seats_test.py:164` **asserts the instrument file differs from R8's 12**. |
 | `figure_plan_load` validates by exact key set | yes | `planner/figure_plan_load.py:70-71`; module at 61/80 SLOC |
-| The miner keeps one pitch per onset | yes | `tools/mine_keyboard_texture.py:35-49` (SQL `max`/`min(midiNote) ... group by onset_tick`) |
+| The miner keeps one pitch per onset | yes | `tools/research/mine_keyboard_texture.py:35-49` (SQL `max`/`min(midiNote) ... group by onset_tick`) |
 | The surface stamps `local_key = spec.from_key` on every note | yes | `surface/surface_render.py:115` |
 | `beat_bass` reads one RH pitch per onset and returns diatonic positions | yes | `surface_beat_bass.py:44-62` (`events = sorted(lead)`; returns `(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1)`) |
 | A Neapolitan (bII) can reach a G3c/G3d grid | **no** | Numerals in the four G3c traces: I, ii, iii, IV, V, vi, vii, i, III, iv, VI, VII only. There are no applied chords and no flat-prefixed numerals. The internal spelling is sharp-only by ruling (`theory/grid_harmony.py:80-95`; `domain_harmony.py:33-38`). |
@@ -407,7 +407,7 @@ and span kinds are absent from it, as they are today. **Test** (in `tests/check_
 for a chorded fixture, `check_piece(field notes)` must equal `check_piece(fold(the written .note + .struck))` under
 identical arguments. This compares two paths in one run, not a stored output (E008).
 
-`tools/repetition_load` (the pre-audition loop gate) keeps reading rows "chords intact" (`checker/repetition.py:103`).
+`tools/research/repetition_load` (the pre-audition loop gate) keeps reading rows "chords intact" (`checker/repetition.py:103`).
 That reading is a *lenient superset* of the compose gate's line reading: a loop found there implies a loop in the
 lines. So it cannot pass a piece the compose gate fails, and is documented, not changed.
 
@@ -448,7 +448,7 @@ right_hand and left_hand `span: 10 → 12`, with its header comment rewritten (R
 
 - the toccata's and capriccio's chordal body window (`sectional_chordal.bass_window`) moves: its ceiling drops by 2 and
   its reach rises by 2, so their notes move;
-- `tools/census_nvoice_seats_test.py:164`'s premise ("the ruling must still differ from the instrument file") becomes
+- `tools/research/census_nvoice_seats_test.py:164`'s premise ("the ruling must still differ from the instrument file") becomes
   false and must be restated.
 
 Since this moves a genre he did not mention, **its scope is operator question 1**. If he scopes it to the scarlatti
@@ -485,7 +485,7 @@ The draw is **not** in `figure_plan.yaml`. Its loader validates exact keys and i
 
 ### 7.2 What is mined (R10: study, then rules, then compose; composing never reads a named sonata)
 
-`tools/mine_keyboard_texture.py:35` `_staff_bars` keeps the top or bottom note per onset. A new sibling reader,
+`tools/research/mine_keyboard_texture.py:35` `_staff_bars` keeps the top or bottom note per onset. A new sibling reader,
 `_staff_onsets` (every pitch, gate and release per onset, with gate > 0 and duplicates dropped), feeds a new
 `analysis/keyboard_struck.py` and `analysis/keyboard_struck_table.py`. `_staff_bars` becomes the projection of
 `_staff_onsets` (top or bottom) **only if** a re-mine writes `figure_plan.yaml` byte-identically. That is a build-time
@@ -686,7 +686,7 @@ The handoff (item 4) lists each of these as a must-fix, and each moves only piec
   - `tools/check_piece_cli.py` (S5.5);
   - `assembly/section_join.py` (48/80) gains `join_struck` with the same offset shift, and `tools/capriccio_fugue.py:78`
     joins the sidecars before `check_piece_cli` runs on the join (`:122`);
-  - `tools/breath_census.py` and `tools/repetition_load.py` read rows, as the in-process readers now do (S9.4), so no
+  - `tools/research/breath_census.py` and `tools/research/repetition_load.py` read rows, as the in-process readers now do (S9.4), so no
     fold is needed.
 - **Rule for agents and Bob** (`corpus/samples/README.md`, `workflow/bob.md`, runbook S5): rows sharing a track and an
   offset are one part's struck chord. In a composed piece, the line row is the one *not* listed in `<stem>.struck`.
@@ -919,12 +919,12 @@ M008 figures were measured with `workflow/tools/lawcheck/check_m008._statement_l
 | **0** | Docs and term only: vocabulary; the G3d section in `scarlatti_genre.md`; the `close_pac` drift | docs only | review |
 | **1** | Field and reading module | `common/domain_note.py` 30 → ~42/80 (`__post_init__` 5 → 7, plus `_assert_struck` ~8); new `common/struck_chord.py` ~30; `common/testing/dto_builders.py` 56 → 58 (`a_note` gains `struck`) | fixtures 1-2; Q1 all genres **identical** (nothing sets the field) |
 | **2** | Spelling channel | `emission/emit.py` 12g → ~22; `spell_and_emit` 11 → ~19/30 (helper `emission/emit_struck.py` ~15 if needed); `surface/surface_types.py` 12 (re-export `StruckRaw`) | fixture 3 except the refusal; Q1 identical (no caller passes `struck`) |
-| **3** | Every reader through the seam | `driver_pipeline.py` 78 → 79/80 (`_gate_and_score` 18 → 19); `driver.py` (g); `driver_outputs.py` 76 → 77/80; new `output/struck_sidecar.py` ~25; `checker/piece_checker.py` (g; `check_piece` 28 → 29/30); `tracer_plan_lines.py` 31 (in place); `tools/compose_run.py` 78/80 (in place); `output/engrave.py` (24/30 in place); `driver_sidecar.py` 63 → ~67; new `humanisation/struck_events.py` ~15; `humanisation/engine.py` (g); `exordium/exordium_played_length.py` 53 → ~57 (`_apply_played_length` 19 → ~23); `tools/check_piece_cli.py` (g); `assembly/section_join.py` 48 → ~56 (`join_struck`); `tools/capriccio_fugue.py`; publisher bundle; `tools/q1_diff.py` suffix; `tools/probe_notes_moved.py` (opt-out); `theory/harmony_realise.py` 47 → 48 | fixtures 5 (parity), 9, 11, 12; Q1 identical |
+| **3** | Every reader through the seam | `driver_pipeline.py` 78 → 79/80 (`_gate_and_score` 18 → 19); `driver.py` (g); `driver_outputs.py` 76 → 77/80; new `output/struck_sidecar.py` ~25; `checker/piece_checker.py` (g; `check_piece` 28 → 29/30); `tracer_plan_lines.py` 31 (in place); `tools/compose_run.py` 78/80 (in place); `output/engrave.py` (24/30 in place); `driver_sidecar.py` 63 → ~67; new `humanisation/struck_events.py` ~15; `humanisation/engine.py` (g); `exordium/exordium_played_length.py` 53 → ~57 (`_apply_played_length` 19 → ~23); `tools/check_piece_cli.py` (g); `assembly/section_join.py` 48 → ~56 (`join_struck`); `tools/capriccio_fugue.py`; publisher bundle; `tools/q1_diff.py` suffix; `tools/research/probe_notes_moved.py` (opt-out); `theory/harmony_realise.py` 47 → 48 | fixtures 5 (parity), 9, 11, 12; Q1 identical |
 | **4** | **Migration and L017 enforcement** | `realizer/realize_support.py` 52 → ~54 (`realize_support` 21 → 23); `realize_chordal.py` 14 → ~16; `realize_sweep.py` 47 and `realize_sequence.py` 14 return `SpanRaw` (+1 each); `composition_model/sectional.py` 37 → 38 (`render_model_body` 9 → 10); `episode/render_finalise.py` 33 → 34; `theory/voice_line.py` 21 → ~19 (refusal); refusal in `emit_struck`; rewritten tests | fixtures 3 (refusal and the toccata repro), 4; Q1: chordless identical; duetto and toccata per S8, **with every moved note attributed** |
 | **5** | Shared engraving fixes | `output/ly_note_tokens.py` 36 → ~39 (`note_token` 16 → ~19); `ly_voice.py` 73/80 (in place); `stem_assign.py` 54 → ~60; new `output/staff_chord_unit.py` ~12; `staff_layout.py` 50 → 51 (`resolve_layout` 19 → 20); `cross_staff.py` 21 → 22 | fixture 10; engrave one toccata and one duetto piece (layout check passes) |
 | **6** | Checker sonority and the per-hand reading | new `checker/piece_checker_sonority.py` ~25; `piece_checker_geometry.py` 10 → 12; `piece_checker_chromatic.py` 58 → ~64; `piece_checker_struck_second.py` 29 → ~37 (`_pair_faults` 14 → ~18); `piece_checker_crossing.py` 36 → ~38; new `playability/playability_part_hand.py` ~20; `piece_checker_hand_reach.py` 6 → 8; `common/range_guard.py` +1; `driver_capability.py` 53 (in place, `monophonic`) | fixtures 5-6; Q1: chordless identical; duetto and toccata reports only (predicted: duetto `hand_reach` for the tenths, no new ERROR) |
-| **7** | The span ruling | `data/instruments/harpsichord.yaml`; `tools/census_nvoice_seats_test.py:164` | as the operator scopes it (question 1); Q1 toccata moves attributed to `bass_window` |
-| **8** | Mining | `tools/mine_keyboard_texture.py` 47 → ~52 (`_staff_bars` 8 → projection); new `analysis/keyboard_struck.py` ~60 and `analysis/keyboard_struck_table.py` ~50; `data/mined/scarlatti_binary/struck_plan.yaml` | re-mine: `figure_plan.yaml` **byte-identical**; the table reproduces S1.3's numbers |
+| **7** | The span ruling | `data/instruments/harpsichord.yaml`; `tools/research/census_nvoice_seats_test.py:164` | as the operator scopes it (question 1); Q1 toccata moves attributed to `bass_window` |
+| **8** | Mining | `tools/research/mine_keyboard_texture.py` 47 → ~52 (`_staff_bars` 8 → projection); new `analysis/keyboard_struck.py` ~60 and `analysis/keyboard_struck_table.py` ~50; `data/mined/scarlatti_binary/struck_plan.yaml` | re-mine: `figure_plan.yaml` **byte-identical**; the table reproduces S1.3's numbers |
 | **9** | The plan | new `planner/struck_plan_load.py` ~55 and `planner/struck_plan.py` ~60; `common/domain_figure_plan.py` 22 → ~30 (`__post_init__` 13 → ~18); `planner/figure_plan.py` 48 → ~50 (`draw_figure_plan` 23 → 24, `figure_plan_for_piece` 2 → 3); `composition_model/periodic.py` (g, passes the tracer) | fixture 7; existing `figure_plan_test` and `surface_figure_test` (lines unchanged) |
 | **10** | Render | new `surface/surface_struck.py` ~40, `surface/struck_candidates.py` ~50, `surface/struck_dp.py` ~45; `common/domain_surface.py` 11 → 12; `surface/surface_recipe.py` 12 (reads `fields()`); `surface/surface_render.py` 29 → ~32 (`render_surface` 20 → ~23); `data/genres/scarlatti.yaml` | fixture 8 |
 | **11** | The four composes, once | -- | S12 prediction; Bob C/1 and Am/2; log; ask to commit |

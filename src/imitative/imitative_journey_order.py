@@ -5,7 +5,7 @@
 it by dwell rank, so an area could follow one Bach never leaves for it -- iii -> v, V -> IV, V -> VI: Bob's "the key
 change at bars 19-20 with no pivot" (S20). For the woven genres (a three-line frame) the set is ordered instead by the
 transitions Bach takes between consecutive key areas (`data/mined/woven/journey_transitions.yaml`,
-`tools/mine_journey_transitions.py`): the dwell order stands wherever its chain -- the exposition's last area, the
+`tools/research/mine_journey_transitions.py`): the dwell order stands wherever its chain -- the exposition's last area, the
 development, the closing tonic -- is attested end to end (the route the draw always made, unchanged); otherwise the
 order whose chain has the largest product of attested counts, ties to the dwell order; a set no order of which is
 attested end to end is not a route. Additive: only a route Bach never takes is reordered or dropped. Consecutive repeats are one area (the itinerary is
@@ -29,7 +29,7 @@ Transitions = dict[str, dict[str, int]]
 def load_transitions(path: Path) -> dict[str, Transitions]:
     """`{home mode -> {from -> {to -> count}}}` from the mined artefact; untrusted, every fault thrown with the regen
     command."""
-    assert path.exists(), f"{path} not found -- run tools/mine_journey_transitions.py --db <main>/corpus/canonical.db"
+    assert path.exists(), f"{path} not found -- run tools/research/mine_journey_transitions.py --db <main>/corpus/canonical.db"
     data: object = read_yaml(path)
     assert isinstance(data, dict) and data.get("schema") == _SCHEMA, f"{path}: schema must be {_SCHEMA}"
     raw: object = data.get("transitions")

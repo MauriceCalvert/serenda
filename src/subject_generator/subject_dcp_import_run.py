@@ -1,4 +1,4 @@
-"""The .mid subject import, end to end (tools/dcp_subject_import.py's orchestration, A008 shell).
+"""The .mid subject import, end to end (tools/dcp/dcp_subject_import.py's orchestration, A008 shell).
 
 Read the operator's line -> freeze it as a product-A subject -> solve or construct its
 countersubjects over every skeleton its close admits -> rank them -> merge into the imported

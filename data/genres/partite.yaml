@@ -1,5 +1,5 @@
 # The PARTITE (docs/Tier3_Design/partite_genre.md; Bach's own title, "Partite diverse"): a GIVEN tune -- any
-# monophonic tune the operator imports (tools/dcp_subject_import.py, then `--invertible false --level semiquaver`
+# monophonic tune the operator imports (tools/dcp/dcp_subject_import.py, then `--invertible false --level semiquaver`
 # for its certified running lines) -- stated whole once per variation in one key, each variation a different
 # setting: the tune's side, the line's speed, the harmonisation, and on the last the tune itself ornamented.
 # His shape answers 2026-10-05: partita, ornamented/florid, any tune. "Loosen up, it's a party trick."

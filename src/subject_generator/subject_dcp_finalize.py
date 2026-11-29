@@ -112,7 +112,7 @@ def _prize_rank(*, row: dict, listed_at: dict[tuple, int], listed: int) -> int:
         f"prize row (seed {row.get('seed')}) is neither listed in the subjects span nor named, so "
         f"its rank (its name's NN) is not in this manifest: under the quality-first order a grail's "
         f"place in the prize span is not its rank. The manifest predates the sweep rewrite that "
-        f"names every row by its rank -- re-run the sweep (tools/dcp_subject_search.py), whose "
+        f"names every row by its rank -- re-run the sweep (tools/dcp/dcp_subject_search.py), whose "
         f"killed-run record then names every row"
     )
     rank: int = stem_rank(stem)

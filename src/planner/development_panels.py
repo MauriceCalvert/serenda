@@ -11,7 +11,7 @@ conditioned, never clamped. `D.solo` {1: 6, 2: 3} therefore always draws 2, and 
 at 17:2:2.
 
 The histogram is `data/mined/<slice>/panel_layout.yaml`'s `span_runs`
-(`tools/mine_panel_layout.py`). Its `median_low` IS the grammar's `span_bars` -- the two artefacts
+(`tools/research/mine_panel_layout.py`). Its `median_low` IS the grammar's `span_bars` -- the two artefacts
 describe one population, so the loader refuses any device where they disagree, and neither is then
 trusted. The same file carries the two caps the spread reads (`development_spread`): `area_max`,
 the most sequences Bach puts in one interior held key area (fact 2: 0 of 174 hold three), and
@@ -67,7 +67,7 @@ def _read(*, slice_name: str, path: Path | None) -> PanelCorpus:
     where: Path = path if path is not None else _MINED / slice_name / _TABLE
     assert where.is_file(), (
         f"missing {where}: the development draws its panel spans and its key-area caps from it -- "
-        f"run `tools/mine_panel_layout.py --db <canonical.db> --slice {slice_name}`")
+        f"run `tools/research/mine_panel_layout.py --db <canonical.db> --slice {slice_name}`")
     doc: object = yaml.safe_load(where.read_text(encoding="utf-8"))
     assert isinstance(doc, dict) and isinstance(doc.get("span_runs"), dict), (
         f"{where} must carry a `span_runs:` mapping -- re-mine the slice")
@@ -102,7 +102,7 @@ def load_panel_corpus(
     absent: set[str] = walked - set(corpus.span_runs)
     assert not absent, (
         f"the {grammar.type_name} grammar walks {sorted(absent)} and the {slice_name} panel "
-        f"layout carries no span histogram for them -- re-mine with `tools/mine_panel_layout.py "
+        f"layout carries no span histogram for them -- re-mine with `tools/research/mine_panel_layout.py "
         f"--slice {slice_name}`; a panel never borrows another device's span")
     for device, runs in sorted(corpus.span_runs.items()):
         median: int = statistics.median_low(Counter(runs).elements())

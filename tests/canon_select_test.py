@@ -1,6 +1,6 @@
 """Draw-time selection (canon.canon_select): the corpus bands a drawn canon subject is ranked by.
 
-Every band here is MINED (data/mined/_corpus/canon_register.yaml, tools/mine_canon_register.py),
+Every band here is MINED (data/mined/_corpus/canon_register.yaml, tools/research/mine_canon_register.py),
 so these fixtures pin the BEHAVIOUR of the criterion, never the numbers: each one builds its own
 `RegisterBands` rather than reading the file, and the two that do read it assert only that it
 parses and that a malformed one is refused. Falsifiable: every predicate ships the input it must

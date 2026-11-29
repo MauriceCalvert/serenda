@@ -1,5 +1,5 @@
 """Loader for the mined SWELL CO-RUN grammar (stage A3b.0's artefact, `data/mined/<schedule_type>/swell_corun.yaml`,
-written by `tools/mine_swell_corun.py`, whose docstring holds the rules; `output/nvoice_parts/a3b/design.md` S6.1).
+written by `tools/research/mine_swell_corun.py`, whose docstring holds the rules; `output/nvoice_parts/a3b/design.md` S6.1).
 
 Per swell member of the break grammar: its MECHANISM (`co_run`, `figure_fill`, `ornament`) and, for a co-run, its bar
 classes (B both run, F the figure runs, C the second runs), the RELATION of the second's travel to the figure's
@@ -43,7 +43,7 @@ class SwellCorunGrammar:
     def member(self, work: str) -> SwellMember:
         assert work in self.members, (
             f"the drawn swell member {work!r} has no row in {_FILE} (rows: {sorted(self.members)}); re-run "
-            f"tools/mine_swell_corun.py over the break grammar's swell members")
+            f"tools/research/mine_swell_corun.py over the break grammar's swell members")
         return self.members[work]
 
 
@@ -58,7 +58,7 @@ def load_swell_corun(path: Path | None) -> SwellCorunGrammar:
     assert path is not None, f"a realised or co-run-read swell needs its slice's {_FILE}; this slice ships none"
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(raw, dict) and raw.get("schema") == _SCHEMA and isinstance(raw.get("members"), dict), (
-        f"{path}: not a {_SCHEMA} file with a `members` map; regenerate it with tools/mine_swell_corun.py")
+        f"{path}: not a {_SCHEMA} file with a `members` map; regenerate it with tools/research/mine_swell_corun.py")
     return SwellCorunGrammar(members={work: _member(work=work, row=row, path=path)
                                       for work, row in raw["members"].items()})
 
@@ -77,6 +77,6 @@ def _member(*, work: str, row: object, path: Path) -> SwellMember:
         f"{row.get('relation')!r}, {row.get('sign')!r})")
     assert row.get("second_shape") in CORUN_DERIVATIONS, (
         f"{tag}: a co-run needs its second's shape, one of {CORUN_DERIVATIONS} (got {row.get('second_shape')!r}); "
-        f"re-run tools/mine_swell_corun.py (A3b.3 added the field)")
+        f"re-run tools/research/mine_swell_corun.py (A3b.3 added the field)")
     return SwellMember(work=work, mechanism=MECHANISM_CO_RUN, bar_classes=tuple(classes),
                        relation=_RELATIONS[row["relation"]], sign=row["sign"], shape=row["second_shape"])

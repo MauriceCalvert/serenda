@@ -6,7 +6,7 @@ occasion:            invention
 # retired -- docs/Tier3_Design/subject_generator_retirement.md). The library is indexed by
 # FRAME, so metre + subject_length_bars + harmonic_rhythm + invertible below MUST name a promoted
 # frame. Two-voice and three-line complexes use separate committed frames.
-# sweeping (tools/dcp_subject_search.py) and promoting (tools/dcp_promote_subjects.py). The
+# sweeping (tools/dcp/dcp_subject_search.py) and promoting (tools/dcp/dcp_promote_subjects.py). The
 # occasion's default_idiom: dialogue is inherited here (imitative admits it), so no explicit
 # idiom key.
 form:                imitative
@@ -101,7 +101,7 @@ answer_interval:     8
 
 # The development key journey is NO LONGER a hardcoded list. It is a dwell-weighted draw from
 # the corpus-mined per-mode key-area alphabet (data/mined/inventions/invention_journey.yaml,
-# from tools/mine_invention_journey.py), composed and mode-balance-guarded in
+# from tools/research/mine_invention_journey.py), composed and mode-balance-guarded in
 # imitative.imitative_journey.draw_route. The retired lists ([V, vi, ii] major, [III, v, iv]
 # minor) mis-served the corpus: minor's iv appeared in 1 of 15 movements while the natural bVII
 # (VII, 31 bars) was omitted and the relative major III (22 bars) was a seed-lottery; major

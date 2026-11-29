@@ -1,13 +1,13 @@
 # PRE-REGISTRATION: figure memory M1.0 (docs/Tier3_Design/figure_memory.md sec 2.1), fixed BEFORE the corpus is read.
 #
-# `tools/mine_figure_memory.py` reads this file FIRST and WHOLE through `tools/figure_memory_registration.py`
+# `tools/research/mine_figure_memory.py` reads this file FIRST and WHOLE through `tools/research/figure_memory_registration.py`
 # (`nvoice_preregistration`'s exact-key reader): a missing or unknown key, a wrong type, a population
 # populations.yaml does not declare, or a refusal the reader does not implement stops the run before
 # canonical.db is opened. NOTHING BUT THE DESIGN EDITS THIS FILE, and its sha256 (as git stores it) is pinned
 # in provenance.json.
 #
 # What is here:
-#   * `refusals`: per population READING, what the shared reader (`tools/figure_memory_corpus.py`) refuses and
+#   * `refusals`: per population READING, what the shared reader (`tools/research/figure_memory_corpus.py`) refuses and
 #     COUNTS -- `metre_change` (a tMovementMetre row) and `double_stop` (an actuator striking more than one note
 #     at one onset). Every population an item reads is named here, and every name here is read by an item.
 #   * per item: the populations it reads, BY ROLE, and the design's registered CHOICES -- F1's carry-regime
@@ -428,7 +428,7 @@ items:
   f7_echo:
     populations: {read: prel2fig}
     ruler:
-      source: tools/nvoice_parts_lead.handoff_marks (owner changes from texture_2v's runner states, 129 at clock.yaml:14-15)
+      source: tools/research/nvoice_parts_lead.handoff_marks (owner changes from texture_2v's runner states, 129 at clock.yaml:14-15)
       echo_intervals: 4
       semitone_exact: true
     prior:

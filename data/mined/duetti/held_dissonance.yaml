@@ -6,7 +6,7 @@
 # the next strong beat; `delays`: beat to step, in whole notes)?
 # Census: src/analysis/harmony/held_dissonance.py. For W7 (the suspension rule).
 # Regenerable:
-#   python tools/mine_held_dissonance.py --db <canonical.db> --slice duetti
+#   python tools/research/mine_held_dissonance.py --db <canonical.db> --slice duetti
 corpus:
   schema:      canonical
   db_label:    canonical.db

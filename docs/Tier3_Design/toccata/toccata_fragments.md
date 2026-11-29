@@ -33,8 +33,8 @@ sections and Adagios (S6). Inside a restatement the rhythm is fixed and the pitc
 (S6.4). Point-set pattern discovery over every voice finds exactly the operator's two ideas in 911 and, in every
 fugue, the subject and (where there is one) the countersubject as the primary patterns (S7.2).
 
-Tools: `tools/toccata_fragments.py` finds exact repeats (`--bwv`, `--match generic|semitone`, `--dump BAR_LO
-BAR_HI`); `tools/toccata_ideas.py` traces named ideas approximately and prints a weave map (`--bwv`, `--ordinal`,
+Tools: `tools/research/toccata_fragments.py` finds exact repeats (`--bwv`, `--match generic|semitone`, `--dump BAR_LO
+BAR_HI`); `tools/research/toccata_ideas.py` traces named ideas approximately and prints a weave map (`--bwv`, `--ordinal`,
 `--idea LETTER LINE START END`, `--last-bar`). Every number below is their output; the full tables are regenerable
 and not kept.
 
@@ -84,7 +84,7 @@ weaving of those 2 ideas."* Read off the first voice alone, bars 1-5 (`--dump 1 
 The answer enters at 6.2.5 in the top line as C B♭ G A B♭ D: tonal (the head's G is answered by C), so `generic`
 matching finds it where `semitone` does not. The countersubject opens with one half-bar cell sequenced down by step.
 
-`tools/toccata_ideas.py` slides the two ideas as templates over both outer lines and grades every hit EXACT
+`tools/research/toccata_ideas.py` slides the two ideas as templates over both outer lines and grades every hit EXACT
 (rhythm and step classes equal), VARIANT (rhythm at least 85% equal, step classes at least 60%) or RHYTHMIC (rhythm
 alone), printing a bar-by-bar weave map:
 
@@ -284,7 +284,7 @@ trust there.
    cell recurs seven times at 96% and the leap `-W -S -S +W` twelve times at 100%. 911 is the third: its 16th
    companion returns with the subject three times at 78%. In 910/2, 913/2 and 916/3 the countersubject is not
    kept (1-7 exact returns); there the weave is the subject against free running lines built from scale cells.
-   **Corrected 2026-10-08** (`tools/toccata_countersubject.py`, every middle entry's companion graded;
+   **Corrected 2026-10-08** (`tools/research/toccata_countersubject.py`, every middle entry's companion graded;
    toccata_implement.md S4c): LOCKED in 4 (913/4, 915/2, and 910/2 and 915/3 pitch-varied: 910/2 keeps its falling
    16th pairs at b18, 22, 27, 48, 53), NOT KEPT in 5 (910/3, 911/2, 913/2, 914/4, 916/3). 911's operator-cut C never
    returns against a middle entry: what returns is a NEW 16th companion (the 78% run above).
@@ -311,7 +311,7 @@ spell them. The cuts in S6.2 are a first reading, to be corrected by ear.
 ### 6.4 What varies on restatement: the pitches, not the rhythm
 
 The operator, 2026-10-08: *"i get the impression that the pitches can vary but the rhythm can't"*. Measured
-(`tools/toccata_variation.py`) symmetrically: for every idea of S6.2, every outer-line window that resembles it
+(`tools/research/toccata_variation.py`) symmetrically: for every idea of S6.2, every outer-line window that resembles it
 (mean of rhythm share and step-class share at least 0.75, neither below 0.5), the best kept where they overlap, is
 IDENTICAL, PITCH-VARIED (rhythm equal, pitch not), RHYTHM-VARIED or BOTH-VARIED. Pooled over the ideas whose rhythm
 holds two values or more (an idea in even notes matches any run on rhythm alone, so it is left out of the pool):
@@ -337,14 +337,14 @@ measured here -- and with it retrieve 85% of the subject occurrences of WTC I wi
 episode paper (*Detecting Episodes with Harmonic Sequences for Fugue Analysis*, ISMIR 2012) uses the same length rule
 with up/down interval classes for sequences.
 
-These counts are mined into `data/mined/toccata/fugue_ideas.yaml` (`variation`) by `tools/mine_toccata_ideas.py`,
+These counts are mined into `data/mined/toccata/fugue_ideas.yaml` (`variation`) by `tools/research/mine_toccata_ideas.py`,
 and the variation operator (`src/paired_ideas/paired_vary.py`, `toccata_subject.md`) draws from them.
 
 ## 7. Three papers applied (the operator supplied them, 2026-10-08)
 
 ### 7.1 Where the subject ends (Giraud, Groult & Levé, CMMR 2012)
 
-`tools/toccata_subject_ends.py` runs their subject-end search on our two outer lines: the first voice sounds alone
+`tools/research/toccata_subject_ends.py` runs their subject-end search on our two outer lines: the first voice sounds alone
 until the lines first differ (the second entry); candidate subjects end 8 notes before to 6 after it; each is matched
 over both lines by substitution only, strict lengths except the first and last note, intervals within a semitone
 similar, threshold 0.9 z - 3 (z the first voice's notes up to the entry); the candidate with the most matched
@@ -370,7 +370,7 @@ Their countersubject cut fails on two lines: after the entry the first voice is 
 
 ### 7.2 Salient repetition with every voice (Forth & Wiggins 2009, SIATEC)
 
-`tools/toccata_siatec.py` treats every note as a point (onset, diatonic pitch), finds every set of points that recurs
+`tools/research/toccata_siatec.py` treats every note as a point (onset, diatonic pitch), finds every set of points that recurs
 under one translation (exact rhythm, diatonic transposition), keeps the compact pieces, and takes their weighted set
 cover (compression ratio times compactness, times the share of points not yet covered), stopping when no pattern
 covers a further 5% (their range is 5-20%). It needs no voices, so inner-voice entries count.
@@ -406,7 +406,7 @@ subject in 8/9 fugues because these subjects are sequences themselves.
 Three studies ran in parallel off the same corpus and the same idea cuts; each is its own file, with its tool, its
 per-fugue tables and its limits. Their verdicts and rules, in brief:
 
-### 8.1 Key journeys (`toccata_keys.md`, `tools/toccata_keys.py`)
+### 8.1 Key journeys (`toccata_keys.md`, `tools/research/toccata_keys.py`)
 
 - **The order is fixed and the radius small.** Every fugue opens on the tonic (9/9) and alternates tonic and
   dominant through the exposition (9/9); the relative key is the first station off that axis (8/9); the flat side
@@ -421,7 +421,7 @@ per-fugue tables and its limits. Their verdicts and rules, in brief:
   had forced its opening key area to the catalogue key. toccata.md S2.2 rule 5 is corrected accordingly.
 - **The free sections stay within one fifth of home (11/11); the Adagios go further in less time.**
 
-### 8.2 How, why and when chords are struck (`toccata_chords.md`, `tools/toccata_chords.py`)
+### 8.2 How, why and when chords are struck (`toccata_chords.md`, `tools/research/toccata_chords.py`)
 
 A struck chord is three or more attacks at one onset across all parts, a rolled chord (onsets 20 ticks apart, every
 note still sounding) counting once.
@@ -437,7 +437,7 @@ note still sounding) counting once.
   arpeggios and strikes 4; the work's last chord is spread in 3/6. The root is doubled first; where an octave gap
   splits a chord, the bass stands alone under the rest.
 
-### 8.3 The filler (`toccata_filler.md`, `tools/toccata_filler.py`)
+### 8.3 The filler (`toccata_filler.md`, `tools/research/toccata_filler.py`)
 
 Everything in the outer lines of a fugue that is not S or C (or their variants, or 911's M, 914's B, 915/3's T).
 
@@ -457,7 +457,7 @@ Everything in the outer lines of a fugue that is not S or C (or their variants, 
 
 Asked for on 2026-10-08: *"a subject+cs generator for this specific case"* and *"a function that can generate
 variations on the subject/cs"*. Built in `src/paired_ideas/` (named for the technique, M009), additive, reading only
-`data/mined/toccata/fugue_ideas.yaml` (mined by `tools/mine_toccata_ideas.py` from S6.2's cuts and S6.4's counts,
+`data/mined/toccata/fugue_ideas.yaml` (mined by `tools/research/mine_toccata_ideas.py` from S6.2's cuts and S6.4's counts,
 each fugue read in its own key), never a Bach piece (R10).
 
 - **The line (911's case):** a head drawn on a mined head's rhythm, its intervals drawn by what they join (a short
@@ -552,21 +552,21 @@ He pointed to it on 2026-10-08. What it is, and what of it serves here:
 
 All run with the checkout's `.venv\Scripts\python.exe` and read `D:\projects\serenda\corpus\canonical.db` read-only.
 All but `toccata_subject_ends` and the two writers also read one of OUR 4/4 `.note` files with the same eyes
-(`--note`, or `ours` in `toccata_keys` and `toccata_chords`; `tools/note_movement.py`, `tools/note_plan.py`;
+(`--note`, or `ours` in `toccata_keys` and `toccata_chords`; `tools/research/note_movement.py`, `tools/research/note_plan.py`;
 `toccata_implement.md` S1).
 
 | tool | what it prints | the command |
 |---|---|---|
-| `tools/toccata_fragments.py` | exact repeated fragments of both outer lines, per movement; or the lines over a bar range | `--bwv 911 [--match generic\|semitone] [--dump 1 6]` |
-| `tools/toccata_ideas.py` | named ideas traced approximately, graded hits, the weave map | `--bwv 911 --ordinal 2 --idea S TOP 1.2.5 2.1.5 --idea C TOP 4.1 5.4.75 [--last-bar N]` |
-| `tools/toccata_variation.py` | what varies on restatement, per idea and pooled | `[--fugue 911/2 ...]` |
-| `tools/toccata_subject_ends.py` | the CMMR 2012 subject and countersubject ends | `[--fugue ...]` |
-| `tools/toccata_siatec.py` | the SIATEC set cover over every voice | `[--fugue ...] [--cover-min 0.05] [--pitch diatonic\|semitone]` (minutes per fugue) |
-| `tools/toccata_keys.py` | the key journeys | `journey\|fugues\|entries\|moves\|summary` |
-| `tools/toccata_chords.py` | the struck chords | `summary\|fugue\|strikes --section 913/3` |
-| `tools/toccata_filler.py` | the filler, its labels and the episode detector | (about two minutes for all nine) |
-| `tools/mine_toccata_ideas.py` | writes `data/mined/toccata/fugue_ideas.yaml`, the composer's rules | `[--out ...]` |
-| `tools/toccata_countersubject.py` | each fugue's countersubject against its middle entries: LOCKED or NOT KEPT | `[--db ...]` |
-| `tools/toccata_links.py` | how sequence chains restate, vary and break; whole sequences returning; writes `data/mined/toccata/sequence_links.yaml` | `[--chains] [--out ...]` |
-| `tools/toccata_entry_pairs.py` | middle entries followed at once by an entry in the same key | `[--db ...]` |
+| `tools/research/toccata_fragments.py` | exact repeated fragments of both outer lines, per movement; or the lines over a bar range | `--bwv 911 [--match generic\|semitone] [--dump 1 6]` |
+| `tools/research/toccata_ideas.py` | named ideas traced approximately, graded hits, the weave map | `--bwv 911 --ordinal 2 --idea S TOP 1.2.5 2.1.5 --idea C TOP 4.1 5.4.75 [--last-bar N]` |
+| `tools/research/toccata_variation.py` | what varies on restatement, per idea and pooled | `[--fugue 911/2 ...]` |
+| `tools/research/toccata_subject_ends.py` | the CMMR 2012 subject and countersubject ends | `[--fugue ...]` |
+| `tools/research/toccata_siatec.py` | the SIATEC set cover over every voice | `[--fugue ...] [--cover-min 0.05] [--pitch diatonic\|semitone]` (minutes per fugue) |
+| `tools/research/toccata_keys.py` | the key journeys | `journey\|fugues\|entries\|moves\|summary` |
+| `tools/research/toccata_chords.py` | the struck chords | `summary\|fugue\|strikes --section 913/3` |
+| `tools/research/toccata_filler.py` | the filler, its labels and the episode detector | (about two minutes for all nine) |
+| `tools/research/mine_toccata_ideas.py` | writes `data/mined/toccata/fugue_ideas.yaml`, the composer's rules | `[--out ...]` |
+| `tools/research/toccata_countersubject.py` | each fugue's countersubject against its middle entries: LOCKED or NOT KEPT | `[--db ...]` |
+| `tools/research/toccata_links.py` | how sequence chains restate, vary and break; whole sequences returning; writes `data/mined/toccata/sequence_links.yaml` | `[--chains] [--out ...]` |
+| `tools/research/toccata_entry_pairs.py` | middle entries followed at once by an entry in the same key | `[--db ...]` |
 | `tools/paired_ideas_demo.py` | composes subject + countersubject lines and their variations to `.mid`/`.note` | `--key Cm --seeds 1 2 3 [--variations 3]` |

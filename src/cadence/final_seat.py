@@ -47,7 +47,7 @@ Compass = tuple[int, int]
 
 # How far under the BODY's own floor a close may still speak (#0417). Bach's two-voice close sits
 # a median ONE SEMITONE ABOVE the floor its body held, goes under it at all in 10 movements of 82,
-# and then by at most this many semitones (`tools/probe_close_floor.py`, n=82). So the floor is a
+# and then by at most this many semitones (`tools/research/probe_close_floor.py`, n=82). So the floor is a
 # WINDOW bound and never a target: a close already inside it is not moved, and the register
 # handover's gather target still chooses where inside it the gesture sits.
 _CLOSE_UNDER_FLOOR_MAX: int = 7

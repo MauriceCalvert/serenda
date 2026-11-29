@@ -1,6 +1,6 @@
 """Promote a certified DCP search manifest into the committed subject library.
 
-The sweep (tools/dcp_subject_search.py) certifies its survivors and writes a
+The sweep (tools/dcp/dcp_subject_search.py) certifies its survivors and writes a
 manifest plus the per-subject demonstration files. Promotion copies that manifest
 VERBATIM into the committed, versioned store `data/counterpoint/subjects/<frame>/`,
 beside a `provenance.json` and the per-subject demos (.mid/.note/.pdf/.yaml),
@@ -99,7 +99,7 @@ def _refuse_unfinalized(*, src: Path, manifest: dict) -> None:
     assert not unstamped, (
         f"{src} has {len(unstamped)} of {len(prizes)} prize row(s) with an empty stem -- an "
         f"un-finalized or partly-finalized sweep. Render the prize demos and stamp their "
-        f"stems first (tools/dcp_finalize_manifest.py <sweep-dir>), then promote."
+        f"stems first (tools/dcp/dcp_finalize_manifest.py <sweep-dir>), then promote."
     )
     missing: list = [
         p["stem"] for p in prizes if not (src.parent / f"{p['stem']}.mid").is_file()
@@ -107,14 +107,14 @@ def _refuse_unfinalized(*, src: Path, manifest: dict) -> None:
     assert not missing, (
         f"{src} names {len(missing)} prize demo(s) with no `.mid` beside it (e.g. "
         f"{missing[0]}.mid) -- the manifest is divorced from its demos. Re-render them "
-        f"(tools/dcp_finalize_manifest.py <sweep-dir>) before promoting; promotion mirrors "
+        f"(tools/dcp/dcp_finalize_manifest.py <sweep-dir>) before promoting; promotion mirrors "
         f"the demos verbatim and will not fabricate them."
     )
     unnamed: list = [r for r in (manifest.get("subjects") or []) if not r.get("stem")]
     assert not unnamed, (
         f"{src} has {len(unnamed)} subjects row(s) with no stem -- every library row is named "
         f"(operator ruling 2026-09-15) so a piece can say which subject it played and --subject "
-        f"can pin it. Name them (tools/dcp_finalize_manifest.py <sweep-dir>), then promote."
+        f"can pin it. Name them (tools/dcp/dcp_finalize_manifest.py <sweep-dir>), then promote."
     )
 
 

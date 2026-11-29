@@ -21,10 +21,10 @@ be re-proposed).
 `src/common/domain_rhythm_plan.py`, `src/common/constants_planner_axes.py`,
 `workflow/tools/lawcheck/r1_units.py`, `workflow/tools/lawcheck/r1_positions.py`,
 `workflow/tools/lawcheck/r1_rules.py`, `workflow/tools/lawcheck/check_l028.py`,
-`workflow/tools/lawcheck/check_a005.py`, `tools/mine_planner_axes.py`, `tools/mine_close_shape.py`,
+`workflow/tools/lawcheck/check_a005.py`, `tools/mine_planner_axes.py`, `tools/research/mine_close_shape.py`,
 `tools/distribution_check.py`. The full manifest, with every module's contents, is §12.
 
-**Build state of the paths above (checked 2026-09-15).** *In the tree:* `src/close/` (`close_append`, `close_length`, `close_shape`, `close_statistics`); `src/axis_draw/` (`axis_artefact`, `axis_distribution`, `axis_hull`, `axis_quote`, `axis_streams`); `src/planner/body_length.py` (tests are its only importers); `src/common/constants_planner_axes.py`; `workflow/tools/lawcheck/r1_units.py`, `r1_positions.py`, `r1_rules.py`, `check_l028.py`; `tools/mine_close_shape.py`; `data/lawcheck/r1_units.yaml`; `data/grammars/close_shape.yaml`. *Never committed:* `src/close/close_engine.py`, `close_handover.py`, `close_harmony.py`; `src/planner/rhythm_plan.py`, `rhythm_plan_counts.py`; `src/common/domain_rhythm_plan.py`; `workflow/tools/lawcheck/check_a005.py`; `tools/mine_planner_axes.py`; `tools/distribution_check.py`; no `planner_axes.yaml` under `data/mined/` or `data/grammars/planner_axes/`. *Refused 2026-09-15 and deleted or never to be built* (`planner_authority_rejected.md` §9): the per-slice artefact (its mine, file, parser and loader), `axis_resolve`, `axis_walk`, `blend_conditioned`, `close_context`, `rhythm_plan_context`, and all of step 5.
+**Build state of the paths above (checked 2026-09-15).** *In the tree:* `src/close/` (`close_append`, `close_length`, `close_shape`, `close_statistics`); `src/axis_draw/` (`axis_artefact`, `axis_distribution`, `axis_hull`, `axis_quote`, `axis_streams`); `src/planner/body_length.py` (tests are its only importers); `src/common/constants_planner_axes.py`; `workflow/tools/lawcheck/r1_units.py`, `r1_positions.py`, `r1_rules.py`, `check_l028.py`; `tools/research/mine_close_shape.py`; `data/lawcheck/r1_units.yaml`; `data/grammars/close_shape.yaml`. *Never committed:* `src/close/close_engine.py`, `close_handover.py`, `close_harmony.py`; `src/planner/rhythm_plan.py`, `rhythm_plan_counts.py`; `src/common/domain_rhythm_plan.py`; `workflow/tools/lawcheck/check_a005.py`; `tools/mine_planner_axes.py`; `tools/distribution_check.py`; no `planner_axes.yaml` under `data/mined/` or `data/grammars/planner_axes/`. *Refused 2026-09-15 and deleted or never to be built* (`planner_authority_rejected.md` §9): the per-slice artefact (its mine, file, parser and loader), `axis_resolve`, `axis_walk`, `blend_conditioned`, `close_context`, `rhythm_plan_context`, and all of step 5.
 
 **Data:** `data/lawcheck/r1_units.yaml` · `data/grammars/close_shape.yaml` (corpus-wide) ·
 `data/mined/<slice>/planner_axes.yaml` (mine output) · `data/grammars/planner_axes/<slice>.yaml`
@@ -1154,7 +1154,7 @@ rather than present with a distribution nobody should trust — and absent means
 ```yaml
 # data/grammars/genre_length.yaml
 # Per-genre PIECE bar counts from canonical.db. Regenerable:
-#   python tools/mine_genre_length.py
+#   python tools/research/mine_genre_length.py
 # A genre appears here only when at least HULL_MIN_POPULATION movements back it; a genre
 # absent from this file draws from the authored GENRE_BARS_RANGE instead, and that table
 # shrinks as this one grows. Corpus-wide, NOT per slice.
@@ -1538,7 +1538,7 @@ slice's:
 
 **RE-BASED 2026-08-06 onto the mined population (#0283 resolved).** The 752-movement figures this
 table used to carry could not be reproduced by any filter, and `assert population == 752` made that
-permanent. `tools/mine_close_shape.py` now derives the population from an authored, recorded criterion
+permanent. `tools/research/mine_close_shape.py` now derives the population from an authored, recorded criterion
 (`planner_authority_measurements.md` §2), so these values are regenerable rather than remembered.
 
 | assertion | value | was (unreproducible) |
@@ -1583,7 +1583,7 @@ numbers here would fail the assertion on the first load.
 
 ```yaml
 # data/grammars/close_shape.yaml
-# The corpus-wide close. Regenerable: python tools/mine_close_shape.py
+# The corpus-wide close. Regenerable: python tools/research/mine_close_shape.py
 # NOT a slice measurement: 433 movements across 22 genres, and genre barely moves it
 # (medians 1.0 to 3.0). Nothing predicts the length -- total bars rho -0.044, key areas
 # +0.008, density -0.100, note count -0.107 -- and it is NOT a proportion: close-as-share
@@ -3457,7 +3457,7 @@ lag-1 **+0.18** against a shuffled null of **-0.01**, positive in 73.5% of 690 m
 passes and the figure is real. For `lead_class` the answer is unknown, and that is §7.9 item 2.
 
 **`mine_planner_axes.py` emits no close-length figure at all.** The close is corpus-wide and is mined
-by `tools/mine_close_shape.py` into `data/grammars/close_shape.yaml` (§5.3). Stating it here removes the
+by `tools/research/mine_close_shape.py` into `data/grammars/close_shape.yaml` (§5.3). Stating it here removes the
 second reading of where that span comes from.
 
 **Ids are corpus-generation-scoped.** `tMovement` ids are assigned by the build, not catalogue
@@ -3554,8 +3554,8 @@ compose-time directory — `tests/analysis/mining_phases_test.py:167` already te
 needs no edit: `_COMPOSED_GRAMMARS` is `data/grammars` and `_tree_digest` walks it with `rglob`, so a
 new subdirectory is covered the moment it exists.
 
-**A CORPUS-WIDE mine stages too, into `data/mined/_corpus/`.** `tools/mine_genre_length.py` (§4.3b)
-and `tools/mine_close_shape.py` (§5.3) have no slice to key on, and the rule above named only
+**A CORPUS-WIDE mine stages too, into `data/mined/_corpus/`.** `tools/research/mine_genre_length.py` (§4.3b)
+and `tools/research/mine_close_shape.py` (§5.3) have no slice to key on, and the rule above named only
 `<slice>` — read absolutely it forbade them, read loosely it exempted them, and the loose reading is
 the dangerous one. **The staging step's value has nothing to do with slices.** It exists so a human
 decides when a re-mine becomes what composes, and that decision matters MORE for a corpus-wide file,
@@ -4377,7 +4377,7 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | the `r1_units.yaml` patterns | §3.2 | the review-gate half of L028, per E007 |
 | `_CLAMP_CALLS` | `{"min", "max"}` | the one wrapper the tree puts around a c3/c4 denominator (§3.3). Deliberately a named pair, not "any unclassified call": the general form cascades through rules a and d |
 | the `"in_cadence"` multiplier row | all 1.00 | UNMEASURED; baseline by declaration, with its measurement named (§7.9 item 5) |
-| `CLOSE_LEAD_IN_BARS` | 3 | **CLOSED 2026-09-21, #0386 — NOT D018 debt.** It is the REGISTER GATHER window and nothing else: `ClosePlan.lead_in_bars` is gone (always this constant, read by no one), so the only readers are `register_events` A6 and `register_frame_draw`. | the WIDTH of the one measured band, "2-4 bars from the close" (measurements §3, 239 movements / 13,965 two-voice bars, paired: lower ×0.76 p=6e-06, upper ×1.06 p=0.010), with 5-8 bars out non-significant in all three classes. §3's own caveat says the per-movement spread D018 would draw from is UNMEASURED — there is no population. The harmonic quantity that has one is a DIFFERENT quantity: at-home room before the close is median **1** bar and admits 3 bars in 7/77 departing and 16/128 never-left (`tools/probe_close_lead_in.py`) |
+| `CLOSE_LEAD_IN_BARS` | 3 | **CLOSED 2026-09-21, #0386 — NOT D018 debt.** It is the REGISTER GATHER window and nothing else: `ClosePlan.lead_in_bars` is gone (always this constant, read by no one), so the only readers are `register_events` A6 and `register_frame_draw`. | the WIDTH of the one measured band, "2-4 bars from the close" (measurements §3, 239 movements / 13,965 two-voice bars, paired: lower ×0.76 p=6e-06, upper ×1.06 p=0.010), with 5-8 bars out non-significant in all three classes. §3's own caveat says the per-movement spread D018 would draw from is UNMEASURED — there is no population. The harmonic quantity that has one is a DIFFERENT quantity: at-home room before the close is median **1** bar and admits 3 bars in 7/77 departing and 16/128 never-left (`tools/research/probe_close_lead_in.py`) |
 | `CLOSE_TAIL_BARS` | 4 | the 3-bar measured effect band plus the final bar — what the handover must carry for the close to seat against real notes |
 | `RATE_SUM_TOLERANCE` | 1e-9 | floating-point slack on three renormalised floats; not a measurement tolerance |
 | `CONTINUO_SHARE` | 0.25 | **RETIRED 2026-09-15** with the refused rhythm plan. Was **D018 DEBT** — as above, and it has no corpus behind it either. | **no corpus behind it at all.** The two-actuator population the ratios come from excludes continuo by construction. Ear-gate before trusting (§17) |
@@ -4574,7 +4574,7 @@ where.
     what makes this permanent**: `assert population == 752` plus nine statistics to ±0.005 can be
     satisfied only by a mine already tuned to hit 752, so the guard is passable only by
     confirmation-by-construction — the single thing it exists to prevent. *Triage: a finding, its own
-    session, and it blocks `tools/mine_close_shape.py` and therefore all of step 3.* Step 2 is
+    session, and it blocks `tools/research/mine_close_shape.py` and therefore all of step 3.* Step 2 is
     unblocked separately by §4.3 step 2's conditional draw; the criterion must be **authored and
     recorded**, never recovered by searching for a filter that happens to fit.
 20. **"Prelude" names four unrelated things**, and the collision is what makes the above hard to see.

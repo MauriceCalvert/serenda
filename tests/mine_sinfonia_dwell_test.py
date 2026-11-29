@@ -1,4 +1,4 @@
-"""Falsifiable checks for the sinfonia dwell miner (tools/mine_sinfonia_dwell.py, finding #0410).
+"""Falsifiable checks for the sinfonia dwell miner (tools/research/mine_sinfonia_dwell.py, finding #0410).
 
 Pure measurement functions on SYNTHETIC voices with hand-computed expected values -- no DB (the
 corpus run is the tool's own report). The load-bearing reads are what counts as a HOLD (a long inner

@@ -2,7 +2,7 @@
 # query and reader of peer_rhythm.yaml (each file stamps the corpus it was mined from): per movement, the
 # share of its consecutive two-voice bar pairs whose peer attacks the same 16th slots. A piece draws one
 # movement's rate (his Q2 ruling, 2026-10-02: a rhythmic unit per span; peer_rhythm_grammar.md S7).
-# Regenerable: python tools/mine_peer_rhythm.py
+# Regenerable: python tools/research/mine_peer_rhythm.py
 meta:
   corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-29T22:20:21", "inputs@1.1.0@2026-09-29T22:20:21", "load@2.0.0@2026-09-29T22:20:21", "pin@2.0.0@2026-09-29T22:20:21", "quantise@2.0.0@2026-09-29T22:20:21", "select@2.0.0@2026-09-29T22:20:21"]}
   movements: 248

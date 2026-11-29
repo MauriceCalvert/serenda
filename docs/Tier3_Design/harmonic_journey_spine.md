@@ -360,7 +360,7 @@ this is retired — the spine is always-on wherever a journey is mined; §status
 
 Per `banalyser` house pattern (pure core + thin DB reader + counted exclusions + provenance).
 
-**6.1/6.2 DONE** — `tools/mine_prelude_journey.py` → `data/mined/preludes/prelude_journey.yaml`
+**6.1/6.2 DONE** — `tools/research/mine_prelude_journey.py` → `data/mined/preludes/prelude_journey.yaml`
 (96/96 preludes, 0 skipped). The measured alphabet:
 
 - **Bar-proportion per station-type** (fraction of harmonic time; median_low / p10–p90):
@@ -455,7 +455,7 @@ ear-gated texture change merged.
   key, `tonicises`), `Phase` (goal, start_bar, bars), `HarmonicJourney` (home_key, phases), and
   `validate_journey` (non-empty; contiguous gap-free tiling from bar 1; opens and closes on the home
   tonic). 9 tests including the gap/overlap/endpoint rejections.
-- **The journey mine landed (96/96, §6).** `tools/mine_prelude_journey.py` →
+- **The journey mine landed (96/96, §6).** `tools/research/mine_prelude_journey.py` →
   `data/mined/preludes/prelude_journey.yaml`. Fixed a real emitter bug (sharp romans emitted
   unquoted broke the flow-mapping YAML) and re-mined. Loader `src/planner/journey_vocabulary.py`
   (validated, 6 tests).

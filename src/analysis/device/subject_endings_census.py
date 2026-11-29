@@ -2,7 +2,7 @@
 (operator ruling E1, 2026-09-29: the library draws its final degree from Bach's FULL subject endings by opening
 degree, over all seven degrees, so a library subject may end off the final chord). The loader, which serves
 these shares over the degrees its caller admits (the library admits all seven), is counterpoint.subject_endings;
-the miner is tools/mine_subject_openings.py, which writes this census as the
+the miner is tools/research/mine_subject_openings.py, which writes this census as the
 `endings` section of data/mined/_corpus/subject_spin.yaml, beside the spin census of the same subjects.
 
 POPULATION: the spin census's (subject_quality_first.md P4) -- the voice-faithful mine's IMITATED openings,

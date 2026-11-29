@@ -166,7 +166,7 @@ scratchpad but scratch does not survive a fresh session -- re-run the capture (i
   DCP pipeline + untracked `data/counterpoint/subjects/4-4_1bar_bar_3v/` = **183 certified triples**).
   My `from_pair` consumes these. GREEN per its own tests; held awaiting operator read.
 - **`serenda-wt/sinfonia-weave`** = the mined grammar (6 untracked files: `data/mined/sinfonias/
-  weave_grammar.yaml`, `tools/mine_sinfonia_weave.py`, `nvoice_weave_grammar.md`, tests). The
+  weave_grammar.yaml`, `tools/research/mine_sinfonia_weave.py`, `nvoice_weave_grammar.md`, tests). The
   Step-4/5 numbers currently hard-coded in `weave_rest_pass._TARGET_BEATS` / the measure targets come
   from here; landing it lets the realizer read the artifact. 11 tests pass; held.
 - Recommended integration order: sinfonia-weave -> master, then cs2-pipeline -> master, then this

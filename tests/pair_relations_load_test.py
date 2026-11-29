@@ -18,7 +18,7 @@ from common.constants_formation import FORMATIONS_DIR, PAIR_RELATIONS_PATH
 from common.formation_load import load_formation
 from common.pair_relations_load import PairRelations, assert_fusion_coupled, load_pair_relations
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
 from nvoice_formation_load import load_formations  # noqa: E402
 
 _SHIPPED: dict = yaml.safe_load(PAIR_RELATIONS_PATH.read_text(encoding="utf-8"))

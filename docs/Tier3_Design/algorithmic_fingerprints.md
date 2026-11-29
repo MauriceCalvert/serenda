@@ -209,7 +209,7 @@ re-runnable: one command chain plus seven tools.
 the 96 keyboard/lute ones (measured, not inferred: `added` is exactly those six, `dropped` is empty;
 the 97th of the old run was its one unbarrable movement). They are not distinguishable by texture —
 their encodings carry two actuators like the keyboard ones. Consequences: W3's prelude cadence table
-would pool six one-instrument works with 96 keyboard ones, and `tools/mine_cello_prelude_arc.py`
+would pool six one-instrument works with 96 keyboard ones, and `tools/research/mine_cello_prelude_arc.py`
 reads `data/mined/preludes/{break_grammar,prelude_interior_cadence,prelude_journey}.yaml` as its
 **keyboard reference**, which regenerating would put the cello preludes inside their own comparator.
 **So those three files and `register_frame.yaml` were deliberately LEFT on the 2026-08-03 stamp**,
@@ -477,7 +477,7 @@ the record only: W2 stops reading the curve for devices.
 - **Item 9** (the 2-bar frames' stretto gates, per gate) — **ANSWERED by W7 (`6093bbd7f`,
   2026-09-21)**: the zero was `_follower_onsets_aligned`, which refused 88.5 % / 97.2 % of the
   1-bar / 2-bar frames' candidate delays before a vertical was judged (§4 W7, §9);
-  `tools/probe_stretto_gate.py` is the per-pass census. The sweep-side tally of
+  `tools/research/probe_stretto_gate.py` is the per-pass census. The sweep-side tally of
   `fingerprints_w7_subjects.md` §2 is not built.
 - **Item 11** (which seat puts the duetto's bass band at F♯1) — still unanswered (W5 closed without
   it); **ruled MEASURED, §5.1 item 11**: fixed if a defect, closed if it is Bach's.
@@ -1016,7 +1016,7 @@ How the facts were read:
 - **Key areas** come from `tKeyArea`, read HELD. An arrival is the onset of an area of `MODULATE_MIN_BARS` (2) or more bars in a new key. The raw reading is reported beside it.
 - **The reading is coarse.** 38-48 % of raw areas are one bar long.
 - **Every sequence count is a lower bound**, because the detector's floor is 3 bars.
-- **The scratch mine** that measured these reproduces the committed `sequence_spans.yaml` runs and `entry_spacing.yaml` exact gaps with 0 mismatches. It is committed below as `tools/mine_panel_layout.py`, so every number the layout reads can be regenerated.
+- **The scratch mine** that measured these reproduces the committed `sequence_spans.yaml` runs and `entry_spacing.yaml` exact gaps with 0 mismatches. It is committed below as `tools/research/mine_panel_layout.py`, so every number the layout reads can be regenerated.
 
 1. **Bach puts his sequences where the bars are.**
    - Floor-3 run starts by third of the development: 10 / 8 / 7, 6 / 8 / 11, 6 / 10 / 9.
@@ -1149,7 +1149,7 @@ How the facts were read:
 | `common/constants_form.py` | 28/80 | adds `SEED_FORM_SPAN_SALT: int = 479` | 29 |
 | `analysis/device/extract_span_bars.py` | 43/80 | extract `span_runs(*, pieces, members) -> dict[str, dict[int, int]]` (the run histograms `mine` already builds, minus ground and point markers); `mine` takes its medians from it | <= 50 |
 | `analysis/form/panel_layout.py` | new | pure core of the mine (facts 1-3) | <= 80 |
-| `tools/mine_panel_layout.py` | new | the tool | measurement tool, `# lawcheck: M008` opt-out allowed |
+| `tools/research/mine_panel_layout.py` | new | the tool | measurement tool, `# lawcheck: M008` opt-out allowed |
 | `planner/development_panels.py` | new | `PanelCorpus`, `load_panel_corpus`, `draw_panel_bars` | <= 50 |
 | `planner/development_spread.py` | new | `panel_caps`, `apportion`, `slices` | <= 50 |
 | `planner/development_tiler.py` | 64/80 | `lay_out` returns area skeletons plus the fit check; delete `_devices_per_segment`, `_admits`, `_fill`'s equal split; keep `segments_of`, `ground_of` | <= 60 |
@@ -1277,7 +1277,7 @@ What (b), as posed, does not reach:
 - 6 of its 7 link draws were overwritten, not 7 of 8. The one kept, at bar 31, drew the 2-bar floor.
 
 (The file-by-file build plan that transcribes LS2-LS3 is the session's; the evidence scripts
-that produced LS1 and LS6 are committed as `tools/mine_panel_layout.py`.)
+that produced LS1 and LS6 are committed as `tools/research/mine_panel_layout.py`.)
 
 **LS9 · The confirming compose, 2026-09-23 (as built, `s/w1-layout`).**
 - **LS6 confirmed bar for bar on all five cells.** Duetto G/1: `1 2 3 10 14 18 21 25 28 29 30 33 38
@@ -2016,7 +2016,7 @@ piece. So "nothing keeps the gap between the hands steady" asks for something he
 ours is not less steady than his -- while seating the entries from the plan moves p10 and p50
 2 semitones WIDER. The root is that the frame mines the JOINT fact and the DP places each voice
 from its own MARGINAL. W5's remaining work is #0521's and it has a falsifiable target for the
-first time (`tools/probe_hand_gap.py` against the slice's own `gap_q`) -- but **the target does
+first time (`tools/research/probe_hand_gap.py` against the slice's own `gap_q`) -- but **the target does
 not rank the two candidates**: on the two statistics master misses by most, p90 and the spread,
 the plan-seated build is the closer of the two (+1.1 and -0.3 against -1.8 and -1.4). Closing a
 1-2 semitone gap on a mined statistic is "chasing statistics, not nice music", so #0521 is now
@@ -2063,7 +2063,7 @@ CLOSED; W5's ruling 2 is answered by §5.1 item 8.]
 **[2026-09-23: §3, the `D.sequence` panel as a sequence, LANDED ahead of the rest of W6.]** W1's
 residue needs it: a panel that departs on the subject's head (fact 4) is an ostinato until the
 panel steps. The spec's per-statement conversion was refuted, and the unit is the BAR (spec §3.1:
-Bach's line follows its root step per bar, measured by `tools/probe_sequence_line_step.py`). The
+Bach's line follows its root step per bar, measured by `tools/research/probe_sequence_line_step.py`). The
 first compose also exposed a latent double transposition in the episode renderer, now fixed. Blind
 Bob approves the panels that step and refuses the link episodes. What he names inside §3 is the
 next increment, the model repeated as a unit (spec §3.2).
@@ -2151,7 +2151,7 @@ onset lattice at every delay by arithmetic (those five admit 23 of 23). The oper
 2026-09-15 subject rule requires ours to use at least two values before the close, and the
 2-bar frame holds **one two-value row in 500**. Measured on our own rows: 2-value rows get
 36.4 % of their delays past the gate and certify 48 of 112; 3-value rows 5.5 % and 44 of 375.
-Instruments: `tools/probe_stretto_gate.py`, `tools/mine_stretto_alignment.py`,
+Instruments: `tools/research/probe_stretto_gate.py`, `tools/research/mine_stretto_alignment.py`,
 `src/analysis/harmony/stretto_alignment.py`, `data/mined/{inventions,duetti}/stretto_alignment.yaml`.
 
 **Owed next, in order.** (1) A re-sweep and promotion of all six frames -- the manifests record
@@ -2248,7 +2248,7 @@ duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *
   section's seat, which reads the whole line, puts that leader an octave lower: it opens on E4, an
   octave above its follower's E3, where it opened two octaves above). The triple demo keeps the bare statement, because the
   sinfonia composes through the weave, whose stretto carries no tail. The committed library is
-  refreshed in place (`tools\dcp_render_entry.py --committed`): exactly the 2-voice rows with a
+  refreshed in place (`tools\dcp\dcp_render_entry.py --committed`): exactly the 2-voice rows with a
   stretto moved -- 465 demos across the 1-bar, 1-bar line and 2-bar frames -- and nothing else did.
   **Blind Bob on two refreshed demos (2026-09-23) -- the renderer passes, the MATERIAL does not.**
   `prize_Am_15_193`'s direct stretto, tail included, is FIT (*"goes straight on into the tail of the
@@ -2266,7 +2266,7 @@ duetto's and sinfonia's length draw (its series answered by §5.1 item 8), and *
   falls a step to A2 -- at beat 4, three beats later, onto another fourth (D5/A2). The rule never
   asked WHEN. Bach does: of his 111 dissonances held into a strong beat in the two-voice inventions
   and duetti none survives to the next strong beat, and all 53 suspensions resolve before it
-  (`data/mined/{inventions,duetti}/held_dissonance.yaml`, `tools/mine_held_dissonance.py`); 6 of the
+  (`data/mined/{inventions,duetti}/held_dissonance.yaml`, `tools/research/mine_held_dissonance.py`); 6 of the
   53 land on another dissonance, so the destination stays ungated. The solver law, the checker's
   R015 and the stretto certifier's suspension admission now bound a suspension by the next strong
   beat, and R015 judges every strong beat both voices sound -- it read attack offsets only, and the

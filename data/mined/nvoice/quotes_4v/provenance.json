@@ -1,5 +1,5 @@
 {
- "tool": "tools/mine_quote_class.py",
+ "tool": "tools/research/mine_quote_class.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

@@ -26,7 +26,7 @@ S7.2.1); next, phase 2 the woven fugue, subject certificate first (S7.3).
 Follows the out-of-the-rut rulings (CLAUDE.md § *Out of the rut*): every checker WARNING is a cost in a generator's
 search. **First user built (2026-10-07):** the spun solve's weighted sum (`planner/spun_line_weights.py`) -- the unit
 "one warning", a checker-equivalent term at the unit, every other term at Bach's rate against a parallel perfect's
-(`tools/mine_spun_cost_rates.py`), plan facts at the unit's per-move rate. The shared module waits for the second. Which faults are HARD is already one reader, `checker/fault_cost.py`. Each generator still prices its soft
+(`tools/research/mine_spun_cost_rates.py`), plan facts at the unit's per-move rate. The shared module waits for the second. Which faults are HARD is already one reader, `checker/fault_cost.py`. Each generator still prices its soft
 terms in a scale of its own:
 - ~~the spun solve's 65536^k tiers~~ (converted 2026-10-07, above);
 - the weave's rank keys;
@@ -517,7 +517,7 @@ disagree.
   work is closed by operator ruling (2026-09-14) and a refactor of a canon module is exactly the
   out-of-scope diff that ruling forbids. Fold it in whenever a canon session next opens.
 - **`analysis.device.detect_rules._body` duplicates `detect_devices.body_bars`.** The latter was
-  made public for `tools/mine_sequence_spans.py`, which must walk the same bars the DETECT pass
+  made public for `tools/research/mine_sequence_spans.py`, which must walk the same bars the DETECT pass
   walks; `detect_rules` still carries its own copy. One line to repoint, in a session that is
   already touching the detect pass.
 
@@ -598,7 +598,7 @@ class, which did not exist when W7 measured -- 230 lockstep refusals in `4-4_2ba
 self pass alone. Prizes are a conjunction of four capabilities, so they can fall while offsets
 rise; both readings are of the same gate.
 
-**The instrument** is `tools/probe_stretto_gate.py`, verified against the live certifier at 0
+**The instrument** is `tools/research/probe_stretto_gate.py`, verified against the live certifier at 0
 disagreements over ~8k offsets.
 
 **One thing the sweep must ALSO gate on, measured here (#0496).** The prize stratum is
@@ -607,7 +607,7 @@ prizes (30 %)** and on `4-4_1bar_bar_2v_line` **8 of 13 (62 %)** give the episod
 distinct material, against 19 % of the `subjects:` rows -- and it is the self-stretto that
 carries it (36.6 % vs 15.2 % one-material with and without a certified self-delay). A re-sweep
 that raises self-stretto counts 4x without gating on the zone split will make this worse, not
-better. Instrument: `tools/probe_subject_zones.py`. Full analysis in #0496.
+better. Instrument: `tools/research/probe_subject_zones.py`. Full analysis in #0496.
 
 **Re-verified 2026-09-22 over all SIX frames; every number above reproduced, and the target is
 narrower than it was written.** Barrenness is a 1-bar **TWO-VOICE** property, not a 1-bar one:
@@ -636,7 +636,7 @@ Verified directly here before recording.
 (x2) -- all byte-identical at master and none introduced by tonight's work. The night's known
 list of pre-existing violations had four (`canonical_certify.py` M008 116,
 `cadence_planner_octaves.py:135` L029, `entry_planner_octaves.py:139` L025,
-`tools/mine_chord_quality.py` M008 109). These five make it nine hits in five files.
+`tools/research/mine_chord_quality.py` M008 109). These five make it nine hits in five files.
 
 **Why nobody had seen them:** the `pre-commit` hook runs `lawcheck_run.py --new-only`, which
 baselines against HEAD and therefore subtracts every violation already in the branch's history.

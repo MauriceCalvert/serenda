@@ -1,5 +1,5 @@
 # IMPLIED STRANDS inside the single line of Bach's solo-cello preludes (BWV 1007-1012, movement 1): M3.
-# Measured by tools/mine_cello_prelude_strands.py from corpus/canonical.db (never the .note files), on the
+# Measured by tools/research/mine_cello_prelude_strands.py from corpus/canonical.db (never the .note files), on the
 # chord windows of data/mined/cello_preludes/implied_harmony.yaml (M2). Method: the tool docstring.
 # NO VOICE SEPARATION: every figure is a statistic PER WINDOW (lowest sounding pitch = bass, highest = top,
 # the rest = inner); no note carries a voice label here.
@@ -16,7 +16,7 @@
 # `carrying` -- how often a figure window strikes its chord window's bass, and first on slot 0 given it does.
 # BWV 1011 is two parts (intro 4/4 bars 1-26; fugue 3/8 bars 27-223, family: false); BWV 1006/1 (solo
 # violin) is a comparator (family: false). n = 6 preludes: per-prelude values first, never pooled alone.
-# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_strands.py --db <main>\corpus\canonical.db
+# Regenerate: .venv\Scripts\python.exe tools\research\mine_cello_prelude_strands.py --db <main>\corpus\canonical.db
 meta:
   slice:
     catalog: BWV

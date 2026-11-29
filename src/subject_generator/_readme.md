@@ -14,7 +14,7 @@ total length and hands its lines on, unmetered. `subject_dcp_stage_one` shares t
 across frames. `subject_dcp_mapping` assigns frozen lines to compatible frames before the bridge
 tries countersubjects. `subject_dcp_subject_progress` persists each subject and all its certified
 combinations as it completes. `subject_dcp_sweep_records` owns the run plan and progress record.
-The separate `tools/dcp_pack_subjects.py` pass exports a flat library manifest. See
+The separate `tools/dcp/dcp_pack_subjects.py` pass exports a flat library manifest. See
 [the meter-agnostic sweep design](../../docs/Tier3_Design/subject_search_meterless.md).
 
 **Historical DCP bridge and committed-frame tooling**
@@ -98,7 +98,7 @@ The separate `tools/dcp_pack_subjects.py` pass exports a flat library manifest. 
   incremental manifest rewrite of `subject_dcp_run` and `subject_dcp_layered` share, so a killed run's
   record names every row exactly as a completed run would, an unlisted grail included (its rank is
   recorded nowhere else).
-- `subject_dcp_finalize.py` (behind `tools/dcp_finalize_manifest.py`) — completes a killed run's
+- `subject_dcp_finalize.py` (behind `tools/dcp/dcp_finalize_manifest.py`) — completes a killed run's
   manifest in place from the manifest alone, no re-solve: names every row of both spans by its RANK
   in the whole library order (`prize_ranks`: a listed prize takes its ranked copy's position in the
   `subjects:` span, an unlisted one its sweep name's `NN`, which must lie beyond the listed span —
@@ -113,7 +113,7 @@ The separate `tools/dcp_pack_subjects.py` pass exports a flat library manifest. 
 
 A subject the operator wrote is read from a monophonic `.mid` and FROZEN exactly where a composed
 one is, so everything downstream is the sweep's own code, unchanged (operator request 2026-09-19;
-`tools/dcp_subject_import.py`, `data/counterpoint/imported/_readme.md`).
+`tools/dcp/dcp_subject_import.py`, `data/counterpoint/imported/_readme.md`).
 
 - `subject_import_read.py` -- the mido edge: one file -> one monophonic line, refusing a chord, a
   second channel or an unreleased note. `subject_import_grid.py` -- the solver's 1/16 grid and the

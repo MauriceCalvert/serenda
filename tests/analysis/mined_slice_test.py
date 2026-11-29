@@ -1,6 +1,6 @@
 """Falsifiable checks for the staged-slice reader (`analysis.io.mined_slice`).
 
-Extracted from `tools/mine_chord_quality.py` when a second mine needed the same population,
+Extracted from `tools/research/mine_chord_quality.py` when a second mine needed the same population,
 and untested where it came from -- so the rejects are written here for the first time. Each
 is a way a stale or malformed slice could resolve to the wrong music SILENTLY: movement ids
 are assigned by the corpus build, so a slice staged against an earlier generation addresses

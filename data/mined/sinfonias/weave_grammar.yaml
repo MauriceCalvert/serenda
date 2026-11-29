@@ -1,4 +1,4 @@
-# regenerate: .venv\Scripts\python.exe tools\mine_sinfonia_weave.py --db corpus\canonical.db --write
+# regenerate: .venv\Scripts\python.exe tools\research\mine_sinfonia_weave.py --db corpus\canonical.db --write
 # The chop-and-weave grammar of Bach's 15 keyboard Sinfonias (BWV 787-801), for the
 # R5 dep-b weaver. Every number is measured; never yaml.dump. Companion report:
 # docs/Tier3_Design/nvoice_weave_grammar.md. Sibling: nvoice_r3_5_inner_voice_measurement.md.

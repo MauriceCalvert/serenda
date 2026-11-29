@@ -1,5 +1,5 @@
 {
- "tool": "tools/mine_metric_regions.py",
+ "tool": "tools/research/mine_metric_regions.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",
@@ -280,7 +280,7 @@
   "runs and joints": "src/analysis/device/detect_seq_runs.py (sequence_runs at SEQ_MIN_BARS, live)",
   "statement windows": "src/analysis/form/entry_population.py (POPULATION_ROLES, entries_from_rows: exact)",
   "voice of an actuator": "src/analysis/proof/corpus_check.py (voice_of)",
-  "regions, extents, F2, F4": "tools/metric_regions_items.py",
+  "regions, extents, F2, F4": "tools/research/metric_regions_items.py",
   "diatonic position": "src/theory/grid_harmony.py (degree_of_pc, natural_scale_pcs) in the bar's tKeyArea key"
  }
 }

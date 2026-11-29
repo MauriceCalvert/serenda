@@ -248,7 +248,7 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
   moves, or a dissonant leap the stamp's next note leaves by step; never an augmented second, never a
   repeat into an opening that repeats its first note; no parallel perfect into the stamp's opening
   vertical. `join_move` is the classifier the Bach measurement uses too
-  (`tools/mine_entry_seam.py`), so the law and its numbers cannot drift apart. Read by
+  (`tools/research/mine_entry_seam.py`), so the law and its numbers cannot drift apart. Read by
   `episode.render_entry_seam`.
 
 ## Outputs

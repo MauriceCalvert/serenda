@@ -1,4 +1,4 @@
-"""Orchestrator for the DCP subject sweep (tools/dcp_subject_search.py facade).
+"""Orchestrator for the DCP subject sweep (tools/dcp/dcp_subject_search.py facade).
 
 Builds the sweep units (seeds or enumerated skeletons), runs the streaming
 pool with an incremental manifest rewrite (the durable record a killed run keeps),

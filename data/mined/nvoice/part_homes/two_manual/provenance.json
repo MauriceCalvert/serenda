@@ -1,5 +1,5 @@
 {
- "tool": "tools/promote_part_homes.py",
+ "tool": "tools/research/promote_part_homes.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

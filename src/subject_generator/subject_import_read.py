@@ -3,7 +3,7 @@
 """The mido edge for an IMPORTED subject: one `.mid` file -> one monophonic line (A008 shell).
 
 The operator writes a subject in his own notation program and hands the `.mid` to
-tools/dcp_subject_import.py; this module is the only place that reads it. It returns the RAW
+tools/dcp/dcp_subject_import.py; this module is the only place that reads it. It returns the RAW
 line in whole-note units -- pitches, onsets, releases and the file's own metre -- and refuses
 anything that is not a single unaccompanied melody, naming the fix. Nothing is repaired: a
 chord, a second channel, a zero-length note or a missing metre is an operator error, not a

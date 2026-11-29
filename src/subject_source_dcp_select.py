@@ -136,7 +136,7 @@ def _library_rows(*, manifest: dict, manifest_path: Path) -> list[dict]:
             f"row (seed {row.get('seed')}, {row.get('home_mode')}) in {manifest_path} "
             f"carries no stem ({row.get('stem')!r}): the library is the union of the "
             f"prizes and subjects spans and names a row to dedup them. Name the frame's "
-            f"rows with tools/dcp_finalize_manifest.py, then compose again."
+            f"rows with tools/dcp/dcp_finalize_manifest.py, then compose again."
         )
     listed: set[str] = {str(row["stem"]) for row in subjects}
     return subjects + [row for row in prizes if str(row["stem"]) not in listed]
@@ -148,12 +148,12 @@ def _frame_lines(frame: dict, manifest_path: Path) -> int:
     item 124). External data: a header without it, or with a non-integer, is refused naming the fix."""
     assert "voice_count" in frame, (
         f"{manifest_path}: the frame header {frame} states no `voice_count`, the frame's own line count the "
-        f"register-arch draw gate keys on; re-promote the frame (tools/dcp_promote_subjects.py) so its header "
+        f"register-arch draw gate keys on; re-promote the frame (tools/dcp/dcp_promote_subjects.py) so its header "
         f"states it, then compose again.")
     lines: object = frame["voice_count"]
     assert isinstance(lines, int) and not isinstance(lines, bool), (
         f"{manifest_path}: the frame header's `voice_count` must be an integer line count, got {lines!r}; "
-        f"re-promote the frame (tools/dcp_promote_subjects.py)")
+        f"re-promote the frame (tools/dcp/dcp_promote_subjects.py)")
     return lines
 
 

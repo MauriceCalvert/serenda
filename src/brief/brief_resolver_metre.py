@@ -90,7 +90,7 @@ def metre_palette(
         f"no metre this genre can render ({sorted(renderable)}) has a Bach final a {mode} "
         f"{voice_count}-voice piece running at {final_surface} can close on: the close would throw "
         f"(no fallback, L030). Choose another mode or voice count for this genre, or widen its "
-        f"metres or the finals vocabulary (tools/extract_bach_finals.py)."
+        f"metres or the finals vocabulary (tools/research/extract_bach_finals.py)."
     )
     return closable
 
@@ -150,5 +150,5 @@ def resolve_metre(
         f"offers {sorted(choices)} for a {mode} {voice_count}-voice piece"
         f"{'' if final_surface is None else f' closing at {final_surface}'}. A stated metre is "
         f"pinned, not a preference to fall back from (#0478, L021) -- state one of those, or "
-        f"widen the genre's pool / the finals vocabulary (tools/extract_bach_finals.py)")
+        f"widen the genre's pool / the finals vocabulary (tools/research/extract_bach_finals.py)")
     return pinned

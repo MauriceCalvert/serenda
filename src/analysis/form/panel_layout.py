@@ -2,7 +2,7 @@
 imitative development's layout rests on (fingerprints W1, the layout settle, LS1 facts 1-3 of
 `docs/Tier3_Design/algorithmic_fingerprints.md` section 4 W1).
 
-The pure core of `tools/mine_panel_layout.py`, which does the IO. Per movement:
+The pure core of `tools/research/mine_panel_layout.py`, which does the IO. Per movement:
 
   * a HELD ARRIVAL is the onset of a `tKeyArea` area of `MODULATE_MIN_BARS` or more bars in a
     key other than the previous held key (the first area's key, the home, before any is held).
@@ -81,7 +81,7 @@ def _opening_class(run: tuple[int, int, int], *, arrival: int, expo_end: "Fracti
     assert expo_end is not None, (
         f"the run at bar {first} starts in the opening home area and is no transition, so only "
         f"the exposition's end can class it -- and this movement states no subject length or no "
-        f"exact entry. Measure its subject (tools/mine_subject_length.py) before this mine.")
+        f"exact entry. Measure its subject (tools/research/mine_subject_length.py) before this mine.")
     return OPENING_CLASSES[1] if (first - 1) * bar_length < expo_end else OPENING_CLASSES[2]
 
 

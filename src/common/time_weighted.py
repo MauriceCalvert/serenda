@@ -1,7 +1,7 @@
 """The TIME-WEIGHTED quantile: the parts census's definition of a part's home (its time-weighted median) and band
 (its time-weighted 10th-90th percentile), `docs/Tier4_Specs/nvoice_parts_census.md` S6.
 
-One definition (L017) for the census that mines Bach's homes (`tools/nvoice_parts_homes`) and the engine that holds
+One definition (L017) for the census that mines Bach's homes (`tools/research/nvoice_parts_homes`) and the engine that holds
 a drawn part to its home (`weave.weave_home_median`, his R16): the value at which the running weight, in value order,
 first reaches *q* of the total.
 """

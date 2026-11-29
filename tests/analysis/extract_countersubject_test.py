@@ -158,4 +158,4 @@ def check_the_emitter_is_deterministic_whatever_the_window_order() -> None:
     assert loaded["meta"]["beats_crotchet"] == loaded["meta"]["beats"] == 6
     assert loaded["meta"]["beats_by_beat_width"] == {4: 6}
     assert text.splitlines()[text.splitlines().index("meta:") - 1] == (
-        "# Regenerable: python tools/mine_countersubject_figures.py")
+        "# Regenerable: python tools/research/mine_countersubject_figures.py")

@@ -29,7 +29,7 @@ discriminative context miner for whatever material does not explain (Part B).
 ## Part A -- Fuzzy pattern discovery: is chording a property of the material?
 
 1. **Seeds (exact).** SIA -> SIATEC per sonata on the points (both staves, the staff a coordinate that does not
-   translate), cut and weighted as `tools/toccata_siatec.py` does (Forth & Wiggins 2009). Minimum size and the gap
+   translate), cut and weighted as `tools/research/toccata_siatec.py` does (Forth & Wiggins 2009). Minimum size and the gap
    are parameters; seeds are built on the single-pitch skeleton of each onset (its lowest and highest pitch) so that a
    restatement that adds or drops a chord tone still seeds.
 2. **Fuzzy occurrences (partial matching).** For each seed shape S, every translation (dt, dp) that maps at least
@@ -69,7 +69,7 @@ score. numpy only (no new packages). Run on all onsets, then on Part A's first-o
 ## Deliverables
 
 - `src/analysis/pattern/` (library: points, SIA/SIATEC, partial matching, families, the context table and miner;
-  tests with hand-built point sets that must and must not match) and `tools/scarlatti_chord_placement.py` (the run,
+  tests with hand-built point sets that must and must not match) and `tools/research/scarlatti_chord_placement.py` (the run,
   read-only on the DB, under the machine lock if pooled).
 - `W4-02_placement_findings.md`: the measurements, headline claims in the studies' JSON form, then an independent
   verification pass.

@@ -124,7 +124,7 @@ def key_contract_licit(*, pitch: int, next_pitch: int | None, tonic_pc: int, mod
     harmony the gesture sounds: against the annotation the checker refused 4 of the 178 drawable
     two-voice finals, every refused tone Bach's own (an early dominant's leading tone, a melodic
     6th, a leading tone rising to the final tonic), and 0 under this contract. It stays falsifiable:
-    a gesture stamped in the wrong mode is still refused in 104 of the 178 (`tools/probe_retrieved_chromatic.py`)."""
+    a gesture stamped in the wrong mode is still refused in 104 of the 178 (`tools/research/probe_retrieved_chromatic.py`)."""
     assert mode in _KEY_FORMS, f"key_contract_licit: mode must be one of {sorted(_KEY_FORMS)}, got {mode!r}"
     if (pitch - tonic_pc) % _PCS in _KEY_FORMS[mode]:  # lawcheck: L028 pitch-class wrap
         return True

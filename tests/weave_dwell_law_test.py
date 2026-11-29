@@ -5,7 +5,7 @@
 The held tone of the SUPPORTING voice sits in the LANE on its own side of the weaving pair -- for
 the middle voice, between them: never above the upper voice's attack, never under the lower
 voice's, never above its voice's planned apex -- and consecutive dwells of one device lie within
-an octave: where Bach's held inner voice sits (tools/mine_sinfonia_dwell.py). A copy with no
+an octave: where Bach's held inner voice sits (tools/research/mine_sinfonia_dwell.py). A copy with no
 lawful dwell REFUSES its device (None), never plays without its middle voice.
 
 #0411 makes WHICH voice holds rotate per copy over the mined shares, so the same law is read ABOVE

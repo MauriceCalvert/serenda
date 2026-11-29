@@ -1,7 +1,7 @@
 # PRE-REGISTRATION: sec 10 S0's rank-register-frame band at N=3.
 #
 # `docs/Tier3_Design/prelude_voices.md` revision 4 sec 10 S0: "middle dock sign negative on >= 5 of 6
-# pieces". `tools/mine_register_frame_ranks.py` reads this file BEFORE the corpus is opened and refuses a
+# pieces". `tools/research/mine_register_frame_ranks.py` reads this file BEFORE the corpus is opened and refuses a
 # registration it does not implement. The band names 6 pieces; the count of pieces with both lone states
 # under R1 is MEASURED, so the band is read as its own share (5/6) at the measured count and the count
 # difference is reported, never tuned. NOTHING BUT THE DESIGN EDITS THIS FILE, and editing it is no longer
@@ -12,7 +12,7 @@
 #
 # The CLEARANCE class boundary (C<=4 / C>4) is deliberately NOT here. It is not a prediction but the
 # DEFINITION of the classes every staged table is keyed by, and it stays in the tool for the reason
-# `tools/nvoice_rank.py` states -- every reader switches on those names, so a YAML re-spelling could only
+# `tools/research/nvoice_rank.py` states -- every reader switches on those names, so a YAML re-spelling could only
 # drift. The tool now BUILDS both keys from the one boundary rather than typing them beside it.
 schema: nvoice_frame_ranks_preregistration
 version: 1

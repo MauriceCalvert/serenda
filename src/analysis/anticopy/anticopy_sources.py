@@ -7,7 +7,7 @@ catalogue triple, never by a stored id (a roster rebuild reassigns ids), every a
 
 ROOTS are the hand (BWV 1007-1009) and machine-read (1010-1012, 1011's intro only) downbeat grid that
 `data/mined/cello_preludes/chains.yaml` publishes. The grid itself lives in its miner,
-`tools/mine_cello_prelude_chains.py`, and is imported, never copied: `root_grid` takes the miner's table and
+`tools/research/mine_cello_prelude_chains.py`, and is imported, never copied: `root_grid` takes the miner's table and
 the published file and asserts the two agree on every source's position count. `load_source` then asserts
 that the bars the grid covers are, exactly, one metre segment of the movement in TODAY's corpus (Chaz fix 9):
 a grid measured on another corpus generation addresses other bars, and no root is trusted until it is
@@ -142,7 +142,7 @@ def _roots(*, name: str, grid: RootGrid, segments: tuple[tuple[int, int], ...]) 
     assert (first, last) in segments, (
         f"{name}: chains.yaml publishes its roots over bars {first}-{last}, but today's canonical.db bars the "
         f"movement {segments}; the grid addresses other bars now -- re-mine chains.yaml "
-        f"(tools/mine_cello_prelude_chains.py) before the gate trusts a root")
+        f"(tools/research/mine_cello_prelude_chains.py) before the gate trusts a root")
     return tuple(max((c for c in grid.changes[name] if c[0] <= (bar, _DOWNBEAT)), default=(None, None))[1]
                  if first <= bar <= last else None for bar in range(1, bars + 1))
 

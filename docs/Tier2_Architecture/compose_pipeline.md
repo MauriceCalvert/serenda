@@ -139,8 +139,8 @@ model as `content_rng`; periodic consumes it, others ignore it. **Pre-`.note`.**
 >   manifest or from the frame's pin-only `pinned_subjects.yaml` (rows a re-sweep dropped that a
 >   published or approved piece still pins, `src/subject_source_dcp_pinned.py`) — rebuild the pair losslessly
 >   (`pair_from_survivor`, `src/subject_generator/subject_dcp_render.py:45`) and stamp the
->   brief's key. The rows come from an OFFLINE sweep — `tools/dcp_subject_search.py` then
->   `tools/dcp_promote_subjects.py` — so the CP-SAT in `src/counterpoint/solve*.py` runs at
+>   brief's key. The rows come from an OFFLINE sweep — `tools/dcp/dcp_subject_search.py` then
+>   `tools/dcp/dcp_promote_subjects.py` — so the CP-SAT in `src/counterpoint/solve*.py` runs at
 >   SWEEP time. Inside `compose()` a subject is read back, never re-solved.
 > - **On-demand product A** (`intricacy: solo` with no pinned `subject_stem`; operator
 >   ruling 2026-09-03, `Tier3_Design/sg_engaging_subjects_solution.md`). No manifest exists

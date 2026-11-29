@@ -2,7 +2,7 @@
 
 The two part kinds (`part_fusion`, `part_collision`; docs/Tier3_Design/nvoice_parts.md S5.3-S5.4) use the census's
 definitions, so they read the census's clock (docs/Tier4_Specs/nvoice_parts_census.md S2), mirrored here because src
-never imports tools (`tools/nvoice_parts_piece.build_piece`, `tools/nvoice_voice_bar.sounding`):
+never imports tools (`tools/research/nvoice_parts_piece.build_piece`, `tools/research/nvoice_voice_bar.sounding`):
 
 - A voice's notes are grouped by onset, chords intact; each note sounds from its onset to min(onset + its length,
   the voice's next attack). The length is the note's duration here; the corpus calibration hands in the census

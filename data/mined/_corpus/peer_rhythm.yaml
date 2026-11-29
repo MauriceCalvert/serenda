@@ -9,7 +9,7 @@
 # Density is metre-blind, so a metre-changing movement contributes a density but no
 # profile; a metre or (currency, metre) below the profiling floor is dropped and counted,
 # never authored. See peer_rhythm_grammar.md.
-# Regenerable: python tools/mine_peer_rhythm.py
+# Regenerable: python tools/research/mine_peer_rhythm.py
 meta:
   corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-21T16:14:30", "load@2.0.0@2026-09-21T16:14:30", "pin@2.0.0@2026-09-21T16:14:30", "quantise@2.0.0@2026-09-21T16:14:30", "select@2.0.0@2026-09-21T16:14:30"]}
   movements: 251

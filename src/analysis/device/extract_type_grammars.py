@@ -155,7 +155,7 @@ def emit(slice_name: str, members: list[dict], *, stamp: CorpusStamp,
 def slice_members(*, pieces: list[dict], conn: sqlite3.Connection) -> list[dict]:
     """The slice's MEMBERS -- every discovery piece with a core device, with its DB bar count
     and its device path -- exactly as `build_grammar` hands them to the span mine. Public so a
-    second reader of that mine's population (`tools/mine_panel_layout.py`) reads these members
+    second reader of that mine's population (`tools/research/mine_panel_layout.py`) reads these members
     and not a copy of the rule that makes them (A007)."""
     members: list[dict] = []
     for p in pieces:

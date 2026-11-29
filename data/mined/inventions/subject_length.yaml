@@ -7,7 +7,7 @@
 # `bars` is the subject library's 4/4 FRAME length (the onset span rounded up) and
 # is the only block brief_resolver_subject_length reads.
 # Regenerable:
-#   python tools/mine_subject_length.py --db <canonical.db> --slice inventions
+#   python tools/research/mine_subject_length.py --db <canonical.db> --slice inventions
 corpus:
   schema:      canonical
   db_label:    canonical.db

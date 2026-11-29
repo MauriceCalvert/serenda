@@ -154,7 +154,7 @@ the rank words on `PAIR_DEFAULT` and at the episode gates.
 `src/checker/part_fusion_ruler.py`, `src/checker/part_collision_attacks.py`, `src/checker/part_collision_ruler.py`
 (the ruler core); the definitions `data/formations/_pair_relations.yaml` (`src/common/pair_relations_load.py`)
 **Tests:** `tests/piece_checker_parts_test.py`, `tests/pair_relations_load_test.py`
-**Calibration:** `tools/nvoice_part_kinds_calibration.py` -> `data/mined/nvoice/part_kinds_calibration/calibration.yaml`
+**Calibration:** `tools/research/nvoice_part_kinds_calibration.py` -> `data/mined/nvoice/part_kinds_calibration/calibration.yaml`
 
 The mirror of the shared-body kinds: every pair of sounding voices on DIFFERENT bodies (`PairScope.distinct_pairs`),
 none on `PAIR_DEFAULT`, so every scoring-free caller is silent. The definitions are the parts census's
@@ -549,7 +549,7 @@ exempt when both hold:
 
 `check_piece` passes its `open_strings`; `_check_literal_repeats(*, by_voice, metre, open_strings)`
 hands `find_loops` the bowed solo's strings alone, so every other texture -- and every caller passing
-`None` (the keyboard episode's cross-rep count, `find_loops_in_notes` and so `tools/repetition_cli.py`)
+`None` (the keyboard episode's cross-rep count, `find_loops_in_notes` and so `tools/research/repetition_cli.py`)
 -- is judged without P1. Calibration, measured on the built checker over one-line readings of the
 violin family F3 and the cello preludes on today's corpus, and COMMITTED as the test
 `tests/analysis/checker_bowed_preludes_test.py` (`cello_prelude_passage.md` §7.8; it replaced the cello

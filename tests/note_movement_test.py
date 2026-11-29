@@ -1,4 +1,4 @@
-"""Tests for the `.note` reader the toccata study tools measure OUR output with (tools/note_movement, tools/note_plan;
+"""Tests for the `.note` reader the toccata study tools measure OUR output with (tools/research/note_movement, tools/research/note_plan;
 docs/Tier3_Design/toccata/toccata_implement.md S1).
 
 The reader must give the tools what `canonical.db` gives them for a Bach movement -- sounding notes on ticks, a bar
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
 
 import note_movement
 import note_plan

@@ -1,4 +1,4 @@
-"""Per-survivor output family for the DCP catalogue (tools/dcp_subject_search.py).
+"""Per-survivor output family for the DCP catalogue (tools/dcp/dcp_subject_search.py).
 
 One survivor's files: the audition .mid/.note, the demo .pdf, and the LEAN .yaml
 (subject_dcp_entry -- primary material + verdicts; derived tables rebuilt at

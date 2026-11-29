@@ -115,7 +115,7 @@ def assert_swept_at(*, source: dict[str, str | int], restrike_max: int, frame: s
     assert type(swept) is int and swept == restrike_max, (
         f"the committed 2-voice frame {frame!r} records {_RESTRIKE_KEY} {swept!r}, not {restrike_max}: its "
         f"countersubjects were not made and gated under this sweep's re-strike cap. Re-sweep the 2-voice frame "
-        f"{frame!r} under the cap first (tools/dcp_subject_search.py, then tools/dcp_promote_subjects.py), then "
+        f"{frame!r} under the cap first (tools/dcp/dcp_subject_search.py, then tools/dcp/dcp_promote_subjects.py), then "
         f"layer")
 
 
@@ -144,7 +144,7 @@ def emit_row_provenance(*, lines: list[str], pair: GeneratedSubjectPair) -> None
     """A row's provenance: its `gesture:` (emit_gesture) and its `faults:` -- the listener-fault ledger's
     judgement of the SUBJECT line (subject_faults; subject_quality_first.md P8), written on every row, [] when
     fault-free. Stored so the manifest says why the quality-first order put a row where it did, and so a later
-    ledger change is REPORTED (tools/dcp_rerank_manifest.py) rather than silently re-judged."""
+    ledger change is REPORTED (tools/dcp/dcp_rerank_manifest.py) rather than silently re-judged."""
     emit_gesture(lines=lines, pair=pair)
     faults: tuple[str, ...] = subject_faults(pitch_levels=pair.subject_pitch_levels,
                                              alteration=pair.subject_alteration)

@@ -3,9 +3,9 @@
 The operator asked for *"an analysis that discovers how, why and when chords are struck"*. This is a STUDY: it measures,
 it composes nothing. Reproduce:
 
-    .venv\Scripts\python.exe tools\toccata_chords.py summary     (where, when, how, why, per section kind)
-    .venv\Scripts\python.exe tools\toccata_chords.py fugue       (question 5: the fugues)
-    .venv\Scripts\python.exe tools\toccata_chords.py strikes --section 913/3   (one line per strike of one section)
+    .venv\Scripts\python.exe tools\research\toccata_chords.py summary     (where, when, how, why, per section kind)
+    .venv\Scripts\python.exe tools\research\toccata_chords.py fugue       (question 5: the fugues)
+    .venv\Scripts\python.exe tools\research\toccata_chords.py strikes --section 913/3   (one line per strike of one section)
 
 It reads `corpus/canonical.db` of the main checkout, read-only, as fixed on 2026-10-06 (toccata.md §8).
 

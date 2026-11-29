@@ -3,7 +3,7 @@
 Two authored files. Together they answer the two questions every N-voice measurement has to answer
 before it reads a note: **which movements** and **what counts as a voice, a runner, a texture**.
 
-They exist because those answers used to be python literals in `tools/nvoice_corpus.py` — eleven
+They exist because those answers used to be python literals in `tools/research/nvoice_corpus.py` — eleven
 `Population(...)` objects, ~60 module-level thresholds, and a hand-written derivation script whose
 per-population filters were lambdas. A population, a voice count or a threshold could only be added
 by editing code, and the module staged its own constants back out under their PYTHON names, so the
@@ -12,15 +12,15 @@ files and echoes them.
 
 | File | Holds | Loader |
 |---|---|---|
-| `families.yaml` | the bar-role thresholds, the three selection FAMILIES and their gates, and the named SELECTIONS | `tools/nvoice_selection_load.py` → `load_criteria()` |
-| `populations.yaml` | the named number sets, movement sets, duplicate sources and bases, and the pinned POPULATIONS with the recipe that re-derives each | `tools/nvoice_population_load.py` → `load_populations()` |
-| `mined_scope.yaml` | the STRICT scope of each formation class a value is MINED from: its one composer and the works excluded (doubtful, arranged), each with its reason (nvoice_parts.md "How to read"; stage O) | `tools/promote_part_homes.py` → `load_scope()` |
+| `families.yaml` | the bar-role thresholds, the three selection FAMILIES and their gates, and the named SELECTIONS | `tools/research/nvoice_selection_load.py` → `load_criteria()` |
+| `populations.yaml` | the named number sets, movement sets, duplicate sources and bases, and the pinned POPULATIONS with the recipe that re-derives each | `tools/research/nvoice_population_load.py` → `load_populations()` |
+| `mined_scope.yaml` | the STRICT scope of each formation class a value is MINED from: its one composer and the works excluded (doubtful, arranged), each with its reason (nvoice_parts.md "How to read"; stage O) | `tools/research/promote_part_homes.py` → `load_scope()` |
 
-(The parts census's `formations.yaml` and reviewed `part_map.yaml` live here too: `tools/nvoice_formation_load.py`
-and `tools/nvoice_part_map_load.py`, documented in `docs/Tier4_Specs/nvoice_parts_census.md`.)
+(The parts census's `formations.yaml` and reviewed `part_map.yaml` live here too: `tools/research/nvoice_formation_load.py`
+and `tools/research/nvoice_part_map_load.py`, documented in `docs/Tier4_Specs/nvoice_parts_census.md`.)
 
-`tools/nvoice_population_load.load_selection_data()` loads both, each checked against the other, and
-`tools/nvoice_corpus.py` — the module every S0 N-voice tool imports — loads it once at import.
+`tools/research/nvoice_population_load.load_selection_data()` loads both, each checked against the other, and
+`tools/research/nvoice_corpus.py` — the module every S0 N-voice tool imports — loads it once at import.
 
 ## The data / code line
 
@@ -44,7 +44,7 @@ KIND of test, or a new gate, needs code — and that is the honest boundary.
 - `families:` — `streams` (one actuator is one voice; N=2 and N=3), `lines` (distinct lines after an
   organ-registration doubling merge; N=4 today) and `actuators` (figure memory M1.0: the movement read
   raw, every actuator carrying a non-junk note, at one of the population's LISTED actuator counts, with
-  no gates -- `tools/nvoice_select_actuators.py`; a metre change or a double stop is the reading tool's
+  no gates -- `tools/research/nvoice_select_actuators.py`; a metre change or a double stop is the reading tool's
   refusal, counted there, never this family's). Each declares:
   - `candidacy:` — `matching_live_count` or `whole_scope`. **This is the one asymmetry between the two
     families that used to be invisible**: STREAMS reads a movement AT a voice count, so one with
@@ -111,7 +111,7 @@ the next build. The triples are resolved against the corpus in front of them, at
 re-derivation from the **main checkout** (the corpus DBs are gitignored and live only there):
 
 ```
-.venv\Scripts\python.exe tools\nvoice_corpus.py --db D:\projects\serenda\corpus\canonical.db
+.venv\Scripts\python.exe tools\research\nvoice_corpus.py --db D:\projects\serenda\corpus\canonical.db
 ```
 
 It prints one line per population and exits non-zero if any fails to reproduce, and it stages the

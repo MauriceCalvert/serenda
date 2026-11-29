@@ -354,7 +354,7 @@ class ResolvedBrief(BriefGestures):
     subject_stem:           str | None = None
     # WHICH subject library `subject_stem` is pinned FROM (operator ruling 2026-09-19). `committed`
     # (the default) is the swept DCP library every genre draws; `imported` is the pin-only tree of
-    # subjects read from the operator's own `.mid` (tools/dcp_subject_import.py). A NAME from
+    # subjects read from the operator's own `.mid` (tools/dcp/dcp_subject_import.py). A NAME from
     # common.constants.SUBJECT_LIBRARIES, never a path: subject_dcp_frame.library_root looks the
     # root up, so no brief text becomes a path component. Default `committed`, so every existing
     # brief resolves the same library it always did.

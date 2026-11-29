@@ -5,7 +5,7 @@
 # below is the grammar's own, carried from its meta.corpus block.
 # A panel is any device other than D.trade (the ground) and D.close.
 # Regenerable:
-#   python tools/mine_walk_panels.py --slice inventions --target-bars 30,40,45,50 --seeds 1000-1049
+#   python tools/research/mine_walk_panels.py --slice inventions --target-bars 30,40,45,50 --seeds 1000-1049
 corpus:
   schema:      canonical
   db_label:    canonical.db

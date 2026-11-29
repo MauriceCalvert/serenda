@@ -19,7 +19,7 @@ A staff is given as its onsets, `{onset_tick: (bar, offset in the bar, {pitch: r
   lower staff's consecutive eligible grips both of a BUILT shape (`LOWER_SHAPES`) give a pair of classes, the
   population a class chain can produce (G3d.2 S1.5).
 
-Pure: the reader (`tools/mine_keyboard_texture.py`) owns the database; `analysis.keyboard_grips_table` folds a metre.
+Pure: the reader (`tools/research/mine_keyboard_texture.py`) owns the database; `analysis.keyboard_grips_table` folds a metre.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Process-pool executor for the DCP subject sweep (tools/dcp_subject_search.py).
+"""Process-pool executor for the DCP subject sweep (tools/dcp/dcp_subject_search.py).
 
 The per-unit tasks and the logging setup. Split out of the CLI facade under
 M008; the streaming pool loop that runs them lives in subject_dcp_stream. The

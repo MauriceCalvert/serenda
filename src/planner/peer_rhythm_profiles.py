@@ -102,7 +102,7 @@ def _checked_currency_profiles(
     assert isinstance(raw, dict) and raw, (
         f"{source}: `currency_profiles` must be a non-empty mapping of figure currency -> metre "
         f"profiles, got {raw!r}. A file without it predates the currency-keyed mine -- re-run "
-        f"tools/mine_peer_rhythm.py")
+        f"tools/research/mine_peer_rhythm.py")
     out: dict[str, dict[str, MetreWeightProfile]] = {}
     for currency, body in raw.items():
         assert currency in FIGURE_CURRENCIES, (

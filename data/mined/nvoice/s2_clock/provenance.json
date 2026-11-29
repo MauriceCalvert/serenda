@@ -1,5 +1,5 @@
 {
- "tool": "tools/nvoice_s2_clock.py",
+ "tool": "tools/research/nvoice_s2_clock.py",
  "run_at": "2026-09-25T08:43:23+02:00",
  "registration_sha256": "9502cf8da2aac2fab7fd48650f90e769fdb7c28ee6e18d8d9fdcb2f386962c93",
  "population_sha256": "280bdb81e29b368d09e5a12d84a75814501cb3abc60c64b5b31d6545cace7ddc",
@@ -166,11 +166,11 @@
   "dirty_draw_path_data_files": []
  },
  "dirty_measurement_files": [
-  "tools/nvoice_plan_blocks.py",
-  "tools/nvoice_reporter_shell.py",
-  "tools/nvoice_s2_clock.py",
-  "tools/plan_census_trade.py",
-  "tools/plan_census_trade_roles.py"
+  "tools/research/nvoice_plan_blocks.py",
+  "tools/research/nvoice_reporter_shell.py",
+  "tools/research/nvoice_s2_clock.py",
+  "tools/research/plan_census_trade.py",
+  "tools/research/plan_census_trade_roles.py"
  ],
  "census_topic": "data/mined/nvoice/plan_census_2v",
  "referent": {

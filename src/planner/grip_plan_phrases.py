@@ -1,4 +1,4 @@
-"""The grip plan's walk BY PHRASE, P3 (scarlatti_phrase_design.md S2.3; `tools/scarlatti_phrase_texture.py`).
+"""The grip plan's walk BY PHRASE, P3 (scarlatti_phrase_design.md S2.3; `tools/research/scarlatti_phrase_texture.py`).
 
 Scarlatti decides a hand's chords per phrase, not per bar (W4: chording follows the material, persists through a
 phrase, and starts only at accents). Over the experts' NEW phrases a hand chords in 57% (right) / 44% (left); its

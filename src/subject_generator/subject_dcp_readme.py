@@ -10,10 +10,10 @@ opening the YAML. (It indexed the prizes alone while non-prize rows carried no s
 every row is named since 2026-09-15, and a prize-less frame then indexed nothing.)
 
 Purely derived from the manifest, no engine import: it runs both at promotion
-time (subject_dcp_promote) and standalone (tools/dcp_subject_readme.py). The `faults`
+time (subject_dcp_promote) and standalone (tools/dcp/dcp_subject_readme.py). The `faults`
 column is the listener-fault ledger (subject_faults, subject_quality_first.md P8) counted
 LIVE from the row's own subject line, so a frame that predates the stored `faults` is
-indexed as truly as a new one; tools/dcp_rerank_manifest.py reports any row whose stored
+indexed as truly as a new one; tools/dcp/dcp_rerank_manifest.py reports any row whose stored
 judgement a live recount no longer gives.
 """
 import csv

@@ -1,4 +1,4 @@
-"""Load the GRIP table (`data/mined/<slice>/grip_plan.yaml`, `tools/mine_keyboard_texture.py`; G3d,
+"""Load the GRIP table (`data/mined/<slice>/grip_plan.yaml`, `tools/research/mine_keyboard_texture.py`; G3d,
 `docs/Tier3_Design/scarlatti_grips/design.md` S6.3).
 
 Per metre and hand: one anonymous ROW per chord-using sonata (its chain bars and its stay / enter trials; the right
@@ -66,7 +66,7 @@ def _row(*, raw: object, upper: bool, source: str) -> GripRow:
     v: list[int] = [count(raw=x, source=source) for x in raw]
     assert v[0] >= 1 and 1 <= v[1] and v[2] <= v[1] and 1 <= v[3] and v[4] <= v[3] and v[1] + v[3] == v[0], (
         f"{source}: row {v} needs chain bars >= 1, stay and enter trials >= 1 with hits <= trials, one trial per chain bar "
-        f"(stay + enter == chain bars); re-run tools/mine_keyboard_texture.py")
+        f"(stay + enter == chain bars); re-run tools/research/mine_keyboard_texture.py")
     assert not upper or sum(v[5:]) >= 1, f"{source}: an upper row with no built passage class {v} is excluded, not kept"
     return GripRow(chain_bars=v[0], stay=Share(n=v[1], hits=v[2]), enter=Share(n=v[3], hits=v[4]),
                    classes=tuple(v[5:]))
@@ -117,7 +117,7 @@ def _covers(*, hand: HandGrips, cells: tuple[tuple[tuple[Fraction, ...], int], .
     missing: list[str] = sorted(table_key(s) for s in signatures - set(hand.subsets) if s)
     assert not missing, (
         f"{source}: figure-plan signatures {missing} have no grip subsets entry -- the two tables were mined apart; "
-        f"re-run tools/mine_keyboard_texture.py (one run writes both)")
+        f"re-run tools/research/mine_keyboard_texture.py (one run writes both)")
 
 
 def parse_grip_plan(*, raw: object, metre: tuple[int, int], source: str) -> MetreGrips:
@@ -157,7 +157,7 @@ def load_grip_plan(*, slice_name: str, metre: tuple[int, int]) -> MetreGrips:
         f"grip_plan must name one slice folder under data/mined, got {slice_name!r}; fix the genre file")
     path = MINED_DIR / slice_name / GRIP_PLAN_FILE
     assert path.exists(), (
-        f"no grip plan at {path}; mine it: .venv\\Scripts\\python.exe tools\\mine_keyboard_texture.py "
+        f"no grip plan at {path}; mine it: .venv\\Scripts\\python.exe tools\\research\\mine_keyboard_texture.py "
         f"--db <main checkout>\\corpus\\scarlatti.db")
     table: MetreGrips = parse_grip_plan(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)),
                                         metre=metre, source=str(path))

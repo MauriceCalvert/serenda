@@ -9,7 +9,7 @@ read off `composition_model.MODELS`), and the genres on a Form are read from `da
 ever named here (M010), so a roster change moves the test population without touching a test.
 
 PRIVATE CROSS-MODULE READ: `driver_resolve._resolve_scoring`, compose's own scoring stage, called so the prefix
-restates nothing (the census's `tools/nvoice_plan_read.py` makes the same read).
+restates nothing (the census's `tools/research/nvoice_plan_read.py` makes the same read).
 """
 import dataclasses
 from dataclasses import dataclass

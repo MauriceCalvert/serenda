@@ -9,7 +9,7 @@ wrote, FROM the committed calibration record ``data/tuning/calibration/cello_phi
 refuses unless they answer the record exactly, so a rebuild on any machine reproduces the patch
 the certificates were measured on. ``--measure`` takes a fresh record instead (a library change,
 or a changed rule): it carries no render reading, so re-probe the patch after it
-(``tools/probe_patch_intonation.py --write``), rebuild, and re-certify every consort that loads
+(``tools/research/probe_patch_intonation.py --write``), rebuild, and re-certify every consort that loads
 it. Without ``--write`` it is a dry run.
 
 The library records the same pitch at four LENGTHS, so the patch holds two articulations and
@@ -169,7 +169,7 @@ def _report(cal: PatchCalibration) -> None:
                        place.slot, place.switch, wanted, math.copysign(cal.max_trim_db, wanted))
     if not cal.played:
         logger.warning("UNPROBED: tune is the pitch prepare read over each take's body, the "
-                       "intonation loop's starting estimate; run tools/probe_patch_intonation.py "
+                       "intonation loop's starting estimate; run tools/research/probe_patch_intonation.py "
                        "--write on the written patch, then build again")
 
 

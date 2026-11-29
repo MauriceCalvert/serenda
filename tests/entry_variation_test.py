@@ -139,7 +139,7 @@ def check_vary_keeping_rhythm_keeps_every_value_and_no_lead() -> None:
 
 def check_the_mined_countersubject_odds_are_read() -> None:
     hits, of = load_rules().countersubject_locked
-    assert 0 < hits < of, "the nine fugues hold both policies (tools/toccata_countersubject.py)"
+    assert 0 < hits < of, "the nine fugues hold both policies (tools/research/toccata_countersubject.py)"
 
 
 def check_a_relevelled_line_derives_its_degrees_and_keeps_its_name() -> None:

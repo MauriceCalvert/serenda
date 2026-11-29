@@ -23,7 +23,7 @@ REM executed by "the full suite" -- which is how the chromatic prototype came to
 REM with three collection errors and tools\lab\subject_runner.py with two dead
 REM imports (#0212), both unnoticed. Add a root here when you add tests.
 REM It happened again: tools\*_test.py (62 files by 2026-10-09) ran in no suite, which
-REM is how a G3d span change broke tools\nvoice_finals_census_test.py unseen (G3d
+REM is how a G3d span change broke tools\research\nvoice_finals_census_test.py unseen (G3d
 REM review R, docs\Tier3_Design\scarlatti_grips\build_log.md). Hence the tools root.
 REM
 REM Paths are anchored to this file's location, so it runs from anywhere.

@@ -11,7 +11,7 @@ the violin's `violin_prelude.md` §6.6, which ran it as scratch). Library code o
 - `anticopy_sources.py` — the SOURCES of a slice: every movement a `witnesses:` value of its rule files names, plus its
   population's `form` and `idiom` (both required), read-only from `canonical.db` by catalogue triple, never by id. Their
   downbeat ROOTS are the hand (BWV 1007–1009) and machine-read (1010–1012, 1011's intro only) grid that
-  `data/mined/cello_preludes/chains.yaml` publishes; the grid lives in its miner (`tools/mine_cello_prelude_chains.py`)
+  `data/mined/cello_preludes/chains.yaml` publishes; the grid lives in its miner (`tools/research/mine_cello_prelude_chains.py`)
   and is imported, never copied. Before a root is trusted it asserts that the miner's table has the position count
   chains.yaml published, and that the bars the grid covers are exactly one metre segment of the movement in TODAY's
   corpus (a grid measured on another corpus generation addresses other bars). A source or a bar no grid reads has no

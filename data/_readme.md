@@ -72,7 +72,7 @@ doubt (CLAUDE.md coding rules).
 - `selection/` — **which corpus movements a measurement reads, and by what criteria**: the pinned
   N-voice populations with the recipe that re-derives each, and the bar-role thresholds, selection
   families and named selections that judge a movement. Read by the S0 N-voice tools
-  (`tools/nvoice_corpus.py` and its siblings), not by the composer. Adding a population, a selection
+  (`tools/research/nvoice_corpus.py` and its siblings), not by the composer. Adding a population, a selection
   or a voice count is an edit here rather than to code — which is the whole reason the folder exists.
 - `anticopy/` — the anti-copy gate's hand-read LANDMARK table: where each cello prelude sounds its tonic, dominant,
   departure and region pedals, by frame role and key (`docs/Tier3_Design/cello_prelude_passage.md` §7.8). Read by

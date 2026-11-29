@@ -883,7 +883,7 @@ same subject-hard legal set as the joint fill.
   restricting the minor leading-tone raise to the free CS voice (the frozen subject keeps its
   composed spelling). `library.fill_library(subject=…)` routes to it; the bridge composes a batch
   per unit and freezes each (`subject_dcp_complex.collect_complex_pairs`, split from the bridge 2026-09-15), behind the `SG_SUBJECT_PRODUCT` env
-  (`joint` default / `complex`), exposed as `tools/dcp_subject_search.py --product complex` (the switch and the flag
+  (`joint` default / `complex`), exposed as `tools/dcp/dcp_subject_search.py --product complex` (the switch and the flag
   retired 2026-09-16, §11.14: every sweep composes). The
   invertibility profile, answer-clean verdict and stretto/mirror-stretto (GRAIL) stamps come from
   the UNCHANGED `pair_export` / certify / stretto machinery — so `subject_capabilities` needs no new
@@ -1767,7 +1767,7 @@ hand, bounded only by the octave/tenth/twelfth interval clamp (plain mode: not a
 countersubject (`cs_build_*`) read no instrument but had no span bound either (2-bar line frame: median 8, 11 rows at
 16); its only brake was the mine's continue/turn shares.
 
-**The corpus fact (measured before designing; `tools/mine_countersubject_span.py` ->
+**The corpus fact (measured before designing; `tools/research/mine_countersubject_span.py` ->
 `data/mined/_corpus/countersubject_span.yaml`).** Expositions of the inventions (BWV 772-786), sinfonias (787-801)
 and WTC fugues (846-893), entries located by imitation (the head's four inter-onset intervals and move signs, a whole
 number of beats from the leader's entry), window 2 = the answer's length from its entry (CS1 = the leader), window 3
@@ -1900,7 +1900,7 @@ for propagating them. The 1-bar triple (93 semitones, half the cells) had lost 2
 amended seat above: each voice's range is only what its seat needs. On the same survivors and budget: 2 bars 96 of 96
 solved, 1 bar 96 of 96 (93 optimal); an 8-unit 2-bar 2-voice slice collected 1,081 pairs where the shared domain
 collected 916 (same 56 invertible subjects), a 1-bar one 1,833 against 1,832. **Every frame is re-swept again under
-the amendment** (the 2-voice solve changed too): `tools\dcp_resweep_all.cmd`.
+the amendment** (the 2-voice solve changed too): `tools\dcp\dcp_resweep_all.cmd`.
 
 **The final library, cross-checked (all six frames re-swept and promoted on `764aad69`).** Every prediction met, the
 2-bar triple recovered, and no row of any frame over its class ceiling.
@@ -1974,7 +1974,7 @@ CS2, whose `restrikes` exceed the cap; neither reads the subject line.
 
 **Scope, threaded and never defaulted (L031).** `restrike_max: int | None` is a REQUIRED keyword on every hop. The
 library sweep binds `LIBRARY_LINE_RESTRIKE_MAX` in `subject_dcp_run`'s `partial(search_one)` and
-`subject_dcp_layered`'s `partial(layer_one)`, and `tools/dcp_rerank_manifest.py` re-gates committed rows under it.
+`subject_dcp_layered`'s `partial(layer_one)`, and `tools/dcp/dcp_rerank_manifest.py` re-gates committed rows under it.
 `None` -- R1's "library sweep only" -- on the import path (`subject_dcp_bridge.frozen_subject_pairs`, both its
 `fill_library` and `constructed_pairs` calls; `subject_dcp_import.solve_imported`;
 `subject_dcp_import_layer.layer_import`) and in the compose-time `inversion_counter`. The subject's own cap is its

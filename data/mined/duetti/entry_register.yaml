@@ -5,7 +5,7 @@
 # ruling 2026-09-23). No planner reads it yet: #0414's pair decision did, and was
 # reverted on its follow-on faults (2026-09-23).
 # Regenerable:
-#   python tools/mine_entry_register.py --db <canonical.db> --slice duetti
+#   python tools/research/mine_entry_register.py --db <canonical.db> --slice duetti
 corpus:
   schema:      canonical
   db_label:    canonical.db

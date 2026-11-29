@@ -54,7 +54,7 @@ _HEADER: tuple[str, ...] = (
     "# they are distributions of (#0493). meta.beats_by_beat_width names every width the corpus holds.",
     "# The compound_* tables are the same three taken over the DOTTED-CROTCHET beat (6/8, 9/8, 12/8): a thin table,",
     "# 45 beats, read as it stands for the compound metres and never pooled into the crotchet one.",
-    "# Regenerable: python tools/mine_countersubject_figures.py")
+    "# Regenerable: python tools/research/mine_countersubject_figures.py")
 
 
 def read_movements(conn: sqlite3.Connection) -> list[tuple[CsMovementRow, list[CsNoteRow]]]:

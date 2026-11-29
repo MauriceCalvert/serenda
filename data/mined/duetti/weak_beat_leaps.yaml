@@ -4,7 +4,7 @@
 # escape), or LEAPT into and out of? For W7 (the stretto certifier costs all of them
 # as passing). Census: src/analysis/harmony/weak_beat_leaps.py.
 # Regenerable:
-#   python tools/mine_weak_beat_leaps.py --db <canonical.db> --slice duetti
+#   python tools/research/mine_weak_beat_leaps.py --db <canonical.db> --slice duetti
 corpus:
   schema:      canonical
   db_label:    canonical.db

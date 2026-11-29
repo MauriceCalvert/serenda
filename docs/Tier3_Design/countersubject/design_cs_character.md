@@ -97,7 +97,7 @@ as often as Bach's, step a fifth less often, and peak at an end as often as insi
   all 0 errors.
 - His ear (renders `d:\downloads\serenda\OCS_C_{1,2,5,6}_new_countersubjects_20261004`): *"vast improvement, i now
   hear each voice, we're on the right track."*
-- The short-sweep library is NOT landed: the full re-sweep (`tools\dcp_resweep_all.cmd` steps 1 and 6, `--seeds
+- The short-sweep library is NOT landed: the full re-sweep (`tools\dcp\dcp_resweep_all.cmd` steps 1 and 6, `--seeds
   100`, 16 workers) lands the data at the end of the refinement. The code lands now; master's library keeps its old
   countersubjects until then (a compose on master reads them unchanged).
 - What remains is not the countersubject: ~3/4 of every part's time is episode, dwell, free and stamp material

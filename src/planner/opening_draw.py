@@ -18,7 +18,7 @@ Three draws, each on its own salt and each taking its row WHOLE, from the rows o
    913's broken chords in 16ths played at half the 911 scale's note rate and were not "fast enough"; Bach notates
    913 in 16ths under a free, fast tempo the corpus does not record, toccata.md S6d.7).
 
-The pools are stated n/n by `tools/mine_toccata_openings.py`'s rows; an empty pool is refused naming the metre and
+The pools are stated n/n by `tools/research/mine_toccata_openings.py`'s rows; an empty pool is refused naming the metre and
 the file, never filled from another metre.
 """
 from __future__ import annotations

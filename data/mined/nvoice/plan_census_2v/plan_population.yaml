@@ -1,7 +1,7 @@
 # THE PLANS the S0 N=2 census builds: `docs/Tier3_Design/prelude_voices.md` sec 10 S0 ("over prelude seeds
 # 1-24 ..., toccata 1-8, prelude_arch 1000-1024 and invention 1000-1024").
 #
-# AUTHORED INPUT, read by `tools/nvoice_plan_population_load.py` and never written by the census. It is not a
+# AUTHORED INPUT, read by `tools/research/nvoice_plan_population_load.py` and never written by the census. It is not a
 # corpus population, so it does not belong in `data/selection/` (which holds corpus movements only); it follows
 # the `finals_census/prior_sec_3_4.yaml` precedent of a topic-local descriptor with its own schema.
 #

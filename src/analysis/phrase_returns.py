@@ -92,7 +92,7 @@ def sources(*, phrases: list[Phrase], found: tuple[Onset, ...]) -> list[Restatem
 
 
 # The similarity at or above which a phrase RETURNS its source (scarlatti_phrase_design.md S2.2): the shuffled-levels
-# control finds 0-1% returns here (`tools/scarlatti_phrase_returns.py --control`).
+# control finds 0-1% returns here (`tools/research/scarlatti_phrase_returns.py --control`).
 MATERIAL_THRESHOLD: float = 0.4
 MATERIAL_KINDS: tuple[str, ...] = ("new", "previous", "earlier")
 _THIRDS: tuple[str, ...] = ("first", "middle", "last")

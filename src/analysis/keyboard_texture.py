@@ -12,7 +12,7 @@ bar before. It RESTATES it when the two have the same onsets and
 
 a bar with the same onsets and none of these is `rhythm`, any other `new`. A bar of one onset holds and is not
 compared. The shift of a restatement is its first pitch's move, in diatonic steps. Pure: the reader
-(`tools/mine_keyboard_texture.py`) owns the database; `analysis.keyboard_texture_table` folds a metre's
+(`tools/research/mine_keyboard_texture.py`) owns the database; `analysis.keyboard_texture_table` folds a metre's
 movements into the `figure_plan.yaml` table `planner.figure_plan_load` reads.
 """
 from __future__ import annotations

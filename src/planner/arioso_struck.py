@@ -1,6 +1,6 @@
 """The ARIOSO's STRUCK ARRIVALS (docs/Tier3_Design/toccata/toccata_implement.md S4f item 5; the operator, 2026-10-08:
 *"i hear no struck chords"*). Inside his ariosos Bach strikes 3-4 notes; what he strikes THICK, 5-6 notes, is where a
-section begins or a run lands (913/3 b1, 911/1 b30, 913/1 b8, 915/1 b5; `tools/toccata_arioso_study.py`), the bass
+section begins or a run lands (913/3 b1, 911/1 b30, 913/1 b8, 915/1 b5; `tools/research/toccata_arioso_study.py`), the bass
 struck in octaves (913/1 b9-11 `D3+D2`).
 
 So at each ARRIVAL -- the arioso's first strike, where the opening's runner lands, and each key area's first strike --

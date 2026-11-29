@@ -1,4 +1,4 @@
-"""Genre-free frame for the DCP subject sweep (tools/dcp_subject_search.py).
+"""Genre-free frame for the DCP subject sweep (tools/dcp/dcp_subject_search.py).
 
 The DCP search is a MECHANICAL search for subjects in invertible double
 counterpoint: it drives the tonal subject generator (subject_dcp_search) and

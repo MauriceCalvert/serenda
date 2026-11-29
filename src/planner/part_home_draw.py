@@ -21,8 +21,8 @@ Each part draws on its own stream, `SEED_PART_HOME_SALT + REG_VOICE_SALT_STRIDE 
 
 Compose draws once per piece, where the plan is finalised (`formal_planner._finalize_plan`), and every stage reads
 `FormalPlan.part_homes` (his R16, 2026-10-05; plan_fidelity_spec.md S27); the seed-blind subject register gate reads both ends of
-each drawn part's sample through `bound_end_homes`; the trio census (`tools/t1_trio_census.py`) draws it from
-`tools/nvoice_plan_read.plan_read`'s scoring and seed.
+each drawn part's sample through `bound_end_homes`; the trio census (`tools/research/t1_trio_census.py`) draws it from
+`tools/research/nvoice_plan_read.plan_read`'s scoring and seed.
 """
 import math
 

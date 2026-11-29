@@ -1,7 +1,7 @@
 # The parts census: operational definitions
 
 The measurement behind the parts-based N-voice core (`docs/Tier3_Design/nvoice_parts.md`; operator ruling
-2026-09-28). Tool: `tools/nvoice_parts_census.py` (`propose` / `census`); data: `data/selection/formations.yaml`
+2026-09-28). Tool: `tools/research/nvoice_parts_census.py` (`propose` / `census`); data: `data/selection/formations.yaml`
 (which movements, which formation, which instruments), the production `data/formations/_pair_relations.yaml` (the
 fusion and collision definitions' thresholds, shared with the checker since the parts core's K9d) and the reviewed
 `data/selection/part_map.yaml` (which actuator is which part); output: `data/mined/nvoice/parts_census/census.yaml`. Every section number the

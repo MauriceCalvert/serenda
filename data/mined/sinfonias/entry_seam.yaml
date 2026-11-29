@@ -5,7 +5,7 @@
 # the pairs attacking together at the join that move there by parallel perfects.
 # Core: src/analysis/form/entry_seam_read.py; the law: fingerprints_w1_form.md 4.7c.
 # Regenerable:
-#   python tools/mine_entry_seam.py --db <canonical.db> --slice sinfonias
+#   python tools/research/mine_entry_seam.py --db <canonical.db> --slice sinfonias
 corpus:
   schema:      canonical
   db_label:    canonical.db

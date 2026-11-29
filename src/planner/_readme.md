@@ -118,16 +118,16 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   plan-hard clearance from its runner over HEAD's own candidates: the runner roots, the `admissible` hook on
   every chord window and the hook composition (prelude_voices.md §10 S1.3; wired at B1 into `figuration_bars`,
   after C29's apex hook, which is why it imports nothing from `register_script_costs`; measured first by
-  `tools/nvoice_s1_3_reporter.py`); `register_presence.py` — the PRESENCE rule, T iff None: the texture's seats
+  `tools/research/nvoice_s1_3_reporter.py`); `register_presence.py` — the PRESENCE rule, T iff None: the texture's seats
   are the authority for R/C/H/T, so the runner is never scripted and a non-runner is None in the script exactly
   where its seat is T; each fault a `PresenceFault` naming its seat (voice, bar) (prelude_voices.md §4.5 "Script
   and presence", §10 S1.4; asserted in `run_register_plan` right after the solve since S1.4 B3, where a T walk
-  became a voiceless `register_script_costs_spans.tacet_nodes` node; measured first by `tools/nvoice_s1_4_reporter.py`);
+  became a voiceless `register_script_costs_spans.tacet_nodes` node; measured first by `tools/research/nvoice_s1_4_reporter.py`);
 - `part_home_draw.py` — the PART HOME draw (nvoice_parts.md S3.1; T1c, O.0): once per piece, each `bound` or
   `mined` part home, in one pass over the formation's home groups (each member within G of the previous), on its own
   per-part stream; `bound_end_homes` gives the seed-blind subject register gate both ends. `part_homes_load.py` —
   the loader of a class's PROMOTED per-movement part homes (`data/mined/nvoice/part_homes/<class>.yaml`, written by
-  `tools/promote_part_homes.py`; stage O), read for a `mined` home (one part's positions) and a `mined` gap (one
+  `tools/research/promote_part_homes.py`; stage O), read for a `mined` home (one part's positions) and a `mined` gap (one
   pair's p90);
 - `register_frame_load.py`, `register_rank_rows.py`,
   `register_frame_axes.py`, `register_frame_draw.py`, `register_frame_floors.py` — the register hull artefact in the ROW schema (`rows:
@@ -142,7 +142,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   fields (runner-state homes and bars, phi, bar-median home and reach, the outer gap, the rank floors) and
   `register_rows_inner.py` that parsed them left the engine at the parts core's K8 (S9.1 S43-S44): they are
   staged in `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, read by the kept census tools only
-  (`tools/register_frame_ranks_load.py`) -- save two that returned at KB3.8a.1 (S10.6 item 224): each row's
+  (`tools/research/register_frame_ranks_load.py`) -- save two that returned at KB3.8a.1 (S10.6 item 224): each row's
   `member_band` and the ruled `companion_floors`, parsed and projected onto parts (`RegisterFrame.pair_floors` /
   `companion_floor` / `member_band`) by `register_companion_floors.py`;
   `formal_planner_trace.py` its harmony-grid trace.
@@ -197,7 +197,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `phrase_line.py` — P4: each span's arch (peak position and height from the measured phrase shapes) and the FREE bars
   that arpeggiate (the measured leap persistence).
 - `two_tune_plan.py`, `two_tune_shape.py`, `two_tune_load.py` -- the TWO-TUNE topics (scarlatti_two_tunes.md S5.1,
-  S12-S14): the loader validates `data/mined/<slice>/two_tunes.yaml` (`tools/mine_two_tunes.py`); `two_tune_shape`
+  S12-S14): the loader validates `data/mined/<slice>/two_tunes.yaml` (`tools/research/mine_two_tunes.py`); `two_tune_shape`
   sets the piece's targets (at least his rates: topics, bars in topics, restated topics) and draws each topic's
   shape; `two_tune_plan` places topics in the figuration spans until every target is met (salt 971), each return
   carrying its source's topics whole (S15), an assertion
@@ -296,7 +296,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   arch's phase bank. Planned before any span
   exists; the device ISA reads it. `held_corun` holds a realised swell panel on its first bar's owner.
 - `spun_owner_plan.py` — the ONE dispatch by the preset's tenure law (`plan_spun_owners`): the Form and the plan
-  mirror (`tools/nvoice_plan_blocks`) both call it.
+  mirror (`tools/research/nvoice_plan_blocks`) both call it.
 - `owner_clock.py` — the owner laws' inputs: the `period_pair` clock (`PeriodClock`, `two_voice_clock`)
   and `owner_parts`, a texture preset's owner selectors resolved to parts on the piece's formation.
 
@@ -369,7 +369,7 @@ and the woven fugue's variation hooks (S4c):
   Adagios the body after the opening takes its measurements from, decided once from the seed (A005).
 - `body_witnesses.py` — Loader for the Adagio BODY's witness rows (docs/Tier3_Design/toccata.md S6h): one
   `adagio_body` row per chordal Adagio of Bach's manualiter toccatas, mined into a `data/mined/<slice>/` file by
-  `tools/mine_toccata_adagios.py`.
+  `tools/research/mine_toccata_adagios.py`.
 - `cell_rows.py` — The CELL vocabulary of the toccata Adagios (docs/Tier3_Design/toccata.md S6i.3): Bach's half bars
   taken WHOLE -- the top line and the bass line (each's onsets inside the half bar and its semitone steps from its
   head through every note it attacks) and the ...
@@ -440,7 +440,7 @@ and the woven fugue's variation hooks (S4c):
   (docs/Tier3_Design/toccata/toccata_implement.md S4c items 2, 5 and 6; the capriccio's fugue alone, where its brief
   names a restatement slice; "" plans the walk as before).
 - `link_rules.py` — The sequence LINK rules: how Bach's sequences restate, vary and break their units
-  (data/mined/manualiter_toccata/sequence_links.yaml, mined by tools/toccata_links.py; docs/Tier3_Design/toccata/
+  (data/mined/manualiter_toccata/sequence_links.yaml, mined by tools/research/toccata_links.py; docs/Tier3_Design/toccata/
   toccata_implement.md S4c items 2 and 5 -- item 9's reader, the capriccio's ...
 
 ## Outputs

@@ -31,7 +31,7 @@ The same cancelling is why a certificate cannot check a GENERATED patch's own co
 region's `tune=` sounds in both twins, so it cancels with the samples, and the probe sends no
 controller or switch, so it plays one layer. A patch our tools generate is checked region by
 region by its own probe instead -- every region alone, read against its key's declared pitch
-(`tools/probe_patch_intonation.py`; the Philharmonia cello's every region reads within 1 cent,
+(`tools/research/probe_patch_intonation.py`; the Philharmonia cello's every region reads within 1 cent,
 2026-09-29) -- and its corrections are committed in [`../calibration/`](../calibration/_readme.md).
 
 ## What a file holds

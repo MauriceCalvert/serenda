@@ -1,7 +1,7 @@
 """planner.spun_runner_plan: FILL 1 of the line plan, the runner, in TODAY's mode (docs/Tier3_Design/figure_memory.md
 S3.1, S3.5; his answer 2026-10-01, "Land without the carry": the rotation).
 
-Read through the plan mirror (`tools/nvoice_plan_read.plan_read`, planning only, no render) on two prelude pieces: Eb_5 (2/4
+Read through the plan mirror (`tools/research/nvoice_plan_read.plan_read`, planning only, no render) on two prelude pieces: Eb_5 (2/4
 on the half-bar clock, whose split bars hold tail windows) and seed 4, between them over develop spans:
 - the door covers exactly the runner windows `runner_windows` names, one shift per (part, bar);
 - a TAIL window starts no statement: no opening, no anchor;
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
 from nvoice_plan_read import PlanRead, plan_read  # noqa: E402
 
 from common.constants_figuration import DIATONIC_DEGREE_COUNT  # noqa: E402

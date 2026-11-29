@@ -20,7 +20,7 @@ own tuning cancels (tools/certify_temperament.py, #0412).
 A voice whose samples carry no tuning of their own reads as evidence: the Philharmonia cello
 (no pitch_random) read the Fm 1006 prelude UNDECIDED through its patch as first landed, and IN
 TEMPERAMENT once every region was tuned to the pitch the render plays -- the region-by-region
-reading of a generated patch is tools/probe_patch_intonation.py's.
+reading of a generated patch is tools/research/probe_patch_intonation.py's.
 """
 import argparse
 import sys

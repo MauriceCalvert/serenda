@@ -67,7 +67,7 @@ _HEADER: tuple[str, ...] = (
     "# imitated and one_part rows (operator ruling Q1, 2026-09-29) and, of those, only the heads with at most",
     "# one repeat and no chromatic pair (R2); it draws RHYTHMS only from those Bach started on a beat.",
     "# Every key is defined in data/mined/_corpus/_readme.md.",
-    "# Regenerable: .venv\\Scripts\\python.exe tools\\mine_subject_openings.py --db <main>\\corpus\\canonical.db")
+    "# Regenerable: .venv\\Scripts\\python.exe tools\\research\\mine_subject_openings.py --db <main>\\corpus\\canonical.db")
 
 
 def _head(opening: SubjectOpening, n: int) -> _Head:

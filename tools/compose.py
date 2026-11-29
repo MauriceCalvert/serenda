@@ -145,7 +145,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="WHICH library --subject pins from: 'committed' (the default, the swept library "
              "under data/counterpoint/subjects/ that every genre also draws blind) or 'imported' "
              "(data/counterpoint/imported/, the PIN-ONLY tree of subjects read from your own "
-             "monophonic .mid by tools/dcp_subject_import.py). An imported subject is reachable "
+             "monophonic .mid by tools/dcp/dcp_subject_import.py). An imported subject is reachable "
              "only by --subject, so a blind seed draw never lands on one. Inline only, like "
              "--subject.",
     )

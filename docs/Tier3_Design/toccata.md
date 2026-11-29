@@ -99,7 +99,7 @@ toccata's -- no sections, no free passagework, no fugue"*. The toccata is exactl
   `.venv\Scripts\python.exe tools\analysis\form_digest_cli.py --corpus D:\projects\serenda\corpus --catalog BWV --numbers 910,911,912,913,914,915,916 --out <dir>`
 - Tier 2 per movement (key areas, cadences, themes): `tools\analysis\run_cli.py`, same slice
   arguments, `--sample 0`, read `payload\tier2\`.
-- Per section (S2.2's cuts): `.venv\Scripts\python.exe tools\toccata_measure.py`. It reads
+- Per section (S2.2's cuts): `.venv\Scripts\python.exe tools\research\toccata_measure.py`. It reads
   `tCadence`, `tSlice` and `tNoteDeco` over the hand cuts.
 
 ## 2. What Bach's toccatas do
@@ -332,7 +332,7 @@ Its written prediction comes with its design, per `way_of_working.md` § *Proces
 
 ## 6a. T1's study (2026-10-06): the opening is a line alone, and the chords are the Adagio's
 
-Reproduce: `.venv\Scripts\python.exe tools\toccata_t1_study.py passages|line|chords --db <canonical.db>`.
+Reproduce: `.venv\Scripts\python.exe tools\research\toccata_t1_study.py passages|line|chords --db <canonical.db>`.
 It reads the corpus as fixed on 2026-10-06 (S8). The free-line figures are measured by the solo-cello
 study's own `mine_cello_prelude_figures.measure_section`, imported, so the line has the same unit,
 engine class, scale-run, 32nd-run and sequence readings the passage engine was built on.
@@ -386,7 +386,7 @@ The question this puts to the operator is in S7.
 
 ## 6b. T1's study, second half (2026-10-06): how an Adagio opens after the free line
 
-Reproduce: `.venv\Scripts\python.exe tools\toccata_t1_study.py adagio --db <canonical.db>`. For each of
+Reproduce: `.venv\Scripts\python.exe tools\research\toccata_t1_study.py adagio --db <canonical.db>`. For each of
 the 7 Adagios it reads:
 - the hand-over (the previous section's last note against the Adagio's first onset);
 - its first struck chord;
@@ -487,7 +487,7 @@ five MAJORs. All are folded below. The fatals forced a rethink of the free line:
 
 Every musical decision is a mined value drawn per piece, never a literal in code (L029).
 
-1. **`data/mined/toccata/t1.yaml`**, written by `tools/toccata_t1_study.py --out` with a
+1. **`data/mined/toccata/t1.yaml`**, written by `tools/research/toccata_t1_study.py --out` with a
    `provenance.json` (the cello slice's convention). Each value carries its witnesses, n/n, over the T1
    population itself:
    - **free line:**
@@ -617,7 +617,7 @@ Every musical decision is a mined value drawn per piece, never a literal in code
     and 3-9 (median 5) semitones.
   - **So the certification's rule is the spine:** a chord member lies below the runner's concurrent note,
     by at least a whole tone (the minima are 2, 3 and 3). Layer 1 stores the gaps with their witnesses. The
-    measurement moves into `tools/toccata_t1_study.py` at T1b, where layer 1 is written; it was read once
+    measurement moves into `tools/research/toccata_t1_study.py` at T1b, where layer 1 is written; it was read once
     here with a scratch reader.
   - **The checker is silent there.** `part_fusion` and `part_collision` visit only pairs on DIFFERENT
     bodies (`PairScope.distinct_pairs`, `piece_checker_parts.py:1-14`). A harpsichord's two hands are one
@@ -681,7 +681,7 @@ Every musical decision is a mined value drawn per piece, never a literal in code
 | stage | builds | gate |
 |---|---|---|
 | T1a | Q4-Q7 answered in this section (DONE 2026-10-06) | the design reads true |
-| T1b | `data/mined/toccata/t1.yaml`, written by `tools/mine_toccata_openings.py` with its corpus stamp (DONE 2026-10-06) | the artefact reproduces from the fixed corpus |
+| T1b | `data/mined/toccata/t1.yaml`, written by `tools/research/mine_toccata_openings.py` with its corpus stamp (DONE 2026-10-06) | the artefact reproduces from the fixed corpus |
 | T1c | the sweep span realizer (policy, family, `vm_figure_bars` branch, two-runner texture, device), the run-boundary hand change, the per-span harmony hold, the look-ahead, the landing | targeted tests (never two notes at once; a hand change only at a run boundary; a landing that is a semitone); one compose |
 | T1d | the held-support contract and the chord technique + certification + chord-unit engraving | targeted tests with must-reject fixtures (a member on no attack, out of reach, above the runner, a parallel fifth); one compose |
 | T1e | the piece | checker error-clean (E010), Bob spot-check, a render to `d:\downloads\serenda\` |
@@ -893,7 +893,7 @@ the chord technique (S4, S6c.3) stand as designed. What changes is their host, a
 - **Contour:** four waypoints, `(0, start)`, `(apex_at, apex)`, `(nadir_at, nadir)`, `(1, end)`, with `end` the
   landing note, `nadir = end − end_height × compass`, `apex = nadir + compass`, `start = nadir + start_height ×
   compass`. `start_height` and `end_height` (where the first and last note sit in the compass, 0 at the nadir, 1
-  at the apex) are two new witness fields, mined by `tools/mine_toccata_openings.py` beside `apex_at`. A compass
+  at the apex) are two new witness fields, mined by `tools/research/mine_toccata_openings.py` beside `apex_at`. A compass
   the hands' TESSITURA cannot hold under that end (left hand `tessitura_low` to right hand `tessitura_high`) is moved
   inside it and traced, never moved off the landing; the runs around it may visit the keys beyond, never past the
   keyboard (built first against the hard range, the line parked on its bottom key: F1 seventeen times).
@@ -1016,7 +1016,7 @@ the close; checker errors 0; the support's chords engrave as one unit on one sta
 
 | fault | owner | why |
 |---|---|---|
-| the free line's descending conveyor of scale cells over one held chord (1004 b1-4) | **Bach** | 911 b2-3: the same turn-and-scale cell restated an octave lower each half bar over a held i (`tools/toccata_t1_study.py`'s passages; the free-line dump of 2026-10-07) |
+| the free line's descending conveyor of scale cells over one held chord (1004 b1-4) | **Bach** | 911 b2-3: the same turn-and-scale cell restated an octave lower each half bar over a held i (`tools/research/toccata_t1_study.py`'s passages; the free-line dump of 2026-10-07) |
 | the broken-chord opening hovering low (1000 b1-3) | **Bach** | 913 b1-4: one cell (`x D4 C#4 D4`) four times a bar for three bars around D3-D4 |
 | a lone bass held under the runner (1004 b7) | **Bach** | 911 b5: C3 alone, held six beats, under the runner |
 | no breath from the free line into the Adagio | **Bach** | 911 b1-8 and 915 b1-7 run straight on |
@@ -1065,7 +1065,7 @@ members become voices, the runner is measured against the alto, and its beats la
 
 ### 6e.1 The study (2026-10-07)
 
-Reproduce: `.venv\Scripts\python.exe tools\toccata_t1_study.py support --db <canonical.db>`. For a composed piece, add
+Reproduce: `.venv\Scripts\python.exe tools\research\toccata_t1_study.py support --db <canonical.db>`. For a composed piece, add
 `--note <piece.note> --bars lo-hi`. It samples the sounding stack every 32nd (onset to MIDI gate) and counts:
 - the notes under the top;
 - the INNER notes, strictly between the lowest and the highest;
@@ -1149,7 +1149,7 @@ S6d.3 becomes the runner's floor (below), so a planned head is never dropped. An
 that value: 911's tenor, 910's B3 A♯3 B3. A passing note that would make a parallel fifth or octave against another
 support part is not taken: the part holds and moves at the strike.
 
-The inner value is mined per Adagio row as `inner_value` (`tools/mine_toccata_openings.py`, by the study's `support`
+The inner value is mined per Adagio row as `inner_value` (`tools/research/mine_toccata_openings.py`, by the study's `support`
 reading): the median inner note, a quarter in 910 and an eighth in 911.
 
 **The runner's window** (the wall, settled). The window is measured from the support's sounding TOP, which is now the
@@ -1375,7 +1375,7 @@ What changes is how each search judges its candidates.
 (`checker/fault_cost.py`: a kind in `PIECE_ERROR_KINDS` is hard, every other a cost), never from a module's list.
 Three musical rarities cost 1 each, in the same unit:
 - **an inner part leaping beyond a fourth.** Bach's inner parts in the three openings move within a fourth in 44 of
-  47 moves; the others are a tritone and two tenths (`tools/toccata_t1_study.py`'s readings). That is S6e.5 item 1:
+  47 moves; the others are a tritone and two tenths (`tools/research/toccata_t1_study.py`'s readings). That is S6e.5 item 1:
   the seventh the alto took now costs as much as the parallel fifth it fled, and the smaller motion wins the tie;
 - **a head off its preferred tone:** a missing third, a raised natural or a seventh in an inner part; at a V strike,
   a runner head that is not the raised third. This is S6e.5 item 2: the inner parts may now take the raised third
@@ -1663,8 +1663,8 @@ the close as T1's runner. The first draft reused T1's runner texture; the critiq
 
 ### 6h.1 The study
 
-Reproduce: `.venv\Scripts\python.exe tools\toccata_t2_study.py bars|summary --db <canonical.db>` (per bar, and per
-Adagio). The witness rows: `tools\mine_toccata_adagios.py` -> `data/mined/toccata/t2.yaml` (`adagio_body`). The study
+Reproduce: `.venv\Scripts\python.exe tools\research\toccata_t2_study.py bars|summary --db <canonical.db>` (per bar, and per
+Adagio). The witness rows: `tools\research\mine_toccata_adagios.py` -> `data/mined/toccata/t2.yaml` (`adagio_body`). The study
 reads the corpus as fixed on 2026-10-06 (S8). It reads the seven S2.2 Adagios whole. The main checkout's
 `canonical.db` is older than the 915 fix, so this was read from `serenda-wt\toccata\corpus\canonical.db`.
 
@@ -1752,7 +1752,7 @@ Also folded:
 |---|---|---|---|---|
 | T1 | T1 | NEW: four parts struck together, all voices | T1's runner over a held support | the engine's final |
 
-**The draw** (`planner/body_draw.py`). One `adagio_body` row (`data/mined/toccata/t2.yaml`, `tools/mine_toccata_adagios.py`)
+**The draw** (`planner/body_draw.py`). One `adagio_body` row (`data/mined/toccata/t2.yaml`, `tools/research/mine_toccata_adagios.py`)
 is taken whole. It comes from the piece's metre only, on its own salt, and is independent of the opening's work. The pool
 is the five chordal 4/4 Adagios: 910, 911, 913, 915/2 and 916.
 
@@ -2017,7 +2017,7 @@ His sentence is the spec. Bob had graded the same stretch a FLAW (S6h.7).
 
 ### 6i.1 The study: what "parallel rhythm" is, measured
 
-Reproduce: `tools\toccata_t2_study.py rhythm|figures --db <canonical.db>`, and `rhythm --note <piece.note> --bars lo-hi`
+Reproduce: `tools\research\toccata_t2_study.py rhythm|figures --db <canonical.db>`, and `rhythm --note <piece.note> --bars lo-hi`
 for a composed body. The readings, over each Adagio's body (after its opening bars, to its home close):
 
 | | Bach, 7 Adagios | ours, S6h (D/1004, Am/1008) |
@@ -2092,7 +2092,7 @@ Where this section and 6i.2 differ, this one governs.
 **F1: the figures were the miner's artefact.** The "lone mover" read kept a note only when it attacked alone. It
 dropped the mover's notes that coincided with another attack, and it ranked places by the sounding stack. So 913's
 commonest "figure" was a fragment Bach never wrote, and the parts around it do not hold. *Folded:*
-- the vocabulary is now Bach's half bars taken WHOLE, as CELLS (`tools\toccata_t2_study.py cells`;
+- the vocabulary is now Bach's half bars taken WHOLE, as CELLS (`tools\research\toccata_t2_study.py cells`;
   `mine_toccata_adagios.py`, `cells` in `t2.yaml`);
 - a cell holds the TOP line and the BASS line (each's onsets, and its semitone steps from its head through every note
   it attacks) and the onsets at which an INNER note attacks;
@@ -2307,7 +2307,7 @@ His word: *"yes commit, then start the next round"*, the round S6i.6 names: caus
 
 ### 6j.1 The study
 
-Reproduce: `tools\toccata_t2_study.py ideas|inner --db <canonical.db>`, and `ideas|inner --note <piece.note> --bars
+Reproduce: `tools\research\toccata_t2_study.py ideas|inner --db <canonical.db>`, and `ideas|inner --note <piece.note> --bars
 lo-hi` for a composed body. The main checkout's `canonical.db` is older than the 915 fix, so this was read from
 `serenda-wt\toccata\corpus\canonical.db` (S6h.1).
 
@@ -2537,7 +2537,7 @@ His rulings above are the spec. Variety first; difficulty welcome; the floor is 
 
 ### 6k.1 The study: what changes, and how often
 
-Reproduce: `tools\toccata_t2_study.py textures --db <canonical.db>` (every non-fugue section of S2.2 and 903's
+Reproduce: `tools\research\toccata_t2_study.py textures --db <canonical.db>` (every non-fugue section of S2.2 and 903's
 Fantasia, cut at metre changes), and `textures --note <piece.note> --bars lo-hi` for ours.
 
 **The reading.** Each bar is assigned a TEXTURE:
@@ -2747,7 +2747,7 @@ them 32nd runs, and `toccata_body_test` holds the vocabulary to it.
 
 ### 6l.1 The study
 
-Reproduce: `tools\toccata_t2_study.py recit --db <canonical.db>`.
+Reproduce: `tools\research\toccata_t2_study.py recit --db <canonical.db>`.
 
 The file is a played realisation: one stream, its key read C major from the MIDI (it is D minor), chords ROLLED, 17%
 of the Recitativ's onsets off the 32nd grid. It is read on the 32nd grid (`recitative`), so a rolled chord strikes as
@@ -3052,7 +3052,7 @@ landing on a fifth. It is the same spot as S6l.8, whose cost loses wherever the 
   line note under the next, so four cells agreed for their first 3-6 notes and then diverged.
 - Kept as "doubled runs", their two hands realised from heads a twelfth apart. **Bach has no doubled run here.**
 
-**Fix at source** (`tools/mine_toccata_adagios._over_held`): a bass following the top for its first `_FIGURED` attacks,
+**Fix at source** (`tools/research/mine_toccata_adagios._over_held`): a bass following the top for its first `_FIGURED` attacks,
 onsets and steps, is the lone line over its held chord.
 - The four cells now hold their bass.
 - Five more lone lines enter the vocabulary (15 → 20 recit cells). Their misread tails had broken the octave or grid
@@ -3252,7 +3252,7 @@ it attacks three times or more.
 
 ### 6n.2 The design
 
-1. **The vocabulary: `fast_cells`** (`tools/mine_toccata_adagios.fast_cell_rows`).
+1. **The vocabulary: `fast_cells`** (`tools/research/mine_toccata_adagios.fast_cell_rows`).
    - Read from the half bars of Bach's 4/4 IMIT, FUGUE and CONCERTO sections where two or more places carry a figure
      at once: his intricate texture, selected by its own measure.
    - Kept by the Adagio cells' rules: the 32nd grid, steps within an octave, no dotted 16th.
@@ -3432,7 +3432,7 @@ straight through. The two-piece "Toccata and Fugue" (565, 538, 540) is the organ
 **His choice** (2026-10-08): asked where the intense, intricate counterpoint should come from, he chose *"Add the
 fugue (T3)"* over counterpoint inside the Adagio. Then he asked *"why do you want to join toccata and fugue?"*.
 
-**The study, Bach** (`tools/toccata_measure.py`, S2.2-S2.5):
+**The study, Bach** (`tools/research/toccata_measure.py`, S2.2-S2.5):
 - **The fugue is most of the work.** After the Adagio, the 4/4 fugues run 65 (914/4), 88 (910/2) and 143 (911/2)
   bars, against Adagios of 22-29.
 - **The seam is a tonic close, or none stated:**
@@ -3617,7 +3617,7 @@ it, its bass, its harmony, its joins.
 - Organ (the later lane, read now so the forms are compared once): 538/1, 540/1, 564, 565, 566.
 
 **The method.**
-1. `tools/toccata_digest.py`: a bar-by-bar view of a movement off `canonical.db` (each part's attacks, the stated
+1. `tools/research/toccata_digest.py`: a bar-by-bar view of a movement off `canonical.db` (each part's attacks, the stated
    chords, key areas, cadences and themes), and of one of OUR `.note` files in the same format (`--note`, the plan's
    harmony from its `.trace`). Digests in `output\toccata_study\digest\` and `ours\`.
 2. Seven readers, one prompt (`output\toccata_study\reader_prompt.md`): six over Bach's works, one over ours (the four
@@ -3770,7 +3770,7 @@ item 3) are later stages, named in 6q.3.
 
 ### 6q.1 The study: what a sequence section is, measured
 
-`tools/toccata_seq_study.py` reads every section S6p's readers called a sequence (24, `SECTIONS`) bar by bar off
+`tools/research/toccata_seq_study.py` reads every section S6p's readers called a sequence (24, `SECTIONS`) bar by bar off
 `canonical.db`. A bar RESTATES an earlier bar when, pairing its parts with the earlier bar's, at least 0.6 of its
 attacks lie in pairs of the same rhythm and the same intervals diatonically (each within a semitone, in the same
 direction; one interval in eight free, because the figure's last two notes turn into the NEXT link: 910/2 b62's `A G`
@@ -3987,8 +3987,8 @@ as `toccata_Gm_1005_s6q` and `toccata_C_1000_s6q`.
 ## 6r. The fragment study implemented: the gap measured, the engine mapped, a staged plan (2026-10-08; for his word)
 
 The record is `toccata/toccata_implement.md`. In brief:
-- **Measured with Bach's own rulers** (the study tools given a `.note` reader, `tools/note_movement.py`,
-  `tools/note_plan.py`), our toccata's fugue is closest to Bach's in its filler share.
+- **Measured with Bach's own rulers** (the study tools given a `.note` reader, `tools/research/note_movement.py`,
+  `tools/research/note_plan.py`), our toccata's fugue is closest to Bach's in its filler share.
 - **It is farthest in five places:**
   - its motor is slow (5.4-7.6 top-line strikes a bar against 7.0-13.1; Bob's *"eighth-note motor"*, S6o.2);
   - its episodes are no sequences (Bach's detector labels 11-71% of his fugues' bars, 0-8% of ours: the march hands
@@ -4041,7 +4041,7 @@ ONE body after its opening, slow or fast, never a fast section and THEN the slow
 
 ### 6s.1 The study: Bach's fast sections that are not fugues
 
-Measured off `canonical.db` (`tools/toccata_seq_study.py --section`, `tools/toccata_digest.py --bars`), each section the
+Measured off `canonical.db` (`tools/research/toccata_seq_study.py --section`, `tools/research/toccata_digest.py --bars`), each section the
 S6p readers' (R1-R3).
 
 | section | bars | keys | restated bars (S6q ruler) | parts | speed | bass | ends | then |
@@ -4480,7 +4480,7 @@ water"*); Bob named Gm/1005's b17-31 *"goes round in circles"*. His rule: root c
 
 ### 6t.1 The root causes, measured
 
-**The rulers** (`tools/toccata_arioso_study.py`, extended: one `figure:` line a span). For each half bar, its busiest part
+**The rulers** (`tools/research/toccata_arioso_study.py`, extended: one `figure:` line a span). For each half bar, its busiest part
 (the CARRIER) is read as its rhythm and the steps of its top notes. The rulers count:
 - the half bars restating a figure the span already played, at any pitch, and literally at the same pitch;
 - the carrier's attacks per half bar (its surface RATE), as a histogram;
@@ -4532,7 +4532,7 @@ Bach's are read off `canonical.db`. Ours are the two delivered works, recomposed
 
 ### 6t.2 The design: the sigh at three rates (cause A)
 
-**The corpus fact** (910/1 b19-40, `tools/toccata_digest.py --bwv 910 --ordinal 1 --bars 19-40`). The arioso's sigh, a
+**The corpus fact** (910/1 b19-40, `tools/research/toccata_digest.py --bwv 910 --ordinal 1 --bars 19-40`). The arioso's sigh, a
 repeated note broken by a falling step, sounds:
 - at the QUARTER: b19 `F#4 F#4 F#4` in quarters, b20 `F4 E4`, b21 `G#4 | F#4 E4`;
 - at the EIGHTH: b22 `F#4 F4`;
@@ -4732,7 +4732,7 @@ the stage's scope, not on tuning):
   `after2`'s (rates 2x10 4x10 6x10 8x2; 17 (6) / 32 restated; 0 held).
 - Errors 0 on both whole works.
 - Tests: `capriccio_arioso_test` (20), `capriccio_chordal_test`, `capriccio_fast_test`, the surface tests: 89 green.
-- Lawcheck clean on every changed file. The treading rulers sit in their own `tools/toccata_arioso_tread.py`, under
+- Lawcheck clean on every changed file. The treading rulers sit in their own `tools/research/toccata_arioso_tread.py`, under
   M008, and `dividing_step` lives in `sigh_rates`, keeping `rhythm_devices` at its size. Both moves are pure.
 
 ### 6t.7 Bob, blind, and the delivery

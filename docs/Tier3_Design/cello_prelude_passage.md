@@ -133,7 +133,7 @@ before any run, and passes the path as a Windows path). `canonical.db` read only
 | Pedal bariolage | *"the best writing in the piece … exactly how a cellist gets two voices out of one bow"* (Bob #0491, L8) | The `pin` passages; the open PEDAL in F♯ minor (§7.4). The pin is always the MIDDLE rank in C1; the credited upper pedal is a C2 stage (§6.1) |
 | The held figure over stretches | *"Is there a FIGURE? Yes -- and it is the best thing here"* (L7); #0513 *"stretches"* | Held `fall`/`pin` cycles per passage; the arrival's first bar returns the statement's (the L7 ritornello, guarded against V1.1's C1 law, §6.1) |
 | Categorical n/n laws | the repeat-run law, 6/6 vs 0/2283, ear-released (#0491) | The checker and P1 (§7.8) |
-| The hand-read root grid | `_HAND_ROOTS`, `tools/mine_cello_prelude_chains.py:255-297` | Kept with the census chain (§5.5) |
+| The hand-read root grid | `_HAND_ROOTS`, `tools/research/mine_cello_prelude_chains.py:255-297` | Kept with the census chain (§5.5) |
 | Predictions before every compose | — | §7.13 |
 
 ### 2.4 Corrections to the record (slice C §0, verified against the transcripts)
@@ -1092,7 +1092,7 @@ witness in the slice's rule files plus the population's `form` and `idiom`, load
   catches a region landmark such as F♯ minor's with 1012/1. The sources' roles come from a hand-read table,
   `data/anticopy/landmarks.yaml` (slice B §1, §2a and §5a: each source's tonic pedal, dominant pedal, departure
   dominant and region pedals, with bars, the STOPPED region pedals of §2a included (1012/1 22–29 on E3 slipped past
-  §5a's open-string column; §10.1 fix 5), each region's key from `tools/mine_cello_prelude_arc.py`'s `_HAND_KEYS`; a
+  §5a's open-string column; §10.1 fix 5), each region's key from `tools/research/mine_cello_prelude_arc.py`'s `_HAND_KEYS`; a
   one-bar dominant event counts, so 1010/1 81's B♭2 trill is entered under the dominant role; [HAND-READ, one
   reader]); ours come from the piece's `.trace` (`L1 Frame passages`). **The CLI's
   landmark report for each registered piece must equal the IN-PITCH entries of the landmark list committed at
@@ -1118,7 +1118,7 @@ witness in the slice's rule files plus the population's `form` and `idiom`, load
 - **As built (commit 4, 2026-09-25).** Four facts the design did not have, none a redesign:
   - **The roots.** `chains.yaml` publishes the root grid (its position counts, `validation.*.positions`, and each
     part's bars) but does not hold it: the grid is its miner's `_HAND_ROOTS` (1007–1009) and `_READ_ROOTS`
-    (1010–1012, 1011's intro only) in `tools/mine_cello_prelude_chains.py`, IMPORTED, never copied (the census and
+    (1010–1012, 1011's intro only) in `tools/research/mine_cello_prelude_chains.py`, IMPORTED, never copied (the census and
     calibration miners' precedent); the CLI loads the miner by path, a flat tool not being a package. `root_grid`
     asserts the published position counts; `load_source` asserts that each grid's bars are one metre segment of the
     movement in today's DB (measured: 1007 42, 1008 63, 1009 88, 1010 91, 1011 1–26, 1012 104 bars, all equal). The

@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
 """Middle entries in PAIRS, one key at a time (docs/Tier3_Design/toccata/toccata_implement.md S4c item 7; keys S3 rule
-10: 911 states two entries in each key). Measured over the nine toccata fugues (`tools/toccata_entry_pairs.py`, the
+10: 911 states two entries in each key). Measured over the nine toccata fugues (`tools/research/toccata_entry_pairs.py`, the
 `entry_pairs` block of the capriccio fugue ideas file): 26 of 120 middle entries are followed AT ONCE by another entry in
 the same key.
 

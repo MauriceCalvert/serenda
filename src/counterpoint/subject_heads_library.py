@@ -3,7 +3,7 @@
 """The LIBRARY's head source: J.S. Bach's opening heads read voice-faithfully (subject_quality_first.md P3;
 operator rulings R2, R3 and Q1, 2026-09-29).
 
-Loads data/mined/_corpus/subject_heads.yaml (tools/mine_subject_openings.py), whose `heads[n]` rows are the
+Loads data/mined/_corpus/subject_heads.yaml (tools/research/mine_subject_openings.py), whose `heads[n]` rows are the
 JOINT distribution of the heads of n = 3..6 notes: one row per (shape, rhythm, selection, start,
 chromatic_unison) -- `start` is where Bach's opening began in its bar (downbeat / beat / half_beat / finer) --
 so a shape and the rhythm it was played on stay one gesture, and every filter below is one line over rows.
@@ -55,7 +55,7 @@ from theory.sg_constants import KM_MIN_NOTES
 HEAD_LENGTHS: range = range(KM_MIN_NOTES, HEAD_MAX_NOTES + 1)
 _TABLE: Path = MINED_DIR / "_corpus" / "subject_heads.yaml"
 _REGENERATE: str = (
-    r"regenerate it: .venv\Scripts\python.exe tools\mine_subject_openings.py "
+    r"regenerate it: .venv\Scripts\python.exe tools\research\mine_subject_openings.py "
     r"--db <main checkout>\corpus\canonical.db")
 
 # The head starts whose rhythms the library draws: ON A BEAT, because it seats every head on the downbeat.

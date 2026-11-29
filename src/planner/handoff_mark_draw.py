@@ -4,7 +4,7 @@ S4.3, S4.7; ruling (B) 2026-10-02: draw from Bach's own trio shares, otherwise s
 The formation states the shares (`Formation.handoff_marks`, the parts census's). On the WOVEN rotation Form only
 `entry` is DRAWN, because only it changes what sounds and can be realised (T1 design F11, the critique's fold):
 - `echo` is structural there -- a rotation turn opens with the incoming part stating the subject the outgoing part's
-  turn opened with -- so it is REPORTED by the census ruler (`tools/nvoice_parts_ours.py`), never stamped at 15% of an
+  turn opened with -- so it is REPORTED by the census ruler (`tools/research/nvoice_parts_ours.py`), never stamped at 15% of an
   almost-always fact;
 - `yield` cannot be realised at an entry turn (the outgoing part carries a countersubject through the incoming's
   first bar; thinning it is #0107's refused move). KB3.3's held yield is the spun keyboard's, not the weave's.

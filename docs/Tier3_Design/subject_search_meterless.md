@@ -54,9 +54,9 @@ measured capabilities.
 ## Running and resuming
 
 ```powershell
-.venv\Scripts\python.exe tools\dcp_subject_search.py --min-notes 7 --cs
-.venv\Scripts\python.exe tools\dcp_subject_search.py --resume output\subjectgen\<run>
-.venv\Scripts\python.exe tools\dcp_pack_subjects.py output\subjectgen\<run>
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --min-notes 7 --cs
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --resume output\subjectgen\<run>
+.venv\Scripts\python.exe tools\dcp\dcp_pack_subjects.py output\subjectgen\<run>
 ```
 
 `--min-notes` sets the lower bound for fresh subjects, from 4 through 10.
@@ -121,7 +121,7 @@ option `--watch-device` selects the audition device. To re-audition a saved
 run separately, pass its run directory to the standalone watcher.
 
 ```powershell
-.venv\Scripts\python.exe tools\dcp_watch_samples.py 'output\subjectgen\<run>' --device stretto --once
+.venv\Scripts\python.exe tools\dcp\dcp_watch_samples.py 'output\subjectgen\<run>' --device stretto --once
 ```
 
 The watcher writes one MIDI per eligible subject into the run's single
@@ -185,7 +185,7 @@ completed receipts. Receipts from older versions are reported separately.
 Packing reads the receipts into a flat `subjects.yaml` for each frame under
 the run's `library` subdirectory. Combinations retain their inversion distances,
 direct and mirror stretto offsets, and strong-beat interval counts. Use
-`tools\dcp_promote_subjects.py --src <run>\library` when ready to install the
+`tools\dcp\dcp_promote_subjects.py --src <run>\library` when ready to install the
 prepared export in the committed subject library.
 
 ## One flat subjects file
@@ -200,7 +200,7 @@ chord rhythm and invertibility), and `subject_dcp_mapping.shared_subjects` gives
 line a peer picked that this frame also fits and screens, so a line is certified in every frame it is valid in
 whichever frame happened to pick it. A sweep of one frame (`--metre`) takes only its own picks, as before.
 
-`tools\dcp_collect_subjects.py <run> [more runs] [--min-devices N] [--out <file>]` reads the receipts of one or
+`tools\dcp\dcp_collect_subjects.py <run> [more runs] [--min-devices N] [--out <file>]` reads the receipts of one or
 more runs, with the `.audition` claims the watcher leaves beside them, and writes ONE `subjects.yaml` (default
 `data\counterpoint\subjects.yaml`, atomically, whole). A certification without a clean audition is left out. Each
 LINE is one entry (version 2): `id` (the mode letter and seven base-36 digits of the line's own hash, so an id never

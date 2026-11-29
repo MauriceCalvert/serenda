@@ -42,7 +42,7 @@ diff showing only these two logs has moved nothing.
 - `tools/q1_sets.py` (20 statements, `load_sets` 16): `_OPTIONAL` gains `idiom` (a non-empty text, as `consort`).
 - `tools/q1_compose.py` (68 -> 69; `_item_job` 9, unchanged: `idiom` joins the `subject`/`affect` flag tuple and
   passes `--idiom`; `jobs_of` 17 -> 18: the folder is `<set>_<genre>[_<consort>][_<idiom>]_<key>`).
-- `tools/grip_scan.py` (new, M008 opt-out marker as a reporting tool: 108 statements, largest function
+- `tools/research/grip_scan.py` (new, M008 opt-out marker as a reporting tool: 108 statements, largest function
   `scan_piece` 22): `census <root>` (co-onset same-track groups per genre: sizes, spans over the ruled 12, members
   raised against the home signature, octave splits -- two pitches on one sharp-default letter in different octaves
   with different pitch classes, A's G#3/G2) and `scan <folder>` (S11.4 item 3: off the mined grid, on a line note
@@ -50,7 +50,7 @@ diff showing only these two logs has moved nothing.
   a lower member at or below it, a group its hand cannot hold -- `ActuatorReach.can_hold` on the harpsichord hand at
   `ruled_hand_span()` -- and a member on a key the other hand sounds). It reads `<stem>.lines` (`offset,track,midi`,
   S7.1) itself until B3 lands the decoder (OUTSTANDING 2).
-- **Census of the BEFORE root** (`tools\grip_scan.py census D:\q1\g3d_before`):
+- **Census of the BEFORE root** (`tools\research\grip_scan.py census D:\q1\g3d_before`):
 
   | genre | pieces (with groups) | groups by size | spans > 12 | raised | octave splits |
   |---|---|---|---|---|---|
@@ -91,7 +91,7 @@ diff showing only these two logs has moved nothing.
   its exclusions, `rate`, `chord_using` (R3's floor 0.05, module-private).
 - `src/analysis/keyboard_grips_table.py` (new, 32): the per-metre fold (`grip_table`) and `assert_covers` (every
   figure-plan cell of the metre with an eligible onset has a `subsets` entry, asserted at the mine).
-- `tools/mine_keyboard_texture.py` (47 -> 74; `main` 17 -> 20, `_staff_bars` 8 -> 6, `_staff` 3, `_staff_onsets` 6,
+- `tools/research/mine_keyboard_texture.py` (47 -> 74; `main` 17 -> 20, `_staff_bars` 8 -> 6, `_staff` 3, `_staff_onsets` 6,
   `_sounding` 3, `_single_metre` 2, `_grip_movements` 9, `_write` 3): `_staff` factored out of `_staff_bars`;
   `_staff_onsets` returns `{tick: (bar, offset, {pitch: release})}` (gate > 0); `--grips-out` (default
   `data/mined/scarlatti_binary/grip_plan.yaml`); one run writes both tables; the grip metres are module-private
@@ -137,16 +137,16 @@ S11.2 RESTATED from the R3 rows and marked *restated for R3*, with the statement
   an off-chain bar, an unobservable bar off the chain, rows excluded as near-chordless / unobserved stay / no built
   class (MUST-REJECT each), a row's passage counts and integer-only format (no identifier), a never-chorded
   signature listed empty, restate counting, `assert_covers` refusing a figure cell the subsets miss (MUST-REJECT).
-- `tools/mine_keyboard_texture_test.py` (new): on an in-memory database, a zero-gate duplicate dropped, the staves by
+- `tools/research/mine_keyboard_texture_test.py` (new): on an in-memory database, a zero-gate duplicate dropped, the staves by
   mean pitch, `_sounding` onset to release.
-- `tools/grip_scan_test.py` (new): a clean two-hand piece scans clean; one MUST-REJECT twin per scan fault (off the
+- `tools/research/grip_scan_test.py` (new): a clean two-hand piece scans clean; one MUST-REJECT twin per scan fault (off the
   grid, short line, outside the body, the lost `.lines` mark, a lower member below its line, span 13, four notes, a
   shared key); a malformed `.lines` (wrong columns, two named rows) and an unmeasured metre refused; the census's
   counts and the octave-split rule.
 - `tools/q1_test.py` (edited): `idiom` passed as `--idiom` and naming the folder; MUST-REJECT an empty `idiom` and the
   typo `idioms`; the committed sets hold `G3D`.
-- **Result: 113 passed** (`pytest tests/keyboard_grips_test.py tools/mine_keyboard_texture_test.py
-  tools/grip_scan_test.py tools/q1_test.py`). Lawcheck (`workflow/tools/lawcheck/lawcheck_run.py`, every new and
+- **Result: 113 passed** (`pytest tests/keyboard_grips_test.py tools/research/mine_keyboard_texture_test.py
+  tools/research/grip_scan_test.py tools/q1_test.py`). Lawcheck (`workflow/tools/lawcheck/lawcheck_run.py`, every new and
   edited module): clean. M008 by `check_m008._statement_lines` (`output\build_scratch\m008.py`): every count above.
 
 ### Q1 (the proof, S8.2 row B0a/B0b: everything identical)
@@ -201,7 +201,7 @@ is on the compose path; the miner re-ran with `figure_plan.yaml` byte-identical 
    upper `{near_chordless, unobserved_stay, no_built_class}`, lower `{near_chordless, unobserved_stay}`;
    `shape_by_band` `{edges, "<48", "48-54", "55-59", ">=60"}`; keys quoted by YAML where they look like numbers
    (`'0'`).
-2. **B3, one `.lines` decoder.** `tools/grip_scan.py` parses `<stem>.lines` itself (`_named_lines`, `groups_of`'s line
+2. **B3, one `.lines` decoder.** `tools/research/grip_scan.py` parses `<stem>.lines` itself (`_named_lines`, `groups_of`'s line
    choice); when B3 lands `output/note_lines.mark_lines`, grip_scan must read through it (L017), and B3's format must
    be the one grip_scan reads (`offset,track,midi` with that header row) or grip_scan follows B3's.
 3. **B8, one class definition.** The style tables are keyed by `analysis.keyboard_grips_shape` (`upper_interval`,
@@ -304,7 +304,7 @@ in the sets (`SQ_sinfonia_C`, `SQ_sinfonia_Am`, `CS_sinfonia_*`) can show this l
 ### OUTSTANDING (carried; none blocks B2-B3)
 
 1. **B7, the loader and `GripPlan`'s rates** -- unchanged from B0 (above).
-2. **B3, one `.lines` decoder** -- as B0 wrote it, and now sharper: `tools/grip_scan.groups_of` also re-implements
+2. **B3, one `.lines` decoder** -- as B0 wrote it, and now sharper: `tools/research/grip_scan.groups_of` also re-implements
    the line rule (`chosen[0] if chosen else min(...)`) that B1 landed in `theory.voice_line`. When B3 lands
    `output/note_lines.mark_lines`, grip_scan reads rows through it and then takes its groups from
    `voice_lines` / `voice_members` (L017: one line rule), retiring its own choice.
@@ -412,12 +412,12 @@ in B0/B1). **Nothing moved**, as predicted: every caller passes no grips.
 - src/driver_outputs.py (76 -> **77**; _write_outputs 18 -> **19**): write_lines beside _write_formation; docstrings.
 - tools/check_piece_cli.py (Gf; 29, load_note_csv **6**): returns mark_lines(notes, path.with_suffix('.lines')); parity documented.
 - src/publisher/publish.py (58): _BUNDLE_SUFFIXES gains .lines; docstring. tools/q1_diff.py (59): TEXT_SUFFIXES gains .lines.
-- tools/grip_scan.py (OUTSTANDING 2 cleared): its own .lines parser and line choice retired; rows through load_note_csv (mark_lines), groups through voice_lines/voice_members. Census re-run on D:\q1\g3d_before: identical to B0a's table.
+- tools/research/grip_scan.py (OUTSTANDING 2 cleared): its own .lines parser and line choice retired; rows through load_note_csv (mark_lines), groups through voice_lines/voice_members. Census re-run on D:\q1\g3d_before: identical to B0a's table.
 - Docs: corpus/samples/README.md, workflow/bob.md (part paragraph), workflow/runbook.md S1 table, S4 bundle list, S5 bundle + 'Reading a chord'; src/output/_readme.md.
 
 ### Tests
 
-- tests/note_lines_test.py (new), tests/check_piece_cli_test.py (parity + load-bearing twin), tools/grip_scan_test.py (off-grid fixture made a legal voice: the old one was an unequal-duration overlap the line rule refuses), tools/q1_test.py (.lines diffed as text, one-sided reported), tests/publisher_bundle_test.py (.lines staged). **104 passed.** Lawcheck clean over all touched files.
+- tests/note_lines_test.py (new), tests/check_piece_cli_test.py (parity + load-bearing twin), tools/research/grip_scan_test.py (off-grid fixture made a legal voice: the old one was an unequal-duration overlap the line rule refuses), tools/q1_test.py (.lines diffed as text, one-sided reported), tests/publisher_bundle_test.py (.lines staged). **104 passed.** Lawcheck clean over all touched files.
 
 ### Q1 (S8.2 row B3: everything identical)
 
@@ -482,7 +482,7 @@ notes through `spell_voice`, by `theory.voice_line`, every other member through 
 **Ornaments (S7.5).** `src/output/ornament_realise.py` (28 -> **30**; `realise_ornaments` 9 -> **11**): one set of
 grip `(voice, onset tick)`, and a trill striking a grip in its voice is refused naming the grip channel.
 
-**Probe (S7.6).** `tools/probe_notes_moved.py` (51 -> **52**; `compare` 4 -> **5**): moved = max(removed, added), so an
+**Probe (S7.6).** `tools/research/probe_notes_moved.py` (51 -> **52**; `compare` 4 -> **5**): moved = max(removed, added), so an
 additions-only change no longer reads 0%; module docstring.
 
 **Docstrings and docs (S10's B4 rows):** `docs/Tier4_Specs/notation_output.md` S3.10 rewritten (the live producers;
@@ -651,7 +651,7 @@ this compose: docstrings only, re-lawchecked.)
 - `data/instruments/harpsichord.yaml:35, 48` `span: 10 -> 12`; header (:4-13) restated: 12 is the general harpsichord
   hand span by the 2026-10-09 ruling, equal to R8's; `body_reach` still substitutes a formation's stated span; its
   readers named. `sectional_chordal.bass_window` (7) **untouched**.
-- `tools/census_nvoice_seats_test.py:154-164` restated: the instrument's span EQUALS `R8_HAND_SPAN` (the
+- `tools/research/census_nvoice_seats_test.py:154-164` restated: the instrument's span EQUALS `R8_HAND_SPAN` (the
   `body_reach` identity kept).
 - Docs: `docs/Tier2_Architecture/playability.md` S10 (span 12 recorded; organ/clavichord keep 10, piano 12) and its
   `span` method text (:175 called 10 "a tenth" and 12 "an octave-and-a-fourth": both wrong, now a minor seventh and
@@ -671,7 +671,7 @@ this compose: docstrings only, re-lawchecked.)
   Device D's tenth (filed `hand_reach`, warning, voice 1); an octave (12) passes -- it FAILED at span 10 before B6's
   yaml change (run then: the falsifier); a chordless part, even one visiting the other hand's keys, reports nothing;
   `monophonic` False for a harpsichord hand, True for a recorder.
-- `tools/census_nvoice_seats_test.py` (restated), `tests/instrumentation_playability_test.py` (comment).
+- `tools/research/census_nvoice_seats_test.py` (restated), `tests/instrumentation_playability_test.py` (comment).
 - **Result: 110 passed.** **Falsified against HEAD** (the six edited checker modules copied aside, `git checkout --`,
   run, copied back): all 8 checker must-rejects FAIL on HEAD's checker, 11 of 11 pass on B5's. Lawcheck
   (`lawcheck_run.py`, plain and `--new-only`, every touched module and test): clean.
@@ -708,7 +708,7 @@ log `D:\q1\g3d_b5_after_perf.log`), then `tools\q1.py diff D:\q1\g3d_b4_after_pe
 '.artefacts': 9, '.trace': 16, '.txt': 66}`.
 
 - **11 of the 12 capriccio pieces moved** (all six G3D capriccio items; `capriccio_Dm_1000` of the default idiom is
-  unchanged). Notes moved (`tools\probe_notes_moved.py`, B5 -> B6): sequence C 18/1557 (1000: 15, 1001: 3), Dm 2/1517;
+  unchanged). Notes moved (`tools\research\probe_notes_moved.py`, B5 -> B6): sequence C 18/1557 (1000: 15, 1001: 3), Dm 2/1517;
   arioso C 357/1211 (1000: 90, 1001: 267), Dm 47/1156; chordal C 112/1389, Dm 85/1369. **All via `bass_window`**: it is
   the one composing reader of the instrument span (grep: every other `load_instrument_reach` caller reads compass or
   strings, and every `body_can_hold` caller passes `body_reach`/`reach_bodies` at a stated span), and
@@ -760,11 +760,11 @@ log `D:\q1\g3d_b5_after_perf.log`), then `tools\q1.py diff D:\q1\g3d_b4_after_pe
    against `D:\q1\g3d_b5_after_perf`: its `_compose_stderr.txt` files log the mangled root path (above).
 6. (cleared) `section_join`'s docstring.
 7. (cleared) `playability/playability.py`'s "nothing triggers it yet".
-8. **`tools/census_nvoice_seats.py:884`'s provenance string** still says R8's 12 is "not harpsichord.yaml's own span
+8. **`tools/research/census_nvoice_seats.py:884`'s provenance string** still says R8's 12 is "not harpsichord.yaml's own span
    of 10", and the committed `data/mined/nvoice/seat_census_3v/census.yaml:14481` carries it. True when mined, stale
    since B6 (the file's span IS 12 now). The census's numbers do not move (it reads `body_reach` at R8's span), but
    changing the string changes what a re-run writes, so the fix is the string plus a census re-stage (a heavy pool,
-   machine-locked) -- outside B6's file list. `tools/nvoice_finals_census.py:277` is a dated history entry and stays.
+   machine-locked) -- outside B6's file list. `tools/research/nvoice_finals_census.py:277` is a dated history entry and stays.
 
 ## B7+B8 -- Recipe key and plan (dark, grip: none), then the lockstep family (dark)
 
@@ -852,7 +852,7 @@ both are dark; below). `data/genres/scarlatti.yaml` says `grip: none` at the end
   to none** with its low-LH twin struck; **none traced with its reason** (`reach`) when every candidate is illegal;
   the contract: MUST-REJECT an RH grip above its line, at its line's pitch, an LH grip below its bass, span 13, four
   keys, a key in both hands, a grip off its planned onsets (a 16th / a cadence span), a preview mismatch.
-- Edited, re-run: `tests/keyboard_grips_test.py`, `tools/mine_keyboard_texture_test.py`, `tests/surface_contract_test.py`,
+- Edited, re-run: `tests/keyboard_grips_test.py`, `tools/research/mine_keyboard_texture_test.py`, `tests/surface_contract_test.py`,
   `tests/genre_block_keys_test.py`, `tests/emit_test.py` (grip_emit refactor).
 - **Result: 114 passed.** Lawcheck (`lawcheck_run.py`, every touched module and test): clean. M008: every count above;
   the tightest are `grip_plan_load.py` 79/80 and `surface_grip_search.py` 76/80.
@@ -886,7 +886,7 @@ end on all three (one bug found and fixed on the way: `assert_grips` called `voi
 
 - Every line row equals G3c's (`output\build_scratch\b8_line_rows.py`: grips stripped through `.lines` /
   `mark_lines`, the rest equal B6's `.note` multiset), 0 errors, the warning lists identical to G3c's;
-  `tools\grip_scan.py scan` over the three: no fault; `.lines` written for Dm/4 and G/2 only (RH grips below a line).
+  `tools\research\grip_scan.py scan` over the three: no fault; `.lines` written for Dm/4 and G/2 only (RH grips below a line).
 - RH classes struck: thirds and sixths, an octave and a fifth (Dm/4); LH: octaves, thirds, a few sixths and fifths --
   **no triad at all**. None reasons: `key` (a grip on a key the other hand sounds), `reach`, `member`, one `warning`.
 - **Three departures from S11's prediction, each a B9 hard stop or near it** (OUTSTANDING 9-11): C/1 grips nowhere
@@ -927,7 +927,7 @@ end on all three (one bug found and fixed on the way: `assert_grips` called `voi
 5. **Every later step's BEFORE** -- now `D:\q1\g3d_b8_after_perf` (performed; the B8 tree; its scarlatti `.brief`
    carries `grip: none`).
 6. (cleared) `section_join`'s docstring. 7. (cleared) `playability.py`.
-8. **`tools/census_nvoice_seats.py:884`'s provenance string** -- unchanged from B6.
+8. **`tools/research/census_nvoice_seats.py:884`'s provenance string** -- unchanged from B6.
 9. **B9: a piece can draw no grip.** The plan follows S6.4 exactly, and a drawn row with a low ENTER over a piece's
    short chain may never enter: C/1 draws RH stay 0.89 / enter 0.04 over 32 chain bars and LH 0.90 / 0.06 over 41 ->
    P(no entry) ~ 0.27 and ~ 0.08, and both happened. The rows' rate floor (R3, 0.05 per eligible onset) is a SONATA's
@@ -996,7 +996,7 @@ departure reported for B9, OUTSTANDING 10).
   the mapping; under vi with a bass A3 (band 55-59) the target THIRD, FIFTH and the **5/3 triad A C E** are each struck
   at their quantile (it was the third every time before D2); the target SIXTH (F4, off vi) is dropped as `member`
   and the best survivor by -log P -- the third -- is struck, as without a target.
-- Re-run, not edited: `tests/grip_plan_load_test.py`, `tests/surface_recipe_test.py`, `tools/grip_scan_test.py`.
+- Re-run, not edited: `tests/grip_plan_load_test.py`, `tests/surface_recipe_test.py`, `tools/research/grip_scan_test.py`.
 - **Result: 79 passed** (47 in the two edited files, 32 in the three re-run). Lawcheck (`lawcheck_run.py` over the
   five modules and two tests): clean (exit 0). M008: every count above; tightest `surface_grip_search.py` 76/80,
   `grip_plan_load.py` 79/80 untouched.
@@ -1029,7 +1029,7 @@ struck).
 | Dm/4 | 23 / 19 (20 [14-26]) | 101 / 88 (36 [22-48]) | 4 (key 3, warning 1) / 13 (member 5, reach 5, key 3) | 0 / 0 | 0 | 13 = 13, same list |
 
 - **Line rows unchanged** in all four (grips stripped through `.lines`, the rest equal the B8 Q1's `.note` multiset);
-  **0 checker errors**; every warning list identical to G3c's; `tools\grip_scan.py scan output\build_scratch\
+  **0 checker errors**; every warning list identical to G3c's; `tools\research\grip_scan.py scan output\build_scratch\
   b8b_rehearse`: **no fault**; `.lines` written for all four (RH grips below their line).
 - **D1 works:** C/1, which gripped nowhere in B8's rehearsal, now grips in both hands after one redraw each (RH 7
   planned in one passage, LH 26 in three). G/2, Am/2 and Dm/4 needed none, so their plans are B8's (Dm/4's 101 LH
@@ -1072,7 +1072,7 @@ struck).
 
 1-4, 6, 7. (cleared earlier.)
 5. **Every later step's BEFORE** -- now `D:\q1\g3d_b8b_after_perf` (performed; the B8b tree).
-8. **`tools/census_nvoice_seats.py:884`'s provenance string** -- unchanged from B6.
+8. **`tools/research/census_nvoice_seats.py:884`'s provenance string** -- unchanged from B6.
 9. (cleared) a piece can draw no grip -- ruling D1: C/1 grips in both hands after one redraw each.
 10. **B9: D2 does not produce LH triads.** The targets follow P(shape | band), but 31 of 32 triad targets (and 19 of 23
     fifth, 11 of 17 sixth) are dropped by S6.5 -- one bass role per triad shape, members only, the LH compass at 65 --
@@ -1106,7 +1106,7 @@ left by the correctness review's mutation patch (the live file was confirmed to 
 | A6 | arch, minor | `scarlatti_genre.md` has no S4 G3d entry, against S10 | **Yes** | **fixed** |
 | A7 | arch, minor | OUTSTANDING 8: `census_nvoice_seats.py:884`'s "span of 10" | **Yes** | **string fixed**; the census RE-STAGE is OUTSTANDING (below) |
 | C1 | corr, major | `tests/perf_render_chord_roll_test.py:178` asserts the played length B4 removed | **Yes**: offs {60: 883, 64: 883, 67: 883}; the test was never restated at B4 (a miss in B4's gate: its test list ran only the files it added/edited) | **fixed** (restated) |
-| C2 | corr, major | B6's span 12 breaks `tools/nvoice_finals_census_test.py:112`; design S5.2's "no other reader" is false; `runtests.cmd` never runs `tools/*_test.py` | **Yes**, all three: `hold_models`' `instrument_file_span` model reads the file's span | **fixed** (test restated, strings, S5.2, a `tools` root in `runtests.cmd`); the finals census re-stage OUTSTANDING |
+| C2 | corr, major | B6's span 12 breaks `tools/research/nvoice_finals_census_test.py:112`; design S5.2's "no other reader" is false; `runtests.cmd` never runs `tools/*_test.py` | **Yes**, all three: `hold_models`' `instrument_file_span` model reads the file's span | **fixed** (test restated, strings, S5.2, a `tools` root in `runtests.cmd`); the finals census re-stage OUTSTANDING |
 | C3 | corr, major | the search's hard `key` rule has no falsifying test | **Yes** | **fixed** (must-reject test, falsified) |
 | C4 | corr, minor | an octave grip engraves its chord letter, not its line's (S3.3) | **Yes**: the probe's G#3 octave got degree 6 (A) under a G# line | **fixed** |
 | C5 | corr, minor | the search's cross relation reads another warrant than the checker | **Yes** (same as A2) | **fixed** with A2 |
@@ -1152,7 +1152,7 @@ asserts every role is a mined `ROLES` name), with the one-home `PITCH_CLASSES`. 
 `surface_grip_candidates.line_role` (**7**) calls it with the slot chord's members, each member's role its stacked-third
 LETTER step above the root letter (`theory.chord_letters.member_letters`: 0/2/4/6 -> root/third/fifth/seventh, an odd
 step no role). `_ROLE_BY_INTERVAL` deleted. The letter steps equal the deleted table on every interval, so no candidate
-moves. **Re-mined into scratch** (`tools\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db --out
+moves. **Re-mined into scratch** (`tools\research\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db --out
 output\build_scratch\r_figure_plan.yaml --grips-out output\build_scratch\r_grip_plan.yaml`): `grip_plan.yaml` byte-
 identical (`cmp`), `figure_plan.yaml` identical modulo line endings. `src/common/_readme.md`.
 
@@ -1178,10 +1178,10 @@ pointer, the rulings R1-R4 / D1 / D2, S11's prediction as restated, the B8b rehe
 what is not addressed, status DARK); G3's "does not address" points at it; the Status line names G3d. Design S10
 records why the entry lands now (the dark steps moved no scarlatti note; B9 is the audible step).
 
-**A7/C2 -- the census strings, the test, the gate.** `tools/census_nvoice_seats.py` (`hand_span_source`: the file now
-states R8's 12, which the census does not read) and `tools/nvoice_finals_census.py` (`span_source`, the `HOLD_FILE`
+**A7/C2 -- the census strings, the test, the gate.** `tools/research/census_nvoice_seats.py` (`hand_span_source`: the file now
+states R8's 12, which the census does not read) and `tools/research/nvoice_finals_census.py` (`span_source`, the `HOLD_FILE`
 model text and `hold_models`' docstring: the file model now equals `r8_span12`; the dated 2026-09-18 history entry at
-:277 stays, a record). `tools/nvoice_finals_census_test.py::check_hold_models_read_the_instrument_and_apply_r8`
+:277 stays, a record). `tools/research/nvoice_finals_census_test.py::check_hold_models_read_the_instrument_and_apply_r8`
 restated as B6 restated the seat census test: the file model's span IS `R8_HAND_SPAN`; an octave stretch is held by
 both models; a 13-semitone stretch refused by both. Design S5.2 corrected (the one tool reader of the file span).
 **`runtests.cmd`** gains a `tools` root (`tools` from the repo root, `--ignore tools\lab --ignore tools\callgraph`, which
@@ -1206,7 +1206,7 @@ half kept (the phrased length is far longer than the 9-tick roll gap it was once
   before its line changes nothing); the register carrier ignores grips while density counts them.
 - `tests/playability_part_reach_test.py` (edited): the groups are the line rule's -- a marked LH grip reported; MUST-
   REJECT a lost marker (two unmarked members beside a grip tone).
-- `tests/perf_render_chord_roll_test.py`, `tools/nvoice_finals_census_test.py` (restated, above).
+- `tests/perf_render_chord_roll_test.py`, `tools/research/nvoice_finals_census_test.py` (restated, above).
 - **Falsified** (`output\build_scratch\r_falsify.py`, monkeypatching the guarded rule back): the key test FAILS with the
   key veto deleted, the ascent test FAILS with `_ascent_slot` returning None, the grips test FAILS with `other_grips`
   emptied.
@@ -1266,8 +1266,8 @@ capriccio and duetto to move by a shared-path fix, attributed here).
 10. **B9: D2 does not produce LH triads** -- unchanged from B8b, and now joined to 13: the `member` rule is the cause of
     most dropped triad targets.
 11. **B9: "none" shares** -- unchanged from B8b.
-12. **Re-stage the two N-voice censuses** (`tools/census_nvoice_seats.py` -> `data/mined/nvoice/seat_census_3v/
-    census.yaml`; `tools/nvoice_finals_census.py` -> `data/mined/nvoice/finals_census/`), machine-locked, on the tree to
+12. **Re-stage the two N-voice censuses** (`tools/research/census_nvoice_seats.py` -> `data/mined/nvoice/seat_census_3v/
+    census.yaml`; `tools/research/nvoice_finals_census.py` -> `data/mined/nvoice/finals_census/`), machine-locked, on the tree to
     be committed, each with a dated re-stage note. Analysis: the seat census's numbers do not move (it reads
     `body_reach` at R8's 12), only `inputs.hand_span_source`'s text; the finals census's `instrument_file_span` column
     moves (measured at the file's 10, now the file's 12 = `r8_span12`) and its `hands.span_source` / `models` text.
@@ -1309,7 +1309,7 @@ No Bob (the operator, 2026-10-09: *"no need for bob, i'll audition"*), so S11.5 
   docstring follow the yaml (each said "none until B9"; now "none until B9 passes").
 - Statement counts: none changed. M008 re-measured on all 77 new or edited modules of G3d (`output\build_scratch\
   m008.py` over `git status`): over a cap only `composition_model/periodic.py` 103 (grandfathered, added 2026-06-22;
-  +1 at B7) and three tools carrying an M008 opt-out marker (`tools/grip_scan.py` 92, `census_nvoice_seats.py`,
+  +1 at B7) and three tools carrying an M008 opt-out marker (`tools/research/grip_scan.py` 92, `census_nvoice_seats.py`,
   `nvoice_finals_census.py`); no function over 30 outside those opt-out tools. Lawcheck on all 110 new or edited `.py`
   (modules, tests, tools): `--new-only` clean (exit 0); a plain run reports only the three pre-existing L028 already
   recorded at B4 and R (`ornament_realise.py:42`, `evaluation_scorer_harmonic.py:62`, `tension_measure.py:63`).
@@ -1325,7 +1325,7 @@ three flat roots): **14,780 passed; 10 failed and 1 collection error, none cause
 | `tests/counterpoint/law_metric_class_test.py::check_the_priced_solve_is_decline_only_and_removes_members` | fails identically on HEAD's tree (`git archive HEAD` into scratch, run with that tree's `src` first on the path); no import of a touched module |
 | `tests/packaging_test.py::check_py_modules_lists_every_loose_src_module` | fails identically on HEAD: eight committed `src/` modules of other lanes (`driver_route`, `driver_weave_*`, ...) missing from `pyproject.toml`; no G3d module is a loose `src/` module |
 | `tests/tension_measure_test.py` x4 | pre-existing (R: off-grid `Fraction(step, 7)` fixture onsets; the same 4 fail at HEAD) |
-| `tests/import_root_test.py::check_only_the_sanctioned_bootstraps_survive`, `tests/pitch_table_single_home_test.py::check_each_pitch_table_is_written_once` | both scan committed, unmodified tools of other lanes (`tools/fortspinnung/*`, `tools/mine_journey_transitions.py`, `tools/toccata_*`) |
+| `tests/import_root_test.py::check_only_the_sanctioned_bootstraps_survive`, `tests/pitch_table_single_home_test.py::check_each_pitch_table_is_written_once` | both scan committed, unmodified tools of other lanes (`tools/fortspinnung/*`, `tools/research/mine_journey_transitions.py`, `tools/toccata_*`) |
 | `tools/blas_caps_test.py` x2 | first run in a suite since R added the `tools` root: a stale `argparse.Namespace` fixture without `walk_workers` (unmodified `tools/compose.py`), and two unmodified `tools/fortspinnung` scripts spelling a BLAS cap |
 
 Out of G3d's scope (other lanes' committed files), so not fixed here; OUTSTANDING 14 below.
@@ -1357,7 +1357,7 @@ Out of G3d's scope (other lanes' committed files), so not fixed here; OUTSTANDIN
 `output\build_scratch\b9_compose4.py` under one machine-lock job (waited ~25 min on other sessions): C/1, G/2, Am/2,
 Dm/4, performed, PDFs, into `output\g3d\` (logs `log_<K>_<seed>.txt`); all exit 0. Each `.note`, `.lines` and
 `.human.mid` equals the Q1's G3D item byte for byte. Read with `output\build_scratch\b9_report.py flat output\g3d`
-(`b9_report_g3d.txt`) and `tools\grip_scan.py scan output\g3d`. The numbers equal B8b's rehearsal exactly: R's search
+(`b9_report_g3d.txt`) and `tools\research\grip_scan.py scan output\g3d`. The numbers equal B8b's rehearsal exactly: R's search
 changes moved no grip on these seeds.
 
 | S11 item | Predicted | Measured | |
@@ -1451,7 +1451,7 @@ re-stage (R-f) STOPPED on a corpus rebuild -- OUTSTANDING holds that one item fo
   beside `class` and `unmeasured`); S6.6 hard rule 4 (R-d, accepted); S11.4 item 6 restated (R-a); S11.5 (R-b); S12's
   B10 row and B10 itself (R-c: LH triads by bass role, LH density, then the repeated chords); new S14 *As built*.
 - `scarlatti_genre.md`: Status line; S4 G3d -- the rulings, *As built*, Bob's FLAWs attributed, *Status*.
-- No source module changed. `tools/census_nvoice_seats.py` and `tools/nvoice_finals_census.py` received dated re-stage
+- No source module changed. `tools/research/census_nvoice_seats.py` and `tools/research/nvoice_finals_census.py` received dated re-stage
   notes for R-f and were RESTORED (to R's text) when the re-stage stopped, so they claim no re-stage that did not happen.
 - Scratch (`output\build_scratch\`): `close_none_key.py` (the unstruck planned onsets and what the other hand sounds),
   `close_key_probe.py` (R-a's attribution, below), `close_runs.py` (the confirming compose and the probes),
@@ -1548,7 +1548,7 @@ false relation is a single onset (a FLAW on one seed: logged, left, per *Out of 
 Prediction (R's analysis): seat census -- only `inputs.hand_span_source`'s text moves (plus the re-stage note);
 finals census -- the `instrument_file_span` column becomes equal to `r8_span12`, plus `hands.span_source` / models
 text. Run: `.venv\Scripts\python.exe tools\machine_lock.py run --label "G3d B9-close: seat census re-stage" --
-.venv\Scripts\python.exe tools\census_nvoice_seats.py --db D:\projects\serenda\corpus\canonical.db` (waited ~6 min
+.venv\Scripts\python.exe tools\research\census_nvoice_seats.py --db D:\projects\serenda\corpus\canonical.db` (waited ~6 min
 on another worktree's chordal-yield sweep). **It refused before writing anything:**
 
     AssertionError: preludes_3v/register_frame.yaml: mined from corpus {... 'derivations': ['decorate@2.0.0@2026-09-29T22:20:21',
@@ -1560,7 +1560,7 @@ on another worktree's chordal-yield sweep). **It refused before writing anything
 2.4.0, pin 2.2.0, select 2.2.0, decorate 2.1.0). Every committed N-voice artefact -- on this branch AND on master
 (`git show master:data/mined/preludes_3v/register_frame.yaml`: the 2026-09-29 stamp; master's last re-stamp of these
 files is 41bf86686 / 6f1b1d339, 2026-09-30) -- predates it, and the census gates on the frame's stamp equalling the
-live DB's. A re-stage now needs the frame ranks re-mined (`tools\mine_register_frame_ranks.py --db <db> --voices 3`)
+live DB's. A re-stage now needs the frame ranks re-mined (`tools\research\mine_register_frame_ranks.py --db <db> --voices 3`)
 and every artefact downstream re-stamped, as the WTC-II re-stamp of 2026-09-30 did across the nvoice lane -- a
 cross-lane re-stamp whose values may move with the rebuild, not the two text moves R predicted and not this change's
 files. The finals census was not run (it reads the same frame; no second attempt). `data/mined/nvoice/` is
@@ -1578,11 +1578,11 @@ piece (C/1 and Am/2 not read: the spot-check), the known shortfalls (no LH triad
 
 - `tests/surface_recipe_test.py` (docstring), the grip files (`tests/grip_marker_test.py`, `grip_perform_test.py`,
   `grip_plan_load_test.py`, `grip_plan_test.py`, `grip_spelling_test.py`), `tests/surface_grip_test.py`,
-  `tests/surface_contract_test.py`, `tools/grip_scan_test.py`, `tools/census_nvoice_seats_test.py`,
-  `tools/nvoice_finals_census_test.py`: **195 passed** with `grip: lockstep`; after the census tools were restored, the
+  `tests/surface_contract_test.py`, `tools/research/grip_scan_test.py`, `tools/research/census_nvoice_seats_test.py`,
+  `tools/research/nvoice_finals_census_test.py`: **195 passed** with `grip: lockstep`; after the census tools were restored, the
   two census tests and the recipe test re-run: **77 passed**.
 - Lawcheck (`workflow/tools/lawcheck/lawcheck_run.py --new-only` on `tests/surface_recipe_test.py`,
-  `tools/census_nvoice_seats.py`, `tools/nvoice_finals_census.py`): clean (exit 0).
+  `tools/research/census_nvoice_seats.py`, `tools/research/nvoice_finals_census.py`): clean (exit 0).
 
 ### OUTSTANDING
 
@@ -1656,7 +1656,7 @@ reads it. (2) `grip_plan_load.py` is **80/80** (M008, within the limit), not 79:
 (`LOWER_TEXTURE_KEYS`, 1 statement) so that C1's `grip_plan_lower_load` imports the one list rather than re-listing
 it (L017); no later step edits this module.
 
-**Re-mine** (`tools\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db`): `figure_plan.yaml`
+**Re-mine** (`tools\research\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db`): `figure_plan.yaml`
 unchanged; `grip_plan.yaml` +52 lines, **additions only**, after `shape_by_band`. Every value equals the design's
 (S1.1 table cell by cell, summed over roles == `shape_by_band`, triads 140; `class_keep` n / kept 210/203, 255/237,
 45/31, 41/34, 106/78 and into 204/263/49/43/98 -- the S1.5 p_c exactly; `rows_longest` and `rows_restrike` as S1.2 /

@@ -74,7 +74,7 @@ def check_the_caps_are_read_from_the_file(tmp_path: Path) -> None:
 
 def check_a_missing_file_names_the_mine(tmp_path: Path) -> None:
     """MUST REJECT."""
-    with pytest.raises(AssertionError, match="tools/mine_panel_layout.py --db"):
+    with pytest.raises(AssertionError, match="tools/research/mine_panel_layout.py --db"):
         load_panel_corpus(slice_name="fixture", grammar=_GRAMMAR, path=tmp_path / "absent.yaml")
 
 

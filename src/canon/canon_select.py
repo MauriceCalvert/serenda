@@ -6,7 +6,7 @@ The draw was sound in what it guaranteed and blind in what it selected. `canon_e
 drawn subject for breathing and admits it, then takes the FIRST that solves -- and nothing anywhere
 asked whether a subject makes a GOOD canon at its preset's (delay, interval, inversion). This is
 that question, and it is answered from the corpus, never from judgement: the bands live in
-`data/mined/_corpus/canon_register.yaml` (`tools/mine_canon_register.py`), measured over the
+`data/mined/_corpus/canon_register.yaml` (`tools/research/mine_canon_register.py`), measured over the
 canon movements of canonical.db with the canonic pair DETECTED from the notes.
 
 Two terms, and the asymmetry between them is the measurement's own:
@@ -85,7 +85,7 @@ def load_bands(path: Path = BANDS_PATH) -> RegisterBands:
     (A003/D018: a band is DATA the engine draws from, never a constant in code)."""
     assert path.is_file(), (
         f"no mined canon register bands at {path}; regenerate them with "
-        f"tools/mine_canon_register.py --db corpus/canonical.db (main checkout only)")
+        f"tools/research/mine_canon_register.py --db corpus/canonical.db (main checkout only)")
     raw: object = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
     assert isinstance(raw, dict), f"{path}: mined bands must be a mapping, got {type(raw).__name__}"
     shape: object = (raw.get("subject_median_offset") or {}).get("abs_band")
@@ -95,7 +95,7 @@ def load_bands(path: Path = BANDS_PATH) -> RegisterBands:
     assert isinstance(pace, list) and len(pace) == 2 and all(
         isinstance(v, str) and "/" in v for v in pace), (
         f"{path}: leader_pace.band must be two 'a/b' whole-note values, got {pace!r}; regenerate "
-        f"with tools/mine_canon_register.py")
+        f"with tools/research/mine_canon_register.py")
     lo, hi = Fraction(pace[0]), Fraction(pace[1])
     assert 0 < lo <= hi, f"{path}: leader_pace.band must run low-to-high, got {pace!r}"
     return RegisterBands(

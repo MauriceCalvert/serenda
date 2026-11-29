@@ -4096,7 +4096,7 @@ populations:
     cite: 'figure_memory.md sec 2.1 (M1.0), CARRY: motion_preludes (the number set, its 20 preludes) U prel2fig U fig13 U
       lute, preferred ordinal 1 (understand/corpus.md sec 2.4) -- 41 movements. It does not contain 855, 939, 940, 941 or
       942, so it cannot reproduce the pilot. Pinned member by member (the union spans three families'' readings and a number
-      set, which no recipe verb joins); tools/mine_figure_memory_test.py holds the list equal to that union.'
+      set, which no recipe verb joins); tools/research/mine_figure_memory_test.py holds the list equal to that union.'
     bar_measure: movement_bars
     design_bars: null
     derived_bars: 1662

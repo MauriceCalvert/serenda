@@ -1,7 +1,7 @@
 # PRE-REGISTRATION: sec 10 S0's predicted bands and the design values quoted beside them.
 #
 # `docs/Tier3_Design/prelude_voices.md` revision 4 sec 10 S0 wrote these BEFORE the results were read.
-# `tools/mine_texture_grammar.py` reads this file and refuses one it does not implement; a number outside
+# `tools/research/mine_texture_grammar.py` reads this file and refuses one it does not implement; a number outside
 # its band is a HARD STOP for interpretation, reported in `predictions.yaml`, never a reason to move a band
 # or change a definition. NOTHING BUT THE DESIGN EDITS THIS FILE, and editing it is no longer a code change.
 #

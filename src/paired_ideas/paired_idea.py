@@ -18,7 +18,7 @@ from counterpoint.gesture_spin import weighted_key
 
 _K = TypeVar("_K")
 _DEGREES: int = 7
-# Unsigned diatonic size -> the class the variation counts are kept in (tools/toccata_variation.py: R S 3 5 W).
+# Unsigned diatonic size -> the class the variation counts are kept in (tools/research/toccata_variation.py: R S 3 5 W).
 _CLASS_OF_SIZE: tuple[str, ...] = ("R", "S", "3", "5", "5")
 _WIDE: str = "W"
 

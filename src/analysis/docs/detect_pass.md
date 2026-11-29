@@ -48,7 +48,7 @@ Over the decorated piece (which now carries the per-half-bar `harm N:M` labels �
   is `detect_seq_runs.sequence_runs`, which keeps each run whole — `(first_bar, length, step)` —
   and takes the floor as a parameter; `detect_seq` holds this pass's floor of 3 and expands the
   runs into the flat bar list the discovery schema wants. A MEASUREMENT can therefore look below
-  the floor (`tools/mine_sequence_spans.py`) without moving it for the composer, which matters:
+  the floor (`tools/research/mine_sequence_spans.py`) without moving it for the composer, which matters:
   five of every six constant-root-motion runs in these slices are two bars long and invisible here.
 - **`D.pedal`** — a single bass scale-degree sustained or restruck across ≥ `PEDAL_MIN_BARS`.
 - **`D.solo`** — a run of bars with exactly one sounding voice.

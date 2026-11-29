@@ -102,7 +102,7 @@ def _draw_long_cells(
                              if v <= longest and v in table.long_value_share]
     assert legal, (
         f"the canon rhythm table records no long value at or under {longest} (it holds "
-        f"{sorted(table.long_value_share)}); re-mine with tools/mine_canon_rhythm.py")
+        f"{sorted(table.long_value_share)}); re-mine with tools/research/mine_canon_rhythm.py")
     value: Fraction = rng.choices(legal, weights=[table.long_value_share[v] for v in legal])[0]
     return int(value / _GRID_UNIT)
 

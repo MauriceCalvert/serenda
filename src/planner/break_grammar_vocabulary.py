@@ -1,6 +1,6 @@
 """Loader for the mined prelude BREAK GRAMMAR -- the per-piece alphabet the break plan draws from.
 
-Reads `data/mined/<slice>/break_grammar.yaml` (tools/mine_prelude_break.py, prelude_break_plan.md
+Reads `data/mined/<slice>/break_grammar.yaml` (tools/research/mine_prelude_break.py, prelude_break_plan.md
 S5.2) into validated per-piece MEMBERS: each source prelude's form events (kind + the crest window,
 as bars and as a fraction of that piece's span). The plan draws a MEMBER's whole event set, never
 the pooled kind rates -- a pooled mean is a piece nobody wrote, and the mine records that the
@@ -43,7 +43,7 @@ class BreakGrammar:
 def load_break_grammar(path: Path) -> BreakGrammar:
     """Parse and validate the mined grammar. A `too_short` member (unclassified) is left out."""
     assert path.exists(), (
-        f"break grammar not found: {path} -- run tools/mine_prelude_break.py --db <canonical.db> "
+        f"break grammar not found: {path} -- run tools/research/mine_prelude_break.py --db <canonical.db> "
         f"--slice <slice>")
     with path.open(encoding="utf-8") as fh:
         data: object = yaml.safe_load(fh)

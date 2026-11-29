@@ -127,7 +127,7 @@ def leading_tone_pc(*, slot: HarmonicSlot) -> int | None:
 
     The one definition of "the chord's leading tone": the speller's descent
     clause asks it of a single pitch (`_is_leading_tone`), and
-    `tools/probe_station_dominant.py` asks which pitch a planned dominant
+    `tools/research/probe_station_dominant.py` asks which pitch a planned dominant
     sounds (#0411)."""
     root: int = slot.root_pc
     diminished: bool = (root + _DIMINISHED_FIFTH_ST) % _PCS in slot.chord_pcs  # lawcheck: L028 pitch-class wrap
@@ -183,7 +183,7 @@ def _revert_augmented_seconds(
       -> E5 *"convincing"*, G4 -> A#4 -> B4 *"idiomatic"*. Bach takes the
       rising augmented second in 8.7% of his ascents from the 6th degree
       to the raised 7th and raises the 6th in 91.3%
-      (`tools/probe_melodic_augmented_second.py`, 11,794 minor key areas).
+      (`tools/research/probe_melodic_augmented_second.py`, 11,794 minor key areas).
     - **A LEADING TONE that does not lead reverts**, falling or at the end
       of its line -- the melodic minor raises the 7th to reach the 8th, and
       a line that never gets there has no reason to raise it. Kept there,

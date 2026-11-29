@@ -5,7 +5,7 @@ Blind Bob on the woven genres: "every episode is the same downhill ladder" (orga
 (fugue4), "goes round in circles" (trio G 1). The weave marched every gap a diatonic step per half bar, its direction
 the bar's parity, whatever the plan said; J. S. Bach varies the sequence episode to episode -- its commonest is the
 falling fifth, and a run's step repeats in the next run only 15-29% of the time at the bar
-(`tools/mine_episode_sequences.py` -> data/mined/nvoice/episode_sequences/episode_sequences.yaml).
+(`tools/research/mine_episode_sequences.py` -> data/mined/nvoice/episode_sequences/episode_sequences.yaml).
 
 So where a genre names `episode_sequences: <slice>`, EVERY episode is a sequence (`planner.progression_planner`): its
 per-unit step drawn here from the slice's BAR-unit run steps, one of the four register-safe types -- a folded fifth
@@ -38,7 +38,7 @@ def load_episode_steps(*, slice_name: str, path: Path = _TABLE) -> tuple[tuple[i
     assert slice_name, "an episode draw needs the genre's `episode_sequences` slice; none was named"
     assert path.is_file(), (
         f"missing {path}: the genre names the {slice_name!r} episode slice -- run "
-        f"`tools/mine_episode_sequences.py --db <canonical.db>`")
+        f"`tools/research/mine_episode_sequences.py --db <canonical.db>`")
     doc: object = yaml.safe_load(path.read_text(encoding="utf-8"))
     slices: object = doc.get("slices") if isinstance(doc, dict) else None
     assert isinstance(slices, dict) and slice_name in slices, (

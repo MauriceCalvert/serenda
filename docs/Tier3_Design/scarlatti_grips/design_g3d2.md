@@ -22,7 +22,7 @@ committed; their printed outputs are copied into Appendix B, which is the record
 
 | Script | What it measures |
 |---|---|
-| `g3d2_corpus.py` | `scarlatti.db` (read-only), the 22 single-metre 3/8 sonatas, through the miner's own readers (`tools/mine_keyboard_texture._staff_onsets`, `analysis.keyboard_grips._grip_bar`, the expert labels): P(shape \| bass role, band); LH passages per R3 row; windows of a piece's chain length; both-hands co-onsets; LH bars that re-strike their bass / chord; one-pitch LH bars; class keeping by bass motion. Reproduces `grip_plan.yaml`'s `lower.rows` and `shape_by_band` exactly (asserted in its output) |
+| `g3d2_corpus.py` | `scarlatti.db` (read-only), the 22 single-metre 3/8 sonatas, through the miner's own readers (`tools/research/mine_keyboard_texture._staff_onsets`, `analysis.keyboard_grips._grip_bar`, the expert labels): P(shape \| bass role, band); LH passages per R3 row; windows of a piece's chain length; both-hands co-onsets; LH bars that re-strike their bass / chord; one-pitch LH bars; class keeping by bass motion. Reproduces `grip_plan.yaml`'s `lower.rows` and `shape_by_band` exactly (asserted in its output) |
 | `g3d2_keep.py` | per-class LH class persistence, its chance level and the chance-corrected keep (revision, Major 2) |
 | `g3d2_rowfacts.py` | per R3 row (both hands): its passages and longest passage; per LH row its re-struck bars |
 | `g3d2_density.py` | the planner's walk and four alternatives simulated on the four pieces' chain lengths against the corpus windows |
@@ -267,7 +267,7 @@ and 64% (G3d.2b); on the two re-striking pieces 73% / 84% (G/2, Am/2), the corpu
 `contexts` -- for the lower staff the bass's role, `analysis.keyboard_grips_shape.line_role(pc=bass % 12,
 label=_label_at(...))`, the one role reading (`common.grip_classes.chord_role`, L017) the upper staff already uses;
 `staff_grips` 11 -> ~12; the built-shape class pairs beside `class_pairs`. `analysis/keyboard_grips_table.py`
-(32 -> ~42): `_lower` writes `shape_by_role_band` and `class_keep`. `tools/mine_keyboard_texture.py` (74) untouched.
+(32 -> ~42): `_lower` writes `shape_by_role_band` and `class_keep`. `tools/research/mine_keyboard_texture.py` (74) untouched.
 
 **Loader** -- see S7 (the key-set edit is C0's).
 
@@ -616,7 +616,7 @@ Errors 0 in all four. The three warnings that appear are the measured price of p
 | `analysis/keyboard_grips.py` | 51 (`staff_grips` 11) | ~55 (~12) | `roles`, built-shape pairs |
 | `analysis/keyboard_grips_chain.py` | 31 | ~40 | `longest`, `restrikes` |
 | `analysis/keyboard_grips_table.py` | 32 (`_hand` 5, `_lower` 4) | ~42 (~9, ~8) | four keys |
-| `tools/mine_keyboard_texture.py` | 74 | 74 | untouched |
+| `tools/research/mine_keyboard_texture.py` | 74 | 74 | untouched |
 
 Tight: `grip_plan_load.py` 79/80 and `surface_grip_search.py` 76/80 untouched; `grip_plan.py` ~76 and `gait_bass.py`
 ~75 (any further growth goes to `grip_plan_lower.py` / `gait_bass_loop.py`).
@@ -625,7 +625,7 @@ Tight: `grip_plan_load.py` 79/80 and `surface_grip_search.py` 76/80 untouched; `
 
 ## 7. The mined table, the re-mine, and the two loaders
 
-One run of `tools\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db` writes both files.
+One run of `tools\research\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db` writes both files.
 **`figure_plan.yaml` byte-identical; `grip_plan.yaml` byte-identical except four keys appended at the end of
 `metres.3/8.lower`** (`shape_by_role_band`, `class_keep`, `rows_longest`, `rows_restrike`, after `shape_by_band`,
 which is the file's last key today; `yaml.safe_dump(sort_keys=False)` keeps insertion order, so no earlier line moves;
@@ -691,7 +691,7 @@ Q1 = `tools\q1.py compose` of `N2,X,SQ,DA,CS,T,K,C,V,G3D` before and after the s
 | **C5 audible: G3d.2b** | `restrike_bars` (salt 941) fills `lower_restrike`; trace; S4 G3d.2b prediction committed first | every genre but scarlatti; scarlatti's RH line, cadence stamps, every LH line note before its span's first re-struck pulse, and C/1 entire; **no new warning of any kind against C3's tree (S11.4 item 2, unrestated -- G-3)** | scarlatti LH line notes from a span's first re-struck pulse on (S10.2 lists them), the grips over them, counts, trace, renders |
 
 Each audible step: the full gate (all tests; lawcheck and `m008.py` on every new/edited module), the four composes
-(one machine-lock job, 180 s timeout each, one per process, stdin closed), `tools\grip_scan.py scan`, CLI parity, the
+(one machine-lock job, 180 s timeout each, one per process, stdin closed), `tools\research\grip_scan.py scan`, CLI parity, the
 checks of S10, Bob (S10.4), then delivery and the build-log entry; then ask to commit.
 
 ---
@@ -707,7 +707,7 @@ checks of S10, Bob (S10.4), then delivery and the build-log entry; then ask to c
 | `tests/gait_test.py` / `tests/surface_beat_bass_test.py` | -- | a restrike beat re-strikes the previous pitch when it is consonant under the RH; yields to a consonant move when it is not; the reach and `can_finish` SETS are equal with and without the flag; a beat without the flag ranks exactly as today (every gait beat); **the loop guard ranks a re-strike that would close a three-pitch figure loop after an alternative that does not, and takes it when it alone can finish** (Major 4) |
 | `tests/gait_bass_priced_test.py` (G3d.2p; hand-built beats over a hand-built lead) | `priced_line` given beats with no legal line (the dead-line assert, as `_gait_bass_line`); a price returning a negative or non-integer unit (assert) | **a line whose today's choice makes a beat octave (bass D3 -> E3 under D5 -> E5 on consecutive 8ths) takes the legal alternative that makes none** (fails on today's code); a contrary octave arrival under 16th-note bass cells is seen through the two-note state (the G/2 bar 55 case: E5/E3 -> C5/C4 one beat apart, two bass 16ths between -- fails with a one-note state); a price of 0 everywhere returns `_gait_bass_line`'s line byte for byte; ties keep today's order; an unavoidable warning is taken once, not refused; the reach and `can_finish` SETS equal today's |
 | `tests/surface_beat_bass_price_test.py` | -- | `warning_units` counts exactly the arrivals the two finders report in the note's own span, once each (an arrival both W4 and the metric class name counts 1); an arrival in the previous note's span is not this note's; a held octave (neither voice moves) costs 0 |
-| `tools/grip_scan_test.py` | unchanged | unchanged |
+| `tools/research/grip_scan_test.py` | unchanged | unchanged |
 
 ---
 

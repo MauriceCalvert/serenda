@@ -52,7 +52,7 @@ restated there: it is the one the genre's consort binds.
 The one shared close for every piece: how long the closing gesture runs and what interval sounds
 over the dominant bass. Loaded by `close/close_shape.py::parse_close_shape` into a `CloseShape`;
 `set(data)` must equal exactly the four keys below (unknown or missing key is a hard error).
-Promoted from `data/mined/_corpus/` on 2026-08-06; regenerate with `tools/mine_close_shape.py`.
+Promoted from `data/mined/_corpus/` on 2026-08-06; regenerate with `tools/research/mine_close_shape.py`.
 
 - `population` — int, the movement count behind `length_cdf` (currently `433`).
   `close_statistics.assert_close_statistics` re-derives the three-cell masses, seven quantiles,
@@ -76,7 +76,7 @@ per slice). Loaded by `planner/genre_length.py::parse_genre_lengths` into `Genre
 `draw_debt_body_bars` draws a piece total by inverse-CDF and subtracts the close to get the body.
 This is the debt-draw route (S4.3b): a better *input* than the authored `GENRE_BARS_RANGE`, still
 a length decided up front, not the R1 output-length conversion. Regenerate with
-`tools/mine_genre_length.py`. `set(data)` must equal exactly `{corpus, counts, lengths}`.
+`tools/research/mine_genre_length.py`. `set(data)` must equal exactly `{corpus, counts, lengths}`.
 
 - `corpus` — the corpus stamp, as above.
 - `counts` — mapping `genre -> int`, the movement count behind each genre. A genre carried in

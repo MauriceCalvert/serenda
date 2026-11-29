@@ -22,7 +22,7 @@ from checker.repetition import RepetitionWarning, find_loops, find_loops_in_note
 
 # The .note loader lives in the pre-audition CLI (an edge adapter); reuse it.
 # Alias off the `check_` prefix so pytest does not collect it as a test.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "research"))
 from repetition_cli import check_file as run_gate  # noqa: E402
 from repetition_load import load_midi  # noqa: E402
 

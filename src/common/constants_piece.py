@@ -290,7 +290,7 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "voice_crossing",
     "voice_unison",
     # The PART kinds, WARNINGS at first (nvoice_parts.md S5.4, the W4 `beat_octaves` precedent): Bach's count is
-    # measured before any tier (tools/nvoice_part_kinds_calibration.py, checker_bach_calibration.md's head note), and a
+    # measured before any tier (tools/research/nvoice_part_kinds_calibration.py, checker_bach_calibration.md's head note), and a
     # promotion to error is decided by Bob's read of the trio (T3, S10.6 item 11). In none of the gate sets below.
     "part_fusion",
     "part_collision",
@@ -507,7 +507,7 @@ PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8, 16})
 # with it at decorate time (`corpus.tools.canonical.decorate_line`), so the value is baked into
 # every canonical DB -- changing it silently re-labels 3.5 million stored notes and invalidates
 # every measurement taken against them. Named here because two layers read it and L017 forbids
-# them disagreeing: the corpus decorator that writes it, and `tools/probe_skip_chordtone.py` which
+# them disagreeing: the corpus decorator that writes it, and `tools/research/probe_skip_chordtone.py` which
 # compares Bach's notes to ours through it. (The #0404 chord-statement screen that would have made
 # the realizer a third reader was refused -- `realizer.spun_cell`'s docstring.)
 LEAP_OR_STEP_SEMITONES: int = 2

@@ -5,7 +5,7 @@
 # held key area, what the opening home area holds after the exposition, and how
 # his sequences spread over the development. Core: src/analysis/form/panel_layout.py.
 # Regenerable:
-#   python tools/mine_panel_layout.py --db <canonical.db> --slice duetti
+#   python tools/research/mine_panel_layout.py --db <canonical.db> --slice duetti
 corpus:
   schema:      canonical
   db_label:    canonical.db

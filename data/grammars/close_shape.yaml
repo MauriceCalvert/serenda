@@ -1,5 +1,5 @@
 # data/grammars/close_shape.yaml -- PROMOTED from data/mined/_corpus/ on 2026-08-06.
-# Regenerable: python tools/mine_close_shape.py, then promote by copying. Promotion is
+# Regenerable: python tools/research/mine_close_shape.py, then promote by copying. Promotion is
 # a separate, deliberate act; re-mining this file moves the close of EVERY piece.
 #
 # The three-cell mass table, the seven quantiles, the mean/sd and the 1..15 span are all

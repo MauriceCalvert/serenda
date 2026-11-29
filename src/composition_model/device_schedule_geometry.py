@@ -45,7 +45,7 @@ from planner.key_planner import dominant
 
 # The walk stream (A005: seed-derived, replicated by plan_spine). PUBLIC so a measurement
 # of what the walk yields can name COMPOSE seeds -- the same stream plan_devices draws
-# from -- rather than inventing a second one (tools/mine_walk_panels.py).
+# from -- rather than inventing a second one (tools/research/mine_walk_panels.py).
 SCHEDULE_RNG_SALT: int = 0x5C4ED
 
 # The shared device recipes, loaded once (S2: not per type). A module cache -- the file is read a

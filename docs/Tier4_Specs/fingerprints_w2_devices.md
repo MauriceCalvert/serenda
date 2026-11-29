@@ -246,7 +246,7 @@ leader. Measured on the five duetto cells of the W3 matrix: the peroration's lea
 voice's OPENING pitch in four (G4, G4, A4, D5), an octave BELOW it in one (Am/1000: E4 against the
 opening's E5), and the follower is one octave below the leader in all five.
 
-**The corpus fact** (`tools/probe_peroration_register.py`, `exact` population, inventions 15
+**The corpus fact** (`tools/research/probe_peroration_register.py`, `exact` population, inventions 15
 works, duetti 4):
 - **A cross-voice pile at the octave stands a DOUBLE octave apart.** 8 of 8 in the inventions sit at
   24 semitones or wider: 772 +24, 773 -24, 775 -24, 776 +24, 777 -24, 779 +24, 781 -24 and -36. The

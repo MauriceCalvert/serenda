@@ -1,5 +1,5 @@
 {
- "tool": "tools/nvoice_corpus.py",
+ "tool": "tools/research/nvoice_corpus.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

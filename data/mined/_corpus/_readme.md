@@ -65,7 +65,7 @@ checks that stamp, so a stale read fails loudly (L017).
 **`planner/quality_source.py`** (`QUALITY_TABLE_PATH = .../data/mined/_corpus/chord_quality.
 yaml`), parsed via `planner/quality_table.py`. Population is the `preludes` SLICE (chord quality
 is texture-dependent: a four-note chord cannot sound in two voices, so it is mined over
-<=4-actuator movements). Regenerable: `tools/mine_chord_quality.py --slice preludes`.
+<=4-actuator movements). Regenerable: `tools/research/mine_chord_quality.py --slice preludes`.
 
 Regenerated 2026-09-21 (#0523) and decomposed exactly: the same 96 works, the same 9,791 chords,
 the same `marginal`, and **not one of the 95 `profiles` rows moved a value** — 94 of them moved
@@ -93,7 +93,7 @@ per two-actuator clavier movement, the share of its consecutive two-voice bars i
 16th slots as the bar before (248 movements, median .256, deciles .06-.63). Read **live from here** by
 **`planner/peer_rhythm_source.py`** (`PEER_RESTATE_PATH`), parsed via `planner/peer_restate_table.py`; a piece draws
 its rate from the population. Mined by `analysis.device.extract_peer_restate` with the population query and reader of
-`peer_rhythm.yaml`, written by the same tool, `tools/mine_peer_rhythm.py`. A piece draws ONE movement's rate
+`peer_rhythm.yaml`, written by the same tool, `tools/research/mine_peer_rhythm.py`. A piece draws ONE movement's rate
 and uses it as the chance a later bar of a span restates the span's first bar (a different quantity from the
 mined previous-bar repeat; peer_rhythm_grammar.md §7).
 
@@ -109,12 +109,12 @@ The two-voice PEER RHYTHM grammar — how the accompanying voice attacks against
 Read **live from here** by **`planner/peer_rhythm_source.py`** (`PEER_RHYTHM_TABLE_PATH =
 .../data/mined/_corpus/peer_rhythm.yaml`), parsed via `planner/peer_rhythm_table.py`; stamped
 onto every `spun_dialogue` span. Mined over the two-actuator clavier corpus by
-`analysis.device.extract_peer_rhythm`. Regenerable: `tools/mine_peer_rhythm.py`.
+`analysis.device.extract_peer_rhythm`. Regenerable: `tools/research/mine_peer_rhythm.py`.
 
 **The population is CLAVIER, and since 2026-09-21 the query says so (#0523).**
 `actuators == 2` alone is a texture test, and an unaccompanied violin or cello is ONE line whose
 double stops the encoding spreads across two actuators — read as a two-voice dialogue it never
-was. `tools/mine_peer_rhythm.py` now ANDs in `selection_source.solo_string_clause`, imported
+was. `tools/research/mine_peer_rhythm.py` now ANDs in `selection_source.solo_string_clause`, imported
 rather than restated (a second spelling of "which sources" is a second authority, L017). The
 2026-09-21 re-mine decomposes exactly: 262 → 251 density rows, the 11 that left are every one a
 BWV 1002 / 1003 / 1004 / 1007 movement, **none entered, and not one shared row moved**; the four
@@ -159,7 +159,7 @@ its duration window, its seam breath, that breath's rest and its close arrival v
 composed for a canon can hold a minim and stop, which the invention constants it used to carry made
 impossible. Population is every `canon` movement of 2 or 3 actuators (the bare pair, and the
 accompanied pair plus free bass); which actuator is the bass is ASSERTED by register, never taken
-from its ordinal. Regenerable: `python tools/mine_canon_rhythm.py`.
+from its ordinal. Regenerable: `python tools/research/mine_canon_rhythm.py`.
 
 - `meta` — the `corpus` stamp, the `population` query verbatim, the `movement_floor` below which a
   table is unusable, and the `excluded` census (a movement whose metre is absent or changes
@@ -176,7 +176,7 @@ from its ordinal. Regenerable: `python tools/mine_canon_rhythm.py`.
   at), and the per-voice census behind them (`rest_per_voice`, `longest_ioi_per_voice`).
 
 > **Known defect, #0364:** `canonic` above is taken to be actuator ordinals 1-2 and `bass`
-> ordinal 3. Ordinal is MIDI order, not role. `tools/mine_canon_register.py` DETECTS the pair
+> ordinal 3. Ordinal is MIDI order, not role. `tools/research/mine_canon_register.py` DETECTS the pair
 > from the notes and finds it at other ordinals in several movements (clearest: movement 536,
 > BWV 1087/8, where the pair is ordinals 3 and 1 at perfect match, so ordinal 2 is not canonic
 > at all) — so those movements are pooled into the wrong role here. Re-mining moves every
@@ -190,7 +190,7 @@ canon_register.yaml`), which ranks the canon draw's admitted candidates against 
 solved. Same population as `canon_rhythm.yaml` — but the canonic pair is **DETECTED** here (a
 strict time lag between two actuators, scored symmetrically over both voices' onsets), never taken
 from an ordinal; the movement title is the independent check on that detection and never its
-source. Regenerable: `python tools/mine_canon_register.py`.
+source. Regenerable: `python tools/research/mine_canon_register.py`.
 
 - `meta` — the `corpus` stamp, the `population` query verbatim, how many movements were
   `detected` of those queried, and `min_subject_notes` (a one-note subject's median IS its
@@ -215,7 +215,7 @@ the line countersubject is constructed from (`docs/Tier3_Design/sg_engaging_subj
 §4.7). Its consumer is the line countersubject composer (`counterpoint.cs_build_table`, landed
 2026-09-16), reached from a `--invertible false` subject sweep. Mined by
 `analysis.device.extract_countersubject` and its siblings (`_streams`, `_tables`, `_motion`, `_io`;
-records in `countersubject_types`). Regenerable: `python tools/mine_countersubject_figures.py`.
+records in `countersubject_types`). Regenerable: `python tools/research/mine_countersubject_figures.py`.
 
 **Population (P1).** The preferred movements of BWV 772–801 of corpus genre `invention` or
 `sinfonia` and BWV 846–893 of genre `fugue` (78, asserted; none changes metre, asserted). Voice A is
@@ -307,7 +307,7 @@ change to that section changes composed output. Same
 population and same P1 reader as `countersubject_figures.yaml` (it reuses `read_movements` /
 `streams_of` / `metre_of`). Spans are in diatonic steps of the key-transposed sharp spelling (the
 sweep's own line-span arithmetic), distances in semitones. Regenerable: `python
-tools/mine_countersubject_span.py --db <main checkout>/corpus/canonical.db`; the tool's docstring
+tools/research/mine_countersubject_span.py --db <main checkout>/corpus/canonical.db`; the tool's docstring
 states every definition. The 2026-09-29 WTC-II-keys rebuild moves NOTHING here (it reads the key
 only to transpose, as `countersubject_figures.yaml` does; measured on main's 2026-09-23 corpus and
 the rebuild, the two re-mines differ in `meta.corpus` alone), so this table stays on its 2026-08-03
@@ -489,7 +489,7 @@ arpeggio, never drawn.
 
 Regenerable, from a WORKTREE against the main checkout's corpus (opened read-only; about 32-38 s; the
 same run writes `subject_spin.yaml` below and reads both back through their loaders):
-`.venv\Scripts\python.exe tools\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db`.
+`.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db`.
 Two runs are byte-identical.
 
 ## subject_spin.yaml
@@ -651,7 +651,7 @@ Deleted with the praeludium (operator 2026-11-25), together with its miner `tool
 The piece-CLOSE grammar (how many bars the close runs, and its two-voice final interval).
 Read by **`close/close_shape.py`** — whose live path is `data/grammars/close_shape.yaml`; the
 `_corpus` copy here is the STAGED mine (its header says so). Regenerable:
-`tools/mine_close_shape.py`. No compose path calls `load_close_shape` today (measured 2026-10-09: only
+`tools/research/mine_close_shape.py`. No compose path calls `load_close_shape` today (measured 2026-10-09: only
 `tests/close_engine_test.py` loads it, and nothing calls `close_length.plan_close_length`), so a promotion
 moves no piece until a caller is wired; promotion stays deliberate all the same.
 
@@ -670,7 +670,7 @@ the #0461 roster change, not BWV 873 and not the solo-string exclusion.
 
 Per-genre whole-PIECE bar counts, corpus-wide. Read by **`planner/genre_length.py`** — whose
 live path is `data/grammars/genre_length.yaml`; the `_corpus` copy here is the staged mine.
-Regenerable: `tools/mine_genre_length.py`. A genre absent here draws from the authored
+Regenerable: `tools/research/mine_genre_length.py`. A genre absent here draws from the authored
 `GENRE_BARS_RANGE` instead.
 
 **Still on the 2026-08-03 stamp: a #0523 HARD STOP, see the top of this file.** A re-mine
@@ -689,7 +689,7 @@ findings #0489 and #0510 (2026-09-21). **Evidence, not a live table**: nothing l
 rule it grounds is written in `counterpoint.answer` (`tonal_notes`, whose docstring states every
 count below). It is committed because the 2026-09-16 answer measurement's scripts were destroyed
 by a `worktree remove --force` and its two numbers could not be re-derived. Regenerable:
-`python tools/mine_tonal_answer.py --db <main checkout>/corpus/canonical.db`; the tool's
+`python tools/research/mine_tonal_answer.py --db <main checkout>/corpus/canonical.db`; the tool's
 docstring states every definition.
 
 **Re-mined 2026-09-29 on the WTC-II-keys corpus** (operator, in chat: *"Fix source now, rebuild

@@ -142,7 +142,7 @@ premise, the additivity check, the marker-survival asserts. Moved out of G3d's f
 | **A fatal:** "exactly one unmarked member" breaks committed tests that feed UNMARKED chords to `check_piece` | **Yes.** `tests/piece_checker_parts_test.py:78-86, 173-178`; `tests/piece_checker_repeat_runs_test.py:142-153` (BWV 1008/1); `tests/analysis/checker_bowed_preludes_test.py:89-112` (every multi-pitch onset of the twelve bowed preludes, unmarked, `voice=0`) | The rule refuses only a MARKED group without exactly one unmarked member; an unmarked group reads its lowest, as today |
 | **B fatal (same):** the `voice_lines` refusal breaks the same tests | Yes | Same cure; no refusal of co-onset groups anywhere |
 | **C major:** a positional default can silently revert a lost RH marker to head = lowest | Partly: a PARTIAL loss is now refused (any mark -> exactly one unmarked). A TOTAL loss in a group would read lowest | Three nets: (a) on the scarlatti path no `Note(...)` rebuild runs after emission (verified: `surface_render.py:115` and `playability/breath.py:130` use `replace`, which keeps the field; `realise_ornaments` rebuilds only ornamented notes, and a grip cannot be ornamented); (b) per-path marker-survival tests and a `tie_suspensions` assert; (c) the gate's additivity check: strip the non-line rows named by `.lines` and the remainder must equal G3c's `.note` byte for byte |
-| A major: the census test falsified by span 12 | **Yes**, `tools/census_nvoice_seats_test.py:162-164` | Restated in step B6 |
+| A major: the census test falsified by span 12 | **Yes**, `tools/research/census_nvoice_seats_test.py:162-164` | Restated in step B6 |
 | A/B major: `grammar.md` surface_block "all five required" | **Yes**, `grammar.md:381-385` | Updated in step B7, with `tests/surface_fixtures.py:25-29` |
 | A major: LH-first then RH, not joint | Yes (A S8.3) | Joint DP over both hands (S6.6) |
 | A major: moving `spell_lines` out of `grid_harmony_spelling.py` | Yes | Not moved; grips never enter `spell_lines` (S3.2) |
@@ -435,7 +435,7 @@ through `output.note_lines.mark_lines(notes, lines_path)` (S7.1). The CLI has ne
 `.lines`.** `degree` differs (the CLI fills 1); no checker kind reads it (L025, #0179). `hand_reach` is computed in
 `driver_pipeline` (:336), not in `check_piece`, so it is outside the CLI today and stays so.
 
-`tools/repetition_load` (the pre-audition loop gate) keeps its documented "chords intact" reading (a lenient superset
+`tools/research/repetition_load` (the pre-audition loop gate) keeps its documented "chords intact" reading (a lenient superset
 of the line gate) -- runbook S5 says so.
 
 ---
@@ -463,13 +463,13 @@ stated `hand_span` where one exists. Consequences, verified:
   Its bass ceiling drops by 2 and its reach rises by 2, so capriccio struck-support and chordal-body notes move. The
   capriccio rides `keyboard_4_hands`, whose body already states `hand_span: 12` (its playability judge used 12 while
   its bass window used 10); the ruling makes the two agree. Listed under R1.
-- **`tools/census_nvoice_seats_test.py:162-164`** asserts the instrument file's span differs from R8's 12 ("or it
+- **`tools/research/census_nvoice_seats_test.py:162-164`** asserts the instrument file's span differs from R8's 12 ("or it
   states nothing"). Restated: the ruling of 2026-10-09 made them equal; the test keeps the `body_reach` identity and
   asserts the instrument's span equals `R8_HAND_SPAN`.
 - No other COMPOSING `load_instrument_reach` caller reads `span` (`certificate_key.py:63`, `subject_source_admits.py:50`,
   `subject_source_exposition_seats.py:34` read compass only; verified). *Corrected by review R:* one tool does --
-  `tools/nvoice_finals_census.py`'s `instrument_file_span` hold model is the file's own span, so since B6 it equals
-  the `r8_span12` model; its test (`tools/nvoice_finals_census_test.py`, which no suite ran until R added the tools
+  `tools/research/nvoice_finals_census.py`'s `instrument_file_span` hold model is the file's own span, so since B6 it equals
+  the `r8_span12` model; its test (`tools/research/nvoice_finals_census_test.py`, which no suite ran until R added the tools
   root to `runtests.cmd`) was restated in R, and the staged finals census still carries that column measured at 10
   until it is re-staged (build log, OUTSTANDING).
 - Other keyboards (organ, clavichord, piano) keep their files: the ruling names the harpsichord.
@@ -547,7 +547,7 @@ as 62-64% of Scarlatti's halves end, W1-08 f). The approach bar inside the body 
 
 ### 6.3 The mining (R10: study -> rules -> compose; composing never reads a named sonata)
 
-`tools/mine_keyboard_texture._staff_bars` (:35-49) keeps one pitch per onset (`max`/`min` ... `group by onset_tick`).
+`tools/research/mine_keyboard_texture._staff_bars` (:35-49) keeps one pitch per onset (`max`/`min` ... `group by onset_tick`).
 It stays the figure's reader: `figure_plan.yaml` must re-mine byte for byte (step B0b's proof).
 
 - The staff choice (`max`/`min` by mean pitch, :39-42) is factored into `_staff(conn, movement, upper)`, used by
@@ -799,7 +799,7 @@ LH never rests).
 - Carried: `publisher/publish.py:52-55 _BUNDLE_SUFFIXES` gains `.lines` (a literal); `tools/q1_diff.py:26
   TEXT_SUFFIXES` gains `.lines`. `assembly/section_join` and `tools/capriccio_fugue` join capriccio pieces, which can
   never write `.lines` (no marks); `section_join`'s docstring records that a joined genre that ever grips must carry it.
-- Readers documented: `check_piece_cli` (S4.6); `tools/repetition_load`, `tools/breath_census`, `tools/bob_sheet`
+- Readers documented: `check_piece_cli` (S4.6); `tools/research/repetition_load`, `tools/research/breath_census`, `tools/bob_sheet`
   read rows (Bob reads the gesture).
 
 ### 7.2 LilyPond / MusicXML (the shared chord path)
@@ -871,7 +871,7 @@ only ornament is the cadence stamp's trill, which carries no grip. With the Note
 - **Breath report: unchanged.** Scarlatti declares no texture preset, so each bar's runner is the voice with most
   attacks (`breath_report_stops.py:35`); an LH triad counts three. Report-only; recorded, not changed (changing
   `surface_of` would move the capriccio's and duetto's traces for a report).
-- `tools/probe_notes_moved.compare` (:72, 4 -> 5) counts ADDED notes too, so an additive change does not read "0%
+- `tools/research/probe_notes_moved.compare` (:72, 4 -> 5) counts ADDED notes too, so an additive change does not read "0%
   moved, revert it" (E011 does not bind this change: the operator named the fault).
 
 ---
@@ -883,7 +883,7 @@ only ornament is the cadence stamp's trill, which carries no grip. With the Note
 - **New Q1 set `G3D`** in `data/selection/q1_sets.yaml` (data, M010): the four scarlatti pieces (C/1, G/2, Am/2, Dm/4);
   duetto C, G, Am, Dm x 1000-1001 (Device D is on: `duetto.yaml:97`); capriccio `idiom` sequence (default), chordal
   and arioso, keys C and Dm, seeds 1000-1001 (the struck support, the chordal body, the arioso arrivals, the stacks).
-  *B0a census (2026-10-09, `tools/grip_scan.py census` over the BEFORE root):* same-voice groups only in the capriccio
+  *B0a census (2026-10-09, `tools/research/grip_scan.py census` over the BEFORE root):* same-voice groups only in the capriccio
   (81 dyads: 80 sequence-stack thirds in the runner, 1 arioso octave; no span over 12) and the duetto (10 Device D
   tenths, spans 15 and 16, in sets SQ's and DA's duetto pieces -- G3D's own duetto seeds draw none); none elsewhere;
   no octave split. The struck support strikes members only on a sectional
@@ -933,7 +933,7 @@ Written with each step; run at the gate only (E009).
 | CLI parity (`tests/check_piece_cli_test.py`) | the twin: the same `.note` WITHOUT `.lines` gives a different RH line (the sidecar is load-bearing) | `check_piece(N, A) == check_piece(reread, A)` on a fixture with RH top-line dyad runs and LH grips |
 | Checker sonority (`tests/piece_checker_grip_test.py`) | each fires where today's checker is silent: a grip out of compass -> `range`; an unlicensed raised grip -> `unwarranted_chromatic`; an RH grip a 2nd from the LH bass, neither stepping on -> `unresolved_struck_second`; an RH grip below the LH top -> `voice_crossing`; a shared key -> `voice_unison`; a grip raised against the other hand's natural in the slot -> `cross_relation`; a weak-beat literal 2nd between a grip and a leap-isolated note -> `exposed_second` | the struck-second twin that steps on through its next grip is silent; an LH octave grip in parallel octaves with the RH line is NOT `parallel_perfect` (D013 between voices) |
 | Per-part reach (`tests/playability_part_reach_test.py`) | an LH dyad of 13 st; 4 notes in one hand; a keyboard_2 tenth (Device D's) | an octave (12) passes (would have failed at 10); a chordless keyboard_2 piece reports nothing |
-| Span ruling (`tools/census_nvoice_seats_test.py:162-164`, restated) | -- | the instrument span equals `R8_HAND_SPAN`; `body_reach` identity kept |
+| Span ruling (`tools/research/census_nvoice_seats_test.py:162-164`, restated) | -- | the instrument span equals `R8_HAND_SPAN`; `body_reach` identity kept |
 | `monophonic` | -- | harpsichord hand False; recorder True |
 | Plan loader (`tests/grip_plan_load_test.py`) | a missing or extra key; a negative count; a row with stay_hits > stay_n; a figure-plan cell with an eligible onset and no `subsets` entry; a row carrying a movement identifier | the mined file loads |
 | Plan draw (`tests/grip_plan_test.py`) | `FigurePlan` with a grip index on a 16th, off the 8th grid, misaligned, or a class on a bar without RH grips; (D2) a `lower_u` outside [0, 1) or of another count than the LH grips; (D1) a row that never enters hits the redraw bound's assert | (D1) a sparse row on a short chain whose first walk enters nowhere is redrawn until each hand grips, deterministically; RESTATE copies the bar before's indices; ineligible onsets never gripped; same seed same plan; the figure plan's roles/cells/shifts/lower cells identical with and without grips |
@@ -1046,7 +1046,7 @@ Realised = planned - traced "none", exactly (an accounting identity on the trace
    `literal_repeat`, `span_boundary`).
 2. Any NEW warning on the four, of any kind, against G3c's per-piece counts -- the search ranks every warning a grip
    could add before an unstruck grip, and "none" adds none. (`chord_not_stated` may only fall.)
-3. In the built tree (`tools/grip_scan.py`, step B0a): a grip off the 8th grid, on a line note shorter than an
+3. In the built tree (`tools/research/grip_scan.py`, step B0a): a grip off the 8th grid, on a line note shorter than an
    8th, or in a cadence span; an RH grip at or above its line or an LH grip at or below its bass; a hand over 12 st or
    more than 3 notes; a key in both hands.
 4. A G3c line row moved (11.1).
@@ -1092,14 +1092,14 @@ at the gate (E009). Docs per S10's table.
 
 | Step | What | Files and M008 (now -> after) | Tests | Proof |
 |---|---|---|---|---|
-| **B0a** census + proof set | the `G3D` Q1 set and `idiom` item key; BEFORE compose of `N2,X,SQ,DA,CS,T,K,C,V,G3D`; census of co-onset same-track groups per genre in the BEFORE `.note`s (sizes, one-hand spans > 12, raised members, octave pairs of differing pc) | `data/selection/q1_sets.yaml` (+set); `tools/q1_sets.py` 20 (`_OPTIONAL` literal); `tools/q1_compose.py` 68 -> 69 (`_item_job` 9 -> 10, `jobs_of` 17 -> 18); new `tools/grip_scan.py` (census + the S11.4 scan; reporting tool, M008 opt-out with its reason) | q1 item key | predicted: groups only in capriccio (support, chordal, arioso, stacks) and duetto (Device D, one-hand spans 15-16); none elsewhere; no octave split. Anything else is a surprise: stop |
-| **B0b** mining (dark) | grip table | `tools/mine_keyboard_texture.py` 47 -> ~62 (`_staff_bars` 8 -> ~6, new `_staff` ~4, `_staff_onsets` ~10, `main` 17 -> ~21); new `analysis/keyboard_grips.py` ~55, `analysis/keyboard_grips_table.py` ~50, `common/grip_eligibility.py` ~12; new `data/mined/scarlatti_binary/grip_plan.yaml`; `keyboard_texture_table.py` (64) untouched | miner fixtures | `figure_plan.yaml` byte-identical after re-mine; the table reproduces c01/bE (RH 0.169, LH 0.229 medians; stay 78.0/78.8) and W1-07 c's role table; `scarlatti_genre.md` S2.8 written |
+| **B0a** census + proof set | the `G3D` Q1 set and `idiom` item key; BEFORE compose of `N2,X,SQ,DA,CS,T,K,C,V,G3D`; census of co-onset same-track groups per genre in the BEFORE `.note`s (sizes, one-hand spans > 12, raised members, octave pairs of differing pc) | `data/selection/q1_sets.yaml` (+set); `tools/q1_sets.py` 20 (`_OPTIONAL` literal); `tools/q1_compose.py` 68 -> 69 (`_item_job` 9 -> 10, `jobs_of` 17 -> 18); new `tools/research/grip_scan.py` (census + the S11.4 scan; reporting tool, M008 opt-out with its reason) | q1 item key | predicted: groups only in capriccio (support, chordal, arioso, stacks) and duetto (Device D, one-hand spans 15-16); none elsewhere; no octave split. Anything else is a surprise: stop |
+| **B0b** mining (dark) | grip table | `tools/research/mine_keyboard_texture.py` 47 -> ~62 (`_staff_bars` 8 -> ~6, new `_staff` ~4, `_staff_onsets` ~10, `main` 17 -> ~21); new `analysis/keyboard_grips.py` ~55, `analysis/keyboard_grips_table.py` ~50, `common/grip_eligibility.py` ~12; new `data/mined/scarlatti_binary/grip_plan.yaml`; `keyboard_texture_table.py` (64) untouched | miner fixtures | `figure_plan.yaml` byte-identical after re-mine; the table reproduces c01/bE (RH 0.169, LH 0.229 medians; stay 78.0/78.8) and W1-07 c's role table; `scarlatti_genre.md` S2.8 written |
 | **B1** representation | `Note.grip`; `_line_note`; `voice_members`; Note invariant; `tie_suspensions` assert | `common/domain_note.py` 30 -> 32 (`__post_init__` 5 -> 6); `theory/voice_line.py` 21 -> ~34 (`_chord_head` 4 -> `_line_note` ~8, `_line` 12, `voice_lines` 5 -> ~4, `_groups` ~5, `voice_members` ~6); `theory/harmony_realise.py` 47 -> 48 (`tie_suspensions` 18 -> 19) | line rule, `voice_members`, marker survival | Q1 identical |
 | **B2** spelling channel | `spelled_lines`; `spell_and_emit(grips=)`; window mode; letters | `emission/emit.py` (Gf) 12 -> ~20 (`spell_and_emit` 11 -> ~9, `spelled_lines` ~8); new `emission/grip_emit.py` ~15, `theory/grip_spelling.py` ~25, `theory/chord_letters.py` ~25; `grid_harmony_spelling.py` 79/80 **untouched** | emission, window mode, letters | Q1 identical |
 | **B3** round trip | `.lines` writer/decoder; CLI; publish; q1_diff | new `output/note_lines.py` ~30; `driver_outputs.py` 76 -> 77/80 (`_write_outputs` 18 -> 19) **tight**; `tools/check_piece_cli.py` (Gf) `load_note_csv` 6 -> 7; `publisher/publish.py` 58 (literal); `tools/q1_diff.py` (literal) | `.lines`, CLI parity | Q1 identical |
-| **B4** shared writer + performance fixes | S7.2-S7.5, S7.6's probe | `ly_note_tokens.py` 36 -> 37 (`note_token` 16 -> 17); `ly_voice.py` 73 -> 74 (`_chord_members` 8 -> 9; `voice_music` 25); `stem_assign.py` 54 -> ~60 (`_solo` 3 -> 5, `_group_direction` 13 -> 15, `_opposed` 7 -> 8; `assign_stems` 26 untouched); new `output/chord_staff.py` ~12; `staff_layout.py` 50 -> 51 (`resolve_layout` 19 -> 20); `staff_assign.py` 74 (`_grand_staff` 29/30 **untouched**); `cross_staff.py` 21 -> 22 (`flag_cross_staff` 18 -> 19); new `output/score_spelling.py` ~18; `score_source.py` 47 (`build_score_source` 24 -> 23); `spelling.py` 30 -> 33; `driver_sidecar.py` 63 -> 66 (`build_humanise_sidecar` 6, `humanise_events_and_articulation_from_sidecar` 10 -> 12); new `humanisation/grip_perform.py` ~20; `exordium_played_length.py` 53 -> 55 (`_performed_note` 11 -> 12); `ornament_realise.py` 28 -> 30 (`realise_ornaments` 9 -> 11); `humanisation/chords.py` (docstring); `tools/probe_notes_moved.py` 51 -> 52 (`compare` 4 -> 5) | engraving, member spelling, performance, ornament, probe | Q1 `--performed`: `.note`/`.mid`/`.trace` identical everywhere; `.ly`/`.mxl`/`.pdf`/`.human.mid` move only in B0a's chord-carrying pieces, attributed |
+| **B4** shared writer + performance fixes | S7.2-S7.5, S7.6's probe | `ly_note_tokens.py` 36 -> 37 (`note_token` 16 -> 17); `ly_voice.py` 73 -> 74 (`_chord_members` 8 -> 9; `voice_music` 25); `stem_assign.py` 54 -> ~60 (`_solo` 3 -> 5, `_group_direction` 13 -> 15, `_opposed` 7 -> 8; `assign_stems` 26 untouched); new `output/chord_staff.py` ~12; `staff_layout.py` 50 -> 51 (`resolve_layout` 19 -> 20); `staff_assign.py` 74 (`_grand_staff` 29/30 **untouched**); `cross_staff.py` 21 -> 22 (`flag_cross_staff` 18 -> 19); new `output/score_spelling.py` ~18; `score_source.py` 47 (`build_score_source` 24 -> 23); `spelling.py` 30 -> 33; `driver_sidecar.py` 63 -> 66 (`build_humanise_sidecar` 6, `humanise_events_and_articulation_from_sidecar` 10 -> 12); new `humanisation/grip_perform.py` ~20; `exordium_played_length.py` 53 -> 55 (`_performed_note` 11 -> 12); `ornament_realise.py` 28 -> 30 (`realise_ornaments` 9 -> 11); `humanisation/chords.py` (docstring); `tools/research/probe_notes_moved.py` 51 -> 52 (`compare` 4 -> 5) | engraving, member spelling, performance, ornament, probe | Q1 `--performed`: `.note`/`.mid`/`.trace` identical everywhere; `.ly`/`.mxl`/`.pdf`/`.human.mid` move only in B0a's chord-carrying pieces, attributed |
 | **B5** checker sonority + per-part reach | S4.3, S5.3, S5.4 | `piece_checker.py` (Gf) 38 -> 39 (`check_piece` 28 -> **29/30**); new `checker/piece_checker_sonority.py` ~25; `piece_checker_geometry.py` 10 -> 13; `piece_checker_chromatic.py` 58 -> ~66 (`_check_chromatic_warrant` 16 -> ~20, `_check_cross_relations` 22 -> ~25; `_ascent_slot` exported); `piece_checker_struck_second.py` 29 -> ~36 (`_pair_faults` 14 -> ~19); `piece_checker_crossing.py` 36 -> ~38 (`_persistent_relation_faults` 26 untouched); `piece_checker_exposed_seconds.py` 38 -> ~44 (`_check_exposed_pair` 19 -> ~21 + `_exposed_at` ~6); `piece_checker_hand_reach.py` 6 -> ~9; new `playability/playability_part_reach.py` ~30; `driver_pipeline.py` 78/80 (+0) **tight**; `driver_capability.py` 53 -> 54 (`part_instrument` 8 -> 9) | checker sonority, per-part reach, `monophonic` | Q1: chordless `.trace` identical; capriccio/duetto `.trace` new WARNING lines only, listed (the dark census); **a new ERROR = stop** |
-| **B6** span 12 | the ruling | `data/instruments/harpsichord.yaml:33, 46` + header; `tools/census_nvoice_seats_test.py:162-164`; `sectional_chordal.bass_window` (7) untouched | span fixtures | Q1: capriccio body notes move via `bass_window` only; duetto per-part reach lines for 11-12 st spans (if any) vanish; nothing else |
+| **B6** span 12 | the ruling | `data/instruments/harpsichord.yaml:33, 46` + header; `tools/research/census_nvoice_seats_test.py:162-164`; `sectional_chordal.bass_window` (7) untouched | span fixtures | Q1: capriccio body notes move via `bass_window` only; duetto per-part reach lines for 11-12 st spans (if any) vanish; nothing else |
 | **B7** recipe key + plan (dark) | `grip` family key; plan, loader, draw, carrier, trace; `GRIP = {"none": ...}`; render wiring | `common/domain_surface.py` 11 -> 12; `surface/surface_recipe.py` 12 (call +1 kwarg); `tests/surface_fixtures.py:25-29`; `data/genres/scarlatti.yaml` `grip: none`; new `common/domain_grip_plan.py` ~25, `planner/grip_plan_load.py` ~55, `planner/grip_plan.py` ~55; `common/domain_figure_plan.py` 22 -> 24 (`__post_init__` 13 -> 14); `planner/figure_plan.py` 48 -> ~50 (`figure_plan_for_piece` 2 -> 4; `draw_figure_plan` 23 untouched); `composition_model/periodic.py` (Gf, 102) `build_spans` 17 -> 18; new `surface/surface_grip.py` (table, `no_grips`); `surface_render.py` 29 -> 31 (`render_surface` 20 -> 22) | loader, draw, recipe | Q1 identical **including scarlatti** (the `grip: none` proof) |
 | **B8** the lockstep family (dark) | candidates, DP, contract, trace | new `surface/surface_grip_candidates.py` ~55, `surface/surface_grip_search.py` ~60 (DP functions <= 25); `surface/surface_grip.py` -> ~35 (`lockstep_grips`); `surface/surface_contract.py` 18 -> ~30 (`assert_grips` ~11) | candidates and search | Q1 identical (yaml still `none`) |
 | **B9** audible | `scarlatti.yaml` `grip: lockstep`; `scarlatti_genre.md` G3d prediction committed to the doc first | yaml | the gate: all tests; lawcheck + `s_m008.py` re-run on every new and edited module (CLAUDE.md Testing); final Q1 incl. `B` | the four composes (S11), the scan, CLI parity on the four, Bob (S11.5), delivery, *As built*, the log; then ask to commit |

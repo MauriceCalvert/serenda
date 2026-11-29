@@ -1,7 +1,7 @@
 # data/grammars/chord_quality.yaml
 # P(quality | degree, mode) + the pooled marginal + per-movement profiles,
 # over the slice preludes of canonical.db. Regenerable:
-#   python tools/mine_chord_quality.py --slice preludes
+#   python tools/research/mine_chord_quality.py --slice preludes
 # `rows` is the shared conditional GRAMMAR (S18 Q1b); `profiles` is what a piece
 # blends to draw its own colour (S18 Q1a, R4e) -- the pooled row alone would hand
 # every piece the corpus mean, which is the failure R4a names.

@@ -1,6 +1,6 @@
 # data/grammars/genre_length.yaml
 # Per-genre PIECE bar counts from canonical.db. Regenerable:
-#   python tools/mine_genre_length.py
+#   python tools/research/mine_genre_length.py
 # A genre appears here only when at least 16 movements back it; a genre
 # absent from this file draws from the authored GENRE_BARS_RANGE instead, and that table
 # shrinks as this one grows. Corpus-wide, NOT per slice.

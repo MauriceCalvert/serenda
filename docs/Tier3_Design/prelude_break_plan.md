@@ -356,7 +356,7 @@ the 16 motion pieces with an event, the crest window contains the far-point key 
 92-piece event rates keep the same ordering as the 20-piece ones (migration and currency change
 most common, seam and loosening rarest, flat a minority). A miss on either is a full stop before code.
 
-**Outcome (2026-09-16, `tools/mine_prelude_break.py` → `data/mined/{motion_preludes,preludes}/
+**Outcome (2026-09-16, `tools/research/mine_prelude_break.py` → `data/mined/{motion_preludes,preludes}/
 break_grammar.yaml`; pure core `src/analysis/form/break_{windows,events,contract}.py`, tests
 `tests/break_grammar_mine_test.py`).** The first half FAILED: 14 of the 20 motion pieces carry an
 event and **5** crest in a window overlapping the far-point key area (the engine's own
@@ -1194,7 +1194,7 @@ every second slot and strong-beat non-chord tones against it; a rise of either i
 
 **B3 re-analysed before build (2026-09-16) — the clock is a METRE property, the dominant holds its
 bar, and the figure re-seats; the four-link sketch above is replaced by a lighter one.** Measured by
-`tools/mine_half_bar_clock.py` → `data/mined/_corpus/half_bar_clock.yaml` over the 91 members of the
+`tools/research/mine_half_bar_clock.py` → `data/mined/_corpus/half_bar_clock.yaml` over the 91 members of the
 preludes slice's break grammar. A bar's chords are the runs of equal roots over its notated beats
 (`tHarmony`), a single-beat chord between two equal roots collapsed as the figure's neighbour (BWV 847
 bar 2 alternates F minor and D diminished every quarter); a bar with an unnamed beat is skipped.
@@ -1313,7 +1313,7 @@ faults, and the method's hard stop fired.** One confirming compose against the f
   second B3 build. The operator's ear verdict on `preludes3` against `preludes2` came the same day: APPROVED.
 
 **B3 refit — the three fault classes re-measured from the corpus (2026-09-16).** The same 91 members, the same
-bar reading (`tools/mine_half_bar_clock.py`: `tHarmony` beat roots, neighbour flickers collapsed), simple duple
+bar reading (`tools/research/mine_half_bar_clock.py`: `tHarmony` beat roots, neighbour flickers collapsed), simple duple
 bars whose one chord change lands on the half. Numbers are all contracts (swap dialogue in brackets). The
 measurement scripts are preserved beside the confirming compose (`output\pruned_worktrees\prelude-b3-refit\scripts` (deleted 2026-10-06)).
 

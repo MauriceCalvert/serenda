@@ -4,7 +4,7 @@
 
 2026-10-10. The study W4-01 designed, on all 69 sonatas, every metre, every onset (inner voices included): 53,446
 onsets, 8,821 of them chords (two or more distinct pitches on one staff at one tick; 16.5%). Tools:
-`tools/scarlatti_chord_placement.py` (Part A, the material), `tools/scarlatti_chord_context.py` (Part B, the context);
+`tools/research/scarlatti_chord_placement.py` (Part A, the material), `tools/research/scarlatti_chord_context.py` (Part B, the context);
 library `src/analysis/pattern/`; outputs `output\w4_placement*`, `output\w4_context_*` (not committed).
 **Verified 2026-10-10** by an independent pass with its own code (S *Verification* below): two claims of the first
 draft were overstated and are CORRECTED here; the tools were fixed and rerun.
@@ -160,7 +160,7 @@ were excluded: its left hand is silent there.)
 by contrast with what precedes), kept through the phrase along the pulse (persistence), thickened into cadences on the
 cadential 6/4 and V7 and on suspensions (harmonic accents), and restated with the phrase's material when it returns.
 
-## Prediction scorecard (held out by sonata; `tools/scarlatti_chord_predict.py`, output `output\w4_predict.txt`)
+## Prediction scorecard (held out by sonata; `tools/research/scarlatti_chord_predict.py`, output `output\w4_predict.txt`)
 
 Nested ridge logistic models (one-hot features), fitted per population -- staff x previous onset single (ENTERING) or
 chord (STAYING) -- on 4/5 of the sonatas and scored on the held-out fifth, rotated (5 folds, 69 sonatas); 45,847
@@ -197,13 +197,13 @@ honest enough to be drawn from.
 [
  {"claim": "CORRECTED (verification): the pooled share of chord-passage starts following chorded material is mostly bar-to-bar periodicity; over distant partners only, a chorded partner precedes about a quarter of all starts and beats a same-beat random partner by 20-30 points",
   "value": "pooled RH 58.0% / LH 47.0% (verifier 57.0% / 38.0%; same-beat random null 49.8% / 39.8%); distant partners only: verifier 67.7% chorded vs 37.5% / 34.9% at random",
-  "how_measured": "tools/scarlatti_chord_placement.py, all 69 sonatas: onsets = distinct pitches per staff and tick; points (tick, staff, local-key scale step of the line pitch); SIA/SIATEC seeds (min 6, gap 2880, cover 0.02) and P2 partial occurrences at theta 0.6; a passage start = a chord onset whose previous onset on the staff is single; partner = most similar earlier aligned onset"},
+  "how_measured": "tools/research/scarlatti_chord_placement.py, all 69 sonatas: onsets = distinct pitches per staff and tick; points (tick, staff, local-key scale step of the line pitch); SIA/SIATEC seeds (min 6, gap 2880, cover 0.02) and P2 partial occurrences at theta 0.6; a passage start = a chord onset whose previous onset on the staff is single; partner = most similar earlier aligned onset"},
  {"claim": "Across a distance of more than two bars, a chorded earlier occurrence makes a chord ten times likelier",
   "value": "RH entering: 51.5% (n 1,150) vs 4.8% (n 8,861); LH: 34.4% (n 575) vs 2.9% (n 4,654)",
   "how_measured": "same; entering = previous onset on the staff single; far = |bar difference| > 2"},
  {"claim": "A fresh chord passage (no persistence, no chorded material) starts at an accent: a harmony change with a melodic leap on a strong position, near a cadence or a phrase boundary; in the left hand where the bass repeats",
   "value": "after the selection-leak fix, held-out: RH 4-14% against a base near 1% (11-20 sonatas); LH 14-35% against about 2% (the verifier's direct count of the bass-repeat rule: 18.5% vs 3.1%)",
-  "how_measured": "tools/scarlatti_chord_context.py --fresh: 26 features per onset; conjunctions of 1-3 mined on odd/even movement halves; kept if above 10 within-sonata shuffle nulls and held-out Wilson bound excluding the held-out base"},
+  "how_measured": "tools/research/scarlatti_chord_context.py --fresh: 26 features per onset; conjunctions of 1-3 mined on odd/even movement halves; kept if above 10 within-sonata shuffle nulls and held-out Wilson bound excluding the held-out base"},
  {"claim": "Where nothing is accented a chord never starts",
   "value": "0.0% on both halves for: no harmony change with stepwise or third motion (n 1,600-2,800); other hand holding with short values (n ~2,000); 16th positions in passing motion; 7+ onsets in the bar",
   "how_measured": "same, LOWERS rules"}

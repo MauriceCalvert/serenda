@@ -4,7 +4,7 @@
 # [first_bar, length_in_bars, folded_diatonic_step]; a negative step descends.
 # Search: src/analysis/device/detect_seq_runs.py (the pass's own walk).
 # Regenerable:
-#   python tools/mine_sequence_spans.py --db <canonical.db> --slice preludes
+#   python tools/research/mine_sequence_spans.py --db <canonical.db> --slice preludes
 corpus:
   schema:      canonical
   db_label:    canonical.db

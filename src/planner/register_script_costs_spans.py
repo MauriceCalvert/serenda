@@ -106,7 +106,7 @@ def tacet_nodes(*, fg: FigurationSpec) -> list[DPSpan]:
     state at cost 0 that shares no voice with a neighbour, so no seam edge crosses it (the solver's tacet
     promise, register_script_solve's module docstring) and `assemble_script` leaves its bars None. A node, not
     a gap: deleting the bars would join the spans either side of a solo that is not the chain's tail. Stated
-    once for `figuration_bars` (since S1.4 B3) and the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`)."""
+    once for `figuration_bars` (since S1.4 B3) and the S1.4 dark reporter (`tools/research/nvoice_s1_4_plan.py`)."""
     return [DPSpan(bars=(bar,), voices=(), candidates={}, home_seat={}, window={})
             for bar in range(fg.start_bar, fg.start_bar + fg.bars)]
 

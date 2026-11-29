@@ -165,7 +165,7 @@ into larger units, and that organisation depends on boundaries.
 - **Every genre**: the report-mode measurement `checker/breath_report.py` (never a fault tier, never gating) prints
   each piece's longest stretch of continuous motion in seconds at the brief's tempo, every stretch past 30 s with its
   excess, "over 65 s" past the census's ceiling, and any planned breath it does not hear (one `Breath report` line in
-  every `.trace`, flat or a device walk's tree), so any genre can be read against S1; `tools/breath_census.py` tabulates it over a Q1 root
+  every `.trace`, flat or a device walk's tree), so any genre can be read against S1; `tools/research/breath_census.py` tabulates it over a Q1 root
   (`docs/Tier4_Specs/breath_report.md`, `workflow/runbook.md`). No genre is labelled "one arc" until he rules on the
   solo preludes (the BR design's S12 Q3).
 - **The inventions** already breathe at their two commas; nothing changes there.

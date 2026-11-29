@@ -22,7 +22,7 @@ the operator's ruling on the organ's trims (2026-09-25, *"commit the trims as da
     high, at fortissimo. Each region is now levelled to its own slot; that correction is delivered for the
     operator's veto by ear (level is outside Bob).
   - **Pitch**, as the render plays it: every region's `tune` cancels its sample's pitch read
-    through the render by `tools/probe_patch_intonation.py` (`played`). Tuned instead by the pitch
+    through the render by `tools/research/probe_patch_intonation.py` (`played`). Tuned instead by the pitch
     prepare reads over each take's body (`cents`, 0.25-2.25 s), the patch read 4.1 cents off at
     the median region, 27 of 328 regions 15 or more cents off and the worst 57 (the short-bow
     fortissimo takes), and the Fm 1006 prelude rendered through it read UNDECIDED against its
@@ -35,7 +35,7 @@ the operator's ruling on the organ's trims (2026-09-25, *"commit the trims as da
 ## The file
 
 Written by `tools/build_philharmonia_cello_patch.py --measure --write` (all but `played`) and
-`tools/probe_patch_intonation.py --consort cello --write` (`played`); read by
+`tools/research/probe_patch_intonation.py --consort cello --write` (`played`); read by
 `publisher.patch_calibration_io`; its rules are `publisher.patch_calibration`.
 
 - `patch`, `sample_name` -- the patch the record calibrates, by file name, and its samples' name
@@ -70,9 +70,9 @@ A changed library, or a changed measurement or level rule, is re-measured delibe
 
 ```
 .venv\Scripts\python.exe tools\build_philharmonia_cello_patch.py --notes P:\Philharmonia\Cello --measure --write
-.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello --write
+.venv\Scripts\python.exe tools\research\probe_patch_intonation.py --consort cello --write
 .venv\Scripts\python.exe tools\build_philharmonia_cello_patch.py --notes P:\Philharmonia\Cello --write
-.venv\Scripts\python.exe tools\probe_patch_intonation.py --consort cello
+.venv\Scripts\python.exe tools\research\probe_patch_intonation.py --consort cello
 ```
 
 -- measure, probe the patch that measurement wrote and keep what it played, rebuild from that,

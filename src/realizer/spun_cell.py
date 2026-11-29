@@ -21,7 +21,7 @@ That clause is structurally inert on the running figure, which is why the module
 said otherwise for 71 days and #0404 took three sessions to localise. A statement opening is
 an anchor, an anchor is already a chord tone, and in a metre with one accent per bar (3/4,
 3/8) the bar's only strong beat IS the opening -- so there is nothing for it to pull.
-Measured (`tools/probe_skip_chordtone.py`, #0404): of Bach's prelude notes leapt INTO and
+Measured (`tools/research/probe_skip_chordtone.py`, #0404): of Bach's prelude notes leapt INTO and
 OUT OF, 15662/16585 (0.944) are chord tones of the harmony they sound under, against
 15799/23312 (0.678) for step-in/step-out; of ours, 1/15 in `praeludium` C/2 and 32/45
 in C/1. Restoring the rule is REFUSED by the ruling above; the cost of not having it is

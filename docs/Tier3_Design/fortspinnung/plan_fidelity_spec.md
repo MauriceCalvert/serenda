@@ -964,7 +964,7 @@ harmony, and the speller retrofits the plan's raise onto it. organ_trio C 2 bar 
 a slot the plan calls Gm V, its upper line E-flat -> F: raising F makes that an augmented second (L007 reverts it),
 the natural then suppresses every other F# of the slot (OD-3, one mode per slot), and the dominant sounds no leading
 tone. Three standing rules meet there -- L007 (never an augmented second), OD-3 (no false relation in a slot) and R23
--- and for THIS material all three cannot hold. Bach, read for the falling case (`tools/probe_minor_dominant_descent.py`,
+-- and for THIS material all three cannot hold. Bach, read for the falling case (`tools/research/probe_minor_dominant_descent.py`,
 canonical.db, 11,507 minor key areas): over a bass on the 5th degree resolving to the tonic, a line falling from the 7th
 degree to the 6th writes raised 7 -> raised 6 167 times, natural 7 -> flat 6 185, the augmented second 12; a natural
 7th falling at a dominant bass sounds beside a raised 7th within the beat in 214 of 2,085. So Bach drops the 7th to
@@ -1252,11 +1252,11 @@ drawn centre): organ_trio parts sit 0 to 4 semitones BELOW their centres (typica
 order). 113 of 117 lie inside the home window (centre +- half_width 5); the four outside are all treble 2 (trio_sonata
 C 8, 14, 17, 19: -6, -6, -7, -6). P4 today measures a PLAIN note-count median, which hides those four (it reads
 them -1 to -5): the check and the definition it reports against disagree. Bach supplies no tolerance directly -- his
-home IS his median (`tools/promote_part_homes.py`) -- so the tolerance is the home WINDOW itself, the authored "fourth
+home IS his median (`tools/research/promote_part_homes.py`) -- so the tolerance is the home WINDOW itself, the authored "fourth
 each side" set from Bach's spread (D018 audit list), which the census shows the engine already meets in 113 of 117.
 
 **TOLERANCE design.** (1) One definition (L017): `common.time_weighted.weighted_quantile`, the census's own
-time-weighted quantile (`tools/nvoice_parts_homes._quantile` now imports it). (2) `weave/weave_home_median.py`: each
+time-weighted quantile (`tools/research/nvoice_parts_homes._quantile` now imports it). (2) `weave/weave_home_median.py`: each
 drawn part's time-weighted body median against its home window, no slack (`HOME_TOLERANCE` goes). (3) HELD: the
 woven body refuses (`weave_realise.realise_notes` returns None, the honest refuse) when a drawn part's median leaves
 its window, and the driver draws the next subject (R17 plans it) -- a whole-surface fact, so the refusal is the
@@ -1406,7 +1406,7 @@ scripts in the session scratchpad, numbers here):
   journeys take them in 3, 7, 3, 3 and 2 of 54 pieces. (Bach visits the minor dominant in 3 of 50 major movements,
   entered from ii or vi, never from iii.)
 
-**S30 design (the key jolt).** `tools/mine_journey_transitions.py` mines Bach's transitions over the woven genres'
+**S30 design (the key jolt).** `tools/research/mine_journey_transitions.py` mines Bach's transitions over the woven genres'
 kin (preferred sinfonias, fugues and trios of 3-4 actuators: 54 movements) into
 `data/mined/woven/journey_transitions.yaml`; for a THREE-LINE frame (the woven genres, as S21 scopes) `draw_route`
 keeps a drawn set's dwell order where Bach's transitions attest its chain end to end (exposition's last area ->

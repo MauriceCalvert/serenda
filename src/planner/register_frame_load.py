@@ -18,11 +18,11 @@ One thing differs with the row count: the seam bounds are CORPUS-WIDE by event k
 physical) and PER ROW from three rows (`_ROW_BOUNDS_FROM`), where a kind no movement exercised is stamped empty
 (n 0, null quantiles). `dispersion` holds `home_<row>` for every row and `apex_h`/`opening` for the first row. The 3-row
 artefact, `data/mined/preludes_3v/register_frame.yaml` (promoted from the S0 staging at S2.2, R7 ruled (b)), is
-mined by `tools/mine_register_frame_ranks.py --voices 3` and read only here, the S0 census tools with it. The S2
+mined by `tools/research/mine_register_frame_ranks.py --voices 3` and read only here, the S0 census tools with it. The S2
 fields it carried beyond this schema -- the runner-state homes and bars, phi, each row's bar-median home and reach,
 the outer gap and the rank floors -- were split out at the parts core's K8 (nvoice_parts.md S9.1 S43-S44), values
 unchanged, into the staged `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, which production never
-reads (the kept census tools read it through `tools/register_frame_ranks_load.py`). Two RETURNED at KB3.8a.1
+reads (the kept census tools read it through `tools/research/register_frame_ranks_load.py`). Two RETURNED at KB3.8a.1
 (nvoice_parts.md S10.6 item 224), the ones the N>=3 register DP's secondary rows read, renamed for what they are
 now: each row's `member_band` (`register_rank_rows`) and the ruled `companion_floors`
 (`planner.register_companion_floors`) -- stated from three rows, refused at two as unknown keys.
@@ -41,7 +41,7 @@ from planner.register_rank_rows import SCHEMA_ROWS, RegisterMovement, movement, 
 
 _MINED_DIR: Path = MINED_DIR
 # The file every slice folder holds its register frame under, at every row count: stated here, where it is read,
-# and imported by the tools that write it (tools/mine_register_frame_ranks.py) or pin it (the S0 censuses).
+# and imported by the tools that write it (tools/research/mine_register_frame_ranks.py) or pin it (the S0 censuses).
 REGISTER_FRAME_FILE: str = "register_frame.yaml"
 _ROW_BOUNDS_FROM: int = 3      # the row count from which the seam bounds are stamped per row, not corpus-wide
 _TOP_KEYS = frozenset({"corpus_stamp", "schema", "slice", "population", "rows", "apex_h_log_slope",
@@ -119,9 +119,9 @@ def load_register_frame(*, slice_name: str) -> RegisterArtefact:
     assert path.exists(), (
         f"no register hull artefact at {path}. A 2-row artefact (preludes, inventions) is a hand re-key of the "
         f"2026-08-03 mine (RQ14; by row name at the parts core's K7) -- restore it from git; re-running "
-        f"tools\\mine_register_frame.py changes its values (#0484), and that is the ruled, ear-gated re-mine "
+        f"tools\\research\\mine_register_frame.py changes its values (#0484), and that is the ruled, ear-gated re-mine "
         f"(algorithmic_fingerprints.md S5.1 item 9), never a refresh. The 3-row artefact (preludes_3v) is mined: "
-        f".venv\\Scripts\\python.exe tools\\mine_register_frame_ranks.py --db <main checkout>\\corpus\\canonical.db "
+        f".venv\\Scripts\\python.exe tools\\research\\mine_register_frame_ranks.py --db <main checkout>\\corpus\\canonical.db "
         f"--voices 3")
     return parse_register_frame(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)),
                                 source=str(path))

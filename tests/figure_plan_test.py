@@ -108,7 +108,7 @@ def check_a_faulty_figure_plan_is_refused(roles, cells, shifts, lh, match) -> No
 
 
 def check_the_committed_table_draws_a_3_8_plan() -> None:
-    """The committed table (tools/mine_keyboard_texture.py) loads for the genre's metre and draws."""
+    """The committed table (tools/research/mine_keyboard_texture.py) loads for the genre's metre and draws."""
     assert load_figure_plan(slice_name="scarlatti_binary", metre=(3, 8)).after_restated.n > 0
     plan = figure_plan_for_piece(slice_name="scarlatti_binary", metre=(3, 8), total_bars=60, seed=1)
     assert all(sum(c, Fraction(0)) == Fraction(3, 8) for c in plan.cells)

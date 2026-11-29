@@ -7,7 +7,7 @@ DATA AND HYGIENE
 - Movements per metre: 3/8 has 22, 3/4 has 9, 2/4 has 9, 4/4 has 16, 2/2 has 4, 12/8 has 5, 6/8 has 1.
 - tNoteJunk is empty.
 - 210 zero-length grace notes are excluded: 159 upper, 51 lower.
-- Upper staff = the actuator with the higher mean pitch (the same rule as tools/mine_keyboard_texture.py _staff_bars). The same split gives 38,192 upper notes and 22,056 lower notes.
+- Upper staff = the actuator with the higher mean pitch (the same rule as tools/research/mine_keyboard_texture.py _staff_bars). The same split gives 38,192 upper notes and 22,056 lower notes.
 - Gate check: every release_tick - onset_tick is a notated value. As fractions of a whole note (5,760 ticks) the denominators are 16, 8, 4, 24, 32, 2, 12, 64 and so on, all straight, triplet or quintuplet values. 92.6% of top-note releases land exactly on the next top onset, and every gap is a notated rest (720, 1440, 360 ticks and so on). There is no systematic gate shortening, so nothing was normalised. 317 notes carry the release doubt 'overlap_truncated' (same-pitch overlaps cut short).
 - Bar windows: a notional bar line is computed from each note as onset - (beat-1) x beat-unit. Each bar number gives exactly one start; this is asserted, and it holds for all 66 movements. The window runs to the start of the next bar.
 - tScoreMeasure was NOT used for bar windows because it has gaps. In K 62, mc 108 is followed by mc 109 at tick 239760, which skips bars 109-111.

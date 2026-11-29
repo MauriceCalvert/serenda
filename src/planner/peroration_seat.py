@@ -7,7 +7,7 @@ arc's post-climax (falling) register target, and its follower took the first cle
 grid, an octave below the leader. Blind Bob heard the result as *"bar 1 again with an echo
 underneath"* and *"a smeared doubling, not two voices"*.
 
-The seat is two corpus facts (`tools/probe_peroration_register.py`, the `exact` population):
+The seat is two corpus facts (`tools/research/probe_peroration_register.py`, the `exact` population):
 - **A return pile's leader stands at its voice's HIGHEST entry level** -- 2 of 2 (BWV 773 C5, BWV 775
   D5). So the leader aims at the highest first pitch its voice has sounded at an earlier SUBJECT
   entry. Bach's final entries do not climb above the opening (9 of 15 inventions start at it), so the

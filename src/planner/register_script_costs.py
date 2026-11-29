@@ -105,7 +105,7 @@ def voice_candidates(*, voice: int, home_centre: float, reach: tuple[int, int],
 def clamped_home(*, home_centre: float, reach: tuple[int, int], candidates: tuple[int, ...]) -> int:
     """The home converted to SEAT space -- the sounding centre less half the reach's up/down imbalance -- and
     clamped into the candidates' span, so a node cost never reads a home the set cannot reach. Stated once for
-    `voice_candidates` and the S1.3 dark reporter's render-set diagnostic (`tools/nvoice_s1_3_plan.py`), which
+    `voice_candidates` and the S1.3 dark reporter's render-set diagnostic (`tools/research/nvoice_s1_3_plan.py`), which
     re-seats the walk on the render's compass set -- the widening S1.3 measured and rejected -- by this clamp."""
     return min(max(round(home_centre) - _reach_semitones(reach[0] - reach[1]) // 2, min(candidates)), max(candidates))
 

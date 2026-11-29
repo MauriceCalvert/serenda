@@ -340,7 +340,7 @@ separate register-dwell defect. No render and no delivery.
 The dwell law now places the right hand's held tone in a LANE (`weave_dwell.dwell_lane`): from the left
 hand's attack up to the flute's, never above the right hand's planned apex (78), and within an octave of the
 previous dwell; a copy with no lawful dwell refuses its march or stretto instead of playing without it
-(`docs/Tier3_Design/weaver_design/weaver_algorithm.md` §2.4, grounded in `tools/mine_sinfonia_dwell.py`).
+(`docs/Tier3_Design/weaver_design/weaver_algorithm.md` §2.4, grounded in `tools/research/mine_sinfonia_dwell.py`).
 Measured on the repro (`--consort flute_harpsichord`, C, seed 1000, `prize_C_1010_13`), before -> after, same
 checkout, 1/16 grid:
 

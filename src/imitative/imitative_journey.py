@@ -2,7 +2,7 @@
 
 Replaces the hardcoded `development_journey_{mode}` genre lists (retired from
 `data/genres/invention.yaml`) with a dwell-weighted draw over the alphabet mined from the
-15 two-part inventions (`tools/mine_invention_journey.py` ->
+15 two-part inventions (`tools/research/mine_invention_journey.py` ->
 `data/mined/inventions/invention_journey.yaml`). Design + measurement:
 `docs/Tier3_Design/harmonic_grammar_campaign.md` (invention journey calibration).
 
@@ -75,7 +75,7 @@ def load_invention_dwell(path: Path) -> dict[str, dict[str, float]]:
     mined YAML is treated as untrusted, and any structural fault throws with the regen command."""
     assert path.exists(), (
         f"invention journey vocabulary not found: {path} -- run "
-        f"tools/mine_invention_journey.py --slice inventions")
+        f"tools/research/mine_invention_journey.py --slice inventions")
     data: object = read_yaml(path)
     assert isinstance(data, dict), f"{path}: top level must be a mapping"
     raw: object = data.get("key_area_dwell")

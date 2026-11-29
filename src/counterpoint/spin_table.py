@@ -1,7 +1,7 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet)
 
 """The LIBRARY's spin table: Bach's spin census, loaded and checked (subject_quality_first.md P4; operator
-ruling R4, 2026-09-29). The miner is tools/mine_subject_openings.py (analysis.device.spin_census); the
+ruling R4, 2026-09-29). The miner is tools/research/mine_subject_openings.py (analysis.device.spin_census); the
 committed table is data/mined/_corpus/subject_spin.yaml.
 
 `spin[h]` (h = 3..6, the head's note count) is one table per head length, never pooled: subjects, no_operation,
@@ -37,7 +37,7 @@ from counterpoint.subject_heads_library import HEAD_LENGTHS
 
 _TABLE: Path = MINED_DIR / "_corpus" / "subject_spin.yaml"
 _REGENERATE: str = (
-    r"regenerate it: .venv\Scripts\python.exe tools\mine_subject_openings.py "
+    r"regenerate it: .venv\Scripts\python.exe tools\research\mine_subject_openings.py "
     r"--db <main checkout>\corpus\canonical.db")
 _BAND_EDGES: tuple[Fraction, ...] = (Fraction(1, 2), Fraction(1), Fraction(3, 2))
 SPIN_BANDS: tuple[str, ...] = ("0-1/2", "1/2-1", "1-3/2", "3/2+")

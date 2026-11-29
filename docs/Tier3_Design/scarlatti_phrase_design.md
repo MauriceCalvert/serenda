@@ -3,7 +3,7 @@
 2026-10-10. Status: **P1-P4 BUILT and AUDIBLE (2026-10-10/11, S8-S9); H1, several heads per piece, BUILT and
 delivered (2026-10-11, S11).** The operator approved the scope and
 the order P1 -> P2 -> P3 -> P4 and asked for the interior-cadence probe first (S5 risk 1: no wall). S2.2's numbers are
-RE-MEASURED (S5 risk 4, `tools/scarlatti_phrase_returns.py`) and corrected below. Grounded in the W4 studies
+RE-MEASURED (S5 risk 4, `tools/research/scarlatti_phrase_returns.py`) and corrected below. Grounded in the W4 studies
 (`scarlatti_grips/studies/W4-01..W4-03`), the scarlatti genre's G1-G3d.2 design (`scarlatti_genre.md` S4), and the
 code it names. Replaces the grip planner's stay/enter walk (G3d) and the figure plan's per-bar chain (G3); absorbs
 G2 (phrase grammar), which was never built.
@@ -141,7 +141,7 @@ texture decision inside a chorded phrase, at the row's measured rate).
 3. **Fuzzy returns.** A return copies 60-100% of its source's points; the variation rate and kind (which notes change)
    are to mine; copying exactly would over-restate (the checker's `literal_repeat` binds three identical bars).
 4. **The phrase-material numbers -- RE-MEASURED 2026-10-10** (`src/analysis/phrase_returns.py`,
-   `tools/scarlatti_phrase_returns.py`; 994 expert phrases, 69 sonatas; a shuffled-levels control finds 0-1% returns
+   `tools/research/scarlatti_phrase_returns.py`; 994 expert phrases, 69 sonatas; a shuffled-levels control finds 0-1% returns
    at every threshold). The scratch figures were wrong: 37% of phrases return (not 88%), and new material spans the
    whole piece, thinning toward the end (83 / 59 / 39% new by third), S0 and S2.2 corrected. S2.3's
    texture-by-material numbers came from the same scratch pass and are re-measured with P3.
@@ -169,8 +169,8 @@ texture decision inside a chorded phrase, at the row's measured rate).
 ## 8. P1 as built (2026-10-10)
 
 **The plan** (`planner/binary_phrases.py`, `binary_phrases_load.py`; the table `data/mined/scarlatti_binary/
-binary_phrases.yaml`, mined by `tools/mine_binary_phrases.py` through `analysis/phrase_cadences.py`, reported by
-`tools/scarlatti_phrase_cadences.py`). Measured from the experts' 809 cadence marks over 136 halves: cadences per half
+binary_phrases.yaml`, mined by `tools/research/mine_binary_phrases.py` through `analysis/phrase_cadences.py`, reported by
+`tools/research/scarlatti_phrase_cadences.py`). Measured from the experts' 809 cadence marks over 136 halves: cadences per half
 median 5 [4, 8], one per 7 bars [4.4, 9.5]; the gap between successive closes median 5 bars [3, 8]; interior closes
 HC 36% / PAC 34% / IAC 22% / DC 5% / EC 3%, by third of the half HC-heavy in the middle (54%) and PAC-heavy in the last
 (53%). Each half's interior closes are drawn at the measured gaps -- the structural close is the half's last gap, so
@@ -218,11 +218,11 @@ figure plan for the whole piece -- P2's subject. Also unchanged by P1 and named 
 
 Each stage measured its numbers first in a committed tool (the scratch S0 / S2.2 / S2.3 numbers were refuted, S5
 risk 4), mined into the one phrase table (`data/mined/scarlatti_binary/binary_phrases.yaml`,
-`tools/mine_binary_phrases.py`), drawn by the planner on salts of its own (A005), screened on 18 pieces, scored, and
+`tools/research/mine_binary_phrases.py`), drawn by the planner on salts of its own (A005), screened on 18 pieces, scored, and
 read by Bob in the dark.
 
 **P2 -- material** (`planner/binary_phrases.py`, `planner/phrase_material.py`; measured by
-`analysis/phrase_returns.py`, `tools/scarlatti_phrase_returns.py`). Each interior phrase is NEW or a RETURN of the
+`analysis/phrase_returns.py`, `tools/research/scarlatti_phrase_returns.py`). Each interior phrase is NEW or a RETURN of the
 PREVIOUS / an EARLIER interior phrase at the measured rate for its third of the piece (83 / 12 / 5%, 59 / 16 / 25%,
 39 / 13 / 48%); a return keeps its source's length and close and takes, bar for bar, its figure-plan and grip rows and,
 span for span, its progression -- in its own key and register, so it restates fuzzily, as the experts' do. The RHYME
@@ -234,7 +234,7 @@ as wallpaper, and the homecoming rhyme is often missing (FLAWs, recorded: P2b --
 closing group rather than one phrase).
 
 **P3 -- texture per phrase** (`planner/grip_plan_phrases.py`, `planner.grip_plan` step 8; measured by
-`analysis/phrase_texture.py`, `tools/scarlatti_phrase_texture.py`). Over the experts' new phrases the right hand chords
+`analysis/phrase_texture.py`, `tools/research/scarlatti_phrase_texture.py`). Over the experts' new phrases the right hand chords
 in 57%, the left in 44%; a return chords 92% / 82% when its source did and 20% / 10% when not (P2's copy); the first
 chord falls at the phrase's opening ~60%, mid-phrase ~25%, at the cadence's approach ~14%; from it ~73% of bars chord.
 The grip walk now draws, per phrase and hand, whether it chords, where it starts and a persistence from the sample;
@@ -245,7 +245,7 @@ FLAWs recorded: the arrivals stay unchorded (thin cadences), the left hand thick
 predicates of S2.3 (3) beyond the table's eligibility.
 
 **P4 -- the line** (`planner/phrase_line.py`, `surface.melody_fill._arpeggio`; measured by
-`tools/scarlatti_line_shape.py`, `tools/scarlatti_line_leaps.py`). The measurement CORRECTED the design: leaps do not
+`tools/research/scarlatti_line_shape.py`, `tools/research/scarlatti_line_leaps.py`). The measurement CORRECTED the design: leaps do not
 favour dominant harmony (a chord tone is reached by a leap 35.9% on dominant harmony, 35.4% elsewhere, a non-chord
 tone 15.7%); what they follow is the broken chord's persistence (57% after a leap, 26% after a step). So each FREE bar
 arpeggiates -- chord tone to chord tone, skipping one -- at 26% after a stepwise bar and 57% after an arpeggiated one,
@@ -268,7 +268,7 @@ lead's register, fixed by H1).
 ridiculously fast."*
 
 **The cadences.** The 3/8 arrivals (S8) were AUTHORED, not measured: the right hand flicked up a third or a fifth after
-the arrival and both hands fell silent on the last quaver. Measured now (`tools/scarlatti_cadence_bars.py`, the
+the arrival and both hands fell silent on the last quaver. Measured now (`tools/research/scarlatti_cadence_bars.py`, the
 experts' interior cadence marks in the 3/8 sonatas: 97 PAC, 59 IAC, 85 HC): the arrival falls on the downbeat
 (85 / 97, 44 / 59, 58 / 85), the bass lands and HOLDS the bar (its commonest arrival bar), and the right hand never
 stops (silent before the barline 0-2%) -- it lands and moves on through the chord (PAC 1-3-5 / 1-3-1, IAC 3-2-1, HC a
@@ -282,7 +282,7 @@ quarter 104, dotted quarter 69, sixteenths about 7 a second. Not a change to the
 
 ## 11. H1 -- several heads (2026-10-11)
 
-**The measurement** (`analysis/phrase_heads.py`, `tools/scarlatti_phrase_heads.py`; the experts' 994 phrases, P2's
+**The measurement** (`analysis/phrase_heads.py`, `tools/research/scarlatti_phrase_heads.py`; the experts' 994 phrases, P2's
 material reading). A phrase's HEAD is its first k upper-staff notes: signed diatonic intervals in the local key and the
 rhythm over its shortest value. Each phrase's head is related to every earlier phrase's head (the strongest of: the
 same intervals and rhythm / the same intervals / inverted / the same rhythm only / the same contour only / none), with

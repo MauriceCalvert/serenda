@@ -9,7 +9,7 @@ occasion:            invention
 # metre + subject_length_bars + harmonic_rhythm below name the 3-voice frame:
 # 4/4 + 1 bar + bar -> data/counterpoint/subjects/4-4_1bar_bar_3v/ (the sinfonia frame LAYERS a
 # third invertible line onto the 2-voice invention frame; sweep it with
-# tools/dcp_subject_search.py --voices 3, then promote).
+# tools/dcp/dcp_subject_search.py --voices 3, then promote).
 form:                imitative
 # The imitative Form's lead-policy home (nvoice_parts.md S4.1; a brief's `lead_strategy` overrides it); the law, turns and marks join at T1.
 lead:                {strategy: round_robin}

@@ -96,9 +96,9 @@ Everything else is new modules. They are reached only when a texture seats a sec
 - **`attack_given_tie_legality_backed_off`** is staged at `articulation_plan_grain_strict.yaml:1305`, keyed (tie_legality, runner_seat, rank, role). §4.3:919 and §4.6:1242 name it as the hold draw's table.
 - **Two roster tests would break** when prelude3 joins, and a third runs over it:
   - `brief_resolver_texture_test.py:177-190`: `assert foreign` over the shipped presets. No 3-voice preset of another contract exists.
-  - `tools/nvoice_s1_1a_reporter_test.py:216-221`: `(slice_name,) = {…}` over the `prelude` occasion.
-  - `tools/nvoice_plan_blocks_test.py:184-195` runs over every device_schedule genre.
-- **`tools/register_frame_ranks_load.py` (`rl`) is imported by:**
+  - `tools/research/nvoice_s1_1a_reporter_test.py:216-221`: `(slice_name,) = {…}` over the `prelude` occasion.
+  - `tools/research/nvoice_plan_blocks_test.py:184-195` runs over every device_schedule genre.
+- **`tools/research/register_frame_ranks_load.py` (`rl`) is imported by:**
   - `census_nvoice_seats.py:103`;
   - `nvoice_finals_census.py:130`;
   - `mine_register_frame_ranks.py:95`;
@@ -109,7 +109,7 @@ Everything else is new modules. They are reached only when a texture seats a sec
   - `nvoice_plan_blocks.block_roles` reads `two_voice_clock` at `:110`.
   - `planned_roles` and `plan_census_trade_roles.swap_blocks` read the recipe's `swap_halves_at`.
   - `roll`'s `halving` is a PRESS/none token.
-- **`reach_bounds` has callers outside src:** `tools/nvoice_s1_3_plan.py:69,257` and `tools/nvoice_s1_4_plan.py:80,263`. *(KB3.8b: both re-pointed at `register_rank_bounds.reach_bounds_by_voice`; the ledger module's `reach_bounds` is deleted.)*
+- **`reach_bounds` has callers outside src:** `tools/research/nvoice_s1_3_plan.py:69,257` and `tools/research/nvoice_s1_4_plan.py:80,263`. *(KB3.8b: both re-pointed at `register_rank_bounds.reach_bounds_by_voice`; the ledger module's `reach_bounds` is deleted.)*
 - **Existing test fixtures that S2.5 breaks:**
   - `texture_preset_load_test.py:46-47` (`_rows` = 0.0..n with no ratio);
   - `texture_preset_load_test.py:72-80` (every shipped preset is a reference);
@@ -132,20 +132,20 @@ Everything else is new modules. They are reached only when a texture seats a sec
 ### S2.0: Re-stage the texture and companion artefacts on the live corpus, adding the readings S2 needs (tools and data only)
 
 **Files.**
-- **`tools/mine_companion_profile.py`:**
+- **`tools/research/mine_companion_profile.py`:**
   - `candidate_block` records `profile_record(pooled)` for R10's pool (`fig13_plus_trusted4`): per-slot rates, Wilson intervals, jackknife, and per-piece density for class secondary-C;
   - a per-metre `ruled: {pool, unit: movement_bars, ruling: R10 2026-09-17, verdict}` block;
   - the registered verdict is untouched.
-- **`tools/texture_grammar_roles.py`:** a `plan_vocabulary` reading of `secondary_roles` over {C, H}.
+- **`tools/research/texture_grammar_roles.py`:** a `plan_vocabulary` reading of `secondary_roles` over {C, H}.
   - R′ and T are EXCLUDED and counted, and the distribution is renormalised over C/H. R′ is not folded into C (§3.5:592, §8 item 4).
   - The backoff is re-run with the same rule through `texture_grammar_stats`.
   - `density.yaml` gets the same `plan_vocabulary` reading (C-only bands), for the attacks-per-bar referent.
-- **`tools/texture_grammar_artic.py`:**
+- **`tools/research/texture_grammar_artic.py`:**
   - a `plan_options` reading over {attack, tie} at LEGAL tie positions: `tie` = `tie_legal` ∪ `held_into_new_chord_member`; `rest`, `suspension_legal` and `neither` are excluded and counted;
   - the hold exchange is re-staged at legal positions only. Its backoff chain is rooted at the `tie_legal` level of `attack_given_tie_legality`, so the two tables share a root;
   - new: the all-voice downbeat attack share per population, the referent for the density-wall prediction. The existing `downbeat_attack_palette` is per role, not all-voice.
 - **Arcs, in the texture miner:** a `plan_vocabulary` shape share over {rise, fall, arch, level}. `trough` and `other` are excluded and counted.
-- **`tools/texture_grammar_clock.py`:** two readings.
+- **`tools/research/texture_grammar_clock.py`:** two readings.
   - `trading_rates`: fig13 less the non-trading class, less pieces with 0 pairs.
   - `trading_rates_outer`: owner changes counted only over adjacent bar pairs whose owners are both a lone TOP or a lone BASS runner. This is the pair definition prelude3 can realise.
   - Both come with quantiles and a stated pair definition. This is §9's owed trading-only re-read, done by the tool.
@@ -157,7 +157,7 @@ Everything else is new modules. They are reached only when a texture seats a sec
 
 **Stop:** any existing value moves. That is a #0523-class stop: stage nothing, report.
 
-**Tests:** fixtures in `tools/texture_grammar_test.py` and `mine_companion_profile_test.py`. Must reject:
+**Tests:** fixtures in `tools/research/texture_grammar_test.py` and `mine_companion_profile_test.py`. Must reject:
 - R′ or T inside the plan vocabulary;
 - an illegal position inside the legal-only exchange;
 - an excluded outcome kept.
@@ -172,7 +172,7 @@ Everything else is new modules. They are reached only when a texture seats a sec
 
 **Files.**
 - **Thread one clock through the census tools** (tests H4): `block_roles`, `planned_roles` and `device_blocks` (`nvoice_plan_blocks`), and `swap_blocks` and `roll` (`plan_census_trade_roles`), all take (ratio, coprime, halves_at). The N=2 callers pass `two_voice_clock`'s values and the recipe's `swap_halves_at`, so `plan_census_2v` must re-stage byte-identical.
-- **New `tools/nvoice_s2_clock.py`** (M008 opt-out, analysis tool). Over prelude seeds 1-24 (S0 (v)'s population, a proxy for prelude3's blocks, stated as such), under the N=3 law (ratio 1.60, key 7, `halves_at` None, the migration run):
+- **New `tools/research/nvoice_s2_clock.py`** (M008 opt-out, analysis tool). Over prelude seeds 1-24 (S0 (v)'s population, a proxy for prelude3's blocks, stated as such), under the N=3 law (ratio 1.60, key 7, `halves_at` None, the migration run):
   - computes each seed's realised rate for P in 1..8, by whole-piece chain and by trade-only scope;
   - **map (b), realised-rate matching (the default):** the drawn Bach rate r (`inverse_cdf` on `axis_rng(seed, 739).random()` over the rows) maps to the P in 1..8 whose REALISED rate over that seed's own blocks is nearest r, with ties going to the smaller P;
   - **map (a), nominal inversion:** staged beside (b) as the comparator. §4.4:1041 warns that the realised rate is not the nominal one, and S0 (v) measured realised .511/.356/.242… against nominal 1.0/.667/.5….
@@ -185,7 +185,7 @@ Everything else is new modules. They are reached only when a texture seats a sec
 
 **Prediction:** `plan_census_2v` re-stages byte-identical, provenance aside. No `src` change, so there is no compose.
 
-**Tests:** `tools/nvoice_s2_clock_test.py`. Must reject:
+**Tests:** `tools/research/nvoice_s2_clock_test.py`. Must reject:
 - a rate outside (0, 1];
 - a P outside 1..8;
 - a clock whose `halves_at` disagrees with the recipe's on an N=2 call.
@@ -198,11 +198,11 @@ Everything else is new modules. They are reached only when a texture seats a sec
 77-83: the promoted file's rank fields -- runner-state bars and homes, phi, each row's bar-median home and reach, the
 outer gap, the rank floors -- were split mechanically back into the staged
 `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, values unchanged, read by a reinstated tools-side
-`tools/register_frame_ranks_load.py`; `RankFloors` and `FLOOR_BAR_SETS` left production with them; and
+`tools/research/register_frame_ranks_load.py`; `RankFloors` and `FLOOR_BAR_SETS` left production with them; and
 `playability_inner_seat.inner_seat_reach` became `playability_body_reach.body_reach(instrument, hand_span)`.)*
 
 **Files.**
-- **Port the three tools off `rl`:** `census_nvoice_seats`, `nvoice_finals_census` and `mine_register_frame_ranks` (and their tests) move onto `planner.register_frame_load` (`parse_register_frame`, `RegisterArtefact`, `RankFloors`, `FLOOR_BAR_SETS`) and `register_rank_rows` (`RegisterMovement`, `state_names`, `gap_names`, `rank_list`). The rank-order constants come from their production home. Then retire `tools/register_frame_ranks_load.py` and its test.
+- **Port the three tools off `rl`:** `census_nvoice_seats`, `nvoice_finals_census` and `mine_register_frame_ranks` (and their tests) move onto `planner.register_frame_load` (`parse_register_frame`, `RegisterArtefact`, `RankFloors`, `FLOOR_BAR_SETS`) and `register_rank_rows` (`RegisterMovement`, `state_names`, `gap_names`, `rank_list`). The rank-order constants come from their production home. Then retire `tools/research/register_frame_ranks_load.py` and its test.
 - **Promote the frame:**
   - `git mv data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml data/mined/preludes_3v/register_frame.yaml` (L017: a move, never a copy);
   - the miner writes the artefact at the promoted path, with its header naming `planner/register_frame_load` and "R7 ruled (b)". The header is generated, never hand-edited;
@@ -231,7 +231,7 @@ outer gap, the rank floors -- were split mechanically back into the staged
 
 **Docs:**
 - `prelude_voices.md:103, 274, 329, 988, 993, 1729, 2447` (the retired reader and the staged path);
-- `tools/nvoice_rank.py:7`, `tools/nvoice_settings.py:69`;
+- `tools/research/nvoice_rank.py:7`, `tools/research/nvoice_settings.py:69`;
 - §4.3 RegisterFrame "S0" paragraph;
 - §13 "harpsichord.yaml reach header (R8)": the header states that the file's 10 is the general hand span, and that texture presets declaring `inner_seat` plan and render at R8's 12 through `inner_seat_reach`;
 - `data/mined/_readme.md`: the `preludes_3v` slice.
@@ -327,7 +327,7 @@ Every importer found by grep is re-pointed, with no re-export.
 - `texture_preset_load_test._rows` becomes rates in (0, 1] plus `ratio` and `halving`.
 - The shipped-preset check is split by `voice_count`: N=2 must be a reference; N ≥ 3 must carry rows, grammar, rhythm and `inner_seat`.
 - `brief_resolver_texture_test:308-315`'s twin gets a VALID rows block on an N=2 genre, so the resolver's rows-at-N=2 message still fires. Its N=3 twin must be admitted.
-- Callers of `plan_owner_schedule` pass a clock: `device_schedule_owner_test` (`:236-239` stops monkeypatching), `_contract_test`, `_swap_escalation_test`, `_recipes_test` and `tools/nvoice_plan_blocks_test`.
+- Callers of `plan_owner_schedule` pass a clock: `device_schedule_owner_test` (`:236-239` stops monkeypatching), `_contract_test`, `_swap_escalation_test`, `_recipes_test` and `tools/research/nvoice_plan_blocks_test`.
 - Must reject:
   - rows without a ratio key;
   - a reference with a ratio;
@@ -598,7 +598,7 @@ Every importer found by grep is re-pointed, with no re-export.
   - At three ranks it reads `rank_seam_bounds[rank]` (`RegisterArtefact.row_seam_bounds[row]` since the parts core's K7 keyed the artefact by row name); a `None` p99 falls to continuation, the rule its docstring states.
   - At two ranks it is today's dict for every voice.
   - `register_driver_step:76` builds it, `_reach_rows` reads it, and `reach_bounds`' 2-rank assert moves here. *(As built at KB3.8b: `reach_bounds_by_voice`; the compass/apex checks on the secondaries' w>=1 windows below are deferred with the ladder over joint nodes.)*
-  - `tools/nvoice_s1_3_plan.py:69,257` and `nvoice_s1_4_plan.py:80,263` are re-pointed. Their tests stay green; those landed reporters are not re-run.
+  - `tools/research/nvoice_s1_3_plan.py:69,257` and `nvoice_s1_4_plan.py:80,263` are re-pointed. Their tests stay green; those landed reporters are not re-run.
 - **`register_ledger_build._pair_rows` (69 → ~71):** skips the bars a textured span covers.
 - **New `planner/register_companion_ledger.py` (~35):**
   - `companion_runner` rows per scripted secondary window: runner = the runner voice, anchor = the lane extreme, bound = floor, asserted integral with a message naming S5 or R4(d) for 1.1; *(as built at KB3.8b: the bound is the floor's CEILING -- exact over integer pitches -- since the parts core rules the middle leads, so 1.1 is live: `planner.register_companion_ledger`)*

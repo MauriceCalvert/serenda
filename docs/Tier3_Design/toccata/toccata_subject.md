@@ -6,7 +6,7 @@ case is BWV 911's fugue as he read it: *"the first 8 notes are the subject. the 
 end of bar 5. from then on, it's eternal weaving of those 2 ideas"* (toccata_fragments.md S3.1).
 
 **Built:** `src/paired_ideas/` (six modules, additive, no other package touched), its rules
-`data/mined/toccata/fugue_ideas.yaml` mined by `tools/mine_toccata_ideas.py`, the demo `tools/paired_ideas_demo.py`,
+`data/mined/toccata/fugue_ideas.yaml` mined by `tools/research/mine_toccata_ideas.py`, the demo `tools/paired_ideas_demo.py`,
 the tests `tests/paired_ideas_test.py`. **R10 holds:** the composer reads only the mined file, never a Bach piece.
 
 ## 1. The corpus facts it stands on

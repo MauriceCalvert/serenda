@@ -1,7 +1,7 @@
 """Bach's toccata fugue ideas the capriccio's subject composer draws: data/mined/manualiter_toccata/fugue_ideas.yaml,
 loaded and checked. Each mined slice's ideas file names its own slice (`paired_ideas.paired_slices`).
 
-The file is MINED (`tools/mine_toccata_ideas.py`, from canonical.db through the toccata study tools); nothing in it is
+The file is MINED (`tools/research/mine_toccata_ideas.py`, from canonical.db through the toccata study tools); nothing in it is
 typed by hand, and the composer reads only this, never a Bach piece (R10). Every section is checked on load and a
 fault names the regenerate command: external data is assumed faulty (CLAUDE.md, Coding).
 """
@@ -17,7 +17,7 @@ MINED_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
 RULES_FILE: str = "fugue_ideas.yaml"        # a slice's mined ideas, in its own folder under data/mined/
 # Bach's manualiter toccatas' ideas: the composer's and the demo's default.
 RULES_PATH: Path = MINED_DIR / "manualiter_toccata" / RULES_FILE
-_REGENERATE: str = r"regenerate it: .venv\Scripts\python.exe tools\mine_toccata_ideas.py"
+_REGENERATE: str = r"regenerate it: .venv\Scripts\python.exe tools\research\mine_toccata_ideas.py"
 _DEGREES: range = range(1, 8)
 
 
@@ -63,12 +63,12 @@ class PairedRules:
     sizes: dict[str, dict[int, int]]       # class R S 3 5 W -> unsigned diatonic size -> count
     variation: Variation
     # (fugues whose countersubject is LOCKED against the middle entries, of all), the rest NOT KEPT
-    # (tools/toccata_countersubject.py; toccata_implement.md S4c item 3)
+    # (tools/research/toccata_countersubject.py; toccata_implement.md S4c item 3)
     countersubject_locked: tuple[int, int]
-    # (middle entries followed at once by an entry in the same key, middle entries) (tools/toccata_entry_pairs.py; S4c
+    # (middle entries followed at once by an entry in the same key, middle entries) (tools/research/toccata_entry_pairs.py; S4c
     # item 7)
     entry_pairs: tuple[int, int]
-    # (key changes coming out of an episode, key changes) (tools/toccata_keys.py episode_changes; S4c item 4)
+    # (key changes coming out of an episode, key changes) (tools/research/toccata_keys.py episode_changes; S4c item 4)
     key_changes_from_episode: tuple[int, int]
 
 

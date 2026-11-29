@@ -164,16 +164,16 @@ class DcpSubjectSource:
                 return _flat_pair(flat, brief=brief, frame_dir=frame_dir)
         # WHICH library the pin reads (operator ruling 2026-09-19): the swept `committed` tree by
         # default, or the pin-only `imported` tree of subjects read from the operator's own `.mid`
-        # (tools/dcp_subject_import.py). A NAME is resolved to a root, never joined as a path.
+        # (tools/dcp/dcp_subject_import.py). A NAME is resolved to a root, never joined as a path.
         root: Path = self._root or library_root(brief.subject_library)
         manifest_path: Path = root / frame_dir / PRIZES_MANIFEST
         assert manifest_path.is_file(), (
             f"no committed DCP subjects for frame {frame_dir!r} (brief "
             f"metre={brief.metre} bars={brief.subject_length_bars} "
             f"harmonic_rhythm={brief.harmonic_rhythm} invertible={brief.invertible}): expected "
-            f"{manifest_path}. Sweep the frame (tools/dcp_subject_search.py; a line frame with "
+            f"{manifest_path}. Sweep the frame (tools/dcp/dcp_subject_search.py; a line frame with "
             f"--invertible false) then promote it "
-            f"(tools/dcp_promote_subjects.py) -- DCP is the sole subject source."
+            f"(tools/dcp/dcp_promote_subjects.py) -- DCP is the sole subject source."
         )
         manifest: dict = read_yaml(manifest_path, yaml.CSafeLoader)
         if brief.subject_prizes_only:
@@ -198,7 +198,7 @@ class DcpSubjectSource:
             f"row (seed {row.get('seed')}, {row.get('home_mode')}) in {manifest_path} "
             f"carries no stem ({stem!r}): every library row must be named so a piece can say "
             f"which subject it played. Name the frame's rows with "
-            f"tools/dcp_finalize_manifest.py {root / frame_dir}, then compose again."
+            f"tools/dcp/dcp_finalize_manifest.py {root / frame_dir}, then compose again."
         )
         from subject_generator.subject_dcp_render import pair_from_survivor
         pair, _ = pair_from_survivor(row, manifest["frame"])

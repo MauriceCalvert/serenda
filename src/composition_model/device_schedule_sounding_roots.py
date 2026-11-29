@@ -16,7 +16,7 @@ before it on it too. A gather ending takes no prep: the gather authors its own a
 the grid as `authored`).
 
 `plan_body_roots` is the prefix of `DeviceScheduleModel.build_spans` that settles the tiling and walks
-the body -- one function, so build_spans and the N-voice census (tools/nvoice_plan_blocks.py) cannot
+the body -- one function, so build_spans and the N-voice census (tools/research/nvoice_plan_blocks.py) cannot
 walk two different bodies (A007/L017).
 """
 from __future__ import annotations

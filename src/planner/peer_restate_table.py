@@ -1,6 +1,6 @@
 """The mined peer-RESTATEMENT population, loaded and checked (his Q2 ruling, 2026-10-02; peer_rhythm_grammar.md S7).
 
-`data/mined/_corpus/peer_restate.yaml` -- written by `tools/mine_peer_rhythm.py` beside the peer-rhythm artefact,
+`data/mined/_corpus/peer_restate.yaml` -- written by `tools/research/mine_peer_rhythm.py` beside the peer-rhythm artefact,
 over the same two-actuator clavier population: per movement, the share of its consecutive two-voice bars in which
 the peer keeps the previous bar's rhythm. A piece draws ITS rate from the population on its own salt
 (`planner.peer_rhythm_source`), never a pooled constant -- the 2026-08-14 rule. External data, so every field is
@@ -22,7 +22,7 @@ from common.constants_two_voice_texture import MIN_TWO_VOICE_BARS
 def load_peer_restate(*, path: Path) -> tuple[float, ...]:
     """The drawable restatement rates, ascending (the `rng.choice` target)."""
     assert path.is_file(), (
-        f"peer-restatement artefact not found: {path}. Mine it with `python tools/mine_peer_rhythm.py` -- an "
+        f"peer-restatement artefact not found: {path}. Mine it with `python tools/research/mine_peer_rhythm.py` -- an "
         f"authored rate is exactly what the 2026-08-14 ruling forbids")
     source: str = str(path)
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))

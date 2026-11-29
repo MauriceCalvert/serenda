@@ -11,7 +11,7 @@ the operator refuses a (figure currency, metre) the draw must never compose -- 8
 metre alone (the same day's split ruling): the artefact's per-currency profiles are measured and
 not drawn from.
 
-**The path is the STAGED artefact, deliberately.** `tools/mine_peer_rhythm.py` writes
+**The path is the STAGED artefact, deliberately.** `tools/research/mine_peer_rhythm.py` writes
 `data/mined/_corpus/`, and promotion into `data/grammars/device_schedule/` is a separate,
 considered act that has not happened: the drawn peer has not been auditioned by ear (Phase C).
 Until then the engine reads what was actually mined, exactly as `quality_source` does.

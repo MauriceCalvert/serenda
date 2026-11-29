@@ -1,6 +1,6 @@
 """Loader for the free opening's witness rows (docs/Tier3_Design/toccata.md S6c.2 layer 1, S6d.2): the free-line
 passages, the hand-overs into the next section and the Adagio openings, mined into a `data/mined/<slice>/` file by
-`tools/mine_toccata_openings.py`.
+`tools/research/mine_toccata_openings.py`.
 
 A sectional genre names the SLICE its sections draw from with `plan_models:` (e.g. `manualiter_toccata`), and the
 Form reads the slice's witness file under `data/mined/` (`manualiter_toccata/t1.yaml`), so the measurements travel with

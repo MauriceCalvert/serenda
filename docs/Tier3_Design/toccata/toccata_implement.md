@@ -43,7 +43,7 @@ All four compose with **0 checker errors** (89-110 warnings over each joined wor
 rows `prize_C_1499_202`, `prize_C_1520_323`, `prize_Am_1548_215` and `prize_Am_1531_334` (frame `4-4_1bar_bar_3v`),
 each reached after 1-8 weave substitutions.
 
-**The adapter** is the one piece of code (`tools/note_movement.py`, `tools/note_plan.py`;
+**The adapter** is the one piece of code (`tools/research/note_movement.py`, `tools/research/note_plan.py`;
 `tests/note_movement_test.py`, 15 checks, each refusal with its fixture). It reads a `.note` as a movement:
 - sounding notes on ticks: ours sound for their written value, Bach's for the later of his gate and the inter-onset
   interval;
@@ -113,13 +113,13 @@ every figure).
 
 ```
 tools\toccata_fugue.py --home-key Dm --seed 1002 --fugue-seed 1001 --fugue-consort harpsichord4_woven --out output\toccata\impl_base --no-render
-tools\toccata_fragments.py --note <fugue.note> [--match semitone]
-tools\toccata_ideas.py --note <fugue.note> --idea S TOP 1.1 1.4.75 --idea C TOP 2.1 2.4.75
-tools\toccata_variation.py --note <fugue.note> --idea S TOP 1.1 1.4.75 --idea C TOP 2.1 2.4.75
-tools\toccata_siatec.py --note <fugue.note> --key "D minor"
-tools\toccata_keys.py ours --note <fugue.note> --trace <fugue.trace> --home "D minor" --subject TOP 1.1 1.4.75
-tools\toccata_chords.py ours --note <a.note> <b.note> ... --trace <a.trace> <b.trace> ...
-tools\toccata_filler.py --note <a.note> --note <b.note> ... --idea S TOP 1.1 1.4.75 --idea C TOP 2.1 2.4.75
+tools\research\toccata_fragments.py --note <fugue.note> [--match semitone]
+tools\research\toccata_ideas.py --note <fugue.note> --idea S TOP 1.1 1.4.75 --idea C TOP 2.1 2.4.75
+tools\research\toccata_variation.py --note <fugue.note> --idea S TOP 1.1 1.4.75 --idea C TOP 2.1 2.4.75
+tools\research\toccata_siatec.py --note <fugue.note> --key "D minor"
+tools\research\toccata_keys.py ours --note <fugue.note> --trace <fugue.trace> --home "D minor" --subject TOP 1.1 1.4.75
+tools\research\toccata_chords.py ours --note <a.note> <b.note> ... --trace <a.trace> <b.trace> ...
+tools\research\toccata_filler.py --note <a.note> --note <b.note> ... --idea S TOP 1.1 1.4.75 --idea C TOP 2.1 2.4.75
 ```
 
 ### 1.2 What the numbers say, read against the notes
@@ -688,11 +688,11 @@ reads is mined into a file (R10), never typed.
 
 | item | tool, written to | Bach |
 |---|---|---|
-| 3 | `tools/toccata_countersubject.py` -> `fugue_ideas.yaml` `countersubject` | the countersubject against the middle entries: LOCKED (exact or a variant against half or more) in 910/2, 913/4, 915/2, 915/3; NOT KEPT in 910/3, 911/2, 913/2, 914/4, 916/3: **4 of 9** (not S6.3's 3/3/3: 910/2 keeps its C pitch-varied at b18, 22, 27, 48, 53; 911's C never returns against a middle entry, a NEW 16th companion does) |
+| 3 | `tools/research/toccata_countersubject.py` -> `fugue_ideas.yaml` `countersubject` | the countersubject against the middle entries: LOCKED (exact or a variant against half or more) in 910/2, 913/4, 915/2, 915/3; NOT KEPT in 910/3, 911/2, 913/2, 914/4, 916/3: **4 of 9** (not S6.3's 3/3/3: 910/2 keeps its C pitch-varied at b18, 22, 27, 48, 53; 911's C never returns against a middle entry, a NEW 16th companion does) |
 | 3 | (the same, the companions) | where C is not kept the companion is a free running line, its rhythm NOT kept (median 5 values changed); "fresh intervals on C's rhythm" is Bach's in 8 of 120 middle entries only, all where C is one running value |
-| 2, 5, 9 | `tools/toccata_links.py` -> `data/mined/toccata/sequence_links.yaml` | 116 chains, 374 links over the nine fugues' gaps and the sequence sections. Exact runs are short (1 link 96, 2 links 35, 3+ 11). A link 2 is exact 51, varied 14, an excursion 8; link 3: 22, 15, 2; link 4+: 28, 31, 10. A varied link moves 1 strike (39), 2 (31), 3+ (14); 27 of 84 at the join only. After a varied link the varied form is kept 29 times, the old model restored 4. Excursions: 1 unit 15, 2 units 5 |
+| 2, 5, 9 | `tools/research/toccata_links.py` -> `data/mined/toccata/sequence_links.yaml` | 116 chains, 374 links over the nine fugues' gaps and the sequence sections. Exact runs are short (1 link 96, 2 links 35, 3+ 11). A link 2 is exact 51, varied 14, an excursion 8; link 3: 22, 15, 2; link 4+: 28, 31, 10. A varied link moves 1 strike (39), 2 (31), 3+ (14); 27 of 84 at the join only. After a varied link the varied form is kept 29 times, the old model restored 4. Excursions: 1 unit 15, 2 units 5 |
 | 5 | (the same, `returns`) | a whole sequence returns 4+ bars later in **5 of 9**: 911/2 (b56 at b68 and b92, the study's stock episode), 913/4, 914/4, 915/2, 915/3 |
-| 7 | `tools/toccata_entry_pairs.py` -> `fugue_ideas.yaml` `entry_pairs` | **26 of 120** middle entries are followed at once by an entry in the same key (911/2 10 of 22, 913/2 6 of 28, 910/2 and 914/4 none) |
+| 7 | `tools/research/toccata_entry_pairs.py` -> `fugue_ideas.yaml` `entry_pairs` | **26 of 120** middle entries are followed at once by an entry in the same key (911/2 10 of 22, 913/2 6 of 28, 910/2 and 914/4 none) |
 | 4 | `toccata_keys.episode_changes` -> `fugue_ideas.yaml` `key_changes` | **45 of 106** key changes come out of an episode (reproduces S3 rule 12) |
 
 **What each item builds** (one module each, its docstring the design):
@@ -860,7 +860,7 @@ now, the variations seem to kick in after bar 30"*: the fugue's middle entries v
 do not. The cause, measured: S6q's body is ONE model carried through 16 keys, and item 9 varied it at 1-3 strikes a
 link (2-5% of the half's notes), which leaves every bar heard as the last one transposed.
 
-**The rule, measured** (`tools/toccata_links.py` over the toccatas' sequences and the fugues' gaps, mined into
+**The rule, measured** (`tools/research/toccata_links.py` over the toccatas' sequences and the fugues' gaps, mined into
 `sequence_links.yaml`): Bach's runs of exact links are SHORT -- 1 link 96, 2 links 35, 3 or more 11 (`exact_runs`) --
 and what breaks a run (`breaks`) is, of the kinds the body can build, a change of RHYTHM 35, a VARIED unit 28, an
 EXCURSION that returns 13, or the chain ENDING into new material 56 (free 32, an entry 19, held 1, the range's end 4);
@@ -1025,7 +1025,7 @@ differ, THIS RULES.**
 Then *"yes, do the arioso. for auditions, just one major and one minor piece, each with a different seed"*, and
 *"different seeds should produce toccatas with different structures"* (S4g, the next stage).
 
-**The study** (`tools/toccata_arioso_study.py`, over 6p.1 rule 4's chordal ariosos, and `--span` for others; `--note`
+**The study** (`tools/research/toccata_arioso_study.py`, over 6p.1 rule 4's chordal ariosos, and `--span` for others; `--note`
 reads ours):
 
 | span | bars with a 32nd figure | parts on beat 1 / 3 | widest stack a bar |
@@ -1720,7 +1720,7 @@ the close *"earned ... a real ending"*. Delivered: `d:\downloads\serenda\capricc
 **The cause** (S4d's own, measured there and not built): a link has four parts and S4d's chains change only the top
 figure; the bass's 5-6-7-1 climb, the alto's tenths and the tenor's held fifth restate exactly every bar, and that
 V7 -> I engine is what the ear follows. Bach's 910/2 is itself near-exact (b61-66 one model in each key, every part;
-`tools/toccata_digest.py --bwv 910 --ordinal 2`), its one change the hands' exchange at b67 -- but the BREAKS the chains
+`tools/research/toccata_digest.py --bwv 910 --ordinal 2`), its one change the hands' exchange at b67 -- but the BREAKS the chains
 draw (`sequence_links.yaml`, 142 over the toccatas' sequences and the fugues' gaps) are mined over WHOLE units, every
 voice of an episode: a rhythm break or an ending into new material changes the whole unit, not one part of it.
 
@@ -1806,7 +1806,7 @@ row and links, the spliced link roots and re-slotted link grid, its plan's stamp
 land stays on the record: toccata.md S6q, and S4d and S4i here -- one model carried through the keys is ONE harmonic
 process, a V7 -> I into a new key every bar, which no variation of its surface hides (the wall above). Kept, being
 read elsewhere: `planner.link_rules` and `sequence_links.yaml` (the fugue's episode variation, S4c items 2, 5 and 9),
-`tools/toccata_seq_study.py` (Bach's sequences measured; `toccata_links` reads its sections) and
+`tools/research/toccata_seq_study.py` (Bach's sequences measured; `toccata_links` reads its sections) and
 `planner.sequence_progression` (the woven Forms', unrelated). Every other capriccio piece composes byte-identical
 (the log entry).
 

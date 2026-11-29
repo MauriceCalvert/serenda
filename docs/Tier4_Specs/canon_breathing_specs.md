@@ -44,7 +44,7 @@ block — staggered attacks, dissonant dyads — each printed beside its band st
 (`_BAND_REST = "Bach pair 0.04-0.20 (Goldberg), 0.02-0.09 (AoF)"`, `_BAND_LONGEST_IOI = ">= 1/2 in every
 canonic voice"`, `_BAND_GE_QUARTER = "0.08-0.18 (Goldberg 18: 0.55)"`, `_BAND_STAGGER = "0.75-0.79"`).
 
-### S0.3 `tools/mine_canon_rhythm.py` + `analysis/device/extract_canon_rhythm.py` → `data/mined/_corpus/canon_rhythm.yaml`
+### S0.3 `tools/research/mine_canon_rhythm.py` + `analysis/device/extract_canon_rhythm.py` → `data/mined/_corpus/canon_rhythm.yaml`
 
 The `mine_peer_rhythm.py` pattern: argv shell in `tools/` (A010), pure mine in `analysis/device/`, corpus
 stamp via `analysis.io.corpus_provenance.stamp_of`, staged to `_corpus`, regenerable, `_readme.md` entry.
@@ -103,7 +103,7 @@ class RhythmSource:
   constants, so every non-canon caller is byte-identical (a fixture asserts this over 50 rngs).
 - `name == "canon"`: reads `data/mined/_corpus/canon_rhythm.yaml` once (`lru_cache`), the `canonic` table
   of the metre's class; refuses an `insufficient_n` class or a missing file naming
-  `tools/mine_canon_rhythm.py`. `window.longest` ∈ {1/4, 1/2}, P(1/2) = `two_bar_window.with_minim`;
+  `tools/research/mine_canon_rhythm.py`. `window.longest` ∈ {1/4, 1/2}, P(1/2) = `two_bar_window.with_minim`;
   `ratiospan = (1/16) / longest` (the grid unit stays 1/16); `breath_cells` and `close_final_cells` each
   drawn from `long_value_share` restricted to values ≤ `window.longest`, in cells of the window unit.
   `rest_cells` is 0 in A1 (A2 below).

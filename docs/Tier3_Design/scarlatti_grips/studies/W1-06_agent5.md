@@ -10,8 +10,8 @@ I read every module in the slice and changed nothing. The slice is safe for chor
 **must_change (in slice):**
 - Three scorer measures read one pitch per voice, so they measure a reduction: `_harmonic_quality`, `_key_correlation`, and the density and dissonance carriers in `tension_measure`.
 - `tools/check_piece_cli.py`: a .note row does not say which pitch is the line note, so the CLI judges the lowest member while the compose's gate reads Note.pitch.
-- `tools/breath_census.py`: chord rows inflate the runner counts and break the arrival adjacency, so it disagrees with the driver's own breath-report line in the .trace.
-- `tools/probe_notes_moved.py`: it counts only before-notes missing after, so adding chord tones over unchanged line notes reads 0% moved and prints "Revert it". E011 does not apply to this change in any case: the operator named the fault.
+- `tools/research/breath_census.py`: chord rows inflate the runner counts and break the arrival adjacency, so it disagrees with the driver's own breath-report line in the .trace.
+- `tools/research/probe_notes_moved.py`: it counts only before-notes missing after, so adding chord tones over unchanged line notes reads 0% moved and prints "Revert it". E011 does not apply to this change in any case: the operator named the fault.
 
 **must_audit:** the tracer's L3 note counts, the artefact sheet, video_beatmap's .mid vs .human.mid parity, the batch-summary note counts, the Bob prompt, duo trades, repetition_cli, device_recover, texture_gate, bach_ruler, and four tests.
 
@@ -70,7 +70,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "proposed_handling": "Rebuild Note(chord=...) from each co-onset, equal-duration same-track group. Name the line note by the shared convention, or by a `<stem>.chords` sidecar written only for pieces with chords. Keep refusing unequal-duration groups (D008). Add an accept fixture and a must-reject fixture in tests/check_piece_cli_test.py."
  },
  {
-  "path": "tools/breath_census.py",
+  "path": "tools/research/breath_census.py",
   "symbol": "measure",
   "line": 64,
   "role": "Breath report over a Q1 root: read_voices(.note) -> surface -> checker.breath_report.measure_breath, which the driver also traces from line Notes (driver_breath / surface_of).",
@@ -79,7 +79,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "proposed_handling": "Collapse each co-onset same-track group to one attack (the line note) before measure_breath: the surface the driver reads."
  },
  {
-  "path": "tools/probe_notes_moved.py",
+  "path": "tools/research/probe_notes_moved.py",
   "symbol": "_notes / compare",
   "line": 66,
   "role": "The E011 screen: a multiset of (offset, midi, track) per piece, 'moved' = before-notes absent after.",
@@ -241,7 +241,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "proposed_handling": "Optionally use the max one-sided count. Nothing required under R."
  },
  {
-  "path": "tools/nvoice_note_delta.py",
+  "path": "tools/research/nvoice_note_delta.py",
   "symbol": "note_cells",
   "line": 46,
   "role": "Per (bar, track) multiset delta classifier.",
@@ -345,7 +345,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "line": 122,
   "role": "R6: runs the engine checker over canonical.db movements; refuses an actuator that double-stops.",
   "classification": "unaffected",
-  "chord_impact": "Corpus only. Its callers are check_movement, tools/analysis/corpus_check_cli.py:42, tools/metric_regions_read.py:94/128, tools/mine_spun_cost_rates.py:95/107, tools/nvoice_checker_calibration.py:443/467 and tests/analysis/corpus_check_test.py. It NEVER runs on a composed piece. It is stricter than the engine's own voice_line, which admits equal-duration co-onset chords. Its Notes carry chord=().",
+  "chord_impact": "Corpus only. Its callers are check_movement, tools/analysis/corpus_check_cli.py:42, tools/research/metric_regions_read.py:94/128, tools/research/mine_spun_cost_rates.py:95/107, tools/research/nvoice_checker_calibration.py:443/467 and tests/analysis/corpus_check_test.py. It NEVER runs on a composed piece. It is stricter than the engine's own voice_line, which admits equal-duration co-onset chords. Its Notes carry chord=().",
   "proposed_handling": "None required. Optional later: build Note(chord=...) from an actuator's equal-duration co-onset group instead of the simultaneity refusal."
  },
  {
@@ -421,8 +421,8 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "proposed_handling": "None under R."
  },
  {
-  "path": "tools/note_movement.py",
-  "symbol": "read_rows (+ tools/toccata_seq_study.py read_note L185)",
+  "path": "tools/research/note_movement.py",
+  "symbol": "read_rows (+ tools/research/toccata_seq_study.py read_note L185)",
   "line": 45,
   "role": "Our 4/4 .note read as a movement for the toccata study rulers.",
   "classification": "unaffected",
@@ -430,7 +430,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "proposed_handling": "None under R."
  },
  {
-  "path": "tools/repetition_load.py",
+  "path": "tools/research/repetition_load.py",
   "symbol": "load_note (-> repetition_cli, figure_memory_report_read)",
   "line": 52,
   "role": "Pre-audition literal-loop gate from a .note.",
@@ -493,7 +493,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "proposed_handling": "None."
  },
  {
-  "path": "tools/figure_memory_report.py",
+  "path": "tools/research/figure_memory_report.py",
   "symbol": "measure_piece (+ figure_memory_report_read/_vertical/_surface)",
   "line": 57,
   "role": "Spun-prelude reporter from .note/.trace/.brief.",
@@ -502,7 +502,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "proposed_handling": "None."
  },
  {
-  "path": "tools/probe_bar_repeats.py",
+  "path": "tools/research/probe_bar_repeats.py",
   "symbol": "_content / read_piece (group: probe_hold_sides, probe_hand_gap, probe_episode_*, probe_lower_led_seam, probe_sequence_joint_register, probe_weave_support, probe_repeat_runs, nvoice_parts_ours, fortspinnung/*, toccata_* tools, capriccio_fugue)",
   "line": 121,
   "role": "Genre-specific census and probe readers of composed .note files (prelude, fugue, episode, toccata, nvoice).",
@@ -557,7 +557,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
  },
  {
   "path": "tests/analysis/note_reader_test.py",
-  "symbol": "(fixtures; also tests/repetition_test.py, tests/note_movement_test.py, tests/gesture_floor_test.py, tests/analysis/anticopy_test.py, tools/bob_sheet_test.py, tools/nvoice_note_delta_test.py, tools/q1_test.py, tests/publish_folder_test.py, tests/publisher_bundle_test.py, tests/score_video_test.py, tests/periodic_test.py)",
+  "symbol": "(fixtures; also tests/repetition_test.py, tests/note_movement_test.py, tests/gesture_floor_test.py, tests/analysis/anticopy_test.py, tools/bob_sheet_test.py, tools/research/nvoice_note_delta_test.py, tools/q1_test.py, tests/publish_folder_test.py, tests/publisher_bundle_test.py, tests/score_video_test.py, tests/periodic_test.py)",
   "line": 87,
   "role": "Re-read hand-made or composed .note fixtures, or minuet composes.",
   "classification": "unaffected",

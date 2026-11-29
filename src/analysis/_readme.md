@@ -58,21 +58,21 @@ exactly which tables the engine reads and why the others are deliberately not re
 - `features/` — per-voice and per-piece feature records.
 - `binary_journey.py` — the key journey inside two repeated halves, read from EXPERT local keys and the repeat
   map (`tScoreChord`, `tScoreMeasure`; scarlatti_genre.md S2.6): the medial, the settle and regain fractions, and
-  the table `tools/mine_binary_plan.py` writes.
+  the table `tools/research/mine_binary_plan.py` writes.
 - `phrase_cadences.py` — where a binary movement CLOSES inside each half, read from the experts' cadence marks
   (`tScoreMark`; scarlatti_phrase_design.md S2.1): each half's cadences by bar, type and key; the gap sample and the
-  interior types by third that `tools/mine_binary_phrases.py` writes (`tools/scarlatti_phrase_cadences.py` reports).
+  interior types by third that `tools/research/mine_binary_phrases.py` writes (`tools/research/scarlatti_phrase_cadences.py` reports).
 - `phrase_returns.py` — which expert phrases RETURN an earlier phrase's material (start-aligned point matching under one
-  level shift; `tools/scarlatti_phrase_returns.py`, its `--control` 0-1%) and the material table the miner writes.
+  level shift; `tools/research/scarlatti_phrase_returns.py`, its `--control` 0-1%) and the material table the miner writes.
 - `phrase_texture.py` — how each hand chords inside an expert phrase (chorded, where it starts, persistence; P3,
-  `tools/scarlatti_phrase_texture.py`).
+  `tools/research/scarlatti_phrase_texture.py`).
 - `phrase_heads.py` — how each expert phrase's opening figure (its first k upper notes) relates to the earlier
   phrases' (same / intervals / inverted / rhythm / contour / new), and the heads table the miner writes (H1,
-  `tools/scarlatti_phrase_heads.py`).
+  `tools/research/scarlatti_phrase_heads.py`).
 - `keyboard_texture.py`, `keyboard_texture_table.py` — the right hand's FIGURE bar by bar (scarlatti_genre.md
   S2.7): how a bar stands to the bar before (exact / transposed / diatonic / contour, else rhythm or new), the
   restatement's shift in diatonic steps, the bar's rhythm cell; the per-movement fold and the per-metre table
-  `tools/mine_keyboard_texture.py` writes.
+  `tools/research/mine_keyboard_texture.py` writes.
 - `keyboard_grips.py`, `keyboard_grips_shape.py`, `keyboard_grips_chain.py`, `keyboard_grips_table.py` — each
   hand's lockstep CHORDS, its grips (scarlatti_genre.md S2.8, docs/Tier3_Design/scarlatti_grips/design.md S6.3):
   per staff the eligible onsets (`common.grip_eligibility`; the upper staff's only where the lower sounds), the
@@ -81,20 +81,20 @@ exactly which tables the engine reads and why the others are deliberately not re
   `common.grip_classes`, shared with the surface's grip candidates); the chain a hand walks and its
   anonymous per-movement row (R3: chord-using sonatas only) with its longest passage and re-strikes (`longest`,
   `restrikes`, G3d.2); each grip's line ROLE and the lower staff's built-shape class pairs (G3d.2); and the
-  per-metre table `tools/mine_keyboard_texture.py` writes beside the figure plan.
+  per-metre table `tools/research/mine_keyboard_texture.py` writes beside the figure plan.
 - `pattern/` — point-set pattern discovery and the chord-placement study (W4-01/W4-02,
   docs/Tier3_Design/scarlatti_grips/studies/): onsets and points in the experts' local key (`pattern_points`), exact
   seeds by SIA / SIATEC and the Forth & Wiggins cover (`pattern_sia`), fuzzy occurrences by partial matching
   (`pattern_partial`), chord agreement across occurrences (`pattern_agree`), each onset's context from the expert
   layer (`pattern_context`, `pattern_context_hands`) and a validated discriminative miner (`pattern_mine`); run by
-  `tools/scarlatti_chord_placement.py`, `scarlatti_chord_context.py`, `scarlatti_chord_predict.py`.
+  `tools/research/scarlatti_chord_placement.py`, `scarlatti_chord_context.py`, `scarlatti_chord_predict.py`.
 - `style/` — the style scorecard's measures (W4-03, `style_metrics`): chords, figures, hands, line and repetition of
   one keyboard piece from its notes, the same definition for a Scarlatti sonata and one of ours, and the two-tune
-  detector (`two_tune_*`, scarlatti_two_tunes.md T1); run by `tools/scarlatti_style_scorecard.py` and
-  `tools/scarlatti_two_tunes.py`.
+  detector (`two_tune_*`, scarlatti_two_tunes.md T1); run by `tools/research/scarlatti_style_scorecard.py` and
+  `tools/research/scarlatti_two_tunes.py`.
 - `harmony/` — measurement over the Tier-2 chord grid: what a named chord's TONES do in the
   notes underneath it, as opposed to what the chord is called (#0291 question 3, driven by
-  `tools/mine_seventh_realisation.py`).
+  `tools/research/mine_seventh_realisation.py`).
 - `form/` — whole-piece form digests and their windowing (`form/tier2_report.py` is the
   corpus-stated digest: key-area path, cadence list, section spans, themes, class).
 - `piece/` — the form-agnostic single-piece digest (surface profile, self-similarity,

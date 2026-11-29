@@ -1,5 +1,5 @@
 # HARMONIC CHAINS, TWO-CHORD BARS and the CHORD-TO-CHORD GRAMMAR of Bach's solo-cello preludes (S2).
-# Measured by tools/mine_cello_prelude_chains.py from implied_harmony.yaml (M2 chord grid), arc.yaml (M1 key
+# Measured by tools/research/mine_cello_prelude_chains.py from implied_harmony.yaml (M2 chord grid), arc.yaml (M1 key
 # regions, cadences, phases), strands.yaml (M3 window bass) and figures.yaml (M4 tiles); method in the tool
 # docstring. Family = BWV 1007, 1008, 1009; BWV 1010, 1011 intro and 1012 are reported apart, never
 # pooled. A part is a METRE SEGMENT, so BWV 1011 is its 4/4 intro, bars 1-26. Bars 1-based;
@@ -8,10 +8,10 @@
 # and the `_hand` family blocks rest on hand reading [HAND]; the two are scored against each other.
 # `validation.read_roots` holds the same grid for BWV 1010, 1011 intro and 1012, MACHINE-READ [READ]: the
 # same convention, no musician has checked it, every position flagged `firm` or `open`.
-# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_chains.py --db <main>\corpus\canonical.db
+# Regenerate: .venv\Scripts\python.exe tools\research\mine_cello_prelude_chains.py --db <main>\corpus\canonical.db
 meta:
   measure: S2 harmonic chains, two-chord bars and the chord-to-chord grammar
-  tool: tools/mine_cello_prelude_chains.py
+  tool: tools/research/mine_cello_prelude_chains.py
   slice:
     catalog: BWV
     numbers: ['1007', '1008', '1009', '1010', '1011', '1012']

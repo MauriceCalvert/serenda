@@ -1,7 +1,7 @@
 """The ENTRY-SEAM law: how an episode may hand its two voices to the stamp that follows it.
 
 `docs/Tier4_Specs/fingerprints_w1_form.md` S4.7c (*The entry seam*), measured on Bach by
-`tools/mine_entry_seam.py` (`data/mined/<slice>/entry_seam.yaml`), which classes Bach's own
+`tools/research/mine_entry_seam.py` (`data/mined/<slice>/entry_seam.yaml`), which classes Bach's own
 episode-to-entry joins with THIS module, so the law and its measurement cannot drift apart.
 
 A POSITIVE law, complete by construction: it names what is ALLOWED, so a candidate the law admits

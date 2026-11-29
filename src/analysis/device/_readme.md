@@ -37,7 +37,7 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   to their statement and bucketed on the (contour, rhythm) pair a listener segments on, never
   the exact intervals (which follow the chord and admit 0 of 96 preludes). `extract_cell_vocab`
   takes the modal bucket; moved out of it unchanged, so the two artefacts cannot disagree.
-- `figure_inventory.py`, (`tools/mine_figure_inventory.py`) — a movement's FIGURE INVENTORY: the
+- `figure_inventory.py`, (`tools/research/mine_figure_inventory.py`) — a movement's FIGURE INVENTORY: the
   RANKING of those same buckets, so its second figure is read beside its first and compared on
   the nested rhythm / note-count / contour axes (#0508). Rank 1 is the committed invariant cell
   itself, asserted row by row. Writes `data/mined/<slice>/figure_inventory.yaml`.
@@ -52,7 +52,7 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 **Peer-rhythm mining**
 
 - `extract_peer_rhythm.py`, `extract_peer_rhythm_io.py`, `peer_rhythm_types.py`,
-  `peer_density_curve.py`, `peer_currency_profile.py`, (`tools/mine_peer_rhythm.py`) — the two-voice
+  `peer_density_curve.py`, `peer_currency_profile.py`, (`tools/research/mine_peer_rhythm.py`) — the two-voice
   PEER RHYTHM grammar over the two-actuator clavier corpus: the pure core over plain rows, its DB
   reader + YAML emitter, its records, the density admission floor with the per-position density
   CURVE, and the 100-bar profile floor with the per-metre build and the split by the FIGURE's
@@ -68,7 +68,7 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 
 - `extract_countersubject.py`, `extract_countersubject_streams.py`, `extract_countersubject_tables.py`,
   `extract_countersubject_motion.py`, `extract_countersubject_io.py`, `countersubject_types.py`,
-  (`tools/mine_countersubject_figures.py`) — Bach's GENUINE countersubjects: the line the first voice plays
+  (`tools/research/mine_countersubject_figures.py`) — Bach's GENUINE countersubjects: the line the first voice plays
   against the first answer in the inventions, sinfonias and WTC fugues (the answer window, its skips), the
   streams and key shift it reads, the per-beat tables (attacks against the answer's, 16th-slot patterns,
   figures by attack count), the motion tables (strong-attack verticals, the beat-line skeleton, note moves,
@@ -79,7 +79,7 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 **Subject-opening (head) mining** (subject_quality_first.md P2, rulings R2/Q1 2026-09-29)
 
 - `extract_subject_openings.py`, `extract_subject_restatement.py`, `extract_subject_openings_io.py`,
-  `subject_heads_table.py`, (`tools/mine_subject_openings.py`) — J.S. Bach's opening HEADS read
+  `subject_heads_table.py`, (`tools/research/mine_subject_openings.py`) — J.S. Bach's opening HEADS read
   VOICE-FAITHFULLY: a part is one actuator, its single-line prefix stops at its first chord or its first
   attack under a held note of its own, and the SUBJECT PART is the first bar-1 candidate another part
   restates within twelve bars (`imitated`, with `answer_onset`), else the `melody` (the highest first note
@@ -169,7 +169,7 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   inventions) from the EPISODES cut into it, and gives the ground the residual the episodes
   leave. Declines any device whose detector reports a point rather than a duration
   (`D.imitate`, `D.close`) and says so in the emitted comments. `span_runs` is the per-episode
-  run-length HISTOGRAM the median is taken from (one computation): `tools/mine_panel_layout.py`
+  run-length HISTOGRAM the median is taken from (one computation): `tools/research/mine_panel_layout.py`
   writes it into `panel_layout.yaml`, where the imitative development draws a panel's span from
   it. `extract_type_grammars.slice_members` is the member rule both read.
 - `device_recover.py` — round-trip: recover the device chain from a *generated* `.note`. It reads every row
@@ -182,7 +182,7 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   `extract_canon_rhythm_emit.py` (types in `canon_rhythm_types.py`) — how Bach's canonic voices
   BREATHE: the per-voice measurement (inter-onset values, the gaps that are rests, sliding 2-bar
   windows), the pooling into one table per metre class and role, the corpus reader and the YAML
-  emitter. Driven by `tools/mine_canon_rhythm.py` into `data/mined/_corpus/canon_rhythm.yaml`, which
+  emitter. Driven by `tools/research/mine_canon_rhythm.py` into `data/mined/_corpus/canon_rhythm.yaml`, which
   the subject composer draws its duration window, seam breath and close arrival from.
 
 - `detect_seq_runs.py` — the sequence search under `detect_seq`, with the run kept WHOLE and

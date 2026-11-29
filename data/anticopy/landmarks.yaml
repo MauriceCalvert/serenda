@@ -8,7 +8,7 @@
 #        dominant, its first bar) | region (a pedal or pin inside a key region, home or away) | dominant (a V
 #        pedal in the home key, a one-bar event included)
 # pitch: sharp-spelt, as it sounds (open or stopped); key: the key in force there, as _HAND_KEYS spells it
-# from:  where the row was read; `S` = a section of slice B; `_HAND_KEYS` = tools/mine_cello_prelude_arc.py
+# from:  where the row was read; `S` = a section of slice B; `_HAND_KEYS` = tools/research/mine_cello_prelude_arc.py
 schema_version: 1
 landmarks:
   # --- tonic pedals: the home key

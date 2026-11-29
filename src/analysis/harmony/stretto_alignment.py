@@ -23,7 +23,7 @@ is a larger share of a short subject. `note_placements` still COUNTS those notes
 censusing; it is simply not a verdict.
 
 `align_verdict` is equivalent to the gate's own boolean by construction; the equivalence is
-asserted, over the gate itself, by `tools/probe_stretto_gate.py --verify`.
+asserted, over the gate itself, by `tools/research/probe_stretto_gate.py --verify`.
 """
 from fractions import Fraction
 

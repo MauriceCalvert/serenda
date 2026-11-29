@@ -1,5 +1,5 @@
 {
- "tool": "tools/mine_episode_sequences.py",
+ "tool": "tools/research/mine_episode_sequences.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

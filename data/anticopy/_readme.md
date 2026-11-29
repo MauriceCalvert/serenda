@@ -17,7 +17,7 @@ source joined. A registered piece's report must equal its committed landmark lis
 | `role` | `tonic` (the tonic pedal of a statement or a return), `departure` (the bass of the departure's applied dominant, its first bar), `region` (a pedal or pin inside a key region, home or away), `dominant` (a V pedal in the home key; a one-bar event counts, so BWV 1010/1's bar-81 trill is one) |
 | `bars` | `[first, last]`, 1-based, in today's `canonical.db` numbering |
 | `pitch` | as it sounds, sharp-spelt (`D#2`, not `Eb2`: the internal spelling, CLAUDE.md) |
-| `key` | the key in force, spelt as `tools/mine_cello_prelude_arc.py`'s `_HAND_KEYS` spells it (`D# major`) |
+| `key` | the key in force, spelt as `tools/research/mine_cello_prelude_arc.py`'s `_HAND_KEYS` spells it (`D# major`) |
 | `from` | where the row was read; required, so no row is unsourced |
 
 Our side maps the frame's roles onto the classes: statement and arrival → `tonic`, the first bar of M1 and of C2's

@@ -48,7 +48,7 @@ The same sets are composed in the tree BEFORE the stage and the tree AFTER it, i
 ### 1.3 The witness (restatement stages K1-K12 and W only)
 
 Before a stage switches a call site from a rank read to a part read, the part function runs BESIDE the rank one on
-every call, asserting they agree, over the plan-only mirror (`tools/nvoice_plan_read.py`, 82 plans), over the
+every call, asserting they agree, over the plan-only mirror (`tools/research/nvoice_plan_read.py`, 82 plans), over the
 stage's Q1 composes, and (K11) inside the periodic machinery tests. **It is transient scaffolding:** written, run,
 and removed before the stage's commit. A witness firing on any keyboard formation is a hard stop.
 
@@ -87,9 +87,9 @@ module docstrings. The grep for the old name is part of the gate.
 ## 2. Stage 0 (P0): the census, Q1, and the normative text
 
 **What it commits** (nothing under `src/`):
-- **The parts census.** `tools/nvoice_parts_census.py` (M008 opt-out: a reporting tool) and its siblings
+- **The parts census.** `tools/research/nvoice_parts_census.py` (M008 opt-out: a reporting tool) and its siblings
   `nvoice_parts_{address,fusion,homes,lead,pairs,piece,source}.py`, `nvoice_part_{facts,map,map_load,propose}.py`,
-  `nvoice_formation.py`, `nvoice_formation_load.py`, `nvoice_legacy_read.py`; `tools/nvoice_parts_census_test.py`;
+  `nvoice_formation.py`, `nvoice_formation_load.py`, `nvoice_legacy_read.py`; `tools/research/nvoice_parts_census_test.py`;
   data `data/selection/formations.yaml`, `data/selection/part_map.yaml` (the reviewed map),
   `data/mined/nvoice/parts_census/{census.yaml,part_map_proposed.yaml}`; the spec
   `docs/Tier4_Specs/nvoice_parts_census.md`.
@@ -110,7 +110,7 @@ module docstrings. The grep for the old name is part of the gate.
 - **`workflow/todo.md`:** the humaniser rubato drift and the edit-guard false positive ("todos for later").
 
 **Gate:** lawcheck and M008 on every new or edited `.py`; `validate.py`; the targeted tests
-`tools/nvoice_parts_census_test.py`, `tools/q1_test.py`, `tests/publish_folder_test.py`. No compose: nothing under
+`tools/research/nvoice_parts_census_test.py`, `tools/q1_test.py`, `tests/publish_folder_test.py`. No compose: nothing under
 `src/` changes, so no note can move.
 
 **P1, then:** rebase onto master; re-run the site scan (design §9.4); re-take every set's baseline; re-read set B
@@ -167,9 +167,9 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **First:** the S2.4 byte-inert splits (`common/domain_owner_schedule.py`, `planner/owner_clock.py`), their own
   Q1 read.
 - **Tests:** `device_schedule_owner_test`, `owner_schedule_same_tree_test`, `texture_plan_test`,
-  `texture_trace_test`, the preset loader tests; the kept tools' tests (`tools/nvoice_plan_blocks_test.py`,
+  `texture_trace_test`, the preset loader tests; the kept tools' tests (`tools/research/nvoice_plan_blocks_test.py`,
   `texture_grammar_test.py`, `nvoice_s2_clock_test.py`).
-- **Deliverable:** `tools/nvoice_parts_ours.py` (the census ruler on our plans, through the plan mirror) and its
+- **Deliverable:** `tools/research/nvoice_parts_ours.py` (the census ruler on our plans, through the plan mirror) and its
   every-part and mark REPORT over N2, to the stage log (Chaz and the operator; never Bob).
 - **Coordination:** #0527 must have landed (or been dropped) first (design §10.5).
 
@@ -177,7 +177,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   `OwnerTurn.owner` a part index with `co_owner` and `mark`, `lead_by_bar()`; the owner laws over the
   preset's rotation of SELECTORS; the device, pedal, develop, spin, migration and solo owners by selector
   (`Formation.first_in_order` / `select`); `Scoring.formation` carries the formation; the gather's
-  genre list became the preset key `pre_cadence_gather` (S95); `tools/nvoice_parts_ours.py` and its test.
+  genre list became the preset key `pre_cadence_gather` (S95); `tools/research/nvoice_parts_ours.py` and its test.
   S58/A35 (`lead_part`) moved to K3. A new Q1 set, SD, composes the spun Forms on duo_2. Decisions: design
   §10.6 items 28-33.
 
@@ -253,7 +253,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **As built (2026-09-29):** the S2.2 rank machinery removed from the engine (the 3-row inner fields, phi, the
   rank floors, `RegisterFrame.inner` / A22); the 3-row artefact split mechanically, values unchanged, into the
   production rows and the staged `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml` read by the tools-side
-  `tools/register_frame_ranks_load.py`; `playability_inner_seat` became `body_reach(instrument, hand_span)`
+  `tools/research/register_frame_ranks_load.py`; `playability_inner_seat` became `body_reach(instrument, hand_span)`
   (`R8_HAND_SPAN` stays until KB3). Witness: 907 fields value-equal; 6000 frame draws and both censuses identical
   HEAD vs new; Q1 identical. Decisions: design S10.6 items 77-83.
 
@@ -282,7 +282,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **K9d as built (2026-09-29):** `part_fusion` and `part_collision`, WARNINGS on distinct-body pairs, read on the census's
   slice clock by each part's top, their bounds from the formation, their thresholds in `data/formations/_pair_relations.yaml`
   (the census reads them there, echo byte-equal); the spec was reviewed adversarially before any code. Calibrated on
-  Bach first (`tools/nvoice_part_kinds_calibration.py`): trio sonatas 1.01 / 1.14 and obbligato sonatas 0.93 / 1.31 per
+  Bach first (`tools/research/nvoice_part_kinds_calibration.py`): trio sonatas 1.01 / 1.14 and obbligato sonatas 0.93 / 1.31 per
   100 bars; the BWV 1039/2 hard check passes. Q1: exactly the three predicted CS pieces moved (`.trace` and logs only).
   Decisions: design S10.6 items 107-116. **K9 is complete. Next: K10.**
 
@@ -558,7 +558,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   today's behaviour (`vocabulary.md`'s snap and weave exceptions; `planner_authority_rejected.md`'s pedal
   `low_seat` exception).
 - **M1.0 -- Bach, measured and committed** (FM S2.1; its own commit, no `src/` change, no compose):
-  `tools/mine_figure_memory.py` (+ one module per item, `# lawcheck: M008` analysis marker) and
+  `tools/research/mine_figure_memory.py` (+ one module per item, `# lawcheck: M008` analysis marker) and
   `data/mined/nvoice/figure_memory/` (`preregistration.yaml` first, one artefact per item, `provenance.json`
   last); the `m1_pilot` population added to `data/selection/populations.yaml`. Items F1-F8. Gate: the tool's
   must-reject tests, lawcheck, M008 measured, `validate.py`; F1 reproduces the pilot's 11 rows and F4 the archive's
@@ -566,7 +566,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 - **M1.1 -- the planners and the dark reporter, NEVER committed** (FM S3-S7): fill 1 (`planner/spun_runner_plan.py`
   with LINE and CHORALE), the door (`common/domain_line_plan.py`, `planner/spun_line_door.py`), fill 2
   (`planner/spun_lines.py`), the kernel (`planner/line_kernel.py`, `line_kernel_solve.py`), the per-onset family
-  factoring, and `tools/figure_memory_report.py`. The old render path stays beside them until M1.2. In order:
+  factoring, and `tools/research/figure_memory_report.py`. The old render path stays beside them until M1.2. In order:
   the 55 baseline compose times (FM R23); (a) equals `D:\q1\k12c`; (a0) reproduces every spun window; (a'1)-(a'3)
   one declared change each; the forward pass on the deepest histories; (b0) equals (a0) on every praeludium; (b)
   with its registered predictions and stops written to `output/nvoice_parts/m1/prediction.md` first; (b') equals
@@ -688,7 +688,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   reads) each EXACT on all 58 jobs; the gesture's assert `planner/phrase_breath_{assert,assert_seat,parts}.py`
   (items 217-218: 80 breaths, 0 refused; every rule's must-reject verified by a killed mutant), called in
   `spun_lines.plan_spun_lines` after the principal door's `assert_filled`; the report-mode measurement
-  `checker/breath_report{,_stops,_arrival}.py` with `tools/breath_census.py` (`docs/Tier4_Specs/breath_report.md`).
+  `checker/breath_report{,_stops,_arrival}.py` with `tools/research/breath_census.py` (`docs/Tier4_Specs/breath_report.md`).
   D017's sentence adopted by the session under his /goal (item 217). The gate (the mirror, Q1 with E010, the
   `.note` diff against `prediction.json`, Bob, Chaz, the renders) is the card's, unchanged.
   Where the simulation and the design text disagree the design text was built (none occurs in Q1; the mirror is
@@ -723,7 +723,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   The rest of KB3 waits on T1 (rotation law, hard every-part turns, secondaries by part; NP §11 order). **O** runs in
   two parts (`output/nvoice_parts/o/design.md`, lane D): **O.0 DONE (2026-10-02, dark, Q1 byte-identical)** -- the
   instrument `organ_two_manual` (manual_1, manual_2, pedal), the two_manual census re-read against it, the strict
-  scope as data (`data/selection/mined_scope.yaml`), `tools/promote_part_homes.py` and
+  scope as data (`data/selection/mined_scope.yaml`), `tools/research/promote_part_homes.py` and
   `data/mined/nvoice/part_homes/two_manual.yaml`, `planner/part_homes_load.py`, the `mined` branch of
   `part_home_draw` (homes and gap, lane C's module, handed over), `organ_trio.yaml` loaded by name only. **O.1** (the
   consort, the woven organ trio composed, tenure and marks from the artefact, the ruler, Bob, the render) waits on T2. **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
@@ -761,7 +761,7 @@ The unbuilt items' specifications are the committed record `docs/Tier3_Design/pr
 | S2.12 (joint secondary DP nodes) | unbuilt | the node shape HARVESTED at KB3; its `companion_runner` (rank floors) and `a4` rows replaced by `order_pairs()` rows and `body_reach` |
 | S2.13 (ledger, per-rank bounds, lanes, trace) | unbuilt | RE-KEYED at KB3 by part; `WindowLane.members` / `quality_owner` harvested |
 | S2.14 (render reads SpanTexture) | unbuilt | HARVESTED at K3 |
-| S2.15-S2.17 (dark reporter, `prelude3.yaml`) | unbuilt | REPLACED by KB3's dark plan check with `tools/nvoice_parts_ours.py`, and the prelude genre's `voice_counts` (design §2.5): no `prelude3.yaml` |
+| S2.15-S2.17 (dark reporter, `prelude3.yaml`) | unbuilt | REPLACED by KB3's dark plan check with `tools/research/nvoice_parts_ours.py`, and the prelude genre's `voice_counts` (design §2.5): no `prelude3.yaml` |
 
 ---
 

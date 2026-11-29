@@ -1,5 +1,5 @@
 # PLAN LAYERS of Bach's solo-cello preludes (round 2, S3): the bass as a plan (G5), the climb to the highest note
-# and the retreat (G6), the openings (G9). Written by tools/mine_cello_prelude_plan.py; method in its docstring.
+# and the retreat (G6), the openings (G9). Written by tools/research/mine_cello_prelude_plan.py; method in its docstring.
 # Reuses data/mined/cello_preludes/{strands,implied_harmony,register,arc,figures}.yaml (stamps asserted) and reads
 # corpus/canonical.db notes only for first/last-beat basses, figure-window highs, apex step chains and edge contexts.
 # NO VOICE SEPARATION: 'lowest' / 'highest' are per-window statistics (strands.yaml), never per-note voice labels.
@@ -8,10 +8,10 @@
 # arrivals are semitones above the ARRIVAL key's tonic named against the major scale (1 b2 2 b3 3 4 #4 5 b6 6 b7 7).
 # G5/G6 parts: BWV 1007 1008 1009 (family) and 1012 (arc-shape example); G9 adds BWV 1010 as contrast.
 # n is tiny (3 family preludes): read per prelude, never pooled alone.
-# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_plan.py --db <main>\corpus\canonical.db
+# Regenerate: .venv\Scripts\python.exe tools\research\mine_cello_prelude_plan.py --db <main>\corpus\canonical.db
 meta:
   measure: 'S3 plan layers: bass as a plan (G5), climb and retreat (G6), openings (G9)'
-  tool: tools/mine_cello_prelude_plan.py
+  tool: tools/research/mine_cello_prelude_plan.py
   slice:
     catalog: BWV
     numbers: ['1007', '1008', '1009', '1010', '1012']

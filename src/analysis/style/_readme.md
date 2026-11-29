@@ -1,7 +1,7 @@
 # analysis / style
 
 Style measures shared by Scarlatti's sonatas and our pieces -- the W4-03 STYLE SCORECARD
-(`tools/scarlatti_style_scorecard.py`).
+(`tools/research/scarlatti_style_scorecard.py`).
 
 - `style_metrics.py` — the scorecard's measures of one keyboard piece (chord shares, cell entropy, restatement,
   figures per ten bars, hand gaps, line range and climax, leaps, repeated notes, ...), read from the notes alone
@@ -14,4 +14,4 @@ Style measures shared by Scarlatti's sonatas and our pieces -- the W4-03 STYLE S
   step) and `two_tune_segments.py` cuts a piece where its rule changes; `two_tune_measures.py` gives the scorecard
   its three two-tune measures; `two_tune_params.py` reads a segment's PLAN PARAMETERS (T3: the row the plan
   `common.domain_two_tune.TwoTuneBar` and the fill `surface.two_tune_fill` read, rule by rule), so the planner draws
-  Scarlatti's own choices. The study is `tools/scarlatti_two_tunes.py`.
+  Scarlatti's own choices. The study is `tools/research/scarlatti_two_tunes.py`.

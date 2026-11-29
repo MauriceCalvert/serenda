@@ -6,7 +6,7 @@ r"""The ANTI-COPY GATE on one composed piece: its HARD runs, its longest exact i
 (`docs/Tier3_Design/cello_prelude_passage.md` S7.8, S6.2.) The sources are every movement the slice's rule files
 cite plus its population's form and idiom, read-only from `--db` by catalogue triple (the miners' convention). The
 roots are the grid `data/mined/cello_preludes/chains.yaml` publishes, IMPORTED from its miner
-(`tools/mine_cello_prelude_chains.py`), never copied; the miner is a flat tool, not a package, so it is loaded by
+(`tools/research/mine_cello_prelude_chains.py`), never copied; the miner is a flat tool, not a package, so it is loaded by
 path. The exit status is 1 on a HARD hit and 0 otherwise -- a status, never a count. Everything else is REPORTED:
 the reader (and Chaz) weigh it, and a registered piece's landmark lines must equal its committed list (S7.13).
 """

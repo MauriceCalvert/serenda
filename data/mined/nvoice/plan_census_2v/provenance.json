@@ -1,5 +1,5 @@
 {
- "tool": "tools/census_nvoice_plans.py",
+ "tool": "tools/research/census_nvoice_plans.py",
  "run_at": "2026-09-25T08:42:46+02:00",
  "registration_sha256": "87ccb3a2da5f497f002c8a735ed8b480e492ff98eeee194737f701970dc648ec",
  "population_sha256": "280bdb81e29b368d09e5a12d84a75814501cb3abc60c64b5b31d6545cace7ddc",
@@ -641,12 +641,12 @@
   "dirty_draw_path_data_files": []
  },
  "dirty_measurement_files": [
-  "tools/census_nvoice_plans.py",
-  "tools/nvoice_plan_blocks.py",
-  "tools/nvoice_reporter_shell.py",
-  "tools/plan_census_solo.py",
-  "tools/plan_census_trade.py",
-  "tools/plan_census_trade_roles.py"
+  "tools/research/census_nvoice_plans.py",
+  "tools/research/nvoice_plan_blocks.py",
+  "tools/research/nvoice_reporter_shell.py",
+  "tools/research/plan_census_solo.py",
+  "tools/research/plan_census_trade.py",
+  "tools/research/plan_census_trade_roles.py"
  ],
  "artefacts": [
   "ladder.yaml",

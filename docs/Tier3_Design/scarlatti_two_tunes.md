@@ -172,7 +172,7 @@ their rhythm cells are even 16ths (8ths for triples).
 
 - **T1 -- the analysis into the repo:** the detector, the topic cut, the rule segmentation and the parameters
   (scratch `zigcat.py`, `zigtopics.py`, `zigparams.py`, `zigplace.py`) become `src/analysis/style/two_tunes.py` plus
-  `tools/scarlatti_two_tunes.py`, with tests on his labelled bars (S2.2's 51/63 and the two rejections); the
+  `tools/research/scarlatti_two_tunes.py`, with tests on his labelled bars (S2.2's 51/63 and the two rejections); the
   scorecard gains three measures: topics per piece, share of bars in topics, longest topic.
 - **T2 -- the right-hand fill:** `two_tune_fill.py` with arpeggio, pair sequence, pedal, chord + stepping and the
   triples; first composed on a fixed plan (the seven audition topics as golden tests: the fill must reproduce them
@@ -199,8 +199,8 @@ name. DONE 2026-10-11 on his word, before T4: `--genre essercizio`, the four com
   restatement within two bars, `MIN_NOTES` 10/8/6/5), `two_tune_rules` (the five rules S3 builds; the 4-note cell
   left out, S8), `two_tune_segments` (the exact cover by rule segments), `two_tune_measures` (the scorecard's three
   measures). Chord roles reuse `analysis.keyboard_grips_shape.line_role` (L017).
-- **Tools:** `tools/scarlatti_two_tunes.py` (the study: counts, the check against his ear, each rule's parameters per
-  staff, placement; `--csv` writes every topic); `tools/scarlatti_style_scorecard.py` reports the three measures.
+- **Tools:** `tools/research/scarlatti_two_tunes.py` (the study: counts, the check against his ear, each rule's parameters per
+  staff, placement; `--csv` writes every topic); `tools/research/scarlatti_style_scorecard.py` reports the three measures.
 - **Tests:** `tests/two_tunes_test.py` -- must-reject first (a trill, a scale with neighbours, tunes struck together,
   crossing tunes, a topic too short for its spacing), then restatement, rules and segments, the measures.
 - **Reproduces the study:** RH 1,868 runs -> 1,163 pieces -> 854 topics, **294 qualifying** in 55 sonatas; his ear
@@ -236,7 +236,7 @@ name. DONE 2026-10-11 on his word, before T4: `--genre essercizio`, the four com
 
 ## 12. T3 -- the draw (2026-10-11)
 
-**Built:** `tools/mine_two_tunes.py` -> `data/mined/scarlatti_binary/two_tunes.yaml` (the 3/8 sonatas' 355 expert
+**Built:** `tools/research/mine_two_tunes.py` -> `data/mined/scarlatti_binary/two_tunes.yaml` (the 3/8 sonatas' 355 expert
 phrases, 79 holding a qualifying topic's start; offset median 2 bars, length median 3 bars; 520 rule rows over all 69
 sonatas, `analysis/style/two_tune_params.py`); `planner/two_tune_load.py`; `planner/two_tune_plan.py` (S5.1 -- per NEW
 phrase, on stream salt 971); `planner/phrase_figures.py` (the arpeggio flags then the topics, one call in

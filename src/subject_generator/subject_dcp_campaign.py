@@ -1,4 +1,4 @@
-"""Multi-frame campaign for the DCP subject sweep (tools/dcp_subject_search.py).
+"""Multi-frame campaign for the DCP subject sweep (tools/dcp/dcp_subject_search.py).
 
 An overnight campaign runs one exhaustive skeleton sweep per FRAME -- a
 {bars, harmonic_rhythm, metre, mode} config -- each into its own metre/bars

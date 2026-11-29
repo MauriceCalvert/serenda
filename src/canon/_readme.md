@@ -111,7 +111,7 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   in what it SELECTED: it filtered a drawn subject for breathing, admitted it, and took the first
   that solved, with nothing anywhere asking whether a subject makes a GOOD canon at its preset's
   (delay, interval, inversion). It now RANKS the admitted candidates against corpus bands
-  (`data/mined/_corpus/canon_register.yaml`, `tools/mine_canon_register.py`) and solves them in that
+  (`data/mined/_corpus/canon_register.yaml`, `tools/research/mine_canon_register.py`) and solves them in that
   order — still returning the first that SOLVES, so no gate is relaxed and no candidate is dropped;
   only the order changes. Two terms, and the asymmetry is the measurement's own: a subject's median
   must LEAVE its opening (Bach does so in 14 of his 15 shaped canon subjects; the composed draw

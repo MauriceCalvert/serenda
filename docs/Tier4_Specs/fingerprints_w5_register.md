@@ -3,7 +3,7 @@
 **Status:** **CLOSED by the #0521 direction ruling, with residue** (re-verified 2026-09-22 on
 `master` `4680697a4`; charter `algorithmic_fingerprints.md` §5.1). #0466 closed `superseded` into
 #0521 (`27e392a7e`), and #0521 closed `wontfix` (`03696a944`, operator 2026-09-21): the
-plan-governed entry seat is dropped from the imitative path, because `tools/probe_hand_gap.py` puts
+plan-governed entry seat is dropped from the imitative path, because `tools/research/probe_hand_gap.py` puts
 master's hand gap at 10.3 / 17.5 / 23.3 against Bach's 10.8 / 18.0 / 25.1 (p10/p50/p90). #0521's
 direction ruling (`03696a944`) dropped the plan-governed entry seat from the imitative path; it did
 not choose among (a)/(b)/(c). S3 (#0518, `e4a2260e3`) is built; S4's entry seat is abandoned. Not

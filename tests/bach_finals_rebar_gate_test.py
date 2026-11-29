@@ -1,4 +1,4 @@
-"""Tests for the re-barred close's cadence gate (tools/bach_finals_rebar_gate; his ruling (a1), 2026-10-02).
+"""Tests for the re-barred close's cadence gate (tools/research/bach_finals_rebar_gate; his ruling (a1), 2026-10-02).
 
 A re-barred cut is admitted only where its bass arrives on the tonic at a position the target metre's NATIVE closes
 use (at least ARRIVAL_MIN_MOVEMENTS of them), after a dominant bass. Every property ships with the case it must
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
 
 from bach_finals_rebar_gate import (
     ARRIVAL_MIN_MOVEMENTS,

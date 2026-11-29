@@ -554,7 +554,7 @@ confirming compose must.
 relaxed to Bach's practice", after the rulings). A blind A/B of that relaxation, and the line frame's promotion, wait
 for the ear.** **The ear kept the relaxation (11-8); the line frame `4-4_1bar_bar_2v_line` was promoted from
 confirming sweep 2 and the invention switched to `invertible: false` (operator ruling, 2026-09-16).** History as
-first written: Landed: the countersubject figure mine and its table (`tools/mine_countersubject_figures.py`,
+first written: Landed: the countersubject figure mine and its table (`tools/research/mine_countersubject_figures.py`,
 `data/mined/_corpus/countersubject_figures.yaml`), then the composer (`counterpoint.cs_build_*`), its sweep wiring
 (`--invertible false`; it also needed `--product complex` until the joint product retired on 2026-09-16) and tests. It is reachable from that sweep only: every genre stays
 `invertible: true`, so no composed piece changes. The one unmet claim -- moves into a beat step within 15 points of
@@ -618,7 +618,7 @@ it was grounded in the accompanying bass.
 **The design.** Authored operations, mined distributions only (the operator's gesture method), deterministic in the sweep
 unit's rng (A005), no CP-SAT.
 
-1. *Tables* (`data/mined/_corpus/countersubject_figures.yaml`, mined by `tools/mine_countersubject_figures.py` over P1,
+1. *Tables* (`data/mined/_corpus/countersubject_figures.yaml`, mined by `tools/research/mine_countersubject_figures.py` over P1,
    read live like `peer_rhythm` and `canon_rhythm`): `beat_attacks` (per whole beat: answer attacks 0/1/2/3/4+ against
    countersubject attacks 0/1/2/3/4+, counts); `beat_patterns` (every CROTCHET beat on the 16th grid, 4/4, 3/4 and 2/4 alike:
    which slots a beat of k attacks strikes, counts; off-grid beats excluded and counted); `figures` (per whole beat:
@@ -670,7 +670,7 @@ unit's rng (A005), no CP-SAT.
    alternation, which is the figure blind Bob named ("the same two-note alternation, played twice ... both marking
    time in the same beat"). The mined `beat_attacks` table cannot make that distinction, which is why the draw
    already never rested against a resting beat and the pair still went limp. MEASURED on Bach first
-   (`tools/probe_joint_stall.py`, the figure mine's own 54 windows): over the 35 x/4 movements the construction
+   (`tools/research/probe_joint_stall.py`, the figure mine's own 54 windows): over the 35 x/4 movements the construction
    builds for, the subject sounds one pitch through 11 of 126 half bars and the companion sounds three or more in
    10 of those 11, never standing still with it (0 of 11, and 0 of 5 whole bars). Two conditions the corpus
    REFUTED, which is why the rule is stated per HALF BAR on the subject sounding exactly ONE pitch: at the crotchet
@@ -948,7 +948,7 @@ until it lands an over-cap subject is demoted by the ledger's `restruck` fault, 
 it meets the cap by construction and refuses an over-cap draft as a falsifier, and the sweep stamp records the
 countersubject cap it ran under, `restrike_max`, bound once for the stamp and the gates (addendum A10).)*
 
-**R2 -- Bach's full head vocabulary, re-extracted so no note leaks in.** Built: `tools/mine_subject_openings.py`
+**R2 -- Bach's full head vocabulary, re-extracted so no note leaks in.** Built: `tools/research/mine_subject_openings.py`
 reads each preferred BWV movement's opening ONE PART at a time, the subject part chosen by imitation, into
 `data/mined/_corpus/subject_heads.yaml` (948 heads of 1,351 movements: 529 imitated, 369 melody, 50 one-part as
 committed -- 531 / 367 in the first mine, before reading the subject part in the metre in force at the origin
@@ -989,7 +989,7 @@ fault-free subjects before faulted ones, one boolean over the ledger below, then
 then note count at the group's own shares, then sweep order (§4.5; `subject_dcp_quality_order`). An order, never a
 screen: every grail stays in the always-full prize span. Each manifest row stores `faults`, the header stamps
 `order: quality_first`, `fault_ledger`, `fault_free_subjects`, `fault_free_by_class`, `listed_by_class`,
-`_readme.csv` gains a `faults` column, and `tools/dcp_rerank_manifest.py` reports stored-vs-live disagreements.
+`_readme.csv` gains a `faults` column, and `tools/dcp/dcp_rerank_manifest.py` reports stored-vs-live disagreements.
 Read-only on the committed `4-4_1bar_bar_2v`: 156 of its 306 grails are faulted (restruck 110, one_pitch_half 45,
 sequenced_thrice 42, within_a_third 4); re-ranked, the prize span's top 12 are fault-free and cover all six
 classes, the first faulted grail sits at 147 of 290, and the named prizes fall -- prize_C_42_09 10 -> 217,
@@ -1137,7 +1137,7 @@ toward Bach's 75 to 79%; the duetto grail pool grows. Ear gate: the canon A/B th
   is the top line of every opening, homophonic ones included, not an imitative subject.
 - **Invention length over 1-2 bars: LANDED (#0468).** Bach's measurable invention subjects round up to 4 one-bar
   and 2 two-bar (`data/mined/inventions/subject_length.yaml` — re-measured 2026-09-18 by
-  `tools/mine_subject_length.py` on the 2026-09-17 corpus: the same six works, the same lengths,
+  `tools/research/mine_subject_length.py` on the 2026-09-17 corpus: the same six works, the same lengths,
   the same `bars: {1: 4, 2: 2}`), and the invention now draws its length per seed from
   that table (`subject_length_source`). The first 2-bar probe's bar-29 errors were a grid disagreement between the key
   alignment and the entry loop, now one grid (`entry_planner_grid`). Over 24 seeds, 2-bar pieces compose 22 (18

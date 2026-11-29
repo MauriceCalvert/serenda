@@ -84,7 +84,7 @@ default (`CADENCE_TEMPLATE_FOR_TYPE`). Reference/legacy shapes not drawn by the 
 For a RUNNING / continuous-flow piece the final is not a stamped clausula but a **real Bach final**
 drawn from this vocabulary (operator ruling 2026-08-21; `src/cadence/cadence_retrieval.py`,
 `docs/Tier3_Design/unified_close.md`). Built once from `canonical.db` by
-`tools/extract_bach_finals.py` (main checkout only) — compose never touches the DB. One entry per
+`tools/research/extract_bach_finals.py` (main checkout only) — compose never touches the DB. One entry per
 `is_final` cadence's closing two-bar window, storing:
 
 **The window is the movement's last two bars, cut ON THE BARLINE** (operator ruling 2026-09-21,
@@ -129,7 +129,7 @@ unchanged: this is a property of the pair a piece draws, not of the stored windo
 The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
 and seats each voice into its own instrument's register (`cadence_gesture_render`: line k, top line first,
 sounds in the k-th part of the piece's CLOSE ORDER, `src/common/close_order.py`, the foundation last). Rebuild:
-`python tools/extract_bach_finals.py --db <canonical.db> --out data/cadences/bach_finals.json`.
+`python tools/research/extract_bach_finals.py --db <canonical.db> --out data/cadences/bach_finals.json`.
 
 Which (mode, metre, voice count) requests have any final is measured by
 `cadence.final_coverage.final_drawable`, through the same line-source row as the draw, and the brief
@@ -139,13 +139,13 @@ resolver offers a piece only the metres it admits.
 
 His ruling (a1), 2026-10-02: the eighth-note compound metres serve one another -- a 12/8 bar is two 6/8
 bars, a 6/8 bar two 3/8 bars. So each 3/8, 6/8 and 12/8 movement's close is cut AGAIN as two bars of
-each SIBLING metre (`tools/bach_finals_window.rebarred_windows`): ending on the barline its native window
+each SIBLING metre (`tools/research/bach_finals_window.rebarred_windows`): ending on the barline its native window
 closes on, inside the one metre segment that governs it (a cut reaching back past a metre change is
 refused). It is the same musical length as a native close of the target metre -- the last 12/8 bar is a
 two-bar 6/8 close -- never the native window relabelled, which would double or halve its span and break
 the two-bar window every draw assumes. 9/8 is outside the family (three beats). Every gate a native
 passes, the cut passes too; each entry carries `rebarred_from`, its movement's own window metre. A cut
-must also still CLOSE as Bach closes in the target metre (`tools/bach_finals_rebar_gate.py`): every cut
+must also still CLOSE as Bach closes in the target metre (`tools/research/bach_finals_rebar_gate.py`): every cut
 ends on the source's last barline, so its arrival moves to another beat, and a short cut can lose the
 dominant. So its bass must arrive on the tonic where at least two NATIVE closes of the target metre arrive
 (3/8 on 0 or 1/4 of the last bar, 6/8 on 0 or 3/8, 12/8 on 0, 3/4 or 9/8) after a dominant bass. 89
@@ -159,7 +159,7 @@ walk reads the natives and the cuts as one widened vocabulary (`cadence_retrieva
 the natives exactly as before. The brief's metre filter (`final_coverage`) reads the widened vocabulary, so a slice
 whose only closes are cuts is drawable -- a minor three-voice 6/8 prelude, for one (none is native). The cuts are
 mined beside the natives, not into them, so re-mining them never re-rolls a native draw. Rebuild:
-`python tools/extract_bach_finals_rebarred.py --db <canonical.db> --out data/cadences/bach_finals_rebarred.json`.
+`python tools/research/extract_bach_finals_rebarred.py --db <canonical.db> --out data/cadences/bach_finals_rebarred.json`.
 
 ## `line_sources.yaml`
 

@@ -42,7 +42,7 @@ only so a session knows what changed.
 
    **A FOURTH mechanism died the same day, and #0404's owed measurement is now TAKEN** (its
    `## Progress 2026-09-22 (the owed measurement)` section; instrument
-   `tools/probe_lower_chordtone.py`, which imports no build). Bach's two-voice preludes say his
+   `tools/research/probe_lower_chordtone.py`, which imports no build). Bach's two-voice preludes say his
    LOWER voice is the BETTER of the two on every rate, and ours is the worse -- but only AT THE
    CHORD'S ONSET (peer 0.749 against our own figure 0.886), never POOLED, where the peer sits
    0.038 below the figure while Bach's lower sits 0.017-0.032 above his upper. **So the obvious
@@ -120,7 +120,7 @@ family, not the cell pool.
 Bach's is not)~~ **-- FALSE, and MEASURED 2026-09-22.** Axis 3 asks a TEXTURE question, not a
 quotation one, so the semitone-exact caveat on `episode_material.yaml` never reached it and no
 diatonic matcher was ever needed. Bach's side is now measured with the committed figure-family
-classifier (`tools/probe_episode_texture.py`): **27-33 of 161 invention episode bars (16.8-20.5 %)**
+classifier (`tools/research/probe_episode_texture.py`): **27-33 of 161 invention episode bars (16.8-20.5 %)**
 split broken-chord against a line, against **21 of 23 (91.3 %)** in `invention C/1000`. Full
 method, the duetti, and the draw/pool/filter answer are in #0496's `## Progress 2026-09-22 (axis 3
 measured)`.
@@ -129,12 +129,12 @@ measured)`.
 
     archive/f0417-close     470a50697   two-sided close seat: BUILT, gated, EAR-REFUSED on its bass
                                   #0417 is CLOSED superseded. Its instrument was rescued to master
-                                  (tools/probe_close_band.py) BEFORE the closure, because it imports
+                                  (tools/research/probe_close_band.py) BEFORE the closure, because it imports
                                   nothing from the build -- so the branch now holds only the refused
                                   build itself, and the sha is recorded in the Resolution.
     archive/f0435-residue   2c3f6b2d2   entry seat fitted to the sounding line: EAR-REFUSED on its own bar 29
                                   #0435 is CLOSED wontfix. Same shape: the census instrument is on
-                                  master as tools/probe_lower_led_seam.py, the branch holds the
+                                  master as tools/research/probe_lower_led_seam.py, the branch holds the
                                   refused build.
     archive/f0507-metre     a2a4179b9   #0508 half one: DO NOT MERGE, marked so by its author.
                                   #0508 is still OPEN; this one is genuinely live.
@@ -236,7 +236,7 @@ Every one of them is a place to look.
 
 **AND SOMETIMES THE EVIDENCE CANNOT EXIST WITHOUT THE CHANGE.** A real trap, hit on #0417: the
 build was ear-refused, so the obvious move was to land its measurement and revert its behaviour.
-They do not separate. `tools/probe_ours_close_floor.py` -- the instrument that produced the
+They do not separate. `tools/research/probe_ours_close_floor.py` -- the instrument that produced the
 comparison -- imports `cadence.body_register` and `final_seat.body_register_window`, and both exist
 only in the build. **So the evidence for the change cannot be produced without the change**, and
 there is no way to measure it against master without writing a second instrument that does not
@@ -605,7 +605,7 @@ is refused by the design.
   of which builds the V of A minor and asserts an F# in a slot warranting only G, so the tree
   contracts the speller to mint exactly what it contracts the checker to fault. Second and
   decisive, **the corpus is 9:1 against it**: of 10,763 melodic steps approaching the raised 7th
-  from the 6th degree, Bach raises the 6th in **90.2%** (`tools/probe_melodic_augmented_second.py`,
+  from the 6th degree, Bach raises the 6th in **90.2%** (`tools/research/probe_melodic_augmented_second.py`,
   11,794 minor key areas). Deleting pass 2 puts the engine on the 9.8% case 100% of the time.
 - **#0411, same day**: relying on L010's FIGURAL amendment to license the melodic 6th. Refuted by
   construction, not by sampling: a figural chromatic must step by a SEMITONE to a licit tone, and
@@ -659,7 +659,7 @@ hold BWV 873's fugue on the old reading, with a header stating the now-fixed def
   statement of headroom. Anything added to the bar-cell read trips the cap on the spot -- plan it as
   data or as a further split. Its sibling `extract_cell_vocab.py` fell 132 -> 56 in the same change
   and is under the cap for the first time.
-- **Two pre-existing M008 breaches**: `canonical_certify.py` at **116**, `tools/mine_chord_quality.py`
+- **Two pre-existing M008 breaches**: `canonical_certify.py` at **116**, `tools/research/mine_chord_quality.py`
   at **109**, cap 80. Grandfathered; neither introduced here (certify was 122 and was *reduced*
   while gaining two invariants).
 - **`tests/solo_line_line_test.py` ships 11 real failures and that is CORRECT** — five checks were

@@ -1,5 +1,5 @@
 {
- "tool": "tools/mine_sequence_trio.py",
+ "tool": "tools/research/mine_sequence_trio.py",
  "corpus": {
   "schema": "canonical",
   "db_label": "canonical.db",

@@ -114,7 +114,7 @@ vocabularies the loader checks against moved to `common` (D4).
   `common.constants_cadence.CORPUS_CADENCE_TYPES`, renamed because `constants_cadence.CADENCE_TYPES`
   already exists as a different set: the types a `CadenceSpec` renders. The analysis modules
   (`journey_stations`, `entry_spacing_report`, `cadence_mine`, `cadence_hygiene`,
-  `cadence_mine_report`, and `tools/mine_interior_cadence.py`) import them from `common`.
+  `cadence_mine_report`, and `tools/research/mine_interior_cadence.py`) import them from `common`.
 - **D5. Draw determinism.** `axis_rng(seed=seed, salt=SEED_AXIS_SEAM_GRADE_SALT)` (733). The draw
   consumes exactly ONE draw per interior arrival, in bar order, whether or not the seam is later
   stamped. So a seam's grade never depends on which other seams a carried cadence takes. There is no
@@ -219,7 +219,7 @@ cadence_vocabulary: inventions     # DECLARED PROXY (charter S5.1 item 8): BWV 8
   refused at the draw, naming `cadence_vocabulary` (L021).
 - **The loader** (`seam_grade_draw.load_station_table`) reads `cleaned.by_station` and checks it
   against `cleaned.per_work`. It REFUSES, each with an assert naming the file and the fix:
-  - a missing file (the message names `tools/mine_interior_cadence.py --db <canonical.db> --slice
+  - a missing file (the message names `tools/research/mine_interior_cadence.py --db <canonical.db> --slice
     <s>`);
   - a missing or non-mapping `cleaned.by_station` or `cleaned.per_work`;
   - a station set that is not exactly `JOURNEY_STATIONS`;
@@ -774,7 +774,7 @@ is in §10.
   half.
 
 It rides the prelude arm, which must:
-1. Count what the gate vetoes per prelude (`tools/probe_chord_span_quality.py`).
+1. Count what the gate vetoes per prelude (`tools/research/probe_chord_span_quality.py`).
 2. Weigh that against #0404's corpus refutation. Bach's seventh share is flat across span bands,
    0.463–0.635 over 9,791 spans. The gate is a proxy for what the figure can sound, not a corpus
    fact, and its own comment names the durable form as an onset gate at the realisation layer.
@@ -782,7 +782,7 @@ It rides the prelude arm, which must:
    can draw a vi7 that the figure then fails to state.
 
 Readers to keep consistent: `quality_draw.py`, `quality_invariants.py`,
-`tools/texture_grammar_line.py`, `tests/chord_quality_test.py`. It is ear-gated.
+`tools/research/texture_grammar_line.py`, `tests/chord_quality_test.py`. It is ear-gated.
 
 ---
 

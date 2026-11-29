@@ -20,7 +20,7 @@ keeps the foundation last, item 62), so every read equals the old index read.
 rotation's shares (`weave_support`) and the rest pass's cell-length targets (`weave_rest_pass`) are keyed by them,
 and `WeaveParts.tessitura()` maps them onto a three-part weave's vertical order. A FOUR-part weave (the N=4 fold:
 two parts weave, two support) reads `TESSITURA_ROLES_4` (soprano, alto, tenor, bass), the roles of the mined 4-part
-support grammar (`data/mined/nvoice/weave_support_4v/`, `tools/mine_weave_support_4v.py`); `tessitura_roles(count)`
+support grammar (`data/mined/nvoice/weave_support_4v/`, `tools/research/mine_weave_support_4v.py`); `tessitura_roles(count)`
 names the table for a part count.
 """
 from dataclasses import dataclass

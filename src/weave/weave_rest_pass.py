@@ -36,7 +36,7 @@ assert tuple(_TARGET_BEATS) == TESSITURA_ROLES, (
     f"got {tuple(_TARGET_BEATS)}")
 # A four-part weave's roles read the three-part targets by tessitura: the top part the treble's, the bottom the
 # bass's, and BOTH inner parts the inner voice's. Stated, not mined: the 4-part corpus's notated durations are
-# articulation-contaminated (tools/mine_weave_support_4v.py: 28% of the WTC members' rest gaps are under an eighth
+# articulation-contaminated (tools/research/mine_weave_support_4v.py: 28% of the WTC members' rest gaps are under an eighth
 # of a beat), so the sinfonias' clean measure is the only grounded one, and an inner part is an inner part.
 _MINED_ROLE_OF: dict[str, str] = {"soprano": "treble", "alto": "inner", "tenor": "inner", "bass": "bass"}
 assert tuple(_MINED_ROLE_OF) == TESSITURA_ROLES_4 and set(_MINED_ROLE_OF.values()) == set(TESSITURA_ROLES), (

@@ -1,6 +1,6 @@
 """The co-run's MATERIAL, solved by fill 2 over the whole turn (stage A3b, `output/nvoice_parts/a3b/design.md`; A3b.3
 revision 5 S1 item 2): the co-runner states its swell MEMBER'S shape -- a stepwise `line` or a chord `outline`
-(`common.domain_corun.CORUN_DERIVATIONS`, mined per member by `tools/mine_swell_corun.py`) -- in the head's rhythm at
+(`common.domain_corun.CORUN_DERIVATIONS`, mined per member by `tools/research/mine_swell_corun.py`) -- in the head's rhythm at
 the turn's pace. Bach's four co-run seconds are never a mirror (revision 5 S0), so the head's inversion and runs are
 no longer a co-run's.
 

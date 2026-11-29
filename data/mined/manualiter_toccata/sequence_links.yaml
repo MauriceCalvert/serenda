@@ -10,7 +10,7 @@ corpus_stamp:
   - select@2.1.0@2026-10-08T11:45:41
 schema: toccata_sequence_links
 slice: toccata_fugues
-tool: tools/toccata_links.py
+tool: tools/research/toccata_links.py
 mode: joint
 source: docs/Tier3_Design/toccata/toccata_implement.md S4c (the nine fugues' gaps and the sequence sections, pooled)
 by_link:

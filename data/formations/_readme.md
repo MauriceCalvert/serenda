@@ -49,7 +49,7 @@ corpus's, restating the draw a frame-drawing genre makes on them today (the SD s
 §10.6 item 69; D018 debt: a duo's own mined rows are owed). `obbligato_1`, `trio_3` and `solo_1` keep centre homes
 (`band_centre`), which no stage reads before T1. New formations arrive with their stages: `keyboard_3` (KB3.0),
 `trio_sonata` (T1b; `bound` homes, compass positions authored from Bach's eight movements) and `organ_trio` (O.0;
-`mined` homes and gap, `data/mined/nvoice/part_homes/two_manual.yaml`, promoted by `tools/promote_part_homes.py`
+`mined` homes and gap, `data/mined/nvoice/part_homes/two_manual.yaml`, promoted by `tools/research/promote_part_homes.py`
 from Bach's 22 organ trios on `data/instruments/organ_two_manual.yaml`). The drawn homes (`bound`, `mined`) are
 drawn once per piece by `src/planner/part_home_draw.py`. Keyboard N=4 arrives later; the four-recorder consort arrived at R4 as `consort_4` (centre homes, as `trio_3`: the woven `fugue4` reads no drawn home). The labels are today's voice names for
 the part count, so no emitted text changes when they are read (read since K9a: the final gate's fault names, the

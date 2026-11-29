@@ -110,7 +110,7 @@ def _draw_pair(
     ``brief.draw_offset`` is the plan walk ranking on through the pool (``driver_weave.plannable``: a
     woven piece's, or a block-path imitative piece's, plan_execute.md S7.4.1 (C)) and the line says so,
     so the LAST ``L1 Subject`` line names the subject that played. The label keeps its historical
-    wording on both paths: ``tools/note_plan.py`` parses it."""
+    wording on both paths: ``tools/research/note_plan.py`` parses it."""
     pair: GeneratedSubjectPair | None = model.generate_pair(brief=brief, tracer=tracer)
     if pair is None:
         return None

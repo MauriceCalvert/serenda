@@ -64,7 +64,7 @@ def _document(*, slice_name: str, path: Path | None) -> dict:
     assert where.is_file(), (
         f"missing {where}: the genre's device_grammar names the {slice_name!r} slice, whose entry "
         f"spacing the development's trade links are drawn from -- run "
-        f"`tools/mine_entry_spacing.py --db <canonical.db> --slice {slice_name}`")
+        f"`tools/research/mine_entry_spacing.py --db <canonical.db> --slice {slice_name}`")
     doc: object = read_yaml(where)
     assert isinstance(doc, dict) and isinstance(doc.get("per_work"), dict) and doc["per_work"], (
         f"{where} must carry a non-empty `per_work:` mapping")

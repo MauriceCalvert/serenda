@@ -1,6 +1,6 @@
 # M5 THE INSTRUMENT -- register, open strings, multi-stops and the second MIDI track of the
 # six cello-suite preludes (BWV 1007-1012 movement 1) + BWV 1006/1 violin comparator.
-# Regenerate: .venv\Scripts\python.exe tools\mine_cello_prelude_register.py --db D:\projects\serenda\corpus\canonical.db
+# Regenerate: .venv\Scripts\python.exe tools\research\mine_cello_prelude_register.py --db D:\projects\serenda\corpus\canonical.db
 # Method and every definition: that tool's docstring. Units: MIDI numbers, 1-based bars,
 # corpus denominator-unit beats, frac = start of bar/onset over the part's length (bar 1 = 0).
 # A part is one METRE SEGMENT: BWV 1011 has two (bars 1-26 4/4 introduction, 27-223 3/8 fugue).

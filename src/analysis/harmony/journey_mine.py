@@ -15,7 +15,7 @@ prelude slice of `canonical.db`. Two itineraries per prelude, aggregated into a 
       run, and the home-key... no: the LOCAL-key degree of the root that OPENS each run, so a
       "dominant" station can be verified to sit on degree 5.
 
-This module is pure over tuples the thin DB reader (`tools/mine_prelude_journey.py`) has already
+This module is pure over tuples the thin DB reader (`tools/research/mine_prelude_journey.py`) has already
 pulled; it imports only the corpus's own pitch functions (`decorate_music.degree`/`name_to_pc`),
 never a hand-rolled `(root - tonic) % 12` -- that folds the chromatic degrees onto their diatonic
 neighbours and is the exact mistake `mine_chord_quality.py` documents at length.

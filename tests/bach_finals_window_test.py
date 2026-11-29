@@ -1,4 +1,4 @@
-"""Tests for the closing-window builder (tools/bach_finals_window).
+"""Tests for the closing-window builder (tools/research/bach_finals_window).
 
 #0425: the window is cut ON THE BARLINE, off the movement's own bar grid. It used to be cut back
 from the last sounding note's END, which is a barline only where the music happens to stop on one
@@ -23,7 +23,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
 
 from analysis.io.canonical_grid import MovementGrid
 from bach_finals_window import ClosingWindow, actuated_window, closing_window, rebarred_windows, sounding_rows

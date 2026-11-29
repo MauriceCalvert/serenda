@@ -1,6 +1,6 @@
 """The mined chord-quality artefact, loaded and checked (S18, #0290).
 
-`data/grammars/chord_quality.yaml` -- produced by `tools/mine_chord_quality.py` over the
+`data/grammars/chord_quality.yaml` -- produced by `tools/research/mine_chord_quality.py` over the
 prelude SLICE. Three products, because S18 needs three different things:
 
   * `rows` -- pooled P(quality | degree, mode). The conditional SHAPE is the grammar and
@@ -119,7 +119,7 @@ def load_quality_table(*, path: Path) -> QualityTable:
     """Read and fully validate the artefact. Throws on anything it cannot trust."""
     assert path.is_file(), (
         f"chord-quality artefact not found: {path}. Mine it with "
-        f"`python tools/mine_chord_quality.py` -- there is no built-in table to fall "
+        f"`python tools/research/mine_chord_quality.py` -- there is no built-in table to fall "
         f"back to, because an authored quality distribution is exactly what S18 forbids")
     source: str = str(path)
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))

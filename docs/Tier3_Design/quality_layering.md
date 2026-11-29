@@ -50,7 +50,7 @@ only vetoes are `UNEMITTABLE_QUALITIES` (`dim7`), the dominant-only `DOMINANT_VE
 and Q3 (no immediate repeat). **Tonic function has no veto.** The draw walks to the correct
 shelf (major, degree 1) and finds a mode-contradicting chord sitting on it.
 
-**2.2 — the mined mass is contamination, not grammar.** `tools/mine_chord_quality.py` reads
+**2.2 — the mined mass is contamination, not grammar.** `tools/research/mine_chord_quality.py` reads
 `tHarmony.quality`/`local_key`/`root_pc` **verbatim** — it never classifies, so it is only as
 good as the corpus. The 64 slice chords behind that 5.19% are all `function=tonic`, all
 internally contradictory (minor triad on a *major* key's tonic), and they arise upstream in the
@@ -236,7 +236,7 @@ then a corpus rebuild + re-mine.
 
 **Cost:** requires rebuilding `corpus/canonical.db`
 (`tools\corpus\build_canonical.cmd`, main checkout only, `canonical_certify` gate) and
-re-mining `chord_quality.yaml` (`python tools/mine_chord_quality.py --slice preludes`). Heavy;
+re-mining `chord_quality.yaml` (`python tools/research/mine_chord_quality.py --slice preludes`). Heavy;
 do it last.
 
 ---

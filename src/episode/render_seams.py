@@ -209,7 +209,7 @@ def _pedal_follower(
     build-up's own opening, not this repetition's -- so every repetition of the zone
     sounds the same pitch and `hold_pedals` can merge them into the single note the
     device is. The corpus says that is what the note is: over the two-part inventions
-    (`tools/probe_dominant_pedal.py`), a bass that parks on one pitch under a moving
+    (`tools/research/probe_dominant_pedal.py`), a bass that parks on one pitch under a moving
     upper voice holds ONE note in 4 of 6 parks, and the two that re-strike carry two
     attacks across ~1.2 bars -- about one a bar, never one a beat or one a half-bar.
     Bach's one dominant park (BWV 774 b29) is a single note over 2.17 bars with the

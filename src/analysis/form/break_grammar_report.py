@@ -1,6 +1,6 @@
 """Hand-rolled YAML rendering of the mined prelude BREAK GRAMMAR (S10.2 -- never yaml.dump).
 
-Split out of tools/mine_prelude_break.py (M008): the tool reads and aggregates, this renders.
+Split out of tools/research/mine_prelude_break.py (M008): the tool reads and aggregates, this renders.
 The per-piece rows are written beside the pooled rates on purpose -- a pooled mean is a piece
 nobody wrote (prelude_break_plan.md S5.2) -- so a reader can re-bin any column.
 """
@@ -28,7 +28,7 @@ def _head(*, result: dict) -> list[str]:
         "# The BREAK GRAMMAR of the Bach prelude slice: per piece, the two-voice CONTRACT, the",
         "# harmonic CLOCK and the form EVENTS with their crest window and its relation to the",
         "# tonal far point (docs/Tier3_Design/prelude_break_plan.md S5.2). Regenerable:",
-        f"#   python tools/mine_prelude_break.py --db <canonical.db> --slice {result['slice_name']}",
+        f"#   python tools/research/mine_prelude_break.py --db <canonical.db> --slice {result['slice_name']}",
         "# 'crest_fraction' is where each event kind crests as a fraction of the span (its",
         "# window's centre bar / bars): the corpus places events by POSITION, not by key --",
         "# 'crest_at_far_point' records how few crest at the far point (the S5.2 falsifier).",

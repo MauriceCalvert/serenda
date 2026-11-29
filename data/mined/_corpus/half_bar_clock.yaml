@@ -1,5 +1,5 @@
 # The HALF-BAR HARMONIC CLOCK of the preludes slice (prelude break plan step B3), mined
-# by tools/mine_half_bar_clock.py over the members of break_grammar.yaml. A bar's chords are the
+# by tools/research/mine_half_bar_clock.py over the members of break_grammar.yaml. A bar's chords are the
 # runs of equal roots over its notated beats (tHarmony), a single-beat chord between two equal
 # roots collapsed as the figure's neighbour; a bar with an unnamed beat is skipped.
 #
@@ -13,7 +13,7 @@
 #   The planner's second-chord draw reads these counts (`all`).
 # figure_at_half: 4/4 bars changing on beat 3 (`two`) and the one-chord control (`one`), the
 #   running voice at the half bar.
-# Regenerable: python tools/mine_half_bar_clock.py --slice preludes
+# Regenerable: python tools/research/mine_half_bar_clock.py --slice preludes
 meta:
   corpus:
     schema: canonical

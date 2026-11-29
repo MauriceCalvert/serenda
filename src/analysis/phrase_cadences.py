@@ -3,7 +3,7 @@
 Reads the experts' cadence marks (`tScoreMark` kind `cadence`: PAC / IAC / HC / DC / EC, each with its local key) and
 the repeat map (`tScoreMeasure`): halves split at the double bar (`analysis.binary_journey._double_bar_tick`), each
 cadence placed at its bar counted from the half's start. Given facts, transcribed (dcml_programme.md S7). The reading
-(`halves_of`) serves the study report (`tools/scarlatti_phrase_cadences.py`) and the miner (`tools/mine_binary_phrases.py`,
+(`halves_of`) serves the study report (`tools/research/scarlatti_phrase_cadences.py`) and the miner (`tools/research/mine_binary_phrases.py`,
 `phrase_table`), one authority (L017).
 """
 from __future__ import annotations

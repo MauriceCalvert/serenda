@@ -1,7 +1,7 @@
 # THE PRIOR sec 3.4 states, which this census RE-RAN and in part overturned.
 #
 # `docs/Tier3_Design/prelude_voices.md` revision 4 sec 3.4 as the design writes it: the retrieved final per
-# (voices, mode, metre) at major, subdivision 1/16, variants 0..40, BEFORE P2. `tools/nvoice_finals_census.py`
+# (voices, mode, metre) at major, subdivision 1/16, variants 0..40, BEFORE P2. `tools/research/nvoice_finals_census.py`
 # reads this file and records `prior_sec_3_4` and `prior_agrees` per cell, which is the whole point of keeping
 # it. It was a ten-cell PYTHON table until #0524, which is the defect: it is the design's statement, so
 # editing it must not be a code change.

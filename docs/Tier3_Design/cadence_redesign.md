@@ -713,13 +713,13 @@ seed-picked among the survivors — seed demoted to a tiebreak over an already-f
 set. This keeps the engine separate; the **planner** tells it what is acceptable.
 
 - **Vocabulary** — `data/cadences/bach_finals.json`, built once by
-  `tools/extract_bach_finals.py` from `canonical.db`'s `is_final` cadences (checked in
+  `tools/research/extract_bach_finals.py` from `canonical.db`'s `is_final` cadences (checked in
   so compose never reads the gitignored corpus DB). Each entry is the **outer-voice
   framework** (lowest + highest sounding line) of the movement's last two bars, kept as
   absolute MIDI beside the source tonic, with `mode`, `metre`, `subdivision`,
   `distinctness`, `hi_range`, and the final outer pitch classes. Beside it,
   `data/cadences/bach_finals_rebarred.json` (his ruling (a1), 2026-10-02): every 3/8, 6/8
-  and 12/8 close cut again as two bars of each sibling compound metre (`tools/extract_bach_finals_rebarred.py`), read by a
+  and 12/8 close cut again as two bars of each sibling compound metre (`tools/research/extract_bach_finals_rebarred.py`), read by a
   draw only where its walk over the natives admits fewer than two seatable finals (the natives
   cannot vary the close), never displacing a native that does (`data/cadences/_readme.md`).
 - **Where those two bars are cut (2026-09-21, #0425/#0525).** ON THE BARLINE, off the
@@ -818,7 +818,7 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   byte-identical) and by the checker, which ALSO admits a tone keeping it inside a retrieved span -- L010's
   retrieved-gesture clause (laws.md). Additive (every grid and figural warrant still applies, so nothing is
   newly refused) and falsifiable: 0 of 178 refused, while the same finals stamped in the wrong mode are still
-  refused in 104 of 178 (`tools/probe_retrieved_chromatic.py`, every composable metre). Checker-only: no note
+  refused in 104 of 178 (`tools/research/probe_retrieved_chromatic.py`, every composable metre). Checker-only: no note
   moves (the final gate runs after the surface is composed; nothing upstream reads `retrieved_spans`). The
   screen, before and after in one checkout (a `git archive` baseline): 177 pieces, every `.note` and `.mid`
   byte-identical, `unwarranted_chromatic` 56 -> 0, error-clean 116 -> 170; the 7 errors left are

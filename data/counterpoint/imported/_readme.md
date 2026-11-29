@@ -1,7 +1,7 @@
 # Imported subjects — subjects read from a `.mid`, not swept
 
 This tree holds subjects the OPERATOR wrote, imported from a monophonic `.mid`
-(`tools\dcp_subject_import.py`) and given a certified countersubject, answer and — on request —
+(`tools\dcp\dcp_subject_import.py`) and given a certified countersubject, answer and — on request —
 CS2 by the same machinery the sweep uses. It is the sibling of `..\subjects\`, the swept DCP
 library, and has that tree's layout exactly: one folder per frame
 (`<metre>_<bars>bar_<harmonic_rhythm>_<N>v`), one `subject_prizes.yaml` in it, the demo family
@@ -152,7 +152,7 @@ as a swept row is. A chromatic pitch takes its sharp reading (ruling 2026-07-08)
 
 ## Trap
 
-`tools\dcp_finalize_manifest.py` names a frame's rows by RANK and refuses a named row that
+`tools\dcp\dcp_finalize_manifest.py` names a frame's rows by RANK and refuses a named row that
 disagrees with its rank. Imported rows are named after the import, not the rank, so **do not run
 the finalizer on this tree** — it is for a killed sweep of the committed library.
 
@@ -172,7 +172,7 @@ sweep: 96 units, 0 failed, 22,228 pairs, 1,106 invertible subjects, 46 rows with
 109 with a mirror stretto, **16 prizes**.
 
 ```
-.venv\Scripts\python.exe tools\dcp_subject_search.py --length-bars 1 --harmonic-rhythm half_bar ^
+.venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --length-bars 1 --harmonic-rhythm half_bar ^
     --mode both --voices 2 --seeds 24 --demos 0 --out <dir> --workers 4
 ```
 

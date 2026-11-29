@@ -53,7 +53,7 @@ def draw_k(*, band: str, ctx: SpinContext, rng: random.Random) -> int:
     assert ks, (
         f"the spin table's k at h = {ctx.h}, band {band} is {dict(ctx.table.k[band])}: it offers no chain of one "
         f"operation or more, and k = 0 is never offered (a head with no spin is 'a head and a full stop') -- "
-        f"regenerate data/mined/_corpus/subject_spin.yaml with tools/mine_subject_openings.py")
+        f"regenerate data/mined/_corpus/subject_spin.yaml with tools/research/mine_subject_openings.py")
     return weighted_key(ks, sorted(ks), rng)
 
 

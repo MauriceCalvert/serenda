@@ -26,7 +26,7 @@ SINFONIA stays continuous (its seams light until W8 §5). Record: `output/nvoice
 > 20.6 %. §5's reading — "PAC is the minority; IAC + HC is the vocabulary" — does not survive that,
 > and the mapping §4.4 pins rests on it. **W3 re-derives its grade table from
 > `data/mined/<slice>/interior_cadence.yaml`** (the slice-neutral artefact
-> `tools/mine_interior_cadence.py` writes, raw and cleaned, with the journey station of each
+> `tools/research/mine_interior_cadence.py` writes, raw and cleaned, with the journey station of each
 > survivor). The six cello preludes the rebuild put into the prelude slice are **ruled OUT**
 > (operator 2026-09-21, #0523): the slice is the 96 works again, re-mined at `924f55268` (raw PAC
 > 32.3 %; after the four hygiene passes **PAC 43.4 %, the largest type**). W3's imitative arm is
@@ -94,7 +94,7 @@ So the confirmation must be a harmonic-grid inflection carried by the figure —
 and exactly what the corpus's own cadence detector cannot see (finding #0326).
 
 > **"Exactly what BWV 772 does" is true of the MECHANISM and false of this particular CHORD**
-> (measured 2026-09-21, #0439 class 2; `tools/probe_pivot_slot.py`). Bach does inflect the grid through
+> (measured 2026-09-21, #0439 class 2; `tools/research/probe_pivot_slot.py`). Bach does inflect the grid through
 > the running figure. What he does **not** do is voice an interior key seam as a half-bar of the
 > **incoming key's applied dominant**: over the nine inventions whose metre has a half-bar, the corpus's
 > own `tHarmony` reading makes the last chord of the approach **I of the incoming key in 16/57** seams
@@ -208,7 +208,7 @@ design was written, and because the SHAPE it argues (an interior confirmation is
 not a heavy halt) is what §4.4's grading rests on; the SHARES are not.
 
 `data/mined/preludes/prelude_interior_cadence.yaml` (its tool, `tools/mine_prelude_cadence.py`, has
-been replaced by the slice-neutral `tools/mine_interior_cadence.py`, so that file is now a frozen
+been replaced by the slice-neutral `tools/research/mine_interior_cadence.py`, so that file is now a frozen
 RECORD rather than a regenerable artefact; pure core `src/analysis/harmony/cadence_mine.py`, test
 `tests/cadence_mine_test.py`) mines the corpus's stated interior cadences (`tCadence`,
 `is_final = 0`) over the then-96-movement staged prelude slice — the SAME population the journey was
@@ -267,7 +267,7 @@ sits **0.20** outside its own slot, against an all-slot baseline of 0.30 and a c
 share ANY single chord leaves outside a half-bar of Bach's texture). So the device is stated more firmly
 than Bach states anything over a half-bar; whether a half-bar of applied dominant is the right device at
 all is an EAR question, and no share statistic can answer it. Instrument and full tables:
-`tools/probe_pivot_slot.py`, `workflow/findings/archive/0439-*.md`.
+`tools/research/probe_pivot_slot.py`, `workflow/findings/archive/0439-*.md`.
 
 **Filed and fixed — #0326.** The `degree-arrival` interior-cadence detector under-fired on elided
 cadences (systematically ~0 on the two-part inventions), poisoning any interior-cadence count for

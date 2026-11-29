@@ -479,7 +479,7 @@ are equal as multisets, and `check_piece(N, A) == check_piece(R, A)` for any arg
 `degree` differs (the CLI fills 1), but no checker kind reads it (L025, finding 0179, W1-01). The
 test lives in `tests/check_piece_cli_test.py` (section 11).
 
-The pre-audition loop gate (`tools/repetition_load.load_note`) keeps its documented "chords intact"
+The pre-audition loop gate (`tools/research/repetition_load.load_note`) keeps its documented "chords intact"
 reading (`checker/repetition.py` `find_loops`). That divergence from the in-process line gate exists
 today for every chorded genre; it is not widened and not addressed (W1-06).
 
@@ -555,7 +555,7 @@ What playability does not address:
 
 ### 7.2 What is mined (R10: study → rules → compose; composing never reads a named sonata)
 
-`tools/mine_keyboard_texture._staff_bars` (`mine_keyboard_texture.py:35-51`) keeps only the line:
+`tools/research/mine_keyboard_texture._staff_bars` (`mine_keyboard_texture.py:35-51`) keeps only the line:
 `max` midi for the upper staff, `min` for the lower. It is the line reader of the figure plan and
 stays byte-identical, so `figure_plan.yaml` does not move. Chord facts come from a NEW pure analysis
 `analysis/hand_chord_texture.py` and a NEW miner `tools/mine_hand_chords.py`. They read
@@ -854,7 +854,7 @@ The fix happens at the one replay seam, `driver_sidecar` (63/80 statements):
 `checker/breath_report.surface_of` (`breath_report.py:59-64`) lists every Note, so an LH triad counts
 three attacks. With `runner_by_bar=None` (scarlatti) the runner is the most-attacking voice
 (`breath_report_stops.py:34-37`), and `articulated_arrivals` reads co-onset siblings as "the previous
-attack" (W1-14). Fix: `surface_of` reads `voice_lines` (line notes). `tools/breath_census.py`, which
+attack" (W1-14). Fix: `surface_of` reads `voice_lines` (line notes). `tools/research/breath_census.py`, which
 is opted out of M008, decodes `.chords` and reads lines too, so the census and the `.trace` agree.
 
 ### 9.6 Ornaments
@@ -986,7 +986,7 @@ Write the tests as each step is built; run them at the gate only (E009).
     - `.mid` and `.human.mid` carry equal (channel, pitch) counts;
     - played length shapes every member of a group alike.
 13. **Ornament + rider** → refused.
-14. **`tools/probe_notes_moved`** (opted out of M008): an additions-only change must NOT read
+14. **`tools/research/probe_notes_moved`** (opted out of M008): an additions-only change must NOT read
     "0% moved". The tool counts only removed notes (`compare`, 4 statements; W1-06). The 2% bar does
     not bind this change, which the operator named, but the tool would print "Revert it".
 15. **Breath report**: an LH triad counts one attack.
@@ -1135,13 +1135,13 @@ grandfathered (first added before 2026-06-29).
 | **S0a** census (no `src`) | over a Q1 BEFORE of every set: co-onset same-track groups per genre; groups with a raised member; octave pairs of unequal pitch class; LH tenths in one hand (Device D) | `output/chords_study/` script only | gives the per-step whitelist of section 10 |
 | **S0b** study → table (dark) | the chord facts of 7.2 | NEW `analysis/hand_chord_texture.py` (~60), NEW `tools/mine_hand_chords.py` (~45), NEW `data/mined/scarlatti_binary/hand_chords.yaml`; `scarlatti_genre.md` §2.8 | test 16; Q1 identical |
 | **S1** the rider | the field, the line rule, the rider channel, rider spelling, producers marked | `domain_note.py` 30/80 → 31; `voice_line.py` 21/80 → ~30, `_chord_head` 4 → ~9; `emit.py` (Gf, 12) `spell_and_emit` 11 → ~17, plus `Emission`; `grid_harmony_spelling.py` **79/80** → ~60 (`spell_lines` 17 and `_sounds_natural` 2 move out); NEW `theory/grid_harmony_coordinate.py` (~40); `grid_harmony` re-export; `pseudo_third.py` 75/80 (+0, a keyword at line 181); `realize_support.py` 52/80, `realize_support` 21 → ~23; `realize_support_inner.py` 15 → ~16; `realize_chordal.py` 14 → ~16 (arioso declared LOWER as line in this step); `realize_sequence.py` 14 → ~17; `realize_sweep` (+1 return); `sectional.py` (Gf, 37) `render_model_body` 9 → ~10 | tests 1-3; Q1: identical, except the S0a-listed spelling fixes |
-| **S2** round trip | `.chords` writer and reader; CLI parity; publish allow-list; breath_census; the arioso's line → its planned bass (only if Q1 approved, with `section_join` and `capriccio_fugue`) | NEW `output/chords_sidecar.py` (~30); `driver_outputs.py` **76/80** → 77, `_write_outputs` 18 → 19; `tools/check_piece_cli.py` (Gf) `load_note_csv` 6 → ~8; `publish.py` (+1 suffix); `tools/breath_census.py` (opt-out) | tests 5-6; Q1: identical, or capriccio arioso only |
+| **S2** round trip | `.chords` writer and reader; CLI parity; publish allow-list; breath_census; the arioso's line → its planned bass (only if Q1 approved, with `section_join` and `capriccio_fugue`) | NEW `output/chords_sidecar.py` (~30); `driver_outputs.py` **76/80** → 77, `_write_outputs` 18 → 19; `tools/check_piece_cli.py` (Gf) `load_note_csv` 6 → ~8; `publish.py` (+1 suffix); `tools/research/breath_census.py` (opt-out) | tests 5-6; Q1: identical, or capriccio arioso only |
 | **S3** shared writer and performance fixes | 9.3-9.6 | `ly_note_tokens.py` 36/80, `note_token` 16 → ~17; `ly_voice.py` **73/80**, `_chord_members` 8 → ~9; `stem_assign.py` 54/80 (`_solo` 3 → ~5, `_group_direction` 13 → ~15, `_opposed` 7 → ~8); NEW `output/staff_chords.py` (~12) called after `_grand_staff` (**29/30**, untouched); `cross_staff.py` 21/80, `flag_cross_staff` 18 → ~19; NEW `humanisation/riders.py` (~25); `driver_sidecar.py` 63/80 (6 → 7, 10 → ~13); `exordium_played_length.py` 53/80 (`_performed_note` 11 → ~12, `_apply_played_length` 19 → ~21); `ornament_realise.py` 28/80, `realise_ornaments` 9 → 10; `breath_report.py` `surface_of` | tests 11-13, 15; Q1: `.note`, `.mid` and `.trace` identical everywhere |
 | **S4a** dark census of the checker extension | compose the capriccio and duetto Q1 sets with S4b applied, and list new faults by kind BEFORE accepting | — | a new ERROR there is a hard stop: diagnose, then decide with the operator |
 | **S4b** checker sonority + playability | 5.3 kinds; per-part reach; harpsichord span 12; `monophonic` derived | `piece_checker.py` (Gf) `check_piece` 28 → 29; `piece_checker_geometry.py` 10/80; `piece_checker_chromatic.py` 58/80, `_check_chromatic_warrant` 16 → ~20; `piece_checker_struck_second.py` 29/80 (`_pair_faults` 14 → ~18, `_steps_on` 5 → ~8); `piece_checker_crossing.py` 36/80 (new envelope helper; `_persistent_relation_faults` **26/30** untouched); `piece_checker_harmony.py` 51/80, `_monophonic` 2 → 3; `piece_checker_exposed_seconds.py`; `piece_checker_dissonance.py` 72/80 (`_check_pair_dissonance` **25/30**: the R015 rider legality goes in a NEW `piece_checker_rider_dissonance.py`); `piece_checker_exposed_sustain.py` 43/80 (`_pair_faults` 17 → ~21); `piece_checker_proximity.py` 39/80 (`_check_masked_resolutions` **26/30**: the masker list comes from a helper); NEW `playability/playability_part_reach.py` (~25); `piece_checker_hand_reach.py` 6/80; `driver_pipeline.py` **78/80** (+0: same call, one more argument); `harpsichord.yaml`; `driver_capability.py` 53/80, `part_instrument` 8 | tests 7-8; Q1 against the S4a list |
 | **S5** plan (dark for every genre but scarlatti's trace) | 7.3 | NEW `common/domain_hand_chord.py` (~22); NEW `planner/hand_chord_plan_load.py` (~50); NEW `planner/hand_chord_plan.py` (~45); `domain_figure_plan.py` 22/80, `__post_init__` 13 → ~15; `figure_plan.py` 48/80, `figure_plan_for_piece` 2 → ~4; `periodic.py` (Gf) `build_spans` 17 → ~18 (trace) | test 9; Q1: identical except scarlatti's L1 line |
 | **S6** the rider step (audible) | section 8 | `domain_surface.py` 11/80 (+1 field); `surface_recipe.py` (auto); `scarlatti.yaml`; `surface_render.py` 29/80, `render_surface` 20 → ~23; NEW `surface/surface_riders.py` (~50), `surface_rider_pick.py` (~60), `surface_rider_search.py` (~45); NEW `theory/chord_member_degrees.py` (~30); `surface_contract.py` (+ `assert_riders_are_members`) | tests 4, 10; the confirming compose (13) → Bob (G/2, Dm/4) → `d:\downloads\serenda\scarlatti_g3d\` |
-| **S7** docs and tools | section 12; `tools/probe_notes_moved.py` (opt-out) additions | docs | test 14; `validate.py`; lawcheck |
+| **S7** docs and tools | section 12; `tools/research/probe_notes_moved.py` (opt-out) additions | docs | test 14; `validate.py`; lawcheck |
 
 **S8**, optional and to be ruled at the clean state: the scorer reads lines plus sonority. It moves
 the capriccio and duetto score lines.

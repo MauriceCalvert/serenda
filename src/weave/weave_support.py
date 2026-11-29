@@ -10,7 +10,7 @@ body bars): the inner voice is the silent support in **81-89%** of the two-attac
 **47.5%** in Bach.
 
 The corpus already held the answer and no module read it. `data/mined/sinfonias/weave_grammar.yaml`
-(`tools/mine_sinfonia_weave.py`, the 15 keyboard Sinfonias) carries `support_role_identity` -- of
+(`tools/research/mine_sinfonia_weave.py`, the 15 keyboard Sinfonias) carries `support_role_identity` -- of
 the quarter-beats where exactly two voices attack, which role is the non-attacking one:
 
     treble 30.1   inner 47.5   bass 22.4
@@ -103,7 +103,7 @@ def load_support_shares(path: Path = GRAMMAR_PATH) -> SupportShares:
     in code). Cached on the path: the file is immutable corpus output and the search reads it once
     per candidate."""
     assert path.is_file(), (
-        f"no mined weave grammar at {path}; regenerate it with tools/mine_sinfonia_weave.py "
+        f"no mined weave grammar at {path}; regenerate it with tools/research/mine_sinfonia_weave.py "
         f"--db corpus/canonical.db --write (main checkout only)")
     raw: object = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
     assert isinstance(raw, dict), f"{path}: the mined grammar must be a mapping"
@@ -119,11 +119,11 @@ def load_support_shares(path: Path = GRAMMAR_PATH) -> SupportShares:
 
 @lru_cache(maxsize=None)
 def load_support_shares_4v(path: Path = GRAMMAR_4V_PATH) -> SupportShares:
-    """The mined 4-part support-PAIR shares (`tools/mine_weave_support_4v.py` over `trusted4`): of the quarter
+    """The mined 4-part support-PAIR shares (`tools/research/mine_weave_support_4v.py` over `trusted4`): of the quarter
     beats where exactly two of four lines attack, which pair holds, keyed `<role>+<role>` over `TESSITURA_ROLES_4`.
     Cached on the path, as `load_support_shares`."""
     assert path.is_file(), (
-        f"no mined 4-part support grammar at {path}; regenerate it with tools/mine_weave_support_4v.py "
+        f"no mined 4-part support grammar at {path}; regenerate it with tools/research/mine_weave_support_4v.py "
         f"--db corpus/canonical.db (main checkout's corpus)")
     raw: object = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
     assert isinstance(raw, dict) and raw.get("roles") == list(TESSITURA_ROLES_4), (

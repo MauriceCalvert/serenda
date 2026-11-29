@@ -1,6 +1,6 @@
 """Hand-rolled YAML rendering of the mined prelude-journey vocabulary (S10.2 -- never yaml.dump).
 
-Split out of tools/mine_prelude_journey.py (M008): the CLI reads + aggregates, this renders. `render`
+Split out of tools/research/mine_prelude_journey.py (M008): the CLI reads + aggregates, this renders. `render`
 takes the already-aggregated result so it stays pure and small; the three section helpers keep each
 under the statement cap.
 """
@@ -33,7 +33,7 @@ def _render_head(*, result: dict, agg: dict, stamp: dict) -> list[str]:
         f"# data/mined/{result['slice_name']}/{_OUT_NAME}",
         "# The HARMONIC JOURNEY vocabulary of the Bach prelude slice, for the planned-journey",
         "# spine (docs/Tier3_Design/harmonic_journey_spine.md S6.1/S6.2). Regenerable:",
-        f"#   python tools/mine_prelude_journey.py --slice {result['slice_name']}",
+        f"#   python tools/research/mine_prelude_journey.py --slice {result['slice_name']}",
         "#",
         "# key_area tokens are HOME-RELATIVE romans (home = the FIRST key area), cased by the",
         "# area's own mode; consecutive duplicates run-length-collapsed with bars summed.",

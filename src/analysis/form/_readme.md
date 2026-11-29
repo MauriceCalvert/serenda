@@ -12,7 +12,7 @@ reconstructing them.
   survives is measurement, not judgement.
 - `break_windows.py`, `break_events.py`, `break_contract.py`, `break_grammar_report.py` — the
   prelude BREAK-GRAMMAR mine's pure core (`docs/Tier3_Design/prelude_break_plan.md` §5.2; the
-  IO shell is `tools/mine_prelude_break.py`): the 4-bar window NUMBERS the digest only renders,
+  IO shell is `tools/research/mine_prelude_break.py`): the 4-bar window NUMBERS the digest only renders,
   the five form-event classifiers (swell, migration, loosening, seam, staircase) with their crest
   window, the two-voice contract bin, the per-bar busy share with its overdispersion test, and the
   hand-rolled YAML of `data/mined/<slice>/break_grammar.yaml`. A window's currency class is
@@ -72,10 +72,10 @@ tool's IO outside it, and every population and caveat is stated in the artefact 
   row ends and an entry row begins: each voice's move from its last note into the entry, classed
   by the entry-seam law's own classifier (`counterpoint.entry_seam_law.join_move`), and the pairs
   attacking together at the join judged for parallel perfects (the IO shell is
-  `tools/mine_entry_seam.py`; fingerprints W1 S4.7c).
+  `tools/research/mine_entry_seam.py`; fingerprints W1 S4.7c).
 - `panel_layout.py` — where Bach puts a development's sequences against its HELD key areas
   (fingerprints W1's layout settle, LS1 facts 1-3; the IO shell is
-  `tools/mine_panel_layout.py`). A held arrival is the onset of a `MODULATE_MIN_BARS`+ area
+  `tools/research/mine_panel_layout.py`). A held arrival is the onset of a `MODULATE_MIN_BARS`+ area
   in a new key, so a one-bar `tKeyArea` row is never one; the held areas partition the
   movement, and the interior ones are all but the first and the last. A floor-3 run starting
   in the opening home area is a TRANSITION (it ends on the bar before the first arrival or

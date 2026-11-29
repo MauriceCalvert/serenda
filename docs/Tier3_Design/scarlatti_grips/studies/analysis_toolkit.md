@@ -8,7 +8,7 @@ the same day. Line numbers drift: re-check before citing.
 ## 0. Running a study
 
 - **Where the database is.** `D:/projects/serenda/corpus/scarlatti.db`. A worktree's own `corpus/` does **not** hold
-  it; tools defaulting to `_REPO/corpus/scarlatti.db` (e.g. `tools/mine_keyboard_texture.py:156`) need `--db`.
+  it; tools defaulting to `_REPO/corpus/scarlatti.db` (e.g. `tools/research/mine_keyboard_texture.py:156`) need `--db`.
 - **Opening it.** Read-only, as every existing study does: `sqlite3.connect("file:<path>?mode=ro", uri=True)`.
 - **Interpreter.** `.venv\Scripts\python.exe` (editable install: `import analysis...`, `corpus...`, `common...` work
   without `PYTHONPATH`; `pyproject.toml:1-15`).
@@ -17,7 +17,7 @@ the same day. Line numbers drift: re-check before citing.
 - **Package rules.** `src/analysis/` is library-only (`src/analysis/_readme.md`); entry points belong in `tools/`.
 - **Stale-layer gate.** `analysis.io.corpus_provenance.require_current_interpret`
   (`src/analysis/io/corpus_provenance.py:70`) refuses a Tier-2 layer older than the code (current stamp
-  `interpret 3.2.0`). `tools/mine_binary_plan.py` notes it does not apply to `tScoreChord` (given facts).
+  `interpret 3.2.0`). `tools/research/mine_binary_plan.py` notes it does not apply to `tScoreChord` (given facts).
 
 ## 1. The database
 
@@ -41,7 +41,7 @@ the same day. Line numbers drift: re-check before citing.
   all `overlap_truncated`.
 - **Hygiene.** `tNoteJunk` is empty (readers still left-join it). 215 notes have `release_tick <= onset_tick`: exactly
   the same-pitch duplicates at one onset on one staff; readers drop them with `release_tick > onset_tick`
-  (`tools/mine_keyboard_texture.py:83`). No ornaments or grace notes (dropped at load).
+  (`tools/research/mine_keyboard_texture.py:83`). No ornaments or grace notes (dropped at load).
 
 ### 1.2 Expert DCML facts (given at load, not derived; hand-verified by the annotators)
 
@@ -94,7 +94,7 @@ Schema `src/corpus/tools/canonical/decorate_schema.py:58-110`.
 
 ## 2. Readers
 
-### 2.1 Keyboard texture readers (Scarlatti-specific; private helpers) -- `tools/mine_keyboard_texture.py`
+### 2.1 Keyboard texture readers (Scarlatti-specific; private helpers) -- `tools/research/mine_keyboard_texture.py`
 
 | Function | Returns / caveats |
 |---|---|
@@ -148,11 +148,11 @@ No shared library reader; each tool inlines its SQL.
 
 - `src/analysis/form/tier2_report.py`: `report(conn, movement) -> str` (:140) renders key-area path, cadences,
   sections, themes and class; SQL constants :40-57.
-- `tools/nvoice_chord_window.py`: `chord_windows(conn, db_path, movement_id) -> tuple[ChordWindow, ...]` (:50,
+- `tools/research/nvoice_chord_window.py`: `chord_windows(conn, db_path, movement_id) -> tuple[ChordWindow, ...]` (:50,
   `tHarmony` spans, staleness gate); `chord_at(windows, t)` (:80); `chord_member_pcs(root_pc, quality) -> {role: pc}`
   (:64); `chord_degree(window, pc) -> str` (:74); `is_seventh` (:55), `seventh_pc` (:59). Imports the tools-level
   `nvoice_settings`.
-- `tools/mine_binary_plan.py:_rows` reads `tScoreMeasure` and `tScoreChord`.
+- `tools/research/mine_binary_plan.py:_rows` reads `tScoreMeasure` and `tScoreChord`.
 
 ## 3. DCML label handling
 
@@ -189,7 +189,7 @@ No shared library reader; each tool inlines its SQL.
 - **`analysis.keyboard_grips_chain`**: `rate` (:32), `chord_using` (:37), `chain` (:42), `passages` (:47), `longest`
   (:58), `restrikes` (:63), `passage_class` (:70), `row` (:76).
 - **`analysis.keyboard_grips_table`**: `grip_table(movements, *, grid, shortest)` (:98), `assert_covers` (:107).
-- **Other simultaneity code.** `tools/grip_scan.py`: `groups_of(notes)` (:60), `census(root)` (:94), `scan_piece`
+- **Other simultaneity code.** `tools/research/grip_scan.py`: `groups_of(notes)` (:60), `census(root)` (:94), `scan_piece`
   (:131) -- reads composed `.note` files, not the DB. `analysis.harmony.beat_verticals.verticals(*, upper, lower,
   grid) -> tuple[BeatVertical, ...]` (:74): two voices sampled on the beat, one pitch each. `tSlice`, `tVertical`
   (S1.5) work across both staves, not within one.
@@ -208,11 +208,11 @@ No shared library reader; each tool inlines its SQL.
   `Recall(kind, bar_a, bar_b, shifts)` (:37), `bar_streams` (:44), `signature` (:53); bars under `MIN_NOTES = 4` not
   matched; input `corpus_reader.Row`s (from `canonical_reader.load_movement`).
 - **Sequences.** `analysis.device.detect_seq_runs.sequence_runs(piece: DecoratedPiece, body, *, min_bars)` (:64):
-  root-step runs on the legacy decorated-text `DecoratedPiece`, not the DB; `tools/mine_sequence_spans.py:42` wraps
+  root-step runs on the legacy decorated-text `DecoratedPiece`, not the DB; `tools/research/mine_sequence_spans.py:42` wraps
   it. `tSequenceCand` (S1.5) is melodic and sparse.
 - **Themes.** `tTheme` (heuristic); `corpus.tools.canonical.interpret_theme`: `head_ivs` (:46), `restatements` (:69),
   `_match` (:89).
-- **Point-set pattern discovery.** `tools/toccata_siatec.py`: SIA -> SIATEC -> the Forth & Wiggins (2009) weighted
+- **Point-set pattern discovery.** `tools/research/toccata_siatec.py`: SIA -> SIATEC -> the Forth & Wiggins (2009) weighted
   cover over (onset, diatonic or semitone pitch) points of **all notes** (no voices); built for the toccata fugues on
   `canonical.db` (the same schema). Vendored: `src/vendor/barok/diatonic/analysis/siatec.py` (`SIATEC` :31),
   `sequitur.py` (`Sequitur` :30), `vocabulary.py`, `extractor.py`.
@@ -221,14 +221,14 @@ No shared library reader; each tool inlines its SQL.
 
 ### 6.1 Statistics helpers
 
-- **`tools/texture_grammar_stats.py`** (pure): `quantiles` (:60), `share` (:79); exact tests `binomial_upper` (:90),
+- **`tools/research/texture_grammar_stats.py`** (pure): `quantiles` (:60), `share` (:79); exact tests `binomial_upper` (:90),
   `binomial_lower` (:96), `fisher_greater(hits_a, n_a, hits_b, n_b)` (:102); `overdispersion(rows)` (:114, chi2/df
   across per-piece counts); the 2-SE **backoff rule** for conditional categorical tables: `differs` (:169), `backoff`
   (:203), `backoff_table(counts, variables, ...)` (:242), `backoff_record` (:226) -- the existing tool for
   P(outcome | context), dropping unsupported conditioning variables.
-- **`tools/mine_companion_profile.py`**: `wilson(hits, n) -> (lo, hi)` (:279); `jackknife_se(per_piece)` (:287),
+- **`tools/research/mine_companion_profile.py`**: `wilson(hits, n) -> (lo, hi)` (:279); `jackknife_se(per_piece)` (:287),
   leave-one-movement-out SE of a pooled rate.
-- **`tools/mine_quote_class.py`**: `fisher_greater` (:435), a second copy.
+- **`tools/research/mine_quote_class.py`**: `fisher_greater` (:435), a second copy.
 - **`src/analysis/series_null.py`**: `z_against(xs, *, statistic, null, rng)` (:84; permutation-null z,
   `TRIALS = 400`, `SEED = 20260801`); `has_trajectory` (:102); `full_shuffle` (:67); `diff_shuffle` (:74).
 - **`src/analysis/gesture/gesture_stats.py`**: `permutation_p` (:51), `loo_accuracy` (:41), `zscore` (:19).

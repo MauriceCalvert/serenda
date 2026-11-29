@@ -2,7 +2,7 @@
 
 Reads the `prelude_journey.yaml` it is handed -- live, `data/mined/<schedule_type>/prelude_journey.yaml`
 through `device_schedule_spine`, i.e. `motion_preludes/` for the prelude (emitted by
-tools/mine_prelude_journey.py) -- into a validated `JourneyVocabulary` the itinerary/bar-budget planner draws from. Defensive:
+tools/research/mine_prelude_journey.py) -- into a validated `JourneyVocabulary` the itinerary/bar-budget planner draws from. Defensive:
 external YAML is assumed faulty -- every field is checked and anything untrusted throws with a
 message that names the fix (house idiom, cf. the cadence-policy loader).
 
@@ -58,7 +58,7 @@ class JourneyVocabulary:
 def load_journey_vocabulary(path: Path) -> JourneyVocabulary:
     """Parse and validate the mined vocabulary. Throws on any structural fault."""
     assert path.exists(), (
-        f"journey vocabulary not found: {path} -- run tools/mine_prelude_journey.py --slice preludes"
+        f"journey vocabulary not found: {path} -- run tools/research/mine_prelude_journey.py --slice preludes"
     )
     data: object = read_yaml(path)
     assert isinstance(data, dict), f"{path}: top level must be a mapping"
@@ -137,7 +137,7 @@ def _load_applied_share(*, data: dict, path: Path) -> float:
     """`arrival_approach.applied.share`, checked against its own counts."""
     block: object = data.get("arrival_approach")
     assert isinstance(block, dict), (
-        f"{path}: arrival_approach missing -- re-mine with tools/mine_prelude_journey.py (harmonic_journey_spine.md S9)")
+        f"{path}: arrival_approach missing -- re-mine with tools/research/mine_prelude_journey.py (harmonic_journey_spine.md S9)")
     arrivals: object = block.get("arrivals")
     applied: object = block.get("applied")
     assert isinstance(arrivals, int) and arrivals >= 1 and isinstance(applied, dict), (

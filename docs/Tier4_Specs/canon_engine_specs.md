@@ -594,7 +594,7 @@ contradicts. The seven engine genres therefore drop `ground:` entirely.
 - `common/constants.py` — `CANON_SOLVER_DEFAULTS`, the enigma candidate grid bounds, the window
   lookback (cross-module constants; nothing inline).
 - `data/mined/_corpus/canon_rhythm.yaml` — the canon RHYTHM grammar (§24), read live by
-  `counterpoint/gesture_rhythm_table.py`. Regenerable: `python tools/mine_canon_rhythm.py`.
+  `counterpoint/gesture_rhythm_table.py`. Regenerable: `python tools/research/mine_canon_rhythm.py`.
 - The seven engine genre files declare `intricacy: solo` and `subject_rhythm_source: canon`, and
   declare NO `ground:`; each preset they use declares `harmonic_grid: inferred` and
   `inferred_unit: beat`. `data/genres/canon.yaml` and `data/canon/presets/octave_below.yaml` are
@@ -707,7 +707,7 @@ consonant and a second dissonant; a voice too short to carry an interval refuses
 
 ### 24.2 The mine → `data/mined/_corpus/canon_rhythm.yaml`
 
-`tools/mine_canon_rhythm.py` (the argv shell, A010) over
+`tools/research/mine_canon_rhythm.py` (the argv shell, A010) over
 `analysis/device/extract_canon_rhythm{,_table,_io,_emit}.py` and `canon_rhythm_types.py`.
 Population: `SELECT ID FROM vMovement WHERE genre = 'canon' AND actuators IN (2, 3) ORDER BY ID`
 (23 movements as at 2026-09-05) — `genre` here is the CORPUS's own column, a different namespace

@@ -1544,7 +1544,7 @@ row §3.4 already holds and R-8 already rules mined; it would replace the inferr
 `canon_admit` then accepts **92 of 92** (that gate is vacuous at every shipped preset — #0363), and
 the first survivor wins. The engine was picking blind from a pool it had never ranked.
 
-**The corpus first.** `tools/mine_canon_register.py` measures the canon movements of `canonical.db`
+**The corpus first.** `tools/research/mine_canon_register.py` measures the canon movements of `canonical.db`
 with 2 or 3 actuators, **detecting** the canonic pair from the notes — a strict time lag between two
 actuators, scored symmetrically over both voices' onsets — never assuming it from an actuator
 ordinal. 19 of 23 detect; the movement titles are the independent check and every detection agrees

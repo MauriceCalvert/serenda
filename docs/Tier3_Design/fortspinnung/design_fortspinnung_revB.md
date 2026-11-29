@@ -99,7 +99,7 @@ carrier (~90% of invention reps vs Bach 17-20%), is the "harmony filled in, not 
 | bass | the drawn Bach bass model + seesaw tier (spun); `leapbass_*` rhythm only; `canon_bass_plan.mixed_grid` (statement units then free runs -- replace its parity switch with laps-then-shrink) | ADAPT / PORT |
 | breath | `phrase_breath_*` placement rule (30 s of motion, then the first suitable phrase end; comma; clausula) -- tied to spun runner windows; the wind breaths at woven joints were STOPPED (Bob refused attempt 2) | PORT the rule |
 | memory | the weave's novelty set (new coordinate kind); FragenProvider signatures; the deleted derivation ledger's pool idea (`a230511ce^`; "the ledger is not what the music plays") | TAKE / PORT |
-| measuring Bach (step 2) | `analysis/device/spin_parse` (validated on 15 inventions + 6 WTC fugues; needs a frag section), `detect_seq_runs`, `tools/mine_episode_material.py`, `mine_sequence_trio.py`; mined facts `sequence_trio_3v`, `texture_3v/secondary_roles`, `weave_support_4v`, `inventions/episode_material` | PORT as miners |
+| measuring Bach (step 2) | `analysis/device/spin_parse` (validated on 15 inventions + 6 WTC fugues; needs a frag section), `detect_seq_runs`, `tools/research/mine_episode_material.py`, `mine_sequence_trio.py`; mined facts `sequence_trio_3v`, `texture_3v/secondary_roles`, `weave_support_4v`, `inventions/episode_material` | PORT as miners |
 
 **Constraints the design must honour (audit):**
 - At 3 parts (sinfonia, trio_sonata, organ_trio) unprepared dissonance, masked resolution and an exposed 2nd over a

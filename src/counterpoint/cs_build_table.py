@@ -38,7 +38,7 @@ TURNS: tuple[str, ...] = ("continue", "turn")
 NOTE_MOVES: tuple[str, ...] = ("repeat", "step", "leap")
 # A leap's size in diatonic steps: a third (2) to an octave (7).
 LEAP_STEPS: tuple[int, ...] = (2, 3, 4, 5, 6, 7)
-_REGENERATE: str = ("regenerate it with `python tools/mine_countersubject_figures.py --db <main checkout>/corpus/"
+_REGENERATE: str = ("regenerate it with `python tools/research/mine_countersubject_figures.py --db <main checkout>/corpus/"
                     "canonical.db` (the corpus is gitignored and lives in the main checkout only)")
 
 

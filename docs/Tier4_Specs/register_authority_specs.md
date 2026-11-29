@@ -136,9 +136,9 @@ Binding on every stage session. Violations are stage-gate failures.
 
 ### 3.1 Protocol (design §8 governance — binding)
 
-- Tool: `tools/mine_register_frame.py` (CLI; A010). May import `analysis.io.*`; nothing in
+- Tool: `tools/research/mine_register_frame.py` (CLI; A010). May import `analysis.io.*`; nothing in
   `src/` imports it. Instrument functions live in the tool's siblings
-  `tools/mine_register_m1.py` … `_m5.py` (top-of-file `# lawcheck: M008 analysis tool`).
+  `tools/research/mine_register_m1.py` … `_m5.py` (top-of-file `# lawcheck: M008 analysis tool`).
 - **Pre-registration**: before running, append to `planner_authority_measurements.md` a §11
   header per instrument: population, unit, cell, test-matched-to-cell. The adversarial pass
   (three independent reviewers over instruments AND tables) gates FILING; the measured-once
@@ -753,7 +753,7 @@ apex_h_log_slope: <float>      # OLS slope of apex_h ~ ln(bars) over the mine po
 # core's K8 (a movement's metre, runner-state bars and homes, phi; a row's bar_median_home and reach; the `outer`
 # gap; the `floors` table) were split out then, values unchanged, into the staged
 # `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml` (`schema: frame_ranks`), which production never
-# reads (the kept census tools read it through `tools/register_frame_ranks_load.py`; nvoice_parts.md S10.6 items
+# reads (the kept census tools read it through `tools/research/register_frame_ranks_load.py`; nvoice_parts.md S10.6 items
 # 77-78); here they are refused as unknown keys. The draw still refuses a 3-row artefact: its middle row is KB3's.
 # A file still carrying `ranks:` is refused by name. History: S1.0 C9 (prelude_voices.md) keyed the rows by RANK
 # (`schema: ranks`, `ranks: [top, bass]`, formerly `voices: {upper, lower}`); K7 re-keyed them by name (top ->
@@ -835,7 +835,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/register/support_seat.py` | `support_target`, `planned_runner_root` (the line plan's planned runner seat, shift included), `planned_support_seat` / `planned_support_seat_at` (`pair_seats` / `pair_seats_at` until the parts core's M1, whose figure half died: `figure_memory.md` S3.4), `figure_seat`, `support_octave`: the spun seats the planner's fills and the register plan share (S1.0 C10) | seat tests |
 | `src/register/chord_window.py` | `bar_windows`, `ChordWindow`: the sub-bar chord window (S1.0 C10) | window tests |
 | `src/planner/register_driver_step.py` | `run_register_plan` — the §4.8 production caller (its script READ by the lane door and the close handover since prelude_voices S1.0 C14/C17) + canon §4.7 (32) — **doc-drift add**; it reads the plan's frame (`FormalPlan.register_frame`, drawn in `formal_planner.plan` since prelude_voices.md S1.0 C8) | wiring test |
-| `tools/mine_register_frame.py` + `_m1.._m5` | S0 instruments | gold-sample checks in-tool |
+| `tools/research/mine_register_frame.py` + `_m1.._m5` | S0 instruments | gold-sample checks in-tool |
 | `tests/register_wiring_test.py` | per-stage production-caller gates | itself |
 
 Signature refinements over §4/§4.5 (S1, recorded per doc-drift, transcription needed them):

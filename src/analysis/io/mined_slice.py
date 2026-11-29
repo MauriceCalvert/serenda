@@ -1,7 +1,7 @@
 """A STAGED SLICE as a population: `data/mined/<slice>/provenance.json` -> movement ids.
 
 The one reader of a staged slice's movement list, extracted when a second mine needed the
-same population as the first (`tools/mine_chord_quality.py`, `tools/mine_seventh_realisation.py`
+same population as the first (`tools/research/mine_chord_quality.py`, `tools/research/mine_seventh_realisation.py`
 -- S18 and finding #0291 measure the same 96 preludes, and two answers about one table must
 not come from two spellings of "which movements").
 

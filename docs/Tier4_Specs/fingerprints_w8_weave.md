@@ -74,7 +74,7 @@ piece); the sinfonia anchors are read fresh, never re-baselined
 5. `data/mined/sinfonias/weave_grammar.yaml` has ZERO readers; the cell-length medians are copied
    into `weave_rest_pass._TARGET_BEATS` (a python table of a mined population — the index's
    "thresholds are data" clause), while `weave_dwell._REACH_SEMITONES = 12` comes from the dwell
-   miner's REPORT (#0410: "303 holds") and was NEVER written to data — `tools/mine_sinfonia_dwell.py`
+   miner's REPORT (#0410: "303 holds") and was NEVER written to data — `tools/research/mine_sinfonia_dwell.py`
    has no `--write` and the slice folder holds only `weave_grammar.yaml`; the slice is stamped
    2026-08-03 (stale) and holds none of the four measurements the finding asks for. [2026-09-22:
    "ZERO readers" no longer holds — `weave_support.py` reads it (`GRAMMAR_PATH`, `598292435`) for
@@ -120,7 +120,7 @@ strettos), `weave.weaver_tables` (`admissible`), `weave.weave_dwell`, `weave.wea
 `weave.weave_gate`, `driver_pipeline._gate_and_score`, `driver_weave`, `common.domain_harmony`
 (`HarmonicGrid`, `HarmonicSlot`), `theory.harmony_scale` (`parse_key`, `MAJOR_SCALE_ST`,
 `MINOR_SCALE_ST`, `diatonic_pos_to_midi`), `episode.render_certified_chord._slot_stated` (pattern),
-`tools/mine_sinfonia_dwell.py`.
+`tools/research/mine_sinfonia_dwell.py`.
 
 ---
 
@@ -157,12 +157,12 @@ to N actuators where it counts `all_attack_downbeats` — the share of downbeats
 voice attacks — and `held_through_barlines` — the share of bar lines with at least one voice sounding
 through; both new fields on `BeatCensus`, must-rejects on a 3-voice authored bar). Then:
 
-- `tools\mine_sinfonia_weave.py --db corpus\canonical.db --write` regenerates `weave_grammar.yaml`
+- `tools\research\mine_sinfonia_weave.py --db corpus\canonical.db --write` regenerates `weave_grammar.yaml`
   on the frozen DB (the stamp advances); the tool gains the departure read: per movement, the bars
   where the sounding pitch set leaves the home scale, the accidental's degree relative to the local
   key the T4 cadence read assigns, and the device (an applied dominant's leading tone / a minor
   leading tone / a passing chromatic) — output `key_departures` in the same file.
-- `tools\mine_sinfonia_dwell.py` gains `--write`, emitting a `dwell:` section (the octave reach that
+- `tools\research\mine_sinfonia_dwell.py` gains `--write`, emitting a `dwell:` section (the octave reach that
   "303 holds" — the exact quantity `weave_dwell` reads, with its population) into
   `data/mined/sinfonias/weave_grammar.yaml` (or a sibling file the reader names): the artefact must
   EXIST before any reader exposes the reach — a reader defaulting a missing key is the L021
@@ -272,7 +272,7 @@ def realize_line_in_grid(*, line: WeaveLine, grid: HarmonicGrid, seat_octave: in
 >
 > [2026-09-23: the gate was **BUILT, CONFIRMED AND EAR-REFUSED, then reverted** (`4e98fae2e` and the
 > commit after it; #0411; `weaver_algorithm.md` sec 2.5b). Measured first
-> (`tools/probe_station_dominant.py`): the PLAN's dominant density is inside Bach's range (minor
+> (`tools/research/probe_station_dominant.py`): the PLAN's dominant density is inside Bach's range (minor
 > stations 7/46 half-bars against his 23/159), the STATEMENT is not (leading tone attacked in 4/46
 > half-bars against his 72/218). Built as the run's LEADING TONE (not every raised pc), per RUN of
 > adjacent slots, MARCHES only; it made all 24 body runs of four sinfonias sound their leading tone

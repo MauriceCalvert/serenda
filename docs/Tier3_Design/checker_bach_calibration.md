@@ -39,7 +39,7 @@ priced as a warning it moved no note (`data/mined/_readme.md`, the 2026-10-09 re
 document's method. **The stated DEVIATION:** the measurement runs the checker's ruler CORE (`checker.part_slices`,
 `part_fusion_ruler`, `part_collision_attacks`, `part_collision_ruler`) on the parts census's own clock, not
 `check_piece`, because `check_piece` takes one metre and 34 part-map movements change metre. Its input is the
-census's (`tools/nvoice_part_kinds_calibration.py --corpus <main checkout>/corpus --bounds-from trio_3 --listed trio_sonata,obbligato`; every hit and exemption is listed for the two classes that calibrate a shipped formation, counts for the rest): every
+census's (`tools/research/nvoice_part_kinds_calibration.py --corpus <main checkout>/corpus --bounds-from trio_3 --listed trio_sonata,obbligato`; every hit and exemption is listed for the two classes that calibrate a shipped formation, counts for the rest): every
 movement of the reviewed part map the census measures, every distinct-body pair, the census `Stream` notes of all
 mapped parts as exact Fraction images, the census's bar lines, the beat per bar by `theory.metre.beat_length` on each
 bar's own metre, the bounds of the shipped `trio_3` (`fusion_max_bars` 1, `collision_max_beats` 1). The committed
@@ -189,7 +189,7 @@ These are the committed counts; the census figures are commentary. The kind repo
 the inventions, so a warning (never an error) is the tier the numbers allow.
 
 **[2026-10-01, `metric_parallels` — M3.0, the duetti and the sinfonias.]** M3.0's miner
-(`tools/mine_metric_regions.py`, `data/mined/nvoice/metric_regions/`, `output/nvoice_parts/m3/design.md` S2) reads
+(`tools/research/mine_metric_regions.py`, `data/mined/nvoice/metric_regions/`, `output/nvoice_parts/m3/design.md` S2) reads
 the class (`metric_members`) and the kind (`check_movement`) on all three imitative slices, through the same
 `movement_notes` reading, and reproduces both per work as a registered STOP: the inventions' kind is P1's 11 above
 (class 20); the **duetti** BWV 802-805 carry kind **8** (all in BWV 802, every one a barline fifth) and class 11; the

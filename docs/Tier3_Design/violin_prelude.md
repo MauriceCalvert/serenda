@@ -1088,7 +1088,7 @@ Notes on the rule:
   - `src/episode/render_certified_context.py:72` (the existing keyboard caller) passes `None`.
 - `find_loops(by_voice, metre, hard, open_strings)` passes metre and the voice's open strings to `_voice_loops`. Its callers:
   - `piece_checker_repetition.py:40`;
-  - `repetition.py:94`, where `find_loops_in_notes` passes `None`, so its 11 test calls and `tools/repetition_cli.py:37` are unchanged (the CLI docstring says it applies no P1);
+  - `repetition.py:94`, where `find_loops_in_notes` passes `None`, so its 11 test calls and `tools/research/repetition_cli.py:37` are unchanged (the CLI docstring says it applies no P1);
   - `tests/repetition_test.py:148`;
   - `tools/mine_cello_prelude_checkcal.py:603`, where `_repeat_margin_rows` gains the open strings the miner already holds at `:825`.
 
@@ -2120,7 +2120,7 @@ record). The code reads the pools and names no figure, length or piece (M010, L0
 
 ### 13.4 M0 — the passage tables
 
-`tools/mine_prelude_passages.py` writes `data/mined/prelude_passages.yaml` over the merged onsets of 1006/1 and
+`tools/research/mine_prelude_passages.py` writes `data/mined/prelude_passages.yaml` over the merged onsets of 1006/1 and
 1007-1012/1 (§6.2's atom; never `vMovementStrict`). For each prelude, the PASSAGE table of §6.2: a maximal run whose
 descriptor repeats at a constant period for at least 3 cycles, recorded as kind (fall, pedal), bars, period, the
 four-slot rank order of its figure, and its register on entry and exit. These are the tables §11.2's doors wait on
@@ -2170,7 +2170,7 @@ The operator accepted the four defaults (V2-1 to V2-4) and M0 on 2026-11-25 (*"A
 
 ### 13.9 M0 measured (2026-11-25): the two-witness rule admits almost nothing — a stop
 
-`tools/mine_prelude_passages.py` (fixtures `tests/mine_prelude_passages_test.py`) wrote
+`tools/research/mine_prelude_passages.py` (fixtures `tests/mine_prelude_passages_test.py`) wrote
 `data/mined/prelude_passages.yaml` over BWV 1006/1 and 1007-1012/1. It reuses the cello figures miner's slice and
 merged surface. A bar's FIGURE is its 16ths' ranks among its distinct pitches (V1's slot reading). A figure passage
 is three or more consecutive bars of one figure; a PIN is a pitch fixed at the same positions in every bar of the run,

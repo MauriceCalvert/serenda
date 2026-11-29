@@ -22,7 +22,7 @@ the motion. Over the vocabulary, 209 finals close a 16th body; the median of 86 
 and 135 sit above the former ceiling (1.5x the surface, 3/32) -- Bach's ordinary broadened close,
 refused. It refused all nine minor 2/4 finals, which is what crashed a minor 2/4 prelude (Em, seed
 34). Measured on `data/cadences/bach_finals.json` (`body_currency` mined by
-tools/extract_bach_finals.py) and on the drawn lines (2026-09-17: 18 of the finals the body test
+tools/research/extract_bach_finals.py) and on the drawn lines (2026-09-17: 18 of the finals the body test
 admits at a 16th surface stamp lines moving only in 8ths or slower, which `keeps_running` refuses).
 """
 from fractions import Fraction
@@ -37,7 +37,7 @@ def closes_a_matching_body(entry: dict, *, subdivision: Fraction) -> bool:
     assert "body_currency" in entry and entry["body_currency"] in (None, *CURRENCY_NAMES), (
         f"Bach final movement {entry.get('movement_id')!r} carries no measured body surface "
         f"(body_currency={entry.get('body_currency', '<absent>')!r}); the vocabulary predates the "
-        f"surface mine -- rebuild it with tools/extract_bach_finals.py")
+        f"surface mine -- rebuild it with tools/research/extract_bach_finals.py")
     return entry["body_currency"] == currency_of(float(subdivision))
 
 

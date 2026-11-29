@@ -12,7 +12,7 @@ long one, which is the thing the VPO cello it replaced could not do.
 Each file is decoded, trimmed of the silence the MP3 encoder pads it with, checked to sound
 the key its name gives it, and written as 16-bit WAV beside a `pitch.yaml` of the measured
 offsets -- a naming check, and the patch's starting tune (the patch then cancels each sample's
-pitch as the render plays it: tools/probe_patch_intonation.py). A file whose pitch does not
+pitch as the render plays it: tools/research/probe_patch_intonation.py). A file whose pitch does not
 match its name is reported and dropped, never renamed to fit: the patch built from these is only
 as honest as this step.
 
@@ -101,7 +101,7 @@ def main() -> int:
         "# The measured pitch of each Philharmonia cello sample over its body, in cents from",
         "# A440 equal temperament, written by tools/prepare_philharmonia_cello.py. Measurements,",
         "# not intentions: the patch built from these starts its intonation loop from them, then",
-        "# cancels each sample's pitch as the render plays it (tools/probe_patch_intonation.py).",
+        "# cancels each sample's pitch as the render plays it (tools/research/probe_patch_intonation.py).",
         "# Never edit by hand -- re-prepare instead.",
         *(f"{name}: {cents}" for name, cents in sorted(offsets.items())),
     ]

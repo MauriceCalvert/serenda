@@ -2,7 +2,7 @@
 
 The working set of the toccata lane beside `../toccata.md` (the design and its stage record). Every study here reads
 `canonical.db` through a tool under `tools/`, and its numbers are that tool's output. The tools read one of OUR `.note`
-files with the same eyes through `tools/note_movement.py` (`--note`, or the `ours` report of `toccata_keys` and
+files with the same eyes through `tools/research/note_movement.py` (`--note`, or the `ours` report of `toccata_keys` and
 `toccata_chords`).
 
 | file | what it is | tool |

@@ -1,7 +1,7 @@
 """The class of a move from one chord ROOT to the next -- the root-motion vocabulary of the hand grids.
 
 `docs/Tier3_Design/cello_prelude.md` S2.2 and S8.11. ONE definition, read by the cello-prelude mines
-(`tools/mine_cello_prelude_chains.py` publishes the hand chains, the period-2 runs and the link shares
+(`tools/research/mine_cello_prelude_chains.py` publishes the hand chains, the period-2 runs and the link shares
 on it; the census's downbeat links reuse it) and by the solo line's walk, which caps a run of one class
 with it. A walk that classed its moves any other way could not be judged against the mines.
 

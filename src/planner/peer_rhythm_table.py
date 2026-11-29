@@ -1,6 +1,6 @@
 """The mined peer-rhythm artefact, loaded and checked (peer_rhythm_grammar.md).
 
-`data/mined/_corpus/peer_rhythm.yaml` -- produced by `tools/mine_peer_rhythm.py` over every
+`data/mined/_corpus/peer_rhythm.yaml` -- produced by `tools/research/mine_peer_rhythm.py` over every
 two-actuator movement of canonical.db, and read from that STAGED location until an ear-audition
 promotes it into `data/grammars/device_schedule/` (the `quality_source` precedent). Two
 products the drawn peer needs, and a third measured beside them:
@@ -181,7 +181,7 @@ def _checked_curve(*, raw: object, source: str, where: str) -> tuple[float, ...]
     hand the planner a stationary population while claiming it measured trajectories."""
     assert isinstance(raw, list) and raw, (
         f"{source}: {where} curve must be a non-empty list, got {raw!r}. A row without one was "
-        f"written by a mine older than the curve -- re-run tools/mine_peer_rhythm.py")
+        f"written by a mine older than the curve -- re-run tools/research/mine_peer_rhythm.py")
     return tuple(
         _checked_float(raw=v, source=source, where=f"{where} curve[{i}]",
                        lo=0.0, hi=1.0, inclusive_lo=True)
@@ -232,7 +232,7 @@ def load_peer_rhythm_table(*, path: Path, refusals: Path) -> PeerRhythmTable:
     it cannot trust."""
     assert path.is_file(), (
         f"peer-rhythm artefact not found: {path}. Mine it with "
-        f"`python tools/mine_peer_rhythm.py` -- there is no built-in table to fall back to, "
+        f"`python tools/research/mine_peer_rhythm.py` -- there is no built-in table to fall back to, "
         f"because an authored peer rhythm is exactly what the 2026-08-14 ruling forbids")
     source: str = str(path)
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))

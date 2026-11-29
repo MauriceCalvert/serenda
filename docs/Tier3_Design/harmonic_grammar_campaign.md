@@ -3223,7 +3223,7 @@ through `draw_mode_balanced_route`'s full-or-one-shorter subset. Measured agains
 Inventions it was miscalibrated: minor's `iv` appeared in 1 of 15 movements yet the natural `bVII`
 was omitted and the relative major `III` was a seed-lottery; major missed `IV` and `iii`.
 
-**The mine.** `tools/mine_invention_journey.py` (reusing the `journey_mine` pure core:
+**The mine.** `tools/research/mine_invention_journey.py` (reusing the `journey_mine` pure core:
 `key_area_itinerary` over `tKeyArea`, per home mode) emits `data/mined/inventions/invention_journey.yaml`
 — the bars-weighted dwell per home-relative key area, split by home mode. Validated on ONE movement
 before the batch: BWV 775 (D minor) reproduces its tier-2 digest itinerary byte-for-byte, including

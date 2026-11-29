@@ -1,4 +1,4 @@
-"""Load the TWO-TUNE table (`data/mined/<slice>/two_tunes.yaml`, `tools/mine_two_tunes.py`; scarlatti_two_tunes.md
+"""Load the TWO-TUNE table (`data/mined/<slice>/two_tunes.yaml`, `tools/research/mine_two_tunes.py`; scarlatti_two_tunes.md
 S5.1): the 3/8 sonatas' bars, their qualifying topics and the bars those sound in (the rates a piece reaches), the sample of a topic's statements
 (1: one run; 2+: a figure restated) and of the shifts between statements (signed scale steps), an unrestated topic's
 length (bars), and per plan rule the measured rows (upper_first, fixed_upper, cell, move, degree, count). Absolutely
@@ -75,6 +75,6 @@ def load_two_tunes(*, slice_name: str) -> TwoTuneTable:
     assert slice_name and not any(c in slice_name for c in "/\\") and slice_name not in (".", ".."), (
         f"the two-tune table must name one slice folder under data/mined, got {slice_name!r}; fix the genre file")
     path = MINED_DIR / slice_name / TWO_TUNES_FILE
-    assert path.exists(), (f"no two-tune table at {path}; mine it: .venv\\Scripts\\python.exe tools\\mine_two_tunes.py "
+    assert path.exists(), (f"no two-tune table at {path}; mine it: .venv\\Scripts\\python.exe tools\\research\\mine_two_tunes.py "
                            f"--db <main checkout>\\corpus\\scarlatti.db")
     return parse_two_tunes(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), source=str(path))

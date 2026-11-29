@@ -1,5 +1,5 @@
 """Loader for a class's PROMOTED part homes, `data/mined/nvoice/part_homes/<class>.yaml` (docs/Tier3_Design/
-nvoice_parts.md S3.1; stage O, output/nvoice_parts/o/design.md S3-S4), written by `tools/promote_part_homes.py`.
+nvoice_parts.md S3.1; stage O, output/nvoice_parts/o/design.md S3-S4), written by `tools/research/promote_part_homes.py`.
 
 Per movement of the class's strict scope: each part's home and compass POSITION, every pair's |home gap| (`a~b`, in
 the class's part order), the lengths of its tenure turns, its hand-off count and each palette mark's incidence. Read
@@ -99,5 +99,5 @@ def load_part_homes(cls: str) -> PartHomesArtefact:
     assert cls not in _NOT_NAMES and "/" not in cls and "\\" not in cls, f"part homes: {cls!r} is not a class name"
     path = PART_HOMES_DIR / f"{cls}.yaml"
     assert path.is_file(), (
-        f"no promoted part homes for class {cls!r} at {path}: run tools/promote_part_homes.py {cls} (S3.1)")
+        f"no promoted part homes for class {cls!r} at {path}: run tools/research/promote_part_homes.py {cls} (S3.1)")
     return parse_part_homes(text=path.read_text(encoding="utf-8"), cls=cls, source=str(path))

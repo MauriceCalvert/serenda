@@ -20,7 +20,7 @@ register_wiring_test's read of the call site.
 The render's half (runner alone, nothing in a T voice) is spun_runner_alone_test's and span_render_loop_test's;
 the planner's START-bar key and the type's refusals are texture_plan_test's and span_texture_test's; the walk span
 builder's tacet node is register_tacet_span_test's; the census re-walks the tiling as its own independent
-cross-check (tools/plan_census_solo).
+cross-check (tools/research/plan_census_solo).
 """
 import functools
 

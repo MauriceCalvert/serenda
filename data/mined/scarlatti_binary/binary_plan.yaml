@@ -1,5 +1,5 @@
 # The binary plan: the key journey inside two repeated halves, measured from expert local keys.
-# Written by tools/mine_binary_plan.py (scarlatti_genre.md S2.6); never hand-edited. Read by
+# Written by tools/research/mine_binary_plan.py (scarlatti_genre.md S2.6); never hand-edited. Read by
 # planner/binary_plan_load. Fractions: first_half of the piece, settle of the first half, regain of the second.
 corpus_stamp:
   schema: canonical

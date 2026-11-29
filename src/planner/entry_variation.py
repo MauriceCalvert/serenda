@@ -21,7 +21,7 @@ its complex screen, in that order, before the plain complex (`weaver_station`). 
 whole.
 
 The COUNTERSUBJECTS are a per-piece policy (S4c item 3; fragments S6.3 rule 3, measured by
-`tools/toccata_countersubject.py`): LOCKED, at the mined odds (`countersubject_locked`, 4 of the nine fugues), varies
+`tools/research/toccata_countersubject.py`): LOCKED, at the mined odds (`countersubject_locked`, 4 of the nine fugues), varies
 them as above; NOT KEPT never states them whole at a middle statement and redraws EVERY interval (`fresh`: fresh
 intervals on their rhythm, the closest the weave's held onsets allow to Bach's free running companions).
 

@@ -119,7 +119,7 @@ def load_close_shape(*, path: Path = CLOSE_SHAPE_PATH) -> CloseShape:
         return _CACHE[key]
     assert path.is_file(), (
         f"close shape not found: {path}. Regenerate with "
-        f"`python tools/mine_close_shape.py`")
+        f"`python tools/research/mine_close_shape.py`")
     _CACHE[key] = parse_close_shape(data=yaml.safe_load(path.read_text(encoding="utf-8")),
                                     source=str(path))
     return _CACHE[key]

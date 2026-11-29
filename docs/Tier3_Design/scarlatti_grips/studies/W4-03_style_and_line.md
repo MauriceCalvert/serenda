@@ -4,8 +4,8 @@
 
 2026-10-10. After W4-02 (chord placement), two questions: which of our pieces' faults are real and how big (a STYLE
 SCORECARD measuring Scarlatti and our pieces by one definition), and -- the scorecard's biggest gap -- what shapes
-Scarlatti's LINE (leaps, range, climax). Tools: `tools/scarlatti_style_scorecard.py` (library
-`src/analysis/style/style_metrics.py`), `tools/scarlatti_line_shape.py`, and `tools/scarlatti_chord_context.py` /
+Scarlatti's LINE (leaps, range, climax). Tools: `tools/research/scarlatti_style_scorecard.py` (library
+`src/analysis/style/style_metrics.py`), `tools/research/scarlatti_line_shape.py`, and `tools/research/scarlatti_chord_context.py` /
 `scarlatti_chord_predict.py` with `--outcome leap`. Not yet independently verified (W4-02's convention).
 
 **VERDICT:**
@@ -79,7 +79,7 @@ with the phrase's length. Our pieces' too-stepwise, late-peaking line is the sco
 
 ===== headline_claims
 [
- {"claim": "Our scarlatti lines leap too rarely", "value": "leaps (> 4 st) 15.3% of steps (P10-P90 13.0-19.7%, 14 pieces) against Scarlatti 3/8 24.4% (18.5-42.3%, 23 sonatas)", "how_measured": "tools/scarlatti_style_scorecard.py: upper line = top note per upper-staff onset"},
- {"claim": "Scarlatti's phrases peak early and fall to the cadence", "value": "55.8% of 993 expert phrases peak in their first third; median peak position 0.26; peak 3 bars before the phrase's cadence (median)", "how_measured": "tools/scarlatti_line_shape.py: tScoreMark phrase marks; peak = first occurrence of the phrase's highest upper-line pitch"},
+ {"claim": "Our scarlatti lines leap too rarely", "value": "leaps (> 4 st) 15.3% of steps (P10-P90 13.0-19.7%, 14 pieces) against Scarlatti 3/8 24.4% (18.5-42.3%, 23 sonatas)", "how_measured": "tools/research/scarlatti_style_scorecard.py: upper line = top note per upper-staff onset"},
+ {"claim": "Scarlatti's phrases peak early and fall to the cadence", "value": "55.8% of 993 expert phrases peak in their first third; median peak position 0.26; peak 3 bars before the phrase's cadence (median)", "how_measured": "tools/research/scarlatti_line_shape.py: tScoreMark phrase marks; peak = first occurrence of the phrase's highest upper-line pitch"},
  {"claim": "Scarlatti leaps between chord tones, above all on dominant sevenths, and reaches non-chord tones by step", "value": "held-out leap rate on a non-chord line note 0-13% vs base 22-24%; on arpeggiated V7 / applied dominants 54-74%; AUC 0.78 held out", "how_measured": "scarlatti_chord_context.py / scarlatti_chord_predict.py --outcome leap"}
 ]

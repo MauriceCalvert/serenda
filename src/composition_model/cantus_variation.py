@@ -65,7 +65,7 @@ class CantusVariationModel(ImitativeModel):
             f"genre {brief.genre!r} sets a GIVEN tune: name it with `tune: <name>` (its .mid, with its key "
             f"signature, in data/counterpoint/imported/_sources/), or pin an imported row with "
             f"`subject_library: imported` and "
-            f"`subject_stem: import_<name>_...` (tools/dcp_subject_import.py imports one)")
+            f"`subject_stem: import_<name>_...` (tools/dcp/dcp_subject_import.py imports one)")
         return super().generate_pair(brief=brief, tracer=tracer, subject_source=subject_source)
 
     def plan_spine(self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, body_bars: int,

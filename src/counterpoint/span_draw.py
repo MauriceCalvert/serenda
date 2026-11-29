@@ -5,7 +5,7 @@
 
 The span of a line is its diatonic compass over the statement, `max(pitch level) - min(pitch level)`.
 Measured over the imitative expositions of the inventions, sinfonias and WTC fugues
-(`tools/mine_countersubject_span.py` -> `data/mined/_corpus/countersubject_span.yaml`, its
+(`tools/research/mine_countersubject_span.py` -> `data/mined/_corpus/countersubject_span.yaml`, its
 `span_draw` section: one `[notes, span]` pair per countersubject line, grouped in classes by subject
 length), a countersubject spans at most the widest line of its length class, and most span far less.
 Two readers take it:
@@ -41,7 +41,7 @@ SPAN_TABLE_PATH: Path = MINED_DIR / "_corpus" / "countersubject_span.yaml"
 _SECTION: str = "span_draw"
 # The note-count groups a class is split into by rank: sparse, middling, busy.
 _TERCILES: int = 3
-_REGENERATE: str = ("regenerate it with `python tools/mine_countersubject_span.py --db <main checkout>/corpus/"
+_REGENERATE: str = ("regenerate it with `python tools/research/mine_countersubject_span.py --db <main checkout>/corpus/"
                     "canonical.db` (the corpus is gitignored and lives in the main checkout only)")
 
 

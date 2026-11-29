@@ -222,7 +222,7 @@ def check_loader_rejects_a_row_list_outside_the_gate(tmp_path, monkeypatch, rows
     """The row gate (nvoice_parts.md S10.6 item 70): 2 or 3 distinct lowercase names. The ORDER is data -- no
     ordering is refused (see the next check). The names a runner state or the outer gap spells (`none`, `multi`,
     `outer`) left this gate with those fields at the parts core's K8: the staged reader refuses them
-    (tools/register_frame_ranks_load_test.py)."""
+    (tools/research/register_frame_ranks_load_test.py)."""
     _dump(tmp_path, monkeypatch, _valid(rows=rows))
     with pytest.raises(AssertionError, match=match):
         load_register_frame(slice_name="s")
@@ -294,7 +294,7 @@ def check_the_promoted_three_row_artefact_loads_with_its_imputations_named() -> 
     """One `schema: rows` loader at every N (RQ14): the promoted 3-row artefact (S2.2) loads by its slice, its
     seam bounds per row, every entry a catalogue triple, and each `opening`/`gather` null imputed to 0.0 AND named
     in `imputed` -- the fact its retired S0 reader kept as a None, read here off the raw file. Since the parts core's
-    K8 it carries the row schema only (its rank fields are staged, tools/register_frame_ranks_load_test.py)."""
+    K8 it carries the row schema only (its rank fields are staged, tools/research/register_frame_ranks_load_test.py)."""
     art = load_register_frame(slice_name=_THREE_ROW_SLICE)
     raw = _three_row()
     assert art.rows == tuple(raw["rows"]) == ("upper", "middle", "lower") and art.seam_bounds == {}
@@ -309,7 +309,7 @@ def check_the_promoted_three_row_artefact_loads_with_its_imputations_named() -> 
             assert all(getattr(params, k) == 0.0 for k in params.imputed)
 
 
-# ---- the row schema at three rows: the checks of the retired S0 reader (tools/register_frame_ranks_load.py,
+# ---- the row schema at three rows: the checks of the retired S0 reader (tools/research/register_frame_ranks_load.py,
 # retired at S2.2), each held against the production loader -- the row schema's own since the parts core's K8, which
 # moved the rank fields' checks to the staged reader of that name. Built as parsed YAML: no file, no corpus.
 

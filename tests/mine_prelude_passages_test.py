@@ -1,4 +1,4 @@
-"""The M0 passage miner's predicates (`tools/mine_prelude_passages.py`, violin_prelude.md S13.4).
+"""The M0 passage miner's predicates (`tools/research/mine_prelude_passages.py`, violin_prelude.md S13.4).
 
 Pure: synthetic bars, no corpus. Each predicate ships what it must accept and what it must reject. The pin
 fixture is BWV 1006/1 bars 18-21 as the corpus sounds them (the open E5 on the second 16th of every beat

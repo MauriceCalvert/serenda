@@ -7,7 +7,7 @@ descending step (-1) or third (-2) are `D.sequence.down`; their inverses are
 The SEARCH is `detect_seq_runs.sequence_runs`, which keeps each run whole and takes its
 floor as a parameter; this module holds the DETECT pass's floor and the flat bar list the
 discovery schema wants, so one walk serves both the pass and the measurement that looks
-below the floor (`tools/mine_sequence_spans.py`, campaign item 5).
+below the floor (`tools/research/mine_sequence_spans.py`, campaign item 5).
 """
 from __future__ import annotations
 

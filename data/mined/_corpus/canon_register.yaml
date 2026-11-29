@@ -1,4 +1,4 @@
-# Canon REGISTER bands, mined by tools/mine_canon_register.py over the canon movements of
+# Canon REGISTER bands, mined by tools/research/mine_canon_register.py over the canon movements of
 # the canonical corpus (2 or 3 actuators). The canonic pair is DETECTED from the notes --
 # a strict time lag between two actuators -- never assumed from actuator ordinal, and the
 # movement title is the CHECK on that detection, never its source.
@@ -17,7 +17,7 @@
 #
 # `leader_pace` is the leader's median interval between attacks, in whole notes, over its
 # whole line. The band is the interquartile range: Bach's typical canon leader.
-# Regenerable: python tools/mine_canon_register.py
+# Regenerable: python tools/research/mine_canon_register.py
 meta:
   corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.1.0@2026-11-22T14:24:40", "inputs@1.1.0@2026-11-22T14:24:40", "load@2.4.0@2026-11-22T14:24:40", "pin@2.2.0@2026-11-22T14:24:40", "quantise@2.0.0@2026-11-22T14:24:40", "select@2.2.0@2026-11-22T14:24:40"]}
   movements: 23

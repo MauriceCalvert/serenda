@@ -99,7 +99,7 @@ def simultaneity_refusal(conn: sqlite3.Connection, movement_id: int) -> str:
 def metre_refusal(metre: tuple[int, int]) -> str:
     """Why `check_piece` cannot take this metre, or `''`. It asserts the denominator, so a driver
     records a refusal instead of dying mid-slice; re-notating the bar would invent its beats. (One
-    statement for every R6 driver: `tools/nvoice_checker_calibration.py` reads it here.)"""
+    statement for every R6 driver: `tools/research/nvoice_checker_calibration.py` reads it here.)"""
     if metre[1] in PIECE_VALID_METRE_DENOMINATORS:
         return ""
     return (f"metre {metre[0]}/{metre[1]}: check_piece takes denominators "

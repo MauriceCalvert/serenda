@@ -19,8 +19,8 @@ a strong default, not a law). It refuses only inputs that break its contract, na
 **Modules:** `src/checker/breath_report.py` (the API, the stretches, the line; 41 statements),
 `src/checker/breath_report_stops.py` (the runner rest, the general hold, the merge; 32),
 `src/checker/breath_report_arrival.py` (the articulated arrival; 40), `src/driver_pipeline.py` (the call),
-`tools/breath_census.py` (the census; an analysis tool, M008 opt-out). Tests: `tests/breath_report_test.py`,
-`tools/breath_census_test.py`.
+`tools/research/breath_census.py` (the census; an analysis tool, M008 opt-out). Tests: `tests/breath_report_test.py`,
+`tools/research/breath_census_test.py`.
 
 **Depends on:** `theory.tempo_seconds.seconds_of` (the one declared L028 crossing: the report converts durations to
 seconds only there), `theory.tempo_notation.felt_beat_length` (the felt beat), `theory.metre` (`bar_length`,
@@ -74,7 +74,7 @@ The clock is the brief's `tempo_bpm`: the playback `--tempo` and the humanised r
   runner_by_bar=_runner_by_bar(plan, brief), planned=<the plan's phrase breaths>)`, the runner per bar the same the
   repetition warning reads (None for a genre with no texture preset), the planned breaths `FormalPlan.breath_plan`'s
   `(bar, landing, barline)` (none where the plan has no breath plan). One `.trace` line (S3).
-- **The census** (`tools/breath_census.py`, S4) reads the same three facts from a composed piece's files: the
+- **The census** (`tools/research/breath_census.py`, S4) reads the same three facts from a composed piece's files: the
   `.note`, the `.brief`'s metre and `tempo_bpm`, and the `.trace`'s texture turns (`turn bA-B  runner vN`) and
   `L2br Breath b<bar>: ... span <S> (...)` lines (each landing a span before its barline).
 
@@ -96,7 +96,7 @@ where it falls (`b<bar>.<beat>`, 1-based, the metre's own beat unit), every stre
 ## 4 · The census
 
 ```
-.venv\Scripts\python.exe tools\breath_census.py D:\q1\<root> [--pieces] [--json <rows.json>]
+.venv\Scripts\python.exe tools\research\breath_census.py D:\q1\<root> [--pieces] [--json <rows.json>]
 ```
 
 A Q1 root (`<root>/<set>/<stem>.note`) or one compose's folder (`<root>/<stem>.note`, as D/23's). It prints a table
@@ -163,7 +163,7 @@ Each threshold and rule was mutated in process (the runner rest's quaver, the ho
 the long landing's factor, the clausula's fifth and its root-or-third, the 30 s listing, the ceiling flag, the felt
 beat): the tests kill all ten mutants (`build1/scratch/r_mutants.py`).
 
-`tools/breath_census_test.py`: the runner per bar and the planned breaths read off a tree trace and a flat one; a
+`tools/research/breath_census_test.py`: the runner per bar and the planned breaths read off a tree trace and a flat one; a
 trace naming no turn has no runner; a breath line the census cannot read is refused, naming `_BREATH`.
 
 ## 7 · Where the line lands in the `.trace`

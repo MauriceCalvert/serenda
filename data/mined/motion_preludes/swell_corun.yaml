@@ -1,7 +1,7 @@
-# swell_corun.yaml -- A3b.0, written by tools/mine_swell_corun.py (its docstring holds the rules)
+# swell_corun.yaml -- A3b.0, written by tools/research/mine_swell_corun.py (its docstring holds the rules)
 schema: swell_corun/1
 provenance:
-  tool: tools/mine_swell_corun.py
+  tool: tools/research/mine_swell_corun.py
   db: canonical.db (read-only, vNoteStrict, vMovement)
   grammar: data/mined/motion_preludes/break_grammar.yaml
 members:

@@ -6,7 +6,7 @@
 # it; rank 1 is the cell cell_vocabulary.yaml already carries, re-emitted and
 # checked byte for byte each run. Read: src/analysis/device/figure_inventory.py.
 # Regenerable:
-#   python tools/mine_figure_inventory.py --db <canonical.db> --slice preludes
+#   python tools/research/mine_figure_inventory.py --db <canonical.db> --slice preludes
 corpus:
   schema:      canonical
   db_label:    canonical.db

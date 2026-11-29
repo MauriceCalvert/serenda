@@ -12,7 +12,7 @@
 # they are distributions of (#0493). meta.beats_by_beat_width names every width the corpus holds.
 # The compound_* tables are the same three taken over the DOTTED-CROTCHET beat (6/8, 9/8, 12/8): a thin table,
 # 45 beats, read as it stands for the compound metres and never pooled into the crotchet one.
-# Regenerable: python tools/mine_countersubject_figures.py
+# Regenerable: python tools/research/mine_countersubject_figures.py
 meta:
   corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.1.0@2026-11-22T14:24:40", "inputs@1.1.0@2026-11-22T14:24:40", "load@2.4.0@2026-11-22T14:24:40", "pin@2.2.0@2026-11-22T14:24:40", "quantise@2.0.0@2026-11-22T14:24:40", "select@2.2.0@2026-11-22T14:24:40"]}
   population: 'preferred movements of BWV 772-801 of corpus genre invention or sinfonia and BWV 846-893 of genre fugue; voice A = the actuator sounding first (tie: lower MIDI ordinal), voice B = the next to start, L = onset(B) - onset(A), window [onset(B), onset(B) + L); the countersubject is A''s line in the window, the answer B''s, one note per onset keeping the side away from the other voice; skipped: L under one beat, A silent for more than half the window, fewer than 3 countersubject attacks'

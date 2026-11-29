@@ -1,6 +1,6 @@
 schema: nvoice_quote_result
 version: 1
-tool: tools/mine_quote_class.py
+tool: tools/research/mine_quote_class.py
 run_at: '2026-09-18T14:53:35+02:00'
 registration:
   file: data/mined/nvoice/quotes_4v/preregistration.yaml

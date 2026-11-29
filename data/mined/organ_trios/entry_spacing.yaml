@@ -5,7 +5,7 @@
 # (>= 2x subject), link otherwise. Stations are the movement's key-area journey
 # (src/analysis/form/journey_stations.py). Cores: entry_population, entry_spacing.
 # Regenerable:
-#   python tools/mine_entry_spacing.py --db <canonical.db> --slice organ_trios --population exact
+#   python tools/research/mine_entry_spacing.py --db <canonical.db> --slice organ_trios --population exact
 corpus:
   schema:      canonical
   db_label:    canonical.db

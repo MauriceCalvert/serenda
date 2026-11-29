@@ -237,7 +237,7 @@ S3. His ruling: **"yes, a rhythmic unit per span"**, replacing the 2026-08-14 pe
 **The measurement.** The restatement rate is a per-PIECE population, as the density is (S2.1): over the same
 two-actuator clavier population, one rate per movement -- the share of its consecutive two-voice bars whose peer
 attacks the same 16th slots -- median .256, deciles .06-.63 (248 movements; `data/mined/_corpus/peer_restate.yaml`,
-mined by `analysis.device.extract_peer_restate` from `tools/mine_peer_rhythm.py`). The figuration-prelude slice
+mined by `analysis.device.extract_peer_restate` from `tools/research/mine_peer_rhythm.py`). The figuration-prelude slice
 alone reads higher (prel2fig median .382) but holds 14 rates, under `HULL_MIN_POPULATION`; drawing from it is his
 call, not built.
 
