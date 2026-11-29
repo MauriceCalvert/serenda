@@ -1,5 +1,5 @@
 """Generate a REAPER project from a consort + a multitrack MIDI, and render it to FLAC
-headless (perf-render P6 Reaper manifest).
+automated (perf-render P6 Reaper manifest).
 
 The one thing that cannot be synthesised is the instrument's plugin state (which
 Sforzando SFZ patch, Mono/Switch, CC mapping): that lives as an opaque base64 chunk
@@ -65,7 +65,7 @@ import mido
 from common.constants import RENDER_TARGET_LUFS as _TARGET_LUFS
 from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
-from publisher.reaper_hidden_desktop import run_on_hidden_desktop
+from publisher.reaper_interactive_desktop import run_on_interactive_desktop
 from publisher.render_dialect import assert_patch_speaks, assert_voice_speaks
 from publisher.render_progress import RenderStage, render_progress_line
 from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
@@ -823,9 +823,7 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
     return specs, base_nodes
 
 
-# How long a render's REAPER may run on its hidden desktop before it is killed and refused. A render
-# takes seconds to a few minutes (a temperament certificate's probe is the longest); a process past
-# this is a modal dialog no one can see (publisher.reaper_hidden_desktop), not a slow render.
+# Bound the wait for the render, including time spent in any REAPER dialogs.
 _RENDER_TIMEOUT_S: int = 1800
 
 
@@ -986,13 +984,13 @@ def _invoke_reaper(host: "ReaperHost", rpp_path: Path, *, report_progress: bool)
         _report_render_progress("rendering")
         report = partial(_report_render_progress, "rendering")
     returncode: int = (
-        run_on_hidden_desktop(cmd=cmd, timeout_s=_RENDER_TIMEOUT_S, report=report)
+        run_on_interactive_desktop(cmd=cmd, timeout_s=_RENDER_TIMEOUT_S, report=report)
         if sys.platform == "win32" else subprocess.run(cmd, check=False).returncode)
     assert returncode == 0, f"REAPER exited {returncode}; the render may have failed"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="REAPER project + headless render")
+    parser = argparse.ArgumentParser(description="REAPER project + automated render")
     parser.add_argument("--mid", type=Path, help="multitrack MIDI to render")
     parser.add_argument("--genre", type=str, help="compose this genre instead")
     parser.add_argument("--consort-layout", help="Explicit layout from the chosen consort file.")
@@ -1117,7 +1115,7 @@ def main() -> None:
     if args.no_render:
         logger.info("--no-render: skipping REAPER; inspect %s", rpp_path)
         return
-    # A missing IR hangs a headless render on a modal dialog, or renders it dry (#0240): read
+    # A missing IR hangs a automated render on a modal dialog, or renders it dry (#0240): read
     # the IR back out of the project REAPER will open, and refuse before invoking it.
     if reverb_nodes is not None:
         assert_impulse_response_present(rpp_text=project, where=str(rpp_path))

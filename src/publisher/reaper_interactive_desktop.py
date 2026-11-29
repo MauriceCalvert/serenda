@@ -1,22 +1,5 @@
-"""Run REAPER on a private desktop no one is looking at, so a render never puts a window on the screen.
-
-REAPER has no true no-GUI render mode: `-renderproject` starts the whole application, which opens its
-main window and a render-progress dialog, renders, and exits. Starting it hidden (STARTUPINFO
-`SW_HIDE`) governs only the FIRST window a process shows, and REAPER shows its windows itself -- so
-they still came up on the operator's screen (operator 2026-09-17: "change reaper so that it runs
-hidden windows"). A window belongs to the DESKTOP its thread runs on, and only the desktop the user is
-switched to is ever displayed. So the render's REAPER starts on a desktop created for that render and
-closed after it: its windows exist and REAPER behaves exactly as before, but none is seen.
-
-What hiding costs, and how it is paid. A MODAL dialog on the hidden desktop -- a missing file, a plugin
-error -- can no longer be seen or dismissed, so the render would wait for ever. The one known modal is
-refused before launch (`publisher.reverb_ir`); any other is bounded here: a process that has not exited
-within the timeout is killed and refused, naming the likely cause (no silent hang, L021).
-
-Windows only, by construction: a desktop is a Win32 object. The caller decides the platform.
-"""
+"""Run REAPER on the interactive Windows desktop and read its render dialog."""
 import ctypes
-import os
 import subprocess
 import time
 from collections.abc import Callable
@@ -24,8 +7,8 @@ from ctypes import wintypes
 
 from publisher.reaper_dialog_progress import ReaperDialogProgress
 
-# Access to the new desktop for the process started on it (DESKTOP_* rights, all of them).
-_GENERIC_ALL: int = 0x10000000
+_DESKTOP_NAME: str = "default"
+_DESKTOP_READ_OBJECTS: int = 0x0001
 # WaitForSingleObject's result when the wait ran out.
 _WAIT_TIMEOUT: int = 0x00000102
 _MS_PER_S: int = 1000
@@ -54,9 +37,8 @@ def _win32() -> tuple[ctypes.WinDLL, ctypes.WinDLL]:
     """user32 and kernel32 with the signatures used here (a HANDLE is pointer-sized, never an int)."""
     user32 = ctypes.WinDLL("user32", use_last_error=True)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    user32.CreateDesktopW.restype = wintypes.HANDLE
-    user32.CreateDesktopW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_void_p,
-                                      wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+    user32.OpenDesktopW.restype = wintypes.HANDLE
+    user32.OpenDesktopW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     user32.CloseDesktop.argtypes = [wintypes.HANDLE]
     kernel32.WaitForSingleObject.restype = wintypes.DWORD
     kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
@@ -66,17 +48,17 @@ def _win32() -> tuple[ctypes.WinDLL, ctypes.WinDLL]:
     return user32, kernel32
 
 
-def _start(kernel32: ctypes.WinDLL, cmd: list[str], desktop_name: str) -> _ProcessInformation:
-    """Start *cmd* with its windows on *desktop_name*; refuse, naming the Win32 error, when it cannot."""
+def _start(kernel32: ctypes.WinDLL, cmd: list[str]) -> _ProcessInformation:
+    """Start *cmd* on the interactive desktop; refuse, naming the Win32 error, when it cannot."""
     info = _StartupInfo()
     info.cb = ctypes.sizeof(info)
-    info.lpDesktop = f"winsta0\\{desktop_name}"
+    info.lpDesktop = f"winsta0\\{_DESKTOP_NAME}"
     process = _ProcessInformation()
     command_line = ctypes.create_unicode_buffer(subprocess.list2cmdline(cmd))
     started: bool = bool(kernel32.CreateProcessW(
         None, command_line, None, None, False, 0, None, None, ctypes.byref(info), ctypes.byref(process)))
     assert started, (
-        f"could not start {cmd[0]!r} on a hidden desktop (Win32 error {ctypes.get_last_error()}); "
+        f"could not start {cmd[0]!r} on the interactive desktop (Win32 error {ctypes.get_last_error()}); "
         f"check the executable path in reaper.yaml")
     return process
 
@@ -98,18 +80,15 @@ def _wait_with_progress(
     return int(kernel32.WaitForSingleObject(process.hProcess, 0))
 
 
-def run_on_hidden_desktop(
+def run_on_interactive_desktop(
     *, cmd: list[str], timeout_s: int, report: Callable[[int], None] | None = None,
 ) -> int:
-    """Run *cmd* on a desktop created for it, wait for it to exit, and return its exit code. A process
-    still running after *timeout_s* is killed and refused: on a hidden desktop that is a modal dialog
-    no one can see, never a render that is merely slow. When requested, report readings
+    """Run *cmd* visibly, wait for it to exit, and return its exit code. Stop the process after
+    *timeout_s* so an unanswered dialog cannot hang the job. When requested, report readings
     from this REAPER process's render dialog while waiting for it to exit."""
     user32, kernel32 = _win32()
-    desktop_name: str = f"serenda-render-{os.getpid()}"
-    desktop = user32.CreateDesktopW(desktop_name, None, None, 0, _GENERIC_ALL, None)
-    assert desktop, f"could not create a hidden desktop (Win32 error {ctypes.get_last_error()})"
-    process: _ProcessInformation = _start(kernel32, cmd, desktop_name)
+    desktop = user32.OpenDesktopW(_DESKTOP_NAME, 0, False, _DESKTOP_READ_OBJECTS) if report is not None else None
+    process: _ProcessInformation = _start(kernel32, cmd)
     if report is None:
         waited = kernel32.WaitForSingleObject(process.hProcess, timeout_s * _MS_PER_S)
     else:
@@ -122,9 +101,9 @@ def run_on_hidden_desktop(
     kernel32.GetExitCodeProcess(process.hProcess, ctypes.byref(code))
     for handle in (process.hThread, process.hProcess):
         kernel32.CloseHandle(handle)
-    user32.CloseDesktop(desktop)
+    if desktop:
+        user32.CloseDesktop(desktop)
     assert waited != _WAIT_TIMEOUT, (
-        f"{cmd[0]!r} had not exited after {timeout_s}s on its hidden desktop and was killed. A render "
-        f"that long is a MODAL DIALOG no one can see -- a missing file or a plugin error. Open the "
-        f".rpp in REAPER by hand to see it, fix the cause, and render again.")
+        f"{cmd[0]!r} did not finish within {timeout_s}s and was stopped. If REAPER shows a MODAL DIALOG "
+        f"during the render, resolve the reported missing file or plugin error before trying again.")
     return int(code.value)

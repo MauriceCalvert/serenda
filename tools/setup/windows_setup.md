@@ -23,7 +23,7 @@ Setup opens REAPER if it detects that its audio device has never been configured
 2. In Windows Sandbox, choose **WaveOut** for **Audio system** and **Microsoft Sound Mapper** for both **Input device** and **Output device**. On a regular PC, choose an output that reaches your speakers or headphones. With WaveOut, **Microsoft Sound Mapper** uses the Windows default device.
 3. Click **OK** to save the settings. If the evaluation notice appears, bring it to the foreground, wait for **Still Evaluating** to become available, then click it.
 4. Close the main REAPER window. Setup resumes and opens Composer in your default browser.
-5. In Composer, click **Compose**, then **Play**. Allow extra time on the first play while Composer prepares the instrument samples and checks the tuning. Playback begins after the audio is ready.
+5. In Composer, click **Compose**, then **Play**. Allow extra time on the first play while Composer prepares the instrument samples and checks the tuning. REAPER opens on the desktop during tuning checks and audio rendering. If REAPER asks for attention, check its window. Playback begins after the audio is ready.
 
 If REAPER was already configured and setup went straight to Composer, you can open REAPER separately and use the same **Audio > Device** page to change its output.
 

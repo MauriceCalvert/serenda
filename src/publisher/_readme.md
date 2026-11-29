@@ -33,7 +33,7 @@ This file is the *operational* overview and how-to; those are the *what-must-hol
   [`../../tools/compose.py`](../../tools/compose.py)). It is deterministic and
   timbre-agnostic — it emits notes, not sounds.
 - **Render** voices a performance `.human.mid` through an **consort** of
-  per-voice Sforzando instruments and records it to FLAC, headless, in REAPER.
+  per-voice Sforzando instruments and records it to FLAC in REAPER.
 - **Publish** runs compose → render → engrave and collects every artifact into
   one dated, branded folder.
 
@@ -88,14 +88,14 @@ instrument compass chart:
 | `patch_intonation.py`, `patch_intonation_reading.py` | the intonation probe of a GENERATED patch (`tools/research/probe_patch_intonation.py`): every region sounded ALONE through a probe copy of the patch (its crossfade replaced by a window of the one CC value it is probed at), then read against its key's declared pitch -- what the temperament certificate cannot see, since its twins cancel each region's own `tune=`. `--write` keeps each sample's pitch as played in the calibration record, which the builder then cancels: the closed intonation loop. |
 | `sfz_regions.py`, `sfz_blocks.py`, `sfz_extend.py`, `sfz_regulate.py`, `regulation_record.py` | reading and rewriting SFZ patches: every region with the opcodes it inherits (the one full-scope tokenizer, which `sfz_temper.py` tunes with), the one-opcode-a-line form the rewriters edit, a compass extended by transposing its outermost sample (`tools/extend_sfz_compass.py`), and a rank REGULATED so it sounds even from key to key -- flat to its median (the organ) or onto its register curve (the harpsichords) -- with its trims committed as data (`tools/regulate_sfz.py`, [`../../data/tuning/regulation/`](../../data/tuning/regulation/_readme.md)). |
 | `key_evenness.py` | how evenly an instrument sounds from key to key, read from one loudness per key (`tools/measure_key_evenness.py` renders and reads them): its spread, its neighbour JUMPS net of the register trend (a recording artefact at a sample boundary) and the TREND itself in dB per octave (maybe the instrument's character) -- see [§5.1](#51-key-to-key-evenness). |
-| `rpp_sforzando.py`, `rpp_sforzando_cegp.py`, `reaper_hidden_desktop.py` | the fx_sources' Sforzando state: repointing the SFZ path baked into an `.rpp` (`tools/fix_rpp_sample_paths.py`), the byte codec of that plugin state, and running REAPER on a desktop no one sees. |
+| `rpp_sforzando.py`, `rpp_sforzando_cegp.py`, `reaper_interactive_desktop.py` | the fx_sources' Sforzando state: repointing the SFZ path baked into an `.rpp` (`tools/fix_rpp_sample_paths.py`), the byte codec of that plugin state, and running REAPER on the interactive Windows desktop. |
 | `sympathetic_strings.py` | the sympathetic resonator bank of a bowed voice whose instrument has its open strings switched on (2026-09-29, render_mix.md §5.7): the sliders the render writes into the JSFX `fx_sources/jsfx/sympathetic_strings.jsfx` (each open string at the pitch the render plays that key, then the mix's decay and level), installing that JSFX where REAPER loads it (its own `Effects/serenda/`), and the bank's certificate key. |
 | `reverb_ir.py`, `wet_ir.py` | the reverb buses' rooms: the impulse response a bus convolves with, pointed at the repo's copy for each render (#0240, #0470), and the wet-only copy of an IR with its direct sound removed (`tools/derive_wet_ir.py`). |
 | `sample_note_name.py`, `sample_pitch.py`, `sample_level.py`, `patch_calibration.py`, `patch_calibration_io.py`, `sfz_build.py` | building an instrument from single-note recordings: the MIDI key a sample file's name gives it, how far each sample sounds from that key over its body (a harmonic fit; `prepare_philharmonia_cello.py` drops a sample it reads as a semitone off its name and records every other one's offset), where each take starts to speak and how loud it plays from there, the RULES that place every region and derive its level (flat to its own dynamic slot's median) and tune (cancelling its sample's pitch as the render plays it) from the measurements, the committed calibration record those measurements live in ([`../../data/tuning/calibration/`](../../data/tuning/calibration/_readme.md): a hand-edited value is refused, and the builder refuses a record the samples no longer answer), and writing the SFZ -- one region per key per dynamic band per articulation, every value from the record, the dynamics crossfaded on the dynamic CC and the articulations on switch keys. Drives two tools: `prepare_philharmonia_cello.py` + `build_philharmonia_cello_patch.py` (the cello every cello-bearing consort plays since it landed 2026-09-28 -- built 2026-09-19; master played the VPO `cello-SOLO-PERF-KS-C6` until then -- from the only free source that recorded each pitch at several LENGTHS, so a short note plays a short bow). |
 | `werck3.scl` | a copy of `data/tuning/werck3.scl` that only the fx_sources' inert Sforzando Scala field names; the render reads the `data/` copy (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `_paths.py` | path bootstrap. The resolved `.brief` in the bundle is compose's own output (`src/brief/brief_dump.py`, written by the driver at the subject draw). |
 
-The actual render engine — the REAPER project generator + headless
+The actual render engine — the REAPER project generator + command-line
 `-renderproject` — is **not** here; it's [`../../tools/reaper_render.py`](../../tools/reaper_render.py)
 (a tool, invoked as a subprocess so the domain never imports the infrastructure
 adapter, A009).
@@ -221,7 +221,7 @@ different places, because only one of them works inside the sampler:
 **Sforzando's own Scala File field does not reach the audio (finding #0366).** From
 2026-07-08, when this REAPER pipeline replaced the FluidSynth chain, until the fix, every
 render was equal-tempered at A4 = 415 while every document said Werckmeister: measured by
-FFT on headless and GUI renders alike, including one with the scale freshly SET. Nothing
+FFT on command-line and GUI renders alike, including one with the scale freshly SET. Nothing
 had ever measured the output. Leave that field as it is and do not rely on it.
 
 **Every render is certified in temperament before REAPER runs** (finding #0412). Tuning is the

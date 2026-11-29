@@ -12,7 +12,7 @@ microtuning never reaches the audio (#0366), so ``tools/reaper_render.py`` tunes
 The default-instrument render was retired 2026-07-08 (operator ruling): there is no
 generic fallback voice, so a piece MUST bind an consort to be rendered -- a piece
 without one fails loudly rather than falling back (no fallback is a sin). This is edge IO (A006/A008):
-it shells out to ``tools/reaper_render.py`` (the REAPER project generator + headless
+it shells out to ``tools/reaper_render.py`` (the REAPER project generator + automated
 ``-renderproject``) and throws -- never silently degrades -- when REAPER, an
 fx_source ``.rpp``, or a non-empty FLAC is missing.
 """
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from publisher.render_progress import progress_enabled
 
-# The REAPER project generator + headless renderer (a tool, invoked as a subprocess
+# The REAPER project generator + automated renderer (a tool, invoked as a subprocess
 # -- the domain never imports the infrastructure adapter, A006/A009).
 _REAPER_RENDER: Path = (
     Path(__file__).resolve().parent.parent.parent / "tools" / "reaper_render.py"
