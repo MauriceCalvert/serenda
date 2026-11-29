@@ -1,0 +1,248 @@
+[[groups]]
+id = "compose"
+title = "Compose and check music"
+
+[[groups.actions]]
+id = "generate"
+title = "Compose a piece"
+summary = "Generate music from a genre, key and seed."
+reads = "Genre rules and any supplied brief."
+writes = "Composition files in the selected output folder."
+script = "tools/compose.py"
+
+[[groups.actions.prompts]]
+label = "Genre"
+flag = "--genre"
+required = true
+
+[[groups.actions.prompts]]
+label = "Key (for example Dm)"
+flag = "--home-key"
+required = true
+
+[[groups.actions.prompts]]
+label = "Seed"
+flag = "--seed"
+required = true
+
+[[groups.actions.prompts]]
+label = "Output folder"
+flag = "--out"
+
+[[groups.actions]]
+id = "check"
+title = "Check a finished piece"
+summary = "Run the musical checker on a note file."
+reads = "A .note file and its metre."
+writes = "Checker report in the terminal."
+script = "tools/check_piece_cli.py"
+
+[[groups.actions.prompts]]
+label = "Metre (for example 4/4)"
+flag = "--metre"
+required = true
+
+[[groups.actions.prompts]]
+label = "Note file"
+required = true
+
+[[groups]]
+id = "publish"
+title = "Publish music and rebuild the catalogue"
+
+[[groups.actions]]
+id = "run"
+title = "Publish a finished Composer run"
+summary = "Choose a run folder and produce its score, audio, and video."
+reads = "A Composer run folder."
+writes = "A numbered bundle under publish."
+script = "tools/publish_folder.py"
+
+[[groups.actions.prompts]]
+label = "Composer run folder"
+required = true
+
+[[groups.actions]]
+id = "preview"
+title = "Preview the catalogue rebuild"
+summary = "List the slots that would be rebuilt."
+reads = "Numbered bundles under publish."
+writes = "Slot list in the terminal."
+script = "tools/republish_catalogue.py"
+args = ["--list"]
+environment = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", NUMEXPR_NUM_THREADS = "1" }
+
+[[groups.actions]]
+id = "rebuild"
+title = "Rebuild the published catalogue"
+summary = "Render every slot and write both exhibition indexes."
+reads = "The recorded briefs in the numbered publication bundles."
+writes = "Rendered bundles and indexes in D:\\Downloads\\publish by default."
+script = "tools/republish_catalogue.py"
+environment = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", NUMEXPR_NUM_THREADS = "1" }
+
+[[groups.actions]]
+id = "indexes"
+title = "Refresh the catalogue indexes"
+summary = "Regenerate the English and French pages from existing bundles."
+reads = "The existing bundles and the two page templates."
+writes = "publish/index.html and publish/indexfr.html."
+script = "tools/publish_html.py"
+accepts_args = false
+
+[[groups]]
+id = "audio"
+title = "Render audio and prepare instruments"
+
+[[groups.actions]]
+id = "render"
+title = "Render a MIDI performance"
+summary = "Use REAPER and the selected consort to render an audio file."
+reads = "A MIDI file, the consort and its local samples."
+writes = "Audio at the selected output path."
+script = "tools/reaper_render.py"
+
+[[groups.actions.prompts]]
+label = "MIDI file"
+flag = "--mid"
+required = true
+
+[[groups.actions.prompts]]
+label = "Consort"
+flag = "--consort"
+required = true
+
+[[groups.actions.prompts]]
+label = "Output audio file"
+flag = "--out"
+required = true
+
+[[groups.actions]]
+id = "certify"
+title = "Certify an instrument consort"
+summary = "Measure whether the consort plays its expected pitches."
+reads = "The selected consort and its local REAPER instruments."
+writes = "Temperament certificate and measurement output."
+script = "tools/certify_temperament.py"
+
+[[groups.actions.prompts]]
+label = "Consort"
+flag = "--consort"
+required = true
+
+[[groups.actions]]
+id = "prepare-cello"
+title = "Prepare the Philharmonia cello samples"
+summary = "Decode the cello samples from the Philharmonia strings archive."
+reads = "The Philharmonia Strings.zip archive."
+writes = "Decoded WAV samples in the selected folder."
+script = "tools/prepare_philharmonia_cello.py"
+
+[[groups.actions.prompts]]
+label = "Strings.zip archive"
+flag = "--archive"
+required = true
+
+[[groups.actions.prompts]]
+label = "Output sample folder"
+flag = "--out"
+required = true
+
+
+[[groups]]
+id = "subjects"
+title = "Browse and maintain the subject library"
+
+[[groups.actions]]
+id = "list"
+title = "Summarize the subject library"
+summary = "Report subject counts and countersubject classifications by library frame."
+reads = "The committed subject library."
+writes = "A catalogue summary in the terminal."
+script = "tools/library_class_census.py"
+args = ["{root}/data/counterpoint/subjects"]
+
+[[groups.actions]]
+id = "sweep"
+title = "Generate candidate subjects"
+summary = "Run a subject sweep from a YAML file of frame settings."
+reads = "A frame configuration file and the subject rules."
+writes = "Candidate subjects and a sweep report under output/subjectgen by default."
+script = "tools/dcp/dcp_subject_search.py"
+
+[[groups.actions.prompts]]
+label = "Frame configuration YAML"
+flag = "--configs"
+required = true
+
+[[groups.actions.prompts]]
+label = "Seed count"
+flag = "--seeds"
+
+[[groups.actions.prompts]]
+label = "Worker count"
+flag = "--workers"
+
+[[groups.actions]]
+id = "audition"
+title = "Render subject auditions"
+summary = "Create audio demos from a ranked subject manifest."
+reads = "A subject-prize manifest."
+writes = "Audio demos in the selected output folder."
+script = "tools/dcp/dcp_render_entry.py"
+
+[[groups.actions.prompts]]
+label = "Subject manifest"
+required = true
+
+[[groups.actions.prompts]]
+label = "Number of ranked subjects"
+flag = "--ranked"
+required = true
+
+[[groups.actions.prompts]]
+label = "Output folder"
+flag = "--out"
+required = true
+
+[[groups]]
+id = "corpus"
+title = "Analyse the corpus"
+
+[[groups.actions]]
+id = "piece"
+title = "Analyse one corpus piece"
+summary = "Inspect the detected structure of a single piece."
+reads = "A piece ID in the corpus database."
+writes = "Analysis as JSON in the terminal."
+script = "tools/analysis/analyse.py"
+
+[[groups.actions.prompts]]
+label = "Corpus piece ID"
+flag = "--piece"
+required = true
+
+[[groups.actions]]
+id = "check"
+title = "Check the corpus database"
+summary = "Run the corpus integrity checks."
+reads = "The local canonical corpus database."
+writes = "Integrity report in the terminal."
+script = "tools/analysis/corpus_check_cli.py"
+
+[[groups]]
+id = "diagnostics"
+title = "Run diagnostics"
+
+[[groups.actions]]
+id = "balance"
+title = "Measure consort balance"
+summary = "Compare the levels of the instruments in a consort."
+reads = "The selected consort and its REAPER instruments."
+writes = "Measurements under output/consort_balance by default."
+script = "tools/measure_consort_balance.py"
+
+[[groups.actions.prompts]]
+label = "Consort"
+flag = "--consort"
+required = true

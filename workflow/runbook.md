@@ -1,5 +1,7 @@
 # Operational Runbook — compose / render / engrave / publish / audition
 
+In PowerShell, run `.\tools.cmd` to browse or search for a task. The [launcher guide](../tools/launcher/_readme.md) lists direct commands and explains how to add actions.
+
 The exact commands for the everyday mechanical tasks, so they are run without
 re-deriving them. Verified against the tooling on 2026-07-22. When a command here
 disagrees with the code, the code wins — fix this file (doc drift is a defect).
