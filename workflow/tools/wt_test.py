@@ -47,3 +47,26 @@ def check_validate_topic_rejects_space() -> None:
 def check_validate_topic_rejects_empty() -> None:
     with pytest.raises(AssertionError):
         wt.validate_topic("")
+
+
+def check_local_config_is_copied_to_a_new_worktree(tmp_path: Path) -> None:
+    main, target = tmp_path / "main", tmp_path / "wt"
+    (main / ".claude").mkdir(parents=True)
+    (main / ".claude" / "settings.json").write_text("{}", encoding="utf-8")
+    (main / ".claude" / "settings.local.json").write_text("{}", encoding="utf-8")
+    (main / ".agents" / "skills").mkdir(parents=True)
+    target.mkdir()
+    assert wt.copy_local_config(main, target) == [".claude", ".agents"]
+    assert (target / ".claude" / "settings.json").is_file()
+    assert not (target / ".claude" / "settings.local.json").exists(), "personal settings must not travel"
+    assert (target / ".agents" / "skills").is_dir()
+
+
+def check_local_config_is_not_overwritten_and_a_missing_source_is_skipped(tmp_path: Path) -> None:
+    main, target = tmp_path / "main", tmp_path / "wt"
+    (main / ".claude").mkdir(parents=True)
+    (main / ".claude" / "settings.json").write_text("main", encoding="utf-8")
+    (target / ".claude").mkdir(parents=True)
+    (target / ".claude" / "settings.json").write_text("mine", encoding="utf-8")
+    assert wt.copy_local_config(main, target) == []
+    assert (target / ".claude" / "settings.json").read_text(encoding="utf-8") == "mine"

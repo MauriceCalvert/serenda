@@ -1,179 +1,69 @@
+<p align="center"><img src="logo.png" alt="Sérenda" width="180"></p>
+
 # Sérenda
 
-Sérenda composes Baroque music from a short brief. The brief selects a genre, key and seed. The engine plans the piece, renders it, checks the result and writes a trace of its decisions.
+Sérenda composes Baroque music from a short brief. You choose a genre, a key and a seed; the engine plans the piece, realises it note by note, checks the result, and writes a trace that explains every decision. The same brief and seed always give the same score.
 
 ```yaml
-genre: invention
-home_key: C
-seed: 42
+genre: duetto
+home_key: Gm
+seed: 4513
 ```
 
-## Run Composer on Windows
+It is a one-person research project, built over a long stretch with Claude. The code, the rules and the working notes are all here, so you can see how the music is made and why each choice was taken.
 
-From the checkout, run `.\setup.cmd` in PowerShell. Setup installs missing dependencies, starts the local Composer server and opens your default browser. See the [Windows setup guide](tools/setup/windows_setup.md) for installation and recovery options.
+## What it composes
 
-## Hear the pieces
+29 genres, each a small YAML file in [`data/genres/`](data/genres/): inventions, sinfonias, fugues, canons, duettos, toccatas, partitas, passacaglias, chaconnes, preludes, trio sonatas, sonatas da chiesa, voluntaries and a handful of dances. A piece comes out as a LilyPond score (PDF), MusicXML, MIDI, a readable note list and a trace. An optional render turns it into audio through REAPER.
 
-Open the generated exhibition pages in [English](publish/index.html) or [French](publish/indexfr.html) from a checkout with published bundles. The repertoire includes inventions, duettos, preludes, a wind sinfonia, an organ trio, variation partitas and a capriccio and fugue. Published bundles include audio, printable scores, MIDI, MusicXML, the brief and the composition trace. The repository tracks [the briefs](publish/) used to regenerate the bundles.
+[`publish/`](publish/) holds the resolved briefs of seventeen pieces I have published. The audio is not in this repository.
 
-Sérenda is a research project. Results vary by genre, key and seed. A piece can complete with checker warnings or errors, and the planner can refuse a seed. The [workflow findings](workflow/findings/) document reproducible problems and the [activity log](workflow/completed/) records recent checks.
+## Try it
 
-## What it actually is
+On Windows, from a clone, in PowerShell:
 
-Sérenda treats a piece as two layers, and keeps them ruthlessly apart:
-
-1. **Specification** -- every musical *decision*. Which subject, which
-   answer (tonal or real), where the keys travel, where the climax
-   lands, which voice leads each entry, where the episodes sequence and
-   by what interval, where the cadences fall and of what type. This is
-   where all the intelligence lives.
-2. **Realisation** -- turning that fully-decided plan into notes,
-   **deterministically**. No choices, no randomness, no "fixing it up
-   afterward." Same brief + same seed = byte-identical score, forever.
-
-The governing belief, lifted from the figuration literature and pinned
-to the wall of the repo:
-
-> Baroque melody is **figure-driven, not rule-driven**. Rules filter;
-> figures generate. Style is the distribution of figures, not their
-> legality.
-
-So the unit of design is not a melody -- it is a **subject pair**: a
-subject and a countersubject built *together*, so that they are
-invertible, strettable, sequenceable, and fragmentable from birth. A
-subject that cannot answer itself at the fifth, or invert at the octave,
-or be chopped into a usable episode cell, is a bad subject no matter how
-well it sings. The generator knows this and scores for it.
-
-### How a piece gets built
-
-A composer will recognise the assembly line:
-
-- **Subject generation.** A CP-SAT constraint solver (Google OR-Tools)
-  builds the subject in its three classical zones -- *Kopfmotiv* (the
-  head you recognise on every entry), *Fortspinnung* (the spinning-out),
-  *Kadenz* (the close) -- under real contrapuntal constraints: strong
-  beats are chord tones, dissonance is prepared and resolved by step,
-  the head reverses direction, the range stays a fourth (fugue) or a
-  sixth (invention). Then it derives the **answer** (deciding tonal vs
-  real from where the subject crosses the tonic-dominant boundary) and
-  solves a **countersubject** against the subject at every inversion
-  distance at once.
-- **Planning.** The subject pair *determines the piece.* A formal
-  planner lays out the key journey, a dramaturgic tension arch, the
-  entry sequence (statement, imitation, stretto, inversion,
-  fragmentation), the episodes (Kopfmotiv sequenced down a step for
-  relaxation, up for drive, both voices shifted together so the vertical
-  intervals survive), and the cadences -- bar by bar, before a single
-  note is rendered.
-- **Realisation.** Exposition, entries, episodes and cadences are
-  rendered to notes. Octaves are *explicit by construction* (one of the
-  house laws: there is no such thing as the nearest correct pitch -- a
-  pitch is exactly right or it is wrong). Section seams are threaded so
-  the last sonority of one section vetoes a parallel into the first of
-  the next.
-- **Checking and scoring.** A piece-level checker reports hard faults
-  (and ships with mutation fixtures that prove it can actually reject --
-  a validator that has never failed proves nothing). A scorer reports
-  melodic smoothness (Huron), metrically-weighted harmonic quality, and
-  Krumhansl key-profile correlation -- as a *dashboard*, never a gate.
-- **The trace.** Every decision is logged. You can explain any bar of
-  the output without reading a line of source. That was a design law
-  from day one, not an afterthought.
-
-The affects -- *Freude*, *Klage* and the rest -- are first-class inputs,
-not decoration. Each one is a small YAML file fixing mode, key set,
-interval vocabulary, contour, rhythmic archetype and default tension
-curve. Choosing *Klage* over *Freude* genuinely changes what the solver
-will accept.
-
-## Run it
-
-Install the project and its dependencies in the checkout's virtual environment.
-
-```bash
-python -m pip install -e .
+```powershell
+.\setup.cmd
 ```
 
-Compose a batch (one piece per seed; exit code is the total hard-fault
-count):
+Setup creates the checkout's Python environment, installs missing tools (LilyPond, REAPER, sforzando) with WinGet, and opens the Composer in your browser. It is new and still being tested on clean machines. `.\setup.cmd --check` shows what it would do without installing anything; the [setup guide](tools/setup/windows_setup.md) has the details.
 
-```bash
-python tools/compose.py briefs/v1_freude_c.yaml --seed 42 --seed 7 --seed 13 --out output/freude
-python tools/compose.py briefs/v1_2_klage_am.yaml --seed 99 --seed 2026 --out output/klage
+From the command line:
+
+```powershell
+.venv\Scripts\python.exe tools\compose.py --genre toccata --list-variants
+.venv\Scripts\python.exe tools\compose.py --genre toccata --home-key Dm --seed 1002 --out output\try
 ```
 
-You get a `.mid`, a `.note` (readable CSV), and a `.trace` per piece,
-plus a one-line-per-piece dashboard of fault counts and scores.
+`.\tools.cmd` opens a menu of the other tools: composing, publishing, analysis, sweeps. The [project guide](docs/serenda_readme.md) shows where each kind of question is answered.
 
-### Composer
+## How it works
 
-On Windows, run `.\server.ps1` from the checkout to start the production
-Composer. Open [Composer on port 8793](http://127.0.0.1:8793/) to compose,
-play, and publish a piece. See the [Composer UI guide](docs/Tier4_Specs/composer_ui.md).
+A piece is built in layers that are kept apart:
 
-## How the repo is organised (warts and all)
+1. **Decisions.** The brief picks a genre; the genre binds a form and an idiom. The planner decides the key journey, the entries, the episodes, the cadences and where the climax falls, bar by bar, before any note exists. The current design is *plan, then execute*: a planner that may optimise, a plausibility check, an executor that works left to right and never backtracks, and a checker that runs once. A fault is a bug, not something to search around.
+2. **Realisation.** The plan becomes notes deterministically. Nothing random is added after the decisions are made.
+3. **Checking.** A checker reports hard faults (wrong notes, unplayable parts) and softer ones (parallels, crossings), which generators treat as costs, not vetoes. It ships with fixtures it must reject: a checker that has never failed proves nothing.
+4. **The trace.** Every decision is logged, so any bar can be explained without reading source.
 
-I have left the workings in. This is research code with a paper trail,
-and the trail is half the point:
+The musical material comes from **subjects**: a line plus the countersubject built with it, so that they invert, sit in stretto, and break into episode cells. A subject has no metre of its own; it is valid in every metre whose bars its length fills, and each metre is certified separately ([`docs/Tier3_Design/subject_search_meterless.md`](docs/Tier3_Design/subject_search_meterless.md)). Rules and choices live in YAML under [`data/`](data/); Python implements the operations that apply them.
 
-- `docs/Tier1_Normative/` -- the **laws**. Non-negotiable rules
-  (`laws.md`), the authoritative vocabulary (`definitions.md`), and the
-  six-layer model of a piece (`ontology.md`). When a doc and the code
-  disagree, this tier wins.
-- `docs/Tier2_Architecture/` ... `Tier5_Guides/` -- architecture, design
-  notes, per-module specs, and baroque technique guides, in decreasing
-  order of normativity.
-- `docs/Tier6_Reference/` -- frozen reference: a salvaged predecessor
-  project (Andante) and a small Bach two-voice corpus.
-- `src/` -- the engine. `driver.py` is the front door; `subject_generator/`
-  is the heart; `planner/`, `entry/`, `episode/`, `cadence/`, `exordium/`
-  do the rest; `checker/` and `scorer/` judge it.
-- `data/` -- the rules-as-data: affects, figuration tables, cadence
-  templates, genre defaults, tunable weights. `index.md` maps every YAML
-  file to its consumer and its status (live / selectable / unwired /
-  legacy).
-- `workflow/findings/` -- the **defect log**, kept in the open. A bug big
-  enough to deserve a work session of its own lives here; smaller ones are
-  fixed in the session that found them. `workflow/bob.md` and `workflow/chaz.md`
-  are the two personas I use to evaluate output: Bob is the ear (says
-  what he hears, no code), Chaz is the diagnostician (traces what Bob
-  heard to a line of source, no aesthetics). They are not allowed to use
-  each other's vocabulary, and the discipline is genuinely useful.
-- `v1_plan.md` ... `v1_5_plan.md` -- the version-by-version build log and
-  the operator rulings behind each decision.
+## The repository
 
-Start with `summary`-level orientation in `CLAUDE.md` and `index.md`.
+- [`docs/`](docs/): the design, in tiers. [`Tier1_Normative`](docs/Tier1_Normative/) holds the laws, the vocabulary and the model of a piece, and wins any disagreement with the code. Tiers 2 to 6 are architecture, design, specifications, guides and reference.
+- [`src/`](src/): the engine. [`tools/`](tools/): command-line tools, the Composer UI and the launcher. [`tests/`](tests/): the tests.
+- [`data/`](data/): rules as data (genres, affects, cadences, figuration, mined measurements) and the subject library.
+- [`workflow/`](workflow/): how the work is done. [`findings/`](workflow/findings/) is the defect log (closed ones are in [`archive/`](workflow/findings/archive/)); [`completed/`](workflow/completed/) is the dated log of every change and why; [`bob.md`](workflow/bob.md) and [`chaz.md`](workflow/chaz.md) are two review roles, one that only describes what it hears and one that only traces causes in the code.
+- [`CLAUDE.md`](CLAUDE.md) and [`workflow/way_of_working.md`](workflow/way_of_working.md) are the standing instructions the AI works under. They are kept in the open on purpose.
 
-## A note on how this was made
+## What is not here
 
-I should be straight about this: **Sérenda was directed by a human and
-built in close collaboration with Claude (Anthropic).** The musical
-judgements, the rulings, the "that sounds bland, find out why" -- those
-are mine. A great deal of the code, the specs, and the relentless
-defect-tracking discipline came out of that collaboration. I think the
-result is more interesting *because* it was built that way: the laws,
-the findings, the Bob/Chaz split, and the insistence on traceability are
-exactly the scaffolding that makes a large generative system steerable
-by one person. If you are curious what serious, sustained AI-assisted
-software looks like with the seams showing, this repository is an honest
-specimen.
+- **The corpus databases.** The analysis databases (the Bach corpus in SQLite, 1.4 GB, and others) are too large for the repository. [`data/mined/`](data/mined/) holds the measurements the engine reads from them, so composing does not need them; re-running the analysis does.
+- **Audio** of generated pieces, the engraved score PDFs of the subject library, and the Bach source MIDI the corpus is built from.
+- Tooling folders that begin with a dot, which are local configuration.
 
-## Where it's going
+Commit hashes quoted in the notes and findings refer to the private history this repository grew from and will not resolve here.
 
-The current engine work focuses on reliable generation across keys and seeds, with listening checks alongside the checker. The [plan-and-execute design](docs/Tier3_Design/plan_execute.md) records the work on planning passages before rendering them. [Finding #528](workflow/findings/0528-scarlatti-seeds-beyond-the-four-refuse-or-compose-with-errors.md) tracks the broader Essercizio screen.
+## Status
 
-## Contributing
-
-Issues and observations -- especially from composers who can tell me
-*what specifically sounds wrong* -- are welcome. If you file a bug,
-a `.mid` or `.note` plus "bar 14 has a clunky leap in the lower voice"
-is worth more than a stack trace. The defect format lives in
-`workflow/findings/`.
-
-## License
-
-[Apache License 2.0](LICENSE). See [`NOTICE`](NOTICE) and
-[`SOURCES.md`](SOURCES.md) -- the latter credits the treatises and modern
-scholarship the engine stands on. The in-copyright works are referenced,
-not redistributed.
+Results vary by genre, key and seed. A piece can finish with checker warnings, and the planner can refuse a seed. Listening decides what is good; the checker is a floor. Issues and observations are welcome, most of all a description of what sounds wrong, and where.

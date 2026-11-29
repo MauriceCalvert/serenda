@@ -1,5 +1,7 @@
 # corpus / sources / bach — the committed source of BWV 1001–1012
 
+> **Since 2026-11-29 the MIDI here is gitignored** (the repository is published to GitHub and these are third-party files). They stay on disk in the main checkout. "Committed" below names this source root (`--committed`), not git tracking.
+
 The six works for solo violin (BWV 1001–1006, 31 movements) and the six cello suites (BWV
 1007–1012, 42 movements) as **committed, verified MIDI**: one file per movement, 73 in all, plus
 `_manifest.yaml`, which records every one. Operator rulings 2026-09-23; the specification is

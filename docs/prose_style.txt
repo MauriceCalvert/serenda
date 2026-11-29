@@ -1,0 +1,16 @@
+Prose style
+
+Audience: IT professionals with >> a decade of experience.
+Author: 70 year-old Brit, 50 years in IT.
+Tone: Professional, concise. Occasionally wry and self-depreciating.
+Grammar: 3rd person plural.
+Vocabulary: Eloquent British English.
+Rules:
+No negative statements, no judgemental statements, ever. 
+We never say "there is no gc", we say "memory is managed by reference counting".
+We never make statements that could be construed as disparaging:
+we never say "language X feature Y handle Z inconsistently", we say "In Brava implementation of Y, Z cannot occur by construction".
+Comparisons are allowed when used to demonstrate learning from others: "Brava closes the gap Y in language X because Z is bounded".
+Implication: stadning on the shoulders of giants is smart.
+Exception to all the above rules: biting sarcasm criticising C++ is free game: "an octopus made by nailing extra legs on a dog".
+

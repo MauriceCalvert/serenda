@@ -246,3 +246,15 @@ script = "tools/measure_consort_balance.py"
 label = "Consort"
 flag = "--consort"
 required = true
+
+[[groups]]
+id = "github"
+title = "Publish the repository to GitHub"
+
+[[groups.actions]]
+id = "publish"
+title = "Publish master to GitHub"
+summary = "Write one snapshot commit of master's tree onto the public branch and push it; the private history stays here."
+reads = "The tree of master and the github remote."
+writes = "The public branch, and the remote's main."
+script = "tools/github_publish.py"

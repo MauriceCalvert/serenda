@@ -205,3 +205,13 @@ To delete one:
 
 The one exception is a piece a live owner has been handed and will harvest (named in its plan); it
 goes the moment that owner lands or drops it.
+
+## Publishing to GitHub
+
+The repository is public on GitHub **without its history** (operator 2026-11-29: the history is for him, the files are for everyone). `github.cmd` (`tools/github_publish.py`, also `tools.cmd github publish`) does it from this repository: it writes ONE snapshot commit of `master`'s tree onto the local `public` branch, a line that shares no commits with `master`, and pushes `public` to the remote's `main`. Run it from the main checkout after work has landed on `master`; it publishes `master`, not your working tree.
+
+- **`.gitignore` is the whole exclusion list.** What `master` tracks is what is published, so a file not to be published is ignored and untracked (`git rm --cached`), never listed anywhere else. Audio, the corpus databases, engraved library PDFs, the Bach source MIDI and every dot folder are ignored. The publish refuses a tree that tracks a dot-folder file, a `.flac` or `.db`, or a file near GitHub's 100 MB limit, which catches a mistake.
+- **Dot folders are local.** `.claude/` and `.agents/` are not tracked; `wt.py` copies them from the main checkout into each new worktree, because the guard hook that refuses edits in the main checkout lives in `.claude/settings.json`.
+- **Untracking a file deletes it from every checkout that updates to that commit.** Copy such files aside before integrating the commit and restore them after.
+- **Only `public` is ever pushed to the public remote, as `main`.** Never push `master`, `--all` or `--mirror` there. Add the remote once with `git remote add github https://github.com/<you>/<repo>.git`.
+- Commit hashes quoted in the notes and findings name private history and do not resolve on GitHub.

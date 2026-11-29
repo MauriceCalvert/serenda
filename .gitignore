@@ -121,3 +121,15 @@ data/counterpoint/subjects/*/subject_all.yaml
 
 # Cygwin/MSYS crash dumps, dropped in the cwd by a faulting grep.exe or similar.
 *.stackdump
+
+# NOT PUBLISHED (operator 2026-11-29: the repository is pushed to GitHub as it is). Files stay on disk, untracked.
+# Audio renders, a generated report nothing reads, an accidental PowerShell cache, the subject library's engraved
+# scores (regenerable by the sweep), third-party MIDI (the Bach corpus sources; composed MIDI stays tracked), and every
+# dot folder: local tool configuration, copied into a new worktree by workflow/tools/wt.py.
+*.flac
+/serenda_message_catalog.csv
+/Microsoft/
+/data/counterpoint/**/*.pdf
+/corpus/sources/bach/*.mid
+/.claude/
+/.agents/

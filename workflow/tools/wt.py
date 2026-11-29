@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -93,6 +94,23 @@ def branch_exists(repo_root: Path, branch: str) -> bool:
     return completed.returncode == 0
 
 
+# Local tool configuration, gitignored so it is never published (`.claude` holds the guard that refuses edits in the main
+# checkout, `.agents` the project skills): a new worktree gets a copy from the main checkout instead of a checkout.
+LOCAL_CONFIG_DIRS: tuple[str, ...] = (".claude", ".agents")
+_PERSONAL_SETTINGS: str = "settings.local.json"
+
+
+def copy_local_config(repo_root: Path, target: Path) -> list[str]:
+    """Copy each of LOCAL_CONFIG_DIRS that exists in *repo_root* and is missing in *target*, without the personal
+    `settings.local.json`; the names copied."""
+    copied: list[str] = []
+    for name in LOCAL_CONFIG_DIRS:
+        if (repo_root / name).is_dir() and not (target / name).exists():
+            shutil.copytree(repo_root / name, target / name, ignore=shutil.ignore_patterns(_PERSONAL_SETTINGS))
+            copied.append(name)
+    return copied
+
+
 def create_worktree(repo_root: Path, topic: str) -> Path:
     """Create the ``s/<topic>`` worktree under ``serenda-wt/`` and return its
     path. Validates and checks for collisions before invoking git, so it never
@@ -110,6 +128,7 @@ def create_worktree(repo_root: Path, topic: str) -> Path:
     )
     target.parent.mkdir(parents=True, exist_ok=True)
     _git(repo_root, "worktree", "add", str(target), "-b", branch, INTEGRATION_REF)
+    copy_local_config(repo_root, target)
     return target
 
 

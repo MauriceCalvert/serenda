@@ -31,8 +31,8 @@ Analyse the **corpus DB**, never the `.note` samples (ruling 2026-07-10). `.note
 **gesture/head-motif work only** — read `corpus/samples/README.md`. The corpus source
 material lives under `corpus/`: `corpus/samples/<composer>/` are the per-piece openings,
 `corpus/subjects/<composer>/` the extracted subject+bass — `corpus/samples/` and
-`corpus/subjects/` sit beside the DBs, gitignored, main-checkout only; `corpus/sources/bach/` is
-COMMITTED — the build's source of truth for BWV 1001–1012 (see its `_readme.md`).
+`corpus/subjects/` sit beside the DBs, gitignored, main-checkout only; `corpus/sources/bach/` holds
+the build's source of truth for BWV 1001–1012 (see its `_readme.md`); its MIDI is gitignored, local only.
 
 **Bach = `corpus/canonical.db`.** `bach.db` is RETIRED: read-only provenance, never written,
 never analysed. Full schema in `canonical_entity_model.md`; the load-bearing facts:
@@ -204,7 +204,7 @@ a stage record or a measurement a design cites lives under `docs\` (a topic's wo
 `docs\Tier3_Design\<topic>\`), never under `output\` — not even with `git add -f`;
 `workflow/tools/validate.py` refuses any tracked path there.
 
-When writing or modifying documentation, follow the rules in D:\projects\Brava\docs\prose_style.txt.
+When writing or modifying documentation, follow the rules in `docs/prose_style.txt`.
 
 ## Testing
 
