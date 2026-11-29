@@ -48,7 +48,7 @@ from fractions import Fraction
 from counterpoint.carrier_rhythm import cell_fill
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.arpeggio_alteration import AlterationAt, altered_slice
-from counterpoint.arpeggio_anchor import rotated, slot_shift, third_first
+from counterpoint.arpeggio_anchor import figure_member, slot_shift, third_first
 from counterpoint.diminish import _draw_fill
 from counterpoint.duration_window import DurationWindow
 
@@ -62,6 +62,8 @@ _ARPEGGIO_PATTERNS: tuple[tuple[int, ...], ...] = (
     (0, 2, 4, 2),      # 1-3-5-3
     (0, 4, 2, 0),      # 1-5-3-1
     (0, 2, 4, 2, 0),   # 1-3-5-3-1
+    (0, 1, 2, 3, 4),   # scale run up through the chord (stepwise: Bach 62%, the triad figures alone 40%)
+    (4, 3, 2, 1, 0),   # the same, down
 )
 
 # Two-band COMPOUND-MELODY shapes (Device E, duetto_genre.md S3.3b): a LOW chord-tone axis
@@ -253,7 +255,7 @@ def _arpeggio_line(
                 root_owed=root_owed is not None and root_owed(start_onset + rel),
                 inside=start_onset + rel != slot_start)
             cur_slot, root_deg, pat_i = slot_start, slot_root, 0
-        offset: int = rotated(pattern[pat_i % len(pattern)], shift)
+        offset: int = figure_member(pattern, pat_i, shift)
         pls.append(root_pl + offset)
         members.append(root_deg if cell else _member_degree(root_deg, offset))
         onsets.append(rel)

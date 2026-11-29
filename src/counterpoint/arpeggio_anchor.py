@@ -45,6 +45,18 @@ def rotated(offset: int, shift: int) -> int:
     return _MEMBERS[(_MEMBERS.index(offset) + shift) % len(_MEMBERS)]  # lawcheck: L028 a rotation index, not a musical quantity
 
 
+def figure_member(pattern: tuple[int, ...], index: int, shift: int) -> int:
+    """The *index*-th offset a carrier figure sounds in one slot, its triad members rotated by *shift*. The figure plays through once; a slot
+    longer than the figure goes round again, and a figure that closes on its own first member (1-3-1-5-1)
+    enters the second round after that member, so the wrap never sounds one pitch twice running --
+    measured: repeated notes 5-6% of the carrier against Bach's 1%."""
+    again: tuple[int, ...] = pattern[1:] if len(pattern) > 1 and pattern[-1] == pattern[0] else pattern
+    offset: int = pattern[index] if index < len(pattern) else again[(index - len(pattern)) % len(again)]  # lawcheck: L028 a cycle index, not a musical quantity
+    # A figure with a passing tone (a scale run through the chord) is not rotated: turning its triad
+    # members would break the run.
+    return offset if any(o not in _MEMBERS for o in pattern) else rotated(offset, shift)
+
+
 def slot_shift(
     *, first_offset: int, root_deg: int, near: int | None,
     reachable_pls: Callable[[int], list[int]], root_owed: bool, inside: bool = False,
