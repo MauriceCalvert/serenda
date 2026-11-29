@@ -85,11 +85,12 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
   <div class="problems-content">
     <h2>Problems</h2>
     <form id="problem-form">
-      <label for="problem-text">Paste the error message or the full log from Messages.</label>
-      <textarea id="problem-text" required spellcheck="false" placeholder="Paste here. Include the lines above “Process exited” if you have them."></textarea>
+      <label for="problem-text">Paste a message from Composer, or describe the problem.</label>
+      <textarea id="problem-text" required spellcheck="false" placeholder="For example, “two notes clash” or a warning copied from Messages."></textarea>
       <div class="problems-controls">
         <label for="problem-action">What were you doing?</label>
         <select id="problem-action"><option value="">Detect from message</option><option value="compose">Compose</option><option value="audition">Play</option><option value="publish">Publish</option><option value="setup">Windows setup</option></select>
+        <label><input id="problem-current-score" type="checkbox"> This is about the current score</label>
         <button type="submit">Find a solution</button>
       </div>
     </form>

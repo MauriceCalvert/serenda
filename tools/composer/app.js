@@ -150,8 +150,11 @@ $("problem-form").addEventListener("submit", event => {
     return;
   }
   const kind = $("problem-action").value || problemAction(log);
-  const entry = composerDiagnostic(kind, null, {log}, undefined, undefined, true);
-  renderDiagnostic($("problem-result"), entry, kind && "Action: " + entry.action, log);
+  const notes = $("problem-current-score").checked ? state.notes : [];
+  const entry = composerDiagnostic(kind, null, {log, notes}, undefined, undefined, true);
+  const panel = $("problem-result");
+  if (entry.code === "unclassified" && searchDiagnostics(log, panel)) return;
+  renderDiagnostic(panel, entry, kind && "Action: " + entry.action, log);
 });
 const messageClock = new Intl.DateTimeFormat("en-GB", {
   hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"

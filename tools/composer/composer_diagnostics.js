@@ -35,12 +35,12 @@ const COMPOSER_DIAGNOSTICS = [
   [/the itinerary uses a minor key in 4\/4/i, "minor-itinerary",
     () => ["This version of the form expects a minor key in 4/4.",
       "Set Mode to minor and Time signature to 4/4, then click Compose. If both already match, copy the diagnostic so the planned key changes can be checked."]],
-  [/bar (\d+) beat ([\d.]+): range \(([^)]+)\) -- (.+?) is outside this voice's range ([^\r\n]+)/i, "instrument-range",
+  [/bar (\d+) beat ([\d.]+):\s*(?:\[(?:warning|error)\]\s*)?range \(([^)]+)\) -- (.+?) is outside this voice's range ([^\r\n]+)/i, "instrument-range",
     ([, bar, beat, voice, pitch, range]) =>
       ["The " + voice + " part asks for " + pitch + " at bar " + bar + ", beat " + beat +
        ". Its playable range is " + range + ".",
        "To use this consort, change Seed and click Compose for a new piece. Copy the diagnostic if you want the out-of-range note fixed for this seed."]],
-  [/bar (\d+) beat ([\d.]+): unwarranted_chromatic \(([^)]+)\)/i, "unresolved-chromatic-note",
+  [/bar (\d+) beat ([\d.]+):\s*(?:\[(?:warning|error)\]\s*)?unwarranted_chromatic \(([^)]+)\)/i, "unresolved-chromatic-note",
     ([, bar, beat, voice]) => ["The checker found an unexpected note in the " + voice +
       " part at bar " + bar + ", beat " + beat + ".",
       "Change Seed and click Compose for another piece. Copy the diagnostic to report the note and its chord if you want this seed fixed."]],
@@ -120,10 +120,106 @@ function progressWithoutTraceback(log) {
   return log.split(/^(?:Traceback \(most recent call last\):|ERROR .*full exception follows)/m, 1)[0];
 }
 
+const MUSICAL_REMEDIES = [
+  [["range"], "A note is outside its instrument's range.",
+    "Read the pitch and playable range in Technical details. In a score editor, move the note into that range if the new pitch still fits the chord and its neighbours. Otherwise choose a nearby chord tone or report the generated passage."],
+  [["unwarranted_chromatic"], "An altered note does not fit the chord as written.",
+    "Check the chord and next note named in Technical details. If the alteration is unintended, use the corresponding scale note. If it is a passing note or neighbour, make its stepwise resolution clear."],
+  [["chord_not_stated","unrooted_arrival","final_sonority"],
+    "The written notes do not clearly state the intended chord.",
+    "Read the expected chord in Technical details. In a score editor, check the bass first. At a structural arrival, give the bass the intended root if the cadence calls for it, then check that the upper part supplies the missing chord tone."],
+  [["cross_relation"],
+    "Two parts use different versions of the same note close together.",
+    "Find the natural and altered forms named in Technical details. Keep the spelling and pitch that fit each chord. If the clash is unintended, move one version into the same part as the other or replace it with a chord tone."],
+  [["parallel_seconds","unprepared_dissonance","unresolved_struck_second","masked_resolution"],
+    "A clash between parts is not prepared or resolved clearly.",
+    "Check the notes immediately before and after the marked clash in both parts. Have the moving part enter or leave by step where the harmony allows, and keep the resolution audible. If the other part masks that note, stagger its entry or choose another chord tone."],
+  [["bar_shape_repeat","monotone_pitch_field","unseated_repeat","dead_repeat","literal_repeat"],
+    "The checker found too much repetition in this passage.",
+    "Compare the bars around the marked beat. Keep the recognizable motif, then vary one thing in the later repeat, such as its final interval, rhythm, or register. Check that the new ending still leads into the next bar."],
+  [["part_collision","part_fusion"],
+    "Two parts crowd each other in register or rhythm.",
+    "Listen to each part alone, then together. If they blend into one line, separate their registers with a nearby chord tone or stagger one entry. For a keyboard piece, check that each hand can still play its part."],
+  [["hand_reach"],
+    "The notes assigned to a hand are too far apart.",
+    "Check the notes named in Technical details. In a score editor, move an outer chord tone inward, or reassign it to the other hand if that hand is free. Recheck the full chord and nearby notes."],
+  [["part_never_leads","unmarked_handoff"],
+    "The lead is uneven or changes hands without a clear handoff.",
+    "Listen through the marked phrase. If a part should take over, give it a recognizable entry and let the outgoing part finish its phrase or drop back. Check nearby entrances so the exchange is audible."],
+  [["ground_mismatch"],
+    "The recurring bass no longer matches its ground at this point.",
+    "Compare the marked bar with the first full statement of the ground. Restore the bass pitch and timing shown by that statement, or report the mismatch if Composer generated it."],
+  [["source_copy","span_boundary"],
+    "This passage breaks a structural rule.",
+    "Open Technical details for the named passage and rule. Report the run if you need this exact piece. To generate a fresh passage, clear a pinned Subject if one is set, then change Seed and click Compose."]
+];
+
+function namedMidi(pitch) {
+  const [, name, accidental, octave] = pitch.match(/^([A-G])([#b♯♭]?)(-?\d+)$/) || [];
+  if (!name) return undefined;
+  const natural = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const shift = {"":0,"#":1,"b":-1,"♯":1,"♭":-1};
+  return 12 * (Number(octave) + 1) + natural[name] + shift[accidental];
+}
+
+function heldSecondEvidence(notes, pitches, bar, beat) {
+  if (!notes?.length || !pitches) return "";
+  const wanted = pitches.slice(1).map(namedMidi);
+  const struck = notes.filter(note => note.bar === Number(bar) && note.beat === Number(beat) && wanted.includes(note.midi));
+  if (struck.length !== 1) return "";
+  const moving = struck[0], heldMidi = wanted.find(midi => midi !== moving.midi);
+  const held = notes.filter(note => note.midi === heldMidi && note.track !== moving.track &&
+    note.offset < moving.offset && note.offset + note.duration >= moving.offset + moving.duration);
+  if (held.length !== 1) return "";
+  return " In the current score, " + pitches.find(pitch => namedMidi(pitch) === moving.midi) +
+    " is the note that enters against the held " + pitches.find(pitch => namedMidi(pitch) === heldMidi) +
+    ". Start by checking the note immediately after that entrance.";
+}
+
+function musicalDiagnostic(log, action, notes) {
+  const fault = log.match(/bar (\d+) beat ([\d.]+):\s*(?:\[(warning|error)\]\s*)?([a-z][a-z_]+)\s*(?:\(([^)]+)\))?\s*--\s*([^\r\n]+)/i);
+  if (!fault) return null;
+  const [, bar, beat, severity, kind, voice, detail] = fault;
+  const where = "bar " + bar + ", beat " + beat;
+  const pitches = detail.match(/([A-G][#b♯♭]?-?\d+) against ([A-G][#b♯♭]?-?\d+)/);
+  const pair = pitches ? " (" + pitches[1] + " against " + pitches[2] + ")" : "";
+  const warning = severity === "warning" || /^.*(?:WARNING checker\.|\[warning\])/im.test(fault.input);
+  const listen = "Open Piano roll, find " + where + " in the score, and listen through it. ";
+  const newPiece = " In Composer, change Seed and click Compose to generate a different version, or use Copy diagnostic to report this exact spot.";
+  if (/^exposed_second(?:_over_sustain)?$/.test(kind)) {
+    const held = /held 2nd|over a sustain/i.test(detail);
+    const evidence = held ? heldSecondEvidence(notes, pitches, bar, beat) : "";
+    return {action, code:"exposed-second",
+      title:"Two notes clash at " + where + pair + ".",
+      next:listen + (held
+        ? "In a score editor, find the part that strikes while the other part holds. Give the moving part an immediate step up or down to a note that fits the harmony, with no rest in between."
+        : "In a score editor, find the part that leaps both into and out of the clash. Change it so it approaches and leaves by step, or replace the clashing note with one that fits the harmony.") +
+        evidence + (warning ? " If the second sounds intentional to you, you can keep it." : "") + newPiece};
+  }
+  if (/^(?:parallel_perfect|metric_parallels|beat_octaves)$/.test(kind)) return {action, code:"repeated-perfect-interval",
+    title:"Two parts repeat a fifth, octave, or unison around " + where + ".",
+    next:listen + " To keep both parts distinct, change one of the two notes at the marked beat so the parts form a different interval, such as a third or sixth, if it fits the chord. Check both the preceding and following beats." + newPiece};
+  if (kind === "voice_crossing" || kind === "crossing") return {action, code:"crossing-parts",
+    title:"The upper and lower parts change register order at " + where + ".",
+    next:listen + " If the crossing obscures the parts, move one note to a nearby chord tone that keeps the upper part above the lower part and stays within the instrument's range." + newPiece};
+  if (kind === "voice_unison") return {action, code:"parts-merge",
+    title:"Two parts sound the same note at " + where + ".",
+    next:listen + " If the parts should remain distinct there, move one to a nearby chord tone and check that it still connects smoothly to the adjacent notes." + newPiece};
+  for (const [kinds, title, edit] of MUSICAL_REMEDIES) {
+    if (kinds.includes(kind)) return {action, code:"musical-" + kind, title:title + " See " + where + ".",
+      next:listen + edit + newPiece};
+  }
+  if (warning || severity === "error") return {action, code:"musical-warning",
+    title:"The checker flagged a possible musical problem at " + where + (voice ? " in the " + voice + " part." : "."),
+    next:listen + (warning ? "If it sounds right, you can keep it. " : "This error blocks Play and Publish. ") +
+      "To report the exact spot, use Copy diagnostic. To try a different version, change Seed and click Compose."};
+  return null;
+}
+
 function problemAction(log) {
   if (/publish_folder\.py|Publish exited|score video|video starts at/i.test(log)) return "publish";
   if (/audition\.log|preview audio|REAPER could not prepare the preview/i.test(log)) return "audition";
-  if (/seed \d+ raised during compose|ERROR checker|every path breaks|no rhythm transform yields/i.test(log)) return "compose";
+  if (/seed \d+ raised during compose|ERROR checker|every path breaks|no rhythm transform yields|bar \d+ beat [\d.]+:\s*\[(?:warning|error)\]/i.test(log)) return "compose";
   if (/setup\.cmd|REAPER did not save an audio device/i.test(log)) return "setup";
   return "";
 }
@@ -140,6 +236,8 @@ function composerDiagnostic(kind, error, progress, brief, stage, pasted = false)
       return {action, code, title, next};
     }
   }
+  const musical = (pasted || progress.checkerFailed) && musicalDiagnostic(log, action, progress.notes);
+  if (musical) return musical;
   if (pasted) return {action, code:"unclassified",
     title:"The pasted message does not identify the cause.",
     next:"Open Messages. If you see Technical details, expand it. Copy from the first ERROR or Traceback through the last line. Come back here, replace the pasted text, choose the action you were running, and click Find a solution. If this is already the full log, use Copy diagnostic to report it."};
@@ -149,6 +247,64 @@ function composerDiagnostic(kind, error, progress, brief, stage, pasted = false)
   return {action, code:"unclassified",
     title:action + " stopped" + (stage ? " while " + stage.toLowerCase() : "") + ".",
     next:"Click Copy diagnostic and include it when reporting the problem. Technical details shows the original message."};
+}
+
+const SEARCH_CASES = [
+  ["tune-required","Partite needs a tune","melody missing tune dropdown scarborough file","Choose the tune to vary.","compose"],
+  ["sampler-calibration-stale","Instrument loudness calibration is out of date","trumpet patch samples changed silent quiet loudness","raw note calibration is stale","audition"],
+  ["score-video-timing","Score video and audio are out of sync","opening silent pickup rest publish cursor delay","the score rests until quarter 1, but its first notes already sound","publish"],
+  ["preview-samples-unavailable","Instrument samples will not load","download damaged samples error connection retry","A cached sample is missing or damaged","audition"],
+  ["reaper-missing","REAPER is missing","install locate executable audio windows setup","REAPER not found at configured path","audition"],
+  ["reaper-device-not-saved","REAPER audio device setup","speakers audio device WaveOut Windows sandbox sound mapper","REAPER did not save an audio device","setup"],
+  ["lilypond-missing","LilyPond is missing","engrave score export pdf install executable","LilyPond not found","compose"],
+  ["render-silent","REAPER output is silent","play no sound blank audio FLAC","render is digital silence","audition"],
+  ["exposed-second","Two notes clash over a held note","dissonance minor second major second step resolve leap",null,"compose"],
+  ["repeated-perfect-interval","Repeated fifths or octaves","parallel consecutive perfect fifth octave unison",null,"compose"],
+  ["crossing-parts","The parts cross","crossing upper voice below bass registers",null,"compose"],
+  ["parts-merge","Two parts sound the same note","unison same pitch voices merge",null,"compose"],
+];
+
+function searchDiagnostics(query, panel) {
+  const words = value => new Set((value.toLowerCase().match(/[a-z0-9]+/g) || [])
+    .map(word => word.length > 4 ? word.replace(/(?:ing|s)$/, "") : word));
+  const ignore = words("a an the to of on for at my it is are was how why what can i do composer");
+  const queryWords = [...words(query)].filter(word => !ignore.has(word));
+  const entries = [
+    ...SEARCH_CASES.map(([code,title,keys,sample,kind]) => ({code,title,keys,sample,kind})),
+    ...MUSICAL_REMEDIES.map(([kinds,title,next]) => ({code:"musical-" + kinds[0],title,keys:kinds.join(" "),next})),
+  ];
+  const matches = entries.map(entry => {
+    const index = words(entry.title + " " + entry.keys);
+    return {entry, score:queryWords.filter(word => index.has(word)).length};
+  }).filter(({score}) => score > 0 && score >= Math.ceil(queryWords.length / 3))
+    .sort((a,b) => b.score - a.score).slice(0, 4);
+  if (!matches.length) return false;
+  const list = document.createElement("ul"), heading = document.createElement("p");
+  heading.textContent = "Related problems. Choose the one that fits.";
+  for (const {entry} of matches) {
+    const item = document.createElement("li"), button = document.createElement("button");
+    button.type = "button";
+    button.textContent = entry.title;
+    button.onclick = () => {
+      const result = entry.sample ? composerDiagnostic(entry.kind, null, {log:entry.sample}) :
+        {...entry, next:entry.next || generalMusicalAdvice(entry.code)};
+      renderDiagnostic(panel, result, "", query);
+      panel.append(heading, list);
+    };
+    item.append(button);
+    list.append(item);
+  }
+  panel.replaceChildren(heading,list);
+  return true;
+}
+
+function generalMusicalAdvice(code) {
+  return {
+    "exposed-second":"Find the note that begins while the other part still holds. Give the moving part an immediate step to a note that fits the harmony. Paste the checker warning to get the exact bar and notes.",
+    "repeated-perfect-interval":"Compare the two consecutive beats. Try a third or sixth on one of them if it fits the harmony. Check that both lines still move smoothly.",
+    "crossing-parts":"If the crossing makes the parts hard to hear separately, move one note to a nearby chord tone that restores their order and stays in range.",
+    "parts-merge":"If the parts should stay distinct, move one to a nearby chord tone and check how it connects to the notes on either side.",
+  }[code];
 }
 
 function showDiagnostic(kind, error, progress, {runId = run, brief = diagnosticBrief} = {}) {
@@ -165,6 +321,11 @@ function showDiagnostic(kind, error, progress, {runId = run, brief = diagnosticB
 
 const DIAGNOSTIC_CONTROLS = {
   "tune-required":["tune","Go to Tune"],
+  "exposed-second":["piano-tab","Open Piano roll"],
+  "repeated-perfect-interval":["piano-tab","Open Piano roll"],
+  "crossing-parts":["piano-tab","Open Piano roll"],
+  "parts-merge":["piano-tab","Open Piano roll"],
+  "musical-warning":["piano-tab","Open Piano roll"],
   "genre-unavailable":["genre","Go to Genre"],
   "seed-out-of-bounds":["seed","Go to Seed"],
   "custom-midi-missing":["subject-tab","Open Subject"],
@@ -220,7 +381,8 @@ function renderDiagnostic(panel, entry, context, raw, brief) {
   label.hidden = !context;
   feedback.setAttribute("role", "status");
   card.append(title, next, label);
-  const shortcut = DIAGNOSTIC_CONTROLS[entry.code];
+  const shortcut = DIAGNOSTIC_CONTROLS[entry.code] ||
+    (entry.code.startsWith("musical-") ? ["piano-tab","Open Piano roll"] : null);
   if (shortcut) {
     const [id, text] = shortcut;
     const control = $(id);
@@ -230,7 +392,7 @@ function renderDiagnostic(panel, entry, context, raw, brief) {
       go.className = "diagnostic-shortcut";
       go.textContent = text;
       go.onclick = () => {
-        if (id === "subject-tab") activate("subject");
+        if (id.endsWith("-tab")) activate(id.slice(0, -4));
         control.focus();
       };
       card.append(go);
