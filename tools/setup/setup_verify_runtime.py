@@ -5,6 +5,7 @@ from pathlib import Path
 
 import driver
 import imageio_ffmpeg
+import psutil
 import soundfile
 from packaging.requirements import Requirement
 
@@ -27,6 +28,7 @@ def _verify_graph(name: str, seen: set[str]) -> None:
 
 def main() -> None:
     _verify_graph("serenda", set())
+    psutil.Process().create_time()
     assert Path(driver.__file__).resolve().is_relative_to(Path.cwd() / "src"), "Python imported another checkout."
     assert Path(imageio_ffmpeg.get_ffmpeg_exe()).is_file(), "The bundled FFmpeg executable is missing."
     assert "FLAC" in soundfile.available_formats(), "The installed sound library cannot write FLAC."

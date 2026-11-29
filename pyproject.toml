@@ -28,6 +28,7 @@ requires-python = ">=3.11"
 # against, so an exact pin is the honest constraint.
 dependencies = [
     "ortools==9.15.6755",   # CP-SAT solver behind the realisation layer
+    "psutil==7.2.2",    # process identity for the shared Compose/render lock
     "mido==1.3.3",          # MIDI read/write (.mid emission)
     "PyYAML==6.0.3",        # the rule/data loader (data/**.yaml)
     "numpy==2.4.2",         # peak measurement / gain for the post-render normalise
@@ -42,7 +43,6 @@ dev = [
     "pytest",
     "pytest-xdist",  # the suite over the machine's cores: `pytest -n 16 --dist loadfile` (a file's tests stay together)
     "radon",   # raw LOC/SLOC counts for tools/LinesOfCode.py
-    "psutil",  # process trees for tools/q1_guard.py (the Q1 watchdog kills a hung compose and its orphans)
 ]
 
 # src-layout. Every package and loose module under src/ maps to a TOP-LEVEL import name,
