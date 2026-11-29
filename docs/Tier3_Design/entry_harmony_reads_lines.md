@@ -84,6 +84,8 @@ each window, over every note of every entry line sounding in it:
    root or fifth (built: V/iii outscored V/V on an F#-to-G by list order until this). "Licensed" is ONE
    predicate, `theory.grid_harmony_warrant.pitch_is_licit`, moved out of the checker and read by both. The figural
    neighbour is the diatonic one: its own slot is not chosen yet, and a diatonic pitch is licit under every chord.
+   The neighbour must touch the chromatic in time. The entry-only stream omits intervening episodes and cadences,
+   so adjacent entries in that stream cannot license a chromatic across a gap.
 2. **Arrival.** The first window of a key-arrival bar is the tonic unless (1) excludes it.
 3. **Soft — best fit.** Among the admitted candidates, the root whose chord covers the most **sounding duration**
    (every note, not two sampled beats); a COVER TIE goes to the candidate whose ROOT is the note the bass is

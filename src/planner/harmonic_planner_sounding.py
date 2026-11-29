@@ -50,7 +50,13 @@ def _figural(*, note: SoundingNote, key: str, sounding: tuple[SoundingNote, ...]
     i: int = line.index(note)
     scale: tuple[int, ...] = natural_scale_pcs(key=key)
     neighbours: list[SoundingNote] = [line[j] for j in (i - 1, i + 1) if 0 <= j < len(line)]
-    return any(abs(n.pitch - note.pitch) == _SEMITONE and n.pitch % _PCS in scale for n in neighbours)
+    # This stream contains entries but omits the episodes and cadences between them.
+    # A note across such a gap cannot witness an immediate semitone neighbour.
+    return any(
+        (n.onset + n.duration == note.onset or note.onset + note.duration == n.onset)
+        and abs(n.pitch - note.pitch) == _SEMITONE and n.pitch % _PCS in scale
+        for n in neighbours
+    )
 
 
 def cover(*, slot: HarmonicSlot, notes: list[SoundingNote], start: Fraction, end: Fraction) -> Fraction:

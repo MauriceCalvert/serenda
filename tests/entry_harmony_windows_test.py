@@ -52,6 +52,13 @@ def check_a_raised_seventh_stepping_up_to_the_tonic_keeps_the_arrival_tonic() ->
     assert protos[0].root_degree == 1 and not protos[0].force_dominant, protos[0]
 
 
+def check_a_later_entry_cannot_warrant_a_boundary_chromatic() -> None:
+    """A D in a later entry cannot resolve the C-sharp across the intervening episode."""
+    opening = _line([69, 73], [_E, _E])
+    later = SoundingNote(voice=0, onset=2 * _BAR, duration=_E, pitch=74)
+    protos = _protos("Dm", (*opening, later))
+    assert protos[0].root_degree == 5 and protos[0].force_dominant, protos[0]
+
 def check_a_long_raised_seventh_is_not_a_figure() -> None:
     """D minor D C#(minim-long) inside the first half: longer than a figural tone, so it needs its chord even
     though it steps to D. REJECT: a figural test without the duration cap keeps i."""
