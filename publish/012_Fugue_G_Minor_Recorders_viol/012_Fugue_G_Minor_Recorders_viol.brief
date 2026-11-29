@@ -82,14 +82,13 @@ subject_key_path:
 - Dm
 - Dm
 - Bb
-- F
+- Cm
 - Gm
 subject_length_bars: 1
 subject_library: committed
 subject_modulates: false
-subject_prizes_only: true
 subject_rhythm_source: inventions
-subject_stem: null
+subject_stem: prize_Am_1518_185
 surface: null
 tempo_bpm: 93
 tempo_term: Allegro
