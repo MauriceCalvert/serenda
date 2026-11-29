@@ -32,9 +32,9 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 #seek{--seek-start:calc(var(--roll-gutter) - 8px);display:block;width:calc(100% - var(--seek-start));margin:0 0 4px var(--seek-start)}
 #tooltip{position:fixed;z-index:5;pointer-events:none;max-width:min(310px,90vw);padding:8px 10px;background:#202c25;color:white;border-radius:4px;box-shadow:0 2px 8px #0003}
 [hidden]{display:none!important}:focus-visible{outline:2px solid #39775c;outline-offset:2px}
-#subject-panel{padding:0;overflow:hidden}.subject-layout{display:grid;grid-template-columns:minmax(300px,40%) minmax(0,1fr);height:100%;min-height:0}
-.subject-library{display:flex;flex-direction:column;border-right:1px solid #d7d9ca;background:#fbfaf1;padding:16px;min-width:0;min-height:0}
-.subject-library [data-tree]{min-height:0;overflow:auto}.subject-library table{min-width:290px;font-variant-numeric:tabular-nums}
+#subject-panel{padding:0;overflow:hidden}.subject-layout{display:grid;grid-template-columns:max-content minmax(0,1fr);height:100%;min-height:0}
+.subject-library{max-width:62vw;display:flex;flex-direction:column;border-right:1px solid #d7d9ca;background:#fbfaf1;padding:16px;min-width:0;min-height:0}
+.subject-library [data-tree]{min-height:0;overflow:auto}.subject-library table{width:max-content;font-variant-numeric:tabular-nums}
 #subject-panel .subject-library :is(th,td){padding:5px 2px;text-align:center}
 .subject-library select{width:100%;min-width:0}.subject-library th button{text-align:center;white-space:nowrap;padding-inline:1px}
 .subject-library tbody tr{cursor:pointer}.subject-library tbody tr:hover{background:#edf2e6}

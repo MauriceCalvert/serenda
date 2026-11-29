@@ -5,6 +5,7 @@ import yaml
 
 from common.yaml_cache import read_yaml
 from subject_generator.subject_dcp_audition_name import row_prefix
+from subject_generator.subject_contour import contour, opening, span
 from subject_generator.subject_dcp_frame import LIBRARY_ROOT, frame_dirname
 
 _PATH = LIBRARY_ROOT.with_suffix(".yaml")
@@ -32,7 +33,11 @@ def _frame(entry: dict) -> tuple[str, dict]:
 
 
 def flat_entries() -> list[dict[str, str]]:
-    return [{"stem": entry["id"], "frame": _frame(entry)[0]} for entry in _entries()]
+    """Every library subject: its filename, frame, and the shape words the Composer's library filters on
+    (`subject_generator.subject_contour`)."""
+    return [{"stem": entry["id"], "frame": _frame(entry)[0], "contour": contour(entry["line"]["pitch_levels"]),
+             "opening": opening(entry["line"]["pitch_levels"]), "span": span(entry["line"]["pitch_levels"])}
+            for entry in _entries()]
 
 
 def flat_subject(stem: object) -> tuple[str, dict, dict] | None:

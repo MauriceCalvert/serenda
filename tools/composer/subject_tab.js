@@ -118,6 +118,9 @@ const subjectBrowser = (() => {
     ["Str", "Number of certified direct and mirror stretto offsets. Stretto overlaps entries of the subject."],
     ["Inv", "Number of certified distances at which the voices can exchange registers. See the details for the distances."],
     ["Dev", "Number of distinct clean devices in the subject's audition."],
+    ["Shape", "The line's contour: rising, falling, arch (one peak inside), valley (one dip inside), zigzag (three or more turns), meander (no clear direction) or level (a range of two steps or less)."],
+    ["Start", "How the line opens: repeat (the first note again), step, third or leap (a fourth or more)."],
+    ["Range", "Lowest to highest note: narrow (up to 4 steps), medium (5 to 7) or wide (8 or more)."],
   ];
   const librarySettings = "serenda.composer.subject-library";
   let rows = [], filters = columns.map(() => ""), sortColumn = 0, sortDirection = 1, shownMetre = "";
@@ -155,6 +158,10 @@ const subjectBrowser = (() => {
     const matches = (row, skip = -1) => inMetre(row) && filters.every((value, i) =>
       i === skip || value === "" || value === String(row.values[i]));
     const compare = (a, b) => typeof a === "number" ? a - b : natural(a, b);
+    // A filter value the Brief's metre leaves no row for (a saved Sub of 8, say) is dropped, never left to empty the list.
+    filters.forEach((value, i) => {
+      if (value !== "" && !rows.some(row => matches(row, i) && String(row.values[i]) === value)) filters[i] = "";
+    });
     columns.forEach(([label, description], i) => {
       const heading = node("th", "");
       heading.scope = "col";
@@ -196,8 +203,13 @@ const subjectBrowser = (() => {
       row.tabIndex = 0;
       row.setAttribute("aria-pressed", String(current?.identifier.subject_choice?.stem === stem));
       row.setAttribute("aria-label", "Preview " + stem);
-      help(row, "Open " + stem + " for " + frame.replaceAll("_", " ") + " to see its notes and certified devices. Enter or Space also opens the row.");
+      help(row, "Open " + stem + " for " + frame.replaceAll("_", " ") + " to see its notes and certified devices. Enter or Space also opens the row. Double-click plays it.");
       row.onclick = () => loadDetail(frame, stem, row);
+      // Double-click opens the row and plays it: the two clicks have already opened it, so wait for the detail.
+      row.ondblclick = async () => {
+        await loadDetail(frame, stem, row);
+        if (current?.identifier.subject_choice?.stem === stem && !play.disabled && !playing.length) play.click();
+      };
       row.onkeydown = event => {
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); row.click(); }
       };
@@ -257,7 +269,7 @@ const subjectBrowser = (() => {
     try {
       const result = await requestSubject("library");
       rows = result.rows.map(row => ({...row, values: [
-        row.stem[0] === "C" ? "Maj" : "Min", ...Array.from(row.stem.slice(1, 7), digit => parseInt(digit, 36)),
+        row.stem[0] === "C" ? "Maj" : "Min", ...Array.from(row.stem.slice(1, 7), digit => parseInt(digit, 36)), row.contour, row.opening, row.span,
       ]}));
       restoreLibrarySettings();
       tableRows();
@@ -391,7 +403,7 @@ const subjectBrowser = (() => {
 
   window.addEventListener("DOMContentLoaded", () => {
     const clear = get("[data-clear-subject-filters]");
-    help(clear, "Reset all seven filters to All while keeping the current sort order.");
+    help(clear, "Reset all ten filters to All while keeping the current sort order.");
     clear.onclick = () => {
       filters = columns.map(() => "");
       saveLibrarySettings();
