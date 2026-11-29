@@ -1,6 +1,22 @@
 @echo off
 setlocal
 set "SERENDA_SETUP=%~dp0tools\setup\windows_setup.py"
+if /i "%~1"=="--check" goto find_python
+if /i "%~1"=="--help" goto find_python
+if /i "%~1"=="-h" goto find_python
+winget.exe --version >nul 2>&1
+if not errorlevel 1 goto find_python
+set "SERENDA_WINGET_DIR="
+for /f "usebackq delims=" %%W in (`powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0tools\setup\setup_winget.ps1"`) do set "SERENDA_WINGET_DIR=%%W"
+if not defined SERENDA_WINGET_DIR exit /b 1
+set "PATH=%SERENDA_WINGET_DIR%;%PATH%"
+winget.exe --version >nul 2>&1
+if errorlevel 1 (
+    echo WinGet is installed but could not start. Open a new terminal and rerun setup.cmd.
+    exit /b 1
+)
+
+:find_python
 for %%V in (3.13 3.14 3.12) do (
     py -%%V -c "import struct; assert struct.calcsize('P') == 8" >nul 2>&1
     if not errorlevel 1 (
