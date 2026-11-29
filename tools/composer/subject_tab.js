@@ -53,6 +53,7 @@ const subjectBrowser = (() => {
   function update() {
     const compatible = defaults?.form === "imitative";
     custom.disabled = busy || loading || !compatible;
+    if (rows.length && briefMetre() !== shownMetre) tableRows();
     select.disabled = busy || loading || checkingMetre || !compatible || !current;
     play.disabled = loading || !current;
     musicxml.disabled = loading || !current;
@@ -119,7 +120,10 @@ const subjectBrowser = (() => {
     ["Dev", "Number of distinct clean devices in the subject's audition."],
   ];
   const librarySettings = "serenda.composer.subject-library";
-  let rows = [], filters = columns.map(() => ""), sortColumn = 0, sortDirection = 1;
+  let rows = [], filters = columns.map(() => ""), sortColumn = 0, sortDirection = 1, shownMetre = "";
+  // A library frame is named for its metre ("4-4_1bar_..."): the list holds only the Brief's time signature.
+  const briefMetre = () => document.getElementById("metre").value;
+  const inMetre = row => !/^\d+\/\d+$/.test(briefMetre()) || row.frame.split("_")[0] === briefMetre().replace("/", "-");
 
   function saveLibrarySettings() {
     localStorage.setItem(librarySettings, JSON.stringify({filters, sortColumn, sortDirection}));
@@ -147,7 +151,8 @@ const subjectBrowser = (() => {
     const layout = node("table", "");
     layout.setAttribute("aria-label", "Subject library");
     const header = layout.createTHead(), titles = header.insertRow(), menus = header.insertRow();
-    const matches = (row, skip = -1) => filters.every((value, i) =>
+    shownMetre = briefMetre();
+    const matches = (row, skip = -1) => inMetre(row) && filters.every((value, i) =>
       i === skip || value === "" || value === String(row.values[i]));
     const compare = (a, b) => typeof a === "number" ? a - b : natural(a, b);
     columns.forEach(([label, description], i) => {
@@ -198,7 +203,7 @@ const subjectBrowser = (() => {
       };
       for (const value of values) row.append(node("td", value));
     }
-    get("[data-library-count]").textContent = visible.length + " of " + rows.length + " subjects";
+    get("[data-library-count]").textContent = visible.length + " of " + rows.filter(inMetre).length + " subjects";
     tree.replaceChildren(layout);
   }
 

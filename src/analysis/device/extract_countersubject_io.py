@@ -52,6 +52,8 @@ _HEADER: tuple[str, ...] = (
     "# The three PER-BEAT tables (beat_attacks, beat_patterns, figures_by_attacks) are taken over the",
     "# CROTCHET beat and nothing else -- 4/4, 3/4 and 2/4 -- because the beat, not the metre, is what",
     "# they are distributions of (#0493). meta.beats_by_beat_width names every width the corpus holds.",
+    "# The compound_* tables are the same three taken over the DOTTED-CROTCHET beat (6/8, 9/8, 12/8): a thin table,",
+    "# 45 beats, read as it stands for the compound metres and never pooled into the crotchet one.",
     "# Regenerable: python tools/mine_countersubject_figures.py")
 
 
@@ -95,10 +97,18 @@ def emit(*, census: CsCensus, tables: CsTables, stamp_json: str) -> str:
                         f"  windows: {len(census.windows)}", f"  beats: {tables.beats}",
                         f"  beats_crotchet: {tables.beats_crotchet}",
                         f"  beats_by_beat_width: {_flow(tables.beats_by_beat_width)}",
-                        f"  excluded: {_flow(dict(sorted(tables.excluded.items())))}", "beat_attacks:"]
+                        f"  excluded: {_flow(dict(sorted(tables.excluded.items())))}",
+                        f"  beats_compound: {tables.beats_compound}",
+                        f"  excluded_compound: {_flow(dict(sorted(tables.excluded_compound.items())))}",
+                        "beat_attacks:"]
     lines += [f"  {b}: [{', '.join(str(n) for n in row)}]" for b, row in enumerate(tables.beat_attacks)]
     for name, nested in (("beat_patterns", tables.beat_patterns),
                          ("figures_by_attacks", tables.figures_by_attacks)):
+        lines += [f"{name}:"] + [f"  {k}: {_flow(counts)}" for k, counts in nested.items()]
+    lines += ["compound_beat_attacks:"]
+    lines += [f"  {b}: [{', '.join(str(n) for n in row)}]" for b, row in enumerate(tables.compound_beat_attacks)]
+    for name, nested in (("compound_beat_patterns", tables.compound_beat_patterns),
+                         ("compound_figures_by_attacks", tables.compound_figures_by_attacks)):
         lines += [f"{name}:"] + [f"  {k}: {_flow(counts)}" for k, counts in nested.items()]
     lines += [f"{name}: {_flow(counts)}" for name, counts in (
         ("strong_attack_verticals", tables.strong_attack_verticals),

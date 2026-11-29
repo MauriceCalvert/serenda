@@ -130,3 +130,9 @@ class CsTables:
     beats_crotchet: int                            # those the three per-beat tables are taken over
     beats_by_beat_width: dict[int, int]            # beat width in 16th slots -> whole beats
     excluded: dict[str, int]
+    # The three per-beat tables over the COMPOUND (dotted-crotchet, six 16th slots) beat, mined on its own.
+    compound_beat_attacks: tuple[tuple[int, ...], ...]
+    compound_beat_patterns: dict[int, dict[str, int]]
+    compound_figures_by_attacks: dict[int, dict[str, int]]
+    beats_compound: int
+    excluded_compound: dict[str, int]

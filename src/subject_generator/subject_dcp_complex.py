@@ -6,7 +6,7 @@ from functools import partial
 from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief, Subject
 from common.hashdraw import stream_rng
 from counterpoint.cs_build_pairs import constructed_pairs
-from counterpoint.cs_build_table import cs_figure_table
+from counterpoint.cs_build_table import figure_table_for
 from counterpoint.frame import INVERTIBILITY_MODES, VOICE_SUBJECT, SolveFrame
 from counterpoint.library import fill_library
 from counterpoint.rhythm_draw import close_cap_cells
@@ -66,7 +66,7 @@ def _fill_subject(*, subject: Subject, fill: _Fill) -> list[GeneratedSubjectPair
     if not fill.brief.invertible:
         return constructed_pairs(
             subject=subject, frame=frame, draws=_COMPLEX_CS_DRAWS_PER_MODE * len(INVERTIBILITY_MODES),
-            arrival_degrees=fill.arrival_degrees, table=cs_figure_table(), rng=rng, restrike_max=fill.restrike_max)
+            arrival_degrees=fill.arrival_degrees, table=figure_table_for(subject.metre), rng=rng, restrike_max=fill.restrike_max)
     return fill_library(
         frame_for_mode=lambda mode: replace(frame, invertibility=mode),
         per_mode_limit=_COMPLEX_CS_DRAWS_PER_MODE, rng=rng, modes=fill.modes,

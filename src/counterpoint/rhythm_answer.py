@@ -16,23 +16,23 @@ import random
 from fractions import Fraction
 
 from counterpoint.cs_build_rhythm import CELL, draw_rhythm
-from counterpoint.cs_build_table import BEAT_SLOTS, cs_figure_table
+from counterpoint.cs_build_table import figure_table_for, has_mined_beat
 from counterpoint.duration_window import CS_NOTE_VALUE_SHARE, DurationWindow
 from counterpoint.rhythm_draw import draw_closing_durations
 
-# The mine records the CROTCHET beat only (cs_build_rhythm); a frame on another beat (an imported 6/8, 3/8 or 2/2
-# subject, `subject_dcp_bridge`) keeps the pooled per-note draw it has always had -- the mine has nothing to say there.
-_CROTCHET: int = 4
+# The mine records the crotchet beat and the dotted-crotchet beat (cs_build_table.has_mined_beat); a frame on another
+# beat (an imported 3/8 or 2/2 subject, `subject_dcp_bridge`) keeps the pooled per-note draw it has always had -- the
+# mine has nothing to say there.
 
 
 def countersubject_durations(*, subject_durations: tuple[Fraction, ...] | list[Fraction], metre: tuple[int, int],
                              n_bars: int, budget: Fraction, window: DurationWindow, rng: random.Random,
                              avoid: tuple[Fraction, ...] = (), echo_cells: bool = False) -> list[Fraction]:
-    """A solved countersubject's rhythm: on a crotchet beat the ANSWERING draw (module docstring), keeping clear of
-    *avoid* (CS1's durations, for CS2) too. Other beat widths and finer onsets use the pooled note values in *window*,
+    """A solved countersubject's rhythm: on a mined beat the ANSWERING draw (module docstring), keeping clear of
+    *avoid* (CS1's durations, for CS2) too. Other beats and finer onsets use the pooled note values in *window*,
     closing with the subject's last value."""
     on_mined_grid = all(not value % CELL for line in (subject_durations, avoid) for value in line)
-    if metre[1] != _CROTCHET or not on_mined_grid:
+    if not has_mined_beat(metre) or not on_mined_grid:
         return draw_closing_durations(rng=rng, budget=budget, window=window, note_value_share=CS_NOTE_VALUE_SHARE,
                                       close=subject_durations[-1])
     return answering_durations(subject_durations=subject_durations, metre=metre, n_bars=n_bars, rng=rng,
@@ -43,10 +43,11 @@ def answering_durations(*, subject_durations: tuple[Fraction, ...] | list[Fracti
                         n_bars: int, rng: random.Random, avoid: tuple[Fraction, ...] = (), echo_cells: bool = False) -> list[Fraction]:
     """One countersubject rhythm over *n_bars* answering *subject_durations*: its durations, the last held to the
     end. *avoid* is another line's durations (CS1, for CS2) whose beat patterns the draw keeps clear of too."""
+    table = figure_table_for(metre)
     beats = draw_rhythm(subject_durations=tuple(subject_durations), metre=metre, n_bars=n_bars,
-                        table=cs_figure_table(), rng=rng, echo_cells=echo_cells,
+                        table=table, rng=rng, echo_cells=echo_cells,
                         avoid=(tuple(subject_durations),) + ((tuple(avoid),) if avoid else ()))
     cells: list[int] = sorted(cell for beat in beats for cell in beat.onsets)
-    end: int = metre[0] * n_bars * BEAT_SLOTS  # lawcheck: L028 beats x bars x slots -- a cell count
+    end: int = table.beats_in(metre) * n_bars * table.beat_slots  # lawcheck: L028 beats x bars x slots -- a cell count
     assert cells and cells[0] == 0, f"the countersubject must strike the downbeat with its subject; drew {cells}"
     return [(b - a) * CELL for a, b in zip(cells, cells[1:] + [end])]

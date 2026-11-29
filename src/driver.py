@@ -103,6 +103,7 @@ from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
 from driver_breath_admit import _breath_exempt_spans, breath_admits
 from driver_ornaments import apply_score_ornaments
+from tracer_device_lines import trace_devices
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -440,6 +441,7 @@ def compose(
 
     all_notes = apply_score_ornaments(notes=all_notes, brief=brief, scoring=scoring, plan=plan, spans=spans,
                                       phrases=phrase_grid, woven=is_woven(brief=brief, pair=pair), tracer=tracer)
+    trace_devices(plan=plan, tracer=tracer)
     faults, scores = _gate_and_score(
         all_notes=all_notes, brief=brief, scoring=scoring, plan=plan,
         spans=spans, bl=bl, tracer=tracer, pair=played, free_tail_spans=free_tail_spans,

@@ -27,7 +27,7 @@ from counterpoint.cs_build_figure import figure_moves
 from counterpoint.cs_build_line import CS_SEAT, degree_of, line_tones
 from counterpoint.cs_build_rhythm import CsBeat
 from counterpoint.cs_build_state import LineState
-from counterpoint.cs_build_table import BEAT_SLOTS, CsFigureTable
+from counterpoint.cs_build_table import CsFigureTable
 from counterpoint.span_windows import SpanWindow
 
 _VERTICAL_GROUP: dict[int, str] = {0: "unison-octave", 3: "third", 4: "third", 8: "sixth", 9: "sixth", 7: "fifth",
@@ -113,7 +113,7 @@ def walk(*, subject: list[Tone], beats: list[CsBeat], key: str, metre: tuple[int
     (`counterpoint.span_windows`) and at most *restrike_max* re-strikes (None: uncapped), or None when a beat admits
     nothing."""
     attacks: list[int] = [onset for beat in beats for onset in beat.onsets]
-    total: int = len(beats) * BEAT_SLOTS
+    total: int = len(beats) * table.beat_slots
     cells: list[int] = [b - a for a, b in zip(attacks, attacks[1:])] + [total - attacks[-1]]
     line: LineState = LineState(subject=subject, attacks=attacks, cells=cells, key=key, metre=metre,
                                 span_windows=span_windows, restrike_max=restrike_max)

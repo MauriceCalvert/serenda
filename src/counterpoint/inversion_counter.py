@@ -40,7 +40,7 @@ from functools import lru_cache
 from common.domain import GeneratedSubjectPair, Subject, SubjectZones
 from counterpoint.certify import invertibility_profile
 from counterpoint.cs_build_compose import ConstructedLine, compose_countersubject
-from counterpoint.cs_build_table import cs_figure_table
+from counterpoint.cs_build_table import figure_table_for
 from counterpoint.law_close import closing_triads
 
 # Constructed draws tried, each with the composer's own draft budget (cs_build_pairs._ATTEMPTS).
@@ -90,7 +90,7 @@ def _construct(*, subject_degrees: tuple[int, ...], subject_pitch_levels: tuple[
     landings: frozenset[int] = frozenset(((last - 1 + s) % 7) + 1 for s in _LANDING_STEPS)  # lawcheck: L028 diatonic-degree wrap (an identity)
     seed: int = zlib.crc32(repr((degrees, inverted.pitch_levels, inverted.durations, mode)).encode("utf-8"))
     rng: random.Random = random.Random(seed)
-    table = cs_figure_table()
+    table = figure_table_for(metre)
     for _ in range(_DRAWS):
         # restrike_max None: a compose-time counter-line, which R1 (the library sweep's cap) exempts.
         line: ConstructedLine | None = compose_countersubject(

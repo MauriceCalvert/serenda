@@ -32,7 +32,7 @@ from counterpoint.duration_window import default_window
 from counterpoint.rhythm_draw import close_cap_cells
 from counterpoint.subject_search_rhythm import frozen_window
 from counterpoint.cs_build_pairs import constructed_pairs
-from counterpoint.cs_build_table import cs_figure_table
+from counterpoint.cs_build_table import figure_table_for
 from counterpoint.frame import (
     INVERTIBILITY_MODES, MODE_PLAIN, SolveFrame, VOICE_SUBJECT)
 from counterpoint.gesture_close import triad_degrees
@@ -182,7 +182,7 @@ def frozen_subject_pairs(
     if not brief.invertible:
         return constructed_pairs(
             subject=subject, frame=frame_for_mode(MODE_PLAIN), draws=per_mode_limit * len(modes),
-            arrival_degrees=arrival_degrees_for(slots[-1].numeral), table=cs_figure_table(),
+            arrival_degrees=arrival_degrees_for(slots[-1].numeral), table=figure_table_for(brief.metre),
             rng=rng, restrike_max=None)
     return fill_library(
         frame_for_mode=frame_for_mode, per_mode_limit=per_mode_limit,

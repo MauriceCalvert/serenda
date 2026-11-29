@@ -10,9 +10,11 @@
 # The three PER-BEAT tables (beat_attacks, beat_patterns, figures_by_attacks) are taken over the
 # CROTCHET beat and nothing else -- 4/4, 3/4 and 2/4 -- because the beat, not the metre, is what
 # they are distributions of (#0493). meta.beats_by_beat_width names every width the corpus holds.
+# The compound_* tables are the same three taken over the DOTTED-CROTCHET beat (6/8, 9/8, 12/8): a thin table,
+# 45 beats, read as it stands for the compound metres and never pooled into the crotchet one.
 # Regenerable: python tools/mine_countersubject_figures.py
 meta:
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-29T22:20:21", "inputs@1.1.0@2026-09-29T22:20:21", "load@2.0.0@2026-09-29T22:20:21", "pin@2.0.0@2026-09-29T22:20:21", "quantise@2.0.0@2026-09-29T22:20:21", "select@2.0.0@2026-09-29T22:20:21"]}
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.1.0@2026-11-22T14:24:40", "inputs@1.1.0@2026-11-22T14:24:40", "load@2.4.0@2026-11-22T14:24:40", "pin@2.2.0@2026-11-22T14:24:40", "quantise@2.0.0@2026-11-22T14:24:40", "select@2.2.0@2026-11-22T14:24:40"]}
   population: 'preferred movements of BWV 772-801 of corpus genre invention or sinfonia and BWV 846-893 of genre fugue; voice A = the actuator sounding first (tie: lower MIDI ordinal), voice B = the next to start, L = onset(B) - onset(A), window [onset(B), onset(B) + L); the countersubject is A''s line in the window, the answer B''s, one note per onset keeping the side away from the other voice; skipped: L under one beat, A silent for more than half the window, fewer than 3 countersubject attacks'
   movements: 78
   used: 54
@@ -22,6 +24,8 @@ meta:
   beats_crotchet: 244
   beats_by_beat_width: {2: 62, 3: 14, 4: 244, 6: 45, 8: 50, 12: 5}
   excluded: {'beat_patterns: crotchet beat with a CS attack off the 16th grid': 13, 'leap_sizes: augmented second (1 diatonic step)': 2, 'leap_sizes: wider than an octave (> 7 diatonic steps)': 3}
+  beats_compound: 45
+  excluded_compound: {'beat_patterns: dotted-crotchet beat with a CS attack off the 16th grid': 1}
 beat_attacks:
   0: [0, 1, 1, 1, 3]
   1: [2, 21, 12, 15, 12]
@@ -39,6 +43,23 @@ figures_by_attacks:
   2: {'two-step': 34, 'two-leap': 29, 'two-octave': 0, 'repeat': 4}
   3: {'repeat': 0, 'run': 20, 'turn': 9, 'arpeggio': 7, 'mixed': 4}
   4: {'repeat': 0, 'run': 7, 'turn': 25, 'arpeggio': 0, 'mixed': 26}
+compound_beat_attacks:
+  0: [0, 2, 0, 0, 0]
+  1: [2, 3, 1, 5, 0]
+  2: [2, 1, 0, 1, 2]
+  3: [4, 7, 4, 2, 3]
+  4: [0, 3, 0, 2, 1]
+compound_beat_patterns:
+  1: {'100000': 16}
+  2: {'001010': 2, '100010': 3}
+  3: {'101010': 10}
+  4: {'101111': 2, '111111': 3}
+compound_figures_by_attacks:
+  0: {'rest': 1, 'hold': 7}
+  1: {'single': 16}
+  2: {'two-step': 4, 'two-leap': 1, 'two-octave': 0, 'repeat': 0}
+  3: {'repeat': 0, 'run': 3, 'turn': 0, 'arpeggio': 6, 'mixed': 1}
+  4: {'repeat': 0, 'run': 0, 'turn': 1, 'arpeggio': 0, 'mixed': 5}
 strong_attack_verticals: {'unison-octave': 5, 'third': 76, 'sixth': 44, 'fifth': 10, 'fourth': 8, 'second-seventh': 8, 'tritone': 7}
 skeleton_moves: {'repeat': 69, 'step': 109, 'third': 77, 'fourth-fifth': 51, 'sixth+': 16}
 skeleton_turns: {'continue': 86, 'turn': 107}

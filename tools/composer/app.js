@@ -239,6 +239,8 @@ function update() {
     if (defaults) $(id).closest(".field").hidden = unavailable;
   }
   subject.disabled ||= checkingMetre || defaults?.form !== "imitative";
+  // A pinned subject fixes the time signature: clear the subject to change it.
+  $("metre").disabled ||= !!options;
   subjectBrowser.update();
   $("render").disabled ||= !$("humanise").checked;
   $("publish").disabled = busy || !ready || state.noteMeta.humanised === false;

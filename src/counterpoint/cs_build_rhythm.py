@@ -9,12 +9,13 @@ patterns for that many attacks, and which figure they make from the figures beat
 beat of no attack HOLDS the previous note; the first beat always strikes its downbeat, because the countersubject
 enters with its subject (a rest is not constructed).
 
-The mine is a CROTCHET-BEAT table, and since #0493 (2026-09-21) all three of its per-beat tables are: the beat,
+The mine is a CROTCHET-BEAT table (and, for the compound metres, a DOTTED-CROTCHET one, 2026-11-29: see below), and since #0493 (2026-09-21) all three of its per-beat tables are: the beat,
 not the metre, is what they are distributions of, so `beat_attacks`, `beat_patterns` and `figures_by_attacks`
 are all taken over 4/4, 3/4 and 2/4 and over no other beat width. The buckets are taken per crotchet and the draw
 reads only per-beat rows, so nothing here knows what a bar is. Any x/4 metre therefore works unchanged -- a 3/4
-bar is three crotchet beats -- and the metre decides only the beat COUNT. A denominator other than 4 is a
-different beat (6/8's is a dotted crotchet) and genuinely has no table; that refuses.
+bar is three crotchet beats -- and the metre decides only the beat COUNT. A compound metre's beat is a dotted
+crotchet, six slots, with its own thin table (`compound_*`, 45 beats, `cs_build_table.figure_table_for`): the draw
+reads the table's own `beat_slots`, so the same code draws both. Any other beat has no table and refuses there.
 
 THE CLOSE (operator ruling 2026-09-30, countersubject_close.md): the countersubject strikes its
 last note WITH the subject's last note and holds it to the end. The beat holding the subject's last onset draws the
@@ -43,9 +44,6 @@ from counterpoint.cs_build_table import ATTACK_BUCKETS, BEAT_SLOTS, CsFigureTabl
 
 CELL: Fraction = Fraction(1, 16)
 HOLD: str = "hold"
-# The beat the mine records: a crotchet, i.e. a metre whose denominator is 4. Its LENGTH in grid slots is
-# BEAT_SLOTS; how many fill a bar is the metre's numerator, which is the only thing a metre decides here.
-_BEAT_DENOMINATOR: int = 4
 
 
 @dataclass(frozen=True)
@@ -57,28 +55,28 @@ class CsBeat:
     onsets: tuple[int, ...]
 
 
-def subject_attack_buckets(durations: tuple[Fraction, ...], n_beats: int) -> list[int]:
+def subject_attack_buckets(durations: tuple[Fraction, ...], n_beats: int, slots: int = BEAT_SLOTS) -> list[int]:
     """The subject's attacks starting in each beat, bucketed as the mine buckets them."""
     counts: list[int] = [0] * n_beats
     onset: Fraction = Fraction(0)
     for duration in durations:
         cell: Fraction = onset / CELL
         assert cell.denominator == 1, f"subject onset {onset} is off the 16th grid the countersubject is built on"
-        counts[int(cell) // BEAT_SLOTS] += 1
+        counts[int(cell) // slots] += 1
         onset += duration
     return [min(count, ATTACK_BUCKETS[-1]) for count in counts]
 
 
-def beat_patterns_of(durations: tuple[Fraction, ...], n_beats: int) -> list[tuple[int, ...]]:
+def beat_patterns_of(durations: tuple[Fraction, ...], n_beats: int, slots: int = BEAT_SLOTS) -> list[tuple[int, ...]]:
     """Each beat's 16th slots struck by a line of *durations* (an empty tuple for a beat it holds through)."""
-    slots: list[list[int]] = [[] for _ in range(n_beats)]
+    struck: list[list[int]] = [[] for _ in range(n_beats)]
     onset: Fraction = Fraction(0)
     for duration in durations:
         cell: Fraction = onset / CELL
         assert cell.denominator == 1, f"onset {onset} is off the 16th grid the countersubject is built on"
-        slots[int(cell) // BEAT_SLOTS].append(int(cell) % BEAT_SLOTS)
+        struck[int(cell) // slots].append(int(cell) % slots)
         onset += duration
-    return [tuple(s) for s in slots]
+    return [tuple(s) for s in struck]
 
 
 def _close_cell(durations: tuple[Fraction, ...]) -> int:
@@ -105,18 +103,18 @@ def _closing_beat(*, beat: int, slot: int, row: dict[int, int], table: CsFigureT
     slots: tuple[int, ...] = draw_one(rng, cuts)
     attacks: int = min(len(slots), ATTACK_BUCKETS[-1])
     figure: str = draw_one(rng, {f: n for f, n in table.figures_by_attacks[attacks].items() if f != HOLD})
-    return CsBeat(figure=figure, onsets=tuple(beat * BEAT_SLOTS + s for s in slots))
+    return CsBeat(figure=figure, onsets=tuple(beat * table.beat_slots + s for s in slots))
 
 
 def _echo_pattern(*, beats: list[CsBeat], row: dict[int, int], table: CsFigureTable,
                   taken: set[tuple[int, ...]]) -> tuple[int, ...] | None:
     """Bring back one early multi-attack rhythm when the mine licenses its return."""
-    heard = [tuple(c - i * BEAT_SLOTS for c in beat.onsets)
+    heard = [tuple(c - i * table.beat_slots for c in beat.onsets)
              for i, beat in enumerate(beats) if len(beat.onsets) > 1]
     if len(heard) != len(set(heard)):
         return None
-    return next((slots for slots in heard if slots not in taken and row.get(len(slots), 0) > 0
-                 and table.beat_patterns[len(slots)].get(slots, 0) > 0), None)
+    return next((slots for slots in heard if slots not in taken and row.get(min(len(slots), ATTACK_BUCKETS[-1]), 0) > 0
+                 and table.beat_patterns[min(len(slots), ATTACK_BUCKETS[-1])].get(slots, 0) > 0), None)
 
 
 def _draw_beat(*, beat: int, row: dict[int, int], table: CsFigureTable, rng: random.Random,
@@ -129,8 +127,8 @@ def _draw_beat(*, beat: int, row: dict[int, int], table: CsFigureTable, rng: ran
             return CsBeat(figure=HOLD, onsets=())
         patterns = {p: n for p, n in table.beat_patterns[attacks].items() if beat > 0 or p[0] == 0}
         echo = draw_one(rng, {p: n for p, n in patterns.items() if p not in taken} or patterns)
-    figure = draw_one(rng, {f: n for f, n in table.figures_by_attacks[len(echo)].items() if f != HOLD})
-    return CsBeat(figure=figure, onsets=tuple(beat * BEAT_SLOTS + s for s in echo))
+    figure = draw_one(rng, {f: n for f, n in table.figures_by_attacks[min(len(echo), ATTACK_BUCKETS[-1])].items() if f != HOLD})
+    return CsBeat(figure=figure, onsets=tuple(beat * table.beat_slots + s for s in echo))
 
 
 def draw_rhythm(*, subject_durations: tuple[Fraction, ...], metre: tuple[int, int], n_bars: int,
@@ -139,15 +137,13 @@ def draw_rhythm(*, subject_durations: tuple[Fraction, ...], metre: tuple[int, in
     """One countersubject rhythm over *n_bars* against the subject's *subject_durations*, closing with it. A beat
     never strikes the 16th pattern any line of *avoid* strikes in that beat where the mine offers another pattern
     (the invertible countersubject, `rhythm_answer`: Bach's first bar has no lockstep beat); none by default."""
-    assert metre[1] == _BEAT_DENOMINATOR, (
-        f"the countersubject figure mine records the CROTCHET beat on the 16th grid; a {metre} frame's beat is not "
-        f"a crotchet, so it has no patterns -- compose that metre in x/4, or mine its own beat first")
-    n_beats: int = metre[0] * n_bars  # lawcheck: L028 beats per bar (count) times bars (count) -- one unit, a coordinate conversion
-    close_beat, close_slot = divmod(_close_cell(subject_durations), BEAT_SLOTS)
-    taken: list[set[tuple[int, ...]]] = [set(p) for p in zip(*(beat_patterns_of(line, n_beats) for line in avoid))] \
+    n_beats: int = table.beats_in(metre) * n_bars
+    slots: int = table.beat_slots
+    close_beat, close_slot = divmod(_close_cell(subject_durations), slots)
+    taken: list[set[tuple[int, ...]]] = [set(p) for p in zip(*(beat_patterns_of(line, n_beats, slots) for line in avoid))] \
         if avoid else [set() for _ in range(n_beats)]
     beats: list[CsBeat] = []
-    for beat, subject_bucket in enumerate(subject_attack_buckets(subject_durations, n_beats)):
+    for beat, subject_bucket in enumerate(subject_attack_buckets(subject_durations, n_beats, slots)):
         row: dict[int, int] = table.beat_attacks[subject_bucket]
         if beat > close_beat:
             beats.append(CsBeat(figure=HOLD, onsets=()))

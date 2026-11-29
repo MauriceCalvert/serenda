@@ -267,6 +267,12 @@ That is a measured negative — do not re-propose the split without more corpus.
   over the beat's 16th slots (`'1'` struck, `'0'` not; `'1010'`), keyed by the beat's attack count. A
   beat with any attack off the 16th grid (a triplet, a 32nd) is excluded and counted; a beat with no
   attack is not recorded. Slot strings are quoted so they load as strings.
+- `compound_beat_attacks`, `compound_beat_patterns`, `compound_figures_by_attacks` (2026-11-29) — the same three
+  tables over the DOTTED-CROTCHET beat (6/8, 9/8, 12/8): patterns are SIX characters, and in bucket 4 ("4 or
+  more") a pattern may strike five or six slots. A THIN table (`meta.beats_compound`, 45 beats against 244
+  crotchet beats), read as it stands by `counterpoint.cs_build_table.figure_table_for` for the compound metres
+  and never pooled into the crotchet one (beat width is not invariant, above). `meta.excluded_compound` counts
+  its off-grid beats. Every other table is shared by both beats.
 - `figures_by_attacks` — `{bucket: {figure: n}}`, bucket = the CS attacks starting in the beat (0–4,
   4 meaning 4 or more), each figure under the bucket its beats actually had: `rest` (nothing
   sounding) and `hold` (a note sustains) under 0; `single` under 1; `two-step` (1–2 st), `two-leap`,

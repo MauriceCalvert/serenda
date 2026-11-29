@@ -46,9 +46,15 @@ from analysis.device.extract_countersubject_motion import (
 
 TOP_BUCKET: int = 4
 OFF_GRID: str = "beat_patterns: crotchet beat with a CS attack off the 16th grid"
+OFF_GRID_COMPOUND: str = "beat_patterns: dotted-crotchet beat with a CS attack off the 16th grid"
 # The beat every per-beat table is a distribution of, in whole notes (module docstring). A window
 # whose beat is anything else contributes to the census and to no table.
 _CROTCHET: Fraction = Fraction(1, 4)
+# The COMPOUND beat, a dotted crotchet (6/8, 9/8, 12/8): six 16th slots, mined on its own because beat width is not
+# invariant (module docstring) and read by `counterpoint.cs_build_table` for the compound metres. The corpus holds
+# few such beats (45 of 420 at the 2026-11-29 mine), so the table is THIN; it is read as it stands, never pooled
+# into the crotchet distribution.
+_COMPOUND: Fraction = Fraction(3, 8)
 _SIXTEENTH: Fraction = Fraction(1, 16)
 _PAIR: int = 2
 _ARPEGGIO_MAX: int = 5
@@ -85,24 +91,21 @@ def _pattern(start: Fraction, notes: tuple[CsNote, ...], width: int) -> str | No
     return "".join("1" if i in struck else "0" for i in range(width))
 
 
-def _beat_tables(windows: tuple[CsWindow, ...]) -> tuple[
-        list[list[int]], dict[int, dict[str, int]], dict[int, dict[str, int]], dict[str, int],
-        dict[int, int]]:
-    """beat_attacks, beat_patterns, figures_by_attacks, the beat tally with its exclusion, and the
-    census of every whole beat by the beat's width in 16th slots."""
+def _beat_tables(windows: tuple[CsWindow, ...], beat: Fraction) -> tuple[
+        list[list[int]], dict[int, dict[str, int]], dict[int, dict[str, int]], int, int]:
+    """beat_attacks, beat_patterns, figures_by_attacks, the number of beats of width *beat*, and how many of them
+    held a countersubject attack off the 16th grid (excluded from the patterns)."""
     attacks: list[list[int]] = [[0] * (TOP_BUCKET + 1) for _ in range(TOP_BUCKET + 1)]
     patterns: dict[int, dict[str, int]] = {k: {} for k in range(1, TOP_BUCKET + 1)}
     figures = {k: dict.fromkeys(names, 0) for k, names in _FIGURES_OF_BUCKET.items()}
-    tally: dict[str, int] = {"beats": 0, "beats_crotchet": 0, OFF_GRID: 0}
-    by_width: dict[int, int] = {}
+    beats: int = 0
+    off_grid: int = 0
     for w in windows:
+        if w.beat != beat:
+            continue
         width: int = int(w.beat / _SIXTEENTH)
         for start in w.whole_beats():
-            tally["beats"] += 1
-            by_width[width] = by_width.get(width, 0) + 1
-            if w.beat != _CROTCHET:
-                continue
-            tally["beats_crotchet"] += 1
+            beats += 1
             cs: tuple[CsNote, ...] = w.cs_line.between(start, start + w.beat)
             k: int = min(len(cs), TOP_BUCKET)
             attacks[min(len(w.ans_line.between(start, start + w.beat)), TOP_BUCKET)][k] += 1
@@ -110,23 +113,36 @@ def _beat_tables(windows: tuple[CsWindow, ...]) -> tuple[
             assert figure in figures[k], f"{w.label}: a {figure!r} beat of {len(cs)} attacks"
             figures[k][figure] += 1
             pattern: str | None = _pattern(start, cs, width)
-            tally[OFF_GRID] += pattern is None
+            off_grid += pattern is None
             if pattern is None or not cs:
                 continue
             patterns[k][pattern] = patterns[k].get(pattern, 0) + 1
-    return (attacks, {k: dict(sorted(v.items())) for k, v in patterns.items()}, figures, tally,
-            dict(sorted(by_width.items())))
+    return attacks, {k: dict(sorted(v.items())) for k, v in patterns.items()}, figures, beats, off_grid
+
+
+def _width_census(windows: tuple[CsWindow, ...]) -> tuple[int, dict[int, int]]:
+    """Every whole beat of every window, and the same by the beat's width in 16th slots."""
+    by_width: dict[int, int] = {}
+    for w in windows:
+        width: int = int(w.beat / _SIXTEENTH)
+        by_width[width] = by_width.get(width, 0) + len(w.whole_beats())
+    return sum(by_width.values()), dict(sorted(by_width.items()))
 
 
 def tabulate(windows: tuple[CsWindow, ...]) -> CsTables:
     """Every table the YAML carries, over the used windows."""
-    attacks, patterns, figures, tally, by_width = _beat_tables(windows)
+    attacks, patterns, figures, beats_crotchet, off_grid = _beat_tables(windows, _CROTCHET)
+    c_attacks, c_patterns, c_figures, beats_compound, c_off_grid = _beat_tables(windows, _COMPOUND)
+    beats, by_width = _width_census(windows)
     note_moves, note_turns, leap_sizes, leap_excluded = note_motion(windows)
     skeleton_moves, skeleton_turns = skeleton(windows)
     return CsTables(
         beat_attacks=tuple(tuple(row) for row in attacks), beat_patterns=patterns,
         figures_by_attacks=figures, strong_attack_verticals=strong_attack_verticals(windows),
         skeleton_moves=skeleton_moves, skeleton_turns=skeleton_turns, note_moves=note_moves,
-        note_turns=note_turns, leap_sizes=leap_sizes, beats=tally["beats"],
-        beats_crotchet=tally["beats_crotchet"], beats_by_beat_width=by_width,
-        excluded={OFF_GRID: tally[OFF_GRID], **leap_excluded})
+        note_turns=note_turns, leap_sizes=leap_sizes, beats=beats,
+        beats_crotchet=beats_crotchet, beats_by_beat_width=by_width,
+        excluded={OFF_GRID: off_grid, **leap_excluded},
+        compound_beat_attacks=tuple(tuple(row) for row in c_attacks), compound_beat_patterns=c_patterns,
+        compound_figures_by_attacks=c_figures, beats_compound=beats_compound,
+        excluded_compound={OFF_GRID_COMPOUND: c_off_grid})

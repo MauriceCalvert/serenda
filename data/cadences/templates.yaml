@@ -305,6 +305,26 @@ comma_corrente:
     bass:
       degrees: [5, 1]
       durations: ["1/2", "3/4"]
+  # 6/8: the bar lasts a 3/4 bar, so the dominant holds its half, three quavers, and the tonic gives back
+  # the same release quaver: the approach descends stepwise in the dominant's three quavers.
+  "6/8":
+    bars: 1
+    soprano:
+      degrees: [4, 3, 2, 1]
+      durations: ["1/8", "1/8", "1/8", "1/4"]
+    bass:
+      degrees: [5, 1]
+      durations: ["3/8", "1/4"]
+  # 12/8: the bar lasts a 3/2 bar; the dominant holds its half (two dotted-crotchet beats), a held fifth then
+  # three quavers down, and the tonic gives back the 3/2 release (a crotchet).
+  "12/8":
+    bars: 1
+    soprano:
+      degrees: [5, 4, 3, 2, 1]
+      durations: ["3/8", "1/8", "1/8", "1/8", "1/2"]
+    bass:
+      degrees: [5, 1]
+      durations: ["3/4", "1/2"]
 
 # The carried family's second and third members (#0490, blind Bob 2026-09-19 on the first build:
 # "identical rhythm, identical contour, identical bass motion -- the second is not a second event,
@@ -334,6 +354,24 @@ comma_cantizans:
     bass:
       degrees: [5, 1]
       durations: ["1/2", "3/4"]
+  # 6/8: the leading tone in the dominant's last quaver, resolving up to the tonic (see comma_corrente 6/8).
+  "6/8":
+    bars: 1
+    soprano:
+      degrees: [3, 2, 7, 1]
+      durations: ["1/8", "1/8", "1/8", "1/4"]
+    bass:
+      degrees: [5, 1]
+      durations: ["3/8", "1/4"]
+  # 12/8: see comma_corrente 12/8; the leading tone closes the dominant and resolves up.
+  "12/8":
+    bars: 1
+    soprano:
+      degrees: [4, 3, 2, 7, 1]
+      durations: ["3/8", "1/8", "1/8", "1/8", "1/2"]
+    bass:
+      degrees: [5, 1]
+      durations: ["3/4", "1/2"]
 
 # comma_puntata -- the BROAD one: a dotted crotchet leaning on the second degree, a quaver leading
 # tone, then the tonic. Two approach notes against the others' four, and the only dotted rhythm in
@@ -355,6 +393,25 @@ comma_puntata:
     bass:
       degrees: [5, 1]
       durations: ["1/2", "3/4"]
+  # 6/8: the dominant's half bar is the dotted-crotchet shape's own length: a crotchet on the second degree,
+  # the quaver leading tone, then the tonic (see comma_corrente 6/8).
+  "6/8":
+    bars: 1
+    soprano:
+      degrees: [2, 7, 1]
+      durations: ["1/4", "1/8", "1/4"]
+    bass:
+      degrees: [5, 1]
+      durations: ["3/8", "1/4"]
+  # 12/8: see comma_corrente 12/8; a half-note second degree, the crotchet leading tone, then the tonic.
+  "12/8":
+    bars: 1
+    soprano:
+      degrees: [2, 7, 1]
+      durations: ["1/2", "1/4", "1/2"]
+    bass:
+      degrees: [5, 1]
+      durations: ["3/4", "1/2"]
 
 # The DOWNBEAT ARRIVALS: the carried interior closes of 3/8 (cadence_interior_draw's families; the scarlatti phrase
 # plan, P1), as SCARLATTI'S OWN interior cadence bars in 3/8 sound (`tools/scarlatti_cadence_bars.py`, the experts'
