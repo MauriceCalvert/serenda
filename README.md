@@ -8,6 +8,10 @@ home_key: C
 seed: 42
 ```
 
+## Run Composer on Windows
+
+From the checkout, run `.\setup.cmd` in PowerShell. Setup installs missing dependencies, starts the local Composer server and opens your default browser. See the [Windows setup guide](tools/setup/windows_setup.md) for installation and recovery options.
+
 ## Hear the pieces
 
 Open the generated exhibition pages in [English](publish/index.html) or [French](publish/indexfr.html) from a checkout with published bundles. The repertoire includes inventions, duettos, preludes, a wind sinfonia, an organ trio, variation partitas and a capriccio and fugue. Published bundles include audio, printable scores, MIDI, MusicXML, the brief and the composition trace. The repository tracks [the briefs](publish/) used to regenerate the bundles.

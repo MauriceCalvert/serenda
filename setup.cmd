@@ -1,15 +1,64 @@
 @echo off
-REM Serenda checkout setup -- run ONCE per checkout, before anything else.
-REM
-REM Creates this checkout's own .venv and editable-installs the project into it, which
-REM is what makes `import analysis.run` (and every other engine import) resolve. wt.cmd
-REM does the same for a new worktree, so this is for the MAIN checkout and for any
-REM worktree made before this became automatic.
-REM
-REM Per-checkout, NEVER global: an editable install binds one interpreter to one source
-REM tree, so a global one would make every serenda-wt/<topic> worktree silently import
-REM the main checkout's engine. See pyproject.toml.
-REM
-REM Cheap by construction: --system-site-packages inherits the already-installed
-REM dependencies, so nothing downloads. Path is anchored to this file's location.
-python "%~dp0workflow\tools\venv_setup.py" %*
+setlocal
+set "SERENDA_SETUP=%~dp0tools\setup\windows_setup.py"
+for %%V in (3.13 3.14 3.12) do (
+    py -%%V -c "import struct; assert struct.calcsize('P') == 8" >nul 2>&1
+    if not errorlevel 1 (
+        set "SERENDA_PY_VERSION=%%V"
+        goto python_launcher
+    )
+)
+for /f "delims=" %%P in ('where.exe python.exe 2^>nul') do (
+    if /i not "%%P"=="%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe" (
+        "%%P" -c "import sys,struct; assert (3,12) <= sys.version_info[:2] <= (3,14) and struct.calcsize('P') == 8" >nul 2>&1
+        if not errorlevel 1 (
+            set "SERENDA_PYTHON=%%P"
+            goto path_python
+        )
+    )
+)
+goto installed_python
+
+:path_python
+"%SERENDA_PYTHON%" -u "%SERENDA_SETUP%" %*
+exit /b %errorlevel%
+
+
+:python_launcher
+py -%SERENDA_PY_VERSION% -u "%SERENDA_SETUP%" %*
+exit /b %errorlevel%
+
+:installed_python
+if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" goto python_user
+if exist "%ProgramFiles%\Python313\python.exe" goto python_machine
+if /i "%~1"=="--check" goto python_missing
+if /i "%~1"=="--help" goto python_missing
+if /i "%~1"=="-h" goto python_missing
+where.exe winget.exe >nul 2>&1
+if errorlevel 1 (
+    echo Python is missing and WinGet is unavailable. Install Microsoft App Installer,
+    echo or install 64-bit Python 3.13 from https://www.python.org/downloads/windows/
+    echo Then open a new terminal and rerun setup.cmd.
+    exit /b 1
+)
+echo Installing 64-bit Python 3.13 with WinGet...
+winget install --id Python.Python.3.13 --exact --source winget --architecture x64 --scope user --accept-source-agreements --accept-package-agreements
+if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" goto python_user
+if exist "%ProgramFiles%\Python313\python.exe" goto python_machine
+py -3.13 -c "import sys" >nul 2>&1
+if errorlevel 1 goto python_missing
+py -3.13 -u "%SERENDA_SETUP%" %*
+exit /b %errorlevel%
+
+:python_user
+"%LOCALAPPDATA%\Programs\Python\Python313\python.exe" -u "%SERENDA_SETUP%" %*
+exit /b %errorlevel%
+
+:python_machine
+"%ProgramFiles%\Python313\python.exe" -u "%SERENDA_SETUP%" %*
+exit /b %errorlevel%
+
+:python_missing
+echo Setup needs 64-bit Python 3.12, 3.13, or 3.14.
+echo Run setup.cmd without options to install Python, or install it from python.org.
+exit /b 1

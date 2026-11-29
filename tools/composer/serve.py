@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 
 
 
@@ -13,24 +13,13 @@ from composer_inputs import genres, import_subject
 from subject_generator.subject_dcp_flat_library import flat_entries
 from composer_preview import PREVIEW_ROUTES
 from composer_jobs import UPLOADS, Jobs
+from composer_response import ComposerResponseHandler
 from composer_artifacts import artifact
 from composer_audition import audition_file
 
-class ComposerHandler(BaseHTTPRequestHandler):
+class ComposerHandler(ComposerResponseHandler):
     jobs = Jobs()
-
-    def send_data(self, body: bytes, mime: str, status: int = 200, *,
-                  cache_control: str = "no-cache") -> None:
-        self.send_response(status)
-        self.send_header("Content-Type", mime)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Cache-Control", cache_control)
-        self.end_headers()
-        self.wfile.write(body)
-
-    def reply(self, value: object, status: int = 200) -> None:
-        self.send_data(json.dumps(value).encode(), "application/json", status)
+    setup_token: str | None = None
 
     def do_POST(self) -> None:
         try:  # lawcheck: L001 invalid user input must become a recoverable HTTP response
@@ -67,6 +56,9 @@ class ComposerHandler(BaseHTTPRequestHandler):
         self.reply({"error": "Unknown command."}, 404)
 
     def do_GET(self) -> None:
+        if self.path == "/setup-status" and self.setup_token is not None:
+            self.send_data(self.setup_token.encode("ascii"), "text/plain")
+            return
         if (asset := local_asset(self.path)) is not None:
             self.send_data(*asset, cache_control=(
                 "private, max-age=31536000, immutable" if asset[1] == "audio/wav" else "no-cache"))
@@ -100,7 +92,9 @@ class ComposerHandler(BaseHTTPRequestHandler):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8793, help="Local test override (production default: %(default)s).")
+    parser.add_argument("--setup-token", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    ComposerHandler.setup_token = args.setup_token
     # Parse the subject catalogue before the first request: cold it takes seconds (longer on a busy machine), and a
     # Subject tab or Brief preview that paid for it timed out.
     flat_entries()

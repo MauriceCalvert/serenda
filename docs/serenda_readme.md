@@ -6,7 +6,7 @@ This guide maps the integrated source at local `master` commit `5be2fe999` (2026
 
 ## First success
 
-On Windows, use the checkout's own environment. In the main checkout, run `.\setup.cmd` if needed. The worktree helper provisions an environment for each external worktree. From that checkout:
+On Windows, use the checkout's own environment. Run `.\setup.cmd` to install missing dependencies and open Composer, or `.\setup.cmd --python-only` for just the checkout environment. The worktree helper provisions an environment for each external worktree. From that checkout:
 
 ```powershell
 .venv\Scripts\python.exe tools\compose.py --genre toccata --list-variants

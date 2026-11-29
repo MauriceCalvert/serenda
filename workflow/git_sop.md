@@ -47,7 +47,7 @@ project into it, which is what makes `import analysis.run` resolve.
 That install is per-checkout **by necessity**: it binds one interpreter to one source tree, so
 a global one would make every worktree silently import the MAIN checkout's engine (see
 `pyproject.toml`). Run everything with the checkout's own `.venv\Scripts\python.exe`, never a
-bare `python`. The main checkout needs the same thing once: `setup.cmd`.
+bare `python`. Use `setup.cmd --python-only` for just the main checkout environment. Run `setup.cmd` to install Composer prerequisites and open the UI.
 
 ## Integration
 

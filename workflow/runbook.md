@@ -409,7 +409,7 @@ dance needed for the normal path.
 - **`SERENDA_NOTATION=1`** is only the legacy knob to engrave the *urtext without
   analysis* when annotation is off — not needed for the annotate-on default.
 
-**LilyPond binary:** auto-discovered — PATH first, then
+**LilyPond binary:** auto-discovered on PATH, in WinGet install locations, or under
 `C:\Program Files\lilypond-*\bin\lilypond.exe` (newest wins). Current install:
 `C:/Program Files/lilypond-2.24.4/bin/lilypond.exe`. The `.ly` is compiled through
 a temp `score` stem so a `#` in the home-key filename never reaches LilyPond (it

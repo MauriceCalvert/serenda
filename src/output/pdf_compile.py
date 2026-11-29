@@ -30,13 +30,30 @@ _LILYPOND_GLOBS: tuple[str, ...] = (
 )
 
 
+def _winget_lilypond(root: str | None, location: str) -> Path | None:
+    if not root:
+        return None
+    winget = Path(root) / location / "WinGet"
+    linked = winget / "Links" / "lilypond.exe"
+    if linked.is_file():
+        return linked.resolve()
+    for path in sorted(winget.glob("Packages/LilyPond.LilyPond_*/**/bin/lilypond.exe"), reverse=True):
+        if path.is_file():
+            return path
+    return None
+
+
 def lilypond_path() -> Path | None:
-    """The LilyPond binary if installed (PATH first, then the standard glob), else
+    """The LilyPond binary if installed (PATH first, then WinGet and the standard glob), else
     None -- the non-raising probe a best-effort caller uses to skip the PDF when
     LilyPond is absent rather than fail the whole render."""
     on_path: str | None = shutil.which("lilypond")
     if on_path is not None:
         return Path(on_path)
+    for root, location in (("LOCALAPPDATA", "Microsoft"), ("ProgramFiles", ""), ("ProgramW6432", "")):
+        found = _winget_lilypond(os.environ.get(root), location)
+        if found is not None:
+            return found
     for pattern in _LILYPOND_GLOBS:
         hits: list[str] = sorted(glob.glob(pattern))
         if hits:
@@ -45,7 +62,7 @@ def lilypond_path() -> Path | None:
 
 
 def find_lilypond() -> Path:
-    """Locate the LilyPond binary: PATH first, then the standard install glob."""
+    """Locate the LilyPond binary: PATH first, then WinGet and standard install paths."""
     found: Path | None = lilypond_path()
     if found is not None:
         return found
