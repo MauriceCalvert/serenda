@@ -70,3 +70,22 @@ def altered_slice(*, sliced: SliceVoice, onsets: list[Fraction], start_onset: Fr
     alterations: list[int] = [alteration_at(start_onset + rel, degree)
                               for rel, degree in zip(onsets, degrees)]
     return sliced if not any(alterations) else (*sliced, alterations)
+
+
+def carries_raise(sliced: SliceVoice) -> bool:
+    """Whether *sliced* sounds a raised natural -- in a minor key's dominant slot, the leading tone."""
+    return len(sliced) > 4 and any(sliced[4])
+
+
+def raise_stating_first(
+    pairs: list[tuple[SliceVoice, SliceVoice]],
+) -> list[list[tuple[SliceVoice, SliceVoice]]]:
+    """*pairs* split into tiers for the seat: those whose either line sounds a raised natural, then the
+    rest (an empty tier is dropped). Where a rep sits over a dominant slot the leading tone is the
+    plaintive minor's sound (operator 2026-11-28), and a carrier figure too short for the slot's whole
+    chord may omit the third: the seat takes a pair that states it where one seats clean, and the
+    others only where none does -- a preference of ORDER, never a veto, so no rep loses its carrier.
+    A rep with no raised slot has no such pair and returns its single tier unchanged."""
+    stating: list[tuple[SliceVoice, SliceVoice]] = [p for p in pairs if carries_raise(p[0]) or carries_raise(p[1])]
+    rest: list[tuple[SliceVoice, SliceVoice]] = [p for p in pairs if p not in stating]
+    return [tier for tier in (stating, rest) if tier]

@@ -29,7 +29,7 @@ from counterpoint.arpeggiate import (
     _COMPOUND_PATTERNS,
     arpeggio_dovetail_candidates,
 )
-from counterpoint.arpeggio_alteration import slot_alteration_at
+from counterpoint.arpeggio_alteration import raise_stating_first, slot_alteration_at
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import SeatedExchange, rank_seated_refusing
@@ -195,7 +195,9 @@ def _certified_arpeggio_output(
     # Seat the developing PRIMARY tier if it survives; else the chord-stating FALLBACK tier (which
     # keeps the carrier's chord statement); else decline -> the joint path. Each tier is ranked on
     # its own so the objective never picks the fallback over a clean sequence.
-    for tier in tiers:
+    # Within each tier, the pairs that sound the slot's raised third (the leading tone over a minor key's
+    # dominant) seat before the rest, so a figure too short to state it does not win on rank alone.
+    for tier in (sub for whole in tiers for sub in raise_stating_first(whole)):
         seats, seat_refusals = rank_seated_refusing(
             tier, ctx.key, ctx.metre, ranges, interval=None, onset=frame.rep_onset)
         refused.update({f"seat {kind}": count for kind, count in seat_refusals.items()})
