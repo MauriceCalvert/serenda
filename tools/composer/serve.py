@@ -10,6 +10,7 @@ from midi_preview import roll_data
 from preview_samples import local_asset
 from preview_packs import install_pack
 from composer_inputs import genres, import_subject
+from subject_generator.subject_dcp_flat_library import flat_entries
 from composer_preview import PREVIEW_ROUTES
 from composer_jobs import UPLOADS, Jobs
 from composer_artifacts import artifact
@@ -100,6 +101,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8793, help="Local test override (production default: %(default)s).")
     args = parser.parse_args()
+    # Parse the subject catalogue before the first request: cold it takes seconds (longer on a busy machine), and a
+    # Subject tab or Brief preview that paid for it timed out.
+    flat_entries()
     with ThreadingHTTPServer(("127.0.0.1", args.port), ComposerHandler) as server:
         print(f"Composer at http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()
