@@ -25,6 +25,15 @@ from mix.instrument_mix import InstrumentMix
 _CONSORTS_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "consorts"
 
 
+def _written_layouts(path: Path) -> list[tuple[str | None, int]]:
+    """(layout, voice count) of every layout a consort file states, read off the YAML itself: a fixed consort has one
+    unnamed layout (its `voices:`), a keyboard or the organ one per entry of `layouts:`."""
+    data: dict = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if "layouts" not in data:
+        return [(None, len(data["voices"]))]
+    return [(name, len(layout["voices"])) for name, layout in data["layouts"].items()]
+
+
 def _voice(index: int, **over) -> dict:
     base: dict = {"index": index, "part": f"line_{index + 1}", "instrument": "recorder_alto",
                   "profile": "harpsichord", "mix": "flute_concert"}
@@ -166,18 +175,19 @@ def check_every_shipped_consort_loads() -> None:
     paths: list[Path] = sorted(_CONSORTS_DIR.glob("*.yaml"))
     assert paths, f"no consorts found under {_CONSORTS_DIR}"
     for path in paths:
-        voices: list = yaml.safe_load(path.read_text(encoding="utf-8"))["voices"]
-        load_consort(path.stem, voice_count=len(voices))
+        for layout, count in _written_layouts(path):
+            load_consort(path.stem, voice_count=count, layout=layout)
 
 
 def check_consort_voice_count_reads_the_consort_as_written() -> None:
     # The temperament probe plays a consort as written, not for a genre (#0412), so it asks the
     # file how many voices it binds. Falsifiable: a count off by one fails load_consort's match.
     for path in sorted(_CONSORTS_DIR.glob("*.yaml")):
-        count: int = consort_voice_count(path.stem)
-        assert count == len(yaml.safe_load(path.read_text(encoding="utf-8"))["voices"])
-        load_consort(path.stem, voice_count=count)
-    with pytest.raises(AssertionError, match="not found"):
+        for layout, written in _written_layouts(path):
+            count: int = consort_voice_count(path.stem, layout=layout)
+            assert count == written, (path.stem, layout, count, written)
+            load_consort(path.stem, voice_count=count, layout=layout)
+    with pytest.raises(AssertionError, match="No consort named 'no_such_consort'"):
         consort_voice_count("no_such_consort")
 
 

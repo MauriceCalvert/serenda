@@ -3,6 +3,7 @@
 from dataclasses import replace
 import re
 
+from assembly.suite_home_key import suite_home_key
 from assembly.suite_plan import load_suite_plan
 from brief.brief_genre_names import musical_preset_name, public_genre_name
 from brief.brief_intricacy import intricacy_choices
@@ -52,9 +53,10 @@ def _eligible_metres(
 def _assembly_preview(brief: dict, preset: dict) -> dict:
     plan = load_suite_plan(preset["occasion"], seed=brief["seed"])
     first = _resolve({"genre": plan.movements[0].genre, "seed": brief["seed"]})
-    key = brief.get("home_key", preset["home_key"])
+    default_key = suite_home_key(preset["occasion"])
+    key = brief.get("home_key", default_key)
     if key == "auto":
-        key = preset["home_key"]
+        key = default_key
     return {
         "form": "assembly", "title": preset["title"], "variants": ["standard"],
         "key": key.removesuffix("m"), "keys": sorted(KEY_PC), "mode": "minor" if key.endswith("m") else "major",

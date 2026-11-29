@@ -67,8 +67,10 @@ def _other_cs2(pair: GeneratedSubjectPair, last_level: int) -> GeneratedSubjectP
 
 def check_pair_material_ignores_what_the_weave_does_not_read() -> None:
     pair = _triple()
+    # The line ALTERATIONS are read since 87441673b (2026-11-21: the weave sounds a pair's spelled raises), so they
+    # are no longer among the ignored fields -- the next check pins that they differ.
     other = dataclasses.replace(pair, answer_type="tonal", cs1_transform="retrograde",
-                                stretto_offset=Fraction(1, 8), subject_alteration=[0] * 13)
+                                stretto_offset=Fraction(1, 8))
     assert pair_material(pair) == pair_material(other)
 
 
@@ -76,6 +78,7 @@ def check_pair_material_differs_when_a_line_differs() -> None:
     pair = _triple()
     assert pair_material(pair) != pair_material(_other_cs2(pair, -2))
     assert pair_material(pair) != pair_material(dataclasses.replace(pair, home_key="Dm"))
+    assert pair_material(pair) != pair_material(dataclasses.replace(pair, subject_alteration=[1] + [0] * 12))
 
 
 def check_from_pair_builds_the_complex_from_the_material() -> None:
@@ -84,7 +87,7 @@ def check_from_pair_builds_the_complex_from_the_material() -> None:
     band = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
     cx = from_pair(pair=pair, compass=band, bands=band, centres={0: 72, 1: 60, 2: 48},
                    parts=WeaveParts(order=(0, 1, 2), first=0, foundation=2))
-    assert [(ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines] == list(lines)
+    assert [(ln.degrees, ln.durations, ln.pitch_levels, ln.alteration) for ln in cx.lines] == list(lines)
     assert (cx.key, cx.metre) == (key, metre)
 
 
@@ -324,5 +327,5 @@ def check_a_pool_no_subject_of_which_is_certified_is_refused(monkeypatch) -> Non
     # MUST-REJECT: every plannable subject uncertified -- the piece refuses, never weaves an uncertified one.
     monkeypatch.setattr(driver_weave, "_CERTIFIED_WALK_CAP", 3)
     pairs = [_triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)]
-    with pytest.raises(AssertionError, match="no subject within 3 draws is certified"):
+    with pytest.raises(AssertionError, match="no eligible subject was certified within 3 draws"):
         _certified(monkeypatch, pairs, {0, 1, 2})

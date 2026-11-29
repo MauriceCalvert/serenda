@@ -14,7 +14,7 @@ import pytest
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_scoring
 from output.part_staff import declared_staff, part_staff
-from tests.formed_scoring import formed, with_bodies_reversed
+from tests.formed_scoring import formed, with_bodies_reversed, with_staff_of_undeclared
 
 
 def check_a_bodys_first_part_is_upper_and_every_other_part_lower() -> None:
@@ -57,7 +57,7 @@ def check_a_body_declaring_staff_of_seats_each_part_on_its_declared_staff() -> N
 
 
 def check_a_body_declaring_no_staff_of_declares_no_home() -> None:
-    scoring = replace(a_scoring(), formation=load_formation("keyboard_4_rh"))
+    scoring = replace(a_scoring(), formation=with_staff_of_undeclared(load_formation("keyboard_4_rh")))
     assert [declared_staff(scoring=scoring, voice=v) for v in range(4)] == [None] * 4
 
 

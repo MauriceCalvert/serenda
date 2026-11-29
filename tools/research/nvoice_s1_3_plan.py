@@ -40,7 +40,7 @@ PER PLAN (`plan_summary`): HEAD's refusal if the plan did not build; per solve i
 script regime's ladder entry on them, and `_body_floor` (the close's floor) beside the one HEAD stamped; the window
 counts; the P4-approved flag the reporter passes.
 
-PRIVATE CROSS-MODULE READS (engine code no tool may restate): `register_script_costs_spans._DEFAULT_REACH` and `register_script_costs.apex_hook`
+PRIVATE CROSS-MODULE READS (engine code no tool may restate): `register_spun_support_seats.WALK_REACH` and `register_script_costs.apex_hook`
 (the walk's reach and C29's hook, rebuilt over the diagnostics' windows), `register_driver_step._body_floor` (the
 close handover's floor).
 
@@ -72,7 +72,8 @@ from planner.register_ledger_build import build_seam_ledger
 from planner.register_rank_bounds import ReachBounds, reach_bounds_by_voice
 from planner.register_principal_clearance import Hook, compose_admissible, principal_runner_hook, runner_roots
 from planner.register_script_costs import DPSpan, clamped_home, seat_windows, walk_home_centre
-from planner.register_script_costs_spans import _DEFAULT_REACH, build_dp_spans
+from planner.register_script_costs_spans import build_dp_spans
+from planner.register_spun_support_seats import WALK_REACH
 from planner.register_script_costs import apex_hook as _apex_hook
 from planner.register_script_solve import assemble_script, solve_placements
 from register.chord_window import bar_windows
@@ -143,13 +144,13 @@ def a1_hook(walk: WalkBar, *, bar: int, plan: FormalPlan, scoring: Scoring) -> H
 
 def render_set_walk(walk: WalkBar, *, bar: int, scoring: Scoring) -> tuple[tuple[int, ...], int, dict]:
     """DIAGNOSTIC: (candidates, home seat, windows) of a spun walk bar on the render's compass set -- `support_seats`
-    at its first chord window, windowed by `seat_windows` at `_DEFAULT_REACH`, the walk home clamped into it by
+    at its first chord window, windowed by `seat_windows` at `WALK_REACH`, the walk home clamped into it by
     `voice_candidates`' own `clamped_home` -- the widening S1.3 rejected."""
     inst = scoring.assignments[walk.texture.principal]
     candidates = tuple(midi for _octave, midi in support_seats(slot=walk.slot, frame_key=walk.spec.from_key,
                                                                sup_inst=inst, bar=bar))
-    home = clamped_home(home_centre=walk_home_centre(spec=walk.spec), reach=_DEFAULT_REACH, candidates=candidates)
-    return candidates, home, seat_windows(candidates=candidates, reach=_DEFAULT_REACH, inst=inst)
+    home = clamped_home(home_centre=walk_home_centre(spec=walk.spec), reach=WALK_REACH, candidates=candidates)
+    return candidates, home, seat_windows(candidates=candidates, reach=WALK_REACH, inst=inst)
 
 
 def _walk_of(span: DPSpan, walk: WalkBar) -> tuple[int, int]:

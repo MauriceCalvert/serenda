@@ -9,7 +9,8 @@
 # Form axis -- no composition_model.
 #
 # A suite value is EITHER a bare list of genre-preset names (the classic form) OR
-# a mapping {consort, movements} (no other key: suite_composer refuses one) where a movement is {genre, tempo?, ...
+# a mapping {consort, movements, home_key?} (no other key: suite_composer refuses one; `home_key` is the Composer's
+# default work key) where a movement is {genre, tempo?, ...
 # relative_key?, per-movement brief overrides} -- the mapping form binds one consort across the
 # whole set and tunes each movement's performance without editing the shared genre
 # presets. relative_key maps each work mode to [semitones above tonic, movement mode].
@@ -148,6 +149,7 @@ suites:
 
   sonata_da_chiesa:
     consort: violin_cello
+    home_key: D
     movements:
       - {genre: sonata_grave, tempo: 66}
       - {genre: fugue_a_due, tempo: 100}

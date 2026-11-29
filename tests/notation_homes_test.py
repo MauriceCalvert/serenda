@@ -23,7 +23,7 @@ from output.score_types import NotatedNote
 from output.staff_assign import assign_staves
 from output.staff_layout import config_for, resolve_layout
 from tests.annotation_fixtures import build_sample_annotation
-from tests.formed_scoring import formed, with_bodies_reversed
+from tests.formed_scoring import formed, with_bodies_reversed, with_staff_of_undeclared
 
 _CONFIG = LayoutConfig(policy="grand_staff")
 _GEOMETRY = BarGeometry(metre=(4, 4), total_bars=2, anacrusis=Fraction(0))
@@ -68,8 +68,9 @@ def _note(*, voice: int, midi: int, onset: Fraction = Fraction(0), duration: Fra
                        letter=letter, alter=alter, octave=midi // 12 - 1, tie_start=False, tie_stop=False, degree=1)
 
 
-def _assign(notes: tuple, formation: str, planned_homes: dict[int, int] | None = None):
-    return assign_staves(notes=notes, scoring=replace(a_scoring(), formation=load_formation(formation)),
+def _assign(notes: tuple, formation: str | Formation, planned_homes: dict[int, int] | None = None):
+    shipped: Formation = load_formation(formation) if isinstance(formation, str) else formation
+    return assign_staves(notes=notes, scoring=replace(a_scoring(), formation=shipped),
                          policy="grand_staff", split=_CONFIG.split_point, hysteresis=_CONFIG.hysteresis,
                          min_dwell=_CONFIG.min_dwell, ledger_limit=_CONFIG.ledger_limit, geometry=_GEOMETRY,
                          planned_homes=planned_homes)
@@ -94,10 +95,11 @@ def check_the_declared_home_wins_over_a_planned_home() -> None:
 
 
 def check_an_undeclared_body_still_homes_by_median_and_refuses_three_natives() -> None:
-    """Falsifiable: the same notes on keyboard_4_rh (staff_of empty) home by median, and three natives on the
-    lower staff are refused (rung 4) -- the declaration, not a changed median rule, is what seats the alto."""
+    """Falsifiable: the same notes on keyboard_4_rh with its `staff_of` emptied (it now declares the {S, A} / {T, B}
+    split itself) home by median, and three natives on the lower staff are refused (rung 4) -- the declaration, not a
+    changed median rule, is what seats the alto."""
     with pytest.raises(AssertionError, match="3 voices are native to staff 2"):
-        _assign(_LOW_ALTO, "keyboard_4_rh")
+        _assign(_LOW_ALTO, with_staff_of_undeclared(load_formation("keyboard_4_rh")))
 
 
 def check_a_declared_home_still_makes_excursions() -> None:

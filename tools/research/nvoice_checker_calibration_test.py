@@ -46,9 +46,9 @@ def _row(kind: str, count: int, rate: float, tier: str) -> dict[str, object]:
 
 # ---- metre and gates ------------------------------------------------------------------------------------------
 
-def check_a_sixteenth_denominator_is_refused_and_a_quarter_is_not() -> None:
-    assert "12/16" in cal.metre_refusal((12, 16))
-    assert cal.metre_refusal((4, 4)) == "" and cal.metre_refusal((12, 8)) == ""
+def check_a_thirty_second_denominator_is_refused_and_a_sixteenth_is_not() -> None:
+    assert "12/32" in cal.metre_refusal((12, 32))
+    assert cal.metre_refusal((4, 4)) == "" and cal.metre_refusal((12, 8)) == "" and cal.metre_refusal((12, 16)) == ""
 
 
 def check_onset_gates_refuse_a_release_before_its_onset() -> None:

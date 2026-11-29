@@ -15,6 +15,7 @@ by the real renderer, sounds inside the compass the CHECKER gates on.
 from fractions import Fraction
 
 import pytest
+import yaml
 
 from cadence import cadence_retrieval as cr
 from cadence.cadence_gesture_render import render_retrieved
@@ -48,8 +49,9 @@ def _roster_scorings() -> dict[str, object]:
     for path in sorted(GENRES_DIR.glob("*.yaml")):
         if "_" in path.stem:
             continue                    # compound presets; their atoms are already here
+        pinned: object = yaml.safe_load(path.read_text(encoding="utf-8")).get("fixed_home_key")   # a preset may pin its key
         brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
-                        brief={"genre": path.stem, "home_key": "C", "seed": 1})
+                        brief={"genre": path.stem, "home_key": pinned or "C", "seed": 1})
         scoring = _resolve_scoring(brief=brief, humanise_profile=None)[0]
         if len(scoring.assignments) >= 2:
             out[path.stem] = scoring

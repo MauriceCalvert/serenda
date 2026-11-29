@@ -25,12 +25,14 @@ The pooled connector order (`figures`, W3) is shared by every block, at the top.
 """
 from __future__ import annotations
 
-import os
 import sys
 from fractions import Fraction
 from pathlib import Path
 
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from blas_caps import cap_blas_threads  # noqa: E402
+
+cap_blas_threads()
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import yaml  # noqa: E402
 

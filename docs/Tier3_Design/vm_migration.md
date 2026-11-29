@@ -685,7 +685,7 @@ whose engine is gone silently renders as something else:
 | `arioso` | any `periodic` genre declaring `idiom: arioso` | `periodic_arioso.draw_arioso_spans` + `figuration/arioso_renderer` |
 | `fortspinnung` (the idiom, distinct from the Form above) | any `figuration` genre declaring `idiom: fortspinnung` | `FigurationModel`'s delegation to the tower model |
 
-**`src/surface/` is now a step-9 question in its own right.** T1 kept `arioso_accompaniment`,
+**`src/surface/` is now a step-9 question in its own right.** T1 kept `arioso_pulse_accompaniment`,
 `arioso_fill`, `arioso_rhythm`, `arioso_voicing` and `melody_core/melody_fill.py` because
 `src/surface/`'s render half imports them, and `surface/` is out of scope here (§7). Those five are
 the arioso engine's surviving remnant, and `surface/` is their only remaining consumer.

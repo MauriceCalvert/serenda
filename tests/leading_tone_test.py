@@ -8,6 +8,7 @@ The rule is the reference the demo renderer spells by and the conformance oracle
 solver against; this pins the rule's own behaviour by hand and proves the solver's EMITTED
 pairs are spelled exactly as the rule spells them (so the demo sounds what was certified)."""
 
+import pytest
 from fractions import Fraction
 
 from theory.leading_tone import leading_tone_alterations
@@ -78,12 +79,14 @@ def check_rule_matches_the_solver_emitted_spelling() -> None:
             )
 
 
-def check_natural_minor_raises_nothing_and_owes_no_leading_note_duty() -> None:
-    """MUST-REJECT the raise: the lines above that the melodic rule raises, read natural, stay all zeros; and a
-    natural-minor line has no leading note, so the abandoned-leading-note duty does not bind it."""
+def check_minor_always_takes_the_melodic_raise_and_owes_the_leading_note_duty() -> None:
+    """MUST-REJECT a natural-minor read: 560cc45b2 (2026-11-28) removed the `natural_minor` option and the same-day
+    ruling that introduced it was withdrawn (subject_search_meterless.md): a minor line ALWAYS takes the melodic
+    raises, so the ascent below is raised and the leading note abandoned by a leap breaks LN-b."""
     from theory.leading_tone_duty import duty_broken
-    assert leading_tone_alterations([5, 6, 7, 1], [0, 1, 2, 3], "Am", natural_minor=True) == [0, 0, 0, 0]
-    assert leading_tone_alterations([7, 3], [0, -4], "Am", natural_minor=True) == [0, 0]
+    assert leading_tone_alterations([5, 6, 7, 1], [0, 1, 2, 3], "Am") == [0, 1, 1, 0]
+    assert leading_tone_alterations([7, 3], [0, -4], "Am") == [1, 0]
+    with pytest.raises(TypeError):
+        leading_tone_alterations([7, 3], [0, -4], "Am", natural_minor=True)
     broken = dict(levels=[0, 1, -3], degrees=[6, 7, 3], key="Am", bound_from=0, closed=True)
     assert duty_broken(**broken), "the melodic rule's leading note abandoned by a leap breaks LN-b"
-    assert not duty_broken(**broken, natural_minor=True), "the natural subtonic owes nothing"

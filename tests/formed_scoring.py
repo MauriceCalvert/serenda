@@ -37,6 +37,12 @@ def with_foundation(formation: Formation, *, part: int) -> Formation:
     return replace(formation, parts=parts)
 
 
+def with_staff_of_undeclared(formation: Formation) -> Formation:
+    """*formation* with every body's `staff_of` emptied (the body declares no staff for any part): a UNIT fixture for
+    the by-order and by-median rules a declaring formation (keyboard_4_rh, keyboard_4_hands) no longer reaches."""
+    return replace(formation, bodies=tuple(replace(b, staff_of=()) for b in formation.bodies))
+
+
 def with_bodies_reversed(formation: Formation) -> Formation:
     """*formation* with every body's order read bottom to top: a UNIT fixture that bypasses the loader, which
     refuses a foundation that is not the last of its body's order."""

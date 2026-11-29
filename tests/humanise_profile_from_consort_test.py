@@ -76,11 +76,17 @@ def check_a_profile_naming_no_style_is_refused() -> None:
 def check_a_no_consort_explicit_instrument_style_is_taken_verbatim() -> None:
     """With no consort, an explicit \"instrument/style\" stays the caller's, verbatim (design S2.1, S9.3); only a bare
     style takes the default binding's row instrument (the parts core's K9b)."""
+    import dataclasses
+
     from brief.brief_resolver import resolve
     from driver_resolve import _resolve_scoring
     from driver_scoring import AFFECTS_DIR, GENRES_DIR
-    brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
-                    brief={"genre": "invention", "home_key": "C", "seed": 1})
-    assert brief.consort is None, "fixture: the invention names no consort"
+    from tests.genre_fixture import a_composable_genre
+    resolved = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
+                       brief={"genre": a_composable_genre(), "home_key": "C", "seed": 1})
+    # Every composable roster genre now names a consort, so the no-consort path is reached by a resolved brief with
+    # its consort (and layout) dropped: the default binding is then read for its voice count.
+    brief = dataclasses.replace(resolved, consort=None, consort_layout=None)
+    assert brief.consort is None, "fixture: the brief names no consort"
     assert _resolve_scoring(brief=brief, humanise_profile="organ/cantabile")[2] == "organ/cantabile"
     assert _resolve_scoring(brief=brief, humanise_profile="cantabile")[2] == "harpsichord/cantabile"

@@ -22,7 +22,7 @@ register DP anchors a bass-led walk at; nvoice_parts.md S3.3, the parts core's K
                     moves this column: the item reads the same regime before and after S1.1a, and S1.1a's
                     reporter read it beside the lane;
   nearest76_dp      the seat nearest the home among `voice_candidates` at the DP's figuration reach
-                    (`_DEFAULT_REACH`): the set S1.1a's DP chooses from (R8: the move flag reads this set);
+                    (`WALK_REACH`): the set S1.1a's DP chooses from (R8: the move flag reads this set);
   nearest76_render  the same over the render's own seat set (`octave_seats` at offset 0 in the walk's compass);
   moves             legacy_seat != nearest76_dp.
 A tie goes to the LOWER seat, the rule `_find_octave` and `support_octave` break theirs by.
@@ -35,7 +35,7 @@ design disagrees on that list's source, :1902 vs :1408).
 
 PRIVATE CROSS-MODULE READS, into src/ this S0 stage may not edit (promotion owed, with the exact site):
 `composition_model.prelude_arch._phase_spans` (and its "SPIN" label, a literal there with no constant to import),
-`planner.register_script_costs_spans._DEFAULT_REACH` (`register.support_seat.planned_support_seat_at` and
+`planner.register_spun_support_seats.WALK_REACH` (`register.support_seat.planned_support_seat_at` and
 `register.skeleton.root_degree_in_frame` were promoted at S1.0 C10). Each IS the engine's own rule; restating one would be the worse
 defect.
 """
@@ -46,12 +46,13 @@ from typing import Mapping, Sequence
 
 from common.domain import FigurationSpec, FormalPlan, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_seat_targets import SeatTargets
+from composition_model.phase_bank_journey import arch_key_journey
 from composition_model.prelude_arch import PreludeArchModel, _phase_spans, _phase_turns
 from nvoice_plan_read import DONE, Item, PlanRead
 from planner.owner_clock import owner_parts
 from nvoice_preregistration import integer
 from planner.register_script_costs import voice_candidates
-from planner.register_script_costs_spans import _DEFAULT_REACH
+from planner.register_spun_support_seats import WALK_REACH
 from planner.texture_preset_load import texture_seat_targets
 from register.chord_window import bar_windows
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame
@@ -81,11 +82,14 @@ def phase_segments(*, phases: Sequence[tuple[str, FigurationSpec]],
 
 def plan_phases(*, brief: ResolvedBrief, scoring: Scoring, plan: FormalPlan) -> list[tuple[str, FigurationSpec]]:
     """The plan's specs labelled by HEAD's own phase layout, `_phase_spans` called as `build_spans` calls it:
-    the home key, the body ending where the final cadence starts, and the owner parts of the brief's texture on
+    the home key, the arch's key journey over the body, the body ending where the final cadence starts, and the owner
+    parts of the brief's texture on
     the scored formation."""
     body_end = plan.total_bars - plan.cadences[-1].bars
     turns = _phase_turns(body_end=body_end, parts=owner_parts(texture=brief.texture, scoring=scoring))
-    return phase_segments(phases=_phase_spans(home_key=brief.home_key, body_end=body_end, turns=turns),
+    journey = arch_key_journey(brief=brief, body_end=body_end)
+    phases = _phase_spans(home_key=brief.home_key, body_end=body_end, turns=turns, key_journey=journey)
+    return phase_segments(phases=phases,
                           figurations=plan.figurations)
 
 
@@ -118,7 +122,7 @@ def bass_seat_row(*, spec: FigurationSpec, bar: int, slot: HarmonicSlot, scoring
     sup_base = planned_support_seat_at(slot=slot, spec=spec, bar=bar, w=0, frame_key=spec.from_key, sup_inst=sup_inst,
                                        sup_target=home)
     degree = root_degree_in_frame(slot=slot, frame_key=spec.from_key)
-    dp = voice_candidates(voice=texture.principal, home_centre=float(home), reach=_DEFAULT_REACH,
+    dp = voice_candidates(voice=texture.principal, home_centre=float(home), reach=WALK_REACH,
                           frame_key=spec.from_key, scoring=scoring, root_degree=degree)[0]
     render = [midi for _octave, midi in octave_seats(
         degree, spec.from_key, 0, sup_inst.sounding_low, sup_inst.sounding_high)]

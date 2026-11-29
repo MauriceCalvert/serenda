@@ -46,7 +46,7 @@ def check_malformed_sidecar_refused(tmp_path: Path) -> None:
 
 def check_a_three_part_fugue_joins_on_the_works_first_tracks() -> None:
     """toccata.md S6aa: the sinfonia is a woven fugue too, and its fewer tracks are padded silent; never more."""
-    assert {"fugue4", "sinfonia"} <= _FUGUES
+    assert {"fugue", "sinfonia"} <= _FUGUES      # `fugue` is the four-part woven fugue (its `fugue4` name is retired)
     three = mido.MidiFile()
     three.tracks.extend(mido.MidiTrack() for _ in range(4))
     assert len(_padded(three, tracks=5).tracks) == 5

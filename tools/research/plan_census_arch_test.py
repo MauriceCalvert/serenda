@@ -70,7 +70,7 @@ def _planned(fg: FigurationSpec) -> FigurationSpec:
 def _figurations(grid: HarmonicGrid | None = None) -> list[FigurationSpec]:
     """The phase layout's spans, planned, carrying fill 1's door over *grid* (the census grid by default)."""
     spans = [_planned(replace(fg, spun_cell=CELL) if label in ("HEAD", arch.SPIN) else fg)
-             for label, fg in _phase_spans(home_key="C", body_end=BODY_END,
+             for label, fg in _phase_spans(home_key="C", body_end=BODY_END, key_journey=[(1, "C")],  # home throughout: the layout is key-independent
                                            turns=_phase_turns(body_end=BODY_END, parts=PARTS))]
     return with_runner_door(figurations=spans, grid=_grid(CHORDS) if grid is None else grid, bar_length=Fraction(1),
                             scoring=replace(a_scoring(), formation=FORMATION))
@@ -85,7 +85,7 @@ def _read(*, figurations: list[FigurationSpec] | None = None, grid: HarmonicGrid
     # resolved from, as `PreludeArchModel.build_spans` resolves them.
     return PlanRead(genre="prelude_arch", seed=seed, home_key=None, stage_reached=stage, refusal=None,
                     brief=replace(a_brief(genre="prelude_arch", home_key="C", seed=seed,
-                                          composition_model="prelude_arch"), texture="arch_2v"),
+                                          composition_model="prelude_arch"), texture="arch_2v", schedule_type="preludes"),
                     scoring=replace(a_scoring(), formation=FORMATION), model=get_model(model), pair=None, plan=plan,
                     trace=())
 

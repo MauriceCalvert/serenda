@@ -21,7 +21,7 @@ from common.constants import CONSORTS_DIR, HUMANISATION_DEFAULT_STYLE, HUMANISAT
 from common.formation_binding import default_humanise_profile, load_default_binding, load_default_profiles
 from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
-from mix import consort_loader
+from mix import consort_layouts
 from mix.consort import consort_voice_count, load_consort_binding
 from tests.genre_fixture import a_composable_genre
 
@@ -33,7 +33,7 @@ _ROWS = [{"index": 0, "part": "upper", "instrument": "harpsichord", "actuator": 
 
 def _consort(tmp: Path, data: dict, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp / "cx.yaml").write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
-    monkeypatch.setattr(consort_loader, "_CONSORTS_DIR", tmp)
+    monkeypatch.setattr(consort_layouts, "CONSORTS_DIR", tmp)       # the one reader of consort files (consort_document)
 
 
 @pytest.mark.parametrize("data", [

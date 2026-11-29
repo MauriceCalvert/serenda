@@ -250,7 +250,7 @@ def check_failed_draw_does_not_stop_other_subjects(tmp_path: Path) -> None:
 
 
 def check_packer_exports_flat_combinations_from_existing_receipts(tmp_path: Path) -> None:
-    from tools.dcp_pack_subjects import pack_frame
+    from tools.dcp.dcp_pack_subjects import pack_frame
     from subject_generator.subject_dcp_promote import discover_manifests, promote_manifest
 
     subject, result = _subject_and_result()

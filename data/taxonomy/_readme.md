@@ -66,8 +66,9 @@ presets.
 - Top-level **`suites:`** maps an occasion name to its value. A value is **either**:
   - a bare **list of genre-preset names** (`suite: [allemande, courante, sarabande,
     minuet]`) — each names a `data/genres/<movement>.yaml`; or
-  - a **mapping** `{consort, movements}` — `consort` binds one `data/consorts/<name>` across
-    the whole set, and `movements` is a list of per-movement mappings `{genre, ...overrides}`
+  - a **mapping** `{consort, movements, home_key?}` — `consort` binds one `data/consorts/<name>` across
+    the whole set, `home_key` (optional) is the key Composer composes the work in when its brief
+    names none (`sonata_da_chiesa: D`; a genre file may not carry `home_key`), and `movements` is a list of per-movement mappings `{genre, ...overrides}`
     where any extra key (`tempo`, `harmonic_rhythm`, `seed`, ...) is a per-movement brief
     override applied without editing the shared preset. `florence` is the current mapping
     example (alto recorder + bass viol, per-movement tempi, `seed: 5` pinned on the gigue so

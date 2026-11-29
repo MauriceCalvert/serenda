@@ -9,6 +9,7 @@ from brief.brief_resolver_subject_length import subject_length_order, subject_le
 from common.constants import INTRICACY_SOLO
 from common.domain_brief import ResolvedBrief
 from composer_subject_import import subject_frame
+from composer_subject_library import library_frames
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from subject_generator.subject_dcp_flat_library import flat_manifest
 from subject_generator.subject_dcp_frame import LIBRARY_ROOT
@@ -48,6 +49,10 @@ def automatic_subject(brief: dict, point: ResolvedBrief, *,
             candidate = resolve({**spec, "subject_length_bars": bars})
             frame = subject_frame(candidate)
             item = flat_manifest(frame)
+            if item is None and frame in library_frames():
+                # A frame the flat catalogue does not cover but the committed per-frame library does (the 3-voice
+                # sinfonia frames): no subject is pinned here, the seed draws one from that library.
+                return None
             if item is None:
                 continue
             try:  # lawcheck: L001 the row selector signals an ineligible frame by assertion

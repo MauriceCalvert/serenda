@@ -30,7 +30,7 @@ from common.testing.dto_builders import (a_figuration_spec, a_grid, a_instrument
                                          a_textured, a_variant)
 from planner.register_principal_clearance import principal_runner_hook, runner_roots  # noqa: E402
 from planner.register_script_costs import DPSpan, seat_windows, voice_candidates, walk_home_centre  # noqa: E402
-from planner.register_script_costs_spans import _DEFAULT_REACH  # noqa: E402
+from planner.register_spun_support_seats import WALK_REACH  # noqa: E402
 from planner.register_script_solve import solve_placements  # noqa: E402
 from register.span_frame import texture_of  # noqa: E402
 from tests.runner_door_fixture import with_runner_door  # noqa: E402
@@ -101,10 +101,10 @@ def check_the_render_set_diagnostic_is_the_render_seat_set() -> None:
     `voice_candidates`' own clamp -- a strict superset of HEAD's reach-window set (48 alone here)."""
     walk, scoring = _walk(fig_target=72)
     cands, home, windows = plan_layer.render_set_walk(walk, bar=1, scoring=scoring)
-    assert cands == (36, 48, 60) and windows == seat_windows(candidates=cands, reach=_DEFAULT_REACH,
+    assert cands == (36, 48, 60) and windows == seat_windows(candidates=cands, reach=WALK_REACH,
                                                              inst=scoring.assignments[1])
     head, _home, _windows = voice_candidates(voice=1, home_centre=walk_home_centre(spec=walk.spec),
-                                             reach=_DEFAULT_REACH, frame_key="C", scoring=scoring)
+                                             reach=WALK_REACH, frame_key="C", scoring=scoring)
     assert set(head) < set(cands) and min(cands) <= home <= max(cands)
     walk, scoring = _walk(fig_target=72, walk_hand=a_instrument(name="lh", sounding_low=55, sounding_high=77))
     assert walk_home_centre(spec=walk.spec) < 60, "fixture: the walk home lies under the set"

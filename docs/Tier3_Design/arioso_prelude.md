@@ -227,7 +227,7 @@ twice with the same seed and diffing `(onset,pitch,duration,voice)` (E008: same-
 `key_pos_midi`/`voice_base_pos` → `register/skeleton.py:159/200`; `spell_and_emit` → `emission/emit.py:27`;
 `_seam_bass_position` → `gait/gait_bass.py:117` (deleted there at the N-voice parts core's K11, 2026-09-29: its only
 callers were the gait's dead development span); `plan_harmonic_grid` lost `tonicise_key_seams` (§2.3). Of the
-new modules below, `arioso_rhythm`/`arioso_fill`/`arioso_accompaniment` live in `src/surface/`;
+new modules below, `arioso_rhythm`/`arioso_fill`/`arioso_pulse_accompaniment` live in `src/surface/`;
 `arioso_renderer.py` and `periodic_arioso.py` were deleted with D3.)
 
 | Need | Reuse | Where |
@@ -248,6 +248,6 @@ new modules below, `arioso_rhythm`/`arioso_fill`/`arioso_accompaniment` live in 
 | Seam-imperfect close | `_seam_bass_position` | gait_renderer_bass.py:116 |
 
 New modules (M008 ≤80 SLOC each, unique basenames): `figuration/arioso_renderer.py` (facade +
-`render_arioso`), `arioso_rhythm.py`, `arioso_fill.py`, `arioso_accompaniment.py`;
+`render_arioso`), `arioso_rhythm.py`, `arioso_fill.py`, `arioso_pulse_accompaniment.py`;
 `composition_model/periodic_arioso.py` (the planner-side `draw_arioso_plan` + head bridge). New frozen
 `AriosoPlan` dataclass on `FigurationSpec` (default `None` → every existing span byte-identical).

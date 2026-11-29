@@ -7,11 +7,13 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import launcher
 import launcher_actions
 from launcher_catalogue import load_catalogue
 from launcher_menu import menu
+from blas_caps import BLAS_THREAD_CAPS
 
 
 def check_menu_preview_and_direct_preview_dispatch_identically(monkeypatch, capsys):
@@ -21,7 +23,7 @@ def check_menu_preview_and_direct_preview_dispatch_identically(monkeypatch, caps
 
     def record(argv, *, env, check):
         calls.append(argv)
-        assert env["OMP_NUM_THREADS"] == "1" and not check
+        assert all(env[name] == value for name, value in BLAS_THREAD_CAPS.items()) and not check
         return SimpleNamespace(returncode=0)
 
     monkeypatch.setattr("builtins.input", lambda _: next(replies))

@@ -15,8 +15,10 @@ import pytest
 from driver import compose
 from driver_scoring import GENRES_DIR
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "composer"))
 
+from blas_caps import BLAS_THREAD_CAPS
 from composer_inputs import _resolve, compose_brief, genres, read_yaml
 from composer_options import consort_options
 from composer_variants import variant_names
@@ -83,7 +85,7 @@ def _run_case(case: Case, folder: Path) -> str:
                json.dumps(case.selection), str(folder)]
     try:  # lawcheck: L001 a hung planner is recorded as a failing case while other audit cases continue
         result = subprocess.run(command, capture_output=True, encoding="utf-8", errors="replace",
-                                env={**os.environ, "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1",
+                                env={**os.environ, **BLAS_THREAD_CAPS,
                                      "PYTHONIOENCODING": "utf-8"}, timeout=_TIMEOUT_SECONDS + _WORKER_EXIT_GRACE_SECONDS)
     except subprocess.TimeoutExpired as error:
         diagnostic = error.stderr.decode("utf-8", errors="replace") if isinstance(error.stderr, bytes) else error.stderr or ""

@@ -368,12 +368,25 @@ def check_greedy_cover_refuses_a_missing_kind() -> None:
     assert wanted - set().union(*(per_seed[s] for s in greedy_cover(per_seed, wanted))) == {"presence rest"}
 
 
+def _planned_or_form_refused(genre: str, seed: int):
+    """The seed's woven plan, or None where the planner REFUSES its form by name (`driver_weave.form_refusal`: "choose
+    another seed") -- the one refusal a sweep may step over. Seed 3 of fugue and trio is such a seed since the 2026-11-23
+    renames (fugue4 -> fugue, 106ac80e5 trio): the genre name salts the draw, and that seed's key areas leave no
+    development walk without a W1 run above Bach's bound. Any other refusal still fails the sweep."""
+    try:
+        return woven_plan(genre, seed)
+    except AssertionError as refusal:
+        assert "a seed whose FORM cannot be planned" in str(refusal), refusal
+        return None
+
+
 @pytest.mark.parametrize("genre", IMITATIVE_GENRES)
 def check_k1_every_plannable_fact_kind_is_planned_by_some_seed(genre: str) -> None:
     if woven_plan(genre, _K1_SEEDS[0]) is None:
         pytest.skip(f"{genre} is not woven")
-    plans = {seed: woven_plan(genre, seed) for seed in _K1_SEEDS}
-    assert all(found is not None for found in plans.values()), f"{genre}: woven at seed 1 but not at every seed"
+    plans = {seed: found for seed in _K1_SEEDS if (found := _planned_or_form_refused(genre, seed)) is not None}
+    assert _K1_SEEDS[0] in plans, f"{genre}: woven at seed 1 but not at every seed"
+    assert 2 * len(plans) > len(_K1_SEEDS), f"{genre}: the planner's form refusal took most of {list(_K1_SEEDS)}"
     per_seed: dict[int, set[str]] = {seed: planned_kinds(found) for seed, found in plans.items()}
     wanted: set[str] = plannable_kinds(plans[_K1_SEEDS[0]], list(plans.values()))
     cover: list[int] = greedy_cover(per_seed, wanted)

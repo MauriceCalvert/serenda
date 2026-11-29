@@ -30,6 +30,7 @@ those are refused at resolve time, naming the gap (`metre_seed_test`).
 from pathlib import Path
 
 import pytest
+import yaml
 
 from brief.brief_formation_keys import project_formation_keys
 from mix.consort import load_consort_binding
@@ -46,7 +47,10 @@ from planner.cadence_final_draw import (
     FinalCadenceRequest, draw_final_cadence, key_tonic_pc,
 )
 
-_GENRE_FILES: list[Path] = sorted(GENRES_DIR.glob("*.yaml"))
+# An ASSEMBLY preset (`form: assembly`, e.g. sonata_da_chiesa, 0cd8dbfd9) composes other genres' movements and draws no
+# final of its own; its file carries the Composer's `home_key` default, which the genre resolver refuses by design.
+_GENRE_FILES: list[Path] = [p for p in sorted(GENRES_DIR.glob("*.yaml"))
+                            if yaml.safe_load(p.read_text(encoding="utf-8")).get("form") != "assembly"]
 _AFFECT_NAMES: list[str] = sorted(p.stem for p in AFFECTS_DIR.glob("*.yaml"))
 # One reference key per mode: APPROPRIATENESS reads the key's mode alone (the gesture is
 # transposed after), so the seed sweep runs on this one key.
@@ -96,7 +100,7 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
     compasses: tuple[tuple[int, int], ...] = close_compasses(
         scoring=_resolve_scoring(
             brief=resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
-                          brief={"genre": genre_file.stem, "home_key": "C", "seed": 1}),
+                          brief={"genre": genre_file.stem, "seed": 1}),
             humanise_profile=None)[0])
     continuous_flow: bool = _resolve_flow_knobs(merged)[0]
     base_subdivision: int = int(merged.get("base_subdivision", 16))

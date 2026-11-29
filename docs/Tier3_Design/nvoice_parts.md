@@ -1769,7 +1769,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | A27 `score_source._register_stable_inner` | K9 | deleted (built at K9a; S10.6 item 91) |
 | A28 `mx_measure` upper = voice_number in (1, 3) | K9 | by `staff_of` position (identical at the keyboard) (closed at K9a as NOT a rank read: `voice_number` is `staff_assign`'s native order by register on the note's staff; the comment restated; S10.6 item 91) |
 | A29 `consort_descriptor` doc "index top to bottom" | K0 | "index = track = part order" |
-| A30 `surface/arioso_accompaniment` | K12 | deleted with the surface package (S94) (SUPERSEDED by item 154: kept) |
+| A30 `surface/arioso_pulse_accompaniment` | K12 | deleted with the surface package (S94) (SUPERSEDED by item 154: kept) |
 | A31 counterpoint objective/exchange/law/frame: line 0 over line 1 | stays; K10 converts the mapping | the DCP library's subjects and exchanges are composed two-line counterpoint and FROZEN (R10). Line 0/1 is the pair's own identity; the mapping to parts is at `render_certified_exchange.py:145` [S61] (built at K10: the certified exchange's seam check reads the rep's planned pair) |
 | A32 `SpinFrame` (no caller) | K3 | deleted |
 | A33 `derivation_pool`, `material_ledger` (test-only) | K3 | deleted with their tests |

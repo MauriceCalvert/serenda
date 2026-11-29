@@ -14,7 +14,7 @@ from subject_generator.subject_dcp_filters import CLEAN_COUNTERPOINT, filters_of
 from subject_generator.subject_dcp_mapping import mapped_subjects
 from subject_generator.subject_dcp_stage_one import map_units
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from tools.dcp_subject_search import _build_parser, _open_run
+from tools.dcp.dcp_subject_search import _build_parser, _open_run
 
 
 def check_filter_counts_keep_independent_passes_and_unassessed_pairs_separate() -> None:

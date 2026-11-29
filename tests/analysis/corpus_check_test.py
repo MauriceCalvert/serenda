@@ -80,14 +80,14 @@ def check_a_metre_change_is_refused_rather_than_read_off_the_first_segment() -> 
         movement_notes(conn, 11)
 
 
-def check_a_sixteenth_denominator_is_refused_by_name() -> None:
-    """Reject fixture: BWV 858 is notated 12/16, and `check_piece` asserts a denominator in
-    {2, 4, 8}, so an R6 run met it as an assert and lost every movement after it. The refusal
+def check_a_thirty_second_denominator_is_refused_by_name() -> None:
+    """Reject fixture: a 12/32 bar (16 became a taken denominator with 12/16, 07f114954), and `check_piece` asserts a denominator in
+    {2, 4, 8, 16}, so an R6 run met it as an assert and lost every movement after it. The refusal
     names the metre; the assert it replaces is pinned too, which is WHY the query exists."""
-    conn = build(MovementSpec(movement=12, actuators=2, notes=4, time_num=12, time_den=16))
+    conn = build(MovementSpec(movement=12, actuators=2, notes=4, time_num=12, time_den=32))
     why: str = movement_metre_refusal(conn, 12)
-    assert "12/16" in why and "refused" in why, why
-    with pytest.raises(AssertionError, match="denominator 16"):
+    assert "12/32" in why and "refused" in why, why
+    with pytest.raises(AssertionError, match="denominator 32"):
         corpus_check.check_movement(conn, 12)
 
 

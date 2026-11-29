@@ -6,7 +6,7 @@ precedent); a brief's `lead_strategy` overrides it, and a genre FILE stating `le
 naming the block as the fix. No genre is named here (M010): the genres come from the roster, swept by Form (a Form
 is a technique), and the must-rejects run on temporary copies of the first imitative roster genre.
 
-Must-pass: every imitative roster genre states the block and resolves `round_robin`; a brief's `woven` on the first
+Must-pass: every imitative roster genre states the block and resolves the strategy it states; a brief's `woven` on the first
 resolves `woven`; every other roster genre resolves the default; the block is optional (a copy without it resolves
 the default) and legal on another Form (a copy of a non-imitative genre stating `woven` resolves `woven`).
 Must-reject: `lead: {}`, an extra key, an unknown strategy, a block that is not a mapping -- each also under a
@@ -23,7 +23,7 @@ import yaml
 
 from brief.brief_resolver import resolve_genre_point
 from brief.brief_resolver_genre import resolve_genre
-from common.constants import LEAD_STRATEGY_DEFAULT, _ROOT
+from common.constants import LEAD_STRATEGY_DEFAULT, VALID_LEAD_STRATEGIES, _ROOT
 from tests.genre_fixture import roster_genres, roster_genres_of
 
 _GENRES: Path = _ROOT / "data" / "genres"
@@ -52,10 +52,14 @@ def _first_imitative() -> str:
     return roster_genres_of(form=_FORM)[0]
 
 
-def check_every_imitative_genre_states_the_block_and_resolves_round_robin() -> None:
+def check_every_imitative_genre_states_the_block_and_resolves_its_strategy() -> None:
+    """The block is `{strategy: <one valid strategy>}` and the genre resolves to exactly what it states (the trio
+    states `lines_lead`, ruling O7), never to the default behind it."""
     for stem in roster_genres_of(form=_FORM):
-        assert _genre_data(stem).get("lead") == {"strategy": "round_robin"}, stem
-        assert _resolved(stem) == "round_robin", stem
+        block: object = _genre_data(stem).get("lead")
+        assert isinstance(block, dict) and set(block) == {"strategy"}, stem
+        assert block["strategy"] in VALID_LEAD_STRATEGIES, stem
+        assert _resolved(stem) == block["strategy"], stem
 
 
 def check_a_brief_commands_the_strategy() -> None:

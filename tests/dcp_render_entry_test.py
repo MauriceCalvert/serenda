@@ -14,7 +14,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-import dcp_render_entry  # noqa: E402  (a tool script, importable once tools/ is on the path)
+from tools.dcp import dcp_render_entry  # noqa: E402  (a tool script, importable package-qualified from the repo root)
 import subject_generator.subject_dcp_render as dcp_render  # noqa: E402
 
 _ROWS: dict = {

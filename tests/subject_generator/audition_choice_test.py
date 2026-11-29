@@ -82,9 +82,13 @@ def check_dissonance_is_allowed_on_a_weak_position_only_when_a_strong_beat_resol
 def check_an_accidental_makes_a_section_not_diatonic() -> None:
     q = Fraction(1, 4)
     natural = [NoteEvent(i * q, q, pitch, 0, 70) for i, pitch in enumerate((57, 59, 60, 64, 65, 67, 69))]
+    # 560cc45b2 (2026-11-28) withdrew the natural-minor ruling: A minor now admits the melodic raises (F# and G#), so the
+    # raised seventh is DIATONIC there and the accidental that must reject is the chromatic C#.
     raised_seventh = [*natural[:5], NoteEvent(5 * q, q, 68, 0, 70)]
+    chromatic = [*natural[:5], NoteEvent(5 * q, q, 61, 0, 70)]
     assert is_diatonic(natural, key="Am") and is_diatonic(natural, key="C")
-    assert not is_diatonic(raised_seventh, key="Am")
+    assert is_diatonic(raised_seventh, key="Am") and not is_diatonic(raised_seventh, key="C")
+    assert not is_diatonic(chromatic, key="Am")
     assert not is_diatonic([NoteEvent(Fraction(0), q, 66, 0, 70)], key="C")
 
 

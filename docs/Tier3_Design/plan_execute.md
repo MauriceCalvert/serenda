@@ -67,7 +67,7 @@ local executor choice (kept as best-of-options, its backtracking/budget/fallback
 | Spun lines | `spun_runner_solve`, `solve_span` DP, `solve_chain` | member and shift per statement | pitch per onset | reverse-order solving, whole-span DP |
 | Canon | `draw_canon_pair`, `draw_engine_pair`, `canon_solver` DFS | the subject by admission; the cell per span | dux seat (already left to right) | redraw loops, DFS + 2000-node budget |
 | Subject drafts | `compose_subject`, `inversion_counter`, `paired_vary` | class; "this entry has a counter-line" | -- | 24x16, 20x16, 200 redraw loops |
-| Small give-ways | `arioso_accompaniment` cands[0], `spun_weave` skip, `surface_companion` rest, grip "none", `duo_trades` skip, ladder widenings | each a plan fact or an assert | -- | the give-way |
+| Small give-ways | `arioso_pulse_accompaniment` cands[0], `spun_weave` skip, `surface_companion` rest, grip "none", `duo_trades` skip, ladder widenings | each a plan fact or an assert | -- | the give-way |
 | Already the right shape | cadence finals (`seatable_in`, `final_drawable`), `draw_route`, `admitting_skeletons`, `greedy_line`, `canon_line.build_canon` | -- | -- | -- |
 
 The checker in the loop: `check_piece`, `gate_faults`, `support_cost` and the pair predicates are called from about

@@ -13,7 +13,7 @@ from blas_caps import cap_blas_threads
 cap_blas_threads()
 
 from common.constants import SUBJECT_SWEEP_NOTE_COUNTS
-from dcp_watch_supervisor import watch_frame
+from dcp.dcp_watch_supervisor import watch_frame
 from machine_lock import heavy_job
 from subject_generator.subject_dcp_audition_choice import DEVICE_CHOICES
 from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign

@@ -32,6 +32,8 @@ def _a_register_slice() -> str:
     """A slice some genre declares -- read from the roster, never named in code (M010)."""
     for path in sorted(GENRES_DIR.glob("*.yaml")):
         slice_name = yaml.safe_load(path.read_text(encoding="ascii")).get("register_slice")
+        if isinstance(slice_name, dict):    # per-formation map since KB3.5 (data/genres/_readme.md); take the first
+            slice_name = next(iter(slice_name.values()), "")
         if slice_name:
             return slice_name
     pytest.skip("no genre in the roster declares a register_slice")

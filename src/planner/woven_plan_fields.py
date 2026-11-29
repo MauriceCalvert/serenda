@@ -78,6 +78,8 @@ WOVEN_READERS: dict[str, str] = {
     "ResolvedBrief.humanisation_intensity": "driver_outputs", "ResolvedBrief.tempo_bpm": "driver",
     "ResolvedBrief.tempo_term": "output.score_source", "ResolvedBrief.occasion": "annotation.build_header",
     "ResolvedBrief.idiom": "annotation.build_header", "ResolvedBrief.consort": "driver_resolve",
+    "ResolvedBrief.consort_layout": "driver_resolve",   # 220d8dae1: the layout the driver binds the scoring with
+    "ResolvedBrief.subject_prizes_only": "driver",   # c8761d3ee: driver._planned walks the committed prize frames
     "ResolvedBrief.title": "output.score_source", "ResolvedBrief.lead_strategy": "composition_model.imitative",
     "ResolvedBrief.continuous_flow": "cadence.cadence_interior_span",
     "ResolvedBrief.confirm_key_seams": "composition_model.imitative",

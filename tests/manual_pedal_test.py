@@ -8,6 +8,7 @@ import pytest
 from brief.brief_resolver import resolve
 from common.constants import INSTRUMENTS_DIR
 from common.domain_chordal import ChordalPlan, ChordalStrike
+from common.section_parts import section_parts
 from composition_model.manual_opening_release import validate_opening_release
 from composition_model.manual_handoff_rules import parse_body_entry
 from driver import compose
@@ -36,7 +37,13 @@ def check_the_organist_can_play_every_phase_and_its_close(genre: str, subject: s
     bar = bar_length(metre=result.brief.metre)
     assert min(n.onset for n in result.notes if n.voice == pedal) == (spans[1].start_bar - 1) * bar
 
-    answer = (spans[2].start_bar - 1) * bar + bar / 2
+    # The manual answer is the head fragment on the second manual (the lower inner part). Since 0bc532dc9 (2026-11-21,
+    # the prize-toccata rewrite) the chordal span opens with the pedal answering alone, so the fragment no longer
+    # enters half a bar into the span: find it where it sounds, and the pedal must have released by then.
+    lower_manual = section_parts(scoring=result.scoring).inner[-1]
+    answer = min(n.onset for n in result.notes
+                 if n.voice == lower_manual and n.onset >= (spans[2].start_bar - 1) * bar)
+    assert answer > (spans[2].start_bar - 1) * bar, "the pedal's solo answer precedes the manual fragment"
     assert not any(n.voice == pedal and n.onset <= answer < n.onset + n.duration for n in result.notes)
 
     for stem in set(binding.instruments):

@@ -30,7 +30,7 @@ from counterpoint.cs_build_line import line_tones, subject_tones
 from counterpoint.cs_build_motion import keeps_moving, pitches_sounded
 from counterpoint.cs_build_rhythm import draw_rhythm
 from counterpoint.cs_build_state import LineState
-from counterpoint.cs_build_table import CsFigureTable, cs_figure_table
+from counterpoint.cs_build_table import CsFigureTable, cs_figure_table, figure_table_for
 from counterpoint.cs_build_tone import Tone
 from counterpoint.gesture_class import schedule
 from counterpoint.gesture_close import triad_degrees
@@ -231,12 +231,36 @@ def check_the_rhythm_enters_on_the_downbeat_and_strikes_inside_its_beats(tmp_pat
         assert all((beat.figure == "hold") == (not beat.onsets) for beat in beats)
 
 
-def check_a_metre_whose_beat_is_not_a_crotchet_is_refused(tmp_path: Path) -> None:
-    """The mine records the CROTCHET beat, so a metre whose beat is something else has no patterns.
-    6/8's beat is a dotted crotchet; x/4's is a crotchet whatever the numerator (2026-09-19)."""
-    with pytest.raises(AssertionError, match="CROTCHET beat"):
+def check_a_table_is_refused_for_a_metre_whose_beat_is_not_its_own(tmp_path: Path) -> None:
+    """Each table is one beat's: the crotchet table cannot draw a 6/8 bar (its beat is a dotted crotchet), nor the
+    compound table a 4/4 bar. Falsifiable: either would draw patterns of the wrong width without a word."""
+    with pytest.raises(AssertionError, match="not the table of a"):
         draw_rhythm(subject_durations=(Fraction(3, 4),), metre=(6, 8), n_bars=1, table=_table(tmp_path),
                     rng=random.Random(1))
+    with pytest.raises(AssertionError, match="not the table of a"):
+        draw_rhythm(subject_durations=(Fraction(1),), metre=(4, 4), n_bars=1, table=cs_figure_table(compound=True),
+                    rng=random.Random(1))
+
+
+def check_a_metre_with_no_mined_beat_has_no_table() -> None:
+    """The mine records the crotchet beat (x/4) and the dotted-crotchet beat (6/8, 9/8, 12/8); a half-note beat or a
+    quaver beat has none, and says what to do."""
+    for metre in ((2, 2), (5, 8), (3, 2), (7, 8)):
+        with pytest.raises(AssertionError, match="neither"):
+            figure_table_for(metre)
+
+
+def check_a_compound_metre_draws_dotted_crotchet_beats_of_six_slots() -> None:
+    """6/8 is two dotted-crotchet beats a bar and 12/8 four, each six 16th slots wide: the onsets stay inside the
+    bar's 12 or 24 cells and the draw closes with the subject."""
+    for metre, bars, cells in (((6, 8), 1, 12), ((12, 8), 1, 24), ((6, 8), 2, 24)):
+        table = figure_table_for(metre)
+        assert table.beat_slots == 6 and table.beats_in(metre) * 6 == cells // bars
+        durations = (Fraction(metre[0] * bars, metre[1]),)
+        beats = draw_rhythm(subject_durations=durations, metre=metre, n_bars=bars, table=table, rng=random.Random(3))
+        assert len(beats) == table.beats_in(metre) * bars
+        onsets = [onset for beat in beats for onset in beat.onsets]
+        assert onsets[0] == 0 and all(0 <= onset < cells for onset in onsets), (metre, onsets)
 
 
 def check_any_crotchet_beat_metre_draws_its_numerator_of_beats_per_bar(tmp_path: Path) -> None:

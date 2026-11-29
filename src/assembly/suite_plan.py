@@ -3,7 +3,7 @@ split out of `assembly.suite_composer` at the M008 gate.
 
 A suite entry is EITHER a bare list of genre-preset names (the classic form) OR a mapping ``{consort, movements}``
 where a movement is ``{genre, tempo?, ... per-movement brief overrides}``; the bare list is the degenerate mapping: no
-consort, no overrides. A mapping may name ``chains`` instead of ``movements``: named movement lists, ONE drawn per work
+consort, no overrides. A mapping may also state ``home_key``, the Composer's default work key (`assembly.suite_home_key`). A mapping may name ``chains`` instead of ``movements``: named movement lists, ONE drawn per work
 by its seed (`_drawn`; the capriccio work's structure, docs/Tier3_Design/toccata/toccata_implement.md S4g, the
 operator's *"different seeds should produce toccatas with different structures"*). Defensive: external data is faulty
 until proven otherwise; every refusal names the file, the suite and the key.
@@ -26,7 +26,7 @@ SUITES_PATH: Path = TAXONOMY_DIR / "suites.yaml"
 # harmonic_rhythm, scope, ...).
 _MOVEMENT_RESERVED: frozenset[str] = frozenset({"genre", "tempo", "head_from", "relative_key"})
 # The keys a suite MAPPING may carry: a stale one is refused, never silently ignored (L021).
-_SUITE_MAPPING_KEYS: frozenset[str] = frozenset({"consort", "consort_layout", "movements", "chains"})
+_SUITE_MAPPING_KEYS: frozenset[str] = frozenset({"consort", "consort_layout", "movements", "chains", "home_key"})
 # A suite of CHAINS composes ONE named movement list per work, drawn by the work's seed on this salt, each chain weighed
 # equal (no share of Bach's seven is the target).
 _CHAIN_SALT: int = 0xC4A1

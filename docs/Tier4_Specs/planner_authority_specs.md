@@ -4424,7 +4424,7 @@ where.
    beside the omission rather than inheriting it. *Triage: a finding — five missing entries plus the
    `data/mined/` roster, with no dependency on this work.*
 4. **`AriosoPlan.voicing_rank` is drawn, stamped, and never read.** The docstring claims the renderer
-   maps the rank onto legal chord tones; `arioso_accompaniment.pulse_accompaniment` takes no plan and
+   maps the rank onto legal chord tones; `arioso_pulse_accompaniment.pulse_accompaniment` takes no plan and
    picks the first voicing surviving a parallel veto. It is the precedent this spec's plan structures
    copy, and half of it is dead. *Triage: a finding — a separate diagnosis.*
 5. **The two `register_targets` read contracts disagree.** `figuration_span_frame.py:92` asserts;

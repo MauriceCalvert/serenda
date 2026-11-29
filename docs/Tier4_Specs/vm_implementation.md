@@ -1062,7 +1062,7 @@ already draws that line, and M009 requires it.
 
 **Preconditions:** T10 — **and a step-9 ruling on `src/surface/`, which T12 cannot pass without.**
 
-T1 kept `arioso_accompaniment`, `arioso_fill`, `arioso_rhythm`, `arioso_voicing` and
+T1 kept `arioso_pulse_accompaniment`, `arioso_fill`, `arioso_rhythm`, `arioso_voicing` and
 `melody_core/melody_fill.py` because `src/surface/`'s render half imports them at module scope. Those
 five **fail this task's gate** while they sit under `figuration/`. The likely exit is **relocation,
 not deletion**: `surface/` is their only remaining consumer, so moving them into it is pure import

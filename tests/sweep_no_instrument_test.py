@@ -18,7 +18,7 @@ from pathlib import Path
 
 from common.constants import _ROOT
 
-_SWEEP_ENTRY: Path = _ROOT / "tools" / "dcp_subject_search.py"
+_SWEEP_ENTRY: Path = _ROOT / "tools" / "dcp" / "dcp_subject_search.py"
 _UNFOLLOWED_PACKAGE: str = "common"
 # The modules that build or load an instrument: the scoring and capability drivers, the playability and consort
 # (mix) packages, and the compose-side subject draw gates that read a consort's compass.

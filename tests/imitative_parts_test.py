@@ -46,6 +46,8 @@ _COMPANIONS: dict[str, tuple[int, ...]] = {
     "organ_4_woven": (3, 0, 0, 0),
     "keyboard_4_hands": (3, 0, 0, 0),   # one harpsichordist (lane C 2026-10-03): one body, the foundation last
     "keyboard_duo_4": (3, 0, 0, 0),     # two harpsichords (2026-10-03): two bodies, the foundation last
+    "organ_toccata": (3, 0, 0, 0),      # one organist, the pedal last, every part eligible in part order
+    "trumpet_organ": (3, 0, 0, 0),      # trumpet over manuals I, II and pedal: the pedal last, every part eligible
 }
 
 # formation -> (episode lead with no previous entry, episode lead after each previous lead in part order).
@@ -66,6 +68,8 @@ _EPISODE_LEADS: dict[str, tuple[int, tuple[int, ...]]] = {
     "organ_4_woven": (3, (3, 3, 3, 0)),
     "keyboard_4_hands": (3, (3, 3, 3, 0)),
     "keyboard_duo_4": (3, (3, 3, 3, 0)),
+    "organ_toccata": (3, (3, 3, 3, 0)),
+    "trumpet_organ": (3, (3, 3, 3, 0)),
 }
 
 # Two leads over two parts outside `eligible` (the shape trio_continuo shipped, trio_continuo.md S3; its stage was

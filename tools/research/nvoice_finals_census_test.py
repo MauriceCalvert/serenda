@@ -471,7 +471,7 @@ def check_validate_census_accepts_the_written_shape_and_rejects_malformed_ones(t
 NARROW_2 = ((60, 61), (40, 41))              # no Bach final fits a two-semitone compass at any whole-octave seat
 NARROW_3 = ((60, 61), (50, 51), (40, 41))
 SMALL_2V = census.Cell(2, "major", (2, 2))   # the smallest drawable pools: a draw census costs (41 + pool) per key
-SMALL_3V = census.Cell(3, "major", (2, 2))
+SMALL_3V = census.Cell(3, "major", (3, 8))   # 3-line 2/2 finals are no longer drawn: 3/8 is the smallest drawable 3-line pool
 
 
 def _compasses(voices: int) -> dict[str, tuple[tuple[int, int], ...]]:

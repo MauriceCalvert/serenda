@@ -117,10 +117,12 @@ def check_a_major_piece_is_offered_the_whole_prelude_pool() -> None:
 def check_a_minor_piece_is_offered_only_metres_it_can_close_in() -> None:
     """THE REJECT FIXTURE for the close (the Em seed-34 crash). At two voices every prelude metre now
     closes in minor (the 2026-10-09 finals pool holds a minor 9/8 close), 2/4 (the seed-34 metre) among
-    them; the mode asymmetry stands at three voices: 2/2 closes in major, never in minor, so a minor
-    three-voice prelude is never offered 2/2 -- a mode-blind palette offers it and the final throws."""
+    them. At three voices 2/2 closes in NEITHER mode since b63d36b1f (2026-11-23) held the multi-voice close to the
+    final's own key contract too (`cadence_retrieval._no_unwarranted_chromatic`): Bach's three-voice 2/2 finals carry
+    a chromatic it does not name, so a three-voice prelude is never offered 2/2 -- a palette that offers it and
+    a final that throws is the crash this fixture guards."""
     assert _palette(_MOTION, mode="minor") == _ALL_PRELUDE_METRES
-    assert (2, 2) in _palette(_MOTION, mode="major", voices=3)
+    assert (2, 2) not in _palette(_MOTION, mode="major", voices=3)
     assert (2, 2) not in _palette(_MOTION, mode="minor", voices=3)
     drawn = {_draw(_MOTION, s, mode="minor", voices=3) for s in range(1000, 1200)}
     assert (2, 2) not in drawn

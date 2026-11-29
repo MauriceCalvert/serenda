@@ -30,7 +30,7 @@ _USAGE = ("python tools/analysis/anticopy_cli.py --slice <slice> --db <canonical
           "--trace <piece.trace>")
 _TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _CHAINS_NAME = "mine_cello_prelude_chains"
-_CHAINS_MINER = os.path.join(_TOOLS, f"{_CHAINS_NAME}.py")
+_CHAINS_MINER = os.path.join(_TOOLS, "research", f"{_CHAINS_NAME}.py")
 
 
 def chains_miner() -> ModuleType:

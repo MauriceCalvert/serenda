@@ -256,9 +256,8 @@ def check_the_layered_sweep_refuses_a_frame_not_swept_under_its_cap(
 
 
 def check_the_committed_frame_rerank_regates_under_the_library_cap(monkeypatch: pytest.MonkeyPatch) -> None:
-    # A tool script imports its siblings flat (blas_caps), so it is importable once tools/ is on the path.
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "tools"))
-    import dcp_rerank_manifest as rerank
+    # A tool script bootstraps tools/ onto sys.path itself (blas_caps), so it is importable package-qualified.
+    from tools.dcp import dcp_rerank_manifest as rerank
     captured: list = []
     monkeypatch.setattr(rerank, "pair_from_survivor", lambda _row, _frame: (None, None))
     monkeypatch.setattr(rerank, "evaluate_pair", _capture(captured, None))

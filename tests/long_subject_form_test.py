@@ -78,13 +78,14 @@ def check_a_long_invention_owes_no_device_and_walks_one_key(bars: int) -> None:
 
 
 def check_a_short_invention_keeps_its_devices_and_route() -> None:
-    """The must-NOT-move: every subject the invention draws itself keeps exchange@8, the mirror stretto and
+    """The must-NOT-move: every subject the invention draws itself keeps its exchanges (@8, @10, @12 since 3bf51f8ae,
+    2026-11-24: one reserved panel per certified exchange, replacing the single @8), the mirror stretto and
     `optional`, and a route of two or three development keys."""
     lengths: set[int] = set()
     for seed in range(1000, 1012):
         resolved = _invention(seed=seed)
         assert (resolved.deploy_exchange, resolved.deploy_mirror_stretto, resolved.stretto) == (
-            (8,), True, "optional"), seed
+            (8, 10, 12), True, "optional"), seed
         lengths.add(len(resolved.subject_key_path) - 3)
     assert lengths <= {2, 3} and lengths, lengths
 

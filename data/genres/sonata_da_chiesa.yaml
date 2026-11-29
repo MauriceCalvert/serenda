@@ -1,5 +1,8 @@
-# The movement order and consort are declared in data/taxonomy/suites.yaml.
+# The movement order, consort and default home key are declared in data/taxonomy/suites.yaml; the consort and voice
+# count below repeat its `violin_cello` (two parts, so the count is the genre's identity) so every genre file resolves
+# like any other.
 occasion: sonata_da_chiesa
 form: assembly
 title: Sonata da chiesa
-home_key: D
+consort: violin_cello
+voice_count: 2

@@ -40,7 +40,7 @@ def check_pedal_entrance_rejects_the_stale_browser_metre(tmp_path: Path) -> None
     (_PRELUDE, False),
     ({**_TOCCATA, "metre": [4, 4]}, False),
     ({"genre": "invention", "consort": "harpsichord", "seed": 1271}, False),
-    ({"genre": "partite", "consort": "clavichord", "seed": 1000, "tune": "scarborough4"}, False),
+    ({"genre": "partite", "consort": "clavichord", "seed": 1000, "tune": "scarborough"}, False),
     ({"genre": "sinfonia", "variant": "standard", "consort": "wind_trio", "affect": "Freude",
       "home_key": "auto", "intricacy": "ordinary", "metre": [4, 4], "ornamentation": "ornate",
       "playback_tempo_bpm": 93, "seed": 1602, "title": "Sinfonia", "voice_count": 3}, False),
@@ -59,7 +59,7 @@ def check_reported_composer_brief_produces_score_and_midi(selection: dict, pdf: 
 
 
 def check_tune_metre_is_shared_by_the_menu_and_launch(tmp_path: Path) -> None:
-    request = {"genre": "partite", "seed": 1000, "tune": "scarborough4"}
+    request = {"genre": "partite", "seed": 1000, "tune": "scarborough"}
     assert preview(request)["metres"] == ["3/4"]
     with pytest.raises(AssertionError, match="This tune uses 3/4"):
         compose_brief({**request, "metre": [4, 4]}, tmp_path)
@@ -76,13 +76,15 @@ def check_preview_recovers_a_saved_layout_that_launch_refuses(tmp_path: Path) ->
 
 def check_automatic_subject_metre_requires_an_eligible_catalogue_row(tmp_path: Path) -> None:
     request = {"genre": "invention", "seed": 1000, "home_key": "C"}
-    result = preview(request)
+    result = preview({**request, "metre": [3, 4]})
     assert "3/4" in result["metres"]
     automatic, _ = compose_brief({**request, "metre": [3, 4]}, tmp_path)
     assert automatic["subject_stem"] == result["subject_choice"]["stem"]
     assert "subject_prizes_only" not in automatic
+    # A subject is valid in every metre it fits, so 6/8 and 12/8 have catalogue rows too; a metre with none (2/4) is refused.
+    assert {"6/8", "12/8"} <= set(result["metres"])
     with pytest.raises(AssertionError, match="No library subject fits"):
-        compose_brief({**request, "metre": [6, 8]}, tmp_path)
+        compose_brief({**request, "metre": [2, 4]}, tmp_path)
 
 
 def check_subject_selection_and_name_pin_the_preview_frame(tmp_path: Path) -> None:
@@ -92,7 +94,8 @@ def check_subject_selection_and_name_pin_the_preview_frame(tmp_path: Path) -> No
         "home_key": "C", "intricacy": "grail", "metre": [3, 4],
     }
     choice = preview(selection)["subject_choice"]
-    assert choice["frame"] == "3-4_1bar_bar_2v"
+    bars = int(choice["frame"].split("_")[1].removesuffix("bar"))
+    assert choice["frame"] == f"3-4_{bars}bar_bar_2v", "the frame is the 3/4 frame of the length the draw chose"
     from composer_inputs import import_subject
 
     direct = import_subject({**selection, "action": "select", "subject_choice": choice}, tmp_path)
@@ -100,6 +103,6 @@ def check_subject_selection_and_name_pin_the_preview_frame(tmp_path: Path) -> No
     assert direct == typed
     brief, _ = compose_brief({**selection, **typed}, tmp_path)
     assert brief["subject_stem"] == choice["stem"]
-    assert brief["subject_length_bars"] == 1
+    assert brief["subject_length_bars"] == bars
     with pytest.raises(AssertionError, match="No subject named"):
         import_subject({**selection, "action": "select_name", "name": "no_such_subject"}, tmp_path)

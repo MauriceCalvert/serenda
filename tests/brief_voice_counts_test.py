@@ -55,9 +55,14 @@ def check_a_brief_never_sets_the_admitted_counts() -> None:
 
 def check_a_fixed_count_is_never_overridden_by_a_brief() -> None:
     """REJECT: a fixed count is the genre's identity (S2.5: no second source)."""
+    fixed: list[str] = [
+        p.stem for p in sorted(GENRES_DIR.glob("*.yaml"))
+        if (genre := yaml.safe_load(p.read_text(encoding="utf-8"))).get("voice_count") == 2
+        and genre.get("form") != "assembly"]
+    assert fixed, f"no genre under {GENRES_DIR} fixes voice_count 2: the case proves nothing"
     with pytest.raises(AssertionError, match="fixes voice_count 2; the brief states 3"):
         resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
-                brief={"genre": "invention", "home_key": "C", "seed": 1, "voice_count": 3})
+                brief={"genre": fixed[0], "home_key": "C", "seed": 1, "voice_count": 3})
 
 
 def _genre_dir(tmp_path: Path, **changes: object) -> Path:

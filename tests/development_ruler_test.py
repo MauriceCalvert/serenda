@@ -32,6 +32,10 @@ _KEYS: tuple[str, ...] = ("C", "G")
 # and that it never shortened a block or relaxed the bound to compose. Any other refusal is not
 # the layout's and fails the sweep.
 _REFUSAL_NAMES: tuple[str, ...] = ("key area", "(L021)")
+# The other refusal a one-subject plan may name, since c8761d3ee (2026-11-22): an entry this subject cannot seat free of
+# checker ERRORs. It is the SUBJECT's, not the layout's -- the driver's plan walk draws the next subject past it
+# (plan_execute.md S7.4.1 (C)) -- and this test plans the one drawn subject with no walk.
+_SUBJECT_REFUSAL: str = "the subject cannot carry this entry"
 # The failed duetto G/1's whole entry list at a 1-bar subject (the gate read): gaps
 # 1 1 3 3 3 3 3 4 3 3 1 1 1 3 4 5 -- five equal 3-bar gaps, a W1 run of 5.
 _DUETTO_G1: tuple[int, ...] = (1, 2, 3, 6, 9, 12, 15, 18, 22, 25, 28, 29, 30, 31, 34, 38, 43)
@@ -262,6 +266,6 @@ def check_no_composing_plan_carries_a_w1_run_above_bachs_bound(genre: str) -> No
                 f"{genre} seed {seed} in {key}: a W1 run of {w1} equal gaps above Bach's "
                 f"{bound} -- the draw's fifth condition is mis-wired (LS5 hard stop 3)")
             composed += 1
-    strays = [r for r in refusals if not all(name in r for name in _REFUSAL_NAMES)]
+    strays = [r for r in refusals if _SUBJECT_REFUSAL not in r and not all(name in r for name in _REFUSAL_NAMES)]
     assert not strays, f"{genre}: refusals that are not the layout's key-area refusal: {strays}"
     assert composed, f"{genre}: no plan composed over seeds {_SEEDS} x keys {_KEYS}: {refusals}"

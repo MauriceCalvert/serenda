@@ -46,7 +46,8 @@ def check_a_plan_that_leaves_the_pedal_no_turn_is_refused() -> None:
 
 
 def check_a_formation_with_no_tenure_runs_no_lines_lead() -> None:
-    """REJECT: trio_3 states no tenure."""
+    """REJECT: keyboard_3_woven (three single-part bodies on one harpsichord) states no tenure."""
     with pytest.raises(AssertionError, match="states no `tenure`"):
-        lines_lead_schedule(exposition=[(1, 0), (2, 1), (3, 2)], events=_EVENTS, formation=load_formation("trio_3"),
-                            rng=random.Random(1), fixed={}, body_end=_BODY_END)
+        lines_lead_schedule(exposition=[(1, 0), (2, 1), (3, 2)], events=_EVENTS,
+                            formation=load_formation("keyboard_3_woven"), rng=random.Random(1), fixed={},
+                            body_end=_BODY_END)

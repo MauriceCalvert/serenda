@@ -129,7 +129,7 @@ satisfied; the companion is produced as **raw natural-midi**, never post-spelled
 **2.7 `candidate_voicings` cannot be reused verbatim.** It synthesizes its own bass at
 `_ARIOSO_BASS_TARGET_MIDI = 43` (`arioso_voicing.py:21,107`), floors inner voices on static ranges
 (`:112,117`), returns a fixed 3-tuple (`:121`), and does **no** parallel filtering — its caller
-keeps a `cands[0]` residual fallback (`arioso_accompaniment.py:99`). → The companion needs its own
+keeps a `cands[0]` residual fallback (`arioso_pulse_accompaniment.py:99`). → The companion needs its own
 voicer (§4). Reusable helpers: `chord_tone_degrees` (`:24`), `_seat_degree` (`:43`),
 `key_pos_midi`/`PosMidi` (`_skeleton.py`).
 

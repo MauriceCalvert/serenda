@@ -21,7 +21,15 @@ def check_ground_variation_counts(scoring: dict, count: int, layout: str | None)
     assert (brief.voice_count, brief.consort_layout) == (count, layout)
 
 
-@pytest.mark.parametrize("layout", ["four_fixed", "four_hands", "four_duo"])
+def check_ground_variation_admits_the_fixed_hands_layout() -> None:
+    """ACCEPT: keyboard_4_rh declares its staff split (S, A / T, B) and seats the bass alone on the left hand, so the
+    repeating foundation owns its actuator: `four_fixed` is admitted (it was refused while the formation declared none)."""
+    brief = resolve(GENRES_DIR, AFFECTS_DIR,
+                    {"genre": "passacaglia", "consort": "harpsichord", "consort_layout": "four_fixed"})
+    assert (brief.voice_count, brief.consort_layout) == (4, "four_fixed")
+
+
+@pytest.mark.parametrize("layout", ["four_hands", "four_duo"])
 def check_ground_variation_refuses_a_shared_foundation(layout: str) -> None:
     with pytest.raises(IncompatibleScoring, match="staff assignment|own player or actuator"):
         resolve(GENRES_DIR, AFFECTS_DIR,

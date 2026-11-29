@@ -37,6 +37,8 @@ _PRINCIPALS: dict[str, tuple[int, ...]] = {
     "organ_4_woven": (3, 3, 3, 0),
     "keyboard_4_hands": (3, 3, 3, 0),
     "keyboard_duo_4": (3, 3, 3, 2),     # the bass runs against the other end of ITS body (harpsichord_2: the tenor)
+    "organ_toccata": (3, 3, 3, 0),      # one organist body [soprano, alto, tenor, bass]: the pedal runs against the soprano
+    "trumpet_organ": (3, 3, 3, 1),      # the pedal's body is the organist's [alto, tenor, bass]: it runs against the alto
     "obbligato_1": (2, 2, 1),     # foundation lh (2) runs against rh (1), the other end of [rh, lh]
 }
 

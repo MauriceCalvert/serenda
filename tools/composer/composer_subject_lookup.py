@@ -20,4 +20,5 @@ def lookup_subject(name: object, *, frame: str) -> dict[str, str]:
     choices = exact_frame or matches
     assert choices, f"No subject named {name.strip()!r} fits this Brief's frame family."
     assert len(choices) == 1, f"More than one subject is named {name.strip()!r}. Select it in the Subject tab."
-    return choices[0]
+    # The choice is the frame and the name, as a selection in the Subject tab gives it: not the library row's filter columns.
+    return {"frame": choices[0]["frame"], "stem": choices[0]["stem"]}

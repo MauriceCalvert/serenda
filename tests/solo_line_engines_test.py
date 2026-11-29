@@ -25,6 +25,7 @@ from brief.brief_resolver import resolve
 from common.domain import DramaturgicArc, ResolvedBrief
 from composition_model.solo_line import SoloLineModel
 from composition_model.solo_line_engines import ENGINES, line_engine
+from composition_model.solo_line_passage_engine import PassageEngine
 from composition_model.solo_line_slice import slice_dir
 from driver_scoring import AFFECTS_DIR, GENRES_DIR, scoring_from_formation
 from mix.consort_loader import load_consort_binding
@@ -44,6 +45,11 @@ def _declared(path: Path) -> dict:
 # Every genre file on the Form, by its `form:` -- compound stems included, as `form_field` reads them.
 _SOLO_GENRES: list[str] = [
     p.stem for p in sorted(GENRES_DIR.glob("*.yaml")) if _declared(p).get("form") == SoloLineModel.name]
+
+
+# The genres on the one engine that walks a grammar slice: `walk_grammar:` is the PASSAGE engine's key (the ground_line
+# engine plans from `plan_models:` and states none), so the walk-grammar sweeps run on these alone.
+_WALK_GENRES: list[str] = [stem for stem, _doc in engine_genres(form=SoloLineModel.name, engine=PassageEngine.name)]
 
 
 class _Stub:
@@ -137,14 +143,25 @@ def check_a_missing_or_unknown_engine_refuses_naming_the_legal_set(named: object
 
 
 @pytest.mark.parametrize("genre", _SOLO_GENRES)
-def check_every_genre_on_the_form_names_a_registered_engine_and_a_walk_grammar(genre: str) -> None:
+def check_every_genre_on_the_form_names_a_registered_engine(genre: str) -> None:
     declared: dict = _declared(GENRES_DIR / f"{genre}.yaml")
     assert declared.get("line_engine") in ENGINES, (
         f"{genre}.yaml names line_engine {declared.get('line_engine')!r}; the registry holds {sorted(ENGINES)}")
-    slice_dir(slice_name=declared.get("walk_grammar"))
+
+
+def check_the_walk_grammar_sweeps_are_not_vacuous() -> None:
+    """CONTROL: some genre walks a grammar slice, and each names one that exists on disk."""
+    assert _WALK_GENRES, "no genre names the passage engine"
+    for genre in _WALK_GENRES:
+        slice_dir(slice_name=_declared(GENRES_DIR / f"{genre}.yaml").get("walk_grammar"))
 
 
 @pytest.mark.parametrize("genre", _SOLO_GENRES)
+def check_a_resolved_brief_carries_its_genres_engine(genre: str) -> None:
+    assert _resolved(genre).line_engine == _declared(GENRES_DIR / f"{genre}.yaml")["line_engine"]
+
+
+@pytest.mark.parametrize("genre", _WALK_GENRES)
 def check_a_resolved_brief_carries_its_genres_engine_and_walk_grammar(genre: str) -> None:
     declared: dict = _declared(GENRES_DIR / f"{genre}.yaml")
     brief: ResolvedBrief = _resolved(genre)
@@ -158,14 +175,14 @@ def check_a_brief_naming_an_unknown_engine_refuses_at_resolve(genre: str) -> Non
         _resolved(genre, line_engine=_UNKNOWN)
 
 
-@pytest.mark.parametrize("genre", _SOLO_GENRES)
+@pytest.mark.parametrize("genre", _WALK_GENRES)
 def check_a_walk_grammar_that_is_a_path_refuses_at_resolve(genre: str) -> None:
     """REJECT: `walk_grammar:` becomes a path component, so it is ONE folder name (brief_slice)."""
     with pytest.raises(AssertionError, match="walk_grammar"):
         _resolved(genre, walk_grammar=f"../{_declared(GENRES_DIR / f'{genre}.yaml')['walk_grammar']}")
 
 
-@pytest.mark.parametrize("genre", _SOLO_GENRES)
+@pytest.mark.parametrize("genre", _WALK_GENRES)
 def check_the_engine_refuses_a_brief_with_no_walk_grammar(genre: str) -> None:
     """REJECT, at the engine the genre names, a brief whose walk grammar is gone (L021: no default slice); the
     brief as resolved carries the genre's own (`check_a_resolved_brief_carries_its_genres_engine_and_walk_grammar`)."""

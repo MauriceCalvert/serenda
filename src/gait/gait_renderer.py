@@ -72,7 +72,7 @@ from gait.gait_rhythm import (
 
 # render_gait is the public entry. The leading-underscore cells and constants
 # (_statement_candidates, _CHORD_OFFSETS, ...) are private but imported by name
-# by the surface modules (arioso_accompaniment, arioso_fill, melody_fill,
+# by the surface modules (arioso_pulse_accompaniment, arioso_fill, melody_fill,
 # surface_continuo) and the gait tests; __all__ governs only `import *`, so
 # those explicit imports are unaffected.
 __all__: list[str] = ["render_gait"]

@@ -39,4 +39,5 @@ def check_preview_retains_region_mapping_and_converts_offsets(monkeypatch: pytes
                           "volume": "-2.5", "tune": "8", "offset": "240",
                           "lovel": "66", "hivel": "99"}, {"file": "sample.wav"})
     assert row == {"file": "sample.wav", "pitch": 69, "low": 68, "high": 71, "db": -2.5,
-                   "tune": 8, "offset": 0.005, "velocity_low": 66, "velocity_high": 99}
+                   "tune": 8, "offset": 0.005, "velocity_low": 66, "velocity_high": 99,
+                   "cc1_default": 0, "cc1_gain_db": 0.0}   # the CC1 mix inputs a preview carries (eea67b65b)

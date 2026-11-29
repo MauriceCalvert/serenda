@@ -64,9 +64,13 @@ def _frame_pls(line: tuple, frame: tuple[int, int]) -> list[int]:
 
 
 def _carrier(chord_at, pattern=(0, 2, 0, 4, 0), token="t", frame=_FRAME) -> tuple:
+    """A carrier whose every slot opens on its ROOT. A slot nothing pins and no joint anchors opens on its THIRD
+    (`arpeggio_anchor.third_first`, operator 2026-11-29: bare octaves on the beat sounded modern), so these voicing
+    checks pin the root as the plan does for a slot whose root it owes this voice (`root_owed`) and keep testing the
+    register model they are about."""
     return _arpeggio_line(
         frame=frame, span=_SPAN, window=default_window(), mix=CORPUS_NOTE_VALUE_SHARE,
-        token=token, chord_at=chord_at, start_onset=Fraction(0), pattern=pattern,
+        token=token, chord_at=chord_at, start_onset=Fraction(0), pattern=pattern, root_owed=lambda onset: True,
     )
 
 
@@ -147,7 +151,7 @@ def check_carrier_first_member_follows_the_previous_close() -> None:
         return _frame_pls(_arpeggio_line(
             frame=_FRAME, span=_SPAN, window=default_window(), mix=CORPUS_NOTE_VALUE_SHARE,
             token="t", chord_at=_dominant_chord_at, start_onset=Fraction(0), pattern=(0, 2, 4),
-            near=near,
+            near=near, root_owed=lambda onset: True,
         ), _FRAME)[0]
     assert _first(3) == _HALF_LADDER + 1
     assert _first(-2) == -_HALF_LADDER
@@ -304,3 +308,27 @@ def check_sequenced_support_is_deterministic() -> None:
     b = arpeggio_dovetail_candidates(
         subject, _SPAN, default_window(), CORPUS_NOTE_VALUE_SHARE, "fixed", 2, **args)
     assert a == b
+
+
+def check_an_unpinned_slot_opens_on_its_third() -> None:
+    """A slot nothing pins and no joint anchors opens on its THIRD, so the carrier meets the other voice's root in a
+    third or sixth, not a bare octave (operator 2026-11-29). Falsifiable: the old rule opened on the root (degree 1)."""
+    degs, _durs, _pls, _a = _arpeggio_line(
+        frame=_FRAME, span=_SPAN, window=default_window(), mix=CORPUS_NOTE_VALUE_SHARE, token="t",
+        chord_at=lambda onset: (1, Fraction(0)), start_onset=Fraction(0), pattern=(0, 2, 4))
+    assert degs[0] == 3, degs
+
+
+def check_a_figure_closing_on_its_first_member_never_repeats_it_when_the_slot_goes_round_again() -> None:
+    from counterpoint.arpeggio_anchor import figure_member
+    for pattern in ((0, 2, 0, 4, 0), (0, 4, 2, 0), (0, 2, 4, 2, 0)):
+        played = [figure_member(pattern, i, 0) for i in range(3 * len(pattern))]
+        assert all(a != b for a, b in zip(played, played[1:])), (pattern, played)
+    assert [figure_member((0,), i, 0) for i in range(3)] == [0, 0, 0], "a one-member figure is the root support"
+
+
+def check_a_scale_run_through_the_chord_is_not_rotated() -> None:
+    from counterpoint.arpeggio_anchor import figure_member
+    run = (0, 1, 2, 3, 4)
+    assert [figure_member(run, i, 1) for i in range(5)] == [0, 1, 2, 3, 4], "rotating a run would break its steps"
+    assert figure_member((0, 2, 4), 0, 1) == 2, "a triad figure still rotates"

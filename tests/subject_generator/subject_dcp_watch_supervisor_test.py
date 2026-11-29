@@ -8,7 +8,7 @@ import pytest
 import mido
 
 from subject_generator import subject_dcp_campaign as campaign
-from tools.dcp_watch_supervisor import watch_frame
+from tools.dcp.dcp_watch_supervisor import watch_frame
 
 
 def _sweep_record(frame: Path, *, metre: tuple[int, int], bars: int) -> None:

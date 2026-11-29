@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import random
 import sqlite3
 import statistics
@@ -48,7 +47,10 @@ from typing import Any
 
 # One BLAS thread per process, set before numpy loads (the spawned workers inherit it): OpenBLAS otherwise commits a
 # buffer per core in each of the 16 workers and runs this machine out of commit (measured 2026-10-05).
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from blas_caps import cap_blas_threads  # noqa: E402
+
+cap_blas_threads()
 import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

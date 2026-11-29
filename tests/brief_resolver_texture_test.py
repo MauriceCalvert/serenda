@@ -63,8 +63,10 @@ def _spun_forms() -> frozenset[str]:
 
 
 def _live_genres() -> list[str]:
-    """Every genre file the roster offers today, compound stems included, shelved presets skipped."""
-    return sorted(p.stem for p in GENRES_DIR.glob("*.yaml") if p.stem not in SHELVED_PRESETS)
+    """Every genre file the roster offers today, compound stems included, shelved presets and assembly containers
+    skipped (a container composes its movements' genres, never itself, so it resolves to no brief)."""
+    return sorted(p.stem for p in GENRES_DIR.glob("*.yaml")
+                  if p.stem not in SHELVED_PRESETS and _genre_file(p.stem).get("form") != "assembly")
 
 
 def _genres_on(*, spun: bool) -> list[str]:

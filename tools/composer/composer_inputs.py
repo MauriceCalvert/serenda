@@ -4,6 +4,7 @@ from pathlib import Path
 
 from common.yaml_cache import read_yaml as read_cached_yaml
 
+from assembly.suite_home_key import suite_home_key
 from brief.brief_resolver import resolve
 from brief.brief_genre_names import musical_preset_name, public_genre_name
 from brief.brief_genre_variants import genre_variants
@@ -91,7 +92,7 @@ def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
     if preset.get("form") == "assembly":
         work = {key: brief[key] for key in ("genre", "seed", "home_key", "title", "ornamentation") if key in brief}
         if work.get("home_key") in (None, "auto"):
-            work["home_key"] = preset["home_key"]
+            work["home_key"] = suite_home_key(preset["occasion"])
         return work, work.get("title", preset["title"])
     brief, resolved = resolve_binding(brief, resolve=_resolve)
     assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."

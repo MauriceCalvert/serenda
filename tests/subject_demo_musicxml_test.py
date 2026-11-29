@@ -117,7 +117,7 @@ def check_exchange_selection_reads_the_actual_demo_positions() -> None:
 
 
 def check_watcher_renders_arrivals_once_and_continues_past_bad_yaml(tmp_path: Path) -> None:
-    from tools.dcp_watch_samples import scan_run
+    from tools.dcp.dcp_watch_samples import scan_run
 
     _, frame = _row()
     frame = {**frame, "bars": 1}

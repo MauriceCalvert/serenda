@@ -197,7 +197,7 @@ Existing instances: the `realize_*` figure primitives (`realizer/`), `render_spu
 Accompany = Callable[..., RawVoices]    # (*, lead, frame, grid, ranges, voicer) -> lower voices
 ACCOMPANY: dict[str, Accompany]   # "companion" | "pulsing_triad" | "alberti" | "walking_bass" | "figure_complement" | "consonant_line"
 ```
-Existing instances: `realize_companion` (support/peer/drone), `arioso_accompaniment`
+Existing instances: `realize_companion` (support/peer/drone), `arioso_pulse_accompaniment`
 (pulsing_triad), the gait bass (`consonant_line`), the figuration bass-complement.
 
 **(5) Voicing + Register** — shared SERVICES injected into (4).

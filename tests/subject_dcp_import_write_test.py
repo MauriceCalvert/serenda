@@ -43,7 +43,7 @@ def _stems_in(frame_dir) -> list[str]:
 
 
 _SOURCE = Path(__file__).resolve().parents[1] / "data" / "counterpoint" / "imported" / (
-    "_sources") / "scarborough4.mid"
+    "_sources") / "scarborough.mid"
 
 
 def _write(tmp_path, results, frame, name: str) -> list[str]:

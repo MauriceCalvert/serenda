@@ -70,8 +70,9 @@ def check_the_corun_stamp() -> None:
             s.start_bar, s.start_bar + s.bars)), s.start_bar
         material = s.texture.corun
         assert (material.pace, material.direction, material.shape) == (
-            ("C", "F", "C", "F"), -1, "outline"), material   # Bb_1's member, BWV 860, OUTLINES (A3b.3)
-        # direction: off the planned runner seats; the 2026-10-09 re-mine (DCML S6) turned it from +1 to -1
+            ("C", "F", "C", "F"), 1, "outline"), material   # Bb_1's member, BWV 860, OUTLINES (A3b.3)
+        # direction: off the planned runner seats; the 2026-10-09 re-mine (DCML S6) turned it from +1 to -1, and 674f1f875
+        # (2026-11-28, degree weights: minor-key triads that are major cost less) re-drew seed 1's walk, so +1 again
         assert s.texture.principal == 1 and s.texture.runner == 0
 
 

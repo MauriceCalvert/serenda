@@ -14,7 +14,7 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlo
 from common.domain_register import RegisterEvent, RegisterScript
 from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_seat_targets, a_textured, a_per_voice_reach
 from common.testing.scoring_builders import a_keyboard_scoring
-from planner import register_driver_step
+from planner import register_driver_step, register_script_solve
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.register_driver_step import run_register_plan
 from planner.register_frame_draw import draw_frame
@@ -211,6 +211,10 @@ def check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_event
     reach_bounds is monkeypatched to the tight bound to make the (latent) ladder fire."""
     monkeypatch.setattr(register_driver_step, "reach_bounds_by_voice",
                         lambda **_kwargs: a_per_voice_reach(_TIGHT_CONTINUATION))
+    # 4b1d4d6a4 (2026-11-23) binds the measured reach onto the DP's edges, so a tight bound is now refused upstream
+    # and the ladder is latent on the live path. Unbind the edge hook here to keep the ladder reachable: this guard
+    # is about WHICH chain the driver gates once a rung has mutated it, not about who enforces reach.
+    monkeypatch.setattr(register_script_solve, "bind_reach_edges", lambda *, spans, **_kwargs: spans)
     grid = _grid(8)
     figs = _figs(grid=grid, scoring=a_keyboard_scoring(), total_bars=8)
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
@@ -238,7 +242,11 @@ def check_run_register_plan_gates_red_when_the_figuration_plan_cannot_be_proved(
     plan = replace(a_plan(genre="prelude", total_bars=8, bar_length=_BL, figurations=figs, entries=[],
                           episodes=[], cadences=[], harmonic_grid=grid),
                    register_frame=draw_frame(scoring=a_keyboard_scoring(), slice_name="preludes", total_bars=8, seed=3))
-    with pytest.raises(AssertionError, match="not provable"):
+    # Since 4b1d4d6a4 (2026-11-23) the DP itself enforces the measured reach on every edge, so an impossible bound
+    # is refused at plan time by the DP ("no admissible transition"), upstream of the validate gate that said
+    # "not provable". The L030 contract this pins -- the figuration path REFUSES, never seats outside the bound --
+    # is unchanged; only the refusing layer moved.
+    with pytest.raises(AssertionError, match="no admissible transition"):
         run_register_plan(plan=plan, scoring=a_keyboard_scoring(), brief=brief, tracer=NULL_TRACER)
 
 

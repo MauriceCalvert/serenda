@@ -30,23 +30,31 @@ def _genre(path: Path) -> dict:
 
 
 def _resolved(stem: str, genres_dir: Path = GENRES_DIR) -> ResolvedBrief:
-    return resolve(genres_dir=genres_dir, affects_dir=AFFECTS_DIR, brief={"genre": stem, "home_key": "C", "seed": 1})
+    pinned: object = _genre(genres_dir / f"{stem}.yaml").get("fixed_home_key")      # a preset may pin its key
+    return resolve(genres_dir=genres_dir, affects_dir=AFFECTS_DIR,
+                   brief={"genre": stem, "home_key": pinned or "C", "seed": 1})
 
 
-def _eligible(consort: str) -> int:
-    """The consort's formation's eligible count, read off the files (never through the code under test)."""
-    data: dict = yaml.safe_load((CONSORTS_DIR / f"{consort}.yaml").read_text(encoding="utf-8"))
+def _eligible(genre: dict) -> int:
+    """The genre's consort's formation's eligible count, read off the files (never through the code under test): a
+    layout consort (a keyboard, the organ) names its formation inside the layout the genre's count or layout selects."""
+    data: dict = yaml.safe_load((CONSORTS_DIR / f"{genre['consort']}.yaml").read_text(encoding="utf-8"))
+    if "layouts" in data:
+        layout: str = genre.get("consort_layout") or data["default_layouts"][genre["voice_count"]]
+        data = data["layouts"][layout]
     return len(load_formation(str(data["formation"])).eligible)
 
 
-_CONSORTED: list[Path] = [p for p in _genre_files() if "consort" in _genre(p) and "voice_count" in _genre(p)]
+# An assembly container (`form: assembly`) composes its movements' genres, never itself: it resolves to no brief.
+_CONSORTED: list[Path] = [p for p in _genre_files() if "consort" in _genre(p) and "voice_count" in _genre(p)
+                          and _genre(p).get("form") != "assembly"]
 
 
 @pytest.mark.parametrize("path", _CONSORTED, ids=lambda p: p.stem)
 def check_the_thematic_count_is_the_consorts_eligible_count(path: Path) -> None:
     brief = _resolved(path.stem)
     assert brief.voice_count == _genre(path)["voice_count"]
-    assert brief.thematic_voices == _eligible(_genre(path)["consort"]) == brief.voice_count
+    assert brief.thematic_voices == _eligible(_genre(path)) == brief.voice_count
 
 
 def check_a_genre_voice_count_other_than_its_part_count_is_refused(tmp_path: Path) -> None:
@@ -55,5 +63,6 @@ def check_a_genre_voice_count_other_than_its_part_count_is_refused(tmp_path: Pat
     (tmp_path / path.name).write_text(
         yaml.safe_dump({**_genre(path), "voice_count": _genre(path)["voice_count"] - 1}, sort_keys=False),
         encoding="utf-8")
-    with pytest.raises(AssertionError, match="a binding must cover exactly the genre's voices"):
+    # A layout consort (a keyboard) refuses on its layout's own count; a fixed binding on the formation's coverage.
+    with pytest.raises(AssertionError, match="a binding must cover exactly the genre's voices|binds \\d voices"):
         _resolved(path.stem, genres_dir=tmp_path)

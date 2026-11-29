@@ -23,10 +23,11 @@ def check_the_trio_sonata_gets_one_lead_per_rotating_entry() -> None:
 
 
 def check_a_formation_with_no_tenure_runs_no_rotation_law() -> None:
-    """REJECT: trio_3 (the sinfonia's wind trio) states no tenure, so `rotation` is refused by name."""
+    """REJECT: keyboard_3_woven (three single-part bodies on one harpsichord) states no tenure (trio_3 now does, Bach's
+    trio turn bounds), so `rotation` is refused by name."""
     with pytest.raises(AssertionError, match="states no `tenure`"):
-        rotation_schedule(exposition=[(1, 0), (2, 1), (3, 2)], events=[10], formation=load_formation("trio_3"),
-                          rng=random.Random(5), fixed={})
+        rotation_schedule(exposition=[(1, 0), (2, 1), (3, 2)], events=[10],
+                          formation=load_formation("keyboard_3_woven"), rng=random.Random(5), fixed={})
 
 
 def check_the_guarantee_refuses_a_part_without_a_turn_under_rotation() -> None:

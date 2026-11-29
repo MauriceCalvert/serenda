@@ -89,10 +89,10 @@ def check_a_double_stop_is_refused() -> None:
     assert "at once" in refusal(conn, 8)
 
 
-def check_a_sixteenth_denominator_is_refused_never_passed_to_the_checker() -> None:
-    """BWV 801's 9/16: refused by `movement_metre_refusal`, so `check_piece` never sees it."""
-    conn = build(MovementSpec(movement=12, actuators=2, notes=4, time_num=9, time_den=16))
-    assert "9/16" in refusal(conn, 12)
+def check_a_thirty_second_denominator_is_refused_never_passed_to_the_checker() -> None:
+    """a 9/32 bar: refused by `movement_metre_refusal`, so `check_piece` never sees it."""
+    conn = build(MovementSpec(movement=12, actuators=2, notes=4, time_num=9, time_den=32))
+    assert "9/32" in refusal(conn, 12)
 
 
 def check_a_readable_movement_is_not_refused() -> None:

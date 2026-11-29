@@ -18,7 +18,7 @@ realised lead + the grid + the injected voicer. Two entries ship:
 from __future__ import annotations
 
 from common.domain import HarmonicGrid
-from surface.arioso_accompaniment import pulse_accompaniment
+from surface.arioso_pulse_accompaniment import pulse_accompaniment
 from surface.arioso_voicing import candidate_voicings
 from surface.melody_fill import RawNote as MelodyRawNote
 
