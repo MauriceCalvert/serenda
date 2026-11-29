@@ -50,6 +50,13 @@ const subjectBrowser = (() => {
     }
   }
 
+  // The metres a library subject is valid in (the rows of one id share them), or its own frame's for an import.
+  function validMetres(identifier) {
+    const choice = identifier.subject_choice;
+    const row = choice && rows.find(r => r.stem === choice.stem && r.frame === choice.frame);
+    return row ? row.metres.join(" · ") : "—";
+  }
+
   function update() {
     const compatible = defaults?.form === "imitative";
     custom.disabled = busy || loading || !compatible;
@@ -73,7 +80,7 @@ const subjectBrowser = (() => {
     ].join(" · ");
     const facts = node("dl", "");
     for (const [label, value] of [
-      ["Key", detail.key], ["Seed", detail.seed], ["Subject notes", detail.notes.length],
+      ["Key", detail.key], ["Valid in", validMetres(identifier)], ["Seed", detail.seed], ["Subject notes", detail.notes.length],
       ["Harmony", detail.harmony.join(" → ") || "—"], ["Invertible at", intervals(detail.invertible_at)],
       ["Recorded faults", detail.faults.join(", ") || "None"]
     ]) {
@@ -272,8 +279,10 @@ const subjectBrowser = (() => {
     sourcesLoaded = true;
     try {
       const result = await requestSubject("library");
+      // One row per (subject, metre): the server reads each metre's counts, so a subject valid in several metres lists
+      // under each with that metre's own columns.
       rows = result.rows.map(row => ({...row, values: [
-        row.stem[0] === "C" ? "Maj" : "Min", ...Array.from(row.stem.slice(1, 7), digit => parseInt(digit, 36)), row.contour, row.opening, row.span,
+        ...row.values, row.contour, row.opening, row.span,
       ]}));
       restoreLibrarySettings();
       tableRows();

@@ -88,6 +88,18 @@ def frame_name(config: dict) -> str:
                          invertible=config.get("invertible", True))
 
 
+def _peers(cfg: dict, configs: list[dict]) -> tuple[tuple[tuple[int, int], int], ...]:
+    """The frames whose subject pools this frame shares: every 2-voice frame of the campaign with the same mode, chord
+    rhythm and invertibility (a line fits a frame by its length and rhythm alone), this one included. A line is
+    certified in each, so a subject is valid in every metre it fits and passes (`subject_dcp_mapping`)."""
+    def family(c: dict) -> tuple:
+        return (c.get("mode", _DEFAULT_MODE), c["harmonic_rhythm"], c.get("invertible", True))
+    if int(cfg.get("voices", _DEFAULT_VOICES)) != 2:
+        return ()
+    return tuple((tuple(c["metre"]), int(c["bars"])) for c in configs
+                 if int(c.get("voices", _DEFAULT_VOICES)) == 2 and family(c) == family(cfg))
+
+
 def _log_campaign_filters(groups: dict[tuple[tuple[str, int], ...], list[Path]]) -> None:
     for criteria, paths in groups.items():
         if len(paths) > 1:
@@ -156,7 +168,7 @@ def run_campaign(
                     skeletons=skeletons, max_units=max_units,
                     setup_logging=False, voice_count=voices, invertible=invertible, stage_one_cache=cache,
                     stage_one_path=out / "unmetered", min_notes=min_notes, develop_phrasing=develop_phrasing,
-                    filters=cfg.get("filters"),
+                    filters=cfg.get("filters"), peers=_peers(cfg, configs),
                 )
         except Exception:
             _logger.exception("frame %s failed; continuing with remaining frames", frame_name(cfg))

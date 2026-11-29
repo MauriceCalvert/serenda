@@ -59,25 +59,67 @@ def fits_frame(durations: tuple[Fraction, ...], *, metre: tuple[int, int], bars:
             and rhythm_has_no_single_note_bars(durations, bar=bar))
 
 
+Frame = tuple[tuple[int, int], int]    # (metre, bars): the whole-bar frame a line is certified under
+
+
+def valid_frames(durations: tuple[Fraction, ...], *, develop_phrasing: bool = True) -> list[Frame]:
+    """Every frame a line is valid in: the metres (and bar counts) whose bars it fills, in sweep order. A subject has
+    no metre of its own; this is what it fits. Empty when it fits none."""
+    return [(metre, bars) for metre in CANDIDATE_METRES for bars in range(1, MAX_SUBJECT_BARS + 1)
+            if fits_frame(durations, metre=metre, bars=bars, develop_phrasing=develop_phrasing)]
+
+
+def _picked(pool: tuple[UnmeteredSubject, ...], *, metre: tuple[int, int], bars: int, limit: int,
+            seen: set[UnmeteredSubject], develop_phrasing: bool,
+            select: Callable[[Subject], bool] | None) -> list[UnmeteredSubject]:
+    """The lines a frame takes from *pool*, round-robin over note counts, marking them in *seen*."""
+    groups: dict[int, dict[Fraction | None, list[UnmeteredSubject]]] = {}
+    for candidate in pool:
+        values = candidate.durations
+        if candidate not in seen and fits_frame(values, metre=metre, bars=bars, develop_phrasing=develop_phrasing):
+            if select is not None and not select(_freeze(candidate, metre=metre)):
+                continue
+            close = values[-1] if develop_phrasing else None
+            groups.setdefault(len(values), {}).setdefault(close, []).append(candidate)
+    chosen = _across_groups([_across_groups(list(by_close.values())) for by_close in groups.values()])[:limit]
+    seen.update(chosen)
+    return chosen
+
+
+def shared_subjects(pool: tuple[UnmeteredSubject, ...], *, metre: tuple[int, int], bars: int,
+                    peers: tuple[Frame, ...], limit: int, seen: dict[Frame, set[UnmeteredSubject]],
+                    develop_phrasing: bool = True,
+                    select: Callable[[Subject], bool] | None = None) -> list[Subject]:
+    """The lines to certify in the frame (*metre*, *bars*) when the sweep certifies *peers* too: the frame's own picks
+    (`mapped_subjects`' rule) and every line a peer picked that this frame also fits and screens. A line is
+    certified in EVERY frame it is valid in, whichever frame happened to pick it.
+
+    Each frame's `seen` set is kept here for every frame of the sweep and advanced for all of them on each call, in
+    the same order whichever frame calls, so the frames agree on what each other has taken and no line is certified
+    twice in one frame."""
+    own: Frame = (metre, bars)
+    frames: tuple[Frame, ...] = tuple(dict.fromkeys((own, *peers)))
+    picks = {frame: _picked(pool, metre=frame[0], bars=frame[1], limit=limit, seen=seen.setdefault(frame, set()),
+                            develop_phrasing=develop_phrasing, select=select) for frame in frames}
+    result: dict[Frame, list[UnmeteredSubject]] = {}
+    for frame in frames:
+        taken = {line for other, lines in picks.items() if other != frame for line in lines}
+        extra = [line for line in pool if line in taken and line not in seen[frame] and fits_frame(
+            line.durations, metre=frame[0], bars=frame[1], develop_phrasing=develop_phrasing)
+            and (select is None or select(_freeze(line, metre=frame[0])))]
+        result[frame] = [*picks[frame], *dict.fromkeys(extra)]
+        seen[frame].update(extra)
+    return [_freeze(line, metre=metre) for line in result[own]]
+
+
 def mapped_subjects(pool: tuple[UnmeteredSubject, ...], *, metre: tuple[int, int], bars: int,
                     limit: int, seen: set[UnmeteredSubject] | None = None,
                     develop_phrasing: bool = True,
                     select: Callable[[Subject], bool] | None = None) -> list[Subject]:
     """Freeze compatible candidates in a frame, round-robin over note counts."""
-    previous = set() if seen is None else seen
-    groups: dict[int, dict[Fraction | None, list[UnmeteredSubject]]] = {}
-    for candidate in pool:
-        values = candidate.durations
-        if candidate not in previous and fits_frame(
-                values, metre=metre, bars=bars, develop_phrasing=develop_phrasing):
-            if select is not None and not select(_freeze(candidate, metre=metre)):
-                continue
-            close = values[-1] if develop_phrasing else None
-            groups.setdefault(len(values), {}).setdefault(close, []).append(candidate)
-    chosen = _across_groups([_across_groups(list(by_close.values()))
-                             for by_close in groups.values()])[:limit]
-    previous.update(chosen)
-    return [_freeze(candidate, metre=metre) for candidate in chosen]
+    return [_freeze(candidate, metre=metre) for candidate in _picked(
+        pool, metre=metre, bars=bars, limit=limit, seen=set() if seen is None else seen,
+        develop_phrasing=develop_phrasing, select=select)]
 
 
 def _across_groups(groups: list[list[UnmeteredSubject]]) -> list[UnmeteredSubject]:

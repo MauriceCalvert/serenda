@@ -160,7 +160,7 @@ class DcpSubjectSource:
             invertible=brief.invertible,
         )
         if self._root is None and brief.subject_library == "committed":
-            if (flat := flat_subject(brief.subject_stem)) is not None:
+            if (flat := flat_subject(brief.subject_stem, frame_dir)) is not None:
                 return _flat_pair(flat, brief=brief, frame_dir=frame_dir)
         # WHICH library the pin reads (operator ruling 2026-09-19): the swept `committed` tree by
         # default, or the pin-only `imported` tree of subjects read from the operator's own `.mid`

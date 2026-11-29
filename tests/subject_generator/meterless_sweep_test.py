@@ -73,8 +73,8 @@ def check_mapping_accent_and_barline() -> None:
     assert not fits_frame((_QUAVER,) * 8 + (Fraction(1, 2),), metre=(4, 4), bars=3)
     frames = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True)
     assert {bars * Fraction(*metre) / QUARTER for metre, bars in frames} == set(QUARTER_COUNTS) - {2}
-    assert {metre for metre, bars in frames if bars == 1} == {
-        (2, 2), (3, 2), (3, 4), (4, 4), (6, 8), (12, 8)}
+    # The 2-denominator metres left the sweep (de6ff9947): the campaign metres are 3/4, 4/4, 6/8 and 12/8.
+    assert {metre for metre, bars in frames if bars == 1} == {(3, 4), (4, 4), (6, 8), (12, 8)}
     legacy = eligible_frames(metre=None, bars=None, harmonic_rhythm="bar", invertible=True,
                              develop_phrasing=False)
     assert ((3, 4), 1) not in legacy
@@ -85,9 +85,8 @@ def check_composing_pool_keeps_its_checkpoint_source_frames() -> None:
         (metre, bars) for metre in ((3, 4), (4, 4), (6, 8)) for bars in (1, 2)]
 
 
-@pytest.mark.parametrize(("metre", "closing"), [
-    ((2, 2), Fraction(1, 2)), ((3, 2), Fraction(1, 2)), ((12, 8), Fraction(3, 8)),
-])
+# The 2-denominator metres left the sweep (de6ff9947); 12/8 is the added metre that remains.
+@pytest.mark.parametrize(("metre", "closing"), [((12, 8), Fraction(3, 8))])
 def check_added_metres_map_a_subject_with_an_aligned_close(
     metre: tuple[int, int], closing: Fraction,
 ) -> None:
@@ -233,7 +232,7 @@ def check_success_is_durable_before_next_draw_and_resume_skips_it(
 
     assert run_subject_draws(draws=iter(((subject, must_skip), (next_subject, must_skip))), **kwargs) == (1, 1)
     assert [line for line in caplog.messages if line.startswith("Accepted ")] == [
-        f"Accepted {stem} (1 combinations)"]
+        f"Accepted {stem} (1 of 1 combinations kept)"]
 
 
 def check_failed_draw_does_not_stop_other_subjects(tmp_path: Path) -> None:

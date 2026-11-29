@@ -93,9 +93,10 @@ def run_search(
     invertible: bool = True,
     stage_one_cache: StageOneCache | None = None, stage_one_path: Path | None = None,
     min_notes: int = SUBJECT_SWEEP_NOTE_COUNTS.start, develop_phrasing: bool = True,
-    filters: dict[str, int] | None = None,
+    filters: dict[str, int] | None = None, peers: tuple[tuple[tuple[int, int], int], ...] = (),
 ) -> None:
-    """Map unmetered candidates and certify one frame using resumable workers."""
+    """Map unmetered candidates and certify one frame using resumable workers. *peers*: the other frames of the
+    campaign, whose lines this frame certifies too wherever they fit (`subject_dcp_mapping.shared_subjects`)."""
     assert metre in CANDIDATE_METRES, f"sweep metre {metre} must be one of {CANDIDATE_METRES}"
     assert invertible or voice_count == 2, (
         "--invertible false sweeps a 2-voice LINE frame: its countersubject is CONSTRUCTED against a composed, "
@@ -122,7 +123,7 @@ def run_search(
     cache: StageOneCache = {} if stage_one_cache is None else stage_one_cache
     order = FrameOrder(cache=cache, metre=metre, bars=length_bars, limit=COMPLEX_SUBJECTS_PER_UNIT,
                        develop_phrasing=develop_phrasing, tonal=bool(filters and filters.get("tonal")),
-                       filters=dict(filters or {}))
+                       filters=dict(filters or {}), peers=peers)
     out.mkdir(parents=True, exist_ok=True)
     record_path = out / SWEEP_RECORD
     frame: dict = {

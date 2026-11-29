@@ -190,13 +190,31 @@ prepared export in the committed subject library.
 
 ## One flat subjects file
 
+A subject is a LINE and has no metre of its own (operator 2026-11-29). It is **valid for every metre whose bar
+length its length fills and whose certification it passes**: `subject_dcp_mapping.valid_frames(durations)` names the
+frames it fits, and the sweep certifies it under each of them. A frame is therefore an OUTPUT of the sweep (a
+certification context and the Composer's join key), never an input a subject is generated for.
+
+The sweep takes the frames of a campaign together (`subject_dcp_campaign._peers`: the 2-voice frames of one mode,
+chord rhythm and invertibility), and `subject_dcp_mapping.shared_subjects` gives each frame its own picks and every
+line a peer picked that this frame also fits and screens, so a line is certified in every frame it is valid in
+whichever frame happened to pick it. A sweep of one frame (`--metre`) takes only its own picks, as before.
+
 `tools\dcp_collect_subjects.py <run> [more runs] [--min-devices N] [--out <file>]` reads the receipts of one or
 more runs, with the `.audition` claims the watcher leaves beside them, and writes ONE `subjects.yaml` (default
-`data\counterpoint\subjects.yaml`, atomically, whole). A subject without a clean audition is left out; one found
-by two runs is kept once, the later run winning. Each subject is one entry whatever frame it came from: `id` (the
-audition's seven fixed digits and a six-digit suffix of the subject's own hash, so an id never changes when
-other subjects come and go), `audition` (its own file name), `stem`, `key`,
-`opening_degree`, `metre`, `bars`, `devices`, `line` (the subject's degrees, durations, pitch levels, alteration
-when any, head and spin note counts) and `combinations` (the receipt's kept combinations, best first, the subject
-fields lifted into `line`). The per-frame library under `data\counterpoint\subjects` is untouched, and nothing
-reads the flat file yet.
+`data\counterpoint\subjects.yaml`, atomically, whole). A certification without a clean audition is left out. Each
+LINE is one entry (version 2): `id` (the mode letter and seven base-36 digits of the line's own hash, so an id never
+changes when other subjects come and go and names the subject in every metre), `stem`, `key`, `opening_degree`,
+`line` (the subject's degrees, durations, pitch levels, alteration when any, head and spin note counts) and
+`frames`, one record per metre the line is valid in: its `frame` (metre, bars, harmonic rhythm, voice count), its
+`audition` (the file name, whose seven fixed digits are THIS metre's counts: subject, countersubject and second
+countersubject notes, strettos, invertible distances, devices), its `devices` and its `combinations` (best first, the
+subject fields lifted into `line`). A line certified in the same frame by two runs is kept once, the later run
+winning; the same line in two frames is two records under one id. Version 1 entered one metre per subject and
+silently kept the last frame a line was found in (82 of 3138 lines in the 2026-11 sweep were valid in two metres).
+
+`subject_generator.subject_dcp_flat_library` reads it as the Composer's rows: one per (subject, frame), sharing the
+id, with `metres` naming every metre the id is valid in. A pin names the frame (the Brief's metre): a subject in
+several metres asks which, and a metre it is not valid in is refused with the valid ones named. The Composer's
+subject list shows the subjects valid in the Brief's metre and mode. The per-frame library under
+`data\counterpoint\subjects` is untouched and still feeds the blind seed draw.

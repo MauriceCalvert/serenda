@@ -38,7 +38,7 @@ def entries(data: dict) -> dict[str, tuple[str, dict]]:
 
 
 def find_subject(frame: object, stem: object) -> tuple[dict, str, dict]:
-    if (flat := flat_subject(stem)) is not None:
+    if (flat := flat_subject(stem, frame if isinstance(frame, str) else None)) is not None:
         name, header, row = flat
         assert frame == name, "The subject is in a different frame."
         return header, "", row
