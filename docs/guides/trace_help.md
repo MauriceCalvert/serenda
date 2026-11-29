@@ -2,6 +2,8 @@
 
 This guide shows one real example for each of the 84 [message prefixes](trace_help_keys.md) found in the 17 published traces scanned on 2026-11-29. Each source path and line refers to that snapshot.
 
+The [Music for Dummies trace glossary](../Tier5_Guides/music4dummies/trace_terms.html) explains the musical and Sérenda-specific terms used below.
+
 Bar numbers start at 1 unless the line gives a plan-level placeholder. Voice IDs such as v0 usually start at 0. Bare rhythmic fractions such as 3/8 are fractions of a whole note. MIDI numbers name pitches. Plan lines describe choices, realization lines describe the resulting notes, and checker lines report findings.
 
 ## bar
