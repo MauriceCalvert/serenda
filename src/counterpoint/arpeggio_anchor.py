@@ -51,14 +51,25 @@ def slot_shift(
 ) -> int:
     """How far to rotate a carrier figure for one slot: onto its ROOT where the plan pins it
     (*root_owed*), else the #0414 anchor where the slot is the rep joint (*near* given; *inside* when
-    the joint falls after the slot's start, module docstring), else the figure as drawn (0)."""
+    the joint falls after the slot's start, module docstring), else the figure opened on its third (`third_first`)."""
     if root_owed:
         return _root_first(first_offset)
     if near is None:
-        return 0
+        return third_first(first_offset)
     return anchor_shift(
         first_offset=first_offset, root_deg=root_deg, near=near, reachable_pls=reachable_pls,
         inside=inside)
+
+
+def third_first(first_offset: int) -> int:
+    """The rotation that turns a figure opening on *first_offset* into one opening on the THIRD. A slot nothing
+    pins and no joint anchors opens on its third (operator 2026-11-29: the duetto sounds modern): the other voice
+    sits on the slot's root, so an opening root is a bare octave or unison on the beat and an opening fifth a bare
+    fifth, where Bach's two voices meet in thirds and sixths (63% of his beats; ours 40%)."""
+    assert first_offset in _MEMBERS, (
+        f"a carrier figure opens on chord member {first_offset}, which is not a triad member "
+        f"{_MEMBERS}; every carrier shape opens on the root, third or fifth -- fix the shape table")
+    return next(shift for shift in range(len(_MEMBERS)) if rotated(first_offset, shift) == 2)
 
 
 def _root_first(first_offset: int) -> int:

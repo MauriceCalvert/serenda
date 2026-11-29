@@ -45,9 +45,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from fractions import Fraction
 
+from counterpoint.carrier_rhythm import cell_fill
 from counterpoint.certify_slice import SliceVoice
 from counterpoint.arpeggio_alteration import AlterationAt, altered_slice
-from counterpoint.arpeggio_anchor import rotated, slot_shift
+from counterpoint.arpeggio_anchor import rotated, slot_shift, third_first
 from counterpoint.diminish import _draw_fill
 from counterpoint.duration_window import DurationWindow
 
@@ -202,7 +203,8 @@ def _arpeggio_line(
     token: str, *, chord_at: Callable[[Fraction], tuple[int, Fraction]], start_onset: Fraction,
     pattern: tuple[int, ...], cell: bool = False, near: int | None = None,
     alteration_at: "AlterationAt | None" = None,
-    root_owed: Callable[[Fraction], bool] | None = None,
+    root_owed: Callable[[Fraction], bool] | None = None, rhythm_token: str | None = None,
+    third_open: bool = False,
 ) -> SliceVoice:
     """A grid-driven line filling *span*: rhythm drawn from the corpus mix (deterministic), pitch
     driven by the moving grid rather than the subject. At each onset the slot's root degree comes
@@ -222,7 +224,9 @@ def _arpeggio_line(
     ROOT the plan pins on this voice and whose opening this line sounds: such a slot opens on its
     root, outranking the #0414 joint anchor (`arpeggio_anchor`)."""
     frame_deg: int = frame[1]
-    durs: list[Fraction] = _draw_fill(span, window, mix, token)
+    # The CARRIER tiles one rhythmic cell (`counterpoint.carrier_rhythm`), the support draws from the mix.
+    durs: list[Fraction] = (cell_fill(span, window, rhythm_token) if rhythm_token is not None
+                            else _draw_fill(span, window, mix, token))
     pls: list[int] = []
     members: list[int] = []
     cur_slot: Fraction | None = None
@@ -240,7 +244,10 @@ def _arpeggio_line(
             # #0414: the carrier's FIRST slot is the rep joint -- anchor it on the chord member
             # nearest the voice's previous close (`counterpoint.arpeggio_anchor`); later slots as drawn.
             # A slot whose root the plan pins on this voice opens on the root instead (2026-09-28).
-            shift = 0 if cell else slot_shift(
+            # *third_open*: a variant that opens EVERY unpinned slot on its third, joint included, so the pair
+            # may meet in thirds and sixths where the anchored variant (continuity, #0414) would sound the root
+            # over the other voice's root; the seat objective (imperfect consonance, strong beats doubled) picks.
+            shift = 0 if cell else third_first(pattern[0]) if third_open and not (root_owed is not None and root_owed(start_onset + rel)) else slot_shift(
                 first_offset=pattern[0], root_deg=slot_root, near=None if pls else near,
                 reachable_pls=lambda deg: _reachable_pls(deg, frame_deg),
                 root_owed=root_owed is not None and root_owed(start_onset + rel),
@@ -313,10 +320,11 @@ def arpeggio_dovetail_candidates(
         # rep_index rotates the arpeggio shape so same-chord consecutive reps take a different
         # broken-triad figure (no carrier literal_repeat); j spreads the variants within a rep.
         pattern: tuple[int, ...] = carrier_patterns[(rep_index + j) % len(carrier_patterns)]  # lawcheck: L028 plain indices selecting a figure shape, not a musical quantity
-        arp: SliceVoice = _arpeggio_line(
+        arps: list[SliceVoice] = [_arpeggio_line(
             arp_frame, span, window, sub_mix, f"{token}|arp{j}",
             chord_at=chord_at, start_onset=start_onset, pattern=pattern, near=carrier_near,
-            alteration_at=alteration_at, root_owed=carrier_root_owed)
+            alteration_at=alteration_at, root_owed=carrier_root_owed,
+            rhythm_token=f"carrier-rhythm|{j}", third_open=third) for third in (False, True)]
         seq: SliceVoice = _arpeggio_line(
             supp_frame, span, window, _SUPPORT_SPARSE_MIX, f"{token}|seq{j}",
             chord_at=chord_at, start_onset=start_onset, pattern=head_contour, cell=True,
@@ -325,6 +333,6 @@ def arpeggio_dovetail_candidates(
             supp_frame, span, window, _SUPPORT_SPARSE_MIX, f"{token}|root{j}",
             chord_at=chord_at, start_onset=start_onset, pattern=(0,), cell=True,
             near=support_near, alteration_at=alteration_at)
-        primary.append((arp, seq) if arpeggiate_leader else (seq, arp))
-        fallback.append((arp, root) if arpeggiate_leader else (root, arp))
+        primary += [(c, seq) if arpeggiate_leader else (seq, c) for c in arps]
+        fallback += [(c, root) if arpeggiate_leader else (root, c) for c in arps]
     return primary, fallback

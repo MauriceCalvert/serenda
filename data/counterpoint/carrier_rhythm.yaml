@@ -1,0 +1,18 @@
+# The RHYTHMIC CELL a carrier figure tiles, one beat long (operator 2026-11-29: the duetto sounds modern;
+# "the rhythm also needs attention"). Consumed by src/counterpoint/carrier_rhythm.py.
+#
+# Why: the carrier's durations were drawn note by note from the corpus note-value MIX -- a memoryless draw
+# that gives a bar like 2 1 2 2 1 1 1 1 2 2 1 sixteenths, never the same cell twice. Bach's two-voice
+# inventions run ONE rhythmic cell over a whole span (the commonest bar rhythm fills 29% of a movement's
+# bars; 60% of all notes are sixteenths, 22% eighths), so a figure is heard as a figure and the pulse as a
+# pulse. The mix survives where it belongs, in the pitch-free support line.
+#
+# Each cell is a list of durations in whole notes (strings, parsed as fractions) summing to exactly 1/4.
+# `weight` is its share of the draw: the unbroken sixteenth beat leads, as in the corpus. A cell is chosen
+# once per carrier variant and tiled, so a span keeps one pulse; the tail the last whole beat leaves is
+# filled by longer values only where no cell fits.
+cells:
+  - {weight: 6.0, durations: ["1/16", "1/16", "1/16", "1/16"]}
+  - {weight: 1.5, durations: ["1/8", "1/16", "1/16"]}
+  - {weight: 1.5, durations: ["1/16", "1/16", "1/8"]}
+  - {weight: 1.0, durations: ["1/16", "1/8", "1/16"]}

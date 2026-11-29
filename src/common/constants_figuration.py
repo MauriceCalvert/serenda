@@ -483,4 +483,7 @@ MIDDLE_VOICE_ANCHOR_DEGREE: int = 1
 # one decorated line. A feasibility bound of the carrier, so it gates which LINK gap of the
 # imitative development can host it (fingerprints W1: no parity, no gap index -- the device
 # is chosen by what the gap IS and whether it is long enough to carry it).
-COMPOUND_LINK_MIN_BARS: int = 3
+# Raised from 3 to 5 (operator 2026-11-29: the duetto sounds modern). The carrier's root-fifth swing puts bare octaves,
+# fifths and fourths on the beat (45% of beat verticals against Bach's 25%, `duetto_020`), so it hosts only the
+# LONGEST relief; a shorter link takes the compact third-bearing arpeggio (BWV 779 bars 12-14).
+COMPOUND_LINK_MIN_BARS: int = 5
