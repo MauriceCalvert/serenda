@@ -11,6 +11,7 @@ from pathlib import Path
 
 from setup_process import REPORTS, SetupError
 from setup_python import prepare_python, verify_python
+from setup_reaper_device import prepare_reaper_device
 from setup_server import open_composer
 from setup_windows_apps import prepare_apps, prepare_native_runtime
 
@@ -40,6 +41,7 @@ def _setup(*, no_launch: bool, python_only: bool) -> None:
         if failed:
             raise SetupError(f"Still needed: {', '.join(failed)}. Resolve the steps above and rerun setup.cmd.")
         if not no_launch:
+            prepare_reaper_device()
             open_composer()
 
 

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from setup_plogue import aria_ready, install_plogue
 from setup_process import SetupError, run_setup_command
 from setup_python import installed_tool
 
@@ -17,9 +18,12 @@ class WindowsApp:
     package: str
     website: str
     detect: Callable[[], Path | None]
+    install: Callable[[], None] | None = None
 
 
 def _sforzando() -> Path | None:
+    if not aria_ready():
+        return None
     roots = [Path(value) / suffix for key, suffix in (
         ("CommonProgramW6432", "VST3"), ("CommonProgramFiles", "VST3"),
         ("LOCALAPPDATA", "Programs/Common/VST3"),
@@ -53,7 +57,7 @@ _APPS = (
                lambda: installed_tool("reaper")),
     WindowsApp("LilyPond", "LilyPond.LilyPond", "https://lilypond.org/download.html",
                lambda: installed_tool("lilypond")),
-    WindowsApp("sforzando VST3", "plogue.sforzando", "https://www.plogue.com/products/sforzando.html", _sforzando),
+    WindowsApp("sforzando VST3", "plogue.sforzando", "https://www.plogue.com/products/sforzando.html", _sforzando, install_plogue),
 )
 
 
@@ -70,7 +74,10 @@ def _install_app(app: WindowsApp) -> None:
 def _prepare_app(app: WindowsApp, *, check: bool) -> None:
     detected = app.detect()
     if not detected and not check:
-        _install_app(app)
+        if app.install is None:
+            _install_app(app)
+        else:
+            app.install()
         detected = app.detect()
     if not detected:
         raise SetupError(f"{app.title} is not visible to Serenda. Check {app.website} and the setup guide.")

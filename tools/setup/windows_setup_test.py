@@ -92,3 +92,23 @@ def check_visual_cpp_detection_requires_the_native_libraries(monkeypatch, tmp_pa
     assert apps._visual_cpp() is None
     (library / "vcruntime140_1.dll").touch()
     assert apps._visual_cpp() == library
+
+
+def check_first_run_opens_reaper_only_until_audio_is_configured(monkeypatch, tmp_path: Path) -> None:
+    from setup_reaper_device import prepare_reaper_device
+
+    executable = tmp_path / "REAPER" / "reaper.exe"
+    config = tmp_path / "REAPER" / "reaper.ini"
+    config.parent.mkdir()
+    calls = []
+
+    def open_reaper(label: str, command: list[str]) -> None:
+        calls.append(command)
+        config.write_text("[REAPER]\nmode=0\n[audioconfig]\nmode=0\n", encoding="utf-8")
+
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setattr("setup_reaper_device.installed_tool", lambda _: executable)
+    monkeypatch.setattr("setup_reaper_device.run_setup_command", open_reaper)
+    prepare_reaper_device()
+    prepare_reaper_device()
+    assert calls == [[str(executable), "-newinst"]]
