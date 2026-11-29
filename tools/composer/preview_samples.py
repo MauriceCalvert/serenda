@@ -9,7 +9,7 @@ STATIC = Path(__file__).parent
 
 
 def local_asset(path: str) -> tuple[bytes, str] | None:
-    if path in {"/", "/help.html", "/roll.js", "/app.js", "/sample_bank.js", "/subject_tab.js"}:
+    if path in {"/", "/help.html", "/roll.js", "/app.js", "/composer_diagnostics.js", "/sample_bank.js", "/subject_tab.js"}:
         name = "index.html" if path == "/" else path[1:]
         mime = "text/html" if name.endswith(".html") else "text/javascript"
         return (STATIC / name).read_bytes(), mime + "; charset=utf-8"

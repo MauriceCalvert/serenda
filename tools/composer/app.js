@@ -7,7 +7,7 @@ const helpPreference = "serenda.composer.hideHelpOnStartup";
 const minimumSeed = 1000, maximumSeed = 9999;
 let subjectDraft = false, subjectEditVersion = 0;
 let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options;
-const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",musicxml:"MusicXML",brief:"Brief",note:"Note",trace:"Trace",help:"Help"};
+const tabs = {messages:"Messages",problems:"Problems",subject:"Subject",piano:"Piano roll",score:"Score",musicxml:"MusicXML",brief:"Brief",note:"Note",trace:"Trace",help:"Help"};
 
 const helpHoverDelayMs = 900;
 
@@ -141,6 +141,18 @@ function activate(tab) {
   else subjectBrowser.stop();
   if (tab === "piano") drawRoll(currentPosition());
 }
+$("problem-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const log = $("problem-text").value.trim();
+  if (!log) {
+    $("problem-text").focus();
+    $("problem-result").textContent = "Paste a message first.";
+    return;
+  }
+  const kind = $("problem-action").value || problemAction(log);
+  const entry = composerDiagnostic(kind, null, {log}, undefined, undefined, true);
+  renderDiagnostic($("problem-result"), entry, kind && "Action: " + entry.action, log);
+});
 const messageClock = new Intl.DateTimeFormat("en-GB", {
   hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
 });
@@ -160,7 +172,9 @@ function timestampedLines() {
 }
 const stampMessages = timestampedLines();
 function message(text, show = true) {
-  $("messages-panel").textContent = stampMessages(text);
+  const log = document.createElement("pre");
+  log.textContent = stampMessages(text);
+  $("messages-panel").replaceChildren(log);
   if (show) activate("messages");
 }
 async function api(path,data,signal) {
@@ -168,7 +182,7 @@ async function api(path,data,signal) {
     signal, method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)
   });
   const payload = await reply.json();
-  if (!reply.ok) throw new Error(payload.error);
+  if (!reply.ok) throw Object.assign(new Error(payload.error), {traceback:payload.traceback});
   return payload;
 }
 function choices(id, values, selected = "") {
@@ -561,10 +575,12 @@ function showMovementScores(movements) {
   });
   $("score-panel").replaceChildren(list);
 }
+let diagnosticBrief;
 async function compose() {
   let payload;
   try { payload = request(); }
-  catch (error) { message(error.message); return; }
+  catch (error) { showDiagnostic("compose", error, {}, {runId:null, brief:null}); return; }
+  diagnosticBrief = payload;
   busy = true;
   ready = false; run = undefined; setRoll(); $("render-download")?.remove();
   for (const id of ["score","musicxml","brief","note","trace"]) $(id+"-panel").textContent = "";
@@ -576,23 +592,28 @@ async function compose() {
     for (;;) {
       const progress = await api("/"+run+"/compose");
       showJobProgress("compose", progress.render || undefined);
-      if (progress.log !== previous && progress.log) { message(progress.log, false); previous = progress.log; }
+      if (progress.status === null && progress.log !== previous && progress.log) {
+        message(progressWithoutTraceback(progress.log), false); previous = progress.log;
+      }
       if (progress.status !== null) {
-        await results(progress.files);
+        if (progress.status === 0) await results(progress.files);
         if (progress.status === 0 && progress.files.some(file => ["note","assembly"].includes(file))) {
           const written = await api("/"+run+"/roll");
           ready = written.errors === 0;
           if (ready) setRoll(written);
           showMovementScores(written.movements);
-          message(progress.log+(ready ? "" : "\nPlay and Publish are unavailable because the checker reported errors. See the movement errors above.\n")+"\nWritten duration: "+formatTime(written.seconds)
+          if (!ready) showDiagnostic("compose", null, {...progress, checkerFailed:true});
+          else message(progress.log+"\nWritten duration: "+formatTime(written.seconds)
             +(payload.duration_seconds ? " (target "+formatTime(payload.duration_seconds)+")" : ""), false);
         }
-        if (progress.status !== 0) message((progress.log || "")+"\nProcess exited with status "+progress.status+".", false);
+        if (progress.status !== 0) showDiagnostic("compose", null, progress);
+        else if (!progress.files.some(file => ["note","assembly"].includes(file)))
+          showDiagnostic("compose", new Error("The worker finished without writing a score."), progress);
         break;
       }
       await new Promise(resolve => setTimeout(resolve,350));
     }
-  } catch (error) { message(error.message); }
+  } catch (error) { showDiagnostic("compose", error, {}); }
   finally { showJobProgress("compose", null); busy = false; update(); }
 }
 async function publish() {
@@ -606,18 +627,18 @@ async function publish() {
     for (;;) {
       const progress = await api("/"+job.run+"/publish");
       showJobProgress("publish", progress.render || undefined);
-      if (progress.log !== previous && progress.log) {
-        message(progress.log, false);
+      if ((progress.status === null || progress.status === 0) && progress.log !== previous && progress.log) {
+        message(progressWithoutTraceback(progress.log), false);
         previous = progress.log;
       }
       if (progress.status !== null) {
         if (progress.status !== 0)
-          message((progress.log || "")+"\nPublish exited with status "+progress.status+".", false);
+          showDiagnostic("publish", null, progress);
         break;
       }
       await new Promise(resolve => setTimeout(resolve,350));
     }
-  } catch (error) { message(error.message); }
+  } catch (error) { showDiagnostic("publish", error, {}); }
   finally { showJobProgress("publish", null); busy = false; update(); }
 }
 async function openAudition(id) {
@@ -626,6 +647,7 @@ async function openAudition(id) {
   const written = await api("/" + id + "/roll");
   if (written.errors) throw new Error("This audition has checker errors. Compose a checker-clean piece to audition it.");
   run = id;
+  diagnosticBrief = undefined;
   await results(progress.files);
   ready = true;
   setRoll(written);

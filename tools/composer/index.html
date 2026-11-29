@@ -55,6 +55,19 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 #subject-panel dialog select{margin:5px 0 10px}#subject-panel [data-folder]{overflow-wrap:anywhere}
 @media(max-width:660px){#subject-panel{overflow:auto}.subject-content{overflow:visible}.subject-layout{height:auto;grid-template-columns:1fr}.subject-library [data-tree]{max-height:45dvh}.subject-library{border-right:0;border-bottom:1px solid #d7d9ca}}
 .brief-group{border-top:0}.brief-legend{width:100%;padding:0;box-sizing:border-box;display:flex;align-items:center;gap:8px}.brief-rule{flex:1;border-top:1px solid #d7d9ca}
+#messages-panel pre,.diagnostic-card pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit}
+.diagnostic-card details{margin:1em 0}
+.diagnostic-card details pre{margin-top:.7em}
+.diagnostic-context{margin-top:.6em;color:#515a53}
+.problems-content{max-width:48rem;margin:0 auto}
+.problems-content h2{margin-top:0}
+.problems-content textarea{display:block;width:100%;min-height:9rem;resize:vertical;margin:.5rem 0 1rem;font:inherit;padding:.65rem}
+.problems-controls{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+.problems-controls button{background:#25483c;color:white}
+.diagnostic-card{margin-block:1rem;padding:1rem;border:1px solid #b9c5b8;border-left:4px solid #486752;border-radius:6px;background:#fffef9}
+.diagnostic-card strong{font-size:1.1rem}
+.diagnostic-card summary{cursor:pointer}
+.diagnostic-shortcut{margin-right:.65rem}
 </style></head>
 <body>
 <aside>
@@ -67,7 +80,22 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 <div id="divider" role="separator" aria-orientation="vertical" aria-label="Command pane width" tabindex="0"></div>
 <main><nav role="tablist" aria-label="Composition outputs"></nav>
 <pre id="pack-progress" role="status" hidden></pre>
-<pre id="messages-panel" class="panel" role="tabpanel" aria-live="polite"></pre>
+<div id="messages-panel" class="panel" role="tabpanel" aria-live="polite" aria-relevant="additions text"></div>
+<section id="problems-panel" class="panel" role="tabpanel" aria-labelledby="problems-tab" hidden>
+  <div class="problems-content">
+    <h2>Problems</h2>
+    <form id="problem-form">
+      <label for="problem-text">Paste the error message or the full log from Messages.</label>
+      <textarea id="problem-text" required spellcheck="false" placeholder="Paste here. Include the lines above “Process exited” if you have them."></textarea>
+      <div class="problems-controls">
+        <label for="problem-action">What were you doing?</label>
+        <select id="problem-action"><option value="">Detect from message</option><option value="compose">Compose</option><option value="audition">Play</option><option value="publish">Publish</option><option value="setup">Windows setup</option></select>
+        <button type="submit">Find a solution</button>
+      </div>
+    </form>
+    <div id="problem-result" aria-live="polite"></div>
+  </div>
+</section>
 <section id="subject-panel" class="panel" role="tabpanel" aria-labelledby="subject-tab" hidden>
   <div class="subject-layout">
     <div class="subject-library"><div class="subject-heading"><h2>Subject library</h2><button type="button" data-clear-subject-filters>Clear filters</button></div><div data-tree>Loading subjects…</div><p data-library-count role="status"></p></div>
@@ -106,4 +134,4 @@ nav [role=tab]:focus-visible { outline-offset:-3px; }
 </main>
 <div id="tooltip" role="tooltip" hidden></div>
 <script src="/sample_bank.js"></script>
-<script src="/roll.js"></script><script src="/subject_tab.js"></script><script src="/app.js"></script></body></html>
+<script src="/composer_diagnostics.js"></script><script src="/roll.js"></script><script src="/subject_tab.js"></script><script src="/app.js"></script></body></html>

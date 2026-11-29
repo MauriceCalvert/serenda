@@ -3,6 +3,7 @@
 import argparse
 import json
 from http.server import ThreadingHTTPServer
+from traceback import format_exc
 
 
 
@@ -31,7 +32,8 @@ class ComposerHandler(ComposerResponseHandler):
             assert isinstance(data, dict), "Expected a JSON object."
             self.post(data)
         except (AssertionError, ValueError, TypeError, OSError) as error:
-            self.reply({"error": str(error)}, 400)
+            detail = {"traceback": format_exc()} if self.path in {"/compose", "/audition", "/publish"} else {}
+            self.reply({"error": str(error), **detail}, 400)
 
     def post(self, data: dict) -> None:
         if self.path == "/preview-pack":

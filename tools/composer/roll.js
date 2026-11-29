@@ -124,11 +124,12 @@ async function preparePerformanceAudio(ac, id, rendered, onProgress) {
   if (!rendered) await api("/audition", {run:id});
   while (!rendered) {
     const progress = await api("/" + id + "/audition");
-    if (run === id && state.preparing && !busy && progress.log) message(progress.log, false);
+    if (run === id && state.preparing && !busy && progress.status === null && progress.log)
+      message(progressWithoutTraceback(progress.log), false);
     onProgress(progress.render);
     if (progress.status !== null) {
       if (progress.status !== 0) {
-        throw new Error("REAPER could not prepare the preview. See Messages for details.");
+        throw Object.assign(new Error("REAPER could not prepare the preview."), {progress});
       }
       onProgress({stage:"finalising"});
       break;
@@ -183,9 +184,8 @@ async function playRoll(from) {
       "Mechanical MIDI preview: " + preview.lufs.toFixed(1) + " LUFS";
   } catch (error) {
     if (version === state.playbackVersion) {
+      $("position").title = showDiagnostic("audition", error, error.progress || {});
       stopPlayback();
-      message(error.message + " Press Play to retry.", false);
-      $("position").title = error.message + " Press Play to retry.";
     }
     return;
   }
