@@ -89,14 +89,17 @@ class Exhibition(Keyboard):
                 return True
         return False
 
-    def opening(self, stop: Stop, start: Fraction, window: DisplayWindow) -> bool:
+    def opening(self, stop: Stop, start: Fraction, window: DisplayWindow, *, per_bar: int) -> bool:
         rule = self.rule["opening"]
         lead, answer = stop.station.lead, self.partner(stop.station.lead)
         left = self.policy["counter_parts"][stop.station.bass]
         home, dominant = stop.key, fifth(stop.key)
+        answer_at = start + rule["answer"]
+        answer_end = answer_at + max(e.onset + e.duration for e in self.solo("Subject")) * self.clock
+        cs1_at = answer_end + self.policy["answer_rest_bars"] * per_bar
         return (self.say("subject augmentation", "Subject", lead, start, home, Fraction(self.rule["augmentation"]))
-                and self.say("real answer", "Subject", answer, start + rule["answer"], dominant, Fraction(1))
-                and self.say("CS1 entrance", "Countersubject 1", lead, start + rule["continuation"], dominant, Fraction(2))
+                and self.say("real answer", "Subject", answer, answer_at, dominant, Fraction(1))
+                and self.say("CS1 entrance", "Countersubject 1", lead, cs1_at, dominant, Fraction(2))
                 and self.say("CS2 entrance", "Countersubject 2", left, start + rule["counter_two"], dominant, Fraction(2),
                              limit=Fraction(rule["four_parts"] - rule["counter_two"]))
                 and self.device(self.triples[0], stop, window, lead, speed=Fraction(1),

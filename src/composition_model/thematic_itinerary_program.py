@@ -1,5 +1,6 @@
 """The chronological device programme for the thematic itinerary."""
 from fractions import Fraction
+from functools import partial
 
 from composition_model.thematic_itinerary_cadence import cadence, connector
 from composition_model.thematic_itinerary_continuation import continue_lines
@@ -9,11 +10,11 @@ from composition_model.thematic_itinerary_windows import DisplayWindow, cadence_
 from theory.harmony_scale import parse_key
 
 
-def _opening(ex: Exhibition, stop: Stop, start: Fraction) -> bool:
+def _opening(ex: Exhibition, stop: Stop, start: Fraction, *, per_bar: int) -> bool:
     window_start = start + ex.rule["opening"]["four_parts"]
     window = DisplayWindow(window_start, window_start + ex.policy["reference_beats"], 1, 3, False,
                            Fraction(1), (), (), Fraction(0))
-    return ex.opening(stop, start, window)
+    return ex.opening(stop, start, window, per_bar=per_bar)
 
 
 def _handoff(ex: Exhibition, stop: Stop, start: Fraction) -> bool:
@@ -91,7 +92,7 @@ def stage(ex: Exhibition, stops: tuple[Stop, ...], policy: Rules, per_bar: int, 
             connector(ex, stop, start, end)
         if kind == "brake" and not _brake(ex, stop, start, end):
             return False
-        entrance = {"exposition": _opening, "handoff": _handoff, "recall": _recall}.get(kind)
+        entrance = {"exposition": partial(_opening, per_bar=per_bar), "handoff": _handoff, "recall": _recall}.get(kind)
         if entrance and not entrance(ex, stop, start):
             return False
         limit = cadence_bounds(end, Fraction(1), policy.motif["close"])[0] if kind == "recall" else end
