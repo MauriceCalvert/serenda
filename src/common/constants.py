@@ -373,6 +373,7 @@ from common.constants_notation import (
     MIDDLE_C,
     NATURAL_PC,
     NOTATION_COMPOSER,
+    SCORE_GRID,
     NOTATION_LEDGER_LIMIT,
     NOTATION_MAX_NATIVES,
     NOTATION_POLICY_GRAND_STAFF,

@@ -17,7 +17,7 @@ def _steps(start: int, end: int, scale: tuple[int, ...]) -> tuple[int, ...]:
 
 
 def bass(*, seat: Seating, part: str, start: Fraction, end: Fraction, root: int,
-         destination: int, key: str, divisions: int, pulse: int, avoid: int | None = None) -> int:
+         destination: int, key: str, divisions: int, pulse: int, avoid: int | None = None) -> int | None:
     """Carry the root in the bass register and make an uninterrupted scale link into the next stop."""
     scale = tuple(pc for pc in natural_scale_pcs(key) if pc != avoid)
     target = seat.registers["bass"][part]
@@ -45,10 +45,11 @@ def bass(*, seat: Seating, part: str, start: Fraction, end: Fraction, root: int,
                 continue
             seat.lines.append(option)
             return anchor
-    assert False, f"No walking connection from pitch class {root} to MIDI {destination} in {key}"
+    return None
 
 
 def _lowest(seat: Seating, line: ItineraryLine) -> bool:
-    other = tuple(a for placed in seat.lines for a in attacks(placed))
-    return all(a.pitch < b.pitch for a in attacks(line) for b in other
+    notes = tuple(attacks(line))
+    other = tuple(seat.within(notes[0].start, notes[-1].end))
+    return all(a.pitch < b.pitch for a in notes for b in other
                if a.start < b.end and a.end > b.start)

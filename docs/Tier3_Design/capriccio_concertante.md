@@ -1,6 +1,6 @@
 # Capriccio concertante for two harpsichords
 
-**Status:** Implemented. The standard preset is E♭ major in 12/8. The compact preset is F major in 6/8.
+**Status:** The contrapuntal exhibition is ready for audition in E♭ major, 12/8. The compact preset is F major in 6/8.
 
 A single-movement contrapuntal exhibition for two players. H1 starts alone with the subject in augmentation. H2 answers and sets the pulse. The two keyboards trade the lead as a descending-fifths journey gathers speed, briefly settles in minor, and reaches a stretto climax. The penultimate station brakes over the dominant. H2 recalls the augmented opening as the tonic returns.
 
@@ -69,11 +69,33 @@ Follow the shared plan–execute contract. The planner selects and seats the eve
 
 The `thematic_itinerary` form places transformed subject and countersubject lines on fixed hands. It resolves the Roman-numeral route, lays a beat-relative schedule, and seats each required window before emission. The walking line connects to the next resolved bass anchor. The score and MIDI use the same four parts, and both hands of each harpsichord share its playback position.
 
+The first auditions established the form.
+
 | Preset and seed | Applied dominant and minor handoff | Diminished stretto | Pedal brake and recall | Checker |
 | --- | --- | --- | --- | --- |
 | E♭, 12/8, 1000 | D7 in bar 7, G minor in bar 8 | Bar 12, one felt beat apart | B♭ in bar 14, E♭ recall in bar 15 | 0 errors, 9 warnings |
 | F, 6/8, 1001 | E7 in bar 13, A minor in bar 14 | Bar 22, one felt beat apart | C from bar 27, F recall in bar 30 | 0 errors, 7 warnings |
 
 The trace gives each sounding role, part, onset, duration multiplier and pitch sequence. The warning counts include parallel perfects and a cross-relation in the applied-dominant bass approach. The score and MIDI verify the placement and rhythm. Audibility and the pacing of the exchanges remain questions for listening.
+
+## First showpiece audition
+
+The revised E♭ take spans 60 bars at dotted quarter = 116. Each extended station has an internal chord progression. Both keyboards trade scale and broken-chord runs drawn from the selected subject and the local harmony. The free left hand crosses the beat with pickups and contrary runs, while the bass walks into each chord window.
+
+D7 resolves into G minor in bars 16–17. Ten self-stretto waves start in bars 30–48, with the leading keyboard alternating and the F-minor station moving through its internal harmonies. The dominant pedal occupies bars 50–51. H2 recalls the augmented head in bar 52, followed by the coda and authentic close. The score passed with zero errors and 87 warnings, chiefly parallels and chromatic cross-relations.
+
+## Pacing audition
+
+The E♭ revision spans 72 bars at dotted quarter = 116. The exposition gives the subject and answer room and introduces two short eighth-note ornaments. The first semiquaver burst comes in bar 14, about 28 seconds in. Later runs last a beat apiece. Their spacing tightens from one burst per harmonic window towards the climax, and the independent left-hand runs enter during the C-minor build.
+
+The D7 connector leads to six bars in G minor from bar 24, at about 0:48. H2 LH takes the head at three times its reference note values. The minor phrase proceeds through iv and V to i over slower bass motion, with space between the thematic entries. C minor resumes the build at 1:00. The F-minor stretto starts in bar 40 at 1:21.
+
+The B♭ pedal begins in bar 55 at 1:52. Its echoes lengthen as the two keyboards trade them. The augmented tonic return and measured coda settle into a full bar of dominant and a full bar of tonic, allowing the final chord to decay. The slowing comes from the written values, sparser entries and the slower bass motion. The score passed with zero errors and 38 warnings.
+
+## Contrapuntal exhibition
+
+The reference scan retained 32 one-bar three-line complexes with examples of the octave, tenth and twelfth exchanges and both strettos. It ranked `prize_C_1522_336` first. Its reference audition passed seven device classes, and the proposed score admitted its subject, CS1 and CS2 on the fixed hands. One common-time reference bar occupies four felt beats in the new score. The planner screens each time scale against the shared notation grid and seats the simultaneous lines before emission.
+
+The 72-bar E♭ score states the subject in augmentation, answers at the fifth, and combines subject, CS1 and CS2 with the bass. It sounds all six orderings of the three thematic lines. The octave, tenth and twelfth exchanges begin in bars 12, 13 and 15. The G-minor excursion begins in bar 24, with the subject in contrary motion in bar 25. The diminished mirror and direct strettos begin in bars 40 and 42. The B♭ pedal begins in bar 55 and the augmented return follows in bar 60. The upper writing uses the subject, countersubjects and their transformations. The bass walks between harmonic anchors. The score passed with zero errors and 23 warnings.
 
 Project references — [genre axes](../Tier1_Normative/axes.md), [hand binding](consort_hand_binding.md), [Duetto exhibition](duetto_genre.md), [subject legality](counterpoint_solver_legal_set.md), [planner authority](planner_authority.md), and [plan–execute contract](plan_execute.md).

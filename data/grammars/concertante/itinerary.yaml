@@ -1,13 +1,11 @@
 # Root areas and lengths in felt beats. The connector takes the next area's V7.
 stations:
-  - {kind: exposition, area: I, beats: [16, 19], lead: first_right, bass: second_left}
-  - {kind: exchange, area: IV, beats: [7, 10], lead: second_right, bass: second_left, speed: 1}
-  - {kind: applied, area: iii, beats: [2, 4], lead: second_right, bass: second_left}
-  - {kind: handoff, area: iii, beats: [5, 8], lead: second_left, bass: first_left}
-  - {kind: exchange, area: vi, beats: [8, 11], lead: first_right, bass: second_left, speed: 3/4}
-  - {kind: climax, area: ii, beats: [8, 10], lead: first_right, bass: second_left, speed: 1/2}
-  - {kind: brake, area: V, beats: [4, 6], lead: first_right, bass: second_left}
-  - {kind: recall, area: I, beats: [7, 10], lead: second_right, bass: second_left}
+  - {kind: exposition, area: I, beats: [48, 48], lead: first_right, bass: second_left, speed: 3/2}
+  - {kind: exchange, area: V, beats: [40, 40], lead: second_right, bass: second_left, speed: 1}
+  - {kind: handoff, area: vi, beats: [28, 28], lead: second_left, bass: first_left, speed: 3}
+  - {kind: exchange, display: preparation, area: IV, beats: [48, 48], lead: first_right, bass: second_left, speed: 1}
+  - {kind: climax, area: V, beats: [64, 64], lead: first_right, bass: second_left, speed: 1/2}
+  - {kind: recall, area: I, beats: [56, 56], lead: second_right, bass: second_left, speed: 2}
 metres: [[12, 8], [6, 8]]
 # Thematic rhythm is partitioned within two beats and ends on a held chord member.
 # Triadic contours draw only from these moves between adjacent chord members.
@@ -16,23 +14,116 @@ motif:
   moves: [-1, 1]
   first_member: 0
   last_member: 2
-  augmentation: 2
+  augmentation: 3
   head_beats: 2
   counter_two_part: first_left
   upper_reply: first_right
-  exchange_spacing: 3
-  exchange_reply_delay: 1/3
-  walk_tail: 1
-  recall_reply: 3
-  peak_exchange: 3
-  bass_pulse: {exposition: 2, exchange: 1, applied: 2, handoff: 2, climax: 1, recall: 2}
+  recall_reply: 4
+  bass_pulse: {exposition: 3, exchange: 2, preparation: 1, applied: 2, handoff: 3, climax: 1, recall: 4}
+  bass_divisions: {handoff: 2, recall: 2}
+  brake:
+    - {at: 0, head_beats: 2, scale: 2}
+    - {at: 6, head_beats: 2, scale: 3}
+    - {at: 14, head_beats: 1, scale: 4}
+  close: {dominant: 4, tonic: 4}
   opening:
-    answer: 5
-    counter_two: 7
-    bass: 8
-    four_parts: 9
-    continuation: 12
+    answer: 12
+    counter_two: 24
+    bass: 32
+    four_parts: 32
+    continuation: 20
+    exact_answer: true
   stretto_delays: [1/2, 1, 1/3]
+exhibition:
+  reference_metre: [4, 4]
+  reference_beats: 4
+  exchanges: [8, 10, 12]
+  device_scales: [3/2, 1, 3/4, 1/2]
+  counter_parts: {first_left: second_left, second_left: first_left}
+  developed_stations: [exposition, exchange, handoff, preparation, climax, recall]
+  continuation_step: 1/2
+  continuation_scale: 1/2
+  continuation_length: 2
+  continuation_offsets: [1/2, 1, 0]
+  continuation_lines: [Countersubject 2, Subject, Countersubject 1]
+display:
+  # Each cycle carries chord degrees in its station's key. The window length
+  # then lets the same route tighten at the peak and broaden in the coda.
+  major:
+    - [1, 4, 2, 5, 1, 6, 4, 5]
+    - [1, 6, 2, 5, 1, 3, 4, 5]
+  minor:
+    - [1, 4, 6, 5, 1, 3, 4, 5]
+    - [1, 6, 4, 5, 1, 3, 6, 5]
+  stages:
+    exposition:
+      lead_in: 36
+      window: 6
+      harmonies: [2, 5]
+      subdivisions: 3
+      support: 3
+      figures:
+        - {right: [], left: []}
+        - {right: [5], left: []}
+    exchange:
+      lead_in: 0
+      window: 5
+      harmonies: [1, 6, 2, 6, 4, 2, 5, 3]
+      subdivisions: 6
+      support: 2
+      figures:
+        - {right: [], left: []}
+        - {right: [4], left: []}
+        - {right: [4], left: []}
+        - {right: [2, 5], left: []}
+    handoff:
+      lead_in: 6
+      window: 6
+      subdivisions: 3
+      support: 4
+      harmonies: [1, 3, 6, 4]
+      figures:
+        - {right: [], left: []}
+    preparation:
+      lead_in: 0
+      window: 6
+      harmonies: [1, 6, 2, 3, 4, 2, 6, 5]
+      subdivisions: 6
+      support: 2
+      figures:
+        - {right: [4], left: []}
+        - {right: [4], left: []}
+        - {right: [2, 5], left: []}
+        - {right: [1, 4], left: [4], scale: 3/4}
+        - {right: [1, 3, 5], left: [3], scale: 3/4}
+        - {right: [0, 2, 4], left: [2, 4], scale: 1/2}
+    climax:
+      lead_in: 0
+      window: 4
+      subdivisions: 6
+      harmonies: [1, 6, 4, 2, 3, 6, 2, 5, 1, 4, 2, 6, 4, 5, 2, 5]
+      stretto_every: 4
+      figures:
+        - {right: [0, 2, 3], left: [1, 3]}
+    recall:
+      lead_in: 8
+      window: 8
+      subdivisions: 3
+      support: 4
+      harmonies: [1, 6, 4, 2, 1]
+      figures:
+        - {right: [], left: []}
+  cascade:
+    # Changes of direction and octave are derived from the subject contour and local chord.
+    scalar_directions: [1, -1]
+    turn_positions: [2, 3, 4]
+    start_members: [0, 1, 2]
+    broken_every: 3
+    bass_runners: {first_left: second_left, second_left: first_left}
+    left_target: 57
+    left_floor: 50
+    left_pickup: [0, 1, 0, 2]
+    figure_memory_beats: 6
 register:
   first_right: 77
   first_left: 57

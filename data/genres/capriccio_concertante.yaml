@@ -9,9 +9,9 @@ consort: harpsichord_pair
 harmonic_rhythm: beat
 continuous_flow: true
 default_affect: Freude
-tempo: 108
+tempo: 174
 humanisation_intensity: 0.3
-scope: short
+scope: extended
 variants:
   standard: {preset: capriccio_concertante}
   compact:
@@ -26,6 +26,6 @@ variants:
       harmonic_rhythm: beat
       continuous_flow: true
       default_affect: Freude
-      tempo: 108
+      tempo: 174
       humanisation_intensity: 0.3
-      scope: short
+      scope: extended

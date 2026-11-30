@@ -60,17 +60,30 @@ class Seating:
         first = hand.sounding_low + (root - hand.sounding_low) % PITCH_CLASSES  # lawcheck: L028 pitch-class fold
         return list(range(first, hand.sounding_high + 1, PITCH_CLASSES))
 
+    def within(self, start: Fraction, end: Fraction) -> Iterator[Attack]:
+        for line in self.lines:
+            last = line.tones[-1]
+            if line.start < end and line.start + (last.offset + last.length) * line.scale > start:
+                yield from attacks(line)
+
     def options(self, role: str, part: str, start: Fraction, pc: int, melody: tuple[GestureTone, ...],
-                scale: Fraction = Fraction(1), *, target: int | None = None) -> list[ItineraryLine]:
+                scale: Fraction = Fraction(1), *, target: int | None = None,
+                floor: int | None = None) -> list[ItineraryLine]:
         voice = self.parts[part]
         hand = self.scoring.assignments[voice]
         anchor = self.registers[part] if target is None else target
-        occupied = tuple(a for line in self.lines for a in attacks(line))
+        if not melody:
+            return []
+        recovery = Fraction(self.registers["recovery_after"])
+        end = start + (melody[-1].offset + melody[-1].length) * scale
+        occupied = tuple(self.within(start - recovery, end + recovery))
         options: list[tuple[int, int, ItineraryLine]] = []
         for root in self.roots(part, pc):
             line = ItineraryLine(role, voice, start, root, melody, scale)
             points = tuple(attacks(line))
             if not all(hand.in_range(pitch=a.pitch) for a in points):
+                continue
+            if floor is not None and any(a.pitch < floor for a in points):
                 continue
             cost = _window_cost(points, occupied, self.bodies, self.order)
             if cost is not None and self._recovers(points, occupied):

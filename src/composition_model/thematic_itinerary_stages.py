@@ -10,17 +10,9 @@ from theory.harmony_scale import parse_key
 
 
 @dataclass(frozen=True)
-class Player:
+class Keyboard:
     seat: Seating
-    subject: Weights
-    cs1: Weights
-    cs2: Weights
     rule: dict
-    home: str
-
-    def motif(self, role: str, part: str, start: Fraction, key: str,
-              cell: Weights, scale: Fraction = Fraction(1), *, target: int | None = None) -> None:
-        self.seat.place(role, part, start, parse_key(key)[0], voice(cell, chord_intervals(key)), scale, target=target)
 
     def partner(self, lead: str) -> str:
         voice = self.seat.parts[lead]
@@ -30,6 +22,17 @@ class Player:
     def hold(self, role: str, part: str, start: Fraction, length: Fraction, pc: int,
              *, target: int | None = None) -> int:
         return self.seat.place(role, part, start, pc, tones(((Fraction(0), length, 0),)), target=target).root
+
+
+@dataclass(frozen=True)
+class Player(Keyboard):
+    subject: Weights
+    cs1: Weights
+    cs2: Weights
+
+    def motif(self, role: str, part: str, start: Fraction, key: str,
+              cell: Weights, scale: Fraction = Fraction(1), *, target: int | None = None) -> None:
+        self.seat.place(role, part, start, parse_key(key)[0], voice(cell, chord_intervals(key)), scale, target=target)
 
 
 def exposition(player: Player, stop: Stop, start: Fraction, end: Fraction) -> None:
@@ -53,37 +56,20 @@ def exposition(player: Player, stop: Stop, start: Fraction, end: Fraction) -> No
         player.motif("answering fragment", answer, continuation, key, head(player.subject, Fraction(rule["head_beats"])))
 
 
-def exchange(player: Player, stop: Stop, start: Fraction, end: Fraction) -> None:
-    lead, speed, key = stop.station.lead, stop.station.speed, stop.key
-    partner = player.partner(lead)
-    head_beats = Fraction(player.rule["head_beats"])
-    fragment = head(player.subject, head_beats)
-    answer = head(player.cs1, head_beats)
-    spacing = Fraction(player.rule["exchange_spacing"])
-    delay = speed * Fraction(player.rule["exchange_reply_delay"])  # lawcheck: L028 time scaling of an offset in felt beats
-    duration = speed * head_beats  # lawcheck: L028 time scaling of head length in felt beats
-    entry = start
-    tail = Fraction(player.rule["walk_tail"])
-    while entry + delay + duration <= end - tail:  # lawcheck: L028 all quantities are measured in felt beats
-        player.motif("traded head", lead, entry, key, fragment, speed)
-        player.motif("traded counterpoint", partner, entry + delay, key, answer, speed)
-        entry += spacing
-        lead, partner = partner, lead
-
-
 def handoff(player: Player, stop: Stop, start: Fraction, end: Fraction) -> None:
+    beats = Fraction(player.rule["head_beats"])
+    scale = stop.station.speed
     player.motif("minor handoff head", stop.station.lead, start, stop.key,
-                 head(player.subject, Fraction(player.rule["head_beats"])),
+                 head(player.subject, beats), scale,
                  target=player.seat.registers["handoff_head"])
-    answer = start + player.rule["head_beats"]
-    player.motif("minor reply", player.rule["upper_reply"], answer, stop.key,
-                 head(player.cs1, min(end - answer - 1, Fraction(player.rule["head_beats"]))))
+    half = beats / 2
+    player.motif("minor reply", player.rule["upper_reply"], start + half * scale, stop.key,
+                 head(player.cs1, half), scale)
 
 
 def recall(player: Player, stop: Stop, start: Fraction, end: Fraction) -> None:
     key, lead = stop.key, stop.station.lead
     phrase = head(player.subject, Fraction(player.rule["head_beats"]))
-    player.motif("tonic recall augmentation", lead, start, key, phrase, Fraction(player.rule["augmentation"]))
+    player.motif("tonic recall augmentation", lead, start, key, phrase, stop.station.speed)
     reply = Fraction(player.rule["recall_reply"])
-    player.motif("recall reply", player.partner(lead), start + reply, key,
-                 head(player.subject, min(end - start - reply - 2, Fraction(player.rule["head_beats"]))))
+    player.motif("recall reply", player.partner(lead), start + reply, key, phrase, stop.station.speed)

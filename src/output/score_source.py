@@ -13,7 +13,7 @@ consume the identical result.
 
 from fractions import Fraction
 
-from common.constants import NOTATION_COMPOSER
+from common.constants import NOTATION_COMPOSER, SCORE_GRID
 from common.domain import HarmonicGrid, Note, ResolvedBrief, Scoring
 from output.bar_geometry import BarGeometry
 from output.rest_fill import fill_rests
@@ -21,20 +21,15 @@ from output.rhythm_split import split_span
 from output.score_types import KeyRegion, NotatedNote, ScoreHeader
 from output.score_spelling import spell_part
 
-# The engraving grid carries written-out 64th-note ornaments. It is separate from the
-# subject and ordinary generator grids and from the corpus-cadence retrieval policy.
-_GRID: Fraction = Fraction(1, 64)
-
-
 def _validate(notes: list[Note], geometry: BarGeometry) -> None:
     assert notes, "build_score_source: the composed score has no notes"
     for n in notes:
-        assert n.duration > 0 and (n.duration / _GRID).denominator == 1, (
+        assert n.duration > 0 and (n.duration / SCORE_GRID).denominator == 1, (
             f"note at onset {n.onset} (voice {n.voice}): duration "
-            f"{n.duration} is off the {_GRID} composition "
+            f"{n.duration} is off the {SCORE_GRID} composition "
             f"grid -- an upstream fault, never quantised here (D008)"
         )
-        assert n.onset >= 0 and (n.onset / _GRID).denominator == 1, (
+        assert n.onset >= 0 and (n.onset / SCORE_GRID).denominator == 1, (
             f"note at onset {n.onset} (voice {n.voice}) is off the grid"
         )
         assert n.onset + n.duration <= geometry.piece_end, (

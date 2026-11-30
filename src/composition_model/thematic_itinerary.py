@@ -54,8 +54,8 @@ class ThematicItineraryModel(SectionalModel):
         tracer: Tracer = NULL_TRACER, register_frame: RegisterFrame | None,
     ) -> PlanSpans:
         bar, beat = bar_length(brief.metre), beat_length(brief.metre)
-        opening = rules(brief.plan_models).motif["opening"]
-        lines = plan_lines(brief, scoring, content_rng)
+        policy = rules(brief.plan_models)
+        lines = plan_lines(brief, scoring, content_rng, tracer)
         spans, harmony = [], []
         local_key = brief.home_key
         for stop in itinerary(brief):
@@ -66,7 +66,8 @@ class ThematicItineraryModel(SectionalModel):
                 local_key = stop.key
             spans.append(FigurationSpec(start_bar=stop.start, bars=stop.bars, from_key=local_key,
                                         progression=(1,) * stop.bars, thematic_lines=run))
-            station_slots = tuple(slots(stop=stop, local_key=local_key, start=start, end=end, beat=beat, opening=opening))
+            station_slots = tuple(slots(stop=stop, local_key=local_key, start=start, end=end, beat=beat,
+                                        motif=policy.motif, display_policy=policy.display, seed=brief.seed))
             harmony.extend(station_slots)
             tracer.trace_decision(f"Itinerary {stop.station.kind} bars {stop.start}-{stop.start + stop.bars - 1} "
                                   f"area {stop.station.area}, {station_slots[0].numeral} "

@@ -20,6 +20,7 @@ class Station:
     lead: str
     bass: str
     speed: Fraction
+    display: str
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,8 @@ class Rules:
     metres: tuple[tuple[int, int], ...]
     motif: dict
     register: dict
+    display: dict
+    exhibition: dict | None
 
 
 @dataclass(frozen=True)
@@ -44,11 +47,13 @@ def rules(name: str) -> Rules:
     path = _ROOT / "data" / "grammars" / name / "itinerary.yaml"
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     stops = tuple(Station(kind=s["kind"], area=s["area"], beats=tuple(s["beats"]), lead=s["lead"],
-                          bass=s["bass"], speed=Fraction(s.get("speed", 1))) for s in raw["stations"])
+                          bass=s["bass"], speed=Fraction(s.get("speed", 1)),
+                          display=s.get("display", s["kind"])) for s in raw["stations"])
     assert stops and all(0 < s.beats[0] <= s.beats[1] and s.speed > 0 for s in stops), path
     assert all(s.kind != "applied" or i + 1 < len(stops) and stops[i + 1].area == s.area
                for i, s in enumerate(stops)), f"{path}: an applied stop must precede its resolution"
-    return Rules(stops, tuple(tuple(m) for m in raw["metres"]), raw["motif"], raw["register"])
+    return Rules(stops, tuple(tuple(m) for m in raw["metres"]), raw["motif"], raw["register"],
+                 raw.get("display", {}), raw.get("exhibition"))
 
 
 def labels(policy: Rules) -> list[str]:

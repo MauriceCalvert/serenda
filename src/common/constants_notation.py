@@ -9,6 +9,9 @@ the notation layer and the cadence renderer share.
 import os
 from fractions import Fraction
 
+# Engraving accepts 64th-note subdivisions, including written-out ornaments.
+SCORE_GRID: Fraction = Fraction(1, 64)
+
 # ---------------------------------------------------------------------------
 # Notation output (docs/Tier4_Specs/notation_output.md)
 #

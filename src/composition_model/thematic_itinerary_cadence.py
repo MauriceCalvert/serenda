@@ -2,16 +2,18 @@
 from fractions import Fraction
 
 from common.domain_model_parts import PITCH_CLASSES
+from composition_model.thematic_itinerary_gestures import head
 from composition_model.thematic_itinerary_harmony import fifth
 from composition_model.thematic_itinerary_rules import Stop
-from composition_model.thematic_itinerary_stages import Player
-from theory.grid_harmony import dominant_triad_pcs
+from composition_model.thematic_itinerary_stages import Keyboard, Player
+from composition_model.thematic_itinerary_windows import cadence_bounds
+from theory.grid_harmony import dominant_triad_pcs, natural_scale_pcs
 from theory.harmony_scale import parse_key
 
 _SEVENTH = 10
 
 
-def connector(player: Player, stop: Stop, start: Fraction, end: Fraction) -> None:
+def connector(player: Keyboard, stop: Stop, start: Fraction, end: Fraction) -> None:
     tonic = parse_key(stop.key)[0]
     dominant = parse_key(fifth(stop.key))[0]
     lead = stop.station.lead
@@ -32,19 +34,25 @@ def brake(player: Player, stop: Stop, start: Fraction, end: Fraction) -> None:
     root = parse_key(stop.key)[0]
     length = end - start
     player.hold("dominant pedal", stop.station.bass, start, length, root)
-    dominant_third = (parse_key(player.home)[0] - 1) % PITCH_CLASSES  # lawcheck: L028 pitch-class fold
-    player.hold("brake", stop.station.lead, start, length / 2, dominant_third)
-    player.hold("brake reply", player.partner(stop.station.lead), start + length / 2, length / 2, dominant_third)
+    part = stop.station.lead
+    for figure in player.rule["brake"]:
+        player.motif("dominant brake echo", part, start + figure["at"], stop.key,
+                     head(player.subject, Fraction(figure["head_beats"])), Fraction(figure["scale"]))
+        part = player.partner(part)
 
 
-def cadence(player: Player, stop: Stop, end: Fraction) -> None:
+def cadence(player: Keyboard, stop: Stop, end: Fraction) -> None:
     tonic, dominant = parse_key(stop.key)[0], parse_key(fifth(stop.key))[0]
     leader, partner = player.partner(stop.station.lead), stop.station.lead
+    preparation, release = cadence_bounds(end, Fraction(1), player.rule["close"])
+    approach, held = release - preparation, end - release
     leading = (tonic - 1) % PITCH_CLASSES  # lawcheck: L028 pitch-class fold
-    leading_pitch = player.hold("cadential leading tone", leader, end - 2, Fraction(1), leading)
-    player.hold("cadential arrival", leader, end - 1, Fraction(1), tonic, target=leading_pitch + 1)
-    bass = player.hold("cadential dominant", stop.station.bass, end - 2, Fraction(1), dominant)
+    leading_pitch = player.hold("cadential leading tone", leader, preparation, approach, leading)
+    player.hold("cadential arrival", leader, release, held, tonic, target=leading_pitch + 1)
+    bass = player.hold("cadential dominant", stop.station.bass, preparation, approach, dominant)
     tonic_target = bass - ((dominant - tonic) % PITCH_CLASSES)  # lawcheck: L028 pitch-class fold
-    player.hold("cadential tonic", stop.station.bass, end - 1, Fraction(1), tonic, target=tonic_target)
-    third = (tonic + 4) % PITCH_CLASSES  # lawcheck: L028 pitch-class fold
-    player.hold("final third", partner, end - 1, Fraction(1), third)
+    player.hold("cadential tonic", stop.station.bass, release, held, tonic, target=tonic_target)
+    _, second, third, _, fifth_pc, *_ = natural_scale_pcs(stop.key)
+    player.hold("cadential counterline", partner, preparation, approach, second)
+    player.hold("final third", partner, release, held, third)
+    player.hold("final fifth", player.rule["counter_two_part"], release, held, fifth_pc)
