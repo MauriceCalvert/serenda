@@ -19,6 +19,7 @@ the rendered music stays byte-identical.
 from dataclasses import replace
 from fractions import Fraction
 
+from checker.piece_checker_struck_second import unresolved_struck_second
 from common.domain import (
     ExordiumEvent,
     GeneratedSubjectPair,
@@ -164,6 +165,10 @@ def _seat_at_octave(
         )
         raw_by_voice.setdefault(rev.voice, []).extend(raw)
         voice_events.setdefault(rev.voice, []).extend(events)
+    notes = [Note(pitch=pitch, onset=onset, duration=duration, voice=voice, degree=degree)
+             for voice, line in raw_by_voice.items() for onset, duration, degree, pitch in line]
+    if unresolved_struck_second(notes=notes, open_at=(exposition_end,)):
+        return "leaves an unresolved struck second inside the exposition"
     return raw_by_voice
 
 
