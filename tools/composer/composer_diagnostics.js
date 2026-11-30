@@ -353,12 +353,18 @@ function heldSecondEvidence(notes, pitches, bar, beat) {
 
 const PARALLEL_WORKAROUND = " If this is the current piece, click Play and listen for the voices blending together. A warning alone does not block Play or Publish. If it sounds fine, keep the run. If it bothers you, change Seed and click Compose for a different piece. To request a fix for this exact run, use Copy diagnostic.";
 
+const PERFECT_INTERVAL_CASES = [
+  ["beat_octaves", "Octaves or unisons on consecutive beats", "Both parts sound an octave or unison on two successive beats, and at least one part changes pitch. Notes between the beats can disguise the pattern. The parts can move together, move apart, or have one part stay on its note."],
+  ["metric_parallels", "Repeated perfect intervals on the beat grid", "The checker compares successive beats or subdivisions. Both parts change pitch class, forming another fifth, octave, or unison in similar motion, or another octave in contrary motion."],
+  ["parallel_perfect", "Repeated fifths or octaves", "Both parts move in the same direction between sounding pairs and form another fifth, octave, or unison."],
+];
+
 function parallelRepair(detail, where) {
   const pair = detail.match(/([A-G][#b♯♭]?-?\d+)\s*[/,]\s*([A-G][#b♯♭]?-?\d+)\s*(?:->|→)\s*([A-G][#b♯♭]?-?\d+)\s*[/,]\s*([A-G][#b♯♭]?-?\d+)/);
   if (!pair) return "At " + where + ", find the two parts named in Technical details. Compare what the two parts play at that spot and just before it." + PARALLEL_WORKAROUND;
   const [, firstA, firstB, nextA, nextB] = pair;
   return "The two parts move from " + firstA + " with " + firstB + " to " + nextA + " with " + nextB +
-    " at " + where + ". Staying the same distance apart can make the two lines sound like one." + PARALLEL_WORKAROUND;
+    " at " + where + ". Repeated perfect intervals can make the two lines sound like one." + PARALLEL_WORKAROUND;
 }
 
 function musicalDiagnostic(log, action, notes) {
@@ -382,9 +388,9 @@ function musicalDiagnostic(log, action, notes) {
         evidence + (warning ? " If the second sounds intentional to you, you can keep it." : "") +
         " If Ornament is Moderate or Ornate, try Plain and click Compose with the same Seed first." + newPiece};
   }
-  if (/^(?:parallel_perfect|metric_parallels|beat_octaves)$/.test(kind)) return {action, code:"repeated-perfect-interval",
-    title:"Two parts repeat a fifth, octave, or unison around " + where + ".",
-    next:parallelRepair(detail, where)};
+  const perfect = PERFECT_INTERVAL_CASES.find(([code]) => code === kind);
+  if (perfect) return {action, code:"musical-" + kind, title:perfect[1] + " at " + where + ".",
+    next:perfect[2] + " " + parallelRepair(detail, where)};
   if (kind === "voice_crossing" || kind === "crossing") return {action, code:"crossing-parts",
     title:"The upper and lower parts change register order at " + where + ".",
     next:listen + " If the crossing obscures the parts, select a different Layout or Consort if your scoring allows it, then click Compose." + newPiece};
@@ -468,7 +474,6 @@ const SEARCH_CASES = [
   ["reaper-render-timeout","REAPER did not finish rendering","render stuck hidden dialog hung waiting timeout","was stopped after a MODAL DIALOG during the render","audition"],
   ["audio-file-unavailable","The performance audio could not be loaded","preview audio unavailable audition FLAC","The REAPER preview audio is unavailable","audition"],
   ["exposed-second","Two notes clash over a held note","dissonance minor second major second step resolve leap",null,"compose"],
-  ["repeated-perfect-interval","Repeated fifths or octaves","parallel consecutive perfect fifth octave unison",null,"compose"],
   ["crossing-parts","The parts cross","crossing upper voice below bass registers",null,"compose"],
   ["parts-merge","Two parts sound the same note","unison same pitch voices merge",null,"compose"],
 ];
@@ -481,13 +486,9 @@ function searchDiagnostics(query, panel) {
   const normalize = value => (value.toLowerCase().match(/[a-z0-9]+/g) || []).join(" ");
   const exact = normalize(query);
   if (!exact) return false;
-  if (exact === "parallel perfect") {
-    const code = "repeated-perfect-interval";
-    renderDiagnostic(panel, {code, title:"Repeated fifths or octaves", next:generalMusicalAdvice(code) +
-      " Paste the full warning to see guidance for the reported bar and beat."}, "", query);
-    return true;
-  }
   const entries = [
+    ...PERFECT_INTERVAL_CASES.map(([key,title,meaning]) => ({code:"musical-" + key, title, keys:key, aliases:[key],
+      next:meaning + PARALLEL_WORKAROUND + " Paste the full warning to see the reported notes and location."})),
     ...SEARCH_CASES.map(([code,title,keys,sample,kind]) => ({code,title,keys,sample,kind})),
     ...MUSICAL_REMEDIES.map(([kinds,title,next]) => ({code:"musical-" + kinds[0],title,keys:kinds.join(" "),next,aliases:kinds})),
     ...TRACE_MESSAGES.map(([prefix,title,next]) => ({code:"trace-message",title,keys:prefix,next,aliases:[prefix]})),
@@ -496,11 +497,10 @@ function searchDiagnostics(query, panel) {
     ([title, key, next, guide, body]) => ({code:"music-guide", title, keys:key, next, guide, body, aliases:[title,key]})));
   const aliases = {
     "exposed-second":["exposed_second","exposed_second_over_sustain"],
-    "repeated-perfect-interval":["parallel_perfect","metric_parallels","beat_octaves"],
     "crossing-parts":["voice_crossing"],
     "parts-merge":["voice_unison"],
   };
-  const exactEntry = entries.find(entry => [entry.code, ...entry.aliases || aliases[entry.code] || []]
+  const exactEntry = entries.find(entry => [entry.code, entry.title, ...(entry.aliases || aliases[entry.code] || [])]
     .some(alias => normalize(alias) === exact));
   if (exactEntry) {
     showSearchCase(panel, exactEntry, query);
@@ -509,10 +509,12 @@ function searchDiagnostics(query, panel) {
   const matches = entries.map(entry => {
     const index = words(entry.title + " " + entry.keys);
     const body = words(entry.body || "");
-    return {entry, score:queryWords.reduce((total, word) => total +
-      (index.has(word) ? 3 : Number(body.has(word))), 0)};
-  }).filter(({score}) => score > 0)
-    .sort((a,b) => b.score - a.score).slice(0, 4);
+    const named = queryWords.filter(word => index.has(word)).length;
+    const covered = named + queryWords.filter(word => !index.has(word) && body.has(word)).length;
+    return {entry, covered, named};
+  }).filter(({covered, named}) => covered >= Math.min(2, queryWords.length) &&
+    (queryWords.length > 0 && (named > 0 || covered === queryWords.length)))
+    .sort((a,b) => b.covered - a.covered || b.named - a.named).slice(0, 4);
   if (!matches.length) return false;
   if (matches.length === 1) {
     showSearchCase(panel, matches[0].entry, query);
@@ -548,7 +550,6 @@ function showSearchCase(panel, entry, query) {
 function generalMusicalAdvice(code) {
   return {
     "exposed-second":"Listen for a note entering against a held note and then jumping away or stopping. If Ornament is Moderate or Ornate, try Plain and click Compose with the same Seed. Paste the full warning to see the exact bar and notes.",
-    "repeated-perfect-interval":"Imagine the bass plays C, then D, while the upper part plays G, then A. Both notes move up together and stay a fifth apart, so the two melodies can sound like one. If the upper melody landed on F instead of A over a D-minor chord, the pair would land a third apart and the parallel would disappear." + PARALLEL_WORKAROUND,
     "crossing-parts":"If you hear the two parts lose their identity, choose a different Layout or Consort if the scoring allows it, then click Compose.",
     "parts-merge":"If the parts should stay distinct there, try another Layout if offered. With a fixed Layout, change Seed and click Compose.",
   }[code];
@@ -569,7 +570,6 @@ function showDiagnostic(kind, error, progress, {runId = run, brief = diagnosticB
 const DIAGNOSTIC_CONTROLS = {
   "tune-required":["tune","Go to Tune"],
   "exposed-second":["piano-tab","Open Piano roll"],
-  "repeated-perfect-interval":["piano-tab","Open Piano roll"],
   "crossing-parts":["piano-tab","Open Piano roll"],
   "parts-merge":["piano-tab","Open Piano roll"],
   "musical-warning":["piano-tab","Open Piano roll"],
