@@ -1,9 +1,13 @@
 """Format committed frame subjects for Composer's Subject tab."""
+from dataclasses import replace
 from functools import lru_cache
+from random import Random
 
 from common.domain_brief import ResolvedBrief
 from composer_subject_import import subject_frame
 from composer_subject_library import entries, flat_entries, library_frames, manifest
+from composition_model.thematic_itinerary_plan import plan_lines
+from driver_resolve import _resolve_scoring
 from composition_model.thematic_itinerary_rules import rules
 from composition_model.thematic_itinerary_subject_scan import scan
 from subject_generator.subject_contour import contour, opening, span
@@ -58,6 +62,20 @@ def reference_choice(model: str, choice: object, name: object = None) -> dict:
         if entry == choice or (isinstance(name, str) and row["stem"].casefold() == name.strip().casefold()):
             return entry
     raise AssertionError("Choose a certified three-line subject from this itinerary's Subject tab.")
+
+
+def checked_reference_choice(point: ResolvedBrief, model: str, choice: object, name: object = None) -> dict:
+    selected = reference_choice(model, choice, name)
+    pinned = replace(point, subject_stem=selected["stem"])
+    scoring, *_ = _resolve_scoring(brief=pinned, humanise_profile=None)
+    try:  # lawcheck: L001 expose a refused plan as actionable feedback in the Subject tab
+        plan_lines(pinned, scoring, Random(pinned.seed))
+    except AssertionError as error:
+        raise ValueError(
+            f"{selected['stem']} cannot fit the counterpoint and walking bass in this brief. "
+            "Choose another subject or clear the pin to let Capriccio choose automatically."
+        ) from error
+    return selected
 
 
 def catalogue_rows(point: ResolvedBrief | None) -> tuple[dict, ...] | list[dict]:
