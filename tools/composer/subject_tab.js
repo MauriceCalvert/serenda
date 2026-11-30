@@ -166,6 +166,10 @@ const subjectBrowser = (() => {
     const layout = node("table", "");
     layout.setAttribute("aria-label", "Subject library");
     const header = layout.createTHead(), titles = header.insertRow(), menus = header.insertRow();
+    const nameHeading = node("th", "Subject name");
+    nameHeading.scope = "col";
+    titles.append(nameHeading);
+    menus.insertCell();
     shownMetre = briefView();
     const matches = (row, skip = -1) => inMetre(row) && filters.every((value, i) =>
       i === skip || value === "" || value === String(row.values[i]));
@@ -225,6 +229,7 @@ const subjectBrowser = (() => {
       row.onkeydown = event => {
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); row.click(); }
       };
+      row.append(node("td", stem));
       for (const value of values) row.append(node("td", value));
     }
     get("[data-library-count]").textContent = visible.length + " of " + rows.filter(inMetre).length + " subjects";
