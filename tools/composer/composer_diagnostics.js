@@ -303,8 +303,9 @@ function searchDiagnostics(query, panel) {
     .map(word => word.length > 4 ? word.replace(/(?:ing|s)$/, "") : word));
   const ignore = words("a an the to of on for at my it is are was how why what can i do composer");
   const queryWords = [...words(query)].filter(word => !ignore.has(word));
-  const normalize = value => value.toLowerCase().trim().replace(/[_\s-]+/g, " ");
+  const normalize = value => (value.toLowerCase().match(/[a-z0-9]+/g) || []).join(" ");
   const exact = normalize(query);
+  if (!exact) return false;
   if (exact === "parallel perfect") {
     const code = "repeated-perfect-interval";
     renderDiagnostic(panel, {code, title:"Repeated fifths or octaves", next:generalMusicalAdvice(code) +
@@ -316,6 +317,8 @@ function searchDiagnostics(query, panel) {
     ...MUSICAL_REMEDIES.map(([kinds,title,next]) => ({code:"musical-" + kinds[0],title,keys:kinds.join(" "),next,aliases:kinds})),
     ...TRACE_MESSAGES.map(([prefix,title,next]) => ({code:"trace-message",title,keys:prefix,next,aliases:[prefix]})),
   ];
+  entries.push(...(typeof COMPOSER_GUIDE === "undefined" ? [] : COMPOSER_GUIDE).map(
+    ([title, key, next, guide, body]) => ({code:"music-guide", title, keys:key, next, guide, body, aliases:[title,key]})));
   const aliases = {
     "exposed-second":["exposed_second","exposed_second_over_sustain"],
     "repeated-perfect-interval":["parallel_perfect","metric_parallels","beat_octaves"],
@@ -330,10 +333,16 @@ function searchDiagnostics(query, panel) {
   }
   const matches = entries.map(entry => {
     const index = words(entry.title + " " + entry.keys);
-    return {entry, score:queryWords.filter(word => index.has(word)).length};
-  }).filter(({score}) => score > 0 && score >= Math.ceil(queryWords.length / 3))
+    const body = words(entry.body || "");
+    return {entry, score:queryWords.reduce((total, word) => total +
+      (index.has(word) ? 3 : Number(body.has(word))), 0)};
+  }).filter(({score}) => score > 0)
     .sort((a,b) => b.score - a.score).slice(0, 4);
   if (!matches.length) return false;
+  if (matches.length === 1) {
+    showSearchCase(panel, matches[0].entry, query);
+    return true;
+  }
   const list = document.createElement("ul"), heading = document.createElement("p");
   heading.textContent = "Related problems. Choose the one that fits.";
   for (const {entry} of matches) {
@@ -444,6 +453,14 @@ function renderDiagnostic(panel, entry, context, raw, brief) {
   label.hidden = !context;
   feedback.setAttribute("role", "status");
   card.append(title, next, label);
+  if (entry.guide) {
+    const link = document.createElement("a");
+    link.href = entry.guide;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Read in Music for Dummies";
+    card.append(link);
+  }
   const shortcut = DIAGNOSTIC_CONTROLS[entry.code] ||
     (entry.code.startsWith("musical-") ? ["piano-tab","Open Piano roll"] : null);
   if (shortcut) {
