@@ -106,7 +106,7 @@ def _exhibition(brief: ResolvedBrief, scoring: Scoring, policy: Rules, stops: tu
         if item.score[0] != minimum or (brief.subject_stem and item.pair.source_stem != brief.subject_stem):
             continue
         keyboard = Keyboard(Seating(scoring, policy.register), policy.motif)
-        exhibition = Exhibition(keyboard, item, config, beat_length(brief.metre))
+        exhibition = Exhibition(keyboard, item, config, brief.metre)
         if not stage(exhibition, stops, policy, per_bar, brief.seed):
             tracer.trace_decision(f"Exhibition candidate {item.pair.source_stem}: device seats unavailable")
             continue

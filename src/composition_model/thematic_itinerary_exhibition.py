@@ -5,22 +5,23 @@ from common.constants import SCORE_GRID
 from common.domain_thematic_itinerary import ItineraryLine
 from common.note_event import NoteEvent
 from composition_model.thematic_itinerary_adapter import options
-from composition_model.thematic_itinerary_countermotion import continues, symbols
+from composition_model.thematic_itinerary_countermotion import admits_figure
 from composition_model.thematic_itinerary_harmony import fifth
 from composition_model.thematic_itinerary_rules import Stop
 from composition_model.thematic_itinerary_seating import attacks
 from composition_model.thematic_itinerary_subject_scan import Complex, Device, _prefix
 from composition_model.thematic_itinerary_windows import DisplayWindow
 from composition_model.thematic_itinerary_stages import Keyboard
-from theory.metre import bar_length
+from theory.metre import bar_length, beat_length
 
 
 class Exhibition(Keyboard):
-    def __init__(self, keyboard: Keyboard, material: Complex, policy: dict, beat: Fraction) -> None:
+    def __init__(self, keyboard: Keyboard, material: Complex, policy: dict, metre: tuple[int, int]) -> None:
         super().__init__(keyboard.seat, keyboard.rule)
         self.complex = material
         self.policy = policy
-        self.beat = beat
+        self.beat = beat_length(metre)
+        self.per_bar = bar_length(metre) / self.beat
         self.clock = Fraction(policy["reference_beats"]) / bar_length(material.pair.metre)
         self.triples = tuple(d for d in material.devices if len(d.lines) == 3)
         self.strettos = tuple(d for prefix in ("Mirror stretto @ ", "Direct stretto @ ")
@@ -30,10 +31,6 @@ class Exhibition(Keyboard):
 
     def solo(self, name: str) -> tuple[NoteEvent, ...]:
         return next(d.lines[0] for d in self.complex.devices if d.name == name)
-
-    def on_grid(self, line: ItineraryLine) -> bool:
-        return all((point * self.beat / SCORE_GRID).denominator == 1
-                   for a in attacks(line) for point in (a.start, a.end))
 
     def say(self, role: str, name: str, part: str, start: Fraction, key: str, scale: Fraction,
             *, limit: Fraction | None = None, target: int | None = None, mirror: bool = False,
@@ -58,19 +55,25 @@ class Exhibition(Keyboard):
             start = at
         seats = options(self.seat, role=role, part=part, start=start, line=source, key=key, degree=degree,
                         clock=self.clock, speed=scale, limit=limit, target=target, mirror=mirror)
-        history = sorted((a for a in self.seat.within(start - self.policy.get("continuation_memory", 6), start)
-                          if a.voice == self.seat.parts[part] and a.start < start), key=lambda a: a.start)
-        placed = next((candidate for candidate in seats if self.on_grid(candidate)
-                       and continues(symbols(history), tuple(attacks(candidate)))), None)
+        placed = next((candidate for candidate in seats if self.admits(candidate)), None)
         if placed is None:
             return False
         self.seat.lines.append(placed)
         return True
 
+    def admits(self, line: ItineraryLine) -> bool:
+        figure = tuple(attacks(line))
+        if any((point * self.beat / SCORE_GRID).denominator != 1
+               for a in figure for point in (a.start, a.end)):
+            return False
+        memory = Fraction(self.policy.get("continuation_memory", 6))
+        nearby = self.seat.within(figure[0].start - memory, figure[-1].end + memory)
+        return admits_figure(figure, nearby, self.per_bar)
+
     def _batch(self, placements: tuple[list[ItineraryLine], ...], index: int = 0) -> bool:
         if index == len(placements):
             return True
-        for line in (candidate for candidate in placements[index] if self.on_grid(candidate)):
+        for line in (candidate for candidate in placements[index] if self.admits(candidate)):
             part = next(name for name, voice in self.seat.parts.items() if voice == line.voice)
             variants = self.seat.options(line.role, part, line.start, line.root, line.tones, line.scale, target=line.root)
             if line not in variants:
