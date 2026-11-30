@@ -6,6 +6,8 @@ Sérenda composes Baroque music. You choose a genre and a consort, click compose
 For a different piece in the same style, change the seed. Changing the Affect will adjust the tweaks to correspond to the
 chosen style. Use the tweaks to refine your composition.
 
+[▶ Play Toccata in D minor (organ)](publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.mp4?raw=true)
+
 **TLDR** I want to play with it now.
 
 - It works only on Windows 10+
@@ -24,7 +26,7 @@ It is a one-person research project, built over a long stretch with Claude. The 
 
 29 genres, each a small YAML file in [`data/genres/`](data/genres/): inventions, sinfonias, fugues, canons, duettos, toccatas, partitas, passacaglias, chaconnes, preludes, trio sonatas, sonatas da chiesa, voluntaries and a handful of dances. A piece comes out as a LilyPond score (PDF), MusicXML, MIDI, a readable note list and a trace. An optional render turns it into audio through REAPER.
 
-[`publish/`](publish/) holds the resolved briefs of seventeen pieces I have published. The audio is not in this repository.
+[`publish/`](publish/) holds the resolved briefs of seventeen pieces I have published. The Toccata video above is included. The separate audio files are not in this repository.
 
 ## Try it
 

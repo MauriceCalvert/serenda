@@ -55,6 +55,7 @@ htmlcov/
 /publish/**
 !/publish/**/
 !/publish/**/*.brief
+!/publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.mp4
 
 # Ad-hoc compose/render scratch: --out out/... sweeps and A/B renders drop
 # FLAC/MIDI/trace binaries here (a working-dir convention alongside /output/).
