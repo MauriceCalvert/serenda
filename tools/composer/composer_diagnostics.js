@@ -122,36 +122,36 @@ function progressWithoutTraceback(log) {
 
 const MUSICAL_REMEDIES = [
   [["range"], "A note is outside its instrument's range.",
-    "Read the pitch and playable range in Technical details. In a score editor, move the note into that range if the new pitch still fits the chord and its neighbours. Otherwise choose a nearby chord tone or report the generated passage."],
+    "If you can change instruments, select a Consort whose part can play the pitch shown in Technical details, then click Compose. To keep these instruments, change Seed for a new piece. Use Copy diagnostic if you need this run fixed."],
   [["unwarranted_chromatic"], "An altered note does not fit the chord as written.",
-    "Check the chord and next note named in Technical details. If the alteration is unintended, use the corresponding scale note. If it is a passing note or neighbour, make its stepwise resolution clear."],
+    "Use Copy diagnostic to report the original run, including the chord and note. For a different piece in the same key, change Seed and click Compose."],
   [["chord_not_stated","unrooted_arrival","final_sonority"],
     "The written notes do not clearly state the intended chord.",
-    "Read the expected chord in Technical details. In a score editor, check the bass first. At a structural arrival, give the bass the intended root if the cadence calls for it, then check that the upper part supplies the missing chord tone."],
+    "Listen to the marked arrival with Play if available. If it sounds weak and the warning is in a generated piece you want to keep, use Copy diagnostic. To try a different harmonic plan, change Seed and click Compose."],
   [["cross_relation"],
-    "Two parts use different versions of the same note close together.",
-    "For example, if the bass plays F natural just before the upper part plays F sharp, listen through that handover. If the music has moved to D major, try keeping F sharp in the upper part and replacing the earlier bass F with a note of its own chord. If the change of colour is intentional, keep it. A pasted warning identifies the actual notes and location."],
+    "A natural and an altered version of the same note occur close together in different parts.",
+    "For example, F natural in the bass followed closely by F sharp in the upper part can sound like an abrupt key change. Click Play and listen through the marked bar. If the change of colour works, keep the run. If it jars, change Seed and click Compose. Use Copy diagnostic to report the original run if you need that version fixed."],
   [["parallel_seconds","unprepared_dissonance","unresolved_struck_second","masked_resolution"],
     "A clash between parts is not prepared or resolved clearly.",
-    "Check the notes immediately before and after the marked clash in both parts. Have the moving part enter or leave by step where the harmony allows, and keep the resolution audible. If the other part masks that note, stagger its entry or choose another chord tone."],
+    "If Ornament is set to Moderate or Ornate, try Plain and click Compose with the same Seed. Listen again at the marked place. If it still clashes, change Seed for another piece or use Copy diagnostic to report the original run."],
   [["bar_shape_repeat","monotone_pitch_field","unseated_repeat","dead_repeat","literal_repeat"],
     "The checker found too much repetition in this passage.",
-    "Compare the bars around the marked beat. Keep the recognizable motif, then vary one thing in the later repeat, such as its final interval, rhythm, or register. Check that the new ending still leads into the next bar."],
+    "Listen through the marked phrase if Play is available. If a subject was pinned and you can change it, clear Subject and click Compose to let Sérenda choose one. Otherwise change Seed. Use Copy diagnostic if you need the repeated passage fixed in this run."],
   [["part_collision","part_fusion"],
     "Two parts crowd each other in register or rhythm.",
-    "Listen to each part alone, then together. If they blend into one line, separate their registers with a nearby chord tone or stagger one entry. For a keyboard piece, check that each hand can still play its part."],
+    "Click Play and listen for a part disappearing into the other. If it does, try a different Layout if offered, or a Consort with more distinct instruments if the instrumentation can change. Click Compose again and listen for both parts."],
   [["hand_reach"],
     "The notes assigned to a hand are too far apart.",
-    "Check the notes named in Technical details. In a score editor, move an outer chord tone inward, or reassign it to the other hand if that hand is free. Recheck the full chord and nearby notes."],
+    "If the Consort offers another Layout, choose it and click Compose. If the instrument and layout need to stay, change Seed for another piece. Use Copy diagnostic if you need this run made playable."],
   [["part_never_leads","unmarked_handoff"],
     "The lead is uneven or changes hands without a clear handoff.",
-    "Listen through the marked phrase. If a part should take over, give it a recognizable entry and let the outgoing part finish its phrase or drop back. Check nearby entrances so the exchange is audible."],
+    "Click Play and listen to which part leads the phrase. If you intended two audible leads but hear only one, try another Layout if offered and click Compose. If Layout must stay, change Seed or use Copy diagnostic for the original run."],
   [["ground_mismatch"],
     "The recurring bass no longer matches its ground at this point.",
-    "Compare the marked bar with the first full statement of the ground. Restore the bass pitch and timing shown by that statement, or report the mismatch if Composer generated it."],
+    "Use Copy diagnostic to report the mismatch in this run. If you can use a different variation, change Seed and click Compose. Keep the same tune selection if the piece is based on a chosen tune."],
   [["source_copy","span_boundary"],
     "This passage breaks a structural rule.",
-    "Open Technical details for the named passage and rule. Report the run if you need this exact piece. To generate a fresh passage, clear a pinned Subject if one is set, then change Seed and click Compose."]
+    "Open Technical details for the passage and rule, then use Copy diagnostic if you need this exact run. To generate a fresh passage, clear a pinned Subject if one is set and can change, then change Seed and click Compose."]
 ];
 
 function namedMidi(pitch) {
@@ -176,17 +176,14 @@ function heldSecondEvidence(notes, pitches, bar, beat) {
     ". Start by checking the note immediately after that entrance.";
 }
 
-const PARALLEL_WORKAROUND = " In Composer, a warning alone does not block Play or Publish. Listen first. If you want a different generated piece, change Seed and click Compose. To keep this piece and change a note, open its MusicXML in a score editor.";
+const PARALLEL_WORKAROUND = " If this is the current piece, click Play and listen for the voices blending together. A warning alone does not block Play or Publish. If it sounds fine, keep the run. If it bothers you, change Seed and click Compose for a different piece. To request a fix for this exact run, use Copy diagnostic.";
 
 function parallelRepair(detail, where) {
   const pair = detail.match(/([A-G][#b♯♭]?-?\d+)\s*[/,]\s*([A-G][#b♯♭]?-?\d+)\s*(?:->|→)\s*([A-G][#b♯♭]?-?\d+)\s*[/,]\s*([A-G][#b♯♭]?-?\d+)/);
-  if (!pair) return "At " + where + ", find the two parts named in Technical details. Compare their notes at that spot and just before it. Try changing just one of the later notes to another note of the chord, then listen through both parts." + PARALLEL_WORKAROUND;
+  if (!pair) return "At " + where + ", find the two parts named in Technical details. Compare what the two parts play at that spot and just before it." + PARALLEL_WORKAROUND;
   const [, firstA, firstB, nextA, nextB] = pair;
-  const arrival = [nextA, nextB].sort((a,b) => namedMidi(a) - namedMidi(b));
   return "The two parts move from " + firstA + " with " + firstB + " to " + nextA + " with " + nextB +
-    " at " + where + ". If it sounds like the parts are locked together, keep the lower note " + arrival[0] +
-    " and try a different chord tone in place of the upper " + arrival[1] +
-    ". Play the note before and after the edit to check that the upper melody still makes sense." + PARALLEL_WORKAROUND;
+    " at " + where + ". Staying the same distance apart can make the two lines sound like one." + PARALLEL_WORKAROUND;
 }
 
 function musicalDiagnostic(log, action, notes) {
@@ -198,29 +195,30 @@ function musicalDiagnostic(log, action, notes) {
   const pair = pitches ? " (" + pitches[1] + " against " + pitches[2] + ")" : "";
   const warning = severity === "warning" || /^.*(?:WARNING checker\.|\[warning\])/im.test(fault.input);
   const listen = "Open Piano roll, find " + where + " in the score, and listen through it. ";
-  const newPiece = " In Composer, change Seed and click Compose to generate a different version, or use Copy diagnostic to report this exact spot.";
+  const newPiece = " To try a different version in Sérenda, change Seed and click Compose. Use Copy diagnostic if you need this exact run fixed.";
   if (/^exposed_second(?:_over_sustain)?$/.test(kind)) {
     const held = /held 2nd|over a sustain/i.test(detail);
     const evidence = held ? heldSecondEvidence(notes, pitches, bar, beat) : "";
     return {action, code:"exposed-second",
       title:"Two notes clash at " + where + pair + ".",
       next:listen + (held
-        ? "In a score editor, find the part that strikes while the other part holds. Give the moving part an immediate step up or down to a note that fits the harmony, with no rest in between."
-        : "In a score editor, find the part that leaps both into and out of the clash. Change it so it approaches and leaves by step, or replace the clashing note with one that fits the harmony.") +
-        evidence + (warning ? " If the second sounds intentional to you, you can keep it." : "") + newPiece};
+        ? "One part starts a note while the other holds. The moving part would normally settle on a nearby note without a gap, but here it does not."
+        : "One part leaps both into and away from the clash, so the ear never hears it settle.") +
+        evidence + (warning ? " If the second sounds intentional to you, you can keep it." : "") +
+        " If Ornament is Moderate or Ornate, try Plain and click Compose with the same Seed first." + newPiece};
   }
   if (/^(?:parallel_perfect|metric_parallels|beat_octaves)$/.test(kind)) return {action, code:"repeated-perfect-interval",
     title:"Two parts repeat a fifth, octave, or unison around " + where + ".",
     next:parallelRepair(detail, where)};
   if (kind === "voice_crossing" || kind === "crossing") return {action, code:"crossing-parts",
     title:"The upper and lower parts change register order at " + where + ".",
-    next:listen + " If the crossing obscures the parts, move one note to a nearby chord tone that keeps the upper part above the lower part and stays within the instrument's range." + newPiece};
+    next:listen + " If the crossing obscures the parts, select a different Layout or Consort if your scoring allows it, then click Compose." + newPiece};
   if (kind === "voice_unison") return {action, code:"parts-merge",
     title:"Two parts sound the same note at " + where + ".",
-    next:listen + " If the parts should remain distinct there, move one to a nearby chord tone and check that it still connects smoothly to the adjacent notes." + newPiece};
-  for (const [kinds, title, edit] of MUSICAL_REMEDIES) {
+    next:listen + " If the parts should stay distinct there, try a different Layout if offered. With a fixed Layout, change Seed and click Compose." + newPiece};
+  for (const [kinds, title, next] of MUSICAL_REMEDIES) {
     if (kinds.includes(kind)) return {action, code:"musical-" + kind, title:title + " See " + where + ".",
-      next:listen + edit + newPiece};
+      next};
   }
   if (warning || severity === "error") return {action, code:"musical-warning",
     title:"The checker flagged a possible musical problem at " + where + (voice ? " in the " + voice + " part." : "."),
@@ -364,10 +362,10 @@ function showSearchCase(panel, entry, query) {
 
 function generalMusicalAdvice(code) {
   return {
-    "exposed-second":"Find the note that begins while the other part still holds. Give the moving part an immediate step to a note that fits the harmony. Paste the checker warning to get the exact bar and notes.",
-    "repeated-perfect-interval":"Imagine the bass plays C, then D, while the upper part plays G, then A. Both notes move up together and stay a fifth apart, so the two melodies can sound like one. If the second chord is D minor, keep the bass D and try F in place of A. D and F form a third, which breaks the parallel. Listen through the next note to check that the edit still fits." + PARALLEL_WORKAROUND,
-    "crossing-parts":"If the crossing makes the parts hard to hear separately, move one note to a nearby chord tone that restores their order and stays in range.",
-    "parts-merge":"If the parts should stay distinct, move one to a nearby chord tone and check how it connects to the notes on either side.",
+    "exposed-second":"Listen for a note entering against a held note and then jumping away or stopping. If Ornament is Moderate or Ornate, try Plain and click Compose with the same Seed. Paste the full warning to see the exact bar and notes.",
+    "repeated-perfect-interval":"Imagine the bass plays C, then D, while the upper part plays G, then A. Both notes move up together and stay a fifth apart, so the two melodies can sound like one. If the upper melody landed on F instead of A over a D-minor chord, the pair would land a third apart and the parallel would disappear." + PARALLEL_WORKAROUND,
+    "crossing-parts":"If you hear the two parts lose their identity, choose a different Layout or Consort if the scoring allows it, then click Compose.",
+    "parts-merge":"If the parts should stay distinct there, try another Layout if offered. With a fixed Layout, change Seed and click Compose.",
   }[code];
 }
 
