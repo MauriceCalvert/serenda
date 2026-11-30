@@ -3,24 +3,15 @@
 # Sérenda
 
 Sérenda composes Baroque music. You choose a genre and a consort, click compose and then play to listen to it.
+
 For a different piece in the same style, change the seed. Changing the Affect will adjust the tweaks to correspond to the
 chosen style. Use the tweaks to refine your composition.
 
-[▶ Play Toccata in D minor (organ)](publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.mp4?raw=true)
+[▶ Listen to a sample, Toccata in D minor (organ)](publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.mp4?raw=true)
 
-**TLDR** I want to play with it now.
+**TLDR** I want to play with it now. OK: It works only on Windows 10+. Download the repo, unzip to a folder. Double-click [`setup.cmd`](setup.cmd).
 
-- It works only on Windows 10+
-- Download the repo, unzip to a folder
-- Double-click [`setup.cmd`](setup.cmd).
 
-```yaml
-genre: duetto
-home_key: Gm
-seed: 4513
-```
-
-It is a one-person research project, built over a long stretch with Claude. The code, the rules and the working notes are all here, so you can see how the music is made and why each choice was taken.
 
 ## What it composes
 

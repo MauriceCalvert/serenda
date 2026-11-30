@@ -1,0 +1,116 @@
+=== intrada / Freude / F / 100 bpm ===
+L1 SeedForm: bars=27 close=0 journey=F jitter=on
+L2x phrase exchange [intrada] F: plan 3, 3 strains, call call_struck, 2 departure(s)
+L2x   bars 1-2 strain 1 call_struck in F: roots [1, 1, 4, 1], carriers upper/upper/upper/upper
+L2x   bars 3-4 strain 1 reply in Gm: roots [4, 1, 2, 5], carriers middle/lower/middle/upper  <- key_shift
+L2x   bars 5-8 strain 1 exchange in F: roots [1, 5, 1, 4, 1, 5, 2, 5], carriers upper/middle/lower/upper/middle/lower/upper/upper
+L2x   bars 9-10 strain 1 cadence in F: roots [2, 5, 1, 1], carriers upper/upper/upper/-
+L2x   bars 11-12 strain 2 echo_swap in F: roots [6, 2, 5, 1], carriers middle/foundation/middle/foundation
+L2x   bars 13-15 strain 2 reply_long in F: roots [6, 2, 4, 1, 2, 5], carriers middle/lower/middle/lower/middle/upper  <- extension
+L2x   bars 16-17 strain 2 cadence in C: roots [6, 5, 1, 1], carriers upper/upper/upper/-
+L2x   bars 18-19 strain 3 call_struck in F: roots [1, 1, 4, 1], carriers upper/upper/upper/upper
+L2x   bars 20-23 strain 3 run in F: roots [1, 5, 6, 3, 4, 1, 2, 5], carriers upper/foundation/upper/foundation/upper/foundation/upper/upper
+L2x   bars 24-25 strain 3 approach in F: roots [1, 6, 5, 1], carriers upper/upper/upper/upper
+L2x   bars 26-27 strain 3 cadence in F: roots [2, 5, 1, 1], carriers upper/upper/upper/-
+L2x departure key_shift (subtle): the reply moves to Gm, bars 3-4
+L2x departure extension (subtle): a three-bar reply, bars 13-15
+L1 KeyJourney: F@1 Gm@3 F@5 C@16 F@18
+L2h Harmony bar 1 F I T
+L2h Harmony bar 1+1/2 F I T
+L2h Harmony bar 2 F IV PD
+L2h Harmony bar 2+1/2 F I T
+L2h Harmony bar 3 Gm iv PD
+L2h Harmony bar 3+1/2 Gm i T
+L2h Harmony bar 4 Gm ii PD
+L2h Harmony bar 4+1/2 Gm V D
+L2h Harmony bar 5 F I T
+L2h Harmony bar 5+1/2 F V D
+L2h Harmony bar 6 F I T
+L2h Harmony bar 6+1/2 F IV PD
+L2h Harmony bar 7 F I T
+L2h Harmony bar 7+1/2 F V D
+L2h Harmony bar 8 F ii PD
+L2h Harmony bar 8+1/2 F V D
+L2h Harmony bar 9 F ii PD
+L2h Harmony bar 9+1/2 F V D
+L2h Harmony bar 10 F I T
+L2h Harmony bar 10+1/2 F I T
+L2h Harmony bar 11 F vi T
+L2h Harmony bar 11+1/2 F ii PD
+L2h Harmony bar 12 F V D
+L2h Harmony bar 12+1/2 F I T
+L2h Harmony bar 13 F vi T
+L2h Harmony bar 13+1/2 F ii PD
+L2h Harmony bar 14 F IV PD
+L2h Harmony bar 14+1/2 F I T
+L2h Harmony bar 15 F ii PD
+L2h Harmony bar 15+1/2 F V D
+L2h Harmony bar 16 C vi T
+L2h Harmony bar 16+1/2 C V D
+L2h Harmony bar 17 C I T
+L2h Harmony bar 17+1/2 C I T
+L2h Harmony bar 18 F I T
+L2h Harmony bar 18+1/2 F I T
+L2h Harmony bar 19 F IV PD
+L2h Harmony bar 19+1/2 F I T
+L2h Harmony bar 20 F I T
+L2h Harmony bar 20+1/2 F V D
+L2h Harmony bar 21 F vi T
+L2h Harmony bar 21+1/2 F iii T
+L2h Harmony bar 22 F IV PD
+L2h Harmony bar 22+1/2 F I T
+L2h Harmony bar 23 F ii PD
+L2h Harmony bar 23+1/2 F V D
+L2h Harmony bar 24 F I T
+L2h Harmony bar 24+1/2 F vi T
+L2h Harmony bar 25 F V D
+L2h Harmony bar 25+1/2 F I T
+L2h Harmony bar 26 F ii PD
+L2h Harmony bar 26+1/2 F V D
+L2h Harmony bar 27 F I T
+L2h Harmony bar 27+1/2 F I T
+L1 Plan: 27 bars (27 body + 0 close) | 0 entries | 0 episodes | 0 cadences | 4/4 | tempo=100
+L2v chordal bars 1-2 in F (call_struck): 26 notes, suspensions none
+L2v chordal bars 3-4 in Gm (reply): 17 notes, suspensions none
+L2v chordal bars 5-8 in F (exchange): 44 notes, suspensions none
+L2v chordal bars 9-10 in F (cadence): 16 notes, suspensions none
+L2v chordal bars 11-12 in F (echo_swap): 22 notes, suspensions none
+L2v chordal bars 13-15 in F (reply_long): 28 notes, suspensions none
+L2v chordal bars 16-17 in C (cadence): 16 notes, suspensions none
+L2v chordal bars 18-19 in F (call_struck): 23 notes, suspensions none
+L2v chordal bars 20-23 in F (run): 47 notes, suspensions none
+L2v chordal bars 24-25 in F (approach): 19 notes, suspensions none
+L2v chordal bars 26-27 in F (cadence): 16 notes, suspensions none
+L3 Total: 274 notes
+Optional ornaments: ornate, 12 placed
+Optional ornament: short upper appoggiatura, part 2, onset 1/4
+Optional ornament: long upper appoggiatura, part 2, onset 3/2
+Optional ornament: long upper appoggiatura, part 1, onset 9/4
+Optional ornament: short upper appoggiatura, part 1, onset 13/4
+Optional ornament: short upper appoggiatura, part 2, onset 55/8
+Optional ornament: short upper appoggiatura, part 2, onset 71/8
+Optional ornament: short upper appoggiatura, part 1, onset 81/8
+Optional ornament: long upper appoggiatura, part 1, onset 49/4
+Optional ornament: short upper appoggiatura, part 2, onset 27/2
+Optional ornament: short upper appoggiatura, part 2, onset 127/8
+Optional ornament: long upper appoggiatura, part 2, onset 17
+Optional ornament: short upper appoggiatura, part 2, onset 207/8
+Devices: 0 placed
+Faults: 0 error(s), 5 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 4: [warning] chord_not_stated -- every voice: the ii of G minor plans C D# A, but D# never sounds in bar 4 beats 1-2 -- the planned chord is not the chord heard
+  bar 8: [warning] parallel_perfect -- voice 2 and voice 3: beat_octaves: beat octaves (similar): C5/C4 -> D5/D4 / parallel_perfect: parallel octaves/unisons: C5/C4 -> D5/D4
+  bar 10: [warning] beat_octaves -- voice 3 and voice 4: beat octaves (similar): C4/C3 -> F4/F3
+  bar 21: [warning] parallel_perfect -- voice 1 and voice 4: beat_octaves: beat octaves (similar): E6/E3 -> D6/D3 / parallel_perfect: parallel octaves/unisons: E6/E3 -> D6/D3
+  bar 25: [warning] metric_parallels -- voice 1 and voice 4: fifths on consecutive beats (similar): A5/D3 -> G5/C3
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.6824
+  mean_interval_st: 2.2361
+  harmonic_quality: 0.7522
+  key_correlation: 0.9635
+  tension_dtw: 5.1844
+  smoothness_v0: 0.8500
+  smoothness_v1: 0.7818
+  smoothness_v2: 0.7593
+  smoothness_v3: 0.3750
+Breath report (report, never gating): q=100; 31 stretches; longest 4.8 s = 2.0 bars = 8.0 crotchets, b21.1-b23.1; past 30 s: none; planned breaths 0, missed none

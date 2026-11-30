@@ -1,0 +1,188 @@
+# Serenda device-schedule trace -- one indented tree; top-to-bottom == bar-to-bar.
+# LEGEND
+#   D.*  device (multi-bar sequencer)   V.*  figure (intra-bar gesture)   R.*  rule (constraint)
+#   scope: global = every note · {phase:X} = within a phase · {device:X} = within a device
+#   led  = which voice carries the running figure (soprano = high, bass = low; a swap hands it over)
+#   develop: state = cell rotates in place · descend/ascend = rosalia, restates a step lower/higher
+#   T / PD / D = tonic / pre-dominant / dominant function   ·   PAC = perfect authentic cadence
+#   v0 / v1 = upper / lower voice   ·   st = semitones   ·   b = bar   ·   d^ = scale degree pedal
+PIECE  motion_preludes  A minor  4/4  tempo=59  bars=20  seed=4531
+├─ GRAMMAR  motion_preludes.yaml (20 pieces)  + base_recipes.yaml
+├─ WALK     R=0.90  lambda=1  ->  D.trade · D.sequence.down · D.close
+├─ KEY      Am@1   (continuous_flow: one final PAC, no interior cadence)
+├─ FIGURE   alternation 16th cell (2, -2, 2, -3, 5, -5, 5, -6, 5, -5, 5, -7, 6, -6, 6)
+├─ BREAK    from BWV 868: swell@b16 x4 (co-run b1-5: v1, BWV 868's C F C F C, falling)  migration@b6 x4
+├─ TEXTURE  runner_companions_2v  8 owner turns
+│  ├─ turn b1-5  runner v0 (swell) co v1 | v1 corun principal
+│  ├─ turn b6-9  runner v1 (migration) mark echo | v0 peer principal
+│  ├─ turn b10-10  runner v0 (swap_turn) | v1 peer principal
+│  ├─ turn b11-11  runner v1 (swap_turn) | v0 peer principal
+│  ├─ turn b12-13  runner v0 (swap_turn) mark echo | v1 peer principal
+│  ├─ turn b14-14  runner v1 (swap_turn) mark echo | v0 peer principal
+│  ├─ turn b15-15  runner v0 (swap_turn) mark echo | v1 peer principal
+│  └─ turn b16-18  runner v0 (develop) | v1 suspension principal
+├─ L2br Breath plan: q=59 felt beat 1/4 (1.02 s); after 30 s of motion the first suitable phrase end breathes, a comma landing within 10 s after it preferred | b5 18.3 s kinds block_key+phrase+turn chord i in Am: thinning -- before 30 s (18.3 s of motion) | b9 kinds turn chord vii in C: unsuitable -- unstable chord (diminished): no perfect fifth | b10 38.6 s kinds turn chord I in C: plain -- breathes | b11 42.7 s kinds turn chord iii in C: plain -- before 30 s (2.0 s of motion) | b13 50.8 s kinds turn chord V in C: plain -- before 30 s (10.2 s of motion) | b14 54.9 s kinds turn chord iii in C: plain -- before 30 s (14.2 s of motion) | b15 59.0 s kinds block_key+phrase chord I in C: comma -- before 30 s (18.3 s of motion) | stretches past 30 s: 0.0-38.6 s (+8.6 s); 40.7-73.2 s (+2.5 s)
+├─ CLOCK    half_bar  11 of 18 spun bars change chord at the half (a bar falling a fifth into the next holds its chord; the second chord never repeats the bar before's, and at a key seam it is a pivot)
+├─ b1-5   D.trade   carrier-swap: the figure hands between the voices
+│  ├─ rules    R.metricConsonance{global}  R.roleBraid{global}  R.noParallels{global}
+│  ├─ op       cell (2, -2, 2, -3, 5, -5, 5, -6, 5, -5, 5, -7, 6, -6, 6)  swap S x5  develop state x2, ascend x3
+│  ├─ accomp   spun_corun
+│  ├─ b1  F.subject  soprano-led  Am:A T  -> spun_corun
+│  ├─ b2  F.subject  soprano-led  Am:D PD | B PD  -> spun_corun
+│  ├─ b3  F.subject  soprano-led  Am:E D  -> spun_corun
+│  ├─ b4  F.subject  soprano-led  Am:B PD | E D  -> spun_corun
+│  ├─ b5  F.subject  soprano-led  Am:A T  -> spun_corun
+│  ├─ realise  spun_corun /b1-2  24 v0 / 32 v1
+│  │  ├─ plan b1 w0 third+0 s1 30
+│  │  ├─ corun b1 w0 v1 C line solved seat A3
+│  │  ├─ plan b2 w0 third+0 s1 26
+│  │  ├─ corun b2 w0 v1 F line solved seat D3
+│  │  ├─ plan b2 w1 tail+0
+│  │  └─ corun b2 w1 v1 F line solved seat B2
+│  └─ realise  spun_corun /b3-5  32 v0 / 48 v1
+│     ├─ plan b3 w0 third+0 s1 27
+│     ├─ corun b3 w0 v1 C line solved seat E3
+│     ├─ plan b4 w0 third+0 s1 31
+│     ├─ corun b4 w0 v1 F line solved seat B2
+│     ├─ plan b4 w1 tail+0
+│     ├─ corun b4 w1 v1 F line solved seat B3
+│     ├─ plan b5 w0 third+0 s1 30
+│     └─ corun b5 w0 v1 C line solved seat A2
+├─ b6-15   D.trade   carrier-swap: the figure hands between the voices
+│  ├─ rules    R.metricConsonance{global}  R.roleBraid{global}  R.noParallels{global}
+│  ├─ op       cell (2, -2, 2, -3, 5, -5, 5, -6, 5, -5, 5, -7, 6, -6, 6)  swap B x4, S x1, B x1, S x2, B x1, S x1  develop state x2, descend x4, state x1, ascend x3
+│  ├─ accomp   moving peer counter-line (solved per span: chord-tone skeleton and fill, contrary)
+│  ├─ b6  F.subject  bass-led  C:B D | C T  -> spun_dialogue
+│  ├─ b7  F.subject  bass-led  C:G D | D PD  -> spun_dialogue
+│  ├─ b8  F.subject  bass-led  C:E T | A T  -> spun_dialogue
+│  ├─ b9  F.subject  bass-led  C:B D  -> spun_dialogue
+│  ├─ b10  F.subject  soprano-led  C:E T | C T  -> spun_dialogue   (hands to soprano)
+│  ├─ L2br Breath b10: plain at beat 3 (felt beat 3) of 4/4, 38.64 s, after 38.6 s of motion; kinds turn; chord I in C; approach from b10 beat 1, span 1/2 (2.03 s), release 1/8 (0.51 s); lands C (lower) and E (upper)
+│  ├─ b11  F.subject  bass-led  C:F PD | E T  -> spun_dialogue   (hands to bass)
+│  ├─ b12  F.subject  soprano-led  C:C T | B D  -> spun_dialogue   (hands to soprano)
+│  ├─ b13  F.subject  soprano-led  C:E T | G D  -> spun_dialogue
+│  ├─ b14  F.subject  bass-led  C:F PD | E T  -> spun_dialogue   (hands to bass)
+│  ├─ b15  F.subject  soprano-led  C:G D | C T  -> spun_dialogue   (hands to soprano)
+│  ├─ realise  spun_dialogue /b6-7  23 v0 / 32 v1
+│  │  ├─ plan b6 w0 root+0 s1 20
+│  │  ├─ plan b6 w1 tail+0
+│  │  ├─ plan b7 w0 root+0 s1 25
+│  │  └─ plan b7 w1 tail+0
+│  ├─ realise  spun_dialogue /b8-9  18 v0 / 32 v1
+│  │  ├─ plan b8 w0 root+0 s1 23
+│  │  ├─ plan b8 w1 tail+0
+│  │  └─ plan b9 w0 root+0 s1 20
+│  ├─ realise  spun_dialogue /b10-10  5 v0 / 5 v1
+│  │  ├─ plan b10 w0 tail+0 breath:approach rhythm:slowed open:third carrier:runner
+│  │  ├─ line b10 w0 v1 breath:carry
+│  │  └─ plan b10 w1 tail+0 breath:land plain on:third
+│  ├─ realise  spun_dialogue /b11-11  10 v0 / 16 v1
+│  │  ├─ plan b11 w0 root+0 s1 24
+│  │  └─ plan b11 w1 tail+0
+│  ├─ realise  spun_dialogue /b12-12  16 v0 / 10 v1
+│  │  ├─ plan b12 w0 third+0 s1 30
+│  │  └─ plan b12 w1 tail+0
+│  ├─ realise  spun_dialogue /b13-13  16 v0 / 9 v1
+│  │  ├─ plan b13 w0 third+0 s1 32
+│  │  └─ plan b13 w1 tail+0
+│  ├─ realise  spun_dialogue /b14-14  12 v0 / 16 v1
+│  │  ├─ plan b14 w0 root+0 s1 24
+│  │  └─ plan b14 w1 tail+0
+│  └─ realise  spun_dialogue /b15-15  16 v0 / 10 v1
+│     ├─ plan b15 w0 third+0 s1 34
+│     └─ plan b15 w1 tail+0
+├─ b16-18   D.sequence.down   spin the cell down the fifths
+│  ├─ rules    R.metricConsonance{global}  R.roleBraid{global}  R.noParallels{global}
+│  ├─ op       cell (2, -2, 2, -3, 5, -5, 5, -6, 5, -5, 5, -7, 6, -6, 6)  develop=descend x3 (rosalia)
+│  ├─ accomp   spun_suspension
+│  ├─ b16  F.subject*2  soprano-led  Am:A T  -> spun_suspension
+│  ├─ b17  F.subject*2  soprano-led  Am:B D  -> spun_suspension
+│  ├─ b18  F.subject*2  soprano-led  Am:E D  -> spun_suspension
+│  └─ realise  spun_suspension  24 v0 / 6 v1
+│     ├─ plan b16 w0 third+0 s1 30
+│     ├─ plan b17 w0 third+0 s1 31
+│     └─ plan b18 w0 third+0 s1 34
+└─ b19-20   D.close   final PAC (home Am)
+   ├─ rules    R.picardy{phase:close}  (minor only -- active)
+   ├─ tells    (none)
+   └─ realise  cadence  bars 19-20
+FAULTS  0 error · 2 warning
+  bar 14 beat 2.5: [warning] metric_parallels -- soprano and bass: fifths on consecutive subdivisions (similar): C6/F3 -> B5/E3
+  bar 15 beat 4.75: [warning] parallel_seconds -- soprano and bass: E4/D3 -> D5/E3: two voices move together a second (or seventh) apart into another
+SCORES  hard_fault_count=0.000  smoothness=0.352  mean_interval_st=5.167  harmonic_quality=0.702  key_correlation=0.662  tension_dtw=2.338  smoothness_v0=0.311  smoothness_v1=0.390
+Breath report (report, never gating): q=59; 5 stretches; longest 38.6 s = 9.5 bars = 38.0 crotchets, b1.1-b10.3; past 30 s: b1.1-b10.3 38.6 s (+8.6 s); planned breaths 1, missed none
+Foreground cell (2, -2, 2, -3, 5, -5, 5, -6, 5, -5, 5, -7, 6, -6, 6): 5 base-rhythm statements in 5 of 15 planned bars, across parts; bars [2, 4, 7, 8, 9]
+Foreground cell (2, -2, 2, -3, 5, -5, 5, -6, 5, -5, 5, -7, 6, -6, 6): 0 base-rhythm statements in 0 of 3 planned bars, across parts; bars []
+REGISTER (S1, dark)
+R1 Register frame [script]: home v0=69.2+/-2 v1=54.0+/-2 | apex v0=84 v1=68 @bars 1-20 | shape {0: 'mid_crest', 1: 'mid_crest'} | gather {0: 71, 1: 56} | events 15 | final refusals 0
+R2 Register bar 1: v0=TACET v1=(57,50,62)
+R2 Register bar 2: v0=TACET v1=(50,43,57)
+R2 Register bar 3: v0=TACET v1=(52,45,59)
+R2 Register bar 4: v0=TACET v1=(47,40,54)
+R2 Register bar 5: v0=TACET v1=(45,38,52)
+R2 Register bar 6: v0=(71,68,74) v1=TACET
+R2 Register bar 7: v0=(79,76,82) v1=TACET
+R2 Register bar 8: v0=(76,73,79) v1=TACET
+R2 Register bar 9: v0=(71,68,74) v1=TACET
+R2 Register bar 10: v0=TACET v1=(52,49,55)
+R2 Register bar 11: v0=(77,74,80) v1=TACET
+R2 Register bar 12: v0=TACET v1=(48,45,51)
+R2 Register bar 13: v0=TACET v1=(52,49,55)
+R2 Register bar 14: v0=(77,74,80) v1=TACET
+R2 Register bar 15: v0=TACET v1=(43,40,46)
+R2 Register bar 16: v0=TACET v1=(45,42,48)
+R2 Register bar 17: v0=TACET v1=(47,44,50)
+R2 Register bar 18: v0=TACET v1=(52,49,55)
+R2 Register bar 19: v0=TACET v1=TACET
+R2 Register bar 20: v0=TACET v1=TACET
+R3 Realized bar 1 v0: median 74
+R3 Realized bar 1 v1: median 60 delta +3
+R3 Realized bar 2 v0: median 66
+R3 Realized bar 2 w0 v1: median 45 delta -5
+R3 Realized bar 2 w1 v1: median 47 delta +0
+R3 Realized bar 3 v0: median 70
+R3 Realized bar 3 v1: median 48 delta -4
+R3 Realized bar 4 v0: median 76
+R3 Realized bar 4 w0 v1: median 50 delta +3
+R3 Realized bar 4 w1 v1: median 49 delta -3
+R3 Realized bar 5 v0: median 74
+R3 Realized bar 5 v1: median 50 delta +5
+R3 Realized bar 6 w0 v0: median 64 delta -7
+R3 Realized bar 6 w1 v0: median 65 delta +5
+R3 Realized bar 6 v1: median 48
+R3 Realized bar 7 w0 v0: median 73 delta -6
+R3 Realized bar 7 w1 v0: median 75 delta +1
+R3 Realized bar 7 v1: median 56
+R3 Realized bar 8 w0 v0: median 68 delta -8
+R3 Realized bar 8 w1 v0: median 69 delta +0
+R3 Realized bar 8 v1: median 54
+R3 Realized bar 9 v0: median 76 delta +5
+R3 Realized bar 9 v1: median 50
+R3 Realized bar 10 v0: median 67
+R3 Realized bar 10 w0 v1: median 45 delta -7
+R3 Realized bar 10 w1 v1: median 48 delta +0
+R3 Realized bar 11 w0 v0: median 71 delta -6
+R3 Realized bar 11 w1 v0: median 79 delta +3
+R3 Realized bar 11 v1: median 53
+R3 Realized bar 12 v0: median 65
+R3 Realized bar 12 w0 v1: median 52 delta +4
+R3 Realized bar 12 w1 v1: median 50 delta +3
+R3 Realized bar 13 v0: median 71
+R3 Realized bar 13 w0 v1: median 47 delta -5
+R3 Realized bar 13 w1 v1: median 50 delta -5
+R3 Realized bar 14 w0 v0: median 81 delta +4
+R3 Realized bar 14 w1 v0: median 76 delta +0
+R3 Realized bar 14 v1: median 53
+R3 Realized bar 15 v0: median 74
+R3 Realized bar 15 w0 v1: median 38 delta -5
+R3 Realized bar 15 w1 v1: median 48 delta +0
+R3 Realized bar 16 v0: median 74
+R3 Realized bar 16 v1: median 48 delta +3
+R3 Realized bar 17 v0: median 78
+R3 Realized bar 17 v1: median 47 delta +0
+R3 Realized bar 18 v0: median 83
+R3 Realized bar 18 v1: median 52 delta +0
+R3 Realized bar 19 v0: median 85
+R3 Realized bar 19 v1: median 68
+R3 Realized bar 20 v0: median 82
+R3 Realized bar 20 v1: median 60

@@ -1,0 +1,53 @@
+=== violin_prelude / Freude / A / 93 bpm ===
+L1 Frame draw: violin_prelude seed 4859 major, 3/4, timing late, head 1; head 1 | statement 3 | home 5 | M1 3 | M2 5 | approach 3 | summit 1 | arrival 5 | return 1 | final 1; 28 bars; lengths statement 3, approach 3, pin 5, arrival 5
+L1 Frame placed: violin_prelude seed 4859 in A, T A3 D E4 apex C#6; candidate #1 (0 skipped on an empty bar)
+L1 Frame keys: I A bars 1-4 | I A bars 5-9 | V E bars 10-17 | I A bars 18-28
+L1 Frame pedals: I bars 2-4 | V bars 18-21 block apex | I bars 22-26
+L1 Frame passages: statement bars 2-4 fall over A3 | home bars 5-9 pin open A4, walker below E4 D4 C#4 B3 A3 | M1 bars 10-12 fall over a free bass | M2 bars 13-17 pin open E5, walker below B4 A4 G#4 F#4 E4 | approach bars 18-20 fall over E4 | arrival bars 22-26 fall over A3
+L1 Frame figures: statement fall bass-upper-top-upper top-upper-inner-upper top-upper-inner-upper | home open walker-pin-walker-other walker-pin-walker-other walker-pin-walker-other | home stopped walker-other-walker-pin other-walker-other-pin walker-other-walker-pin | M1 fall bass-top-upper-inner top-inner-upper-inner top-inner-upper-inner | M2 open walker-pin-other-walker other-pin-other-walker other-pin-walker-other | M2 stopped walker-pin-walker-pin walker-pin-walker-pin walker-pin-other-pin | approach fall bass-upper-inner-top inner-upper-inner-upper inner-upper-inner-upper | arrival fall bass-top-inner-upper top-upper-top-upper top-inner-top-inner
+L1 SeedForm: bars=28 close=0 journey=A-A-E-A jitter=on
+L1 Spans: 1 A head | 2-4 A statement | 5-9 A home | 10-12 E M1 | 13-17 E M2 | 18-20 A approach | 21 A summit | 22-26 A arrival | 27 A return | 28 A final
+L1 Surface: 2 A3-C#4-F#4-A4 | 3 A3-B3-E4-G#4 | 4 A3-C#4-E4-A4 | 5 C#5 | 6 D5 | 7 C#5 | 8 B4 | 9 C#5 | 10 B4-D#5-F#5-B5 | 11 B4-E5-G#5-B5 | 12 B4-E5-G#5-B5 | 13 G#5 | 14 A5 | 15 G#5 | 16 A5 | 17 G#5 | 18 E4-G#4-B4-E5 | 19 E4-A4-C#5-E5 | 20 E4-A4-D5-F#5 | 22 A3-C#4-E4-A4 | 23 A3-B3-E4-G#4 | 24 A3-C#4-E4-A4 | 25 A3-D4-F#4-A4 | 26 A3-C#4-E4-G#4
+L1 KeyJourney: A@1 A@5 E@10 A@18
+L2h Harmony bar 1 A I T
+L2h Harmony bar 2 A vi T
+L2h Harmony bar 3 A V D
+L2h Harmony bar 4 A I T
+L2h Harmony bar 5 A I T
+L2h Harmony bar 6 A ii PD
+L2h Harmony bar 7 A I T
+L2h Harmony bar 8 A V D
+L2h Harmony bar 9 A I T
+L2h Harmony bar 10 E V D
+L2h Harmony bar 11 E I T
+L2h Harmony bar 12 E I T
+L2h Harmony bar 13 E I T
+L2h Harmony bar 14 E ii PD
+L2h Harmony bar 15 E I T
+L2h Harmony bar 16 E ii PD
+L2h Harmony bar 17 E I T
+L2h Harmony bar 18 A V D
+L2h Harmony bar 19 A I T
+L2h Harmony bar 20 A IV PD
+L2h Harmony bar 21 A V D
+L2h Harmony bar 22 A I T
+L2h Harmony bar 23 A V D
+L2h Harmony bar 24 A I T
+L2h Harmony bar 25 A IV PD
+L2h Harmony bar 26 A iii T
+L2h Harmony bar 27 A I T
+L2h Harmony bar 28 A I T
+L1 Plan: 28 bars (28 body + 0 close) | 0 entries | 0 episodes | 0 cadences | 3/4 | tempo=93
+L3 Total: 331 notes
+Optional ornaments: ornate, 0 placed
+Devices: 0 placed
+Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.0939
+  mean_interval_st: 6.7576
+  harmonic_quality: 1.0000
+  key_correlation: 0.9113
+  tension_dtw: 6.9628
+  smoothness_v0: 0.0939
+Breath report (report, never gating): q=93; 1 stretches; longest 53.2 s = 27.5 bars = 82.5 crotchets, b1.1-b28.2.5; past 30 s: b1.1-b28.2.5 53.2 s (+23.2 s); planned breaths 0, missed none
