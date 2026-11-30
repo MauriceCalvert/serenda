@@ -130,7 +130,7 @@ const MUSICAL_REMEDIES = [
     "Read the expected chord in Technical details. In a score editor, check the bass first. At a structural arrival, give the bass the intended root if the cadence calls for it, then check that the upper part supplies the missing chord tone."],
   [["cross_relation"],
     "Two parts use different versions of the same note close together.",
-    "Find the natural and altered forms named in Technical details. Keep the spelling and pitch that fit each chord. If the clash is unintended, move one version into the same part as the other or replace it with a chord tone."],
+    "For example, if the bass plays F natural just before the upper part plays F sharp, listen through that handover. If the music has moved to D major, try keeping F sharp in the upper part and replacing the earlier bass F with a note of its own chord. If the change of colour is intentional, keep it. A pasted warning identifies the actual notes and location."],
   [["parallel_seconds","unprepared_dissonance","unresolved_struck_second","masked_resolution"],
     "A clash between parts is not prepared or resolved clearly.",
     "Check the notes immediately before and after the marked clash in both parts. Have the moving part enter or leave by step where the harmony allows, and keep the resolution audible. If the other part masks that note, stagger its entry or choose another chord tone."],
@@ -271,6 +271,29 @@ const SEARCH_CASES = [
   ["reaper-device-not-saved","REAPER audio device setup","speakers audio device WaveOut Windows sandbox sound mapper","REAPER did not save an audio device","setup"],
   ["lilypond-missing","LilyPond is missing","engrave score export pdf install executable","LilyPond not found","compose"],
   ["render-silent","REAPER output is silent","play no sound blank audio FLAC","render is digital silence","audition"],
+  ["figure-cannot-continue","The running notes cannot continue","runner every path breaks restatement shift figure","runner v0 bar 7 w0: every path breaks","compose"],
+  ["subject-cannot-develop","The subject cannot support a second part","episode rhythm transform subject counterpoint duetto","Episode bar 24 (rep 0): no rhythm transform yields","compose"],
+  ["canon-bass-cannot-fit","The canon bass does not fit","no free bass line solves fixed lines","no free.bass line solves against the fixed lines","compose"],
+  ["borrowed-chord","The canon writer cannot use a borrowed chord","pitch class natural degree grid slot harmony","the grid's slot at bar 6 is rooted on pitch class 6, not a natural degree","compose"],
+  ["development-plan-rejected","The invention's middle section cannot be planned","64 draws inventions walk duration development key areas","64 draws of the inventions walk over","compose"],
+  ["missing-cadence-metre","No phrase ending for this time signature","cadence carried interior templates metre time signature","a carried interior needs one of the templates for metre 6/8, and the templates declare none","compose"],
+  ["minor-itinerary","This form expects a minor key in 4/4","itinerary mode major metre chromatic fantasia","the itinerary uses a minor key in 4/4","compose"],
+  ["compose-first","A finished composition is required","choose completed run compose first play publish","Compose a piece first.","audition"],
+  ["humanise-required","Humanise must be on","render publish performance checkbox humanize mechanical","Compose with Humanise enabled","publish"],
+  ["publish-already-started","Publishing already started","publish twice duplicate job already has","already has a publish job","publish"],
+  ["duration-format","Composer could not read the duration","time length minutes seconds format","Enter a positive duration","compose"],
+  ["unsupported-time-signature","The chosen time signature is unsupported","form composes metre meter time signature unsupported","this form composes in 4/4","compose"],
+  ["genre-unavailable","The genre is unavailable","retired brief form missing old dropdown","Choose an enabled genre","compose"],
+  ["seed-out-of-bounds","The seed is out of range","invalid seed minimum maximum number","seed must be between 1000 and 9999","compose"],
+  ["custom-midi-missing","The custom subject MIDI is missing","upload file custom subject MIDI browse","Choose the custom MIDI again","compose"],
+  ["formation-handoff-invalid","The instrument formation has invalid handoffs","handoff_marks mapping entry yield echo share YAML","handoff_marks is a mapping","compose"],
+  ["sample-integrity-failed","The sample download does not match","asset hash archive index VPO VCSL integrity","sample archive index changed","audition"],
+  ["engraving-failed","The PDF could not be engraved","LilyPond compile failed cannot create PDF","LilyPond compile failed","publish"],
+  ["instrument-tuning-unverified","The instrument needs a fresh tuning measurement","temperament certificate stale calibration probe","temperament certificate is stale","audition"],
+  ["publish-files-mismatch","The score and performance files disagree","MIDI staged notes score video mismatch","performance does not play the score's notes","publish"],
+  ["runtime-psutil-missing","Python cannot find psutil","module missing import installation setup","ModuleNotFoundError: No module named 'psutil'","setup"],
+  ["reaper-render-timeout","REAPER did not finish rendering","render stuck hidden dialog hung waiting timeout","was stopped after a MODAL DIALOG during the render","audition"],
+  ["audio-file-unavailable","The performance audio could not be loaded","preview audio unavailable audition FLAC","The REAPER preview audio is unavailable","audition"],
   ["exposed-second","Two notes clash over a held note","dissonance minor second major second step resolve leap",null,"compose"],
   ["repeated-perfect-interval","Repeated fifths or octaves","parallel consecutive perfect fifth octave unison",null,"compose"],
   ["crossing-parts","The parts cross","crossing upper voice below bass registers",null,"compose"],
@@ -282,7 +305,8 @@ function searchDiagnostics(query, panel) {
     .map(word => word.length > 4 ? word.replace(/(?:ing|s)$/, "") : word));
   const ignore = words("a an the to of on for at my it is are was how why what can i do composer");
   const queryWords = [...words(query)].filter(word => !ignore.has(word));
-  const exact = query.toLowerCase().trim().replace(/[_\s-]+/g, " ");
+  const normalize = value => value.toLowerCase().trim().replace(/[_\s-]+/g, " ");
+  const exact = normalize(query);
   if (exact === "parallel perfect") {
     const code = "repeated-perfect-interval";
     renderDiagnostic(panel, {code, title:"Repeated fifths or octaves", next:generalMusicalAdvice(code) +
@@ -291,8 +315,20 @@ function searchDiagnostics(query, panel) {
   }
   const entries = [
     ...SEARCH_CASES.map(([code,title,keys,sample,kind]) => ({code,title,keys,sample,kind})),
-    ...MUSICAL_REMEDIES.map(([kinds,title,next]) => ({code:"musical-" + kinds[0],title,keys:kinds.join(" "),next})),
+    ...MUSICAL_REMEDIES.map(([kinds,title,next]) => ({code:"musical-" + kinds[0],title,keys:kinds.join(" "),next,aliases:kinds})),
   ];
+  const aliases = {
+    "exposed-second":["exposed_second","exposed_second_over_sustain"],
+    "repeated-perfect-interval":["parallel_perfect","metric_parallels","beat_octaves"],
+    "crossing-parts":["voice_crossing"],
+    "parts-merge":["voice_unison"],
+  };
+  const exactEntry = entries.find(entry => [entry.code, ...entry.aliases || aliases[entry.code] || []]
+    .some(alias => normalize(alias) === exact));
+  if (exactEntry) {
+    showSearchCase(panel, exactEntry, query);
+    return true;
+  }
   const matches = entries.map(entry => {
     const index = words(entry.title + " " + entry.keys);
     return {entry, score:queryWords.filter(word => index.has(word)).length};
@@ -306,9 +342,7 @@ function searchDiagnostics(query, panel) {
     button.type = "button";
     button.textContent = entry.title;
     button.onclick = () => {
-      const result = entry.sample ? composerDiagnostic(entry.kind, null, {log:entry.sample}) :
-        {...entry, next:entry.next || generalMusicalAdvice(entry.code)};
-      renderDiagnostic(panel, result, "", query);
+      showSearchCase(panel, entry, query);
       panel.append(heading, list);
     };
     item.append(button);
@@ -316,6 +350,16 @@ function searchDiagnostics(query, panel) {
   }
   panel.replaceChildren(heading,list);
   return true;
+}
+
+function showSearchCase(panel, entry, query) {
+  const result = entry.sample ? composerDiagnostic(entry.kind, null, {log:entry.sample}) :
+    {...entry, next:entry.next || generalMusicalAdvice(entry.code)};
+  const sampleContext = new Set(["figure-cannot-continue","subject-cannot-develop","borrowed-chord",
+    "missing-cadence-metre","unsupported-time-signature"]);
+  const example = sampleContext.has(entry.code);
+  renderDiagnostic(panel, example ? {...result, title:entry.title, next:"Example from this type of warning. " +
+    result.title + " " + result.next + " Paste the full message for the values from your run."} : result, "", query);
 }
 
 function generalMusicalAdvice(code) {
