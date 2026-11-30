@@ -24,6 +24,7 @@ def continue_lines(ex: Exhibition, stop: Stop, window: DisplayWindow, lead: str)
             speed = max(window.scale, Fraction(ex.policy["continuation_scale"]))
             span = min(until - at, Fraction(ex.policy["continuation_length"]) * speed)
             if span >= step and ex.say(f"Continuation of {name}", name, part, at, stop.key, speed,
-                                       limit=span / speed, degree=window.degree, tail=True):
+                                       limit=span / speed, degree=window.degree, tail=True,
+                                       target=ex.seat.registers[part]):
                 break
             at += step
