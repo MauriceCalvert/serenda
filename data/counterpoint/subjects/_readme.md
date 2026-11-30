@@ -346,6 +346,58 @@ read that folder explicitly with `--src`.
 
 See [the meter-agnostic sweep design](../../../docs/Tier3_Design/subject_search_meterless.md).
 
+### From a sweep to the committed library (the test11 run, 2026-11-30)
+
+The stages run in this order, each reading the one before it:
+
+1. **Sweep.** `dcp_subject_search.py --cs --seeds 64 --workers 16 --out output\test11 --devices 6`.
+   Stage 1 composes unmetered units and checkpoints each one under `<run>\unmetered`. Stage 2 takes
+   each frame in turn (3/4, 4/4 and 6/8 at one and two bars; 12/8 at one bar) and certifies the
+   lines. Before a frame's workers start, the parent maps the shared subjects into that frame on a
+   single thread, so the console is quiet for some minutes at each frame boundary. At the end of a
+   frame the sample watcher finishes its audition files, which adds a further quiet spell.
+   `--resume <run>` continues from the checkpoints.
+2. **Collect (optional, a look at the whole yield).**
+   `dcp_collect_subjects.py <earlier run> <later run> --out <file>` writes one flat `subjects.yaml`
+   of every accepted subject with a clean audition. The later-listed run wins where they overlap.
+   The test11 run, collected over test8, gave 6,056 subjects in 6,412 frame placements. Collect
+   writes the file named by `--out` and nothing else, so it leaves the library as it stands.
+3. **Pack.** `dcp_pack_subjects.py <run>` exports one flat `subjects.yaml` per frame into
+   `<run>\library\<frame>\`. It runs for several minutes, so it is best left without a time limit.
+4. **Promote.** `dcp_promote_subjects.py --src <run>\library` copies the frames into
+   `data\counterpoint\subjects`. It checks everything before it writes and refuses a manifest
+   stamped `product: joint`, a reused stem, and a re-sweep that drops a stem a published piece pins
+   (section 3 below, and `pinned_subjects.yaml`). Promotion renames every row of a replaced frame,
+   so the pins are worth reading first.
+5. **Three-voice layer.** `dcp_subject_search.py --voices 3 --metre <n/d> --length-bars <b>` layers
+   a third invertible line (CS2) onto the *committed* two-voice frame of that metre and length,
+   and writes the `_3v` frame folder. It reads the library that promotion filled, so stage 4
+   precedes it. One invocation covers one frame; `--configs <file>` with `voices: 3` entries
+   covers several.
+
+The sweep's worker pool is `SupervisedPool` (`src/subject_generator/subject_dcp_supervised_pool.py`):
+one spawned process per unit, a one-hour limit per unit, and two re-runs of a unit whose worker is
+lost. A worker that vanishes therefore ends as a reported failure of that unit and the sweep goes on.
+
+Open points, each to be settled by a measurement:
+- The layered sweep reads `invertible_at` (including the octave) and `harmonic_skeleton` from the
+  committed rows. Packed rows of the test11 run carry both: `3-4_1bar_bar_2v` holds 4,657 of each,
+  with the octave among the invertible distances.
+- Promotion accepts the packed folder. A promote of the test11 library into a scratch `--dest`
+  wrote all seven frames, each as `subject_prizes.yaml` (the packed `subjects.yaml`, byte for byte
+  in size), `provenance.json` and `_readme.csv`, with no rendered demos. That run could not test the
+  pin check, which reads the committed frames' `pinned_subjects.yaml` and the `publish\` briefs; the
+  promote into `data\counterpoint\subjects` is where it applies.
+- The layered sweep was recorded for the 4/4 sinfonia frames. A trial with `--max-units 2` on all
+  seven frames (2026-11-30) layered 3/4 and 4/4 (22 triples checked per frame) and finished cleanly on
+  all seven. The compound frames yielded no candidates: 6/8 at one bar gave 0 combinations from 40
+  units, and 6/8 at two bars and 12/8 gave none from 2. Whether the full run changes that is read
+  from its `<frame>_3v` receipts.
+
+`tools\dcp\dcp_layer_all.cmd` runs stage 5 for every frame in `tools\dcp\dcp_frames_3v.yaml` as one
+command (`--resume <run>` continues; `--max-units N` makes a short trial; `DCP_WORKERS` sets the
+workers, default 16), under the machine lock.
+
 ## Historical pipeline — search → (finalize) → promote
 
 Run everything with the checkout's own venv python. All commands are PowerShell, from the

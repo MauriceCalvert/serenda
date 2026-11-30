@@ -1,6 +1,6 @@
 {
-  "source": "output\\resweep\\4-4_1bar_bar_2v\\subject_prizes.yaml",
-  "git_rev": "950d82e5b092f650e026ed8523454a55f72f8688",
+  "source": "D:\\projects\\serenda\\output\\test11\\run-njg_jjnh\\library\\4-4_1bar_bar_2v\\subjects.yaml",
+  "git_rev": "17a835abf2b27e075627f7fb57ee2e30c36228ec",
   "frame": {
     "metre": [
       4,
@@ -8,7 +8,6 @@
     ],
     "bars": 1,
     "harmonic_rhythm": "bar",
-    "voice_count": 2,
     "invertible": true
   },
   "subject_source": {
@@ -25,13 +24,13 @@
     "class_price": "lexicographic",
     "shadow_price": "lexicographic"
   },
-  "subjects": 500,
-  "minor": 249,
+  "subjects": 3020,
+  "minor": 753,
   "sweep_counts": {
-    "pairs_collected": 112631,
-    "invertible_all_three": 3871,
-    "with_stretto": 333,
-    "prize_count": 64,
-    "listed_in_manifest": 500
+    "pairs_collected": 44355,
+    "invertible_all_three": null,
+    "with_stretto": null,
+    "prize_count": null,
+    "listed_in_manifest": 3020
   }
 }

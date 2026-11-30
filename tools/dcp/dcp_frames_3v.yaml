@@ -1,0 +1,14 @@
+# Every frame of the three-voice layered sweep -- tools/dcp/dcp_layer_all.cmd runs this list.
+#
+# A voices: 3 frame LAYERS a third invertible line (CS2) onto the committed two-voice frame of the same
+# metre, bars and harmonic rhythm (data/counterpoint/subjects/<frame>_2v), so the two-voice library is
+# promoted first (data/counterpoint/subjects/_readme.md, "From a sweep to the committed library").
+# Output: one `<metre>_<bars>bar_bar_3v` folder per frame under the run directory.
+
+- {bars: 1, harmonic_rhythm: bar, metre: [3, 4], mode: both, voices: 3}
+- {bars: 2, harmonic_rhythm: bar, metre: [3, 4], mode: both, voices: 3}
+- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], mode: both, voices: 3}
+- {bars: 2, harmonic_rhythm: bar, metre: [4, 4], mode: both, voices: 3}
+- {bars: 1, harmonic_rhythm: bar, metre: [6, 8], mode: both, voices: 3}
+- {bars: 2, harmonic_rhythm: bar, metre: [6, 8], mode: both, voices: 3}
+- {bars: 1, harmonic_rhythm: bar, metre: [12, 8], mode: both, voices: 3}

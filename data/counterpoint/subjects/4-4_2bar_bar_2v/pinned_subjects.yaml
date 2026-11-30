@@ -1,0 +1,164 @@
+# PIN-ONLY store (subject_source_dcp_pinned): rows a re-sweep dropped that a published or approved piece
+# still pins by stem, kept VERBATIM from the manifest they were swept into (from_rev).
+frame:
+  metre:
+  - 4
+  - 4
+  bars: 2
+  harmonic_rhythm: bar
+  voice_count: 2
+  invertible: true
+pinned:
+- pinned_by: published 004 Canon F Major Harp (publish/004_Canon_F_Major_Harp, subject_stem
+    subject_C_2_160)
+  from_rev: 9374e5676
+  row:
+    stem: subject_C_2_160
+    seed: 2
+    home_mode: major
+    invertible_at:
+    - 8
+    - 10
+    - 12
+    inversion_shifts:
+    - distance: 8
+      diatonic_shift: 21
+    - distance: 10
+      diatonic_shift: 23
+    - distance: 12
+      diatonic_shift: 25
+    subject_degrees:
+    - 5
+    - 7
+    - 2
+    - 3
+    - 1
+    - 5
+    - 7
+    - 6
+    - 7
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 7
+    - 6
+    - 7
+    - 1
+    - 3
+    - 7
+    subject_durations:
+    - 1/4
+    - 1/4
+    - 1/8
+    - 1/8
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/8
+    - 1/8
+    subject_pitch_levels:
+    - 0
+    - 2
+    - 4
+    - 5
+    - 3
+    - 7
+    - 2
+    - 1
+    - 2
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 2
+    - 3
+    - -2
+    - 2
+    cs_degrees:
+    - 3
+    - 4
+    - 6
+    - 7
+    - 1
+    - 7
+    - 6
+    - 5
+    - 4
+    - 6
+    - 7
+    - 1
+    - 5
+    - 4
+    - 3
+    - 1
+    - 2
+    - 5
+    cs_durations:
+    - 1/8
+    - 1/4
+    - 1/8
+    - 1/16
+    - 1/16
+    - 1/16
+    - 3/16
+    - 3/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/8
+    - 3/16
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/16
+    - 1/8
+    cs_pitch_levels:
+    - 0
+    - 1
+    - 3
+    - 4
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 3
+    - 4
+    - 5
+    - 2
+    - 1
+    - 0
+    - -2
+    - -1
+    - 2
+    answer_clean: true
+    kopfmotiv_notes: 3
+    fortspinnung_notes: 18
+    gesture: arpeggio(0, 2, 4)+arp(3)+neigh(3)+leap_fill(5)+neigh(4)+close(1/8,1/8)
+    faults: []
+    harmonic_skeleton:
+    - I
+    - V
+    cs_dovetail: 13
+    cs_rhythm_changes: 11
+    stretto_richness: 0.0
+    inversion_richness: 0.0
+    grail_quality: 0.0
+    stretto_offsets: []
+    inversion_stretto_offsets: []
