@@ -391,8 +391,14 @@ Open points, each to be settled by a measurement:
 - The layered sweep was recorded for the 4/4 sinfonia frames. A trial with `--max-units 2` on all
   seven frames (2026-11-30) layered 3/4 and 4/4 (22 triples checked per frame) and finished cleanly on
   all seven. The compound frames yielded no candidates: 6/8 at one bar gave 0 combinations from 40
-  units, and 6/8 at two bars and 12/8 gave none from 2. Whether the full run changes that is read
-  from its `<frame>_3v` receipts.
+  units, and 6/8 at two bars and 12/8 gave none from 2. The full run (2026-11-30, 8 workers; a first
+  attempt at 16 died of `MemoryError` and was resumed) kept that: the three compound frames gave 0
+  candidates and have no 3-voice frame. Promoted: `3-4_1bar_bar_3v` (1,521 candidates), `3-4_2bar_bar_3v` (599), `4-4_1bar_bar_3v` (694) and `4-4_2bar_bar_3v` (22). The 4/4
+  frames replaced the old rows built on the earlier subjects; five rows in the 1-bar frame and one in
+  the 2-bar frame are carried in `pinned_subjects.yaml`. A trial of 3/4 2-bar rows layered under 6/8
+  2-bar (8 units) produced pairs in 6 and an accepted row in 2: `layer_one` does not check a row
+  against the metre it is layered under. Whether that reuse is musically right (a hemiola against the
+  6/8 beats) is untested by ear.
 
 `tools\dcp\dcp_layer_all.cmd` runs stage 5 for every frame in `tools\dcp\dcp_frames_3v.yaml` as one
 command (`--resume <run>` continues; `--max-units N` makes a short trial; `DCP_WORKERS` sets the

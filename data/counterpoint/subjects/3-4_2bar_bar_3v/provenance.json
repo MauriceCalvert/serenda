@@ -1,0 +1,36 @@
+{
+  "source": "output\\layer3\\run-l3q511tf\\library\\3-4_2bar_bar_3v\\subjects.yaml",
+  "git_rev": "f732daa55073dec06e85c8340883fb5ea7f907f8",
+  "frame": {
+    "metre": [
+      3,
+      4
+    ],
+    "bars": 2,
+    "harmonic_rhythm": "bar",
+    "voice_count": 3
+  },
+  "subject_source": {
+    "product": "complex",
+    "archetype": "mixed",
+    "rhythm_source": "inventions",
+    "head_rhythms": "distinctive",
+    "head_source": "voice_faithful",
+    "spin": "operator_chain",
+    "laying": "metric_grid",
+    "unit_stream": "key_degree_seed",
+    "endings": "bach_full",
+    "restrike_max": 1,
+    "class_price": "lexicographic",
+    "shadow_price": "lexicographic"
+  },
+  "subjects": 1289,
+  "minor": 154,
+  "sweep_counts": {
+    "pairs_collected": 8102,
+    "invertible_all_three": null,
+    "with_stretto": null,
+    "prize_count": null,
+    "listed_in_manifest": 1289
+  }
+}
