@@ -22,8 +22,7 @@ def _catalogue_row(frame: str, row: dict, devices: int | str) -> dict:
 
 def frame_library_rows(frame: str) -> tuple[dict, ...]:
     family = frame.split("_", 2)[::2]
-    flat = {(row["frame"], row["stem"]): row for row in flat_entries()
-            if row["frame"].split("_", 2)[::2] == family}
+    flat = {(row["frame"], row["stem"]): row for row in flat_entries()}
     for name in library_frames():
         if name.split("_", 2)[::2] == family:
             for stem, (_, row) in entries(manifest(name)).items():
