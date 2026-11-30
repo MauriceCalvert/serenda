@@ -1,0 +1,20 @@
+schema: formation
+name: keyboard_pair_4
+why: Two distinct keyboard bodies, with one monophonic part held by each hand.
+parts:
+  - {name: first_right, body: keyboard_1, function: line, band: own, label: right hand,
+     home: {kind: bound, position: [0.55, 0.65], half_width: 5}, apex_above: 7}
+  - {name: first_left, body: keyboard_1, function: line, band: own, label: left hand,
+     home: {kind: bound, position: [0.55, 0.70], half_width: 5}, apex_above: 7}
+  - {name: second_right, body: keyboard_2, function: line, band: own, label: right hand,
+     home: {kind: bound, position: [0.36, 0.50], half_width: 5}, apex_above: 7}
+  - {name: second_left, body: keyboard_2, function: foundation, band: own, label: left hand,
+     home: {kind: bound, position: [0.38, 0.53], half_width: 5}, apex_above: 7}
+bodies:
+  keyboard_1: {order: [first_right, first_left], hand_span: null, staves: grand, staff_of: {}}
+  keyboard_2: {order: [second_right, second_left], hand_span: null, staves: grand, staff_of: {}}
+home_groups: []
+eligible: [first_right, first_left, second_right, second_left]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1
+collision_max_beats: 1

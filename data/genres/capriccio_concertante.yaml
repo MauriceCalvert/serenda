@@ -1,0 +1,31 @@
+occasion: capriccio_concertante
+form: thematic_itinerary
+title: Capriccio concertante
+plan_models: concertante
+metre: [12, 8]
+fixed_home_key: Eb
+voice_count: 4
+consort: harpsichord_pair
+harmonic_rhythm: beat
+continuous_flow: true
+default_affect: Freude
+tempo: 108
+humanisation_intensity: 0.3
+scope: short
+variants:
+  standard: {preset: capriccio_concertante}
+  compact:
+    settings:
+      form: thematic_itinerary
+      title: Capriccio concertante
+      plan_models: concertante
+      metre: [6, 8]
+      fixed_home_key: F
+      voice_count: 4
+      consort: harpsichord_pair
+      harmonic_rhythm: beat
+      continuous_flow: true
+      default_affect: Freude
+      tempo: 108
+      humanisation_intensity: 0.3
+      scope: short

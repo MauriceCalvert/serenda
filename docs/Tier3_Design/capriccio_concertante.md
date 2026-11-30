@@ -1,10 +1,10 @@
 # Capriccio concertante for two harpsichords
 
-**Status:** Proposed design. First case in E♭ major, 12/8.
+**Status:** Implemented. The standard preset is E♭ major in 12/8. The compact preset is F major in 6/8.
 
 A single-movement contrapuntal exhibition for two players. H1 starts alone with the subject in augmentation. H2 answers and sets the pulse. The two keyboards trade the lead as a descending-fifths journey gathers speed, briefly settles in minor, and reaches a stretto climax. The penultimate station brakes over the dominant. H2 recalls the augmented opening as the tonic returns.
 
-The design defines the musical requirements and planning contract. Hand capabilities at speed, the compatibility of the required thematic overlaps, and any shared tempo changes through score, MIDI, and video still need verification.
+The planner checks the required overlaps and each hand's compass and recovery. Rhythmic diminution and the thinning over the dominant carry the tempo effect at a shared performance tempo.
 
 ## Four hands
 
@@ -52,12 +52,28 @@ The Duetto is a precedent for exhibiting certified devices. Its pairwise certifi
 
 Follow the shared plan–execute contract. The planner selects and seats the events and the plausibility check verifies the required windows before execution. The executor realizes that plan left to right. If a planned seat cannot carry a required event, choose a feasible alternative at planning time. A missing required event in the finished score is a fidelity defect.
 
-## Acceptance for later implementation
+## Acceptance
 
 - Trace and score agree on the H1 RH solo augmentation, normal-speed answer, both countersubjects, and walking-bass entrance. Every hand has a playable assignment.
 - The applied D7 resolves into G minor. The excursion has an audible change of leader and rejoins the circle.
 - At least one stretto can be heard at the peak. Trace records the realized parts, transforms and delays. The listener can still follow the pulse and distinguish the two keyboards.
 - The peak precedes the B♭ brake. H2 RH brings back the augmented head at the final E♭ arrival, and the cadence releases the remaining tension.
 - The finished score passes the error gate. A second eligible key and metre exercise the same design with different resolved material.
+
+## Compose and inspect
+
+```powershell
+.venv\Scripts\python.exe tools\compose.py --genre capriccio_concertante --seed 1000
+.venv\Scripts\python.exe tools\compose.py --genre capriccio_concertante --variant compact --seed 1001
+```
+
+The `thematic_itinerary` form places transformed subject and countersubject lines on fixed hands. It resolves the Roman-numeral route, lays a beat-relative schedule, and seats each required window before emission. The walking line connects to the next resolved bass anchor. The score and MIDI use the same four parts, and both hands of each harpsichord share its playback position.
+
+| Preset and seed | Applied dominant and minor handoff | Diminished stretto | Pedal brake and recall | Checker |
+| --- | --- | --- | --- | --- |
+| E♭, 12/8, 1000 | D7 in bar 7, G minor in bar 8 | Bar 12, one felt beat apart | B♭ in bar 14, E♭ recall in bar 15 | 0 errors, 9 warnings |
+| F, 6/8, 1001 | E7 in bar 13, A minor in bar 14 | Bar 22, one felt beat apart | C from bar 27, F recall in bar 30 | 0 errors, 7 warnings |
+
+The trace gives each sounding role, part, onset, duration multiplier and pitch sequence. The warning counts include parallel perfects and a cross-relation in the applied-dominant bass approach. The score and MIDI verify the placement and rhythm. Audibility and the pacing of the exchanges remain questions for listening.
 
 Project references — [genre axes](../Tier1_Normative/axes.md), [hand binding](consort_hand_binding.md), [Duetto exhibition](duetto_genre.md), [subject legality](counterpoint_solver_legal_set.md), [planner authority](planner_authority.md), and [plan–execute contract](plan_execute.md).

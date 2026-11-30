@@ -1,0 +1,44 @@
+# Root areas and lengths in felt beats. The connector takes the next area's V7.
+stations:
+  - {kind: exposition, area: I, beats: [16, 19], lead: first_right, bass: second_left}
+  - {kind: exchange, area: IV, beats: [7, 10], lead: second_right, bass: second_left, speed: 1}
+  - {kind: applied, area: iii, beats: [2, 4], lead: second_right, bass: second_left}
+  - {kind: handoff, area: iii, beats: [5, 8], lead: second_left, bass: first_left}
+  - {kind: exchange, area: vi, beats: [8, 11], lead: first_right, bass: second_left, speed: 3/4}
+  - {kind: climax, area: ii, beats: [8, 10], lead: first_right, bass: second_left, speed: 1/2}
+  - {kind: brake, area: V, beats: [4, 6], lead: first_right, bass: second_left}
+  - {kind: recall, area: I, beats: [7, 10], lead: second_right, bass: second_left}
+metres: [[12, 8], [6, 8]]
+# Thematic rhythm is partitioned within two beats and ends on a held chord member.
+# Triadic contours draw only from these moves between adjacent chord members.
+motif:
+  attacks_per_beat: [[2, 3], [3]]
+  moves: [-1, 1]
+  first_member: 0
+  last_member: 2
+  augmentation: 2
+  head_beats: 2
+  counter_two_part: first_left
+  upper_reply: first_right
+  exchange_spacing: 3
+  exchange_reply_delay: 1/3
+  walk_tail: 1
+  recall_reply: 3
+  peak_exchange: 3
+  bass_pulse: {exposition: 2, exchange: 1, applied: 2, handoff: 2, climax: 1, recall: 2}
+  opening:
+    answer: 5
+    counter_two: 7
+    bass: 8
+    four_parts: 9
+    continuation: 12
+  stretto_delays: [1/2, 1, 1/3]
+register:
+  first_right: 77
+  first_left: 57
+  second_right: 68
+  second_left: 43
+  handoff_head: 58
+  bass: {first_left: 42, second_left: 43}
+  recovery_leap: 7
+  recovery_after: 1/4

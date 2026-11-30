@@ -1,0 +1,10 @@
+formation: keyboard_pair_4
+voices:
+  - {index: 0, part: first_right, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: first_left, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 2, part: second_right, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 3, part: second_left, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+balance:
+  ramp_ms: 120.0
+  lead: {level_db: 0.0}
+  duck: {depth_db: 0.0, velocity_trim: 0, default_fill: 1.0}

@@ -50,7 +50,7 @@ from planner.plan_invariants import (  # noqa: F401
 from planner import arc_planner
 from planner.root_pin import stamp_episode_root_pins, stamp_root_pins
 from planner.cadence_final_draw import appended_close_bars, assert_final_span_agrees
-from planner.genre_length import draw_debt_body_bars, load_genre_lengths
+from planner.genre_length import GenreLengths, draw_debt_body_bars, load_genre_lengths
 from planner.formal_planner_trace import trace_harmonic_grid
 from planner.register_frame_draw import draw_frame
 from theory.metre import bar_length
@@ -200,7 +200,7 @@ def _genre_length_bounds(
 
 def _resolve_body_length(
     *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, genre: str,
-    model: CompositionModel, bars_range: tuple[int, int], scoring: Scoring,
+    model: CompositionModel, scoring: Scoring,
 ) -> int:
     """The body length -- exactly one of two length routes, no third state (S4.2a): a model
     derives its own length from its spans (`body_bars`) or is enumerated debt. The final
@@ -232,18 +232,8 @@ def _resolve_body_length(
         appended_close_bars(request=model.final_cadence_request(brief=brief, scoring=scoring),
                             templates_path=CADENCE_TEMPLATES_PATH)
         if mined else None)
-    if derives:
-        bars: int = model.body_bars(brief=brief)
-    elif brief.duration_seconds is not None:
-        close = final_bars if final_bars is not None else appended_close_bars(
-            request=model.final_cadence_request(brief=brief, scoring=scoring),
-            templates_path=CADENCE_TEMPLATES_PATH)
-        target = duration_body_bars(brief=brief, duration=brief.duration_seconds, close_span=close)
-        bars = min(bars_range[1], max(bars_range[0], target))
-    else:
-        bars = draw_debt_body_bars(
-            genre=genre, seed=brief.seed, final_bars=final_bars, lengths=lengths,
-            bars_range=bars_range)
+    bars: int = model.body_bars(brief=brief) if derives else _draw_body_length(
+        brief=brief, model=model, scoring=scoring, final_bars=final_bars, lengths=lengths)
     # The model's OWN floor. A model reserves bars for spans it must carry -- the imitative one
     # needs the exposition, an area per key arrival and the tonic return, all of them multiples
     # of the SUBJECT's length, and at the far point the pile the PAIR's exhibition ledger owes
@@ -279,6 +269,23 @@ def _resolve_body_length(
         f"({model.body_floor(brief=brief)}; the shared MIN_BODY_BARS is {MIN_BODY_BARS})"
     )
     return bars
+
+
+def _draw_body_length(
+    *, brief: ResolvedBrief, model: CompositionModel, scoring: Scoring, final_bars: int | None,
+    lengths: GenreLengths,
+) -> int:
+    """Only the legacy length draw needs a generic bar range."""
+    _, bars_range = _genre_length_bounds(
+        genre=brief.genre, form=brief.composition_model, authored=brief.body_bars_range)
+    if brief.duration_seconds is None:
+        return draw_debt_body_bars(genre=brief.genre, seed=brief.seed, final_bars=final_bars,
+                                   lengths=lengths, bars_range=bars_range)
+    close = final_bars if final_bars is not None else appended_close_bars(
+        request=model.final_cadence_request(brief=brief, scoring=scoring),
+        templates_path=CADENCE_TEMPLATES_PATH)
+    target = duration_body_bars(brief=brief, duration=brief.duration_seconds, close_span=close)
+    return min(bars_range[1], max(bars_range[0], target))
 
 
 def _finalize_plan(
@@ -372,10 +379,6 @@ def plan(
     discarded by the one in between. None keeps the registry lookup.
     """
     genre: str = brief.genre
-    min_bars: int
-    bars_range: tuple[int, int]
-    min_bars, bars_range = _genre_length_bounds(
-        genre=genre, form=brief.composition_model, authored=brief.body_bars_range)
     # THE PLANNER PLANS THE BODY over `bars`. The close is the close engine's: each model's spine
     # places the final cadence AT the body's last bar and `close_append` moves it PAST the body
     # (S5.10 as built, unified_close.md Stage 3), so the piece is `bars + final.bars` -- computed
@@ -388,7 +391,7 @@ def plan(
     # The body length and the (conditional) close draw, resolved together (S4.3): exactly one
     # of two length routes, no third state (S4.2a). `close` is drawn only if a consumer needs it.
     bars: int = _resolve_body_length(
-        brief=brief, pair=pair, genre=genre, model=model, bars_range=bars_range, scoring=scoring)
+        brief=brief, pair=pair, genre=genre, model=model, scoring=scoring)
     # No pinned-geometry branch survives, so the key-arrival jitter is unconditional:
     # a pinned length no longer silently disables it.
     jitter_rng: random.Random = random.Random(brief.seed + SEED_FORM_JITTER_SALT)
