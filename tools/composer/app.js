@@ -149,10 +149,14 @@ $("problem-form").addEventListener("submit", event => {
     $("problem-result").textContent = "Paste a message first.";
     return;
   }
+  const panel = $("problem-result");
+  if (typeof composerDiagnostic !== "function") {
+    panel.textContent = "Problems did not load. Close and restart the Composer server, then reload this page.";
+    return;
+  }
   const kind = $("problem-action").value || problemAction(log);
   const notes = $("problem-current-score").checked ? state.notes : [];
   const entry = composerDiagnostic(kind, null, {log, notes}, undefined, undefined, true);
-  const panel = $("problem-result");
   if (entry.code === "unclassified" && searchDiagnostics(log, panel)) return;
   renderDiagnostic(panel, entry, kind && "Action: " + entry.action, log);
 });

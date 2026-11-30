@@ -269,6 +269,13 @@ function searchDiagnostics(query, panel) {
     .map(word => word.length > 4 ? word.replace(/(?:ing|s)$/, "") : word));
   const ignore = words("a an the to of on for at my it is are was how why what can i do composer");
   const queryWords = [...words(query)].filter(word => !ignore.has(word));
+  const exact = query.toLowerCase().trim().replace(/[_\s-]+/g, " ");
+  if (exact === "parallel perfect") {
+    const code = "repeated-perfect-interval";
+    renderDiagnostic(panel, {code, title:"Repeated fifths or octaves", next:generalMusicalAdvice(code) +
+      " Paste the full warning to see guidance for the reported bar and beat."}, "", query);
+    return true;
+  }
   const entries = [
     ...SEARCH_CASES.map(([code,title,keys,sample,kind]) => ({code,title,keys,sample,kind})),
     ...MUSICAL_REMEDIES.map(([kinds,title,next]) => ({code:"musical-" + kinds[0],title,keys:kinds.join(" "),next})),
