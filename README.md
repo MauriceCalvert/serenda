@@ -1,4 +1,4 @@
-![Sérenda](logo.png)
+![Sérenda](docs/assets/logo-readme.png)
 
 # Sérenda
 
