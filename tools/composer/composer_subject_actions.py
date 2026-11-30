@@ -6,10 +6,10 @@ from pathlib import Path
 
 from common.domain_brief import ResolvedBrief
 from composer_subject_import import register_subject, registered_subject, subject_frame
-from composer_subject_library import (SOURCE_DIRECTORY, adopt_library_frame, entries, flat_entries, find_subject, library_frames, manifest,
+from composer_subject_library import (SOURCE_DIRECTORY, adopt_library_frame, entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
 from composer_subject_lookup import lookup_subject
-from composer_subject_reference import reference_choice, reference_model, reference_rows
+from composer_subject_reference import catalogue_rows, reference_choice, reference_model
 from composer_subject_xml import imported_row, musicxml
 from composition_model import get_model
 from tracer import NULL_TRACER
@@ -80,8 +80,7 @@ def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBri
 def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
     action = data.get("action")
     if action == "library":
-        model = reference_model(resolve(data)) if data.get("genre") else None
-        return {"rows": reference_rows(model) if model else flat_entries()}
+        return {"rows": catalogue_rows(resolve(data) if data.get("genre") else None)}
     if action == "frames":
         return {"frames": list(library_frames())}
     if action == "entries":

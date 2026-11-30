@@ -60,8 +60,7 @@ const subjectBrowser = (() => {
   function update() {
     const compatible = defaults?.form === "imitative";
     custom.disabled = busy || loading || !compatible;
-    const reference = defaults?.subject_reference_model;
-    if (!panel.hidden && libraryModel !== (reference || "")) loadFrames();
+    if (!panel.hidden && libraryModel !== libraryContext()) loadFrames();
     if (rows.length && briefView() !== shownMetre) tableRows();
     select.disabled = busy || loading || checkingMetre || !current;
     play.disabled = loading || !current;
@@ -170,7 +169,7 @@ const subjectBrowser = (() => {
     shownMetre = briefView();
     const matches = (row, skip = -1) => inMetre(row) && filters.every((value, i) =>
       i === skip || value === "" || value === String(row.values[i]));
-    const compare = (a, b) => typeof a === "number" ? a - b : natural(a, b);
+    const compare = (a, b) => typeof a === "number" && typeof b === "number" ? a - b : natural(String(a), String(b));
     // A filter value the Brief's metre leaves no row for (a saved Sub of 8, say) is dropped, never left to empty the list.
     filters.forEach((value, i) => {
       if (value !== "" && !rows.some(row => matches(row, i) && String(row.values[i]) === value)) filters[i] = "";
@@ -276,8 +275,13 @@ const subjectBrowser = (() => {
     restore(selection?.filename === textbox.value ? selection : null);
   }
 
+  function libraryContext() {
+    if (defaults?.form === "manual_pedal") return ["manual_pedal", defaults.selected_variant, briefMetre()].join("|");
+    return defaults?.subject_reference_model || "";
+  }
+
   async function loadFrames() {
-    const model = defaults?.subject_reference_model || "";
+    const model = libraryContext();
     if (libraryModel === model) { notes(); return; }
     libraryModel = model;
     rows = [];

@@ -1,12 +1,34 @@
-"""Expose the thematic itinerary reference library in Composer."""
+"""Format committed frame subjects for Composer's Subject tab."""
 from functools import lru_cache
 
 from common.domain_brief import ResolvedBrief
-from composer_subject_library import entries, manifest
+from composer_subject_import import subject_frame
+from composer_subject_library import entries, flat_entries, library_frames, manifest
 from composition_model.thematic_itinerary_rules import rules
 from composition_model.thematic_itinerary_subject_scan import scan
 from subject_generator.subject_contour import contour, opening, span
 from subject_generator.subject_dcp_frame import frame_dirname
+
+
+def _catalogue_row(frame: str, row: dict, devices: int | str) -> dict:
+    levels = row["subject_pitch_levels"]
+    values = ["Min" if row["home_mode"] == "minor" else "Maj",
+              len(levels), len(row.get("cs_degrees") or ()), len(row.get("cs2_degrees") or ()),
+              len(row.get("stretto_offsets") or ()) + len(row.get("inversion_stretto_offsets") or ()),
+              len(row.get("invertible_at") or ()), devices]
+    return {"stem": row["stem"], "frame": frame, "metres": [frame.split("_", 1)[0].replace("-", "/")],
+            "values": values, "contour": contour(levels), "opening": opening(levels), "span": span(levels)}
+
+
+def frame_library_rows(frame: str) -> tuple[dict, ...]:
+    family = frame.split("_", 2)[::2]
+    flat = {(row["frame"], row["stem"]): row for row in flat_entries()
+            if row["frame"].split("_", 2)[::2] == family}
+    for name in library_frames():
+        if name.split("_", 2)[::2] == family:
+            for stem, (_, row) in entries(manifest(name)).items():
+                flat.setdefault((name, stem), _catalogue_row(name, row, "-"))
+    return tuple(flat.values())
 
 
 def reference_model(brief: ResolvedBrief) -> str | None:
@@ -27,13 +49,7 @@ def reference_rows(model: str) -> tuple[dict, ...]:
         if item.score[0] != len(exchanges) + 2:
             continue
         stem = item.pair.source_stem
-        row = rows[stem][1]
-        levels = row["subject_pitch_levels"]
-        values = ["Maj", len(levels), len(row["cs_degrees"]), len(row["cs2_degrees"]),
-                  len(row["stretto_offsets"]) + len(row["inversion_stretto_offsets"]),
-                  len(row["invertible_at"]), item.score[1]]
-        result.append({"stem": stem, "frame": frame, "metres": ["/".join(map(str, metre))],
-                       "values": values, "contour": contour(levels), "opening": opening(levels), "span": span(levels)})
+        result.append(_catalogue_row(frame, rows[stem][1], item.score[1]))
     return tuple(result)
 
 
@@ -43,3 +59,12 @@ def reference_choice(model: str, choice: object, name: object = None) -> dict:
         if entry == choice or (isinstance(name, str) and row["stem"].casefold() == name.strip().casefold()):
             return entry
     raise AssertionError("Choose a certified three-line subject from this itinerary's Subject tab.")
+
+
+def catalogue_rows(point: ResolvedBrief | None) -> tuple[dict, ...] | list[dict]:
+    if point is not None:
+        if model := reference_model(point):
+            return reference_rows(model)
+        if point.composition_model == "manual_pedal":
+            return frame_library_rows(subject_frame(point))
+    return flat_entries()
