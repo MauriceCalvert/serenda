@@ -10,7 +10,7 @@
   :root { --ink: #1f1d1a; --muted: #6b655c; --rule: #ddd6ca; --paper: #fbf8f2; --accent: #7a3e12; }
   body { margin: 0; background: var(--paper); color: var(--ink);
          font: 16px/1.55 Georgia, "Times New Roman", serif; }
-  main { max-width: 64rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+  main { max-width: 74rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
   h1 { font-weight: normal; font-size: 2.2rem; margin: 0 0 .25rem; }
   h2 { font-weight: normal; font-size: 1.35rem; margin: 2.5rem 0 .5rem; }
   p { max-width: 44rem; color: var(--muted); }
@@ -21,6 +21,7 @@
   td.player { width: 22rem; }
   td.player .video-js { width: 21rem; height: 2.6rem; }
   a { color: var(--accent); }
+  @media (min-width: 68rem) { td.downloads { min-width: 30rem; } }
   .downloads a { display: inline-block; margin-right: .55em; }
   @media (max-width: 40rem) { td.player, td.player .video-js { width: 100%; } }
 </style>
