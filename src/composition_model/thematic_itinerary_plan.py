@@ -106,7 +106,7 @@ def _exhibition(brief: ResolvedBrief, scoring: Scoring, policy: Rules, stops: tu
     candidates = scan(tuple(config["reference_metre"]), tuple(config["exchanges"]))
     minimum = len(config["exchanges"]) + 2
     for item in candidates:
-        if item.score[0] != minimum:
+        if item.score[0] != minimum or (brief.subject_stem and item.pair.source_stem != brief.subject_stem):
             continue
         keyboard = Keyboard(Seating(scoring, policy.register), policy.motif)
         exhibition = Exhibition(keyboard, item, config, beat_length(brief.metre))
@@ -118,4 +118,5 @@ def _exhibition(brief: ResolvedBrief, scoring: Scoring, policy: Rules, stops: tu
             continue
         tracer.trace_decision(f"Exhibition subject {item.pair.source_stem}, reference {item.pair.metre}, rank {item.score}")
         return tuple(sorted(exhibition.seat.lines, key=lambda line: (line.start, line.voice)))
+    assert not brief.subject_stem, f"Subject {brief.subject_stem} cannot seat all required devices and bass."
     assert False, "No reference complex seats all of the required counterpoint devices in this itinerary."

@@ -270,7 +270,7 @@ function update() {
     $(id).disabled ||= unavailable;
     if (defaults) $(id).closest(".field").hidden = unavailable;
   }
-  subject.disabled ||= checkingMetre || defaults?.form !== "imitative";
+  subject.disabled ||= checkingMetre || (defaults?.form !== "imitative" && !defaults?.subject_reference_model);
   // A pinned subject fixes the time signature: clear the subject to change it.
   $("metre").disabled ||= !!options;
   subjectBrowser.update();

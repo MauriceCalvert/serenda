@@ -9,11 +9,9 @@ from composer_subject_import import register_subject, registered_subject, subjec
 from composer_subject_library import (SOURCE_DIRECTORY, adopt_library_frame, entries, flat_entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
 from composer_subject_lookup import lookup_subject
-from composer_subject_xml import write_subject_musicxml
+from composer_subject_reference import reference_choice, reference_model, reference_rows
+from composer_subject_xml import imported_row, musicxml
 from subject_source_dcp import DcpSubjectSource
-from subject_generator.subject_dcp_frame import IMPORTED_ROOT, PRIZES_MANIFEST
-from common.yaml_cache import read_yaml
-from yaml import CSafeLoader
 
 
 def _imported_pin(token: object, uploads: Path, resolved: ResolvedBrief) -> dict:
@@ -52,14 +50,19 @@ def _library_pin(choice: object, resolved: ResolvedBrief) -> dict:
 
 def subject_pin(data: dict, uploads: Path, resolved: ResolvedBrief) -> dict:
     if (choice := data.get("subject_choice")) is not None:
+        if model := reference_model(resolved):
+            return {"subject_stem": reference_choice(model, choice)["stem"]}
         return _library_pin(choice, resolved)
     token = data.get("import_token")
     return _imported_pin(token, uploads, resolved) if token else {}
 
 
 def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
+    point = resolve(data)
+    if model := reference_model(point):
+        choice = reference_choice(model, data.get("subject_choice"), data.get("name"))
+        return {"subject_choice": choice, "filename": choice["stem"], "home_key": point.home_key}
     if data.get("action") == "select_name":
-        point = resolve(data)
         assert point.composition_model == "imitative", "Choose an imitative genre to select a subject."
         choice = lookup_subject(data.get("name"), frame=subject_frame(point))
         data = {**data, "subject_choice": choice}
@@ -70,28 +73,11 @@ def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBri
     return {"subject_choice": choice, "filename": choice["stem"], "home_key": resolved.home_key, **adopted}
 
 
-def _imported_row(token: object, uploads: Path) -> tuple[dict, dict]:
-    """The (frame header, manifest row) of a registered custom-MIDI subject."""
-    imported = registered_subject(token, uploads)
-    item = read_yaml(IMPORTED_ROOT / imported["frame"] / PRIZES_MANIFEST, CSafeLoader)
-    found = entries(item).get(imported["stem"])
-    assert found is not None, "Choose the custom MIDI again."
-    return item["frame"], found[1]
-
-
-def _musicxml(data: dict, uploads: Path) -> dict:
-    """Write the chosen subject's annotated score to \\output and open it."""
-    if data.get("import_token") is None:
-        frame, _, row = find_subject(data.get("frame"), data.get("stem"))
-    else:
-        frame, row = _imported_row(data.get("import_token"), uploads)
-    return write_subject_musicxml(frame=frame, row=row)
-
-
 def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
     action = data.get("action")
     if action == "library":
-        return {"rows": flat_entries()}
+        model = reference_model(resolve(data)) if data.get("genre") else None
+        return {"rows": reference_rows(model) if model else flat_entries()}
     if action == "frames":
         return {"frames": list(library_frames())}
     if action == "entries":
@@ -101,10 +87,10 @@ def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], Reso
     if action == "detail":
         return subject_detail(*find_subject(data.get("frame"), data.get("stem")))
     if action == "import_detail":
-        frame, row = _imported_row(data.get("import_token"), uploads)
+        frame, row = imported_row(data.get("import_token"), uploads)
         return subject_detail(frame, "Custom MIDI", row)
     if action == "musicxml":
-        return _musicxml(data, uploads)
+        return musicxml(data, uploads)
     if action == "sources":
         return {"folder": str(SOURCE_DIRECTORY), "files": list(source_files())}
     if action in ("select", "select_name"):

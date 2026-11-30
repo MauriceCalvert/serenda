@@ -7,7 +7,7 @@ const subjectBrowser = (() => {
   const play = get("[data-play]"), musicxml = get("[data-musicxml]"), select = get("[data-select]"), custom = get("[data-custom]");
   const status = get("[data-status]"), dialog = get("dialog"), files = get("#subject-source");
   const pitchNames = ["C","C♯","D","E♭","E","F","F♯","G","G♯","A","B♭","B"];
-  let current, audio, timer, pending = 0, loading = false, sourcesLoaded = false, playing = [];
+  let current, audio, timer, pending = 0, loading = false, libraryModel = null, playing = [];
   const requestSubject = (action, data = {}) => api("/subject", {action, ...data});
   // Numbers inside a name sort as numbers: bar2 < bar10, seed 9 < seed 18.
   const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: "base"});
@@ -60,8 +60,12 @@ const subjectBrowser = (() => {
   function update() {
     const compatible = defaults?.form === "imitative";
     custom.disabled = busy || loading || !compatible;
+    const reference = defaults?.subject_reference_model;
+    if (!panel.hidden && libraryModel !== (reference || "")) loadFrames();
     if (rows.length && briefView() !== shownMetre) tableRows();
-    select.disabled = busy || loading || checkingMetre || !compatible || !current;
+    const choice = current?.identifier.subject_choice;
+    const eligible = reference && choice && rows.some(row => row.stem === choice.stem && row.frame === choice.frame);
+    select.disabled = busy || loading || checkingMetre || !current || !(compatible || eligible);
     play.disabled = loading || !current;
     musicxml.disabled = loading || !current;
   }
@@ -71,7 +75,7 @@ const subjectBrowser = (() => {
     tree.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
     if (button?.isConnected) button.setAttribute("aria-pressed", "true");
     current = {detail, identifier};
-    if (!button?.isConnected && sourcesLoaded && rows.length) tableRows();
+    if (!button?.isConnected && rows.length) tableRows();
     get("[data-name]").textContent = identifier.filename || detail.stem;
     const frame = detail.frame;
     get("[data-frame]").textContent = [
@@ -136,7 +140,7 @@ const subjectBrowser = (() => {
   // The Brief's mode too, once its key is set: a subject of the other mode would change the Mode tweak.
   const briefMode = () => document.getElementById("key").value === "auto" ? "" : document.getElementById("mode").value;
   const briefView = () => briefMetre() + "|" + briefMode();
-  const inMetre = row => (!/^\d+\/\d+$/.test(briefMetre()) || row.frame.split("_")[0] === briefMetre().replace("/", "-"))
+  const inMetre = row => !!defaults?.subject_reference_model || (!/^\d+\/\d+$/.test(briefMetre()) || row.frame.split("_")[0] === briefMetre().replace("/", "-"))
     && (briefMode() === "" || row.values[0] === (briefMode() === "minor" ? "Min" : "Maj"));
 
   function saveLibrarySettings() {
@@ -275,10 +279,14 @@ const subjectBrowser = (() => {
   }
 
   async function loadFrames() {
-    if (sourcesLoaded) { notes(); return; }
-    sourcesLoaded = true;
+    const model = defaults?.subject_reference_model || "";
+    if (libraryModel === model) { notes(); return; }
+    libraryModel = model;
+    rows = [];
+    tableRows();
     try {
-      const result = await requestSubject("library");
+      const result = await requestSubject("library", model ? subjectBrief() : {});
+      if (libraryModel !== model) return;
       // One row per (subject, metre): the server reads each metre's counts, so a subject valid in several metres lists
       // under each with that metre's own columns.
       rows = result.rows.map(row => ({...row, values: [
@@ -286,8 +294,10 @@ const subjectBrowser = (() => {
       ]}));
       restoreLibrarySettings();
       tableRows();
+      update();
     } catch (error) {
-      sourcesLoaded = false;
+      if (libraryModel !== model) return;
+      libraryModel = null;
       status.textContent = error.message;
     }
   }

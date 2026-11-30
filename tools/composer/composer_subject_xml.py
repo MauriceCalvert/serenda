@@ -4,6 +4,12 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
+from common.yaml_cache import read_yaml
+from composer_subject_import import registered_subject
+from composer_subject_library import entries, find_subject
+from subject_generator.subject_dcp_frame import IMPORTED_ROOT, PRIZES_MANIFEST
+from yaml import CSafeLoader
+
 from output.subject_demo_musicxml import write_demo_musicxml
 from subject_generator.subject_dcp_render import pair_from_survivor
 
@@ -26,3 +32,21 @@ def write_subject_musicxml(
         harmony=tuple(row.get("harmonic_skeleton") or ()), faults=row.get("faults"))
     opener(path)
     return {"path": str(path)}
+
+
+def imported_row(token: object, uploads: Path) -> tuple[dict, dict]:
+    """The (frame header, manifest row) of a registered custom-MIDI subject."""
+    imported = registered_subject(token, uploads)
+    item = read_yaml(IMPORTED_ROOT / imported["frame"] / PRIZES_MANIFEST, CSafeLoader)
+    found = entries(item).get(imported["stem"])
+    assert found is not None, "Choose the custom MIDI again."
+    return item["frame"], found[1]
+
+
+def musicxml(data: dict, uploads: Path) -> dict:
+    """Write the chosen subject's annotated score to \\output and open it."""
+    if data.get("import_token") is None:
+        frame, _, row = find_subject(data.get("frame"), data.get("stem"))
+    else:
+        frame, row = imported_row(data.get("import_token"), uploads)
+    return write_subject_musicxml(frame=frame, row=row)

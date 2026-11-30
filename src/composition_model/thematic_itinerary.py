@@ -12,6 +12,7 @@ from composition_model.thematic_itinerary_harmony import slots
 from composition_model.thematic_itinerary_plan import plan_lines
 from composition_model.thematic_itinerary_rules import itinerary, labels, rules
 from composition_model.thematic_itinerary_seating import attacks
+from composition_model.thematic_itinerary_subject_scan import scan
 from rng import RngSource
 from theory.grid_harmony import degree_of_pc, slot_at
 from theory.metre import bar_length, beat_length
@@ -28,10 +29,20 @@ class ThematicItineraryModel(SectionalModel):
                        answer_interval: int, seed: int, scope: str) -> list[str]:
         return labels(rules(str(merged["plan_models"])))
 
+    def generate_pair(self, *, brief: ResolvedBrief, tracer: Tracer) -> GeneratedSubjectPair | None:
+        if brief.subject_stem is None:
+            return None
+        policy = rules(brief.plan_models).exhibition
+        assert policy, "This itinerary does not take a subject pin."
+        exchanges = tuple(policy["exchanges"])
+        for item in scan(tuple(policy["reference_metre"]), exchanges):
+            if item.pair.source_stem == brief.subject_stem and item.score[0] == len(exchanges) + 2:
+                return item.pair
+        raise AssertionError(f"Subject {brief.subject_stem} is not a certified reference complex for this itinerary.")
+
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         assert brief.schedule_bars is None and brief.duration_seconds is None, (
             "The itinerary derives its length from the station policies")
-        assert brief.subject_stem is None, "The itinerary derives its subject from the gesture policy"
         return sum(s.bars for s in itinerary(brief))
 
     def final_running_subdivision(self, *, rhythmic_archetype: str, continuous_flow: bool,
