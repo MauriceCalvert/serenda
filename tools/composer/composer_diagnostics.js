@@ -176,11 +176,24 @@ function heldSecondEvidence(notes, pitches, bar, beat) {
     ". Start by checking the note immediately after that entrance.";
 }
 
+const PARALLEL_WORKAROUND = " In Composer, a warning alone does not block Play or Publish. Listen first. If you want a different generated piece, change Seed and click Compose. To keep this piece and change a note, open its MusicXML in a score editor.";
+
+function parallelRepair(detail, where) {
+  const pair = detail.match(/([A-G][#b♯♭]?-?\d+)\s*[/,]\s*([A-G][#b♯♭]?-?\d+)\s*(?:->|→)\s*([A-G][#b♯♭]?-?\d+)\s*[/,]\s*([A-G][#b♯♭]?-?\d+)/);
+  if (!pair) return "At " + where + ", find the two parts named in Technical details. Compare their notes at that spot and just before it. Try changing just one of the later notes to another note of the chord, then listen through both parts." + PARALLEL_WORKAROUND;
+  const [, firstA, firstB, nextA, nextB] = pair;
+  const arrival = [nextA, nextB].sort((a,b) => namedMidi(a) - namedMidi(b));
+  return "The two parts move from " + firstA + " with " + firstB + " to " + nextA + " with " + nextB +
+    " at " + where + ". If it sounds like the parts are locked together, keep the lower note " + arrival[0] +
+    " and try a different chord tone in place of the upper " + arrival[1] +
+    ". Play the note before and after the edit to check that the upper melody still makes sense." + PARALLEL_WORKAROUND;
+}
+
 function musicalDiagnostic(log, action, notes) {
-  const fault = log.match(/bar (\d+) beat ([\d.]+):\s*(?:\[(warning|error)\]\s*)?([a-z][a-z_]+)\s*(?:\(([^)]+)\))?\s*--\s*([^\r\n]+)/i);
+  const fault = log.match(/bar (\d+)(?: beat ([\d.]+))?:\s*(?:\[(warning|error)\]\s*)?([a-z][a-z_]+)\s*(?:\(([^)]+)\))?\s*--\s*([^\r\n]+)/i);
   if (!fault) return null;
   const [, bar, beat, severity, kind, voice, detail] = fault;
-  const where = "bar " + bar + ", beat " + beat;
+  const where = "bar " + bar + (beat ? ", beat " + beat : "");
   const pitches = detail.match(/([A-G][#b♯♭]?-?\d+) against ([A-G][#b♯♭]?-?\d+)/);
   const pair = pitches ? " (" + pitches[1] + " against " + pitches[2] + ")" : "";
   const warning = severity === "warning" || /^.*(?:WARNING checker\.|\[warning\])/im.test(fault.input);
@@ -198,7 +211,7 @@ function musicalDiagnostic(log, action, notes) {
   }
   if (/^(?:parallel_perfect|metric_parallels|beat_octaves)$/.test(kind)) return {action, code:"repeated-perfect-interval",
     title:"Two parts repeat a fifth, octave, or unison around " + where + ".",
-    next:listen + " To keep both parts distinct, change one of the two notes at the marked beat so the parts form a different interval, such as a third or sixth, if it fits the chord. Check both the preceding and following beats." + newPiece};
+    next:parallelRepair(detail, where)};
   if (kind === "voice_crossing" || kind === "crossing") return {action, code:"crossing-parts",
     title:"The upper and lower parts change register order at " + where + ".",
     next:listen + " If the crossing obscures the parts, move one note to a nearby chord tone that keeps the upper part above the lower part and stays within the instrument's range." + newPiece};
@@ -219,7 +232,7 @@ function musicalDiagnostic(log, action, notes) {
 function problemAction(log) {
   if (/publish_folder\.py|Publish exited|score video|video starts at/i.test(log)) return "publish";
   if (/audition\.log|preview audio|REAPER could not prepare the preview/i.test(log)) return "audition";
-  if (/seed \d+ raised during compose|ERROR checker|every path breaks|no rhythm transform yields|bar \d+ beat [\d.]+:\s*\[(?:warning|error)\]/i.test(log)) return "compose";
+  if (/seed \d+ raised during compose|ERROR checker|every path breaks|no rhythm transform yields|bar \d+(?: beat [\d.]+)?:\s*\[(?:warning|error)\]/i.test(log)) return "compose";
   if (/setup\.cmd|REAPER did not save an audio device/i.test(log)) return "setup";
   return "";
 }
@@ -308,7 +321,7 @@ function searchDiagnostics(query, panel) {
 function generalMusicalAdvice(code) {
   return {
     "exposed-second":"Find the note that begins while the other part still holds. Give the moving part an immediate step to a note that fits the harmony. Paste the checker warning to get the exact bar and notes.",
-    "repeated-perfect-interval":"Compare the two consecutive beats. Try a third or sixth on one of them if it fits the harmony. Check that both lines still move smoothly.",
+    "repeated-perfect-interval":"Imagine the bass plays C, then D, while the upper part plays G, then A. Both notes move up together and stay a fifth apart, so the two melodies can sound like one. If the second chord is D minor, keep the bass D and try F in place of A. D and F form a third, which breaks the parallel. Listen through the next note to check that the edit still fits." + PARALLEL_WORKAROUND,
     "crossing-parts":"If the crossing makes the parts hard to hear separately, move one note to a nearby chord tone that restores their order and stays in range.",
     "parts-merge":"If the parts should stay distinct, move one to a nearby chord tone and check how it connects to the notes on either side.",
   }[code];
