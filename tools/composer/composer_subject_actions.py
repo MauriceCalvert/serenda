@@ -11,7 +11,8 @@ from composer_subject_library import (SOURCE_DIRECTORY, adopt_library_frame, ent
 from composer_subject_lookup import lookup_subject
 from composer_subject_reference import reference_choice, reference_model, reference_rows
 from composer_subject_xml import imported_row, musicxml
-from subject_source_dcp import DcpSubjectSource
+from composition_model import get_model
+from tracer import NULL_TRACER
 
 
 def _imported_pin(token: object, uploads: Path, resolved: ResolvedBrief) -> dict:
@@ -37,14 +38,17 @@ def with_library_subject_length(data: dict) -> dict:
 
 
 def _library_pin(choice: object, resolved: ResolvedBrief) -> dict:
-    assert isinstance(choice, dict) and resolved.composition_model == "imitative", (
-        "Choose an imitative genre to select a subject.")
+    assert isinstance(choice, dict), "Choose a subject from the library."
+    assert resolved.composition_model in ("imitative", "manual_pedal"), (
+        "This form does not take a library subject.")
     frame, stem = choice.get("frame"), choice.get("stem")
     expected = subject_frame(resolved)
-    assert frame == expected, f"This subject is in {frame}. The Brief requires {expected}."
-    _, _, row = find_subject(frame, stem)
+    header, _, row = find_subject(frame, stem)
+    assert frame == expected, (
+        f"{stem} is certified for {header['voice_count']} voices in {frame}. The Brief requires {expected}.")
     assert row["home_mode"] == resolved.mode, f"This subject requires a {row['home_mode']} key."
-    DcpSubjectSource().generate(brief=replace(resolved, subject_stem=stem, subject_prizes_only=False))
+    pinned = replace(resolved, subject_stem=stem, subject_prizes_only=False)
+    get_model(resolved.composition_model).generate_pair(brief=pinned, tracer=NULL_TRACER)
     return {"subject_stem": stem, "subject_length_bars": resolved.subject_length_bars}
 
 
@@ -63,7 +67,7 @@ def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBri
         choice = reference_choice(model, data.get("subject_choice"), data.get("name"))
         return {"subject_choice": choice, "filename": choice["stem"], "home_key": point.home_key}
     if data.get("action") == "select_name":
-        assert point.composition_model == "imitative", "Choose an imitative genre to select a subject."
+        assert point.composition_model in ("imitative", "manual_pedal"), "This form does not take a library subject."
         choice = lookup_subject(data.get("name"), frame=subject_frame(point))
         data = {**data, "subject_choice": choice}
     choice = data.get("subject_choice")

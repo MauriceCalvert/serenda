@@ -63,9 +63,7 @@ const subjectBrowser = (() => {
     const reference = defaults?.subject_reference_model;
     if (!panel.hidden && libraryModel !== (reference || "")) loadFrames();
     if (rows.length && briefView() !== shownMetre) tableRows();
-    const choice = current?.identifier.subject_choice;
-    const eligible = reference && choice && rows.some(row => row.stem === choice.stem && row.frame === choice.frame);
-    select.disabled = busy || loading || checkingMetre || !current || !(compatible || eligible);
+    select.disabled = busy || loading || checkingMetre || !current;
     play.disabled = loading || !current;
     musicxml.disabled = loading || !current;
   }
