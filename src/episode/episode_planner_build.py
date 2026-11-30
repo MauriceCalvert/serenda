@@ -300,7 +300,9 @@ def _exchange_and_compound(
     if device in EXCHANGE_DEVICES and ledger is not None and panel_ordinal is not None:
         owed: int | None = ledger.exchange_for_panel(panel_ordinal=panel_ordinal)
         if owed is not None:
-            return owed, n_reps // 2, False
+            # At the octave the changed leader is the entire device. Reserve
+            # an extra trade before the shortened, seam-constrained tail.
+            return owed, max(1, (n_reps - 1) // 2) if owed == 8 else n_reps // 2, False
     exchange: int | None = (
         n_reps // 2
         if device in PANEL_DEVICES and n_reps >= 3
