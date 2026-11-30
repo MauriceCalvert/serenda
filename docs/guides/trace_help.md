@@ -1,6 +1,6 @@
 # Published trace messages
 
-This guide shows one real example for each of the 84 [message prefixes](trace_help_keys.md) found in the 17 published traces scanned on 2026-11-29. Each source path and line refers to that snapshot.
+This guide shows one real example for each of the 86 [message prefixes](trace_help_keys.md) found in the 17 published traces in the published set. Each source path and line refers to that snapshot.
 
 The [Music for Dummies trace glossary](../Tier5_Guides/music4dummies/trace_terms.html) explains the musical and Sérenda-specific terms used below.
 
@@ -35,6 +35,14 @@ Chromatic hinge before bar 11: Ebm vii diminished -> Cm V7b9
 Just before bar 11, the transition leads from the diminished seventh-degree chord in E-flat minor to a C-minor dominant with a flat ninth. This marks the harmonic bend between the two areas.
 
 From `publish/005_Chromatic Fantasia_C#_Minor_Harpsichord/005_Chromatic Fantasia_C#_Minor_Harpsichord.trace:4`.
+
+## Device:
+
+`Device: inversion, entry, part 1, bar 10` assigns melodic inversion to the subject entry in part 1 at bar 10. Rising and falling intervals reverse direction. Use Piano roll to inspect the realized entry.
+
+## Devices:
+
+`Devices: 39 placed` counts 39 planned placements beyond plain subject statements. Each `Device:` line gives the location and part of one placement.
 
 ## Faults:
 

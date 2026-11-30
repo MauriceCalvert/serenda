@@ -314,6 +314,7 @@ function searchDiagnostics(query, panel) {
   const entries = [
     ...SEARCH_CASES.map(([code,title,keys,sample,kind]) => ({code,title,keys,sample,kind})),
     ...MUSICAL_REMEDIES.map(([kinds,title,next]) => ({code:"musical-" + kinds[0],title,keys:kinds.join(" "),next,aliases:kinds})),
+    ...TRACE_MESSAGES.map(([prefix,title,next]) => ({code:"trace-message",title,keys:prefix,next,aliases:[prefix]})),
   ];
   const aliases = {
     "exposed-second":["exposed_second","exposed_second_over_sustain"],

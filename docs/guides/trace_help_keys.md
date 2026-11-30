@@ -1,11 +1,13 @@
 # Published trace message prefixes
 
-The 84 fixed prefixes observed in 17 published trace files, in alphabetical order. Variable values, spacing differences, blank lines, and title or movement separators are excluded. See [trace help](trace_help.md) for a worked example of each prefix.
+The 86 fixed prefixes observed in 17 published trace files, in alphabetical order. Variable values, spacing differences, blank lines, and title or movement separators are excluded. See [trace help](trace_help.md) for a worked example of each prefix.
 
 ```text
 bar
 Breath report (report, never gating): q=
 Chromatic hinge before bar
+Device:
+Devices:
 Faults:
 Ground statement
 Ground: part

@@ -157,7 +157,14 @@ $("problem-form").addEventListener("submit", event => {
   const kind = $("problem-action").value || problemAction(log);
   const notes = $("problem-current-score").checked ? state.notes : [];
   const entry = composerDiagnostic(kind, null, {log, notes}, undefined, undefined, true);
-  if (entry.code === "unclassified" && searchDiagnostics(log, panel)) return;
+  if (entry.code === "unclassified") {
+    const trace = log.includes("\n") ? null : explainTrace(log);
+    if (trace) {
+      renderDiagnostic(panel, trace, "Composition trace", log);
+      return;
+    }
+    if (searchDiagnostics(log, panel)) return;
+  }
   renderDiagnostic(panel, entry, kind && "Action: " + entry.action, log);
 });
 const messageClock = new Intl.DateTimeFormat("en-GB", {
