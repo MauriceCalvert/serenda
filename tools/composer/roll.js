@@ -65,6 +65,18 @@ function drawRoll(posSec) {
     ctx.fillStyle = colors[n.track % colors.length];
     ctx.fillRect(x(n.offset), y(n.midi) - noteH / 2, Math.max(2, sx(n.duration)), noteH);
   }
+  if (!state.noteMeta.assembly) {
+    const barWidth = state.noteMeta.metre[0] / state.noteMeta.metre[1];
+    for (let bar = 10; bar <= state.noteMeta.total_bars; bar += 10) {
+      const label = String(bar);
+      const width = ctx.measureText(label).width;
+      const left = Math.min(x((bar - 1) * barWidth) + 3, W - width - 3);
+      ctx.fillStyle = "#f4f4eb";
+      ctx.fillRect(left - 1, 2, width + 2, 14);
+      ctx.fillStyle = "#48554a";
+      ctx.fillText(label, left, 9);
+    }
+  }
   if (posSec > 0) {
     const o = state.noteMeta.assembly ? posSec : posSec / (4 * 60 / bpm());
     ctx.strokeStyle = "#d85a30"; ctx.lineWidth = 1.5;
