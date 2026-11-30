@@ -7,7 +7,7 @@ const helpPreference = "serenda.composer.hideHelpOnStartup";
 const minimumSeed = 1000, maximumSeed = 9999;
 let subjectDraft = false, subjectEditVersion = 0;
 let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options;
-const tabs = {messages:"Messages",problems:"Problems",subject:"Subject",piano:"Piano roll",score:"Score",musicxml:"MusicXML",brief:"Brief",note:"Note",trace:"Trace",help:"Help"};
+const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",musicxml:"MusicXML",brief:"Brief",note:"Note",trace:"Trace",help:"Help",problems:"Problems"};
 
 const helpHoverDelayMs = 900;
 
