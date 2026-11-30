@@ -96,22 +96,30 @@ def translated_title(title: str, *, vocabulary: dict, folder: Path) -> str:
     return out + (f", {_word(vocabulary, 'consorts', found['consort'], folder)}" if found["consort"] else "")
 
 
+def _downloads(folder: Path, audio: Path, vocabulary: dict | None) -> str:
+    movement = "Movement" if vocabulary is None else str(vocabulary["movement"])
+    scores = _scores(folder)
+    links = [(_one(folder, ".pdf"), "Score")]
+    links.extend((path, "MusicXML" if len(scores) == 1 else f"MusicXML {movement} {index}")
+                 for index, path in enumerate(scores, start=1))
+    brief = _one(folder, ".brief")
+    links.extend(((brief.with_suffix(".mid"), "MIDI"), (audio, "Audio"),
+                  (brief.with_suffix(".mp4"), "Video"), (brief, "Brief"),
+                  (brief.with_suffix(".note"), "Note"), (brief.with_suffix(".trace"), "Trace")))
+    return " ".join(f'<a href="{_href(path)}" download>{label}</a>' for path, label in links if path.is_file())
+
+
 def _row(folder: Path, vocabulary: dict | None = None) -> str:
     title: str = _BUNDLE.match(folder.name).group(2).replace("_", " ")
     if vocabulary is not None:
         title = translated_title(title, vocabulary=vocabulary, folder=folder)
-    movement: str = "Movement" if vocabulary is None else str(vocabulary.get("movement"))
-    scores: list[Path] = _scores(folder)
-    xml: str = " ".join(
-        f'<a href="{_href(p)}">{"MusicXML" if len(scores) == 1 else f"{movement} {k}"}</a>'
-        for k, p in enumerate(scores, start=1))
     suffix: str = ".mp3" if any(folder.glob("*.mp3")) else ".flac"
+    audio = _one(folder, suffix)
     media_type: str = "audio/mpeg" if suffix == ".mp3" else "audio/flac"
     return (f'<tr><td class="player"><audio class="video-js" controls preload="none" '
-            f"data-setup='{_PLAYER_SETUP}'><source src=\"{_href(_one(folder, suffix))}\" type=\"{media_type}\">"
+            f"data-setup='{_PLAYER_SETUP}'><source src=\"{_href(audio)}\" type=\"{media_type}\">"
             f"</audio></td><td>{html.escape(title)}</td>"
-            f'<td><a href="{_href(_one(folder, ".pdf"))}">PDF</a></td><td>{xml}</td>'
-            f'<td><a href="{_href(_one(folder, ".brief"))}">.brief</a></td></tr>')
+            f'<td class="downloads">{_downloads(folder, audio, vocabulary)}</td></tr>')
 
 
 def build_page(*, publish_dir: Path, template: str, vocabulary: dict | None = None) -> str:

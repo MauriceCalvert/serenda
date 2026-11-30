@@ -67,7 +67,7 @@ def check_the_rows_sort_into_their_tables(tmp_path: Path) -> None:
     assert "scarborough" not in pieces and "scarborough fair partite D Minor" in tunes
     assert "008_Pour%20Albane_D_Major/008_Pour%20Albane_D_Major.flac" in pieces      # a space escaped in the link
     assert 'type="audio/flac"' in pieces and "video-js" in pieces and "_superseded" not in page
-    assert 'href="004_Duetto_A_Major_Harpsichord/004_Duetto_A_Major_Harpsichord.brief">.brief</a>' in pieces
+    assert 'href="004_Duetto_A_Major_Harpsichord/004_Duetto_A_Major_Harpsichord.brief" download>Brief</a>' in pieces
 
 
 def check_a_work_links_each_movements_musicxml(tmp_path: Path) -> None:
@@ -126,3 +126,15 @@ def check_the_catalogue_uses_mp3_when_available(tmp_path: Path, suffixes: tuple[
     page: str = tool.build_page(publish_dir=tmp_path, template=_TEMPLATE)
     assert f'src="{bundle.name}/{bundle.name}.mp3" type="audio/mpeg"' in page
     assert "audio/flac" not in page
+
+
+
+def check_downloads_link_raw_midi_and_skip_performance_midi(tmp_path: Path) -> None:
+    bundle = _bundle(tmp_path, "001_Prelude_C_Major",
+                     suffixes=(".mp3", ".pdf", ".mxl", ".mid", ".human.mid", ".mp4", ".note", ".trace"))
+    page = tool.build_page(publish_dir=tmp_path, template=_TEMPLATE)
+    cell = page.split('<td class="downloads">')[1].split("</td>")[0]
+    for label, suffix in zip(("Score", "MusicXML", "MIDI", "Audio", "Video", "Brief", "Note", "Trace"),
+                             (".pdf", ".mxl", ".mid", ".mp3", ".mp4", ".brief", ".note", ".trace"), strict=True):
+        assert f'{bundle.name}/{bundle.name}{suffix}" download>{label}</a>' in cell
+    assert ".human.mid" not in page
