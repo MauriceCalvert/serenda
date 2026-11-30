@@ -59,7 +59,9 @@ def _display(ex: Exhibition, stop: Stop, windows: tuple[DisplayWindow, ...]) -> 
     for index, window in enumerate(windows):
         speed = window.scale
         if inverted and ex.say("subject in contrary motion", "Subject", lead, window.start,
-                               stop.key, Fraction(3, 2)):
+                               stop.key, min(Fraction(3, 2),
+                                             (window.end - window.start) / ex.policy["reference_beats"]),
+                               mirror=True):
             inverted = False
         elif pending and (stop.station.kind != "climax" or window.stretto or len(pending) == len(windows) - index):
             if ex.device(pending[0], stop, window, lead, speed=speed):

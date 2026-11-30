@@ -41,11 +41,21 @@ class Stop:
     bars: int
 
 
+def _overlay(base: dict, overrides: dict) -> dict:
+    return {**base, **{key: _overlay(base[key], value) if isinstance(value, dict)
+                       and isinstance(base.get(key), dict) else value
+                       for key, value in overrides.items()}}
+
+
 @lru_cache(maxsize=None)
 def rules(name: str) -> Rules:
     assert name and all(c.isalnum() or c in "_-" for c in name), f"Invalid itinerary name {name!r}"
     path = _ROOT / "data" / "grammars" / name / "itinerary.yaml"
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if parent := raw.pop("extends", None):
+        assert parent.isidentifier(), "Use a grammar name for the base itinerary."
+        base = path.parents[1] / parent / path.name
+        raw = _overlay(yaml.safe_load(base.read_text(encoding="utf-8")), raw)
     stops = tuple(Station(kind=s["kind"], area=s["area"], beats=tuple(s["beats"]), lead=s["lead"],
                           bass=s["bass"], speed=Fraction(s.get("speed", 1)),
                           display=s.get("display", s["kind"])) for s in raw["stations"])

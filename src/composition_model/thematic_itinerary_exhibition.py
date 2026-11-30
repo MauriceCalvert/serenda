@@ -37,7 +37,7 @@ class Exhibition(Keyboard):
 
     def say(self, role: str, name: str, part: str, start: Fraction, key: str, scale: Fraction,
             *, limit: Fraction | None = None, target: int | None = None, mirror: bool = False,
-            degree: int = 1, tail: bool = False) -> bool:
+            degree: int = 1, tail: bool = False, end_at: Fraction | None = None) -> bool:
         source = self.solo(name)
         if tail and limit is not None:
             end = source[-1].onset + source[-1].duration
@@ -47,6 +47,15 @@ class Exhibition(Keyboard):
                 return False
             origin = source[0].onset
             source = tuple(e._replace(onset=e.onset - origin) for e in source)
+        if end_at is not None:
+            offsets = (e.onset * self.clock for e in source)
+            if sum(1 for offset in offsets if limit is None or offset < limit) < 2:
+                return False
+            duration = (source[-1].onset + source[-1].duration) * self.clock
+            at = end_at - min(duration, limit if limit is not None else duration) * scale
+            if at < start:
+                return False
+            start = at
         seats = options(self.seat, role=role, part=part, start=start, line=source, key=key, degree=degree,
                         clock=self.clock, speed=scale, limit=limit, target=target, mirror=mirror)
         history = sorted((a for a in self.seat.within(start - self.policy.get("continuation_memory", 6), start)
@@ -101,6 +110,6 @@ class Exhibition(Keyboard):
                 and self.say("real answer", "Subject", answer, answer_at, dominant, Fraction(1))
                 and self.say("CS1 entrance", "Countersubject 1", lead, cs1_at, dominant, Fraction(2))
                 and self.say("CS2 entrance", "Countersubject 2", left, start + rule["counter_two"], dominant, Fraction(2),
-                             limit=Fraction(rule["four_parts"] - rule["counter_two"]))
+                             limit=Fraction(rule["four_parts"] - rule["counter_two"], 2))
                 and self.device(self.triples[0], stop, window, lead, speed=Fraction(1),
                                 roles=("subject reference", "CS1", "CS2")))

@@ -6,6 +6,7 @@ from common.domain_model_parts import PITCH_CLASSES
 from common.domain_thematic_itinerary import ItineraryLine
 from composition_model.thematic_itinerary_bass import bass
 from composition_model.thematic_itinerary_cadence import brake, cadence, connector
+from composition_model.thematic_itinerary_weave import weave_joins
 from composition_model.thematic_itinerary_display import display
 from composition_model.thematic_itinerary_exhibition import Exhibition
 from composition_model.thematic_itinerary_gestures import material
@@ -21,10 +22,6 @@ from rng import RngSource
 from theory.harmony_scale import parse_key
 from theory.metre import bar_length, beat_length
 from tracer import NULL_TRACER, Tracer
-
-
-def _amount(brief: ResolvedBrief) -> int:
-    return int(bar_length(brief.metre) / beat_length(brief.metre))
 
 
 def _at(stop: Stop, per_bar: int) -> Fraction:
@@ -71,8 +68,8 @@ def plan_lines(brief: ResolvedBrief, scoring: Scoring, rng: RngSource,
                tracer: Tracer = NULL_TRACER) -> tuple[ItineraryLine, ...]:
     policy = rules(brief.plan_models)
     stops = itinerary(brief)
-    per_bar = _amount(brief)
     beat = beat_length(brief.metre)
+    per_bar = int(bar_length(brief.metre) / beat)
     divisions = int(beat / Fraction(1, brief.metre[1]))  # lawcheck: L028 beat duration divided by the notated subdivision duration
     if policy.exhibition is not None:
         return _exhibition(brief, scoring, policy, stops, per_bar, divisions, tracer)
@@ -116,6 +113,7 @@ def _exhibition(brief: ResolvedBrief, scoring: Scoring, policy: Rules, stops: tu
         if not _walk(exhibition, stops, per_bar, divisions, policy, brief.seed):
             tracer.trace_decision(f"Exhibition candidate {item.pair.source_stem}: bass seats unavailable")
             continue
+        weave_joins(exhibition, stops, policy, per_bar, brief.seed)
         tracer.trace_decision(f"Exhibition subject {item.pair.source_stem}, reference {item.pair.metre}, rank {item.score}")
         return tuple(sorted(exhibition.seat.lines, key=lambda line: (line.start, line.voice)))
     assert not brief.subject_stem, f"Subject {brief.subject_stem} cannot seat all required devices and bass."

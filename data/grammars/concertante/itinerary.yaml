@@ -42,6 +42,9 @@ exhibition:
   device_scales: [3/2, 1, 3/4, 1/2]
   counter_parts: {first_left: second_left, second_left: first_left}
   developed_stations: [exposition, exchange, handoff, preparation, climax, recall]
+  seam_reach: 3
+  seam_scales: [2, 1/2, 1]
+  seam_release_offsets: [0, 1/4, 1/2]
   continuation_step: 1/2
   continuation_scale: 1/2
   continuation_length: 2

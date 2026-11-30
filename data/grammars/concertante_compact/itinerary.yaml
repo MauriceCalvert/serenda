@@ -1,0 +1,36 @@
+extends: concertante
+metres: [[6, 8], [12, 8]]
+stations:
+  - {kind: exposition, area: I, beats: [26, 26], lead: first_right, bass: second_left, speed: 1}
+  - {kind: exchange, area: V, beats: [24, 24], lead: second_right, bass: second_left, speed: 1}
+  - {kind: handoff, area: vi, beats: [14, 14], lead: second_left, bass: first_left, speed: 3}
+  - {kind: exchange, display: preparation, area: IV, beats: [24, 24], lead: first_right, bass: second_left, speed: 1}
+  - {kind: climax, area: V, beats: [32, 32], lead: first_right, bass: second_left, speed: 1/2}
+  - {kind: recall, area: I, beats: [24, 24], lead: second_right, bass: second_left, speed: 2}
+motif:
+  augmentation: 3/2
+  opening:
+    answer: 6
+    continuation: 12
+    counter_two: 18
+    bass: 22
+    four_parts: 22
+display:
+  stages:
+    exposition:
+      lead_in: 26
+    exchange:
+      window: 4
+      harmonies: [1, 6, 2, 4, 5, 3]
+    handoff:
+      window: 4
+    preparation:
+      harmonies: [1, 6, 2, 5]
+      figures:
+        - {right: [], left: []}
+        - {right: [], left: [], scale: 3/4}
+        - {right: [], left: [], scale: 3/4}
+        - {right: [], left: [], scale: 1/2}
+    climax:
+      stretto_every: 3
+      harmonies: [1, 6, 4, 2, 3, 6, 2, 5]

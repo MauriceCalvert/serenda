@@ -18,7 +18,7 @@ variants:
     settings:
       form: thematic_itinerary
       title: Capriccio concertante
-      plan_models: concertante
+      plan_models: concertante_compact
       metre: [6, 8]
       fixed_home_key: F
       voice_count: 4
