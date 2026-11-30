@@ -70,7 +70,7 @@ function drawRoll(posSec) {
     for (let bar = 10; bar <= state.noteMeta.total_bars; bar += 10) {
       const label = String(bar);
       const width = ctx.measureText(label).width;
-      const left = Math.min(x((bar - 1) * barWidth) + 3, W - width - 3);
+      const left = x((bar - 0.5) * barWidth) - width / 2;
       ctx.fillStyle = "#f4f4eb";
       ctx.fillRect(left - 1, 2, width + 2, 14);
       ctx.fillStyle = "#48554a";
