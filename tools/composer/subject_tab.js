@@ -149,7 +149,8 @@ const subjectBrowser = (() => {
     try { stored = JSON.parse(localStorage.getItem(librarySettings) || "null"); }
     catch (error) { if (!(error instanceof SyntaxError)) throw error; }
     if (!stored) return;
-    if (Number.isInteger(stored.sortColumn) && columns[stored.sortColumn]) sortColumn = stored.sortColumn;
+    if (stored.sortColumn === -1 || (Number.isInteger(stored.sortColumn) && columns[stored.sortColumn]))
+      sortColumn = stored.sortColumn;
     sortDirection = stored.sortDirection === -1 ? -1 : 1;
     if (!Array.isArray(stored.filters)) return;
     let compatible = rows;
@@ -162,13 +163,29 @@ const subjectBrowser = (() => {
     });
   }
 
+  function sortHeading(label, description, index) {
+    const heading = node("th", "");
+    heading.scope = "col";
+    const sorted = index === sortColumn;
+    heading.setAttribute("aria-sort", !sorted ? "none" : sortDirection === 1 ? "ascending" : "descending");
+    const button = node("button", label + (sorted ? sortDirection === 1 ? " ↑" : " ↓" : ""));
+    help(button, description + " Click to sort. Click the same heading again to reverse.");
+    button.onclick = () => {
+      sortDirection = sorted ? -sortDirection : 1;
+      sortColumn = index;
+      saveLibrarySettings();
+      tableRows();
+      tree.querySelectorAll("th button")[index + 1].focus();
+    };
+    heading.append(button);
+    return heading;
+  }
+
   function tableRows() {
     const layout = node("table", "");
     layout.setAttribute("aria-label", "Subject library");
     const header = layout.createTHead(), titles = header.insertRow(), menus = header.insertRow();
-    const nameHeading = node("th", "Subject name");
-    nameHeading.scope = "col";
-    titles.append(nameHeading);
+    titles.append(sortHeading("Subject name", "Sort by the library name.", -1));
     menus.insertCell();
     shownMetre = briefView();
     const matches = (row, skip = -1) => inMetre(row) && filters.every((value, i) =>
@@ -179,21 +196,7 @@ const subjectBrowser = (() => {
       if (value !== "" && !rows.some(row => matches(row, i) && String(row.values[i]) === value)) filters[i] = "";
     });
     columns.forEach(([label, description], i) => {
-      const heading = node("th", "");
-      heading.scope = "col";
-      const sorted = i === sortColumn;
-      heading.setAttribute("aria-sort", !sorted ? "none" : sortDirection === 1 ? "ascending" : "descending");
-      const button = node("button", label + (sorted ? sortDirection === 1 ? " ↑" : " ↓" : ""));
-      help(button, description + " Click to sort. Click the same heading again to reverse.");
-      button.onclick = () => {
-        sortDirection = sorted ? -sortDirection : 1;
-        sortColumn = i;
-        saveLibrarySettings();
-        tableRows();
-        tree.querySelectorAll("th button")[i].focus();
-      };
-      heading.append(button);
-      titles.append(heading);
+      titles.append(sortHeading(label, description, i));
       const menu = node("select", "");
       menu.setAttribute("aria-label", "Filter " + label);
       menu.add(new Option("All", ""));
@@ -211,8 +214,9 @@ const subjectBrowser = (() => {
       cell.append(menu);
       menus.append(cell);
     });
+    const sortValue = row => sortColumn === -1 ? row.stem : row.values[sortColumn];
     const visible = rows.filter(row => matches(row)).sort((a, b) =>
-      sortDirection * compare(a.values[sortColumn], b.values[sortColumn]) || natural(a.stem, b.stem));
+      sortDirection * compare(sortValue(a), sortValue(b)) || natural(a.stem, b.stem));
     const body = layout.createTBody();
     for (const {frame, stem, values} of visible) {
       const row = body.insertRow();
