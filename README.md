@@ -1,8 +1,16 @@
-<p align="center"><img src="logo.png" alt="Sérenda" width="180"></p>
+![Sérenda](logo.png)
 
 # Sérenda
 
-Sérenda composes Baroque music from a short brief. You choose a genre, a key and a seed; the engine plans the piece, realises it note by note, checks the result, and writes a trace that explains every decision. The same brief and seed always give the same score.
+Sérenda composes Baroque music. You choose a genre and a consort, click compose and then play to listen to it.
+For a different piece in the same style, change the seed. Changing the Affect will adjust the tweaks to correspond to the
+chosen style. Use the tweaks to refine your composition.
+
+**TLDR** I want to play with it now.
+
+- It works only on Windows 10+
+- Download the repo, unzip to a folder
+- Double-click [`setup.cmd`](setup.cmd).
 
 ```yaml
 genre: duetto
