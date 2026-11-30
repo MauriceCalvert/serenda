@@ -620,7 +620,7 @@ A **Sonata da chiesa** is a four-movement assembly for the violin and cello cons
 Compose it with `tools/compose.py --occasion sonata_da_chiesa --home-key D --seed 1000 --out output/sonata`.
 The movement directories hold the Grave, Fugue a due, Adagio and Vivace in order.
 In Composer, select `sonata_da_chiesa` and click Compose, then Play. Score links to the movement PDFs.
-Publish from Composer to bundle one PDF, FLAC and score video for the full work.
+Publish from Composer to bundle one PDF, one FLAC master, one MP3 copy and one score video for the full work.
 Add `--render` to write one FLAC for the complete assembly in the output folder.
 The joined performance retains the movement tempi and pauses for one second after each movement's release.
 The Vivace develops figures in a related key before the return and coda.
@@ -658,17 +658,17 @@ folder's byte for byte, so it never ships a different piece under that name. The
 and FLAC are re-humanised at the publish condition (0.4).
 
 - Writes `publish/NNN_Title_Key_Mode_Consort/` (including for explicitly titled pieces) (auto-indexed; `--index N` to force
-  a slot, refuses to overwrite). Bundle (ten files by default, nine with `--no-video`; a declared allow-list —
+  a slot, refuses to overwrite). The bundle uses a declared allow-list (
   `publish._BUNDLE_SUFFIXES`): `.note`, `.formation` (the FORMATION line `tools/bob_sheet.py`
   reads beside a published multi-part `.note`, §5), `.lines` (only where the piece writes one, §1 and §5
   *Reading a chord*), `.mid`, `.human.mid`, `.flac`
-  (Werckmeister-III/415, rendered through the ensemble), `.mxl`, `.pdf`, resolved
+  (Werckmeister-III/415, rendered through the ensemble), an MP3 copy, `.mxl`, `.pdf`, resolved
   `.brief`, `.trace` -- plus `.mp4` by default (below). The REAPER `.rpp` is a build intermediate carrying absolute
   machine paths and is **never bundled** (unlike the manual audition path in §5, which
   drops it by hand); the `.ly` is compiled but not kept. This differs from §5's manual
   audition bundle, which renders via `reaper_render` and keeps no `.human.mid` (the
   `.flac` supersedes it, §1).
-- **Score video (on by default)** adds a tenth file, `<stem>.mp4`: the PDF's engraved
+- **Score video (on by default)** adds `<stem>.mp4`: the PDF's engraved
   score scrolling under a cursor that follows the bundle's own `.flac`, letterboxed to the band
   the staves use (1920 wide; the height fits any staff count), the last frame held through the
   reverb tail. Use `--no-video` to omit it on either route. Explicit
@@ -703,19 +703,18 @@ and FLAC are re-humanised at the publish condition (0.4).
   bundle is written — a piece with errors is not fit for audition. Drive `error_count`
   to zero first; a diagnostic compose to `--out` still renders the faulty surface
   (D015). Warnings do not gate.
-- `publish/` is gitignored but for each bundle's `.brief` (operator 2026-11-16): the brief republishes the piece,
-  and every other file -- the audio, the score, `index.html` -- regenerates from it.
+- The GitHub snapshot includes the published catalogue and its MP3 recordings. FLAC masters stay local and are gitignored.
 - **Rebuild the exhibition** with `tools.cmd publish rebuild`. It discovers numbered bundles under `publish/`
   and takes one brief from each. It keeps slot numbers, gaps and curated bundle names, and pins
   the recorded subject when the brief identifies a draw. Works with movements publish together.
-  The command rebuilds the PDF, FLAC, video and other bundle files and generates both exhibition pages
+  The command rebuilds the PDF, FLAC, MP3, video and other bundle files and generates both exhibition pages
   in a staging directory beside `D:\downloads\publish`. It installs the new export only when every
   bundle and both indexes succeed. On failure, the output names the failed bundles and staging path.
   A successful rebuild backs up any previous export. Use `tools.cmd publish rebuild --list` to preview the discovered slots.
 - **The exhibition page** `publish/index.html`: `tools.cmd publish indexes` (it runs `tools/publish_html.py` on
   the checkout's own venv) rewrites it from
   `tools/publish_page/template.html` (title, explanation, and the markers `<!-- PIECES -->` and `<!-- TUNES -->`),
-  one row per `NNN_` bundle: a video.js player on the `.flac`, the title, the `.pdf`, the MusicXML (one link per
+  one row per `NNN_` bundle: a video.js player on the MP3 (or FLAC for older local bundles), the title, the `.pdf`, the MusicXML (one link per
   movement of a work), the `.brief`. Bundles whose brief names the genre `partite` (variations on a borrowed tune) go in the second
   table; a folder without an index (`publish/_superseded/`) is skipped. Links are relative; the players need the page
   SERVED (`python -m http.server` in `publish/`) or published, since a browser may refuse a `file://` audio source.

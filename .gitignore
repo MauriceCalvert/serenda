@@ -46,17 +46,6 @@ htmlcov/
 /output/
 /render_samples/
 
-# Published bundles: the generated per-piece catalog under
-# publish/NNN_.../ holds large FLAC/PDF binaries -- generated output, not
-# source, like /output/. The publisher CODE (src/publisher/) IS tracked.
-# Only each bundle's .brief is tracked: it is what republishes the piece, and every
-# other file (the audio, the score, index.html) regenerates from it (operator
-# 2026-11-16). The folders are re-included so git can see the .brief inside them.
-/publish/**
-!/publish/**/
-!/publish/**/*.brief
-!/publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.mp4
-
 # Ad-hoc compose/render scratch: --out out/... sweeps and A/B renders drop
 # FLAC/MIDI/trace binaries here (a working-dir convention alongside /output/).
 # Generated, never source.

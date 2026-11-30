@@ -7,7 +7,7 @@ line, which ``tools/bob_sheet.py`` gives Bob beside a published multi-part piece
 ``.lines`` where the piece writes one -- the line note of each same-track chord whose
 line is not its lowest, ``output.note_lines``, which ``tools/check_piece_cli.py`` reads
 beside the ``.note``), the resolved ``.brief``, the Werckmeister-III /
-A4=415 ``.flac`` render (the audition condition, at 0.4 humanisation), the
+A4=415 FLAC master (the audition condition, at 0.4 humanisation), an MP3 copy, the
 engraved compressed ``.mxl``, and a branded LilyPond ``.pdf`` ("Serenda",
 Roman-month date). The ``.ly`` is compiled but not kept; ``--no-pdf`` skips the
 PDF (the ``.mxl`` and timeline still ship). The replay ``.humanise.json`` is not
@@ -34,6 +34,7 @@ from driver_pipeline import output_stem
 from output.engrave_book import MOVEMENT_MXL
 from publisher import flac_tags, naming, render, score_pdf
 from publisher._paths import PUBLISH_DIR
+from publisher.publish_mp3 import encode_mp3
 from publisher.render_progress import RenderStage
 
 _logger: logging.Logger = logging.getLogger("publisher")
@@ -58,7 +59,7 @@ PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII
 # MusicXML a movement, `.m1.mxl` .. (`output.engrave_book`), in place of the one `.mxl`.
 MAX_MOVEMENTS: int = 9                     # the movements a published work may carry
 _BUNDLE_SUFFIXES: frozenset[str] = frozenset({
-    ".brief", ".note", ".formation", ".lines", ".mid", ".human.mid", ".trace", ".flac", ".mxl", ".pdf",
+    ".brief", ".note", ".formation", ".lines", ".mid", ".human.mid", ".trace", ".flac", ".mp3", ".mxl", ".pdf",
     ".mp4",
 } | {MOVEMENT_MXL.format(k=k) for k in range(1, MAX_MOVEMENTS + 1)})
 
@@ -129,7 +130,7 @@ def _finish_media(
     published_on: date, pdf: bool, annotate: bool, video: bool,
     on_stage: Callable[[RenderStage], None] | None,
 ) -> None:
-    """Tag the audio and write the score and optional video in staging."""
+    """Tag and encode the audio, then write the score and optional video in staging."""
     flac_tags.write_vorbis_comments(staging / f"{trace_name}.flac", {
         "TITLE": naming.piece_title(
             genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
@@ -139,6 +140,7 @@ def _finish_media(
         "GENRE": brief.genre.capitalize(),
         "DATE": published_on.strftime("%Y/%m/%d"),
     })
+    encode_mp3(staging / f"{trace_name}.flac")
     if on_stage is not None:
         on_stage("engraving")
     score_pdf.engrave_pdf(                        # branded PDF (+ .mxl), .ly not kept
@@ -153,8 +155,7 @@ def _finish_media(
     if video:                                     # opt-in score video, synced to the FLAC
         if on_stage is not None:
             on_stage("video")
-        # Imported here, like the device attestation above: a publish without --video
-        # never loads the video toolchain (imageio-ffmpeg).
+        # A publish without video does not load the score video toolchain.
         from publisher import score_video
         score_video.render_video(
             result=result, staging=staging, trace_name=trace_name,

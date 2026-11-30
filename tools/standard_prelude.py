@@ -25,6 +25,7 @@ from output.pdf_compile import find_lilypond
 from playability.playability_schema_loader import load_instrument_data
 from publisher import flac_tags, naming, render
 from publisher._paths import PUBLISH_DIR
+from publisher.publish_mp3 import encode_mp3
 from publisher.publish import PUBLISH_COMPOSER, allocate_bundle, rehome
 
 _STEM = "standard_prelude"
@@ -116,6 +117,7 @@ def _publish(stem: Path, publish_dir: Path) -> Path:
         "tempo_bpm": _TEMPO, "source_score": _SCORE.relative_to(_ROOT).as_posix(),
         "publisher": "tools/standard_prelude.py --publish",
     }), encoding="utf-8")
+    encode_mp3(flac)
     _, bundle = allocate_bundle(lambda index: naming.piece_stem(
         index=index, genre=_STEM, home_key=_KEY, mode="major", consort=_CONSORT),
         publish_dir, index=_INDEX)

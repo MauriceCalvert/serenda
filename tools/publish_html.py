@@ -5,7 +5,7 @@ published pieces.
 
 Each page is its template in ``tools/publish_page/`` (``template.html``, ``indexfr.html``) with its two markers
 replaced by tables, one row per bundle
-(``publish/NNN_*/``, the runbook's section 4): a player for the ``.flac`` (video.js over an ``<audio>`` element,
+(``publish/NNN_*/``, the runbook's section 4): a player for the ``.mp3`` (or legacy ``.flac``) (video.js over an ``<audio>`` element,
 the player Wikipedia's media handler uses), the title (the folder name without its index, underscores read as
 spaces), the score ``.pdf``, the MusicXML (one ``.mxl``, or one per movement of a work, ``.m1.mxl`` ...) and the
 ``.brief`` that republishes it.
@@ -105,8 +105,10 @@ def _row(folder: Path, vocabulary: dict | None = None) -> str:
     xml: str = " ".join(
         f'<a href="{_href(p)}">{"MusicXML" if len(scores) == 1 else f"{movement} {k}"}</a>'
         for k, p in enumerate(scores, start=1))
+    suffix: str = ".mp3" if any(folder.glob("*.mp3")) else ".flac"
+    media_type: str = "audio/mpeg" if suffix == ".mp3" else "audio/flac"
     return (f'<tr><td class="player"><audio class="video-js" controls preload="none" '
-            f"data-setup='{_PLAYER_SETUP}'><source src=\"{_href(_one(folder, '.flac'))}\" type=\"audio/flac\">"
+            f"data-setup='{_PLAYER_SETUP}'><source src=\"{_href(_one(folder, suffix))}\" type=\"{media_type}\">"
             f"</audio></td><td>{html.escape(title)}</td>"
             f'<td><a href="{_href(_one(folder, ".pdf"))}">PDF</a></td><td>{xml}</td>'
             f'<td><a href="{_href(_one(folder, ".brief"))}">.brief</a></td></tr>')

@@ -1,0 +1,164 @@
+=== chaconne / Klage / Dm / 87 bpm ===
+L1 SeedForm: bars=65 close=0 journey=Dm-D-Dm jitter=on
+Ground statement 1: Dm T [3, 0, 11, 0, 5, 7, 7, 0] chords chordal
+Ground statement 2: Dm T [3, 0, 11, 0, 5, 7, 7, 0] chords chordal
+Ground statement 3: Dm L [0, 10, 10, 8, 8, 10, 7, 0] dotted chordal
+Ground statement 4: Dm L [0, 10, 10, 8, 8, 10, 7, 0] eighths running
+Ground statement 5: Dm L [0, 10, 10, 8, 8, 7, 11, 0] sixteenths running
+Ground statement 6: Dm C [0, 11, 10, 9, 8, 7, 5, 0] demisemiquavers running
+Ground statement 7: Dm L [0, 10, 10, 8, 8, 7, 11, 0] sixteenths arpeggiated
+Ground statement 8: Dm H [10, 9, 8, 7, 7, 6, 7, 0] chords chordal
+Ground statement 9: D T [0, 11, 7, 9, 5, 7, 11, 0] chords chordal
+Ground statement 10: D L [0, 11, 2, 9, 9, 7, 7, 0] eighths chordal
+Ground statement 11: D R [0, 2, 4, 5, 6, 7, 7, 0] sixteenths running
+Ground statement 12: D P [7, 7, 7, 7, 7, 7, 7, 0] sixteenths bariolage
+Ground statement 13: D L [0, 11, 2, 9, 9, 7, 7, 0] chords chordal
+Ground statement 14: Dm L [0, 10, 10, 8, 8, 7, 11, 0] sixteenths running
+Ground statement 15: Dm L [0, 10, 10, 8, 8, 10, 7, 0] demisemiquavers running
+Ground statement 16: Dm T [3, 0, 11, 0, 5, 7, 7, 0] chords chordal
+L1 KeyJourney: Dm@1 D@33 Dm@53
+L2h Harmony bar 1 Dm III T
+L2h Harmony bar 2 Dm i T
+L2h Harmony bar 2+1/4 Dm V D
+L2h Harmony bar 3 Dm i T
+L2h Harmony bar 3+1/4 Dm iv PD
+L2h Harmony bar 4 Dm V D
+L2h Harmony bar 4+1/4 Dm V D
+L2h Harmony bar 5 Dm i T
+L2h Harmony bar 5+1/4 Dm III T
+L2h Harmony bar 6 Dm i T
+L2h Harmony bar 6+1/4 Dm V D
+L2h Harmony bar 7 Dm i T
+L2h Harmony bar 7+1/4 Dm iv PD
+L2h Harmony bar 8 Dm V D
+L2h Harmony bar 8+1/4 Dm V D
+L2h Harmony bar 9 Dm i T
+L2h Harmony bar 9+1/4 Dm i T
+L2h Harmony bar 10 Dm v D
+L2h Harmony bar 10+1/4 Dm v D
+L2h Harmony bar 11 Dm VI T
+L2h Harmony bar 11+1/4 Dm VI T
+L2h Harmony bar 12 Dm v D
+L2h Harmony bar 12+1/4 Dm V D
+L2h Harmony bar 13 Dm i T
+L2h Harmony bar 13+1/4 Dm i T
+L2h Harmony bar 14 Dm v D
+L2h Harmony bar 14+1/4 Dm v D
+L2h Harmony bar 15 Dm VI T
+L2h Harmony bar 15+1/4 Dm VI T
+L2h Harmony bar 16 Dm v D
+L2h Harmony bar 16+1/4 Dm V D
+L2h Harmony bar 17 Dm i T
+L2h Harmony bar 17+1/4 Dm i T
+L2h Harmony bar 18 Dm v D
+L2h Harmony bar 18+1/4 Dm v D
+L2h Harmony bar 19 Dm VI T
+L2h Harmony bar 19+1/4 Dm VI T
+L2h Harmony bar 20 Dm V D
+L2h Harmony bar 20+1/4 Dm V D
+L2h Harmony bar 21 Dm i T
+L2h Harmony bar 21+1/4 Dm i T
+L2h Harmony bar 22 Dm V D
+L2h Harmony bar 22+1/4 Dm v D
+L2h Harmony bar 23 Dm IV PD
+L2h Harmony bar 23+1/4 Dm iv PD
+L2h Harmony bar 24 Dm V D
+L2h Harmony bar 24+1/4 Dm iio PD
+L2h Harmony bar 25 Dm i T
+L2h Harmony bar 25+1/4 Dm i T
+L2h Harmony bar 26 Dm v D
+L2h Harmony bar 26+1/4 Dm v D
+L2h Harmony bar 27 Dm VI T
+L2h Harmony bar 27+1/4 Dm VI T
+L2h Harmony bar 28 Dm V D
+L2h Harmony bar 28+1/4 Dm V D
+L2h Harmony bar 29 Dm i T
+L2h Harmony bar 29+1/4 Dm v D
+L2h Harmony bar 30 Dm IV PD
+L2h Harmony bar 30+1/4 Dm iv PD
+L2h Harmony bar 31 Dm V D
+L2h Harmony bar 31+1/4 Dm V D
+L2h Harmony bar 32 Dm II PD
+L2h Harmony bar 32+1/4 Dm V D
+L2h Harmony bar 33 Dm I T
+L2h Harmony bar 33+1/4 D I T
+L2h Harmony bar 34 D V D
+L2h Harmony bar 34+1/4 D V D
+L2h Harmony bar 35 D IV PD
+L2h Harmony bar 35+1/4 D IV PD
+L2h Harmony bar 36 D V D
+L2h Harmony bar 36+1/4 D V D
+L2h Harmony bar 37 D I T
+L2h Harmony bar 37+1/4 D I T
+L2h Harmony bar 38 D V D
+L2h Harmony bar 38+1/4 D viio D
+L2h Harmony bar 39 D vi T
+L2h Harmony bar 39+1/4 D vi T
+L2h Harmony bar 40 D V D
+L2h Harmony bar 40+1/4 D V D
+L2h Harmony bar 41 D I T
+L2h Harmony bar 41+1/4 D I T
+L2h Harmony bar 42 D V D
+L2h Harmony bar 42+1/4 D I T
+L2h Harmony bar 43 D ii PD
+L2h Harmony bar 43+1/4 D II PD
+L2h Harmony bar 44 D V D
+L2h Harmony bar 44+1/4 D V D
+L2h Harmony bar 45 D I T
+L2h Harmony bar 45+1/4 D V D
+L2h Harmony bar 46 D I T
+L2h Harmony bar 46+1/4 D V D
+L2h Harmony bar 47 D I T
+L2h Harmony bar 47+1/4 D V D
+L2h Harmony bar 48 D I T
+L2h Harmony bar 48+1/4 D V D
+L2h Harmony bar 49 D I T
+L2h Harmony bar 49+1/4 D I T
+L2h Harmony bar 50 D V D
+L2h Harmony bar 50+1/4 D viio D
+L2h Harmony bar 51 D vi T
+L2h Harmony bar 51+1/4 D vi T
+L2h Harmony bar 52 D V D
+L2h Harmony bar 52+1/4 D V D
+L2h Harmony bar 53 D i T
+L2h Harmony bar 53+1/4 Dm i T
+L2h Harmony bar 54 Dm v D
+L2h Harmony bar 54+1/4 Dm v D
+L2h Harmony bar 55 Dm VI T
+L2h Harmony bar 55+1/4 Dm VI T
+L2h Harmony bar 56 Dm V D
+L2h Harmony bar 56+1/4 Dm V D
+L2h Harmony bar 57 Dm i T
+L2h Harmony bar 57+1/4 Dm i T
+L2h Harmony bar 58 Dm v D
+L2h Harmony bar 58+1/4 Dm v D
+L2h Harmony bar 59 Dm VI T
+L2h Harmony bar 59+1/4 Dm VI T
+L2h Harmony bar 60 Dm v D
+L2h Harmony bar 60+1/4 Dm V D
+L2h Harmony bar 61 Dm i T
+L2h Harmony bar 61+1/4 Dm III T
+L2h Harmony bar 62 Dm i T
+L2h Harmony bar 62+1/4 Dm V D
+L2h Harmony bar 63 Dm i T
+L2h Harmony bar 63+1/4 Dm iv PD
+L2h Harmony bar 64 Dm V D
+L2h Harmony bar 64+1/4 Dm V D
+L2h Harmony bar 65 Dm i T
+L1 Plan: 65 bars (65 body + 0 close) | 0 entries | 0 episodes | 0 cadences | 3/4 | tempo=87
+L3 Total: 640 notes
+Optional ornaments: ornate, 3 placed
+Optional ornament: short upper appoggiatura, part 0, onset 5/8
+Optional ornament: short upper appoggiatura, part 0, onset 197/8
+Optional ornament: short upper appoggiatura, part 0, onset 365/8
+Devices: 0 placed
+Faults: 0 error(s), 0 warning(s) (criterion 2 counts errors; D012 tiers)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.5415
+  mean_interval_st: 4.2318
+  harmonic_quality: 1.0000
+  key_correlation: 0.6870
+  tension_dtw: 3.0689
+  smoothness_v0: 0.5415
+Breath report (report, never gating): q=27; 27 stretches; longest 133.3 s = 20.0 bars = 60.0 crotchets, b9.2-b29.2; past 30 s: b9.2-b29.2 133.3 s (+103.3 s, OVER 65 s) | b37.2-b49.2 80.0 s (+50.0 s, OVER 65 s) | b53.2-b61.2 53.3 s (+23.3 s); planned breaths 0, missed none

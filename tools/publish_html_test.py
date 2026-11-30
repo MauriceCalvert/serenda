@@ -118,3 +118,11 @@ def check_the_shipped_french_vocabulary_covers_every_page_it_writes() -> None:
     words = yaml.safe_load((tool.PAGE_DIR / "florence.yaml").read_text(encoding="utf-8"))
     assert {"movement", "names", "consorts", "notes", "accidentals", "modes"} <= set(words)
     assert [p for _t, p, _v in tool.PAGES] == ["index.html", "indexfr.html"]
+
+
+@pytest.mark.parametrize("suffixes", [(".mp3", ".pdf", ".mxl"), (".flac", ".mp3", ".pdf", ".mxl")])
+def check_the_catalogue_uses_mp3_when_available(tmp_path: Path, suffixes: tuple[str, ...]) -> None:
+    bundle: Path = _bundle(tmp_path, "001_Prelude_C_Major", suffixes=suffixes)
+    page: str = tool.build_page(publish_dir=tmp_path, template=_TEMPLATE)
+    assert f'src="{bundle.name}/{bundle.name}.mp3" type="audio/mpeg"' in page
+    assert "audio/flac" not in page

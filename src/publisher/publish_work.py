@@ -8,7 +8,7 @@ it. This module adds what publishing adds:
 - the FLAC, rendered through the work's consort (Werckmeister III / A4=415, with reverb) and tagged;
 - the engraved BOOK (``output.engrave_book``): one PDF of the movements in order, each under its heading, and one
   MusicXML a movement (``.m1.mxl`` ...).
-It then moves the deliverables into the bundle (``publish.rehome``'s allow-list). Every artifact is built in staging
+It encodes an MP3 from the tagged FLAC. It then moves the deliverables into the bundle (``publish.rehome``'s allow-list). Every artifact is built in staging
 first, so a failure leaves no half-written bundle. The movements must have composed at the publish humanisation
 (0.4): the work's ``.human.mid`` was joined from theirs, so a movement humanised otherwise refuses the publish.
 """
@@ -25,6 +25,7 @@ from output.pdf_compile import compile_pdf
 from publisher import flac_tags, naming, render
 from publisher._paths import PUBLISH_DIR
 from publisher.render_progress import RenderStage
+from publisher.publish_mp3 import encode_mp3
 from publisher.publish import PUBLISH_COMPOSER, PUBLISH_HUMANISATION, allocate_bundle, rehome
 
 _logger: logging.Logger = logging.getLogger("publisher")
@@ -84,6 +85,7 @@ def publish_work(*, staging: Path, work_name: str, movements: tuple[WorkMovement
                           composer=PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on), gap_seconds=gap_seconds)
     if on_stage is not None:
         on_stage("bundling")
+    encode_mp3(flac)
     _idx, bundle = allocate_bundle(lambda idx: naming.piece_stem(index=idx, genre=title, home_key=home_key,
                                                                  mode=mode, consort=consort, title=title), publish_dir, index=index)
     rehome(staging, bundle, work_name, bundle.name)

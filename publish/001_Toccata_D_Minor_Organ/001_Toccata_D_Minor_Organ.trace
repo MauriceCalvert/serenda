@@ -1,0 +1,168 @@
+=== toccata / Zorn / Dm / 130 bpm ===
+L1 Subject: library row prize_Am_1510_316 (pinned by --subject), sounding in Dm
+L1 SeedForm: bars=77 close=2 journey=Dm jitter=on
+L2s Organ opening handoff: solo_arpeggiation_then_pedal, continuation arpeggiation, arrival degree drawn, release all; pedal_fragment_run on degree 1, lead pedal, companions none; chordal_reply on degree 5, lead upper, companions inner, lower, pedal
+L2s Organ section lengths: (5, 3, 5); harmony: (('manual opening', (1, 1, 2, 5, 1)), ('pedal entry and sequence', (1, 5, 1)), ('runs and chordal replies', (1, 3, 5, 6, 4)))
+L2s Organ harmony phrases: [(1, 'authentic'), (6, 'terminal')]
+L2s Organ sequence descending_pedal: unit 1 bar(s), step 3, roots (1, 4, 7)
+L2s Organ sequence companion_rising: unit 1 bar(s), step -3, roots (1, 5, 2)
+L2s Organ sequence vaulting_excursion: unit 1 bar(s), step -3, roots (1, 5, 2)
+L2s Organ sequence rebuild_from_pedal: unit 1 bar(s), step 1, roots (1, 2, 3)
+L2s Organ body phrase lower_sequence: (1, 4, 2, 5)
+L2s Organ body phrase open_to_relative: (1, 6, 2, 5, 1, 2)
+L2s Organ body phrase descending_pedal: (1, 4, 7, 4, 5, 7)
+L2s Organ body phrase companion_rising: (1, 5, 2, 4, 2, 5, 1, 6, 2, 5)
+L2s Organ body phrase vaulting_excursion: (1, 5, 2, 6, 2, 4, 1, 1, 1, 1, 1, 1, 2, 5)
+L2s Organ body phrase deceptive_repose: (1, 5, 6, 3, 4, 2, 6, 5)
+L2s Organ body phrase rebuild_from_pedal: (1, 2, 3, 4, 6, 2, 1, 1, 1, 1, 1, 1, 2, 5, 6, 4)
+L2s Organ body phrase running_return: (1, 4, 2, 5)
+L2h Harmony: PAC at bar 79 is self-prepared (final_neighbour) -- dominant prep skipped (would deflate V -> IV, #0053)
+L2s Organ certified excursion bar 41: Am, order (0, 1), augmentation 2, upper first, trade at 41
+L2s Organ certified excursion bar 43: Em, order (0, 1), augmentation 2, lower first, trade at 43
+L2s Organ certified excursion bar 45: Am, order (0, 1), augmentation 2, lower first, trade at 45
+L2s Organ certified excursion bar 63: Dm, order (0, 1), augmentation 2, upper first, trade at 63
+L2s Organ certified excursion bar 65: Gm, order (0, 1), augmentation 2, lower first, trade at 65
+L2s Organ certified excursion bar 67: Dm, order (0, 1, 2), augmentation 2, upper first, trade at 267/4
+L2s Organ call from prize_Am_1510_316: intervals (-1,), rhythm (Fraction(1, 8), Fraction(3, 16))
+L2s Organ opening register targets: (8, -8, 8, -7, 0)
+L1 KeyJourney: Dm@1 F@13 Gm@19 Bb@25 Am@35 Em@43 Am@45 Gm@49 Dm@57 Gm@65 Dm@67
+L2h Harmony bar 1 Dm i T
+L2h Harmony bar 2 Dm i T
+L2h Harmony bar 3 Dm ii PD
+L2h Harmony bar 4 Dm V D
+L2h Harmony bar 5 Dm i T
+L2h Harmony bar 6 Dm i T
+L2h Harmony bar 7 Dm V D
+L2h Harmony bar 8 Dm i T
+L2h Harmony bar 9 Dm i T
+L2h Harmony bar 10 Dm iv PD
+L2h Harmony bar 11 Dm ii PD
+L2h Harmony bar 12 Dm V D
+L2h Harmony bar 13 F I T
+L2h Harmony bar 14 F vi T
+L2h Harmony bar 15 F ii PD
+L2h Harmony bar 16 F V D
+L2h Harmony bar 17 F I T
+L2h Harmony bar 18 F ii PD
+L2h Harmony bar 19 Gm i T
+L2h Harmony bar 20 Gm iv PD
+L2h Harmony bar 21 Gm VII D
+L2h Harmony bar 22 Gm iv PD
+L2h Harmony bar 23 Gm V D
+L2h Harmony bar 24 Gm VII D
+L2h Harmony bar 25 Bb I T
+L2h Harmony bar 26 Bb V D
+L2h Harmony bar 27 Bb ii PD
+L2h Harmony bar 28 Bb IV PD
+L2h Harmony bar 29 Bb ii PD
+L2h Harmony bar 30 Bb V D
+L2h Harmony bar 31 Bb I T
+L2h Harmony bar 32 Bb vi T
+L2h Harmony bar 33 Bb ii PD
+L2h Harmony bar 34 Bb V D
+L2h Harmony bar 35 Am i T
+L2h Harmony bar 36 Am V D
+L2h Harmony bar 37 Am ii PD
+L2h Harmony bar 38 Am VI T
+L2h Harmony bar 39 Am ii PD
+L2h Harmony bar 40 Am iv PD
+L2h Harmony bar 41 Am i T
+L2h Harmony bar 42 Am i T
+L2h Harmony bar 43 Em i T
+L2h Harmony bar 44 Em i T
+L2h Harmony bar 45 Am i T
+L2h Harmony bar 46 Am i T
+L2h Harmony bar 47 Am ii PD
+L2h Harmony bar 48 Am V D
+L2h Harmony bar 49 Gm i T
+L2h Harmony bar 50 Gm V D
+L2h Harmony bar 51 Gm VI T
+L2h Harmony bar 52 Gm III T
+L2h Harmony bar 53 Gm iv PD
+L2h Harmony bar 54 Gm ii PD
+L2h Harmony bar 55 Gm VI T
+L2h Harmony bar 56 Gm V D
+L2h Harmony bar 57 Dm i T
+L2h Harmony bar 58 Dm ii PD
+L2h Harmony bar 59 Dm III T
+L2h Harmony bar 60 Dm iv PD
+L2h Harmony bar 61 Dm VI T
+L2h Harmony bar 62 Dm ii PD
+L2h Harmony bar 63 Dm i T
+L2h Harmony bar 64 Dm i T
+L2h Harmony bar 65 Gm i T
+L2h Harmony bar 66 Gm i T
+L2h Harmony bar 67 Dm i T
+L2h Harmony bar 68 Dm i T
+L2h Harmony bar 69 Dm ii PD
+L2h Harmony bar 70 Dm V D
+L2h Harmony bar 71 Dm VI T
+L2h Harmony bar 72 Dm iv PD
+L2h Harmony bar 73 Dm i T
+L2h Harmony bar 74 Dm iv PD
+L2h Harmony bar 75 Dm ii PD
+L2h Harmony bar 76 Dm V D
+L2h Harmony bar 77 Dm iv PD
+L2h Harmony bar 78 Dm iv PD
+L2h Harmony bar 78+1/2 Dm V D
+L2h Harmony bar 79 Dm i T
+L1 Plan: 79 bars (77 body + 2 close) | 0 entries | 0 episodes | 1 cadences | 4/4 | tempo=130
+L2 Cadence bar 79 Dm PAC [final s5 final_neighbour tells=cadential-trill]
+L2v chordal bars 1-5 in Dm (unaccompanied manual arpeggiation): 48 notes, suspensions none
+L2v chordal bars 6-8 in Dm (pedal entry and sequence): 26 notes, suspensions none
+L2v chordal bars 9-77 in Dm (runs and chordal replies): 820 notes, suspensions none
+L3 Cadence bar 79 -> 3 notes v0 | 0 notes v1 | 0 notes v2 | 3 notes v3
+L3 Total: 900 notes
+Optional ornaments: moderate, 3 placed
+Optional ornament: Springer, part 0, onset 3/8
+Optional ornament: Springer, part 0, onset 29/4
+Optional ornament: Springer, part 0, onset 111/4
+Devices: 0 placed
+Faults: 0 error(s), 35 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 8: [warning] metric_parallels -- right hand and pedal: fifths on consecutive subdivisions (similar): E5/A2 -> A4/D2
+  bar 17 beat 3: [warning] beat_octaves -- right hand and pedal: beat octaves (oblique): F4/F2 -> F5/F2
+  bar 18: [warning] metric_parallels -- right hand and pedal: octaves/unisons on consecutive subdivisions (contrary): F5/F2 -> G4/G2
+  bar 19: [warning] bar_shape_repeat -- right hand: lead voice 0 contour unchanged for 3 bars from bar 19 -- a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)
+  bar 20: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): A#4/A#3 -> D#4/D#3 / parallel_perfect: parallel octaves/unisons: A#4/A#3 -> D#4/D#3
+  bar 21: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): D#4/D#3 -> A4/A3 / parallel_perfect: parallel octaves/unisons: D#4/D#3 -> A4/A3
+  bar 29: [warning] beat_octaves -- right hand and left hand lower: beat octaves (similar): D#4/D#3 -> C4/C3
+  bar 35: [warning] bar_shape_repeat -- right hand: lead voice 0 contour unchanged for 3 bars from bar 35 -- a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)
+  bar 35: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): A4/A3 -> C5/C4 / parallel_perfect: parallel octaves/unisons: A4/A3 -> C5/C4
+  bar 36: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): C5/C4 -> G#4/G#3 / parallel_perfect: parallel octaves/unisons: C5/C4 -> G#4/G#3
+  bar 37: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): G#4/G#3 -> D5/D4 / parallel_perfect: parallel octaves/unisons: G#4/G#3 -> D5/D4
+  bar 48: [warning] parallel_perfect -- left hand upper and pedal: parallel fifths: E4/A2 -> B3/E2
+  bar 49: [warning] bar_shape_repeat -- right hand: lead voice 0 contour unchanged for 4 bars from bar 49 -- a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)
+  bar 49: [warning] metric_parallels -- right hand and pedal: fifths on consecutive subdivisions (similar): B4/E2 -> D5/G2
+  bar 49: [warning] parallel_perfect -- left hand lower and pedal: parallel octaves/unisons: E3/E2 -> G3/G2
+  bar 50: [warning] parallel_perfect -- right hand and left hand lower: parallel fifths: D5/G3 -> A4/D3
+  bar 50: [warning] parallel_perfect -- right hand and pedal: parallel fifths: D5/G2 -> A4/D2
+  bar 50: [warning] parallel_perfect -- left hand lower and pedal: beat_octaves: beat octaves (similar): G3/G2 -> D3/D2 / parallel_perfect: parallel octaves/unisons: G3/G2 -> D3/D2
+  bar 51: [warning] parallel_perfect -- right hand and left hand lower: parallel fifths: A4/D3 -> A#4/D#3
+  bar 51: [warning] parallel_perfect -- right hand and pedal: parallel fifths: A4/D2 -> A#4/D#2
+  bar 51: [warning] parallel_perfect -- left hand lower and pedal: beat_octaves: beat octaves (similar): D3/D2 -> D#3/D#2 / parallel_perfect: parallel octaves/unisons: D3/D2 -> D#3/D#2
+  bar 52: [warning] parallel_perfect -- right hand and left hand lower: parallel fifths: A#4/D#3 -> F5/A#3
+  bar 52: [warning] parallel_perfect -- right hand and pedal: parallel fifths: A#4/D#2 -> F5/A#2
+  bar 52: [warning] parallel_perfect -- left hand lower and pedal: beat_octaves: beat octaves (similar): D#3/D#2 -> A#3/A#2 / parallel_perfect: parallel octaves/unisons: D#3/D#2 -> A#3/A#2
+  bar 54: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): C4/C3 -> A4/A3 / parallel_perfect: parallel octaves/unisons: C4/C3 -> A4/A3
+  bar 57: [warning] bar_shape_repeat -- right hand: lead voice 0 contour unchanged for 3 bars from bar 57 -- a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)
+  bar 58: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): F4/F3 -> G4/G3 / parallel_perfect: parallel octaves/unisons: F4/F3 -> G4/G3
+  bar 59: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): G4/G3 -> A4/A3 / parallel_perfect: parallel octaves/unisons: G4/G3 -> A4/A3
+  bar 60: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): A4/A3 -> A#4/A#3 / parallel_perfect: parallel octaves/unisons: A4/A3 -> A#4/A#3
+  bar 67 beat 4: [warning] voice_crossing -- right hand and left hand lower: the right hand sounds below the left hand lower from bar 67 beat 4 to bar 69 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 68 beat 2: [warning] metric_parallels -- right hand and pedal: fifths on consecutive beats (similar): A3/D3 -> G3/C3
+  bar 71: [warning] metric_parallels -- right hand and pedal: fifths on consecutive subdivisions (similar): E5/A2 -> F5/A#2
+  bar 72: [warning] metric_parallels -- right hand and pedal: octaves/unisons on consecutive subdivisions (contrary): A#4/A#2 -> G5/G2
+  bar 77: [warning] beat_octaves -- right hand and pedal: beat octaves (similar): A4/A2 -> G4/G2
+  bar 77 beat 4: [warning] parallel_perfect -- left hand lower and pedal: parallel octaves/unisons: A3/A2 -> G3/G2
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.5395
+  mean_interval_st: 3.5419
+  harmonic_quality: 0.7623
+  key_correlation: 0.7941
+  tension_dtw: 12.9011
+  smoothness_v0: 0.5686
+  smoothness_v1: 0.3333
+  smoothness_v2: 0.4206
+  smoothness_v3: 0.5353
+Breath report (report, never gating): q=130; 34 stretches; longest 16.6 s = 9.0 bars = 36.0 crotchets, b32.1-b41.1; past 30 s: none; planned breaths 0, missed none

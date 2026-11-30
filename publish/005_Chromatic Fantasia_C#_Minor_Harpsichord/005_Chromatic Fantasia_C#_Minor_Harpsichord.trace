@@ -1,0 +1,72 @@
+=== chromatic_fantasia / Stolz / C#m / 136 bpm ===
+L1 SeedForm: bars=34 close=2 journey=C#m jitter=on
+L2h Harmony: no episode bar before PAC at bar 36 (or an authored arc owns it, #0527) -- dominant prep skipped
+Chromatic hinge before bar 11: Ebm vii diminished -> Cm V7b9
+Chromatic hinge before bar 20: Em vii diminished -> C#m V7b9
+Itinerary declamation: [(1, 'sweep', 'C#m'), (5, 'recitative', 'C#m'), (11, 'cascade', 'Cm'), (20, 'reply', 'C#m'), (28, 'sweep', 'C#m')]
+L1 KeyJourney: C#m@1 Cm@11 C#m@20
+L2h Harmony bar 1 C#m i T
+L2h Harmony bar 2 C#m VI T
+L2h Harmony bar 3 C#m iv PD
+L2h Harmony bar 4 C#m V D
+L2h Harmony bar 5 C#m i T
+L2h Harmony bar 6 C#m VII D
+L2h Harmony bar 7 C#m VI T
+L2h Harmony bar 8 C#m iv PD
+L2h Harmony bar 9 C#m ii PD
+L2h Harmony bar 10 Ebm viio7 D
+L2h Harmony bar 11 Cm V7 D
+L2h Harmony bar 12 Cm i T
+L2h Harmony bar 13 Cm VI T
+L2h Harmony bar 14 Cm ii PD
+L2h Harmony bar 15 Cm V D
+L2h Harmony bar 16 Cm i T
+L2h Harmony bar 17 Cm iv PD
+L2h Harmony bar 18 Cm V D
+L2h Harmony bar 19 Em viio7 D
+L2h Harmony bar 20 C#m V7 D
+L2h Harmony bar 21 C#m i T
+L2h Harmony bar 22 C#m iv PD
+L2h Harmony bar 23 C#m VII D
+L2h Harmony bar 24 C#m III T
+L2h Harmony bar 25 C#m VI T
+L2h Harmony bar 26 C#m iv PD
+L2h Harmony bar 27 C#m V D
+L2h Harmony bar 28 C#m i T
+L2h Harmony bar 29 C#m VI T
+L2h Harmony bar 30 C#m iv PD
+L2h Harmony bar 31 C#m V D
+L2h Harmony bar 32 C#m i T
+L2h Harmony bar 33 C#m ii PD
+L2h Harmony bar 34 C#m V D
+L2h Harmony bar 35 C#m iv PD
+L2h Harmony bar 35+3/4 C#m V D
+L2h Harmony bar 36 C#m V D
+L2h Harmony bar 36+3/4 C#m i T
+L1 Plan: 36 bars (34 body + 2 close) | 0 entries | 0 episodes | 1 cadences | 12/8 | tempo=136
+L2 Cadence bar 36 C#m PAC [final s5 None tells=-]
+L2v chordal bars 1-4 in C#m (declamation: sweep): 61 notes, suspensions none
+L2v chordal bars 5-10 in C#m (declamation: recitative): 44 notes, suspensions none
+L2v chordal bars 11-19 in Cm (declamation: cascade): 139 notes, suspensions none
+L2v chordal bars 20-27 in C#m (declamation: reply): 60 notes, suspensions none
+L2v chordal bars 28-34 in C#m (declamation: sweep): 109 notes, suspensions none
+L3 Cadence bar 36 -> 43 notes v0 | 22 notes v1
+L3 Total: 478 notes
+Optional ornaments: ornate, 0 placed
+Devices: 0 placed
+Faults: 0 error(s), 5 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 3 beat 10: [warning] parallel_seconds -- soprano and bass: G#4/A2 -> D#5/C#3: two voices move together a second (or seventh) apart into another
+  bar 10: [warning] parallel_perfect -- soprano and bass: parallel octaves/unisons: C#5/C#3 -> D5/D3
+  bar 16 beat 4: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (similar): C5/C3 -> D#5/D#3
+  bar 30 beat 10: [warning] parallel_seconds -- soprano and bass: G#4/A2 -> D#5/C#3: two voices move together a second (or seventh) apart into another
+  bar 36 beat 4: [warning] cross_relation -- soprano and bass: raised C5 against its natural B2 inside the V slot at bar 36 (R014 class 4 false relation)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.3448
+  mean_interval_st: 4.2328
+  harmonic_quality: 0.6162
+  key_correlation: 0.6671
+  tension_dtw: 6.5790
+  smoothness_v0: 0.3344
+  smoothness_v1: 0.4324
+Breath report (report, never gating): q=100; 29 stretches; longest 31.5 s = 8.8 bars = 52.5 crotchets, b10.4-b19.1; past 30 s: b10.4-b19.1 31.5 s (+1.5 s); planned breaths 0, missed none

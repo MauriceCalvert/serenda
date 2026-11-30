@@ -10,7 +10,8 @@ fast-forward and a clone of the public repository updates normally.
 
 What is published is what `master` tracks, so `.gitignore` is the whole exclusion list. Before committing, the tree is
 checked: a dot folder, an audio or database file, or a file near GitHub's 100 MB limit refuses the publish, which
-catches a file that was tracked by mistake.
+catches a file that was tracked by mistake. Track the published MP3 copies and regenerate the catalogue
+pages before taking the snapshot.
 
 Only `public` is ever pushed, to the remote's `main`; `master` never goes to the public remote. Add it once:
 

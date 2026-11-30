@@ -1,0 +1,196 @@
+=== trio / Freude / Em / 93 bpm ===
+L1 Subject: library row subject_Am_1024_13 (pinned by --subject), sounding in Em
+L2 Cadence bar 11 Em span-end demoted: passing modulation (budget 2, tension 0.54)
+L1 SeedForm: bars=34 close=2 journey=Em-Bm-Bm-Am-Em jitter=on
+L1 Development: walk=[D.trade, D.sequence.down] attempts=1 rejected={} spans=[D.sequence.down:3] quota=[0, 0, 1, 0] links=[BWV 779 0.22, BWV 781 0.42, BWV 783 0.36] pile=0@bar - waves=[] travel=[] ruler=W1 1/2 journey 2
+L1 Development blocks=[D.trade:5@7, D.trade:4@12, D.trade:4@17, D.sequence.down:5@21, D.trade:4@27]
+L2 Cause bar 7 trade block=0 D.trade station=middle
+L2 Cause bar 12 arrival block=1 D.trade station=middle
+L2 Cause bar 17 arrival block=2 D.trade station=far_point
+L2 Cause bar 21 panel_start block=3 D.sequence.down station=middle
+L2 Cause bar 27 arrival block=4 D.trade station=return
+L1 Exhibition: [inversion@None bar 12]
+L1 SeamTable sinfonias: exposition=floor middle=light:2,approach:6,dwell:3,deceptive:1 far_point=approach:3,dwell:2 return=dwell:2
+L1 SeamGrades sinfonias: Bm@12 approach (middle), Am@17 approach (far_point), Em@27 dwell (return) [woven: every seam stamps light until W8 S5]
+L2h Harmony: imitative seam bar 11 elides a pivot into Bm (V/v -> I at bar 12, grade=approach->light, station=middle, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 16 into Am at bar 17: the comma_corrente cadence in Bm on the bar before is the joint; drawn approach (far_point), not stamped
+L2h Harmony: imitative seam bar 26 into Em at bar 27: the comma_puntata cadence in Am on the bar before is the joint; drawn dwell (return), not stamped
+L1 KeyJourney: Em@1 Bm@12 Am@17 Em@27
+L2h Harmony bar 1 Em i T
+L2h Harmony bar 2 Em iv PD
+L2h Harmony bar 3 Bm i T
+L2h Harmony bar 3+3/16 Em i T
+L2h Harmony bar 3+1/4 Bm ii PD
+L2h Harmony bar 4 Bm iv PD
+L2h Harmony bar 5 Em i T
+L2h Harmony bar 6 Em iv PD
+L2h Harmony bar 7 Em i T
+L2h Harmony bar 8 Em iv PD
+L2h Harmony bar 9 Em i T
+L2h Harmony bar 9+1/2 Em iv PD
+L2h Harmony bar 10 Em ii PD
+L2h Harmony bar 10+1/2 Em V D
+L2h Harmony bar 11 Em III T
+L2h Harmony bar 11+1/2 Em V/v D seam=light
+L2h Harmony bar 12 Bm i T
+L2h Harmony bar 13 Bm i T
+L2h Harmony bar 14 Bm i T
+L2h Harmony bar 14+1/2 Bm ii PD
+L2h Harmony bar 15 Bm iv PD
+L2h Harmony bar 15+1/2 Bm V D
+L2h Harmony bar 16 Bm V D
+L2h Harmony bar 16+1/2 Bm i T
+L2h Harmony bar 17 Am i T
+L2h Harmony bar 18 Am iv PD
+L2h Harmony bar 19 Am i T
+L2h Harmony bar 19+1/2 Am ii PD
+L2h Harmony bar 20 Am VII D
+L2h Harmony bar 20+1/2 Am V D
+L2h Harmony bar 21 Am i T
+L2h Harmony bar 22 Am iv PD
+L2h Harmony bar 23 Am i T
+L2h Harmony bar 23+1/2 Am V D
+L2h Harmony bar 24 Am iv PD
+L2h Harmony bar 24+1/2 Am i T
+L2h Harmony bar 25 Am VII D
+L2h Harmony bar 25+1/2 Am iv PD
+L2h Harmony bar 26 Am V D
+L2h Harmony bar 26+1/2 Am i T
+L2h Harmony bar 27 Em i T
+L2h Harmony bar 28 Em iv PD
+L2h Harmony bar 29 Em i T
+L2h Harmony bar 29+1/2 Em ii PD
+L2h Harmony bar 30 Em VII D
+L2h Harmony bar 30+1/2 Em V D
+L2h Harmony bar 31 Em i T
+L2h Harmony bar 32 Em iv PD
+L2h Harmony bar 33 Em V/V D prep
+L2h Harmony bar 33+1/2 Em V/V D prep
+L2h Harmony bar 34 Em V D prep
+L2h Harmony bar 34+1/2 Em V D prep
+L2h Harmony bar 35 Em iv PD
+L2h Harmony bar 35+1/2 Em V D
+L2h Harmony bar 36 Em V D
+L2h Harmony bar 36+1/2 Em i T
+L1 Plan: 36 bars (34 body + 2 close) | 9 entries | 6 episodes | 3 cadences | 4/4 | tempo=93
+L2 Entry   bar 1 Em statement voice=0 cause=exposition
+L2 Entry   bar 3 Bm statement voice=1 cause=exposition
+L2 Entry   bar 5 Em statement voice=2 cause=exposition
+L2 Entry   bar 7 Em statement voice=1 cause=trade
+L2 Episode bars 9-11 Em -> Em device=link band v0=(58,74) v1=(58,74) v2=(43,55) sequence step=+1 roots=142536
+L2 Entry   bar 12 Bm inversion voice=0 cause=arrival
+L2 Episode bars 14-15 Bm -> Bm device=link band v0=(57,75) v1=(57,75) v2=(42,56) sequence step=+3 roots=1245
+L2 Cadence bar 16 Bm PAC [span-end s3 comma_corrente tells=-]
+L2 Entry   bar 17 Am statement voice=0 cause=arrival
+L2 Episode bars 19-20 Am -> Am device=link band v0=(56,76) v1=(56,76) v2=(42,56) sequence step=-1 roots=1275
+L2 Entry   bar 21 Am statement voice=1 cause=panel_start
+L2 Episode bars 23-25 Am -> Am device=D.sequence.down band v0=(55,77) v1=(55,77) v2=(41,57) sequence step=+3 roots=154174
+L2 Cadence bar 26 Am PAC [phrase-extension s3 comma_puntata tells=-]
+L2 Entry   bar 27 Em statement voice=0 cause=arrival
+L2 Episode bars 29-30 Em -> Em device=link band v0=(56,76) v1=(56,76) v2=(42,56) sequence step=-1 roots=1275
+L2 Entry   bar 31 Em statement voice=1 cause=peroration
+L2 Episode bars 33-34 Em -> Em device=dominant_prep band v0=(58,74) v1=(58,74) v2=(43,55) sequence step=+1 roots=1721
+L2 Cadence bar 36 Em PAC [final s5 None tells=-]
+L2w Home part 0: centre 72, window (67, 77) (drawn)
+L2w Home part 1: centre 63, window (58, 68) (drawn)
+L2w Home part 2: centre 50, window (45, 55) (drawn)
+L3 Cadence bar 36 -> 4 notes v0 | 5 notes v1 | 11 notes v2
+L3 Total: 673 notes
+L2a Fidelity BREACH LEVEL_SUBSTITUTED unlawful: E4 bar 7 part 1: level 2 sounds, the plan's +0; LEVEL_SUBSTITUTED recorded
+L2a Fidelity BREACH LEVEL_SUBSTITUTED unlawful: E4 bar 12 part 0: level -2 sounds, the plan's +0; LEVEL_SUBSTITUTED recorded
+L2a Fidelity BREACH LEVEL_SUBSTITUTED unlawful: E4 bar 27 part 0: level 2 sounds, the plan's +0; LEVEL_SUBSTITUTED recorded
+L2a Fidelity BREACH LEVEL_SUBSTITUTED unlawful: E4 bar 31 part 1: level 2 sounds, the plan's +0; LEVEL_SUBSTITUTED recorded
+L2a Fidelity REPORT: H3 bar 3 part -: (R15) chord_not_stated [warning]: the i of E minor plans E G B, but E never sounds in bar 3 beat 1.75 -- the planned chord is not the chord heard
+L2a Fidelity REPORT: H3 bar 6 part 0: (R15) unwarranted_chromatic [error]: the chromatic D#5 is unwarranted in the iv (PD) slot of E minor: it is not diatonic, the slot declares neither a raise of D nor a lowering of E, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity REPORT: H3 bar 11 part -: (R15) chord_not_stated [warning]: the III of E minor plans D G B, but G never sounds in bar 11 beats 1-2 -- the planned chord is not the chord heard
+L2a Fidelity REPORT: H3 bar 11 part -: (R15) chord_not_stated [warning]: the V/v of E minor plans C# F# A#, but F# never sounds in bar 11 beats 3-4 -- the planned chord is not the chord heard
+L2a Fidelity REPORT: H3 bar 14 part -: (R15) chord_not_stated [warning]: the ii of B minor plans C# E G, but G never sounds in bar 14 beats 3-4 -- the planned chord is not the chord heard
+L2a Fidelity REPORT: H3 bar 18 part 2: (R15) unwarranted_chromatic [error]: the chromatic G#2 is unwarranted in the iv (PD) slot of A minor: it is not diatonic, the slot declares neither a raise of G nor a lowering of A, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity REPORT: H3 bar 18 part 2: (R15) unwarranted_chromatic [error]: the chromatic F#3 is unwarranted in the iv (PD) slot of A minor: it is not diatonic, the slot declares neither a raise of F nor a lowering of G, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity REPORT: H3 bar 22 part 2: (R15) unwarranted_chromatic [error]: the chromatic G#2 is unwarranted in the iv (PD) slot of A minor: it is not diatonic, the slot declares neither a raise of G nor a lowering of A, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity REPORT: H3 bar 22 part 2: (R15) unwarranted_chromatic [error]: the chromatic F#3 is unwarranted in the iv (PD) slot of A minor: it is not diatonic, the slot declares neither a raise of F nor a lowering of G, and it is not a figural chromatic (no semitone resolution to a licit tone)
+L2a Fidelity BREACH SLOT_RAISE_DROPPED pending R15: H2 bar 33 part -: Em V/V slot at b33+0 raises pc 9: natural x2 (v0 b33+0, v1 b33+1/4), pc 10 never
+L2a Fidelity BREACH SLOT_RAISE_DROPPED pending R15: H2 bar 33 part -: Em V/V slot at b33+1/2 raises pc 9: natural x3 (v2 b33+1/2, v1 b33+3/4, v0 b33+15/16), pc 10 never
+L2a Fidelity BREACH UNRECORDED unrecorded: P1 bar 1 part 0: entry statement S tops at 81, 4 above the planned apex 77
+L2a Fidelity BREACH UNRECORDED unrecorded: P1 bar 3 part 0: entry statement CS1 tops at 79, 2 above the planned apex 77
+L2a Fidelity BREACH UNRECORDED unrecorded: P1 bar 12 part 0: entry inversion S tops at 79, 2 above the planned apex 77
+L2a Fidelity BREACH UNRECORDED unrecorded: P1 bar 27 part 0: entry statement S tops at 84, 7 above the planned apex 77
+L2a Fidelity BREACH UNRECORDED unrecorded: P1 bar 31 part 0: entry statement CS2 tops at 78, 1 above the planned apex 77
+L2a Fidelity REPORT: R4 bar 0 part -: FormalPlan.coverage_validated populated at the plan: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12))
+L2a Fidelity REPORT: R4 bar 0 part -: FormalPlan.rotation_owners populated at the plan: pending R10 (a hard per-turn owner (R10/R18))
+L2a Fidelity REPORT: R4 bar 0 part -: DramaturgicArc.climax_bar populated at the plan: pending R11 (arc.climax_bar has no consumer)
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 0 part -: ResolvedBrief.playback_tempo_bpm populated at the plan: no woven reader, not empty, not pending
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 0 part -: ResolvedBrief.consort_layout populated at the plan: no woven reader, not empty, not pending
+L2a Fidelity REPORT: R4 bar 0 part -: ResolvedBrief.opening_octave populated at the plan: pending S7 (the block exposition's octave; the weave seats homes)
+L2a Fidelity REPORT: R4 bar 1 part -: EntrySpec.register populated at bars [1, 3, 5, 7, 12, 17, 21, 27, 31]: pending S7 (the weave seats by part homes, never the entry's register)
+L2a Fidelity BREACH UNREAD_EPISODE_PAIR pending R18: R4 bar 9 part -: EpisodeSpec.lead_voice populated at bars [9, 14, 19, 23, 29, 33]: pending R18 (FRAGEN draws its own roles)
+L2a Fidelity BREACH UNREAD_EPISODE_PAIR pending R18: R4 bar 9 part -: EpisodeSpec.follower_voice populated at bars [9, 14, 19, 23, 29, 33]: pending R18 (FRAGEN draws its own roles)
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.skeleton populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.transposition_interval populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.repetition_count populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.fragmentation_schedule populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.transform_schedule populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.follower_transform_schedule populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.register populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.opening_octave populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.target_pitch_level populated at bars [9, 14, 19, 23, 29, 33]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 9 part -: EpisodeSpec.device populated at bars [9, 14, 19, 23, 29]: pending S7 (no woven module reads it (D.modulate contradicts H7))
+L2a Fidelity BREACH ROOT_PIN_SUPERSEDED pending R14: R4 bar 9 part -: EpisodeSpec.root_pin populated at bars [9, 14, 19, 23, 29, 33]: pending R14 (root_pin against W1's third seat)
+L2a Fidelity REPORT: R4 bar 23 part -: EpisodeSpec.exchange_at populated at bars [23]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 16 part -: CadenceSpec.slot populated at bars [16, 26, 36]: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12); read only by the plan invariants and the trace)
+L2a Fidelity REPORT: R4 bar 16 part -: CadenceSpec.strength populated at bars [16, 26, 36]: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12); legacy, superseded by weight, read by the trace)
+Devices: 19 placed
+Device: link, episode, parts 2+0, bars 9-11
+Device: diminish_aggressive, episode, parts 0+2, bars 9-11, repetitions 6
+Device: diminish_dotted, episode, parts 0+2, bars 9-11, repetitions 5
+Device: diminish_one, episode, parts 0+2, bars 9-11, repetitions 3
+Device: diminish_two, episode, parts 0+2, bars 9-11, repetitions 2,4
+Device: inversion, entry, part 0, bar 12
+Device: link, episode, parts 2+0, bars 14-15
+Device: diminish_one, episode, parts 0+2, bars 14-15, repetitions 2
+Device: diminish_two, episode, parts 0+2, bars 14-15, repetitions 3,4
+Device: link, episode, parts 2+0, bars 19-20
+Device: diminish_two, episode, parts 0+2, bars 19-20, repetitions 2
+Device: D.sequence.down, episode, parts 2+0, bars 23-25
+Device: exchange, episode, parts 2+0, bars 23-25, at repetition 2
+Device: diminish_one, episode, parts 0+2, bars 23-25, repetitions 2
+Device: diminish_two, episode, parts 0+2, bars 23-25, repetitions 3
+Device: link, episode, parts 2+0, bars 29-30
+Device: diminish_two, episode, parts 0+2, bars 29-30, repetitions 2
+Device: dominant_prep, episode, parts 2+0, bars 33-34
+Device: diminish_two, episode, parts 0+2, bars 33-34, repetitions 2
+Faults: 0 error(s), 23 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 1: [warning] part_never_leads -- pedal: part 2 holds no tenure on the surface (no run of 2 bars as the part with the most onsets, the census's proxy): the plan's every-part turn is not heard as a lead (nvoice_parts.md S4.2, S5.4); the proxy is blind to a subject in long notes
+  bar 8 beat 3: [warning] exposed_second_over_sustain -- manual I and manual II: D5 against C5: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 9 beat 3.25: [warning] exposed_second_over_sustain -- manual II and pedal: exposed_second: exposed vertical 2nd (B3 against A3) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: B3 against A3: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 9 beat 3.5: [warning] exposed_second_over_sustain -- manual I and manual II: exposed_second: exposed vertical 2nd (F#4 against E4) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: F#4 against E4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 10 beat 1.25: [warning] exposed_second_over_sustain -- manual II and pedal: exposed_second: exposed vertical 2nd (G3 against F#3) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: G3 against F#3: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 10 beat 3.25: [warning] exposed_second_over_sustain -- manual II and pedal: exposed_second: exposed vertical 2nd (C3 against B2) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: C3 against B2: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 11 beat 3: [warning] beat_octaves -- manual I and manual II: beat octaves (similar): F#5/F#4 -> E5/E4
+  bar 13 beat 2.5: [warning] parallel_seconds -- manual I and manual II: F#4/G3 -> E4/F#3: two voices move together a second (or seventh) apart into another
+  bar 13 beat 3.5: [warning] parallel_seconds -- manual I and manual II: E4/F#3 -> F#4/G3: two voices move together a second (or seventh) apart into another
+  bar 14 beat 3: [warning] metric_parallels -- manual II and pedal: fifths on consecutive beats (similar): F#3/B2 -> C#4/F#3
+  bar 14 beat 4.25: [warning] exposed_second_over_sustain -- manual I and manual II: exposed_second: exposed vertical 2nd (D4 against C#4) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: D4 against C#4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 15: [warning] metric_parallels -- manual II and pedal: fifths on consecutive beats (similar): C#4/F#3 -> B3/E3
+  bar 15 beat 3: [warning] metric_parallels -- manual II and pedal: fifths on consecutive beats (similar): B3/E3 -> F#3/B2
+  bar 15 beat 4.25: [warning] exposed_second_over_sustain -- manual I and manual II: exposed_second: exposed vertical 2nd (G3 against F#3) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: G3 against F#3: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 17 beat 4: [warning] exposed_second -- manual I and manual II: exposed vertical 2nd (B3 against A3) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062)
+  bar 18 beat 1.25: [warning] exposed_second_over_sustain -- manual I and manual II: exposed_second: exposed vertical 2nd (B3 against A3) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: B3 against A3: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 19: [warning] beat_octaves -- manual I and manual II: beat octaves (similar): A4/A3 -> E5/E4
+  bar 22 beat 3: [warning] exposed_second_over_sustain -- manual I and manual II: E5 against D5: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 25 beat 3: [warning] metric_parallels -- manual I and pedal: fifths on consecutive beats (similar): E5/A2 -> B4/E2
+  bar 28: [warning] metric_parallels -- manual II and pedal: fifths on consecutive beats (similar): G3/C3 -> F#3/B2
+  bar 29: [warning] exposed_second_over_sustain -- manual I and manual II: E4 against D4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 29 beat 3: [warning] exposed_second_over_sustain -- manual I and manual II: F#4 against E4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 33 beat 4: [warning] exposed_second_over_sustain -- manual I and manual II: B4 against A4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.5887
+  mean_interval_st: 3.2554
+  harmonic_quality: 0.5845
+  key_correlation: 0.7539
+  tension_dtw: 3.1990
+  smoothness_v0: 0.5920
+  smoothness_v1: 0.5864
+  smoothness_v2: 0.5865
+Breath report (report, never gating): q=93; 20 stretches; longest 14.8 s = 5.8 bars = 23.0 crotchets, b27.1-b32.4; past 30 s: none; planned breaths 0, missed none

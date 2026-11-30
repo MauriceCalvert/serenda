@@ -1,0 +1,106 @@
+=== passacaglia / Klage / Gm / 75 bpm ===
+L1 SeedForm: bars=36 close=2 journey=Gm jitter=on
+L2h Harmony: PAC at bar 38 is self-prepared (final_neighbour) -- dominant prep skipped (would deflate V -> IV, #0053)
+Ground: part 3, 8 cycles of ((Ticks(0, 1), Ticks(3, 4), 55), (Ticks(3, 4), Ticks(3, 4), 53), (Ticks(3, 2), Ticks(3, 4), 51), (Ticks(9, 4), Ticks(3, 4), 50)), exact
+L1 KeyJourney: Gm@1
+L2h Harmony bar 1 Gm i T
+L2h Harmony bar 2 Gm VII D
+L2h Harmony bar 3 Gm VI T
+L2h Harmony bar 4 Gm V D
+L2h Harmony bar 5 Gm i T
+L2h Harmony bar 6 Gm VII D
+L2h Harmony bar 7 Gm VI T
+L2h Harmony bar 8 Gm V D
+L2h Harmony bar 9 Gm i T
+L2h Harmony bar 10 Gm VII D
+L2h Harmony bar 11 Gm VI T
+L2h Harmony bar 12 Gm V D
+L2h Harmony bar 13 Gm i T
+L2h Harmony bar 14 Gm VII D
+L2h Harmony bar 15 Gm VI T
+L2h Harmony bar 16 Gm V D
+L2h Harmony bar 17 Gm i T
+L2h Harmony bar 18 Gm VII D
+L2h Harmony bar 19 Gm VI T
+L2h Harmony bar 20 Gm V D
+L2h Harmony bar 21 Gm i T
+L2h Harmony bar 22 Gm VII D
+L2h Harmony bar 23 Gm VI T
+L2h Harmony bar 24 Gm V D
+L2h Harmony bar 25 Gm i T
+L2h Harmony bar 26 Gm VII D
+L2h Harmony bar 27 Gm VI T
+L2h Harmony bar 28 Gm V D
+L2h Harmony bar 29 Gm i T
+L2h Harmony bar 30 Gm VII D
+L2h Harmony bar 31 Gm VI T
+L2h Harmony bar 32 Gm V D
+L2h Harmony bar 33 Gm i T
+L2h Harmony bar 34 Gm VII D
+L2h Harmony bar 35 Gm VI T
+L2h Harmony bar 36 Gm V D
+L2h Harmony bar 37 Gm iv PD
+L2h Harmony bar 37+1/4 Gm V D
+L2h Harmony bar 38 Gm i T
+L1 Plan: 38 bars (36 body + 2 close) | 0 entries | 0 episodes | 1 cadences | 3/4 | tempo=75
+L2 Cadence bar 38 Gm PAC [final s5 final_neighbour tells=suspension-4-3+cadential-trill+hemiola susp=7-6]
+L2v chordal bars 1-4 in Gm (ground cycle 1): 4 notes, suspensions none
+L2v chordal bars 5-8 in Gm (ground cycle 2): 12 notes, suspensions none
+L2v chordal bars 9-12 in Gm (ground cycle 3): 20 notes, suspensions none
+L2v chordal bars 13-16 in Gm (ground cycle 4): 28 notes, suspensions none
+L2v chordal bars 17-20 in Gm (ground cycle 5): 28 notes, suspensions none
+L2v chordal bars 21-24 in Gm (ground cycle 6): 28 notes, suspensions none
+L2v chordal bars 25-28 in Gm (ground cycle 7): 36 notes, suspensions none
+L2v chordal bars 29-32 in Gm (ground cycle 8): 36 notes, suspensions none
+L2v chordal bars 33-36 in Gm (ground cycle 9): 16 notes, suspensions none
+L3 Cadence bar 38 -> 4 notes v0 | 0 notes v1 | 0 notes v2 | 3 notes v3
+L3 Total: 215 notes
+Optional ornaments: moderate, 1 placed
+Optional ornament: short upper appoggiatura, part 1, onset 19/2
+Devices: 0 placed
+Faults: 0 error(s), 33 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 1: [warning] monotone_pitch_field -- every voice: the movement is 38 bars but sounds only 8 distinct pitch classes (0, 2, 3, 5, 6, 7, 9, 10); a movement of >= 32 bars needs >= 10 to escape harmonic monotony (planner_authority S10.6)
+  bar 6: [warning] parallel_perfect -- voice 1 and voice 4: parallel fifths: D6/G3 -> C5/F3
+  bar 8: [warning] parallel_perfect -- voice 1 and voice 4: parallel fifths: A#5/D#3 -> A5/D3
+  bar 10 beat 3: [warning] parallel_perfect -- voice 3 and voice 4: parallel fifths: D4/G3 -> C4/F3
+  bar 11: [warning] parallel_perfect -- voice 1 and voice 2: beat_octaves: beat octaves (similar): A5/A4 -> G5/G4 / parallel_perfect: parallel octaves/unisons: A5/A4 -> G5/G4
+  bar 12: [warning] beat_octaves -- voice 1 and voice 4: beat octaves (contrary): D#5/D#3 -> D6/D3
+  bar 12 beat 3: [warning] parallel_perfect -- voice 3 and voice 4: parallel octaves/unisons: D#4/D#3 -> D4/D3
+  bar 13: [warning] bar_shape_repeat -- voice 1: lead voice 0 contour unchanged for 4 bars from bar 13 -- a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)
+  bar 14: [warning] parallel_perfect -- voice 3 and voice 4: parallel fifths: D4/G3 -> C4/F3
+  bar 15: [warning] beat_octaves -- voice 2 and voice 4: beat octaves (contrary): F4/F3 -> D#5/D#3
+  bar 16: [warning] parallel_perfect -- voice 3 and voice 4: beat_octaves: beat octaves (similar): D#4/D#3 -> D4/D3 / parallel_perfect: parallel octaves/unisons: D#4/D#3 -> D4/D3
+  bar 18: [warning] beat_octaves -- voice 1 and voice 4: beat octaves (similar): G5/G3 -> F5/F3
+  bar 18 beat 2: [warning] parallel_perfect -- voice 3 and voice 4: parallel fifths: D4/G3 -> C4/F3
+  bar 20: [warning] metric_parallels -- voice 1 and voice 4: octaves/unisons on consecutive subdivisions (contrary): D#5/D#3 -> D6/D3
+  bar 20 beat 3.5: [warning] parallel_perfect -- voice 3 and voice 4: parallel octaves/unisons: D#4/D#3 -> D4/D3
+  bar 22: [warning] parallel_perfect -- voice 1 and voice 4: beat_octaves: beat octaves (similar): G5/G3 -> F5/F3 / parallel_perfect: parallel octaves/unisons: G5/G3 -> F5/F3
+  bar 22 beat 2: [warning] parallel_perfect -- voice 3 and voice 4: parallel fifths: D4/G3 -> C4/F3
+  bar 24: [warning] beat_octaves -- voice 1 and voice 3: beat octaves (contrary): D#5/D#4 -> D6/D4
+  bar 24: [warning] beat_octaves -- voice 1 and voice 4: beat octaves (contrary): D#5/D#3 -> D6/D3
+  bar 24: [warning] parallel_perfect -- voice 3 and voice 4: beat_octaves: beat octaves (similar): D#4/D#3 -> D4/D3 / parallel_perfect: parallel octaves/unisons: D#4/D#3 -> D4/D3
+  bar 26 beat 1.5: [warning] parallel_perfect -- voice 3 and voice 4: parallel fifths: D4/G3 -> C4/F3
+  bar 27 beat 2: [warning] parallel_perfect -- voice 1 and voice 2: parallel octaves/unisons: A5/A4 -> G5/G4
+  bar 28: [warning] metric_parallels -- voice 1 and voice 4: octaves/unisons on consecutive subdivisions (contrary): D#5/D#3 -> D6/D3
+  bar 28 beat 2.5: [warning] parallel_perfect -- voice 3 and voice 4: parallel octaves/unisons: D#4/D#3 -> D4/D3
+  bar 30: [warning] parallel_perfect -- voice 1 and voice 4: parallel octaves/unisons: G5/G3 -> F5/F3
+  bar 30 beat 2: [warning] parallel_perfect -- voice 3 and voice 4: parallel fifths: D4/G3 -> C4/F3
+  bar 31: [warning] parallel_perfect -- voice 1 and voice 4: parallel fifths: C6/F3 -> A#5/D#3
+  bar 32: [warning] metric_parallels -- voice 1 and voice 4: octaves/unisons on consecutive subdivisions (contrary): D#5/D#3 -> D6/D3
+  bar 32 beat 3: [warning] parallel_perfect -- voice 3 and voice 4: parallel octaves/unisons: D#4/D#3 -> D4/D3
+  bar 33: [warning] bar_shape_repeat -- voice 1: lead voice 0 contour unchanged for 4 bars from bar 33 -- a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)
+  bar 33: [warning] beat_octaves -- voice 1 and voice 4: beat octaves (contrary): D6/D3 -> G5/G3
+  bar 34: [warning] parallel_perfect -- voice 3 and voice 4: parallel fifths: D4/G3 -> C4/F3
+  bar 35: [warning] parallel_perfect -- voice 1 and voice 3: beat_octaves: beat octaves (similar): C5/C4 -> D#5/D#4 / parallel_perfect: parallel octaves/unisons: C5/C4 -> D#5/D#4
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.3464
+  mean_interval_st: 4.0850
+  harmonic_quality: 0.8091
+  key_correlation: 0.7684
+  tension_dtw: 3.2363
+  smoothness_v0: 0.1630
+  smoothness_v1: 0.3684
+  smoothness_v2: 0.7500
+  smoothness_v3: 0.7353
+Breath report (report, never gating): q=65; 32 stretches; longest 22.2 s = 8.0 bars = 24.0 crotchets, b25.1-b33.1; past 30 s: none; planned breaths 0, missed none

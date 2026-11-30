@@ -1,0 +1,277 @@
+=== essercizio / Freude / F / 104 bpm ===
+L1 Subject: composed on demand (no library row), sounding in F
+L1 Phrases: 19 interior closes 17HC(C) 25HC(C) 30HC(C) 32IAC(C) 34IAC(C) 42PAC(C) 44IAC(C) 46PAC(C) 53HC(C) 67HC(C) 75HC(C) 83IAC(C) 88HC(C) 93PAC(F) 98PAC(F) 100IAC(F) 102IAC(F) 104PAC(F) 105PAC(F)
+L1 SeedForm: bars=106 close=2 journey=F-C-F jitter=on
+L1 Head: the subject's Kopfmotiv, intervals [0, 2]
+L1 Grips: RH row (stay 0.75, enter 0.03, share 0.11) -> 40 grip onsets in 10 passages over 58 chain bars, 0 redraws (class bars: third 21 sixth 0 octave 0); LH row (stay 0.57, enter 0.08, share 0.15) -> 26 grip onsets in 6 passages over 71 chain bars, 0 redraws
+L1 Heads: 1-16<-1[0, 2] 18-24<-18[1, 1] 26-29<-26[0, 2, 0] 31-31<-31[1, 1] 33-33<-31[1, 1] 35-41<-35[1, 0, 1] 43-43<-31[1, 1] 45-45<-45[1, -1, -1, -1] 47-47<-47[1, 1, 1] 49-52<-49[1, 1, 1, 1, 1] 54-66<-54[-1, -1] 68-74<-18[1, 1] 76-82<-76[1, 1, 1, 1] 84-87<-26[0, 2, 0] 89-92<-89[0, -1, -1] 94-97<-89[0, -1, -1] 99-99<-31[1, 1] 101-101<-31[1, 1] 103-103<-45[1, -1, -1, -1] 105-104<-105[-1, -1, -1, -1, -1] 106-106<-47[1, 1, 1]
+L1 Two-tune spans: 1-16 18-24 26-29 31-31 33-33R 35-41 43-43R 45-45 47-47 49-52 54-66 68-74R 76-82 84-87R 89-92 94-97R 99-99R 101-101R 103-103R 106-106R
+L1 Two tunes: 3:arpeggio* 4:arpeggio~+0 5:arpeggio~+1 13:pair_sequence* 14:pair_sequence~-4 18:arpeggio* 19:arpeggio~+2 20:arpeggio~+2 21:arpeggio~+0 26:arpeggio* 27:arpeggio~+0 39:pair_sequence* 40:pair_sequence 68:arpeggio* 69:arpeggio~+2 70:arpeggio~+2 71:arpeggio~+0 80:arpeggio* 84:arpeggio* 85:arpeggio~+0
+L1 Phrase material: 33-33<-31 43-43<-31 68-74<-18 84-87<-26 94-97<-89 99-99<-31 101-101<-33 103-103<-45 106-106<-47
+L2h Harmony: PAC at bar 108 is self-prepared (cadenza_finale) -- dominant prep skipped (would deflate V -> IV, #0053)
+L1 KeyJourney: F@1 C@17 F@89
+L2h Harmony bar 1 F I T
+L2h Harmony bar 2 F I T
+L2h Harmony bar 3 F V D
+L2h Harmony bar 4 F V D
+L2h Harmony bar 5 F I T
+L2h Harmony bar 6 F iii T
+L2h Harmony bar 7 F IV PD
+L2h Harmony bar 8 F IV PD
+L2h Harmony bar 9 F I T
+L2h Harmony bar 10 F vii D
+L2h Harmony bar 11 F I T
+L2h Harmony bar 12 F V D
+L2h Harmony bar 13 F iii T
+L2h Harmony bar 14 F iii T
+L2h Harmony bar 15 F V D
+L2h Harmony bar 16 F I T
+L2h Harmony bar 17 C V D
+L2h Harmony bar 18 C I T
+L2h Harmony bar 19 C I T
+L2h Harmony bar 20 C vi T
+L2h Harmony bar 21 C vi T
+L2h Harmony bar 22 C iii T
+L2h Harmony bar 23 C V D
+L2h Harmony bar 24 C I T
+L2h Harmony bar 25 C V D
+L2h Harmony bar 26 C I T
+L2h Harmony bar 27 C I T
+L2h Harmony bar 28 C V D
+L2h Harmony bar 29 C I T
+L2h Harmony bar 30 C V D
+L2h Harmony bar 31 C V D
+L2h Harmony bar 32 C I T
+L2h Harmony bar 33 C V D
+L2h Harmony bar 34 C I T
+L2h Harmony bar 35 C I T
+L2h Harmony bar 36 C vi T
+L2h Harmony bar 37 C V D
+L2h Harmony bar 38 C iii T
+L2h Harmony bar 39 C V D
+L2h Harmony bar 40 C vi T
+L2h Harmony bar 41 C V D
+L2h Harmony bar 42 C I T
+L2h Harmony bar 43 C V D
+L2h Harmony bar 44 C I T
+L2h Harmony bar 45 C V D
+L2h Harmony bar 46 C I T
+L2h Harmony bar 47 C I T
+L2h Harmony bar 48 C V D
+L2h Harmony bar 48+1/8 C I T
+L2h Harmony bar 49 C I T
+L2h Harmony bar 50 C iii T
+L2h Harmony bar 51 C V D
+L2h Harmony bar 52 C I T
+L2h Harmony bar 53 C V D
+L2h Harmony bar 54 C I T
+L2h Harmony bar 55 C IV PD
+L2h Harmony bar 56 C iii T
+L2h Harmony bar 57 C vii D
+L2h Harmony bar 58 C IV PD
+L2h Harmony bar 59 C I T
+L2h Harmony bar 60 C ii PD
+L2h Harmony bar 61 C vi T
+L2h Harmony bar 62 C I T
+L2h Harmony bar 63 C vii D
+L2h Harmony bar 64 C ii PD
+L2h Harmony bar 65 C V D
+L2h Harmony bar 66 C I T
+L2h Harmony bar 67 C V D
+L2h Harmony bar 68 C I T
+L2h Harmony bar 69 C I T
+L2h Harmony bar 70 C vi T
+L2h Harmony bar 71 C vi T
+L2h Harmony bar 72 C iii T
+L2h Harmony bar 73 C V D
+L2h Harmony bar 74 C I T
+L2h Harmony bar 75 C V D
+L2h Harmony bar 76 C I T
+L2h Harmony bar 77 C I T
+L2h Harmony bar 78 C V D
+L2h Harmony bar 79 C vi T
+L2h Harmony bar 80 C iii T
+L2h Harmony bar 81 C vii D
+L2h Harmony bar 82 C V D
+L2h Harmony bar 83 C I T
+L2h Harmony bar 84 C I T
+L2h Harmony bar 85 C I T
+L2h Harmony bar 86 C V D
+L2h Harmony bar 87 C I T
+L2h Harmony bar 88 C V D
+L2h Harmony bar 89 F I T
+L2h Harmony bar 90 F V D
+L2h Harmony bar 91 F vii D
+L2h Harmony bar 92 F V D
+L2h Harmony bar 93 F I T
+L2h Harmony bar 94 F I T
+L2h Harmony bar 95 F V D
+L2h Harmony bar 96 F vii D
+L2h Harmony bar 97 F V D
+L2h Harmony bar 98 F I T
+L2h Harmony bar 99 F V D
+L2h Harmony bar 100 F I T
+L2h Harmony bar 101 F V D
+L2h Harmony bar 102 F I T
+L2h Harmony bar 103 F V D
+L2h Harmony bar 104 F I T
+L2h Harmony bar 105 F I T
+L2h Harmony bar 106 F I T
+L2h Harmony bar 107 F IV PD
+L2h Harmony bar 107+1/8 F V D
+L2h Harmony bar 108 F I T
+L1 Plan: 108 bars (106 body + 2 close) | 0 entries | 0 episodes | 21 cadences | 3/8 | tempo=104
+L2 Cadence bar 17 C HC [phrase-antecedent s3 arrivo_mezzo_tenuto tells=-]
+L2 Cadence bar 25 C HC [phrase-antecedent s3 arrivo_mezzo tells=-]
+L2 Cadence bar 30 C HC [phrase-antecedent s3 arrivo_mezzo_tenuto tells=-]
+L2 Cadence bar 32 C IAC [span-end s3 arrivo_terza tells=-]
+L2 Cadence bar 34 C IAC [span-end s3 arrivo_terza tells=-]
+L2 Cadence bar 42 C PAC [span-end s3 arrivo_tenuto tells=-]
+L2 Cadence bar 44 C IAC [span-end s3 arrivo_terza tells=-]
+L2 Cadence bar 46 C PAC [span-end s3 arrivo_salto tells=-]
+L2 Cadence bar 48 C PAC [double-bar s3 comma tells=-]
+L2 Cadence bar 53 C HC [phrase-antecedent s3 arrivo_mezzo tells=-]
+L2 Cadence bar 67 C HC [phrase-antecedent s3 arrivo_mezzo_tenuto tells=-]
+L2 Cadence bar 75 C HC [phrase-antecedent s3 arrivo_mezzo tells=-]
+L2 Cadence bar 83 C IAC [span-end s3 arrivo_terza tells=-]
+L2 Cadence bar 88 C HC [phrase-antecedent s3 arrivo_mezzo_tenuto tells=-]
+L2 Cadence bar 93 F PAC [span-end s3 arrivo_tenuto tells=-]
+L2 Cadence bar 98 F PAC [span-end s3 arrivo_salto tells=-]
+L2 Cadence bar 100 F IAC [span-end s3 arrivo_terza tells=-]
+L2 Cadence bar 102 F IAC [span-end s3 arrivo_terza tells=-]
+L2 Cadence bar 104 F PAC [span-end s3 arrivo_tenuto tells=-]
+L2 Cadence bar 105 F PAC [span-end s3 arrivo_salto tells=-]
+L2 Cadence bar 108 F PAC [final s5 cadenza_finale tells=suspension-4-3+cadential-trill+hemiola susp=7-6]
+L2g grips bars 1-16: RH planned 10 struck 9 (sixth 3, third 6), none 1 (key 1); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 1-16 in F: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 1-16 -> 78 notes v0 | 52 notes v1
+L2g grips bars 18-24: RH planned 0 struck 0 (), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 18-24 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 18-24 -> 36 notes v0 | 19 notes v1
+L2g grips bars 26-29: RH planned 0 struck 0 (), none 0 (); LH planned 3 struck 3 (octave 2, third 1), none 0 (), targets 3 (chain-kept 1, band-row 0)
+L2s surface bars 26-29 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 26-29 -> 24 notes v0 | 7 notes v1
+L2g grips bars 31-31: RH planned 0 struck 0 (), none 0 (); LH planned 1 struck 1 (third 1), none 0 (), targets True (chain-kept False, band-row False)
+L2s surface bars 31-31 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 31-31 -> 6 notes v0 | 2 notes v1
+L2g grips bars 33-33: RH planned 0 struck 0 (), none 0 (); LH planned 1 struck 1 (third 1), none 0 (), targets True (chain-kept False, band-row False)
+L2s surface bars 33-33 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 33-33 -> 6 notes v0 | 2 notes v1
+L2g grips bars 35-41: RH planned 7 struck 7 (sixth 2, third 5), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 35-41 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 35-41 -> 32 notes v0 | 33 notes v1
+L2g grips bars 43-43: RH planned 0 struck 0 (), none 0 (); LH planned 1 struck 1 (third 1), none 0 (), targets True (chain-kept False, band-row False)
+L2s surface bars 43-43 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 43-43 -> 6 notes v0 | 2 notes v1
+L2g grips bars 45-45: RH planned 1 struck 1 (third 1), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 45-45 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 45-45 -> 2 notes v0 | 3 notes v1
+L2g grips bars 47-47: RH planned 3 struck 3 (sixth 2, third 1), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 47-47 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 47-47 -> 6 notes v0 | 1 notes v1
+L2g grips bars 49-52: RH planned 3 struck 3 (sixth 1, third 2), none 0 (); LH planned 3 struck 0 (), none 3 (key 1, reach 2), targets 1 (chain-kept 0, band-row 0)
+L2s surface bars 49-52 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 49-52 -> 24 notes v0 | 17 notes v1
+L2g grips bars 54-66: RH planned 1 struck 1 (third 1), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 54-66 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 54-66 -> 51 notes v0 | 37 notes v1
+L2g grips bars 68-74: RH planned 0 struck 0 (), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 68-74 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 68-74 -> 36 notes v0 | 19 notes v1
+L2g grips bars 76-82: RH planned 0 struck 0 (), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 76-82 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 76-82 -> 36 notes v0 | 17 notes v1
+L2g grips bars 84-87: RH planned 0 struck 0 (), none 0 (); LH planned 3 struck 3 (octave 2, third 1), none 0 (), targets 3 (chain-kept 1, band-row 0)
+L2s surface bars 84-87 in C: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 84-87 -> 24 notes v0 | 7 notes v1
+L2g grips bars 89-92: RH planned 0 struck 0 (), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 89-92 in F: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 89-92 -> 21 notes v0 | 21 notes v1
+L2g grips bars 94-97: RH planned 0 struck 0 (), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 94-97 in F: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 94-97 -> 21 notes v0 | 21 notes v1
+L2g grips bars 99-99: RH planned 0 struck 0 (), none 0 (); LH planned 1 struck 1 (octave 1), none 0 (), targets True (chain-kept False, band-row False)
+L2s surface bars 99-99 in F: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 99-99 -> 6 notes v0 | 2 notes v1
+L2g grips bars 101-101: RH planned 3 struck 2 (sixth 1, third 1), none 1 (key 1); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 101-101 in F: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 101-101 -> 5 notes v0 | 6 notes v1
+L2g grips bars 103-103: RH planned 1 struck 1 (third 1), none 0 (); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 103-103 in F: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 103-103 -> 2 notes v0 | 3 notes v1
+L2g grips bars 106-106: RH planned 3 struck 2 (third 2), none 1 (key 1); LH planned 0 struck 0 (), none 0 (), targets 0 (chain-kept 0, band-row 0)
+L2s surface bars 106-106 in F: register=two_voice rhythm=figure_cells deploy=sequence_head accompany=beat_bass voicing=voice_led_veto
+L3 Figuration bars 106-106 -> 5 notes v0 | 1 notes v1
+L3 Cadence bar 17 -> 1 notes v0 | 1 notes v1
+L3 Cadence bar 25 -> 2 notes v0 | 1 notes v1
+L3 Cadence bar 30 -> 1 notes v0 | 1 notes v1
+L3 Cadence bar 32 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 34 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 42 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 44 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 46 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 48 -> 2 notes v0 | 2 notes v1
+L3 Cadence bar 53 -> 2 notes v0 | 1 notes v1
+L3 Cadence bar 67 -> 1 notes v0 | 1 notes v1
+L3 Cadence bar 75 -> 2 notes v0 | 1 notes v1
+L3 Cadence bar 83 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 88 -> 1 notes v0 | 1 notes v1
+L3 Cadence bar 93 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 98 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 100 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 102 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 104 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 105 -> 3 notes v0 | 1 notes v1
+L3 Cadence bar 108 -> 6 notes v0 | 3 notes v1
+L3 Total: 777 notes
+Optional ornaments: ornate, 26 placed
+Optional ornament: lower mordent, part 0, onset 25/8
+Optional ornament: Springer, part 0, onset 29/8
+Optional ornament: short upper appoggiatura, part 1, onset 11/2
+Optional ornament: turn, part 1, onset 13/2
+Optional ornament: lower mordent, part 0, onset 65/8
+Optional ornament: short upper appoggiatura, part 0, onset 17/2
+Optional ornament: Springer, part 0, onset 103/8
+Optional ornament: lower mordent, part 0, onset 107/8
+Optional ornament: short upper appoggiatura, part 1, onset 115/8
+Optional ornament: upper mordent, part 1, onset 133/8
+Optional ornament: Springer, part 1, onset 73/4
+Optional ornament: long lower appoggiatura, part 1, onset 147/8
+Optional ornament: short upper appoggiatura, part 0, onset 175/8
+Optional ornament: Springer, part 1, onset 89/4
+Optional ornament: lower mordent, part 0, onset 49/2
+Optional ornament: turn, part 1, onset 101/4
+Optional ornament: lower mordent, part 0, onset 215/8
+Optional ornament: short upper appoggiatura, part 0, onset 109/4
+Optional ornament: Springer, part 1, onset 229/8
+Optional ornament: lower mordent, part 0, onset 121/4
+Optional ornament: short upper appoggiatura, part 0, onset 61/2
+Optional ornament: Springer, part 0, onset 265/8
+Optional ornament: Springer, part 0, onset 281/8
+Optional ornament: short upper appoggiatura, part 0, onset 301/8
+Optional ornament: upper mordent, part 1, onset 307/8
+Optional ornament: Springer, part 0, onset 315/8
+Devices: 0 placed
+Faults: 0 error(s), 12 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 1: [warning] monotone_pitch_field -- both voices: the movement is 108 bars but sounds only 8 distinct pitch classes (0, 2, 4, 5, 7, 9, 10, 11); a movement of >= 32 bars needs >= 10 to escape harmonic monotony (planner_authority S10.6)
+  bar 11: [warning] parallel_perfect -- soprano and bass: parallel fifths: D5/G2 -> C5/F2
+  bar 18 beat 3: [warning] metric_parallels -- soprano and bass: fifths on consecutive beats (similar): E5/A3 -> G5/C4
+  bar 19: [warning] bar_shape_repeat -- soprano: lead voice 0 contour unchanged for 3 bars from bar 19 -- a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)
+  bar 33: [warning] beat_octaves -- soprano and bass: beat octaves (contrary): C5/C3 -> G4/G3
+  bar 43: [warning] parallel_perfect -- soprano and bass: beat_octaves: beat octaves (similar): C5/C4 -> G4/G3 / parallel_perfect: parallel octaves/unisons: C5/C4 -> G4/G3
+  bar 49 beat 3.5: [warning] voice_unison -- soprano and bass: the soprano and the bass sound the same pitch from bar 49 beat 3.5 to bar 50 (unison collapse of the pair, #0325; L004 boundary)
+  bar 68 beat 3: [warning] metric_parallels -- soprano and bass: fifths on consecutive beats (similar): E5/A3 -> G5/C4
+  bar 69: [warning] bar_shape_repeat -- soprano: lead voice 0 contour unchanged for 3 bars from bar 69 -- a shape may repeat once transposed, but the third bar must change (rhythm may stay uniform -- idiomatic)
+  bar 98: [warning] beat_octaves -- soprano and bass: beat octaves (contrary): G4/G2 -> F4/F3
+  bar 105: [warning] beat_octaves -- soprano and bass: beat octaves (oblique): F4/F2 -> F4/F3
+  bar 107: [warning] beat_octaves -- soprano and bass: beat octaves (contrary): A4/A3 -> A#4/A#2
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.3747
+  mean_interval_st: 4.5065
+  harmonic_quality: 0.7392
+  key_correlation: 0.5085
+  tension_dtw: 18.0293
+  smoothness_v0: 0.5307
+  smoothness_v1: 0.1296
+Breath report (report, never gating): q=104; 11 stretches; longest 20.8 s = 24.0 bars = 36.0 crotchets, b43.1-b67.1; past 30 s: none; planned breaths 0, missed none

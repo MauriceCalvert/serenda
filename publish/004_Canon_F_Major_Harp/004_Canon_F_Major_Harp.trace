@@ -1,0 +1,93 @@
+=== canon / Freude / F / 92 bpm ===
+L1 Canon: subject admitted at draw 1/8 (distance 4 bars, interval -12 semitones)
+L1 Subject: library row subject_C_2_160 (pinned by --subject), sounding in F
+L1 SeedForm: bars=30 close=0 journey=F jitter=on
+L1 KeyJourney: F@1
+L2h Harmony bar 1 F I T
+L2h Harmony bar 2 F IV PD
+L2h Harmony bar 3 F V D
+L2h Harmony bar 4 F I T
+L2h Harmony bar 5 F I T
+L2h Harmony bar 6 F IV PD
+L2h Harmony bar 7 F V D
+L2h Harmony bar 8 F I T
+L2h Harmony bar 9 F I T
+L2h Harmony bar 10 F IV PD
+L2h Harmony bar 11 F V D
+L2h Harmony bar 12 F I T
+L2h Harmony bar 13 F I T
+L2h Harmony bar 14 F IV PD
+L2h Harmony bar 15 F V D
+L2h Harmony bar 16 F I T
+L2h Harmony bar 17 F I T
+L2h Harmony bar 18 F IV PD
+L2h Harmony bar 19 F V D
+L2h Harmony bar 20 F I T
+L2h Harmony bar 21 F I T
+L2h Harmony bar 22 F IV PD
+L2h Harmony bar 23 F V D
+L2h Harmony bar 24 F I T
+L2h Harmony bar 25 F I T
+L2h Harmony bar 26 F IV PD
+L2h Harmony bar 27 F V D
+L2h Harmony bar 28 F I T
+L2h Harmony bar 29 F V D
+L2h Harmony bar 30 F I T
+L1 Plan: 30 bars (30 body + 0 close) | 0 entries | 0 episodes | 0 cadences | 4/4 | tempo=92
+L2 Canon form D022: bar 12 beat 1 voice 1 holds MIDI 76 for 3/4 whole notes (usual opening attack lasts 1/8); answer bar 16 beat 1 voice 2 holds MIDI 64 for 3/4 whole notes
+L3 Figuration bars 1-4 -> 40 notes v0 | 0 notes v1
+L3 Figuration bars 5-8 -> 40 notes v0 | 40 notes v1
+L3 Figuration bars 9-12 -> 31 notes v0 | 40 notes v1
+L3 Figuration bars 13-16 -> 40 notes v0 | 31 notes v1
+L3 Figuration bars 17-20 -> 40 notes v0 | 40 notes v1
+L3 Figuration bars 21-24 -> 40 notes v0 | 40 notes v1
+L3 Figuration bars 25-28 -> 0 notes v0 | 40 notes v1
+L3 Figuration bars 29-30 -> 4 notes v0 | 2 notes v1
+L3 Total: 468 notes
+Optional ornaments: ornate, 0 placed
+Devices: 0 placed
+Faults: 0 error(s), 2 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 10 beat 1.5: [warning] voice_unison -- soprano and bass: the soprano and the bass sound the same pitch from bar 10 beat 1.5 to bar 10 beat 1.75 (unison collapse of the pair, #0325; L004 boundary)
+  bar 18 beat 1.5: [warning] voice_unison -- soprano and bass: the soprano and the bass sound the same pitch from bar 18 beat 1.5 to bar 18 beat 1.75 (unison collapse of the pair, #0325; L004 boundary)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.4301
+  mean_interval_st: 3.4753
+  harmonic_quality: 0.8535
+  key_correlation: 0.5708
+  tension_dtw: 1.7940
+  smoothness_v0: 0.4292
+  smoothness_v1: 0.4310
+Breath report (report, never gating): q=92; 7 stretches; longest 25.4 s = 9.8 bars = 39.0 crotchets, b16.2-b26.1; past 30 s: none; planned breaths 0, missed none
+REGISTER (S1, dark)
+R1 Register frame [legacy]: home v0=71.0+/-6 v1=71.0+/-6 | apex v0=77 v1=77 @bars 1-30 | shape {0: 'flat', 1: 'flat'} | gather {0: 71, 1: 71} | events 0 | final refusals 0
+R2 Register bar 1: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 2: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 3: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 4: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 5: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 6: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 7: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 8: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 9: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 10: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 11: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 12: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 13: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 14: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 15: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 16: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 17: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 18: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 19: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 20: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 21: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 22: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 23: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 24: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 25: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 26: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 27: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 28: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 29: v0=(71,65,77) v1=(71,65,77)
+R2 Register bar 30: v0=(71,65,77) v1=(71,65,77)

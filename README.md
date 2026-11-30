@@ -26,7 +26,7 @@ It is a one-person research project, built over a long stretch with Claude. The 
 
 29 genres, each a small YAML file in [`data/genres/`](data/genres/): inventions, sinfonias, fugues, canons, duettos, toccatas, partitas, passacaglias, chaconnes, preludes, trio sonatas, sonatas da chiesa, voluntaries and a handful of dances. A piece comes out as a LilyPond score (PDF), MusicXML, MIDI, a readable note list and a trace. An optional render turns it into audio through REAPER.
 
-[`publish/`](publish/) holds the resolved briefs of seventeen pieces I have published. The Toccata video above is included. The separate audio files are not in this repository.
+[`publish/`](publish/) contains the published scores, MP3 recordings, MP4 score videos, and resolved briefs. Composer Publish writes both FLAC and MP3 locally.
 
 ## Try it
 
@@ -69,7 +69,7 @@ The musical material comes from **subjects**: a line plus the countersubject bui
 ## What is not here
 
 - **The corpus databases.** The analysis databases (the Bach corpus in SQLite, 1.4 GB, and others) are too large for the repository. [`data/mined/`](data/mined/) holds the measurements the engine reads from them, so composing does not need them; re-running the analysis does.
-- **Audio** of generated pieces, the engraved score PDFs of the subject library, and the Bach source MIDI the corpus is built from.
+- Local **FLAC masters**, the engraved score PDFs of the subject library, and the Bach source MIDI the corpus is built from.
 - Tooling folders that begin with a dot, which are local configuration.
 
 Commit hashes quoted in the notes and findings refer to the private history this repository grew from and will not resolve here.

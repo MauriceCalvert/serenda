@@ -1,0 +1,346 @@
+=== duetto / Stolz / A / 93 bpm ===
+L1 Subject: gesture meterless_search
+L1 Subject: library row C98051ADY7PH5 (pinned by --subject), sounding in A
+L2 Cadence bar 31 Bm span-end demoted: passing modulation (budget 3, tension 0.55)
+L1 SeedForm: bars=44 close=2 journey=A-E-F#m-Bm-A jitter=on
+L1 Development: walk=[D.trade, D.sequence.up] attempts=1 rejected={} spans=[D.sequence.up:3] quota=[0, 0, 0, 0, 1] links=[BWV 773 0.21, BWV 779 0.49, BWV 783 0.30] pile=4@bar 20 waves=[3, 1] travel=[38] ruler=W1 2/2 journey 1
+L1 Development blocks=[D.trade:6@3, D.trade:8@10, D.trade:8@19, D.trade:4@28, D.trade:6@32, D.sequence.up:4@38]
+L2 Cause bar 3 trade block=0 D.trade station=middle
+L2 Cause bar 10 arrival block=1 D.trade station=middle
+L2 Cause bar 19 arrival block=2 D.trade station=far_point
+L2 Cause bar 20 pile block=2 D.trade station=far_point
+L2 Cause bar 21 pile block=2 D.trade station=far_point
+L2 Cause bar 24 pile block=2 D.trade station=far_point
+L2 Cause bar 28 arrival block=3 D.trade station=middle
+L2 Cause bar 32 arrival block=4 D.trade station=return
+L2 Cause bar 38 panel_start block=5 D.sequence.up station=return
+L1 Exhibition: [inversion@None bar 10, mirror_stretto@1/2 bar 20, mirror_stretto@1/8 bar 21, mirror_stretto@3/8 bar 24, mirror_stretto@1/4 bar 38 travel, exchange@8 bars 39-41, stretto@1/4 bar 42]
+L1 SeamTable inventions: exposition=floor middle=approach:7 far_point=approach:1 return=approach:1,deceptive:1
+L1 SeamGrades inventions: E@10 approach (middle), F#m@19 approach (far_point), Bm@28 approach (middle), A@32 deceptive (return)
+L2h Harmony: imitative seam bar 9 into E at bar 10: the comma_puntata cadence in A on the bar before is the joint; drawn approach (middle), not stamped
+L2h Harmony: imitative seam bar 18 into F#m at bar 19: the comma_corrente cadence in E on the bar before is the joint; drawn approach (far_point), not stamped
+L2h Harmony: imitative seam bar 27 into Bm at bar 28: the comma_cantizans cadence in F#m on the bar before is the joint; drawn approach (middle), not stamped
+L2h Harmony: imitative seam bar 31 elides a pivot into A (V/bVII -> I at bar 32, grade=deceptive->light, station=return, carried by the episode figure, no cadence)
+L1 KeyJourney: A@1 E@10 F#m@19 Bm@28 A@32
+L2h Harmony bar 1 A I T
+L2h Harmony bar 1+1/2 A vi T
+L2h Harmony bar 2 E I T
+L2h Harmony bar 2+1/8 A IV PD
+L2h Harmony bar 2+3/16 E IV PD
+L2h Harmony bar 2+1/2 E vi T
+L2h Harmony bar 3 A I T
+L2h Harmony bar 3+1/2 A vi T
+L2h Harmony bar 4 A I T
+L2h Harmony bar 4+1/2 A iii T
+L2h Harmony bar 5 A I T
+L2h Harmony bar 5+1/2 A vi T
+L2h Harmony bar 6 A V D
+L2h Harmony bar 6+1/2 A iii T
+L2h Harmony bar 7 A IV PD
+L2h Harmony bar 7+1/2 A V D
+L2h Harmony bar 8 A iii T
+L2h Harmony bar 8+1/2 A V D
+L2h Harmony bar 9 A V D
+L2h Harmony bar 9+1/2 A I T
+L2h Harmony bar 10 E I T
+L2h Harmony bar 10+1/2 E IV PD
+L2h Harmony bar 11 E I T
+L2h Harmony bar 11+1/2 E ii PD
+L2h Harmony bar 12 E I T
+L2h Harmony bar 12+1/2 E ii PD
+L2h Harmony bar 13 E iii T
+L2h Harmony bar 13+1/2 E V D
+L2h Harmony bar 14 E IV PD
+L2h Harmony bar 14+1/2 E vi T
+L2h Harmony bar 15 E V D
+L2h Harmony bar 15+1/2 E iii T
+L2h Harmony bar 16 E ii PD
+L2h Harmony bar 16+1/2 E I T
+L2h Harmony bar 17 E vi T
+L2h Harmony bar 17+1/2 E V D
+L2h Harmony bar 18 E V D
+L2h Harmony bar 18+1/2 E I T
+L2h Harmony bar 19 F#m i T
+L2h Harmony bar 19+1/2 F#m VI T
+L2h Harmony bar 20 F#m i T
+L2h Harmony bar 20+1/2 F#m iv PD
+L2h Harmony bar 21 F#m i T
+L2h Harmony bar 21+1/2 F#m i T
+L2h Harmony bar 22 F#m i T
+L2h Harmony bar 22+1/2 F#m V D
+L2h Harmony bar 23 F#m i T
+L2h Harmony bar 23+1/2 F#m V D
+L2h Harmony bar 24 F#m i T
+L2h Harmony bar 24+1/2 F#m VI T
+L2h Harmony bar 25 F#m i T
+L2h Harmony bar 25+1/2 F#m V D
+L2h Harmony bar 26 F#m i T
+L2h Harmony bar 26+1/2 F#m V D
+L2h Harmony bar 27 F#m V D
+L2h Harmony bar 27+1/2 F#m i T
+L2h Harmony bar 28 Bm i T
+L2h Harmony bar 28+1/2 Bm VI T
+L2h Harmony bar 29 Bm i T
+L2h Harmony bar 29+1/2 Bm iv PD
+L2h Harmony bar 30 Bm i T
+L2h Harmony bar 30+1/2 Bm VI T
+L2h Harmony bar 31 Bm III T
+L2h Harmony bar 31+1/2 Bm V/bVII D seam=light
+L2h Harmony bar 32 A I T
+L2h Harmony bar 32+1/2 A vi T
+L2h Harmony bar 33 A I T
+L2h Harmony bar 33+1/2 A IV PD
+L2h Harmony bar 34 A ii PD
+L2h Harmony bar 34+1/2 A IV PD
+L2h Harmony bar 35 A ii PD
+L2h Harmony bar 35+1/2 A vi T
+L2h Harmony bar 36 A V D
+L2h Harmony bar 36+1/2 A IV PD
+L2h Harmony bar 37 A vi T
+L2h Harmony bar 37+1/2 A V D
+L2h Harmony bar 38 A I T
+L2h Harmony bar 38+1/2 A vi T
+L2h Harmony bar 39 A I T
+L2h Harmony bar 39+1/2 A vi T
+L2h Harmony bar 40 A V D
+L2h Harmony bar 40+1/2 A iii T
+L2h Harmony bar 41 A ii PD
+L2h Harmony bar 41+1/2 A vii D
+L2h Harmony bar 42 A I T
+L2h Harmony bar 42+1/2 A vi T
+L2h Harmony bar 43 A V/V D prep
+L2h Harmony bar 43+1/2 A V/V D prep
+L2h Harmony bar 44 A V D prep
+L2h Harmony bar 44+1/2 A V D prep
+L2h Harmony bar 45 A IV PD
+L2h Harmony bar 45+1/2 A V D
+L2h Harmony bar 46 A V D
+L2h Harmony bar 46+1/2 A I T
+L1 Plan: 46 bars (44 body + 2 close) | 12 entries | 8 episodes | 4 cadences | 4/4 | tempo=93
+L2 Entry   bar 1 A statement voice=0 cause=exposition
+L2 Entry   bar 2 E statement voice=1 cause=exposition
+L2 Entry   bar 3 A statement voice=0 cause=trade
+L2 Episode bars 4-8 A -> A device=link band v0=(60,76) v1=(43,56)
+L2 Cadence bar 9 A PAC [span-end s3 comma_puntata tells=-]
+L2 Entry   bar 10 E inversion voice=1 cause=arrival
+L2 Episode bars 11-17 E -> E device=link band v0=(60,76) v1=(42,56)
+L2 Cadence bar 18 E PAC [phrase-extension s3 comma_corrente tells=-]
+L2 Entry   bar 19 F#m statement voice=0 cause=arrival
+L2 Entry   bar 20 F#m mirror_stretto voice=1 cause=pile
+L2 Entry   bar 21 F#m mirror_stretto voice=0 cause=pile
+L2 Episode bars 22-23 F#m -> F#m device=link band v0=(60,76) v1=(42,56)
+L2 Entry   bar 24 F#m mirror_stretto voice=0 cause=pile
+L2 Episode bars 25-26 F#m -> F#m device=link band v0=(60,76) v1=(42,56)
+L2 Cadence bar 27 F#m PAC [span-end s3 comma_cantizans tells=-]
+L2 Entry   bar 28 Bm statement voice=0 cause=arrival
+L2 Episode bars 29-31 Bm -> Bm device=link band v0=(60,75) v1=(43,56)
+L2 Entry   bar 32 A statement voice=1 cause=arrival
+L2 Episode bars 33-37 A -> A device=link band v0=(60,75) v1=(43,56)
+L2 Entry   bar 38 A mirror_stretto voice=0 cause=panel_start
+L2 Episode bars 39-41 A -> A device=D.sequence.up band v0=(60,74) v1=(44,56) sequence step=-3 roots=165327
+L2 Entry   bar 42 A stretto voice=1 cause=peroration
+L2 Episode bars 43-44 A -> A device=dominant_prep band v0=(59,73) v1=(45,55)
+L2 Cadence bar 46 A PAC [final s5 None tells=-]
+L3 Entry   bar 1 -> 9 notes v0 | 0 notes v1
+L3 Entry   bar 2 -> 8 notes v0 | 9 notes v1
+L3 Entry   bar 3 -> 9 notes v0 | 8 notes v1
+L2d Entry bar 3: treatment=statement cause=trade combination=None delay=None octaves={0: 3, 1: 2}
+L3 Entry   bar 10 -> 6 notes v0 | 9 notes v1
+L2d Entry bar 10: treatment=inversion cause=arrival combination=1 delay=None octaves={1: 3, 0: 5}
+L3 Entry   bar 19 -> 9 notes v0 | 8 notes v1
+L2d Entry bar 19: treatment=statement cause=arrival combination=None delay=None octaves={0: 4, 1: 3}
+L3 Entry   bar 20 -> 9 notes v0 | 14 notes v1
+L2d Entry bar 20: treatment=mirror_stretto cause=pile combination=2 delay=1/2 octaves={1: 2, 0: 4}
+L3 Entry   bar 21 -> 10 notes v0 | 9 notes v1
+L2d Entry bar 21: treatment=mirror_stretto cause=pile combination=3 delay=1/8 octaves={0: 4, 1: 3}
+L3 Entry   bar 24 -> 12 notes v0 | 9 notes v1
+L2d Entry bar 24: treatment=mirror_stretto cause=pile combination=4 delay=3/8 octaves={0: 4, 1: 3}
+L3 Entry   bar 28 -> 9 notes v0 | 8 notes v1
+L2d Entry bar 28: treatment=statement cause=arrival combination=None delay=None octaves={0: 3, 1: 2}
+L3 Entry   bar 32 -> 8 notes v0 | 9 notes v1
+L2d Entry bar 32: treatment=statement cause=arrival combination=None delay=None octaves={1: 2, 0: 4}
+L3 Entry   bar 38 -> 10 notes v0 | 9 notes v1
+L2d Entry bar 38: treatment=mirror_stretto cause=panel_start combination=5 delay=1/4 octaves={0: 3, 1: 3}
+L3 Entry   bar 42 -> 9 notes v0 | 10 notes v1
+L2d Entry bar 42: treatment=stretto cause=peroration combination=6 delay=1/4 octaves={1: 2, 0: 4}
+L3 Cadence bar 9 -> 3 notes v0 | 2 notes v1
+L3 Cadence bar 18 -> 5 notes v0 | 2 notes v1
+L3 Cadence bar 27 -> 5 notes v0 | 2 notes v1
+L3 Cadence bar 46 -> 14 notes v0 | 6 notes v1
+L2e Episode bar 4 (rep 0, inverted_kopfmotiv skeleton, 5 of 5 skeleton notes, span 3-7/2): realised by compound carrier
+L2e Episode bar 4 (rep 1, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 7/2-4): realised by compound carrier
+L2e Episode bar 5 (rep 2, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 4-9/2): realised by compound carrier
+L2e Episode bar 5 (rep 3, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 9/2-5): realised by compound carrier
+L2e Episode bar 6 (rep 4, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 5-11/2): realised by compound carrier
+L2e Episode bar 6 (rep 5, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 11/2-6): realised by compound carrier
+L2e Episode bar 7 (rep 6, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 6-13/2): realised by compound carrier
+L2e Episode bar 7 (rep 7, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 13/2-7): realised by compound carrier
+L2e Episode bar 8 (rep 8, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 7-15/2): realised by compound carrier
+L2e Episode bar 8 (rep 9, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 15/2-8): realised by compound carrier
+L3 Episode bars 4-8 -> 59 notes v0 | 50 notes v1
+L2e Episode bar 11 (rep 0, inverted_kopfmotiv skeleton, 5 of 5 skeleton notes, span 10-21/2): realised by compound carrier
+L2e Episode bar 11 (rep 1, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 21/2-11): realised by compound carrier
+L2e Episode bar 12 (rep 2, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 11-23/2): realised by compound carrier
+L2e Episode bar 12 (rep 3, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 23/2-12): realised by compound carrier
+L2e Episode bar 13 (rep 4, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 12-25/2): realised by compound carrier
+L2e Episode bar 13 (rep 5, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 25/2-13): realised by compound carrier
+L2e Episode bar 14 (rep 6, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 13-27/2): realised by compound carrier
+L2e Episode bar 14 (rep 7, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 27/2-14): realised by transform diminish_one/diminish_one (scheduled)
+L2e Episode bar 15 (rep 8, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 14-29/2): realised by compound carrier
+L2e Episode bar 15 (rep 9, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 29/2-15): realised by compound carrier
+L2e Episode bar 16 (rep 10, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 15-31/2): realised by compound carrier
+L2e Episode bar 16 (rep 11, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 31/2-16): realised by compound carrier
+L2e Episode bar 17 (rep 12, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 16-33/2): realised by compound carrier
+L2e Episode bar 17 (rep 13, inverted_kopfmotiv skeleton, 3 of 5 skeleton notes, span 33/2-17): realised by compound carrier
+L3 Episode bars 11-17 -> 84 notes v0 | 70 notes v1
+L2e Episode bar 22: follower knots contour-locked to leader (offset 5, 2/3); knots re-derived from slot chord tones (#0017)
+L2e Episode bar 22: lock persists after re-derivation (offset 2, 2/3); knot mask thinned to strong beats (2/3 knots) (#0017)
+L2e Episode bar 22: v0 figures ['arpeggiated_fourth_up'] (Phase F)
+L2e Episode bar 22 (rep 0, kopfmotiv skeleton, 5 of 5 skeleton notes, span 87/4-89/4): realised by transform original/original (scheduled)
+L2e Episode bar 23 (rep 1, kopfmotiv skeleton, 3 of 5 skeleton notes, span 89/4-91/4): realised by plain certified arpeggio
+L2e Episode bar 23: v1 figures ['bass_neighbor_down_return'] (Phase F)
+L2e Episode bar 23: free tail keeps the rep's frame, leader v1 oct 2, follower v0 oct 4 (never re-seated, #0472); walks to v1 pl 6 (arrival 54), v0 pl -3 (arrival 66) [#0435]
+L3 Episode bars 22-23 -> 9 notes v0 | 15 notes v1
+L2e Episode bar 25 (rep 0, fortspinnung skeleton, 2 of 2 skeleton notes, span 49/2-99/4): realised by transform original/original (scheduled)
+L2e Episode bar 25 (rep 1, fortspinnung skeleton, 2 of 2 skeleton notes, span 99/4-25): realised by plain certified arpeggio
+L2e Episode bar 26 (rep 2, fortspinnung skeleton, 2 of 2 skeleton notes, span 25-101/4): realised by plain certified arpeggio
+L2e Episode bar 26 (rep 3, fortspinnung skeleton, 2 of 2 skeleton notes, span 101/4-51/2): realised by plain certified arpeggio
+L2e Episode bar 26 (rep 4, fortspinnung skeleton, 2 of 2 skeleton notes, span 51/2-103/4): realised by plain certified arpeggio
+L2e Episode bar 26 (rep 5, fortspinnung skeleton, 2 of 2 skeleton notes, span 103/4-26): realised by plain certified arpeggio
+L3 Episode bars 25-26 -> 20 notes v0 | 13 notes v1
+L2e Episode bar 29 (rep 0, fortspinnung skeleton, 2 of 2 skeleton notes, span 28-113/4): realised by plain certified arpeggio
+L2e Episode bar 29 (rep 1, fortspinnung skeleton, 2 of 2 skeleton notes, span 113/4-57/2): realised by plain certified arpeggio
+L2e Episode bar 29 (rep 2, fortspinnung skeleton, 2 of 2 skeleton notes, span 57/2-115/4): realised by plain certified arpeggio
+L2e Episode bar 29 (rep 3, fortspinnung skeleton, 2 of 2 skeleton notes, span 115/4-29): realised by plain certified arpeggio
+L2e Episode bar 30 (rep 4, fortspinnung skeleton, 2 of 2 skeleton notes, span 29-117/4): realised by plain certified arpeggio
+L2e Episode bar 30 (rep 5, fortspinnung skeleton, 2 of 2 skeleton notes, span 117/4-59/2): realised by plain certified arpeggio
+L2e Episode bar 30 (rep 6, fortspinnung skeleton, 2 of 2 skeleton notes, span 59/2-119/4): realised by plain certified arpeggio
+L2e Episode bar 30 (rep 7, fortspinnung skeleton, 2 of 2 skeleton notes, span 119/4-30): realised by plain certified arpeggio
+L2e Episode bar 31 (rep 8, fortspinnung skeleton, 2 of 2 skeleton notes, span 30-121/4): realised by plain certified arpeggio
+L2e Episode bar 31 (rep 9, fortspinnung skeleton, 2 of 2 skeleton notes, span 121/4-61/2): realised by plain certified arpeggio
+L2e Episode bar 31 (rep 10, fortspinnung skeleton, 2 of 2 skeleton notes, span 61/2-123/4): realised by plain certified arpeggio
+L2e Episode bar 31 (rep 11, fortspinnung skeleton, 2 of 2 skeleton notes, span 123/4-31): realised by plain certified arpeggio
+L3 Episode bars 29-31 -> 27 notes v0 | 39 notes v1
+L2e Episode bar 33 (rep 0, kadenz skeleton, 2 of 2 skeleton notes, span 32-65/2): realised by compound carrier
+L2e Episode bar 33 (rep 1, kadenz skeleton, 2 of 2 skeleton notes, span 65/2-33): realised by compound carrier
+L2e Episode bar 34 (rep 2, kadenz skeleton, 2 of 2 skeleton notes, span 33-67/2): realised by compound carrier
+L2e Episode bar 34 (rep 3, kadenz skeleton, 2 of 2 skeleton notes, span 67/2-34): realised by compound carrier
+L2e Episode bar 35 (rep 4, kadenz skeleton, 2 of 2 skeleton notes, span 34-69/2): realised by compound carrier
+L2e Episode bar 35 (rep 5, kadenz skeleton, 2 of 2 skeleton notes, span 69/2-35): realised by compound carrier
+L2e Episode bar 36 (rep 6, kadenz skeleton, 2 of 2 skeleton notes, span 35-71/2): realised by compound carrier
+L2e Episode bar 36 (rep 7, kadenz skeleton, 2 of 2 skeleton notes, span 71/2-36): realised by compound carrier
+L2e Episode bar 37 (rep 8, kadenz skeleton, 2 of 2 skeleton notes, span 36-73/2): realised by compound carrier
+L2e Episode bar 37 (rep 9, kadenz skeleton, 2 of 2 skeleton notes, span 73/2-37): realised by compound carrier
+L3 Episode bars 33-37 -> 58 notes v0 | 50 notes v1
+L2e Episode bar 39 (rep 0, kadenz skeleton, 2 of 2 skeleton notes, span 153/4-155/4): realised by certified exchange (scheduled interval)
+L2e Episode bar 39 (rep 1, kadenz skeleton, 2 of 2 skeleton notes, span 155/4-157/4): realised by plain certified arpeggio
+L2e Episode bar 40 (rep 2, kadenz skeleton, 2 of 2 skeleton notes, span 157/4-159/4): realised by certified exchange (scheduled interval)
+L2e Episode bar 40 (rep 3, kadenz skeleton, 2 of 2 skeleton notes, span 159/4-161/4): realised by certified exchange (scheduled interval)
+L2e Episode bar 41 (rep 4, kadenz skeleton, 2 of 2 skeleton notes, span 161/4-163/4): realised by plain certified arpeggio
+L2e Episode bar 41: v0 figures ['arpeggiated_fourth_down'] (Phase F)
+L2e Episode bar 41: v1 figures ['mordent_static'] (Phase F)
+L2e Episode bar 41: free tail keeps the rep's frame, leader v0 oct 4, follower v1 oct 2 (never re-seated, #0472); walks to v0 pl -2 (arrival 69), v1 pl -2 (arrival 45) [#0435]
+L3 Episode bars 39-41 -> 23 notes v0 | 26 notes v1
+L2e Episode bar 43: dominant pedal in voice 1 (prep zone 169/4-44, rep 0)
+L2e Episode bar 43 (rep 0, kopfmotiv skeleton, 5 of 5 skeleton notes, span 169/4-171/4): realised by transform original/original (scheduled) (dominant pedal)
+L2e Episode bar 43: dominant pedal in voice 1 (prep zone 169/4-44, rep 1)
+L2e Episode bar 43 (rep 1, kopfmotiv skeleton, 5 of 5 skeleton notes, span 171/4-173/4): realised by transform diminish_two/diminish_two (scheduled) (dominant pedal)
+L2e Episode bar 44: v0 figures ['tirata_fourth_down', 'turn_down'] (Phase F)
+L2e Episode bar 44: dominant pedal in voice 1 (prep zone, free tail)
+L3 Episode bars 43-44 -> 20 notes v0 | 1 notes v1
+L3 Total: 813 notes
+Optional ornaments: ornate, 16 placed
+Optional ornament: short upper appoggiatura, part 0, onset 25/8
+Optional ornament: appoggiatura with mordent, part 0, onset 49/8
+Optional ornament: short upper appoggiatura, part 0, onset 81/8
+Optional ornament: appoggiatura with mordent, part 0, onset 55/4
+Optional ornament: short upper appoggiatura, part 1, onset 175/8
+Optional ornament: slide with trill, part 0, onset 22
+Optional ornament: short upper appoggiatura, part 1, onset 49/2
+Optional ornament: long lower appoggiatura, part 1, onset 51/2
+Optional ornament: short upper appoggiatura, part 1, onset 57/2
+Optional ornament: long upper appoggiatura, part 0, onset 121/4
+Optional ornament: short upper appoggiatura, part 0, onset 257/8
+Optional ornament: appoggiatura with mordent, part 0, onset 67/2
+Optional ornament: appoggiatura with mordent, part 0, onset 155/4
+Optional ornament: short upper appoggiatura, part 1, onset 629/16
+Optional ornament: appoggiatura with mordent, part 0, onset 85/2
+Optional ornament: short upper appoggiatura, part 0, onset 699/16
+Devices: 39 placed
+Device: link, episode, parts 1+0, bars 4-8
+Device: implied polyphony, episode, part 1, bars 4-8
+Device: diminish_one, episode, parts 0+1, bars 4-8, repetitions 2,3,4,5,6,7,8,9
+Device: diminish_two, episode, parts 0+1, bars 4-8, repetitions 10
+Device: inversion, entry, part 1, bar 10
+Device: link, episode, parts 0+1, bars 11-17
+Device: implied polyphony, episode, part 0, bars 11-17
+Device: diminish_one, episode, parts 0+1, bars 11-17, repetitions 2,3,4,5,6,7,8,9,10,11,12,13
+Device: diminish_two, episode, parts 0+1, bars 11-17, repetitions 14
+Device: mirror_stretto, entry, part 1, bar 20, delay 1/2
+Device: mirror_stretto, entry, part 0, bar 21, delay 1/8
+Device: link, episode, parts 1+0, bars 22-23
+Device: diminish_two, episode, parts 0+1, bars 22-23, repetitions 2
+Device: mirror_stretto, entry, part 0, bar 24, delay 3/8
+Device: link, episode, parts 1+0, bars 25-26
+Device: diminish_aggressive, episode, parts 0+1, bars 25-26, repetitions 4
+Device: diminish_one, episode, parts 0+1, bars 25-26, repetitions 2,5
+Device: diminish_two, episode, parts 0+1, bars 25-26, repetitions 3,6
+Device: link, episode, parts 1+0, bars 29-31
+Device: diminish_aggressive, episode, parts 0+1, bars 29-31, repetitions 4,8,12
+Device: diminish_dotted, episode, parts 0+1, bars 29-31, repetitions 7,11
+Device: diminish_one, episode, parts 0+1, bars 29-31, repetitions 2,5,9
+Device: diminish_two, episode, parts 0+1, bars 29-31, repetitions 3,6,10
+Device: link, episode, parts 0+1, bars 33-37
+Device: implied polyphony, episode, part 0, bars 33-37
+Device: diminish_aggressive, episode, parts 0+1, bars 33-37, repetitions 5,9
+Device: diminish_dotted, episode, parts 0+1, bars 33-37, repetitions 4,8
+Device: diminish_one, episode, parts 0+1, bars 33-37, repetitions 2,6
+Device: diminish_two, episode, parts 0+1, bars 33-37, repetitions 3,7,10
+Device: mirror_stretto, entry, part 0, bar 38, delay 1/4
+Device: D.sequence.up, episode, parts 1+0, bars 39-41
+Device: exchange, episode, parts 1+0, bars 39-41, at repetition 3
+Device: diminish_aggressive, episode, parts 0+1, bars 39-41, repetitions 5
+Device: diminish_dotted, episode, parts 0+1, bars 39-41, repetitions 4
+Device: diminish_one, episode, parts 0+1, bars 39-41, repetitions 2
+Device: diminish_two, episode, parts 0+1, bars 39-41, repetitions 3
+Device: stretto, entry, part 1, bar 42, delay 1/4
+Device: dominant_prep, episode, parts 0+1, bars 43-44
+Device: diminish_two, episode, parts 0+1, bars 43-44, repetitions 2
+Faults: 0 error(s), 27 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 2 beat 1.5: [warning] chord_not_stated -- both voices: the IV of A major plans D F# A, but D never sounds in bar 2 beat 1.5 -- the planned chord is not the chord heard
+  bar 2 beat 1.75: [warning] exposed_second_over_sustain -- soprano and bass: exposed_second: exposed vertical 2nd (F#5 against E5) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: F#5 against E5: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 7 beat 1.5: [warning] parallel_perfect -- soprano and bass: parallel octaves/unisons: D5/D3 -> A4/A2
+  bar 9: [warning] metric_parallels -- soprano and bass: fifths on consecutive beats (similar): G#4/C#3 -> B4/E3
+  bar 10: [warning] beat_octaves -- soprano and bass: beat octaves (contrary): A4/A3 -> E5/E3
+  bar 12: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (contrary): F#4/F#3 -> E5/E3
+  bar 14 beat 4: [warning] beat_octaves -- soprano and bass: beat octaves (similar): E5/E3 -> A4/A2
+  bar 16 beat 2.5: [warning] parallel_seconds -- soprano and bass: D#5/C#4 -> B4/A3: two voices move together a second (or seventh) apart into another
+  bar 17 beat 2.5: [warning] parallel_seconds -- soprano and bass: G#5/A3 -> E5/F#3: two voices move together a second (or seventh) apart into another
+  bar 19: [warning] parallel_perfect -- soprano and bass: beat_octaves: beat octaves (similar): E5/E4 -> F#4/F#3 / parallel_perfect: parallel octaves/unisons: E5/E4 -> F#4/F#3
+  bar 20 beat 3.75: [warning] exposed_second_over_sustain -- soprano and bass: exposed_second: exposed vertical 2nd (F#3 against G#3) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: F#3 against G#3: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 22 beat 2: [warning] parallel_seconds -- soprano and bass: G#5/A2 -> F#5/E2: two voices move together a second (or seventh) apart into another
+  bar 23 beat 2: [warning] beat_octaves -- soprano and bass: beat octaves (contrary): D4/D3 -> F#4/F#2
+  bar 28: [warning] parallel_perfect -- soprano and bass: beat_octaves: beat octaves (similar): F#4/F#3 -> B3/B2 / parallel_perfect: parallel octaves/unisons: F#4/F#3 -> B3/B2
+  bar 29 beat 2.5: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (similar): B4/B2 -> C#5/C#3
+  bar 30 beat 4.5: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (similar): G4/G2 -> A4/A2
+  bar 31: [warning] beat_octaves -- soprano and bass: beat octaves (contrary): G4/G2 -> D5/D2
+  bar 31 beat 2: [warning] parallel_perfect -- soprano and bass: parallel fifths: D5/G2 -> E5/A2
+  bar 37 beat 3: [warning] metric_parallels -- soprano and bass: fifths on consecutive beats (similar): C#4/F#3 -> B3/E3
+  bar 41 beat 2: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (contrary): C#4/C#3 -> B4/B2
+  bar 41 beat 3: [warning] chord_not_stated -- both voices: the vii of A major plans D G# B, but D never sounds in bar 41 beats 3-4 -- the planned chord is not the chord heard
+  bar 42 beat 3: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (similar): E5/E3 -> F#5/F#3
+  bar 43: [warning] chord_not_stated -- both voices: the V/V of A major plans D# F# B, but B never sounds in bar 43 beats 1-2 -- the planned chord is not the chord heard
+  bar 43 beat 3: [warning] chord_not_stated -- both voices: the V/V of A major plans D# F# B, but B never sounds in bar 43 beats 3-4 -- the planned chord is not the chord heard
+  bar 45: [warning] voice_crossing -- soprano and bass: the soprano sounds below the bass from bar 45 to bar 45 beat 2 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 45 beat 4: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (contrary): C#5/C#4 -> E4/E4
+  bar 46: [warning] beat_octaves -- soprano and bass: beat octaves (similar): E4/E4 -> A3/A3
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.3667
+  mean_interval_st: 3.6176
+  harmonic_quality: 0.5830
+  key_correlation: 0.9135
+  tension_dtw: 3.3168
+  smoothness_v0: 0.3626
+  smoothness_v1: 0.3717
+Breath report (report, never gating): q=93; 18 stretches; longest 19.4 s = 7.5 bars = 30.0 crotchets, b11.1-b18.3; past 30 s: none; planned breaths 0, missed none
