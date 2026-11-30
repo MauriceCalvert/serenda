@@ -1,5 +1,35 @@
 "use strict";
 const $ = id => document.getElementById(id);
+$("problem-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const panel = $("problem-result");
+  const log = $("problem-text").value.trim();
+  if (!log) {
+    panel.textContent = "Enter a term or paste a message first.";
+    $("problem-text").focus();
+    return;
+  }
+  panel.textContent = "Searching...";
+  try {
+    const kind = $("problem-action").value || problemAction(log);
+    const notes = $("problem-current-score").checked ? state.notes : [];
+    const entry = composerDiagnostic(kind, null, {log, notes}, undefined, undefined, true);
+    if (entry.code !== "unclassified") {
+      renderDiagnostic(panel, entry, kind && "Action: " + entry.action, log);
+      return;
+    }
+    const trace = log.includes("\n") ? null : explainTrace(log);
+    if (trace) {
+      renderDiagnostic(panel, trace, "Composition trace", log);
+      return;
+    }
+    if (searchDiagnostics(log, panel)) return;
+    renderDiagnostic(panel, {...entry, title:"No matching message or guide entry."}, "", log);
+  } catch (error) {
+    console.error("Composer Problems search failed", error);
+    panel.textContent = "Search could not finish. Reload Composer and try again. If it still fails, close Composer and reopen it with launch_composer.cmd.";
+  }
+});
 const controls = {};
 const settingsKey = "serenda.composer.settings";
 const widthKey = "serenda.composer.width";
@@ -141,32 +171,6 @@ function activate(tab) {
   else subjectBrowser.stop();
   if (tab === "piano") drawRoll(currentPosition());
 }
-$("problem-form").addEventListener("submit", event => {
-  event.preventDefault();
-  const log = $("problem-text").value.trim();
-  if (!log) {
-    $("problem-text").focus();
-    $("problem-result").textContent = "Paste a message first.";
-    return;
-  }
-  const panel = $("problem-result");
-  if (typeof composerDiagnostic !== "function") {
-    panel.textContent = "Problems did not load. Close and restart the Composer server, then reload this page.";
-    return;
-  }
-  const kind = $("problem-action").value || problemAction(log);
-  const notes = $("problem-current-score").checked ? state.notes : [];
-  const entry = composerDiagnostic(kind, null, {log, notes}, undefined, undefined, true);
-  if (entry.code === "unclassified") {
-    const trace = log.includes("\n") ? null : explainTrace(log);
-    if (trace) {
-      renderDiagnostic(panel, trace, "Composition trace", log);
-      return;
-    }
-    if (searchDiagnostics(log, panel)) return;
-  }
-  renderDiagnostic(panel, entry, kind && "Action: " + entry.action, log);
-});
 const messageClock = new Intl.DateTimeFormat("en-GB", {
   hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
 });
