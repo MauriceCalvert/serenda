@@ -1,11 +1,6 @@
 # Axes — The Genre Parameter Model
 
-**Tier 1, Normative.** **[target]** — the agreed design model as of 2026-07-23.
-Parts are realised today (scattered across the files below); parts are the
-unification target. On any **term** dispute `vocabulary.md` wins; for **encodings
-and the values the code accepts today** `definitions.md` wins. This file governs
-**how a genre is parameterised**: the axes, their types, and which named things
-are presets rather than axes.
+**Tier 1, Normative.** The axes describe how a genre is parameterised. They say which decisions are independent, which values are presets, and where each decision belongs. The agreed model includes both the paths already built and the target for their unification. Vocabulary owns the terms and Definitions owns the encodings and accepted values.
 
 This is not new machinery. It **consolidates** a parameterisation that already
 lives, unconsolidated, across three Tier-1 files:

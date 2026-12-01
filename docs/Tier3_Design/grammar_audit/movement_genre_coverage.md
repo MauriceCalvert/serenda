@@ -1,5 +1,7 @@
 # Bach movement genre coverage
 
+This record explains the movement-level catalogue labels added in the November review. The sources below justify the new matches, and the coverage counts describe that review's population.
+
 The November 2026 catalogue review adds 11 score- or catalogue-attested movement
 forms. It also sets aside the single-form label on the combined Passacaglia and
 Fugue, BWV 582/1. The starting preferred BWV population had 778 labelled movements

@@ -1,6 +1,6 @@
 # consorts
 
-One **consort** per file. Each keyboard has one file with `layouts`, `default_layouts` by voice count, and a `default_voice_count` for tools that do not start from a brief. A brief records `consort`, `voice_count`, and the selected `consort_layout`. Mixed ensembles with one fixed arrangement keep a single `formation` and `voices` list. In the CLI, `--voices` requests a genre-supported count and `--consort-layout` requests an explicit layout.
+A consort binds the parts on the page to the instruments that play them. Each keyboard file can offer layouts and defaults by voice count. A brief records the `consort`, `voice_count` and `consort_layout`. An ensemble with one arrangement declares a single formation and binding.
 
 For keyboards the certificate owner is `<consort>--<layout>`. Certify an explicit layout with `--consort <name> --consort-layout <layout>`. The organ's `ground`, `trio` and `toccata` layouts retain distinct part and mix bindings. The harpsichord's `four_hands` and `four_duo` layouts bind one and two players respectively.
 

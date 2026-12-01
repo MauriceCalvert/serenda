@@ -1,9 +1,6 @@
 # `publisher/` — the render & publish edge
 
-This directory is the **infrastructure edge** (A006/A008) where Sérenda's pure,
-deterministic composition is turned into something you can *hear* and *hold*: a
-FLAC audition render and an engraved PDF (and, opt-in, a score video), bundled under `publish/`. Nothing here
-composes music — it voices, records, and packages what the engine already wrote.
+The publisher gives a written score to the instruments. It prepares the REAPER project, applies tuning and mix, renders FLAC and can package a publication. A publication includes PDF, FLAC and MP3. The score video is on by default. Use `--no-video` to omit it.
 
 It is also where the **one irreducibly manual step** of the whole project lives:
 authoring each instrument's sampler state in REAPER (`fx_sources/`). A plugin's

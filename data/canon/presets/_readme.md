@@ -1,9 +1,6 @@
 # `data/canon/presets/` — canon rows (A003)
 
-Each file is one **row** of the general canon model (`docs/Tier3_Design/canon_engine.md`
-§10.2), not a module: a `canon:` block that `canon.canon_spec.spec_from_block` parses into
-a `CanonSpec`. A genre selects one with `canon: {preset: <stem>}` (and may overlay
-individual keys); `--canon-preset <stem>` overlays at the brief. Grammar: `docs/Tier1_Normative/grammar.md` §10.1.
+Each YAML file describes one playable canon setting. The genre selects a row with `canon: {preset: <stem>}`. `canon.canon_spec.spec_from_block` resolves it into a `CanonSpec`, including any permitted overrides. Keep the interval, delay and scoring together so the follower's image and its accompaniment fit the same setting.
 
 A preset names a **derivation**, never a treatment: generators (composed subject lines or
 given cantus firmi), image voices (each an affine `TransportMap` of a generator), free and

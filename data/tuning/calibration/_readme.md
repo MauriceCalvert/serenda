@@ -1,11 +1,6 @@
 # tuning / calibration
 
-**Every value a GENERATED sample patch carries, as committed data.** A patch our tools build from
-single-note recordings sets three things per region -- where it starts (`offset`), how loud it
-plays (`volume`) and how it is tuned (`tune`) -- and each is a MEASUREMENT, never a voicing. They
-used to live only inside the generated patch on the sample drive, where nobody could review them;
-the operator's ruling on the organ's trims (2026-09-25, *"commit the trims as data too"*,
-[`../regulation/`](../regulation/_readme.md)) applies to level, tune and start alike.
+A generated sample patch needs to know where a note starts, its level and its tuning. The committed measurements give the SFZ writer its `offset`, `volume` and `tune` values. They describe the recordings so the patch can play them consistently.
 
 - `cello_philharmonia.yaml` -- the Philharmonia solo cello, `P:/Philharmonia/Cello/cello-philharmonia.sfz`
   (what `src/publisher/fx_sources/cello.rpp` loads; operator 2026-09-28, *"VERY convincing, land

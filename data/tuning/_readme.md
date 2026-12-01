@@ -1,16 +1,11 @@
 # tuning
 
-**The temperament, as data** -- and, in [`regulation/`](regulation/_readme.md), the committed
-level trims that regulate a sampled rank (the house organ, the harpsichords), in
-[`calibration/`](calibration/_readme.md) every value a patch our tools GENERATE carries (the
-Philharmonia cello's level, start and tune, region by region), in
-[`balance/`](balance/_readme.md) each consort's instrument-against-instrument loudness measurement, and in
-[`certificates/`](certificates/_readme.md) each consort's temperament certificate.
+The performance renderer gets its tuning and patch measurements from here. The declared audition and publication tuning is Werckmeister III on C at A4 = 415, using `werck3.scl` and the reference in `reaper.yaml`.
 
-The temperament is one file, `werck3.scl`: Andreas Werckmeister's Temperament III
-(1681) expressed as a Scala scale file. This is the audition/publish tuning — every rendered
-`.flac` is Werckmeister III at A4=415 (audition condition; MEMORY, `publisher/publish.py`).
-It is a standard **Scala `.scl`** file, not YAML.
+- [Regulation](regulation/_readme.md) holds sampled-rank level trims.
+- [Calibration](calibration/_readme.md) holds starts, levels and pitches for generated patches.
+- [Balance](balance/_readme.md) records the relative loudness of the instruments in a consort.
+- [Certificates](certificates/_readme.md) report the temperament measured for each consort.
 
 ## The `.scl` format
 

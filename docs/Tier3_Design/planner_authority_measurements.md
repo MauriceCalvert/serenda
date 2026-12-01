@@ -1,5 +1,7 @@
 # Planner Authority — the measurements
 
+These measurements support the planner design. Read a number with its population, date and confidence. A whole-corpus count and a single-slice observation answer different questions.
+
 Every number `planner_authority.md` draws on, with its population and its confidence. Nothing here
 is estimated; where a figure is corpus-wide it says so, and where it is one slice it names the
 slice and its n.

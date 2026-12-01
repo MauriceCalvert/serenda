@@ -1,8 +1,6 @@
 # treatments
 
-**Voice-expansion treatment table.** One file, `treatments.yaml`: a named table of how the
-soprano and bass voices are expanded from source material (subject, counter-subject, pedal).
-Loaded by **`common/treatment_table.py`** (`load_treatment`, cached per process).
+`treatments.yaml` names the ways the engine can expand a source such as a subject, countersubject or pedal. `common/treatment_table.py` loads the table once per process. The parameters below describe the soprano and bass treatment.
 
 **Pruned 2026-09-15 (operator ruling).** The POC-era rows nothing read (augmentation, diminution,
 imitation, dialogue_invert, voice_exchange, the bass_* rows and a dozen more) and the

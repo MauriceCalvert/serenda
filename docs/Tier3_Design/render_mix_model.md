@@ -1,18 +1,6 @@
 # Render Mix Model — instrument, consort, and the REAPER host
 
-Status: BUILT (2026-06-26) — M0-M5 implemented per the companion spec
-`docs/Tier4_Specs/render_mix.md` (instrument-mix + consort loader split, the
-lead-timeline duck with the stretto exemption + dB ride, and the REAPER host
-generator). The engraved `.note` is byte-identical to the pre-mix corpus (the
-binding feeds the compass clamp exactly as `instrumentation:` did); the M3 duck magnitudes
-(`-5 dB` + a `6`-velocity bite + `120 ms` ramp, in `data/consorts/bfo_wind_trio.yaml`)
-are first-guess and await an operator audition. Field-level contracts in the
-companion spec. Builds on `docs/Tier3_Design/performance_render_model.md`
-(the target-agnostic performance layer) and `docs/Tier4_Specs/performance_render.md`.
-This document adds the **mix**: how a *specific instrument* articulates, how the
-*voices of an consort* sit together, and how the whole thing is driven to audio
-through **REAPER**. It is the data model behind the BFO solo-flute consort tuning
-done by hand on 2026-06-26, generalised so every knob is data (A003), not code.
+The mix places the consort in sound. An instrument mix describes how its patch speaks. The consort assigns instruments and their roles. The REAPER host turns the performance MIDI into audio with tuned patches, a shared room and programme level. The companion render-mix specification gives the live field contracts. The dated design below records the original build and its calibration examples.
 
 ## 0. Why (the felt problem)
 

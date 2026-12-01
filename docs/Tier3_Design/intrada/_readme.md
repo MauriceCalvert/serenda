@@ -1,5 +1,7 @@
 # The consort intrada
 
+The Intrada is for four parts. The source study supplies its strain plans, calls, replies, phrase rhythms and cadences. The `phrase_exchange` Form reads the resulting rules from the intrada grammar.
+
 The intrada is an early-Baroque genre for four parts: soprano, alto and bass recorder over a bass viol (the
 `recorders_viol` consort). It composes on the `phrase_exchange` Form from the rule slice `data/grammars/intrada/`.
 It was built 2026-11-25 at the operator's request. The study came first, the rules second and the composer third

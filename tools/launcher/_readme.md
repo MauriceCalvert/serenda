@@ -1,5 +1,7 @@
 # Sérenda tools launcher
 
+The launcher is a menu for the tools already in the checkout. Browse to an action to see its inputs and outputs, or give the tool its arguments directly in PowerShell.
+
 Run `.\tools.cmd` from the checkout root to browse tasks. Enter `/` to search by title, description, input, output, or command name. An action shows what it reads and writes before it runs.
 
 PowerShell also supports direct commands.

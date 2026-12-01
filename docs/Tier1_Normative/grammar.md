@@ -5,12 +5,12 @@
 This document defines the formal structure of data types and
 YAML files. Terminal symbols must match definitions.md exactly.
 
-Only types present in `src/domain.py` and YAML files present in `data/`
+Only types present in the domain modules under `src/common/` and YAML files present in `data/`
 are listed here. Aspirational types belong in Tier3_Design.
 
 ---
 
-## Domain Types (src/domain.py)
+## Domain Types (src/common/)
 
 ```
 Note            ::= pitch: INT            # concert-pitch MIDI

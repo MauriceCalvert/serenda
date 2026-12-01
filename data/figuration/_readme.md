@@ -1,12 +1,6 @@
 # figuration
 
-**The diminution-figure vocabulary — the stock ornamental shapes that fill the gap between two
-structural anchors.** The live consumer is `episode/figure_select_tables.py`: its two cached
-loaders populate the per-interval melodic table and the bass table from this folder on first
-call and persist them (`_melodic_cache` / `_bass_cache`), and `DEFAULT_FIGURE_SOURCE` serves
-them to the gap-fill / tiling / anti-planing selector in `episode/figure_select.py`. A figure is
-a sequence of relative diatonic **degree offsets** starting at `0`; its span (`degrees[-1]`) is
-the interval it bridges, and the table is keyed by that span.
+A diminution fills the space between two structural notes. The melodic table keys each figure by the interval it bridges. Its diatonic offsets begin at zero and end at that interval. `episode/figure_select_tables.py` loads and caches the melodic and bass tables for the figure selector.
 
 The figures were catalogued after Quantz (*Versuch*, 1752) and CPE Bach (*Versuch*, 1753); the
 now-superseded gap-based design that shipped them is written up in `figuration.md` (retained as
@@ -39,7 +33,7 @@ schema. `load_melodic_figures` globs the folder, sorted; an empty folder is a ha
 ### File-level keys
 
 - `delta` — **int, required.** The interval every figure in the file spans, in diatonic steps
-  (`0` unison, `+1` step up, `-3` third down, `+7` octave up, …). The loader asserts each
+  (`0` unison, `+1` step up, `-2` third down, `+7` octave up, …). The loader asserts each
   figure's own `degrees[-1]` equals this `delta`; a mismatch names the offending figure.
 - `entries` — **required, non-empty list** of figure mappings.
 

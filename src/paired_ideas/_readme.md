@@ -1,5 +1,7 @@
 # paired_ideas
 
+This package makes two related ideas for the Capriccio fugue. The subject and countersubject start life in a single line and can recur in the later texture. The engine draws from the written rules and measured slices.
+
 The capriccio fugue's subject + countersubject, composed the way the operator read BWV 911's fugue on 2026-10-08: two
 ideas in one voice, the subject and then the countersubject, woven through the fugue thereafter. The design, the
 corpus facts it stands on and the prediction it was built against are `docs/Tier3_Design/toccata/toccata_subject.md`.

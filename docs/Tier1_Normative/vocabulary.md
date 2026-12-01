@@ -1,10 +1,6 @@
 # Vocabulary — Canonical Terms
 
-**Tier 1, Normative. Read at startup.** This file is the single source of truth for
-the project's **terms** — what each word means and how a piece decomposes. Where any
-other document, YAML file, comment, identifier, or code path uses a term differently,
-**this file is correct and the other must be fixed** (doc drift is a defect —
-CLAUDE.md).
+**Tier 1, Normative.** Use this dictionary for what a Sérenda term means, from the work and its movements down to parts, figures and notes. Where a usage differs, this vocabulary governs the term. Definitions supplies the numerical encodings and the values accepted by the engine.
 
 `definitions.md` remains the source of truth for **numeric / encoding conventions**
 (durations, metre, MIDI, octave, spelling) and permitted keyword **values**. This file

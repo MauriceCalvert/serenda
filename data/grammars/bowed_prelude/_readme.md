@@ -1,8 +1,6 @@
 # data/grammars/bowed_prelude/ — the shared harmony of the bowed solo preludes
 
-The harmonic walk both solo-line preludes follow (`docs/Tier3_Design/cello_prelude_passage.md` S5.3). Each
-genre names this slice as its `walk_grammar:` (`data/genres/violin_prelude.yaml`,
-`data/genres/cello_prelude.yaml`); every other rule file of a genre is its own `plan_models:` slice's.
+The bowed preludes share a harmonic walk. Their genre presets name this slice as `walk_grammar`. The violin and cello have their own frame and passage rules, but both read the harmonic table here.
 
 | File | What it is |
 |---|---|

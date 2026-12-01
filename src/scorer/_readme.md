@@ -1,24 +1,13 @@
-# scorer
+# Scorer
 
-The **evaluation dashboard** — per-piece measurements offered as information, explicitly *not*
-a gate. There is no automated oracle for whether music is any good; the ear decides. These
-numbers only say what the piece measurably does.
+The scorer describes the piece in numbers. The checker gives the verdict on rule violations, and the listener supplies the musical judgement.
 
-- `evaluation_scorer.py` — the dashboard driver.
-- `evaluation_scorer_harmonic.py` — harmonic-interval quality by metric position.
-- `evaluation_scorer_key.py` — Krumhansl key-profile correlation: how strongly the piece
-  projects its key.
-- `evaluation_scorer_smoothness.py` — voice-leading smoothness by pitch proximity.
-- `tension_measure.py` — the tension curve the notes realise (register, density, dissonance per bar).
+| Measurement | Owner |
+| --- | --- |
+| Per-piece report | `evaluation_scorer.py` |
+| Interval quality by metric position | `evaluation_scorer_harmonic.py` |
+| Key-profile correlation | `evaluation_scorer_key.py` |
+| Voice-leading by pitch proximity | `evaluation_scorer_smoothness.py` |
+| Register, density and dissonance by bar | `tension_measure.py` |
 
-**Lines vs sonority** (G3d review R): smoothness, mean interval, harmonic quality and the tension
-curve's REGISTER read each voice as its LINE (`theory.voice_line.voice_lines`, the line rule), so a
-member struck with a line note -- a grip tone, a legacy chord member -- is never a melodic step nor
-the voice's pitch. Density, dissonance and key correlation read every sounding note.
-
-Compare `checker/`, which *is* a gate: it rejects law violations. Nothing here rejects
-anything.
-
-## Outputs
-
-A per-piece score report. Read it, do not obey it.
+Smoothness, mean interval, harmonic quality and the register curve read each part's melodic line. Density, dissonance and key correlation read every sounding note, including the other members of a grip.

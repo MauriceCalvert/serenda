@@ -1,10 +1,6 @@
 # publisher / fx_sources
 
-The **per-instrument REAPER project templates** — one `.rpp` per instrument, holding that
-instrument's sampler and effect state. This is the one irreducibly manual part of the project:
-a plugin's binary state cannot be authored as data, so each `.rpp` is made by hand in REAPER
-and everything downstream is generated from it. See `publisher/_readme.md` §4 for the
-authoring procedure.
+A REAPER template holds an instrument's sampler and effects. The render tools copy that state into a project and bind it to the performance MIDI. Set up the sampler state in REAPER, and keep musical routing, levels and tuning in the data consumed by the renderer.
 
 - **Keyboard** — `harpsichord.rpp` (VCSL English Normal, loaded through the generated `... (down to key 29) (regulated).sfz` copy that plays F1-A1 from the transposed A#1 sample (`tools/extend_sfz_compass.py`) and sets every struck sample onto the rank's register curve (`tools/regulate_sfz.py`, trims committed in `data/tuning/regulation/`)), `harpsichord_lute.rpp` (the same harpsichord on its Lute stop, a registration variant, generated and regulated the same way: repointed from `harpsichord.rpp` by `tools/fix_rpp_sample_paths.py`), `clavichord.rpp` (the VCSL Italian harpsichord, through its regulated copy), `organ.rpp` (VCSL Renaissance Organ - Full, loaded through the generated `... (up to key 96) (regulated).sfz` copy: keys 90-96 play the transposed E6 sample (`tools/extend_sfz_compass.py`) and every sample sounds at one loudness (`tools/regulate_sfz.py`, trims committed in `data/tuning/regulation/`); operator 2026-09-25), `piano.rpp`, `harp.rpp`.
 - **Strings** — `violin.rpp`, `viola.rpp`, `cello.rpp`, `violone.rpp`, and the viol consort

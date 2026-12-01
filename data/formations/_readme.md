@@ -1,12 +1,6 @@
 # data/formations/ -- the ensemble classes, read as players
 
-A **formation** names who plays what, as data (docs/Tier3_Design/nvoice_parts.md §2): its PARTS (the engine's
-voices; part index = track, never a register rank), the BODY of each part (the performer, L004: equal ids are
-one player, identical instruments and an organ's manuals are separate players), each body's own constraints
-(its parts' order top to bottom, a ruled hand span, its staves), which players share a home (a home group: the
-planned crossing), and presence and veto bounds. It names **no instrument** (M011): a consort
-(`data/consorts/*.yaml`) names its `formation:` and binds each row -- row i = part i -- to an instrument and,
-on a keyboard, the actuator (hand) the part sits on.
+A formation says who plays what. The part index is the score track. Parts with the same body belong to one player, while independent players keep separate bodies. The formation carries the constraints and defaults used where several parts share a player. See the parts design for ownership and notation.
 
 Loaded by `src/common/formation_load.py` (exact keys, typed values, the rules of
 `src/common/formation_rules.py`, each refusal with a must-reject fixture in `tests/formation_load_test.py`); a

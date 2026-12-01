@@ -1,5 +1,7 @@
 # analysis
 
+Use the analysis harness for structure, grammar and vocabulary. Start with a named slice and its validated payload, then choose the whole-piece or opening workflow. The committed outputs record the evidence behind any material promoted into composition.
+
 The **banalyser harness** — the read-only half of the project. It extracts structure,
 grammar and vocabulary from the corpus DBs; it never composes, and **it never writes the
 corpus**. `run.py` prepares the payload the workflows consume, and `workflow_args.py` is

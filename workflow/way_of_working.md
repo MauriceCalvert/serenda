@@ -3,6 +3,10 @@
 The adopted method for changing this system without whack-a-mole (operator-approved
 2026-07-17). A living contract; refine as needed.
 
+## The audition gate
+
+The operator judges new auditions by ear. Compose and render the requested piece for that listen. Automated tests, Bob and separate musical verification are skipped for the audition. Implementation work still takes the checks that apply to the change. Commit completed, verified work under the standing authorisation of 2026-11-19.
+
 ## The diagnosis this fixes
 
 Claude's default failure mode here is **substituting feedback for understanding**:
@@ -40,36 +44,7 @@ and the code until you can.
 3. **Verify once.** Compose/check is a single confirmation gate, not a loop. A
    verification failure means the *design/analysis* was wrong → return to step 1,
    never a parameter tweak.
-4. **Quality is judged by BOB** (operator ruling 2026-09-21: *"for everything that
-   needs my ear, i delegate to bob"*) — a blind read of the `.note`, judged on few,
-   principled candidates and answered in words that change the *design*. Not by Claude
-   minimising a metric it cannot hear, and no longer by blocking on the operator.
-
-   This SUPERSEDES "quality is judged by ear, by the operator" as the gate. It does not
-   make Bob the taste authority by fiat — the operator may still overrule anything, and
-   `catalog.md`'s older split (Bob rules correctness, the operator rules taste) records
-   where the line used to sit. What changed is that a Bob refusal now ENDS a change and a
-   Bob pass now RELEASES it, with no wait. **Since 2026-10-07 only a BLOCKER refuses** (§ *Out
-   of the rut*): Bob grades every fault, and a FLAW never ends a change.
-
-   **Bach precedent overrides Bob** (operator 2026-09-30: *"if bach does it and that's the
-   only problem, override bob. bob is not infallible"*). A refusal whose every named fault is
-   something Bach writes -- SHOWN from the corpus (data/mined first, canonical.db second), never
-   argued -- does not end the change. A fault the pre-change material carries too is inherited
-   (runbook §5), not introduced. The measurement goes on the record beside Bob's sentence, and
-   any named fault that is neither Bach's nor inherited still ends the change.
-   **Universal** (operator 2026-10-02: *"Bach overrides Bob universally, if demonstrated"*):
-   the override applies wherever Bob is consulted -- a gate, a blind preference read, a design
-   critique -- and fault by fault: each named fault Bach demonstrably writes is discounted, and
-   only the remainder counts. "Demonstrated" means shown from the corpus, never argued.
-
-   **THE ONE THING BOB CANNOT DO: Bob reads NOTES, not audio.** He is blind to timbre,
-   to mix balance, to the felt speed of a render and to anything that lives in the sound
-   rather than in the notes. A question of the form *does this patch sound right*, *is
-   this hand too loud*, *is this tempo plodding* cannot be delegated to him — not because
-   of authority but because the instrument cannot take the measurement. For those, build
-   to the measurement, DELIVER the render to `d:\downloads\serenda\` anyway, and do not
-   block: the operator vetoes asynchronously if he disagrees.
+4. **Review the piece at the requested gate.** The operator listens to new auditions. A requested blind review uses Bob for the notes and Chaz for diagnosis. Bob grades faults as BLOCKER, FLAW or TASTE. A blocker stops blind review unless the corpus demonstrates Bach precedent for that fault. A note-based review can explain what the score sounds. Timbre, mix and felt tempo call for a render.
 
 ## Out of the rut (operator rulings 2026-10-07)
 
@@ -110,7 +85,7 @@ ear. His one sentence on the toccata ("weak and lacks body") moved T1 further th
   the cheap screen is not: compose the same seeds before and after in the same checkout (the
   patch recipe, never `git stash` in a worktree) and diff the `.note` files. A change cannot
   improve a note it does not move, so **under 2% MOVED it is refuted outright** and never
-  reaches the ear; at or above, the screen has said nothing and Bob still decides. Take it
+  reaches the ear; at or above, the screen leaves the judgement to the listener. Take it
   before reporting a metric gain, not after someone asks. Three of six pieces bit-identical is
   not a small win, it is no win, and every gate can be green while it is true.
   **Unless a LISTENER named the fault** -- then the bar does not apply and you fix it however few
@@ -214,7 +189,7 @@ Defaults for a stage; a stage may exceed them only when it says why, in its desi
 - **One critique round.** A design gets one critique (two critics at most: build, music/gate)
   and one fold. A second round runs only when the first returns a FATAL; majors are folded and
   the builder carries on.
-- **Bob spot-checks, he does not cover.** Bob reads a FEW pieces chosen for risk -- the pieces
+- **When blind review is requested, Bob spot-checks.** Bob reads a FEW pieces chosen for risk -- the pieces
   the operator will hear, and one per new kind of gesture or fault class the change can produce
   -- not every moved piece and not a BEFORE beside each AFTER. A fault Bob names on notes the
   change did not move is inherited by construction; Chaz attributes the rest.

@@ -1,7 +1,6 @@
 # Ontology
 
-This document defines the layered architecture of baroque composition.
-All terminology is defined in vocabulary.md (the canonical dictionary of terms); numeric / encoding conventions and permitted values are in definitions.md.
+Six layers describe what causes what in a composition. A decision at one layer can span a boundary at another. Vocabulary gives the terms and Definitions gives their encodings.
 
 ---
 

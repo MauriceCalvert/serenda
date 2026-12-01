@@ -1,10 +1,6 @@
 # genres
 
-One **genre preset** per file: `<genre>.yaml` is the point in the Occasion / Form / Idiom
-space that `--genre <name>` selects (`genre_taxonomy.md` S3). The file is loaded by
-`brief/brief_resolver_genre.py`, then every key in the brief (the `--` flags) is overlaid on
-top, so a genre value is a *default the brief may override*. The result is validated and frozen
-into the `ResolvedBrief` that drives the whole pipeline.
+A genre preset is one named point in the Occasion, Form and Idiom model. `--genre <name>` selects it. The resolver applies the variant and the brief's allowed choices, then validates and freezes the result. A preset supplies defaults and picks shared machinery in the engine.
 
 The optional `variants` mapping gives each public variant name complete inline `settings` or a `preset` reference to settings for the same Occasion. The `standard` entry points to the genre itself. A genre without this mapping has an implicit `standard` variant. Selection happens before Form, part count, and consort resolution. A recorded brief for inline settings keeps both the genre and variant. A referenced settings preset retains its existing stem for replay.
 

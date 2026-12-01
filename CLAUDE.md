@@ -84,8 +84,7 @@ files were regenerated from `canonical.db` (#0201, #0204, #0248); none reads `ba
 
 Full recipes and reasons: `workflow/git_sop.md`.
 
-- **Never commit or prune without operator approval** (ruling 2026-07-03). Finish, run the
-  checks, then ask.
+- **Commit completed, verified session work** under the operator's standing authorisation of 2026-11-19. Pruning and pushing each require separate approval.
 - **Never commit on `master`, never check it out.** It is the shared integration line.
 - **Work in an EXTERNAL worktree** — `wt.cmd <topic>` builds it (branch `s/<topic>` off
   `master`, at `serenda-wt\<topic>`). Create it **FIRST**, before any exploration, for any
@@ -211,8 +210,7 @@ When writing or modifying documentation, follow the rules in `docs/prose_style.t
 - Respect **E008** strictly (no comparison with past output; no golden files).
 - **A recompose is at most FOUR pieces, two major and two minor (E012)** -- the confirming compose, a batch after a
   fix, a Bob spot-check set alike.
-- **Write** tests as you build; **run** them only at the gate — before an audition or a commit
-  (E009). Never mid-flight, never the full suite.
+- **Write** tests as you build. Run targeted tests at the implementation gate before committing (E009). New auditions use the operator's listening gate below.
 - pytest, `check_` functions and `Check*` classes per `pytest.ini`. Never invent a test runner.
 - Validators must be falsifiable: every new checker ships with fixtures it **must reject**.
 - Don't run what a hook already runs.
@@ -225,55 +223,15 @@ When writing or modifying documentation, follow the rules in `docs/prose_style.t
 
 ## Pipeline and Evaluation
 
-Commands: `workflow/runbook.md`. After completing code changes you MUST:
+**New auditions.** The operator judges the render by ear (2026-11-21). Prepare the requested audition and deliver it to `D:\downloads\serenda\`. The audition gate is the operator's listen. Automated tests, Bob and separate musical verification are skipped for this work.
 
-1. **Run the pipeline yourself** — it is not a test suite; evaluate by reading the generated
-   output files.
-2. **Gate on the checker first (E010).** A piece the checker reports **any error** on is not fit
-   for audition — drive `error_count` to zero before anything else. Only an error-clean surface
-   proceeds. (The generator still renders a faulty surface for *diagnosis* per D015/L030; rendering
-   it is not auditioning it.)
-3. **A fix that IMPROVES under 2% of notes is not worth the bother (E011).** Screen it first and
-   cheaply: compose the same seeds before and after in the same checkout (the patch recipe in
-   `git_sop.md`; never `git stash` in a worktree) and diff the `.note` files. **Under 2% MOVED,
-   revert** — nothing unmoved can have improved — *"we're writing music not splitting statistical
-   hairs"* (2026-09-22). At or above, the screen has proved nothing and the ear still decides.
-   Every gate can be green while three pieces in six are bit-identical. **The bar does not apply
-   to a fault a LISTENER named** (2026-09-22) -- the test is provenance, not size: a measured gap
-   nobody heard needs 2%, a fault Bob or the operator named needs none.
-4. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob SPOT-CHECKS a few pieces chosen
-   for risk, never blanket coverage (2026-10-01; `way_of_working.md` § *Process weight*, which also
-   sets one critique round and a written prediction as the defaults). Bob first (perceptual only), then
-   Chaz (architectural only). Never mix the two vocabularies. If Bob names a BLOCKER it is not fit
-   to audition — fix its cause and iterate. **BOB IS THE GATE** (operator ruling 2026-09-21: *"for everything
-   that needs my ear, i delegate to bob"*): his pass RELEASES the change and his refusal ENDS it.
-   **Bob GRADES every fault** (operator ruling 2026-10-07, `workflow/bob.md`): **BLOCKER** (a listener
-   hears a mistake: a wrong note, an unresolved clash, a part vanishing, something unplayable),
-   **FLAW** (a composer would tidy it, a listener accepts it) or **TASTE** (the operator's). Only a
-   BLOCKER refuses. A FLAW is logged and fixed only as a CAUSE recurring across a few seeds; TASTE goes
-   to the operator. A piece with zero checker errors and no BLOCKER is delivered to
-   `d:\downloads\serenda\` for his ear.
-   Do not wait on the operator, and do not park a finding on him for a verification listen.
-   **Bach precedent overrides Bob** (2026-09-30: *"if bach does it and that's the only problem,
-   override bob. bob is not infallible"*): a refusal whose only faults Bach writes, shown from the
-   corpus, does not end the change (`workflow/way_of_working.md` item 4). It is **universal**
-   (2026-10-02): it applies wherever Bob is consulted, fault by fault. **After one failed attempt
-   against a structural wall, abandon it**: record it and move on, without asking the operator
-   (way_of_working.md, Hard stops).
-   **Except where Bob cannot take the measurement** — he reads NOTES, so timbre, mix balance and
-   felt tempo are outside him. Build those to the measurement, deliver the render to
-   `d:\downloads\serenda\` anyway, and carry on; he vetoes asynchronously.
-5. **Log it** — `.venv\Scripts\python.exe workflow\tools\log.py "Short title"` (body on stdin), never
-   the bare `log.cmd` from a tool shell (Environment/Shell).
-6. **If it closes a finding**, flip `disposition` to `implemented` and append `## Resolution`
-   in the same commit.
-7. **Ask the operator for approval to commit** — the 2026-07-03 ruling, unchanged. Delegating the
-   EAR to Bob did not delegate the COMMIT: a clean Bob read releases the music, not the tree.
+**Implementation.** Use the checks required for the change. Run the applicable pipeline at the confirmation gate and inspect its files. The checker reports errors and warnings, and Composer's Play and Publish actions enforce their own gates. See `workflow/runbook.md` for the commands.
 
-## Audition gate (operator ruling 2026-11-21)
+**E011.** For a proposed improvement to music nobody has faulted by ear, compare the same seeds before and after in one checkout, using the patch recipe in `workflow/git_sop.md`. Under 2% of notes moved ends that attempt. A fault named by a listener is exempt from the movement threshold. The ear decides whether the result is an improvement.
 
-The operator judges new auditions by ear. Skip automated tests, Bob, and separate
-musical verification for audition work. This supersedes the earlier audition gates.
+**Requested blind review.** Bob reads the notes first, on a few examples selected for risk. He marks audible faults BLOCKER, FLAW or TASTE. Chaz then traces the causes in the architecture. A blocker ends the blind review unless the corpus demonstrates Bach precedent for that very fault. A recurring flaw can justify a correction at source. Taste, timbre, mix balance and felt tempo go to the operator.
+
+**Close-out.** Record completed code changes with `workflow/tools/log.py`. If a change closes a finding, record its disposition and resolution in the fixing commit. Commit completed, verified work under the standing authorisation.
 
 ## Coding
 

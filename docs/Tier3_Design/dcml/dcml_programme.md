@@ -1,5 +1,7 @@
 # DCML programme — expert-annotated scores into the corpus, and a `scarlatti` genre
 
+The DCML work gives the Scarlatti database expert-annotated harmony in the canonical schema. The study below records the transfer into the database and the experiments it supported. Read its stage labels as the state of the October programme.
+
 Status (2026-10-09): S0-S7 BUILT and on master -- S6 landed entire, `inventions/entry_spacing.yaml` last (after the woven
 route condition, `driver_route`, and the weave's hard `unresolved_struck_second`, his ear approving; `data/mined/_readme.md`); S8 G1 BUILT (`scarlatti_genre.md`; R7 decided, A004 kept),
 G3 parked behind the dances by his #0372 ruling, G2 after G3. Branch `s/dcml-validate`. Opened 2026-10-08 on the

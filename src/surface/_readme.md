@@ -1,8 +1,6 @@
 # surface
 
-The **surface algebra** — a sub-genre declares its note surface as a recipe, and one
-recipe-driven dispatch renders it, replacing what used to be a bespoke renderer per genre.
-Five families compose to make a surface: rhythm, deployment, accompaniment, voicing and frame.
+A surface recipe says how the parts move, accompany and voice their material. Its fields select register, rhythm, deployment, accompaniment, voicing and grip. The dispatcher combines the named operations over the span given by the Form.
 
 - `surface_types.py` — the shared types and the five family interfaces.
 - `surface_recipe.py` — load a `SurfaceRecipe` from a genre YAML's `surface:` block. The block's key

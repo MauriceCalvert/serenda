@@ -1,9 +1,12 @@
 # DCP subject library — the subject-generator (sg) pipeline
 
-This directory is the **committed source of every subject** the compose pipeline draws
-(`DcpSubjectSource`). It is produced entirely by the three-stage sg pipeline below; nothing
-here is hand-authored. A subject is key/mode-free invertible double counterpoint tied to a
-**frame** (metre · bars · harmonic rhythm · voice count); each frame keeps its own subfolder.
+This directory holds the **committed frame library** used by `DcpSubjectSource`. A frame records metre, bars, harmonic rhythm and voice count. Each frame has its own subfolder.
+
+## Which library to use
+
+Composer reads the flat catalogue at `data/counterpoint/subjects.yaml`. It gives each line a stable ID and lists the frames in which that line is certified. The Subject tab follows the Brief's mode, supported metre, length and scoring. Three-voice manifests contribute catalogue records as well. Grail is a query for devices, so the available set changes with the Brief.
+
+The frame directories here serve manifest readers and keep published pins. The current build is described under **Current sweep — search, resume, export** below. Earlier sweeps are useful evidence for how the library was measured.
 
 ## Layout — one subfolder per frame
 
@@ -327,9 +330,7 @@ unnamed one rather than dropping the prize span behind a `None` key.
 
 ## Current sweep — search, resume, export
 
-The offline sweep searches by note count and total duration, then maps each frozen line to eligible
-metres and certifies its counterpoint. The recorded legacy workflow below describes the existing
-committed frames and the old manifests they shipped with.
+The offline sweep composes a line and checkpoints it without a metre. It then fits the frozen line to eligible frames and certifies its counterpoint in each one. Use the current commands here for a new sweep. The older recipes below record the manifests that shipped with earlier releases.
 
 ```powershell
 .venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --seeds 24

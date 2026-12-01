@@ -1,5 +1,7 @@
 # Canonical Corpus — Entity Model (rework)
 
+Start with the movement and its actuators. Those entities own the preferred selection, the score clock and the note stream. Bach uses `canonical.db`; the Scarlatti profile uses the same schema. This document gives the meanings of the tables and the build rulings.
+
 *Operator-driven rework of the corpus schema, 2026-07-30. It starts from the world
 entities rather than from the tables that exist, and it reverses one load-bearing ruling
 of `canonical_corpus_spec.md` §2. Every rule below cites the measurement that grounds it;

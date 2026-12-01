@@ -1,5 +1,7 @@
 # ly2video (vendored, MODIFIED)
 
+Sérenda calls this tool to make the publication's score video. It passes the engraved score and a beat map for the performed sound. The fork and its local changes are recorded below.
+
 **A maintained fork** of [ly2video](https://github.com/aspiers/ly2video) -- "generate performance
 videos from LilyPond source files" -- copied at upstream commit **`23f7e5c`** (2026-10-05).
 Copyright (C) 2012-2014 Jiri "FireTight" Szabo, Adam Spiers, Emmanuel Leguy; midi-rubato

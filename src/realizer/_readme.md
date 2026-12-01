@@ -1,9 +1,6 @@
 # realizer
 
-The **recipe-driven realizer** — the faithful executor for `transform(material)`. A mined
-figure recipe plus a resolved plan go in; notes come out. Dispatch is a table, not an if-chain,
-and every mined distribution is resolved to a concrete value by position rather than sampled
-freely.
+A realiser turns a resolved span and a figure recipe into notes. The plan supplies the material, ownership and rhythmic frame. The primitive uses that context to fit the figure to the harmony, so the same machinery can serve several Forms.
 
 **Driver and context**
 

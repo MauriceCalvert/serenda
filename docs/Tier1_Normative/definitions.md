@@ -1,10 +1,6 @@
 # Definitions and Vocabulary
 
-This document is the authoritative reference for every **numeric
-convention**, **representational / encoding convention**, and permitted
-keyword **value** used throughout the system. Where any other document
-contradicts this one *on an encoding convention or a permitted value*, this
-one is correct and the other must be fixed.
+This is the reference for numbers, encodings and accepted values. Use it for durations, pitch spelling, MIDI, metre and keywords on disk or across the composition boundary. Vocabulary supplies the meanings of the terms used here.
 
 **Terms are governed by `vocabulary.md` (Tier 1), not this file.** What each
 word *means* — the composition hierarchy, the classifying/decorating axes,

@@ -1,10 +1,6 @@
 # Laws
 
-Consolidated 2026-06-29 (audit + cleanup). IDs are stable: code references laws by
-id, so kept laws keep their numbers and retired ids are mapped in the
-**Revoked / Merged** appendix rather than reused. Every law is enforced by a
-falsifiable checker where one is feasible (E007); a law without a feasible checker
-is a named review-gate.
+The laws use stable IDs because code, fixtures and findings cite them. Retired IDs remain in the **Revoked / Merged** appendix. A feasible check comes with a case it rejects. Where judgement is needed, the law names a review gate (E007).
 
 ## Architecture
 
@@ -48,6 +44,8 @@ is a named review-gate.
 - **D022** Plan musical surprise across genres. Establish an audible expectation in the piece, depart from it at a musically meaningful point, and give the departure an audible consequence in what follows. Let the seed vary the number and strength of departures. Each piece must contain at least one clearly audible departure or several subtler ones. Derive the events and their placement from the material, metre and form, using devices the genre permits. The shared departure families are changes in rhythm or silence, motive or contour, register, texture or voice roles, harmonic direction or cadence, and formal continuation or return. A plan may combine families. The genre defines which operations it can realise. Vary the available kinds by seed when the material and form admit alternatives. Preserve required musical identities and constraints through the departure. Record each realised departure and its consequence in the trace, with their locations and the expectation they alter. A named review-gate: the listener can identify what the music led them to expect, what happened instead, and what changed afterward.
 
 ## Process & Verification
+
+For new operator auditions, use the [listening procedure](../../CLAUDE.md#pipeline-and-evaluation) agreed on 2026-11-21. It calls for the requested render and the operator's ear. The implementation checks and built-in playback and publication gates still apply in their own paths.
 
 - **E001** Full end-to-end design before code. Interfaces, data flow, and contracts are designed and frozen up front. Generative *heuristics* (the musical knobs of D016) are tuned by ear inside those fixed interfaces — you cannot pre-spec "nice"; you can pre-spec the pipes it flows through.
 - **E002** All interfaces are defined before implementation. An interface change is a deliberate, documented event: the design document is updated in the same commit as the change.

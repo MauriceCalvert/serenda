@@ -1,5 +1,7 @@
 # Spec: fingerprints W6 — the episode alphabet, and one episode that breathes
 
+W6 studies how an imitative episode joins the surrounding spans. Its sequence panels, links and texture experiments were built in stages. Read the dated status beside each stage before applying its proposal to the current planner.
+
 **Status (2026-09-28):** §3.6, the SEQUENCE UNIT, was built to B6 on its own branch and DROPPED by the operator; the branch and every parked W6 attempt were deleted (§3.6 below is the record).
 **Status (2026-09-24, restated 2026-09-29):** §3.5 is not built on `master`: two attempts were built and refused by blind Bob (3.5.R; both branches deleted 2026-09-28). The operator has answered its open question: links become shorter (charter §5.1 item 20) and are designed WITH THE KEY PLAN (item 33, ruled 2026-09-28), so §3.5's link texture goes with the key-plan design, not with a W6 step. §3.6, the sequence unit it was to follow, was DROPPED 2026-09-28.
 **Status (2026-09-23):** §3 (the `D.sequence` panel as a sequence) BUILT on `s/w6-sequence` under

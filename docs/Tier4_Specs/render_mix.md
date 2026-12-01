@@ -1,5 +1,7 @@
 # Spec — Render Mix (instrument / consort / host)
 
+Start with the patch, the instrument mix, the consort and the REAPER host. Together they describe how the performance MIDI becomes sound. The field rules below give the contract for each of those inputs.
+
 Design: `docs/Tier3_Design/render_mix_model.md` (RATIFIED 2026-06-26). This spec
 pins the field-level data contracts, the lead-timeline resolver, and the
 realise-to-REAPER rules. Normative where it says MUST; everything is **defensive

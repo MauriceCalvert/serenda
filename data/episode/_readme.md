@@ -1,9 +1,6 @@
 # episode
 
-The **episode rhythm transforms and the beam-search solver's cost weights** — the two data
-files `src/episode/` reads to build episode surface. `rhythm_transforms.yaml` is the closed
-menu of ways one repetition of a figure may be re-rhythmed; `solver_config.yaml` is every
-tuneable price the melodic beam-search pays. Both are validated defensively at load.
+The episode builder takes its rhythmic changes from `rhythm_transforms.yaml` and its solver weights from `solver_config.yaml`. The transforms give the allowable ways of re-rhythming a figure. The weights rank the choices available to the solver.
 
 ## `rhythm_transforms.yaml`
 

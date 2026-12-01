@@ -1,16 +1,13 @@
 # grammars
 
-**Promoted, corpus-stamped grammars (and one authored operator ruling, `peer_rhythm_refusals.yaml`)
+**Promoted, corpus-stamped grammars and authored rules
 that composition reads at plan time** — as opposed to the
 mined artefacts under `data/mined/<slice>/`, which are analysis output. Promotion (copying a
 mined file here) is a separate, deliberate act: re-mining a file here moves the corresponding
 decision for *every* piece, so each file re-asserts its own published statistics at load and
 rejects a re-mine against a different population rather than adopting it silently.
 
-Six files sit at this root; this map describes three of them (two promoted grammars and one ruling), and
-`chromatic_routes.yaml`, `organ_opening_handoffs.yaml` and `organ_prize_toccata.yaml` are described by the designs
-that read them. Six subfolders hold their own stacks: two promoted (`device_schedule/`, `bowed_prelude/`) and four
-authored (`cello_prelude/`, `violin_prelude/`, `chaconne/`, `intrada/`).
+The root holds shared length and close-shape tables, chromatic routes, peer-rhythm limits and organ handoffs. Subdirectories hold the device schedules, the bowed-prelude walk and form-specific grammars for the solo preludes, Chaconne, Intrada, Voluntary and sonata movements.
 
 ## Map
 

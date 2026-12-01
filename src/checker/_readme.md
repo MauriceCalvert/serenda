@@ -1,8 +1,6 @@
 # checker
 
-The **hard-fault gate** over a finished piece. Not a taste judgement — a falsifiable check
-that the notes do not break a law. Each rule is its own module with its own fixtures, so a
-check that has never rejected anything is visibly untested.
+The checker gives the score its findings. It classifies each as an error or warning, records the bars and parts involved, and supplies the severity used by playback, publication and generator pricing. Use a rejection fixture to demonstrate that a detector can see the event it claims to detect.
 
 **The piece checker**
 

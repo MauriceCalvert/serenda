@@ -1,8 +1,6 @@
 # tuning / balance
 
-**How loud each instrument of a consort sounds against the others, on the SAME notes** -- a
-measurement, never a voicing. Nothing reads these files at render time; they are the evidence a
-calibration gain (or a velocity or register cure) is derived from, and the operator rules which.
+These records measure instruments against one another on the same notes. They inform choices about calibration gain, velocity or register. The renderer reads the settings derived from the measurements.
 
 Written by `tools/measure_consort_balance.py --consort <c> --human-mid <piece.human.mid>` (copy the
 record from `output/consort_balance/<c>.yaml`). The probe: every voice SOLO, one at a time, on every

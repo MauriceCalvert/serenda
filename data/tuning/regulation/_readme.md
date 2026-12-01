@@ -1,13 +1,6 @@
 # tuning / regulation
 
-**The level trims that regulate a LIBRARY's sampled rank, as committed data** (operator
-2026-09-25: *"commit the trims as data too"*). A sample set carries whatever level each recording
-happened to have; regulating it moves each sample's SFZ `volume=` so the rank sounds even from key
-to key, as an organ builder regulates a rank or a harpsichord maker voices a keyboard. The trims
-used to live only inside the generated patch on the sample drive, where nobody could review them;
-each record here holds them, with the measurement they came from. A patch our tools GENERATE
-from single-note recordings carries its calibration -- level, start and tune, region by region --
-in [`../calibration/`](../calibration/_readme.md) instead.
+Regulation trims the sample levels of a rank. The committed trims tell the SFZ writer how to balance keys within an instrument, such as the house organ or a harpsichord. Consort balance is a separate measurement.
 
 - `renaissance_organ.yaml` — the house organ, VCSL "Renaissance Organ - Full" as extended to key
   96, regulated to its **median**: flat, as an organ is by design. Its 27 samples spread **6.4 dB**

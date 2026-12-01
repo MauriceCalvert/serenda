@@ -1,5 +1,7 @@
 # Planner Authority — the design
 
+The planner owns decisions that shape several events or sections. The executor uses those decisions to write the music. The rulings below assign the input, output and checks of each layer. The companion records give the evidence and the routes set aside.
+
 **Status: the live design. Operator-ruled 2026-08-05.**
 
 This replaces `harmonic_grammar_campaign.md` as the statement of *what to build*. That file

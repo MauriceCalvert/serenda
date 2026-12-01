@@ -1,5 +1,7 @@
 # Loudness calibration
 
+Calibrate the patch first, set the instrument balance in the consort, then set the level of the assembled programme. These stages answer different questions. The render keeps the master at unity in the project and applies programme normalisation at the output edge.
+
 ## Rendering contract
 
 The goal is equal K-weighted loudness across pitches and instruments at a given intended dynamic and playable duration. The master fader is 0 dB in saved templates and generated projects. Relative levels belong to the instrument voice bus. Programme normalization applies one gain to the final mix and observes the true-peak ceiling.

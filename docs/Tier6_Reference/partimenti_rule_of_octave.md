@@ -1,5 +1,7 @@
 # Partimenti.org: Rule of the Octave
 
+The rule of the octave is a way of hearing harmony through an ascending or descending bass. The table below records one teaching account. Its context and permitted choices belong to that source.
+
 **Source:** https://partimenti.org/partimenti/about_parti/rule_of_the_octave.pdf  
 **Author:** Robert Gjerdingen
 

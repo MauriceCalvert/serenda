@@ -1,11 +1,6 @@
 # taxonomy
 
-**The genre-taxonomy matrices.** Two files: `legality.yaml` is the Occasion x Form x Idiom
-legality matrix the brief layer resolves a genre triple against; `suites.yaml` is the
-movement sequence for each assembly occasion (suite / partita). Both are DATA, never an `if`
-chain — adding an occasion, idiom or suite ordering stays a YAML edit (A003;
-genre_taxonomy.md S3). Terms (genre_taxonomy.md S2): **Form** = the composition-model spine-grammar (the
-registered set); **Idiom** = the surface manner (closed vocabulary `VALID_IDIOMS`).
+`legality.yaml` says which Occasion, Form and Idiom combinations the brief resolver can accept. `suites.yaml` gives each assembly its movement order. The preset chooses its point and the engine follows the Form.
 
 ## legality.yaml
 

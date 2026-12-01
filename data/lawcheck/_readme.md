@@ -1,10 +1,6 @@
 # lawcheck
 
-**Config data for the law source checkers.** One file per checker in
-`workflow/tools/lawcheck/`. These are consumed by the lawcheck tooling (run over `src/` at the
-commit gate), NOT by the compose pipeline. All live at `data/lawcheck/` and are found via
-`Path(__file__).resolve().parents[3]` from the checker module (`workflow/tools/lawcheck/*.py`
--> repo root -> `data/lawcheck/`).
+These YAML files configure the repository's source checks. They give the checkers names, field sets, units and recorded exceptions. The commit hook reads them through the lawcheck tooling.
 
 ## r1_units.yaml — the L028 name classifier
 

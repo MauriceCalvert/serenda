@@ -1,11 +1,6 @@
 # `data/mined/` — the analysis pipeline's one data home
 
-One folder per **slice**: `data/mined/<slice>/`. A slice is a genre-coherent set of
-canonical-corpus movements (`inventions` = the 15 two-part inventions, `preludes` = 95
-preludes). Everything the analysis pipeline reads or writes for that slice lives in its
-folder and is **committed** — a mined grammar is corpus work, not scratch, and the digests
-that produced it are the same claim about the same corpus generation (operator ruling
-2026-08-02; `src/analysis/io/paths.py`).
+A slice puts a coherent population of corpus movements in one folder. Its roster, measurements and grammar should tell the same story about the same source build. Some tables feed composition in place and others are promoted into `data/grammars/`. The folder record and the live loader say which is which.
 
 **The slices on disk** (corrected 2026-09-23, Stage 0 of the solo-violin plan: six pipeline
 slices are committed and ALL SIX were re-mined on the Stage-0 corpus, whose build renumbered every

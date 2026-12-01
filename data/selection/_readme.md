@@ -1,7 +1,6 @@
 # `data/selection/` — which corpus movements a measurement reads, and by what criteria
 
-Two authored files. Together they answer the two questions every N-voice measurement has to answer
-before it reads a note: **which movements** and **what counts as a voice, a runner, a texture**.
+These files fix the evidence a measurement reads. One describes which movements qualify. The other describes the families and thresholds used to recognise their roles and textures. This makes a selection reproducible before a reader gets to the notes.
 
 They exist because those answers used to be python literals in `tools/research/nvoice_corpus.py` — eleven
 `Population(...)` objects, ~60 module-level thresholds, and a hand-written derivation script whose

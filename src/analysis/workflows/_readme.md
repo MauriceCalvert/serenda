@@ -1,8 +1,6 @@
 # analysis / workflows
 
-The harness's **workflow definitions** — the scripted analysis passes an operator invokes.
-Each declares the moves to run and the shape of the result, which is then validated against
-the frozen contract in `analysis/contract/`.
+These workflow definitions turn prepared slice evidence into whole-piece form readings or opening-gesture readings. Each phase has a result contract under `analysis/contract/`. The runner validates the prepared payload before sending any work to a model.
 
 - `form.js` — the whole-piece form workflow.
 - `opening.js` — the opening / head-gesture workflow.

@@ -1,9 +1,6 @@
 # corpus / tools / canonical
 
-The **canonical Bach corpus build** — the only writer of `corpus/canonical.db`. It runs as a
-numbered phase chain, entire or not at all, ending in a mandatory certify gate. The unit is
-the **movement**; the read unit below it is the **actuator**, into which `(track, channel)`
-is elided at load and then dropped (E5/E6).
+This package builds the canonical corpus. The phase chain loads the movements and actuators, fills the derived fields, selects preferred movements and certifies the final database. The Bach profile writes `corpus/canonical.db`; the Scarlatti profile uses the same schema for its DCML subset.
 
 **The chain**
 

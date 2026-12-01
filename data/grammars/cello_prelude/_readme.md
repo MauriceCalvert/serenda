@@ -1,11 +1,6 @@
 # grammars/cello_prelude
 
-**The solo cello prelude's rules** — the FRAME its line is planned in and the PASSAGES that frame carries, read by
-the `solo_line` Form's passage engine, the violin's (`docs/Tier3_Design/cello_prelude_passage.md` §7, C1; §11,
-C2's middle).
-`data/genres/cello_prelude.yaml` names it (`plan_models:`), with the passage engine (`line_engine:`), the bowed
-preludes' shared walk grammar (`walk_grammar: bowed_prelude`) and the solo cello (`consort: cello`), whose
-instrument file is the only source of the frame's coordinates.
+These rules give the solo cello prelude its frame and passages. The `solo_line` Form uses the same passage engine as the violin. The cello passage design records the evidence for the frame, the opening and the middle.
 
 **Authored, not mined.** Nothing here is read off a cello-mined number at compose (§4.1), and composing never
 reads `canonical.db` or a named Bach piece (R10). Every decision is a RECORD — a `value` with its provenance —

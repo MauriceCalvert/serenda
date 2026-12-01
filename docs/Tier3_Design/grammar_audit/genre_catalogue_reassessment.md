@@ -1,5 +1,7 @@
 # Catalogue reassessment of the saved blind predictions
 
+This is the audit of the saved blind predictions against the Bach catalogue. It keeps work genre, movement title and movement form separate. The scores below are the result of that particular join and review.
+
 The [Bach catalogue](../../Tier6_Reference/bach_catalogue.yaml) distinguishes the genre
 of the work, the title of a movement, and the genre of a movement. I joined all 1,264
 saved predictions to the YAML by BWV number and movement ordinal, then checked the

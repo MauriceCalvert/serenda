@@ -1,15 +1,6 @@
 # humanisation/mix
 
-One **per-instrument render-mix** per file: `<instrument>.yaml` is how one instrument
-ARTICULATES at render time -- the played length of each note (its `fill`), any attack-velocity
-boost -- and the MIDI DIALECT its sample patch speaks: the render target (`target:`) and the
-patch's own switch keys (`keyswitch:`). The mix stems are exactly `reaper.yaml`'s fx_sources, one
-mix per patch, which is why the dialect is declared here and nowhere else: every edge (compose,
-`--publish`, `tools/humanise_midi.py --consort`) takes each voice's dialect from its consort's
-mixes, and `tools/reaper_render.py`'s render gate (`publisher.render_dialect`) checks the
-declaration against the patch and the MIDI against the declaration. Same stems as `data/instruments/`, but a
-different concern: this folder is the render SOUND, `data/humanisation/instruments/` is the
-timing/velocity FEEL, and `data/instruments/` is the physical playability COMPASS.
+A render mix gives each instrument the articulation and MIDI dialect its patch expects. These files supply note fill, attack adjustments, render targets and controller or keyswitch settings. Read the patch and the loader together when changing a dialect.
 
 Loaded by `src/mix/instrument_mix.py` (`load_instrument_mix` -> `build_instrument_mix`) into an
 `InstrumentMix`; a consort references it per voice via its `mix:` stem. `fill` is the played

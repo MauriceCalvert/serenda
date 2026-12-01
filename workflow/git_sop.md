@@ -4,6 +4,10 @@ The **rules** are in `CLAUDE.md` § GIT and are binding on their own. This file 
 *reasons* and the step-by-step recipes, so CLAUDE.md can stay short. Read it when you are
 about to create a worktree, integrate, or prune — not at startup.
 
+## Where changes go
+
+Make session edits in an external worktree. The operator's standing authorisation of 2026-11-19 covers committing completed, verified work. Stage the paths the session owns, then fast-forward local `master`. Pruning and pushing each require separate approval.
+
 ## Why `master` is never checked out
 
 `master` is the single shared integration line so several sessions can work in parallel
@@ -99,7 +103,7 @@ Install the hook once (hooks are shared, so this covers the main checkout and ev
 once — do it when no session is mid-commit):
 
 ```
-python workflow/tools/install_git_hooks.py
+.venv\Scripts\python.exe workflow\tools\install_git_hooks.py
 ```
 
 ### The operator's one-word commit: `ship`

@@ -2,9 +2,7 @@
 
 In PowerShell, run `.\tools.cmd` to browse or search for a task. The [launcher guide](../tools/launcher/_readme.md) lists direct commands and explains how to add actions.
 
-The exact commands for the everyday mechanical tasks, so they are run without
-re-deriving them. Verified against the tooling on 2026-07-22. When a command here
-disagrees with the code, the code wins — fix this file (doc drift is a defect).
+For a first launch, run `.\setup.cmd` from the checkout in PowerShell. Use `.\launch_composer.cmd` to reopen Composer after setup. The commands below are for the shell paths through composition, engraving, rendering and publication. Check a tool's `--help` for its accepted options.
 
 All paths use forward slashes (they work in both PowerShell and the Bash tool as
 Python arguments). Run compose/render from your **external worktree**
@@ -54,6 +52,8 @@ pool -- a plan-mirror sweep, a census, an ad hoc script -- and look before start
 checkout), so killing the compose -- or a `timeout`, or a shell loop around it -- leaves the worker composing on
 (2026-10-07: ten such orphans ran for up to an hour beside a re-sweep). Kill the children whose `parent_pid` is the
 process you stopped, and nothing else (another session's pool has its own parent).
+
+New auditions go to the operator's ear. Use the Bob-sheet procedure for requested blind review. Composer writes its runs under `output\composer\`, and the separate **Publish** action writes to `publish\`.
 
 **Seed convention for auditions:** one piece, a fresh seed **starting at 1000**
 per new piece; **keep the same seed while iterating** on that piece so before/after

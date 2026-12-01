@@ -1,12 +1,6 @@
 # grammars/violin_prelude
 
-**The solo violin prelude's rules** — the FRAME its line is planned in and the PASSAGES that frame carries,
-read by the `solo_line` Form's passage engine (`docs/Tier3_Design/violin_prelude.md` §11, V1). Built at V1
-step 4 (the plan) and step 5 (the surface: the grain, the figures, the re-fits, the opening, the summit and the
-last bar); since step 6 `data/genres/violin_prelude.yaml` names it (`plan_models:`), with the passage engine
-(`line_engine:`), the bowed preludes' shared walk grammar (`walk_grammar: bowed_prelude`, PROVISIONAL for the
-violin) and the unaccompanied violin
-(`consort:`), whose instrument file is the only source of the frame's coordinates.
+These rules give the solo violin prelude its frame and passages. The passage engine seats each figure in the planned harmony, opening, summit and close. The violin prelude design records the source study and the plan and surface builds.
 
 **Authored, not mined.** V1 carries no violin-mined number (§11.1): V2's passage tables are what re-measure
 it. So unlike `data/grammars/bowed_prelude/`, whose every number is a verbatim copy of a mined leaf, every

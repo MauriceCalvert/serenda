@@ -1,7 +1,6 @@
 # Planner Authority — what was rejected, and why
 
-Curt by design. Each entry exists so the route is not re-attempted, not so the reasoning can be
-re-litigated. Anything here that is re-proposed needs new evidence, not a new argument.
+These are proposals the project set aside. Each entry records the evidence that settled it. A fresh proposal needs fresh evidence. The planner design carries the directions still in use.
 
 ---
 

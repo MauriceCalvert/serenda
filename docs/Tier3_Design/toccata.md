@@ -1,5 +1,7 @@
 # Tier3_Design — The Toccata
 
+This is the Capriccio campaign and its measured design record. Its early sections call the work a toccata. The standalone organ Toccata has its own `manual_pedal` route, described in the organ toccata pilot.
+
 **Renamed 2026-10-09:** the genre this record designs is now the **capriccio** (operator: *"to me, toccata is an organ
 work"*; `vocabulary.md` §8). The text below is kept as written; read "toccata" as "capriccio" wherever it names our
 piece, and as Bach's where it names BWV 910-916.

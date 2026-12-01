@@ -1,12 +1,6 @@
 # mined/_corpus
 
-**Cross-slice mined tables.** The sibling `data/mined/<slice>/` folders each hold one
-genre-coherent slice's grammar (documented by `data/mined/_readme.md`, which governs those and
-is not repeated here). This `_corpus/` folder is different: it holds mined tables that are
-**corpus-wide, not tied to one slice** — each is measured over a population that spans the
-canonical corpus (or a texture-defined subset of it), and each is regenerable by its own
-`tools/mine_*.py` script. Every file carries a `corpus:`/`meta.corpus` stamp (schema, db
-label, `derivations`) so a stale artefact read against a later corpus is caught.
+The tables here pool evidence across slices. Use them for questions that need several genres or populations, such as peer rhythm, subject development or harmonic behaviour. The slice folders beside this one hold their own grammar and provenance. Each table below names its source and reader.
 
 Eight are read live straight from here (a deliberate choice — the engine reads what was actually
 mined, not a promoted copy nobody compared against): `chord_quality`, `peer_rhythm`,

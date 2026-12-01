@@ -1,10 +1,6 @@
 # affects
 
-**One named affect per file.** An *affect* is the baroque passion a genre is composed in
-(`Freude` = joy, `Klage` = grief, ...); `<affect>.yaml` sets mode brightness, tempo
-character, rhythmic archetype, the key set the home key is drawn from, and the default
-dramaturgic arc. A genre's `default_affect` (or a `--affect` brief flag) names the stem; the
-loader lower-cases it and opens `<name>.yaml`. Eight files ship:
+An affect is the character the piece takes on. Each named YAML file gives the planner preferences for mode, tempo, rhythm and home keys, alongside the other fields below. A genre can supply a default affect and the Brief can select another one.
 
 - `freude.yaml`: **Freude**, joy
 - `klage.yaml`: **Klage**, lament (also complaint, or a legal action/lawsuit)

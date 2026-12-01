@@ -1,13 +1,6 @@
 # Playability
 
-*The instrument model: how a concrete instrument's physical limits are
-declared as data and enforced against a composed piece. Genre-agnostic.
-Last updated: 2026-06-23.*
-
-*Schema source of truth for `data/instruments/*.yaml`. Every instrument
-file's header comment points here.*
-
----
+An instrument describes what its actuators can play. A formation assigns the parts to players and a consort binds them to instruments. The planner and checker follow that binding, so the same note or grip can be playable in one scoring and out of reach in another.
 
 ## 1. Purpose
 

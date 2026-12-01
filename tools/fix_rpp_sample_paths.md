@@ -1,5 +1,7 @@
 # `fix_rpp_sample_paths` — repoint Sforzando sample paths in `.rpp` files
 
+Use this tool when a sample library has moved and REAPER still points to the old path. Start with `--list` or `--check`. Preview any replacement before adding `--write`.
+
 ## What it is
 
 A CLI that **audits and repoints the `.sfz` sample-library paths** baked into the

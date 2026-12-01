@@ -1,15 +1,8 @@
 # Reverb: the shared convolution room
 
-How Sérenda puts its synthetic consort into one real acoustic space, and how to
-set the room up from scratch. Reverb is **on**: [`reaper.yaml`](../../reaper.yaml)
-names the chamber room as `reverb_bus` and the organ room under `reverb_rooms`, and
-`--no-reverb` renders dry. This guide is the one place that documents the whole
-chain: the concept, the impulse response, the one-time REAPER build, the wiring,
-and how the render assembles it.
+Sérenda puts each instrument in the same acoustic space by sending its dry sound to a shared room in REAPER. [reaper.yaml](../../reaper.yaml) names the chamber room and the alternate organ room. The consort selects its room through `reverb_room`. For a dry render, use `--no-reverb`.
 
-Normative spec: [`docs/Tier4_Specs/render_mix.md`](../Tier4_Specs/render_mix.md)
-§5.4 (the shared reverb bus). This guide is the *how* and *why*; the spec is the
-*what must hold*.
+The [render-mix specification](../Tier4_Specs/render_mix.md) §5.4 gives the shared-bus contract. The steps below cover the impulse response, the REAPER project and how the renderer wires it in.
 
 ---
 

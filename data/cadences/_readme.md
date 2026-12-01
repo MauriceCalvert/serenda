@@ -1,9 +1,6 @@
 # cadences
 
-The **cadence family grammar** (design of record: `docs/Tier3_Design/cadence_redesign.md`).
-The FINAL close is a corpus-weighted FAMILY drawn by a seeded variant; every INTERIOR joint is a
-light gesture (D017). Three data files decide, on three orthogonal data-driven axes, how every
-cadence is chosen and realised:
+The cadence grammar places the joint, chooses a family and supplies the notes. The seed draws the final family from corpus weights. Interior joints generally use a lighter gesture. The cadence redesign gives the evidence for those choices.
 
 ```
 structure -> slot              (cadence_planner.assign_slot, by tension/role)

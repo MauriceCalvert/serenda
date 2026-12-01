@@ -1,11 +1,6 @@
 # instruments
 
-One **physical instrument definition** per file: `<instrument>.yaml` is the PLAYABILITY
-model of a real instrument -- its sounding compass, how many notes each actuator can hold,
-how it stops strings or breathes. This is the COMPOSE-side data: it
-constrains what the planner may write and clamps every voice into a player it can actually
-sound. It is not the render sound (that is `data/humanisation/mix/`) and not the performance
-feel (that is `data/humanisation/instruments/` -- same stems, different folder).
+One instrument per YAML file. The file describes its sounding range, actuators, reach and any string, brass or breath constraints. Composition uses those limits when scoring the notes. A consort binds the same instrument to a performance mix.
 
 Two consumers read this folder, and each reads a different subset:
 

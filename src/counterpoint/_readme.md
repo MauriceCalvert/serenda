@@ -1,11 +1,6 @@
 # counterpoint
 
-**The subject-pair solver and its composers.** A CP-SAT model whose feasible set is exactly the
-subject-legal set for a frame (`docs/Tier3_Design/counterpoint_solver_legal_set.md`): every hard
-law admits the clean pairs, no stricter and no looser, and taste only REORDERS that set (the
-objective), never removes from it. Beside it live the composers that construct lines instead of
-solving them (a subject is composed, checked, then frozen), the certification of a solved pair's
-invertibility, and the D3 episode exchange that seats certified pairs in a piece.
+The composer supplies a subject line and freezes it. The CP-SAT solver finds the countersubjects a frame can carry. The hard set decides which combinations are legal, and the objective ranks those combinations. Certification records how they invert and overlap. The episode path uses that evidence when it seats a pair in a piece.
 
 **The grid model**
 

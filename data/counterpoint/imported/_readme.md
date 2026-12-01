@@ -1,11 +1,6 @@
 # Imported subjects — subjects read from a `.mid`, not swept
 
-This tree holds subjects the OPERATOR wrote, imported from a monophonic `.mid`
-(`tools\dcp\dcp_subject_import.py`) and given a certified countersubject, answer and — on request —
-CS2 by the same machinery the sweep uses. It is the sibling of `..\subjects\`, the swept DCP
-library, and has that tree's layout exactly: one folder per frame
-(`<metre>_<bars>bar_<harmonic_rhythm>_<N>v`), one `subject_prizes.yaml` in it, the demo family
-beside it. Only two things differ, and both are the point (operator ruling 2026-09-19).
+An imported subject starts as a single-line MIDI. The import tool freezes the line, derives its answer and certifies its countersubjects. A user can pin the resulting material in Composer, separately from the seed draws in the committed frame library.
 
 **It is PIN-ONLY.** No blind seed draw reads it. A compose reaches an imported subject by naming
 both the library and the row:

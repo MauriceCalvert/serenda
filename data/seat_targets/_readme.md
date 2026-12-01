@@ -1,11 +1,6 @@
 # data/seat_targets/ -- a Form's root-anchor seat targets, by part
 
-A **seat target** is the concert MIDI a part's chord root is seated nearest when the planner and the render choose
-its octave (docs/Tier3_Design/nvoice_parts.md §3.3). It is a FORM fact, never the formation's: the prelude's 64/52
-and the dance's 67 are different Forms on one formation. A file names each target by owner **selector**
-(`first_in_order`, `foundation`: `constants_texture.OWNER_SELECTORS`), so one file serves every formation a Form
-runs on (the keyboard's `upper`/`lower`, duo_2's `line_1`/`line_2`; design §10.6 item 45), and the **principal
-lift**: the semitones a principal sits above its target when it is the upper line over a runner below.
+A seat target gives the planner a concert MIDI pitch to aim at when choosing a part's chord-root octave. It belongs to the Form. Two Forms can use different anchors while sharing a formation. The file names the part through the owner selector.
 
 A different space from the sounding-centre homes (register authority §4.1): a seat target anchors a root, a home
 centres a band.

@@ -1,8 +1,6 @@
 # device_schedule
 
-The **device-schedule virtual machine** — a three-ISA executor that turns a mined grammar into
-a plan. A piece becomes a schedule of device blocks; each block picks figures; rules constrain
-both. The grammar is data, so a new idiom is a YAML change rather than new code.
+A device schedule tells the Form which device occupies each span and which figures it uses. The scheduler reads the promoted grammar and chooses the owner and timing. The recipe realiser writes the notes. The trace shows the blocks, figures, textures and phrase breaths it chose.
 
 **The three instruction sets**
 

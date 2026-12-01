@@ -1,7 +1,6 @@
 # data/anticopy/
 
-The **anti-copy gate's** hand-read data (`docs/Tier3_Design/cello_prelude_passage.md` §7.8, §7.13, §10.1). Read by
-`src/analysis/anticopy/anticopy_landmarks.py`, never by the composer: it moves no note.
+These hand-read landmarks let the comparison tool line up a composed passage with its source. Each record names the role, bars, pitch and key of a tonic, dominant, pedal or departure in the source. The cello-prelude passage design records how those comparisons were used.
 
 ## `landmarks.yaml` — where each source sounds its landmarks
 

@@ -1,10 +1,6 @@
 # humanisation
 
-The **humanisation data root**: everything the performance pass (`src/humanisation/`) reads to
-turn the deterministic engraved score into a played performance -- metric accent, expressive
-timing and dynamics, articulation, and the render-engine dialect. The engraved music is
-deterministic (A005); this whole tree governs only the sanctioned performance pass on top of it
-(2026-06-22 ruling).
+The performance pass reads metric weights, expressive timing, dynamics, articulation and a render dialect here. These settings shape the performance MIDI. The written score comes from the preceding composition stages.
 
 This folder holds TWO files directly -- `metric_weights.yaml` and `balance.yaml` -- plus four
 subfolders. Read the subfolder's own `_readme.md` for its schema.

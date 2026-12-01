@@ -1,8 +1,6 @@
 # humanisation
 
-The **performance pass** — the one place in the project permitted a true render-time random
-number generator. It sits past the engraving boundary: the score is byte-reproducible, but two
-renders of it may differ, exactly as two performances would.
+The written notes become a performance here. A profile and the chosen instrument govern timing, dynamics, articulation and the render dialect. The score stays the same while the performance can vary from one render to another.
 
 **Analysis** — derive the per-note context the expressive models need:
 

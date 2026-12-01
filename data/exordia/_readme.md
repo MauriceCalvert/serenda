@@ -1,11 +1,6 @@
 # exordia
 
-One **exposition recipe** per file: `<name>.yaml` is a named opening layout for the imitative
-Form — which voice states which material, and when. `exordium/exordium_recipe.py::load_recipe`
-loads one by stem (the genre's `exordium:` key, default `standard_exposition`) and validates it;
-`resolve_recipe` then binds each event to a concrete `GeneratedSubjectPair` and the brief,
-emitting the timed `ExordiumEvent` list the exordium builder realises. A recipe is pure geometry —
-it names materials and onsets, never pitches; the subject generator supplies the notes.
+A recipe says who enters, with what material, and when. The imitative Form reads it by the genre's `exordium` name or uses `standard_exposition`. `exordium_recipe.py` loads the recipe and resolves its symbolic times against the brief and the subject pair. The result is the timed event list the exordium builds.
 
 ## The keys
 
@@ -42,8 +37,8 @@ it names materials and onsets, never pitches; the subject generator supplies the
 
 ## The five shipped recipes
 
-(Corrected 2026-09-15: this named three and omitted `three_part_exposition`.) `invention` and
-`duetto` name `standard_exposition`, `sinfonia` names `three_part_exposition`, `fugue4` names
+The Invention preset can select a two-, three- or four-part recipe with its voice count. `invention` and
+`duetto` uses `standard_exposition`, `sinfonia` names `three_part_exposition`, and `fugue` names
 `four_part_exposition`; no genre names
 `inverted_answer` or `stretto_exposition`. A brief can still name either (its `exordium:` key); the
 seed knob `SEED_FORM_VARIES_EXORDIUM` that would draw among all four is frozen at `False`
@@ -60,7 +55,7 @@ seed knob `SEED_FORM_VARIES_EXORDIUM` that would draw among all four is frozen a
   `subject_end` over voice 0's `counter_subject_with_answer`, then the subject in voice 2 at
   `answer_end` under `counter_subject` (voice 1) and `counter_subject_2` (voice 0).
 
-- `four_part_exposition` — `[4, 4]`, the four-voice fugue's (`fugue4`): subject, answer, subject, answer
+- `four_part_exposition` — `[4, 4]`, the four-voice fugue's: subject, answer, subject, answer
   down voices 0-3 (onsets `0`, `subject_end`, `answer_end`, `third_entry_end`), the earlier voices
   trailing CS1 and CS2. The complex has three lines, so at the fourth entry voice 0 is the FREE part, which
   the weave fills as the harmony's support (`weave.weave_free`).

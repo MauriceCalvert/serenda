@@ -1,5 +1,7 @@
 # Organ toccata pilot
 
+Follow the standalone organ route here. The figures and handoffs connect the two manuals and pedal. The corpus studies record the evidence behind those choices.
+
 The standalone organ toccata follows three processes identified in the corpus study of BWV 565
 ([R5, organ toccatas](toccata/study_2026-10-08/R5_organ_538_540_565.md)). It draws a subject from the
 committed one-bar, three-line DCP frame. The first manual states its head, then plays an octave
@@ -197,7 +199,7 @@ register limits from the assigned lead and keeps the lower manual and pedal soun
 underneath. At a change of key a new runner span starts from the preceding lead pitch.
 The capriccio calls the same runner with its existing hand-reach model.
 
-See [sequence design](fingerprints_w6_episodes.md) and [runner design](toccata.md#6f-s6e-under-his-2026-10-07-rulings-costs-not-vetoes).
+See [sequence design](../Tier4_Specs/fingerprints_w6_episodes.md) and [runner design](toccata.md#6f-s6e-under-his-2026-10-07-rulings-costs-not-vetoes).
 
 
 ### Extended body

@@ -1,19 +1,8 @@
 # device_schedule
 
-**The live, promoted grammars the device-schedule Forms compose from** — the running-figure
-preludes and the two-part inventions. **`inventions.yaml` became live again on 2026-09-19**
-(fingerprints W1): the invention, duetto and sinfonia declare `device_grammar: inventions`, and
-their DEVELOPMENT walks it -- the walk cuts the span into a ground block and its panels, and the
-ground's trade cells draw their links from the same slice's `entry_spacing.yaml`. That is a
-different key from `schedule_type:` (which no genre still points at this slice, since `ca21c0b0`
-deleted `invention_schedule.yaml` and `invention.yaml` composes `form: imitative`) and a
-different Form: the device-schedule Form tiles a whole prelude from the walk, the imitative Form
-walks only its development. `legality.yaml` still admits `invention x device_schedule`,
-`tests/device_schedule_figure_overlay_test.py` reads it, and `vm_migration.md` 1.2 names it the
-route back to the VM. These are the same artefacts the analysis pipeline mines
-under `data/mined/<slice>/`, copied here by a separate, deliberate promotion; composition reads
-*only* this folder. Five kinds of file live here, two of them per-slice, two shared and one per
-genre texture:
+These are the promoted device and figure grammars composition reads. `schedule_type` selects a whole-piece grammar for the scheduler. Imitative presets can name `device_grammar: inventions` for their development alone. The two paths share the grammar vocabulary and apply it at different scales.
+
+Promotion is a separate step from mining. The live files below supply the scheduler, its recipes and its permitted textures.
 
 | Kind | Files | Loader |
 |---|---|---|

@@ -1,22 +1,6 @@
 # rules
 
-The **counterpoint / species rule set and the calibration knobs** for the subject generator and
-the constraint-relaxation hierarchy. A mix of two things that a reader must not confuse:
-
-- **Wired** — three files a live consumer actually loads: `sg_tunables.yaml` (subject-generator
-  calibration, `src/theory/sg_constants.py`), `cs_weights.yaml` (countersubject expressive
-  weights, `src/subject_generator/countersubject.py`), and `relaxation_order.yaml` (the R014
-  relaxation tiers, `src/theory/relaxation.py`). Editing a value in these **changes output**.
-- **Reference catalogue** — `intervals.yaml`, `hard_constraints.yaml`, `soft_constraints.yaml`,
-  `rewards.yaml`, `species_i.yaml`, `doubling.yaml`, and `metadata.yaml`. These are the
-  declarative Fux/Kirnberger/Marpurg rule corpus, split out of the now-**deprecated**
-  `counterpoint_rules.yaml` per M007 (2026-03-10). **No Python module loads them** (verified by
-  grep across `src/`, `tests/`, `tools/`): the live counterpoint prices are enforced numerically
-  elsewhere — vertical/melodic costs in `data/episode/solver_config.yaml` (the episode beam
-  search), subject/CS costs in the two wired files above — and fault **detection** is hand-coded
-  in `src/checker/`. They remain the human-readable spec of the rule IDs, and `relaxation_order.yaml`
-  cites their `source:` IDs, but nothing reads their detection strings, costs, or rewards at run
-  time. Treat a change here as a documentation edit, not a behaviour change.
+The runtime settings here are `sg_tunables.yaml` for the subject extractor and `relaxation_order.yaml` for the R014 hierarchy. The other files document the historical rule catalogue. `cs_weights.yaml` belonged to the retired countersubject generator. The current DCP solver gets its hard set and objective from the counterpoint package and its design.
 
 The deprecated `counterpoint_rules.yaml` is a tombstone — a comment pointing at the split files,
 "Do not add content here. Do not import this file."
@@ -43,19 +27,9 @@ invariant, the kopfmotiv / continuation / countersubject engine that consumed th
 `docs/Tier3_Design/counterpoint_solver_legal_set.md` §20. `gesture_pool_bias` retired with the kopfmotiv engine,
 2026-08-19. The live subject composer's compass is `counterpoint.gesture_legal.AMBITUS_CAP_ST`.)*
 
-### `cs_weights.yaml` — countersubject expressive weights
+### `cs_weights.yaml` — historical countersubject weights
 
-Loaded by `src/subject_generator/countersubject.py` (`_load_cs_weights`, cached). **Defaults to
-zero for each key when the file or key is absent**, so v8 output stays byte-identical until the
-operator moves a weight; the current file moves them off zero (v1.2 Phase R item 7). Values are
-`int`. Scale reference: `contrary_motion=30`, `leap=20`, `figure=100` (the retired `sg_tunables.yaml` weights).
-
-- `suspension_chain_bonus` (60) — reward a chain of linked suspensions above the subject.
-- `suspension_individual_bonus` (40) — reward each single suspension.
-- `strong_beat_dissonance_penalty` (25) — price an unprepared strong-beat dissonance at a
-  fixed-voice attack during a CS sustain (#0036/#0092); sits below the two suspension bonuses so
-  the solve prefers a real suspension, then a clean consonance, then a bare clash. (This third key
-  is read too, though the header names only the two bonuses.)
+The retired countersubject generator used these weights to rank suspensions and strong-beat dissonance. The file records that experiment. DCP uses the current counterpoint objective.
 
 ### `relaxation_order.yaml` — the R014 relaxation hierarchy (as data)
 

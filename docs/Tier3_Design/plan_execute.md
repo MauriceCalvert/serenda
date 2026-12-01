@@ -1,8 +1,7 @@
-# Plan, then execute: the search code removed
+# Plan, then execute
 
-**Status:** reviewed by the operator 2026-10-10 (decisions in section 6). Phase 1 (the capriccio) landed 2026-10-11;
-phase 2 (the woven fugue) landed IN PART the same day, on the operator's word, with one suite still short of master
-(S7.3.1). Held 2026-10-11 to 2026-11-14; **resumed 2026-11-15:** S7.3.2 step 1 done (S7.3.3), step 2 is next.
+The planner chooses a detailed, plausible plan. The executor commits local choices from left to right, and the checker reads the resulting piece. The capriccio conversion landed first. The woven and block paths have partial conversions, with their measured results and open steps in section 7. The dated screens below describe the roster and gates at the time they were run.
+
 **Ruling** (the operator, 2026-10-10): *"the problem is that we're searching when we should have planned"* -- *"remove
 all the search code. back to basics. plan properly and then execute, it must pass or there's a bug"*. Refined the same
 day:
