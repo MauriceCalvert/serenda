@@ -3,7 +3,6 @@
 # "<name> en <key> <mode>[, <consort>]". A phrase missing here STOPS the script, naming it: add it.
 movement: Mouvement
 names:
-  Capriccio concertante: Capriccio concertant
   Fantasia: Fantaisie
   Fugue A Due: Fugue à deux voix
   Intrada: Intrada
