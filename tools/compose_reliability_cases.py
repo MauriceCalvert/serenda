@@ -1,5 +1,6 @@
 """Reproducible Composer brief samples, using the same menus and preflight as the UI."""
 from random import Random
+from traceback import format_exc
 
 from composer_inputs import genres
 from composer_preview import preview_controls, preview_subject
@@ -80,3 +81,14 @@ def sample(genre, round_index, seed, sample_seed):
     if round_index and round_index % 3 == 0:  # lawcheck: L028 choose pins by round index
         _pin(rng, brief, controls)
     return brief
+
+
+
+def guarded_case(check, case, root, timeout):
+    try:  # lawcheck: L001 the diagnostic runner must record and isolate a crashed case
+        return check(case, root, timeout)
+    except Exception as error:
+        index, (genre, round_index, seed, sample_seed) = case
+        return {"case": index, "genre": genre, "seed": seed, "round": round_index,
+                "sample_seed": sample_seed, "status": "harness_error", "reason": str(error),
+                "traceback": format_exc()}

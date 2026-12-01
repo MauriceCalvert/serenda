@@ -14,7 +14,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'composer'))
 
-from compose_reliability_cases import cases, sample
+from compose_reliability_cases import cases, guarded_case, sample
 from composer_inputs import compose_brief
 from machine_lock import heavy_job
 from q1_guard import Outcome, run_watched, starved
@@ -64,12 +64,12 @@ def check(case, root, timeout):
 
 def _submit(pool, stream, root, timeout):
     case = next(stream, None)
-    return None if case is None else pool.submit(check, case, root, timeout)
+    return None if case is None else pool.submit(guarded_case, check, case, root, timeout)
 
 
 def _record(root, record, counts, recent):
     counts[record["status"]] += 1
-    attempted = sum(counts[k] for k in ("pass", "compose_failure", "checker_error", "infrastructure"))
+    attempted = sum(counts.values()) - counts["preflight_refusal"]
     failures = attempted - counts["pass"]
     if record["status"] != "preflight_refusal":
         recent.append(record["status"] != "pass")

@@ -19,6 +19,8 @@ def assert_preset_consort(*, preset: str, actual: str | None, expected: str | No
     """Keep the instrument-specific prelude on its authored consort."""
     if preset == "violin_prelude" and actual != expected:
         raise IncompatibleScoring(f"Violin Prelude requires its {expected} consort. For cello, choose Suite Solo.")
+    if preset == "capriccio_concertante" and actual != expected:
+        raise IncompatibleScoring(f"Capriccio Concertante requires its {expected} consort.")
 
 
 def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding | None) -> None:
