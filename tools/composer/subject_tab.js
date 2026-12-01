@@ -137,7 +137,7 @@ const subjectBrowser = (() => {
   // The Brief's mode too, once its key is set: a subject of the other mode would change the Mode tweak.
   const briefMode = () => document.getElementById("key").value === "auto" ? "" : document.getElementById("mode").value;
   const briefView = () => briefMetre() + "|" + briefMode();
-  const inMetre = row => !!defaults?.subject_reference_model || (!/^\d+\/\d+$/.test(briefMetre()) || row.frame.split("_")[0] === briefMetre().replace("/", "-"))
+  const inMetre = row => (!/^\d+\/\d+$/.test(briefMetre()) || row.frame.split("_")[0] === briefMetre().replace("/", "-"))
     && (briefMode() === "" || row.values[0] === (briefMode() === "minor" ? "Min" : "Maj"));
 
   function saveLibrarySettings() {
@@ -286,7 +286,7 @@ const subjectBrowser = (() => {
 
   function libraryContext() {
     if (defaults?.form === "manual_pedal") return ["manual_pedal", defaults.selected_variant, briefMetre()].join("|");
-    return defaults?.subject_reference_model || "";
+    return "";
   }
 
   async function loadFrames() {

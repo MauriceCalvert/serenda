@@ -16,8 +16,6 @@ from composer_inputs import _resolve, preview, preview_instruments, read_yaml, r
 from composition_model import get_model
 from composer_options import consort_options, preview_binding
 from composer_subject_import import subject_frame
-from composer_subject_reference import reference_model
-from composition_model.thematic_itinerary_rules import rules
 from subject_generator.subject_dcp_flat_library import flat_entries
 from composer_variants import variant_names
 from driver_scoring import GENRES_DIR
@@ -36,8 +34,6 @@ def _eligible_metres(
         match = re.fullmatch(r"([1-9][0-9]{0,2})/([1-9][0-9]?)", preferred)
         if match:
             candidates = candidates | {(int(match[1]), int(match[2]))}
-    if model := reference_model(resolved):
-        candidates = set(rules(model).metres)
     if draws_library_subject(resolved):
         frame_metres = {row["frame"].partition("_")[0] for row in flat_entries()}
         candidates = {metre for metre in candidates if f"{metre[0]}-{metre[1]}" in frame_metres} | {current}
@@ -112,7 +108,6 @@ def preview_controls(data: dict) -> dict:
         "voice_count": resolved.voice_count,
         "voice_counts": [count for count in counts if selected_consort in scoring_by_count[count]] or [resolved.voice_count],
         "form": resolved.composition_model,
-        "subject_reference_model": reference_model(resolved),
         "tunes": tune_sources() if resolved.composition_model == "cantus_variation" else (),
         "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
         "warning": binding_warning,

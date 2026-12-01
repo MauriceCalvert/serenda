@@ -1,17 +1,9 @@
 """Format committed frame subjects for Composer's Subject tab."""
-from dataclasses import replace
-from functools import lru_cache
-from random import Random
-
+from common.constants import WEAVE_LINE_COUNT
 from common.domain_brief import ResolvedBrief
 from composer_subject_import import subject_frame
 from composer_subject_library import entries, flat_entries, library_frames, manifest
-from composition_model.thematic_itinerary_plan import plan_lines
-from driver_resolve import _resolve_scoring
-from composition_model.thematic_itinerary_rules import rules
-from composition_model.thematic_itinerary_subject_scan import scan
 from subject_generator.subject_contour import contour, opening, span
-from subject_generator.subject_dcp_frame import frame_dirname
 
 
 def _catalogue_row(frame: str, row: dict, devices: int | str) -> dict:
@@ -34,54 +26,23 @@ def frame_library_rows(frame: str) -> tuple[dict, ...]:
     return tuple(flat.values())
 
 
-def reference_model(brief: ResolvedBrief) -> str | None:
-    if brief.composition_model == "thematic_itinerary" and rules(brief.plan_models).exhibition:
-        return brief.plan_models
-    return None
+_THREE_LINE_FORMS: frozenset[str] = frozenset({"manual_pedal", "imitative"})
 
 
-@lru_cache(maxsize=4)
-def reference_rows(model: str) -> tuple[dict, ...]:
-    policy = rules(model).exhibition
-    assert policy, "This itinerary has no reference subject library."
-    metre, exchanges = tuple(policy["reference_metre"]), tuple(policy["exchanges"])
-    frame = frame_dirname(metre=metre, bars=1, harmonic_rhythm="bar", voice_count=3)
-    rows = entries(manifest(frame))
-    result = []
-    for item in scan(metre, exchanges):
-        if item.score[0] != len(exchanges) + 2:
-            continue
-        stem = item.pair.source_stem
-        result.append(_catalogue_row(frame, rows[stem][1], item.score[1]))
-    return tuple(result)
-
-
-def reference_choice(model: str, choice: object, name: object = None) -> dict:
-    for row in reference_rows(model):
-        entry = {"frame": row["frame"], "stem": row["stem"]}
-        if entry == choice or (isinstance(name, str) and row["stem"].casefold() == name.strip().casefold()):
-            return entry
-    raise AssertionError("Choose a certified three-line subject from this itinerary's Subject tab.")
-
-
-def checked_reference_choice(point: ResolvedBrief, model: str, choice: object, name: object = None) -> dict:
-    selected = reference_choice(model, choice, name)
-    pinned = replace(point, subject_stem=selected["stem"])
-    scoring, *_ = _resolve_scoring(brief=pinned, humanise_profile=None)
-    try:  # lawcheck: L001 expose a refused plan as actionable feedback in the Subject tab
-        plan_lines(pinned, scoring, Random(pinned.seed))
-    except AssertionError as error:
-        raise ValueError(
-            f"{selected['stem']} cannot fit the counterpoint and walking bass in this brief. "
-            "Choose another subject or clear the pin to let Capriccio choose automatically."
-        ) from error
-    return selected
+def lists_frame_rows(point: ResolvedBrief) -> bool:
+    """Whether the Subject tab lists this brief's own frame: a Toccata always, and any imitative brief whose
+    subject frame carries three lines. The flat catalogue holds 2-voice lines only, so without this a
+    3-voice brief would see no subject with a CS2."""
+    if point.composition_model == "manual_pedal":
+        return True
+    return point.composition_model in _THREE_LINE_FORMS and min(point.thematic_voices, WEAVE_LINE_COUNT) >= WEAVE_LINE_COUNT
 
 
 def catalogue_rows(point: ResolvedBrief | None) -> tuple[dict, ...] | list[dict]:
-    if point is not None:
-        if model := reference_model(point):
-            return reference_rows(model)
-        if point.composition_model == "manual_pedal":
-            return frame_library_rows(subject_frame(point))
-    return flat_entries()
+    if point is None or not lists_frame_rows(point):
+        return flat_entries()
+    rows = frame_library_rows(subject_frame(point))
+    if point.composition_model == "manual_pedal":
+        return rows
+    # An imitative three-line brief pins a three-line frame; its 2-voice rows could only be refused at pin time.
+    return tuple(row for row in rows if row["frame"].split("_")[-1] == f"{WEAVE_LINE_COUNT}v")

@@ -9,7 +9,7 @@ from composer_subject_import import register_subject, registered_subject, subjec
 from composer_subject_library import (SOURCE_DIRECTORY, adopt_library_frame, entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
 from composer_subject_lookup import lookup_subject
-from composer_subject_reference import catalogue_rows, checked_reference_choice, reference_model
+from composer_subject_reference import catalogue_rows
 from composer_subject_xml import imported_row, musicxml
 from composition_model import get_model
 from tracer import NULL_TRACER
@@ -54,8 +54,6 @@ def _library_pin(choice: object, resolved: ResolvedBrief) -> dict:
 
 def subject_pin(data: dict, uploads: Path, resolved: ResolvedBrief) -> dict:
     if (choice := data.get("subject_choice")) is not None:
-        if model := reference_model(resolved):
-            return {"subject_stem": checked_reference_choice(resolved, model, choice)["stem"]}
         return _library_pin(choice, resolved)
     token = data.get("import_token")
     return _imported_pin(token, uploads, resolved) if token else {}
@@ -63,9 +61,6 @@ def subject_pin(data: dict, uploads: Path, resolved: ResolvedBrief) -> dict:
 
 def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
     point = resolve(data)
-    if model := reference_model(point):
-        choice = checked_reference_choice(point, model, data.get("subject_choice"), data.get("name"))
-        return {"subject_choice": choice, "filename": choice["stem"], "home_key": point.home_key}
     if data.get("action") == "select_name":
         assert point.composition_model in ("imitative", "manual_pedal"), "This form does not take a library subject."
         choice = lookup_subject(data.get("name"), frame=subject_frame(point))
