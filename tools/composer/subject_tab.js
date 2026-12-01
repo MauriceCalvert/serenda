@@ -137,7 +137,13 @@ const subjectBrowser = (() => {
   // The Brief's mode too, once its key is set: a subject of the other mode would change the Mode tweak.
   const briefMode = () => document.getElementById("key").value === "auto" ? "" : document.getElementById("mode").value;
   const briefView = () => briefMetre() + "|" + briefMode();
-  const inMetre = row => (!/^\d+\/\d+$/.test(briefMetre()) || row.frame.split("_")[0] === briefMetre().replace("/", "-"))
+  // On auto the Brief's own menu says which time signatures the form can compose in: a subject in any other has no chance.
+  const menuMetres = () => [...document.getElementById("metre").options].map(option => option.value).filter(Boolean);
+  const metreFits = row => {
+    const metre = row.frame.split("_")[0].replace("-", "/");
+    return /^\d+\/\d+$/.test(briefMetre()) ? metre === briefMetre() : !menuMetres().length || menuMetres().includes(metre);
+  };
+  const inMetre = row => metreFits(row)
     && (briefMode() === "" || row.values[0] === (briefMode() === "minor" ? "Min" : "Maj"));
 
   function saveLibrarySettings() {
