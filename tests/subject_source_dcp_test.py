@@ -283,7 +283,12 @@ def check_a_prize_inside_the_cap_is_not_drawn_twice(tmp_path: Path) -> None:
 
 def check_prize_only_draw_walks_only_the_prize_span(tmp_path: Path) -> None:
     third = _row(seed=2, home_mode="major", degrees=[1, 3, 2, 1])
-    root = _library(tmp_path, [third, _MAJ_B], prizes=[_MAJ_A, _MAJ_B])
+    # A prize is a row that meets the grail rung on its own profile: the manifest's stored list does not make one.
+    grail = {"invertible_at": [8, 10, 12], "stretto_offsets": [{"offset": "1/4", "overlap": 0.5, "quality": 0.5}],
+             "inversion_stretto_offsets": [{"offset": "1/4", "overlap": 0.5, "quality": 0.5}],
+             "inversion_shifts": [{"distance": 8, "diatonic_shift": 14}, {"distance": 10, "diatonic_shift": 16},
+                                  {"distance": 12, "diatonic_shift": 18}]}
+    root = _library(tmp_path, [third], prizes=[{**_MAJ_A, **grail}, {**_MAJ_B, **grail}])
     source = DcpSubjectSource(library_root=root)
     brief = a_brief(mode="major", home_key="C", metre=(4, 4),
                     subject_length_bars=1, harmonic_rhythm="bar", seed=0)

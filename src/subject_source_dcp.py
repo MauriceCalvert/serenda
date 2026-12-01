@@ -48,6 +48,7 @@ from subject_generator.subject_dcp_frame import (
     PRIZES_MANIFEST, frame_dirname, library_root)
 from subject_generator.subject_dcp_flat_library import flat_subject
 from subject_source_dcp_pinned import pinned_rows
+from subject_source_dcp_prizes import prize_rows
 from subject_source_dcp_select import _select_row
 
 # On-demand SOLO (product-A) composition: one subject drawn per seed, no committed library
@@ -177,12 +178,12 @@ class DcpSubjectSource:
         )
         manifest: dict = read_yaml(manifest_path, yaml.CSafeLoader)
         if brief.subject_prizes_only:
-            prizes: list[dict] = manifest.get("prizes") or []
+            prizes: list[dict] = prize_rows(manifest=manifest, manifest_path=manifest_path)
             assert any(row.get("home_mode") == brief.mode for row in prizes), (
                 f"No committed {brief.mode} prize for subject frame {frame_dir!r}. "
                 "Choose Custom to import a subject for this frame, or change the brief "
                 "to use a frame with eligible prizes.")
-            manifest = {**manifest, "subjects": []}
+            manifest = {**manifest, "subjects": [], "prizes": prizes}
         # The frame's pin-only store (subject_source_dcp_pinned): rows a re-sweep dropped that a published
         # or approved piece still pins. Only a pin reads it; the seed draw is the manifest's alone.
         row: dict = _select_row(

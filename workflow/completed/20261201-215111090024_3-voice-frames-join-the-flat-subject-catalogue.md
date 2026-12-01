@@ -1,0 +1,3 @@
+## 2026-12-01 (21:51) — 3-voice frames join the flat subject catalogue
+
+The 3-voice frames now live in data/counterpoint/subjects.yaml beside the 2-voice ones: 2,836 subject lines (2,278 certify no device, kept with devices 0), added by tools/dcp/dcp_catalogue_from_manifests.py from the committed *_3v manifests, since the layer3 sweep run folder is gone. The Subject tab lists the catalogue filtered by the brief's voice count, so its readable-name layer (5a41898e9) is reverted, the manifest listing is gone, and the prize gate is the grail query over each row (subject_source_dcp_select.prize_rows) instead of the manifest's stored prizes list. 2-voice entries unchanged.

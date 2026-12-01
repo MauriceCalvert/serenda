@@ -362,6 +362,11 @@ The stages run in this order, each reading the one before it:
    of every accepted subject with a clean audition. The later-listed run wins where they overlap.
    The test11 run, collected over test8, gave 6,056 subjects in 6,412 frame placements. Collect
    writes the file named by `--out` and nothing else, so it leaves the library as it stands.
+   The committed `data\counterpoint\subjects.yaml` also holds the three-voice frames (2026-12-01), added
+   by `dcp_catalogue_from_manifests.py`: their sweep's run folder is gone, so the one-shot reads each `*_3v`
+   manifest, groups its rows by subject line, certifies each line as a sweep's audition would (the best-ranked
+   combination that builds a clean audition names the `devices`; a subject with none keeps `devices: 0` and
+   stays listed) and merges the entries. Re-running it replaces those frame records.
 3. **Pack.** `dcp_pack_subjects.py <run>` exports one flat `subjects.yaml` per frame into
    `<run>\library\<frame>\`. It runs for several minutes, so it is best left without a time limit.
 4. **Promote.** `dcp_promote_subjects.py --src <run>\library` copies the frames into

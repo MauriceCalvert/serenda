@@ -47,11 +47,21 @@ def _name_of(claim: Path) -> str:
     return str(names["general"])
 
 
+def lift_line(row: dict) -> dict:
+    """The subject fields of a combination row, under the names a catalogue entry's `line` gives them."""
+    return {name: row[field] for field, name in _LIFTED.items() if field in row}
+
+
+def strip_line(row: dict) -> dict:
+    """A combination row without the subject fields its entry lifts into `line`."""
+    return {k: v for k, v in row.items() if k not in _LIFTED}
+
+
 def _frame_record(receipt: Path, *, frame: dict, audition: str, rows: list[dict]) -> tuple[str, dict, dict]:
     """One certification's record from its receipt rows: the line (the rows must agree on it), then its frame record."""
-    line = {name: rows[0][field] for field, name in _LIFTED.items() if field in rows[0]}
+    line = lift_line(rows[0])
     for row in rows:
-        assert {name: row[field] for field, name in _LIFTED.items() if field in row} == line, (
+        assert lift_line(row) == line, (
             f"{receipt}: its combinations disagree on the subject they share")
     fixed = audition.removesuffix(".mid").replace("-", "")[:_PREFIX_LENGTH]
     assert len(fixed) == _PREFIX_LENGTH and fixed[0] in _MODE_LETTERS and all(c in _DIGITS for c in fixed[1:]), (
@@ -60,13 +70,19 @@ def _frame_record(receipt: Path, *, frame: dict, audition: str, rows: list[dict]
                         "harmonic_rhythm": frame.get("harmonic_rhythm", "bar"),
                         "voice_count": 3 if fixed[3] != "0" else 2},
               "audition": audition, "devices": _DIGITS.index(fixed[_DEVICES_AT]),
-              "combinations": [{k: v for k, v in row.items() if k not in _LIFTED} for row in rows]}
+              "combinations": [strip_line(row) for row in rows]}
     return receipt.stem, line, record
 
 
 def _suffix(stem: str) -> str:
     """Seven base-36 digits from the hash a stem ends in (`candidate_<key>_d<opening>_<sha256>`)."""
     return base36(int(stem.rsplit("_", 1)[1], 16) % 36 ** _ID_DIGITS).rjust(_ID_DIGITS, "0")
+
+
+def entry_id(mode_letter: str, stem: str) -> str:
+    """The id of the catalogue entry whose line the stem `candidate_<key>_d<opening>_<hash>` names."""
+    assert mode_letter in _MODE_LETTERS, f"mode letter {mode_letter!r} is neither A nor C"
+    return mode_letter + _suffix(stem)
 
 
 def collect_run(run: Path, *, min_devices: int = 0) -> list[tuple[str, dict, dict]]:
@@ -88,7 +104,7 @@ def collect_run(run: Path, *, min_devices: int = 0) -> list[tuple[str, dict, dic
     return found
 
 
-def _frame_key(record: dict) -> tuple:
+def frame_key(record: dict) -> tuple:
     frame = record["frame"]
     return tuple(frame["metre"]), frame["bars"], frame["harmonic_rhythm"], frame["voice_count"]
 
@@ -101,7 +117,7 @@ def subjects_file(runs: list[Path], *, min_devices: int = 0) -> dict:
     for run in runs:
         for stem, line, record in collect_run(run, min_devices=min_devices):
             assert lines.setdefault(stem, line) == line, f"{stem}: two certifications disagree on the line"
-            frames.setdefault(stem, {})[_frame_key(record)] = record
+            frames.setdefault(stem, {})[frame_key(record)] = record
     entries: list[dict] = []
     for stem, line in lines.items():
         records = [frames[stem][key] for key in sorted(frames[stem])]
@@ -117,4 +133,4 @@ def subjects_file(runs: list[Path], *, min_devices: int = 0) -> dict:
             "frame_count": sum(len(entry["frames"]) for entry in ordered), "subjects": ordered}
 
 
-__all__ = ["SUBJECTS_VERSION", "collect_run", "digit", "subjects_file"]
+__all__ = ["SUBJECTS_VERSION", "collect_run", "digit", "entry_id", "frame_key", "lift_line", "strip_line", "subjects_file"]

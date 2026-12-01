@@ -73,7 +73,7 @@ def render_receipt(*, receipt: Path, revision: int, frame: dict, tempo: int, dev
     revision = max(revision, *(Path(module.__file__).stat().st_mtime_ns for module in _RENDER_MODULES))
     if held is not None and held.is_file() and held.stat().st_mtime_ns >= revision:
         return 0
-    eligible = [row for row in rows if _varied(row) and has_varied_counterlines(row)]
+    eligible = eligible_rows(rows)
     for row in ordered_auditions(eligible, frame=frame, device=device):
         sample = prepare_clean_audition(row, frame=frame, device=device)
         if sample is not None:
@@ -97,6 +97,11 @@ def _publish_solo(receipt: Path, subject: dict) -> bool:
         copyfile(receipt.with_suffix(".mid"), staged)
         staged.replace(path)
     return True
+
+
+def eligible_rows(rows: list[dict]) -> list[dict]:
+    """The combinations a sweep may audition: every countersubject varied in pitch and in rhythm."""
+    return [row for row in rows if _varied(row) and has_varied_counterlines(row)]
 
 
 def _varied(row: dict) -> bool:
