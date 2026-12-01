@@ -7,7 +7,7 @@ const subjectBrowser = (() => {
   const play = get("[data-play]"), musicxml = get("[data-musicxml]"), select = get("[data-select]"), custom = get("[data-custom]");
   const status = get("[data-status]"), dialog = get("dialog"), files = get("#subject-source");
   const pitchNames = ["C","C♯","D","E♭","E","F","F♯","G","G♯","A","B♭","B"];
-  let current, audio, timer, pending = 0, loading = false, libraryModel = null, playing = [];
+  let current, audio, timer, pending = 0, loading = false, libraryModel = null, listed = false, playing = [];
   const requestSubject = (action, data = {}) => api("/subject", {action, ...data});
   // Numbers inside a name sort as numbers: bar2 < bar10, seed 9 < seed 18.
   const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: "base"});
@@ -239,7 +239,11 @@ const subjectBrowser = (() => {
       row.append(node("td", name));
       for (const value of values) row.append(node("td", value));
     }
-    get("[data-library-count]").textContent = visible.length + " of " + rows.filter(inMetre).length + " subjects";
+    // A frame-listing Brief (libraryModel set) with no row at all has no subject library for its metre and voice count.
+    get("[data-library-progress]").hidden = listed;
+    get("[data-library-count]").textContent = !listed && !rows.length ? "Loading subjects…" : listed && !rows.length && defaults?.subject_frame_rows
+      ? "No " + defaults.voice_count + "-voice subjects exist for " + briefMetre() + ". Choose another metre."
+      : visible.length + " of " + rows.filter(inMetre).length + " subjects";
     tree.replaceChildren(layout);
   }
 
@@ -299,6 +303,7 @@ const subjectBrowser = (() => {
     if (libraryModel === model) { notes(); return; }
     libraryModel = model;
     rows = [];
+    listed = false;
     tableRows();
     try {
       const result = await requestSubject("library", model ? subjectBrief() : {});
@@ -308,12 +313,15 @@ const subjectBrowser = (() => {
       rows = result.rows.map(row => ({...row, values: [
         ...row.values, row.contour, row.opening, row.span,
       ]}));
+      listed = true;
       restoreLibrarySettings();
       tableRows();
       update();
     } catch (error) {
       if (libraryModel !== model) return;
       libraryModel = null;
+      get("[data-library-progress]").hidden = true;
+      get("[data-library-count]").textContent = "";
       status.textContent = error.message;
     }
   }
