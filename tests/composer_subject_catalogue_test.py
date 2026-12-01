@@ -43,3 +43,19 @@ def check_a_form_without_library_subjects_keeps_the_flat_catalogue(monkeypatch) 
     _stub(monkeypatch)
     brief = a_brief(genre="invention", voice_count=3, thematic_voices=3)
     assert not reference.lists_frame_rows(brief.__class__(**{**brief.__dict__, "composition_model": "sectional"}))
+
+
+def _controls(consort: str) -> dict:
+    from composer_preview import preview_controls
+    return preview_controls({"genre": "invention", "consort": consort, "seed": 1000})
+
+
+def check_the_preview_tells_the_tab_to_send_the_brief_for_a_three_line_invention() -> None:
+    # The Subject tab only sends its Brief (and so only receives the frame's own rows) when this is true.
+    controls = _controls("harpsichord_pair")
+    assert controls["subject_frame_rows"] is True and controls["voice_count"] >= 3, controls["voice_count"]
+
+
+def check_the_preview_keeps_a_two_line_invention_on_the_flat_catalogue() -> None:
+    controls = _controls("harpsichord")
+    assert controls["subject_frame_rows"] is False and controls["voice_count"] == 2

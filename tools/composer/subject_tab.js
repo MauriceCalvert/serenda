@@ -285,8 +285,10 @@ const subjectBrowser = (() => {
   }
 
   function libraryContext() {
-    if (defaults?.form === "manual_pedal") return ["manual_pedal", defaults.selected_variant, briefMetre()].join("|");
-    return "";
+    // The server says whether this Brief lists its own frame (a Toccata, or an imitative Brief of three lines or
+    // more); the list then depends on everything that picks the frame, so a change to any of it reloads the list.
+    if (!defaults?.subject_frame_rows) return "";
+    return [defaults.form, defaults.selected_variant, defaults.consort, defaults.voice_count, briefMetre()].join("|");
   }
 
   async function loadFrames() {

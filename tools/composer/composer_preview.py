@@ -16,6 +16,7 @@ from composer_inputs import _resolve, preview, preview_instruments, read_yaml, r
 from composition_model import get_model
 from composer_options import consort_options, preview_binding
 from composer_subject_import import subject_frame
+from composer_subject_reference import lists_frame_rows
 from subject_generator.subject_dcp_flat_library import flat_entries
 from composer_variants import variant_names
 from driver_scoring import GENRES_DIR
@@ -108,6 +109,7 @@ def preview_controls(data: dict) -> dict:
         "voice_count": resolved.voice_count,
         "voice_counts": [count for count in counts if selected_consort in scoring_by_count[count]] or [resolved.voice_count],
         "form": resolved.composition_model,
+        "subject_frame_rows": lists_frame_rows(resolved),
         "tunes": tune_sources() if resolved.composition_model == "cantus_variation" else (),
         "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
         "warning": binding_warning,
