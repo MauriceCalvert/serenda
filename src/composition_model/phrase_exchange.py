@@ -41,6 +41,9 @@ def _plan(brief: ResolvedBrief) -> ExchangePlan:
 class PhraseExchangeModel(SectionalModel):
     name = "phrase_exchange"
 
+    def check_brief_compatibility(self, *, brief: ResolvedBrief) -> None:
+        self.body_bars(brief=brief)
+
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         assert brief.schedule_bars is None, f"{brief.genre}: the strains set the length; drop --bars"
         return sum(p.windows for p in _plan(brief).phrases) // _window_bars(brief)

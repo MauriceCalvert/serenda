@@ -27,6 +27,9 @@ class SectionalItineraryModel(SectionalModel):
 
     variable_bar_metre = True
 
+    def check_brief_compatibility(self, *, brief: ResolvedBrief) -> None:
+        self.body_bars(brief=brief)
+
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         assert brief.schedule_bars is None, "the itinerary determines its own length; drop --bars"
         assert not is_major(key=brief.home_key), "the itinerary requires a minor home key"

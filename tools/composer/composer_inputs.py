@@ -5,7 +5,7 @@ from pathlib import Path
 from common.yaml_cache import read_yaml as read_cached_yaml
 
 from assembly.suite_home_key import suite_home_key
-from brief.brief_resolver import resolve
+from composer_compatibility import resolve_compatible
 from brief.brief_genre_names import musical_preset_name, public_genre_name
 from brief.brief_genre_variants import genre_variants
 from composer_affekts import affect_options
@@ -18,7 +18,7 @@ from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
 from mix.consort import load_consort
 from mix.consort_layouts import canonical_consort_name
-from driver_scoring import AFFECTS_DIR, GENRES_DIR
+from driver_scoring import GENRES_DIR
 from composer_tune_frame import tune_frame
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,7 +67,7 @@ def resolve_input(data: dict) -> dict:
 
 
 def _resolve(brief: dict) -> ResolvedBrief:
-    return resolve(GENRES_DIR, AFFECTS_DIR, brief)
+    return resolve_compatible(brief)
 
 
 def preview_instruments(*, consort: str | None, voice_count: int, layout: str | None = None) -> tuple[str, ...]:
@@ -104,4 +104,5 @@ def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
 
 
 def import_subject(data: dict, uploads: Path) -> dict:
-    return subject_request(data, uploads, resolve=lambda body: _resolve(resolve_input(body)))
+    return subject_request(data, uploads, resolve=lambda body: resolve_binding(
+        resolve_input(body), resolve=_resolve)[1])

@@ -2,6 +2,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from brief.brief_prize_frames import prize_frames
 from brief.brief_resolver import resolve_genre_point
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import home_key_order
@@ -13,6 +14,7 @@ from composer_subject_library import library_frames
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from subject_generator.subject_dcp_flat_library import flat_manifest
 from subject_generator.subject_dcp_frame import LIBRARY_ROOT
+from subject_source import DEFAULT_SUBJECT_SOURCE
 from subject_source_dcp_select import _select_row
 
 
@@ -46,16 +48,19 @@ def automatic_subject(brief: dict, point: ResolvedBrief, *,
     for key in keys:
         spec = {**brief, "home_key": key}
         for bars in _lengths(spec, point):
-            candidate = resolve({**spec, "subject_length_bars": bars})
-            frame = subject_frame(candidate)
-            item = flat_manifest(frame)
-            if item is None and frame in library_frames():
-                # A frame the flat catalogue does not cover but the committed per-frame library does (the 3-voice
-                # sinfonia frames): no subject is pinned here, the seed draws one from that library.
-                return None
-            if item is None:
-                continue
-            try:  # lawcheck: L001 the row selector signals an ineligible frame by assertion
+            try:  # lawcheck: L001 a rejected complete candidate gives way to the next key or length
+                candidate = resolve({**spec, "subject_length_bars": bars})
+                frame = subject_frame(candidate)
+                item = flat_manifest(frame)
+                if item is None:
+                    if frame in library_frames():
+                        # Keep the production planner free to walk its certified per-frame subject pool.
+                        if candidate.subject_prizes_only:
+                            prize_frames(brief=spec, resolved=candidate)
+                        else:
+                            DEFAULT_SUBJECT_SOURCE.generate(brief=candidate)
+                        return None
+                    continue
                 row = _select_row(manifest=item, brief=candidate, frame_dir=frame,
                                   manifest_path=LIBRARY_ROOT.with_suffix(".yaml"), pinned=[])
             except AssertionError:

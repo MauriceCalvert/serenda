@@ -40,6 +40,9 @@ class ThematicItineraryModel(SectionalModel):
                 return item.pair
         raise AssertionError(f"Subject {brief.subject_stem} is not a certified reference complex for this itinerary.")
 
+    def check_brief_compatibility(self, *, brief: ResolvedBrief) -> None:
+        self.body_bars(brief=brief)
+
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         assert brief.schedule_bars is None and brief.duration_seconds is None, (
             "The itinerary derives its length from the station policies")
