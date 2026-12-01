@@ -50,7 +50,7 @@ _WTC_PRELUDES: tuple[int, int] = (846, 893)
 # The metres whose grip eligibility is measured, (grid, shortest value): 3/8 chords on the 8th grid, on 8th-or-longer
 # values (W1-07 a-b, W1-02 b).
 _GRIP_METRES: dict[tuple[int, int], tuple[Fraction, Fraction]] = {
-    metre: (Fraction(1, 8), Fraction(1, 8)) for metre in ((3, 8), (4, 4))
+    metre: (Fraction(1, 8), Fraction(1, 8)) for metre in ((2, 2), (3, 8), (4, 4), (6, 8))
 }
 
 

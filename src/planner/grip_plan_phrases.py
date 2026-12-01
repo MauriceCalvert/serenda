@@ -58,7 +58,7 @@ def _grip(*, rng: random.Random, b: int, out: list[tuple[int, ...]], hand: HandG
           cells: tuple[tuple[Fraction, ...], ...], table: MetreGrips, restate: tuple[str, ...] | None) -> tuple[int, ...]:
     """Bar *b*'s gripped onsets: the bar before's restated (right hand, a RESTATE bar, at the measured rate), else a
     subset drawn from the table."""
-    if restate is not None and restate[b] == FIGURE_RESTATE and b and out[b - 1] and rng.random() < table.restate.p:
+    if restate is not None and restate[b] == FIGURE_RESTATE and b and out[b - 1] and table.restate.n and rng.random() < table.restate.p:
         return out[b - 1]
     sig: tuple[Fraction, ...] = cell_signature(cells[b], grid=table.grid, shortest=table.shortest)
     legal: tuple[int, ...] = eligible_indices(cells[b], grid=table.grid, shortest=table.shortest)

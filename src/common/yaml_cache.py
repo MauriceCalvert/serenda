@@ -12,10 +12,11 @@ import yaml
 _FILES: int = 256               # distinct files cached at once
 
 
-def read_yaml(path: Path, loader: type = yaml.SafeLoader) -> object:
-    """*path* parsed with *loader* (`yaml.SafeLoader` by default, `yaml.safe_load`'s), a fresh copy each call."""
+def read_yaml(path: Path, loader: type = yaml.SafeLoader, *, copy_result: bool = True) -> object:
+    """Return a fresh copy by default. A read-only caller may borrow the cached parse."""
     stat = path.stat()
-    return copy.deepcopy(_parsed(str(path), stat.st_size, stat.st_mtime_ns, loader))
+    parsed = _parsed(str(path), stat.st_size, stat.st_mtime_ns, loader)
+    return copy.deepcopy(parsed) if copy_result else parsed
 
 
 @lru_cache(maxsize=_FILES)

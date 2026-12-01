@@ -84,7 +84,7 @@ def _walk(*, rng: random.Random, row: GripRow, hand: HandGrips, cells: tuple[tup
         if not sig or not hand.subsets[sig]:
             continue
         chain.append(b)
-        if restate is not None and restate[b] == FIGURE_RESTATE and b and out[b - 1] and rng.random() < table.restate.p:
+        if restate is not None and restate[b] == FIGURE_RESTATE and b and out[b - 1] and table.restate.n and rng.random() < table.restate.p:
             out[b] = out[b - 1]
         elif rng.random() < (row.stay.p if state else row.enter.p):
             if longest is not None and run >= longest:

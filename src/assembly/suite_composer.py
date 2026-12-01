@@ -27,6 +27,7 @@ from assembly.suite_plan import SUITES_PATH, SuitePlan, load_suite_plan
 from common.constants import HUMANISATION_DEFAULT_STYLE
 from driver import ComposeResult, compose
 from driver_scoring import GENRES_DIR
+from output.key_notation import engravable_key
 
 # Decorrelates each movement's seed from its neighbours (A005): a distinct,
 # reproducible per-movement stream from the one suite seed.
@@ -93,7 +94,7 @@ def compose_suite(
         )
         brief_dict: dict = {
             "genre": mvt.genre,
-            "home_key": mvt.home_key(home_key),
+            "home_key": engravable_key(mvt.home_key(home_key)),
             "seed": seed + i * _SEED_MOVEMENT_SALT if seeds is None or seeds[i] is None else seeds[i],
             **mvt.overrides,
         }

@@ -34,13 +34,11 @@ def paths(fr: Frame, sets: Sets, layers: list[tuple[Layer, States]]) -> Iterator
                      for r in np.nonzero(ok[:, 0] & (codes[:, 0] == st.code[state]))[0])
 
     heap: list = []
-    tick: int = 0
     last: int = len(layers) - 1
-    for s in range(len(layers[-1][1].content)):
-        heapq.heappush(heap, (tuple(layers[-1][1].value[s].tolist()), tick, last, s, (0,) * WIDTH, ()))
-        tick += 1
+    for s, value in enumerate(layers[-1][1].value):
+        heapq.heappush(heap, (tuple(value.tolist()), last, (s,), s, (0,) * WIDTH, ()))
     while heap:
-        prio, _t, j, s, suffix, tail = heapq.heappop(heap)
+        prio, j, order, s, suffix, tail = heapq.heappop(heap)
         lay, st = layers[j]
         chain = (lay.cands[int(st.content[s])],) + tail
         if j == 0:
@@ -49,5 +47,5 @@ def paths(fr: Frame, sets: Sets, layers: list[tuple[Layer, States]]) -> Iterator
         for previous, total, increment in predecessors(j, s):
             prio = tuple(a + b for a, b in zip(total, suffix, strict=True))
             value = tuple(a + b for a, b in zip(increment, suffix, strict=True))
-            heapq.heappush(heap, (prio, tick, j - 1, previous, value, chain))
-            tick += 1
+            # Equal lower bounds are explored deepest first to complete a candidate before its siblings.
+            heapq.heappush(heap, (prio, j - 1, (*order, previous), previous, value, chain))

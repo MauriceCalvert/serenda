@@ -105,11 +105,19 @@ def figure_plan_for_piece(*, slice_name: str, metre: tuple[int, int], total_bars
     gripping surface, `planner.grip_plan.grip_body_bars`) also its GRIP plan, on its own streams (G3d), so the figure
     plan is the same with or without it. Empty *grip_bars* draws no grip plan. *phrases* and *textures* (the phrase
     plan's, P3) draw the grips by phrase (`planner.grip_plan` step 8)."""
-    plan: FigurePlan = draw_figure_plan(table=load_figure_plan(slice_name=slice_name, metre=metre),
+    # 6/4 and 6/8 share the compound-duple accent pattern, at different written note values.
+    source_metre = (6, 8) if metre == (6, 4) else metre
+    scale = Fraction(source_metre[1], metre[1])
+    plan: FigurePlan = draw_figure_plan(table=load_figure_plan(slice_name=slice_name, metre=source_metre),
                                         total_bars=total_bars, seed=seed)
-    if not grip_bars:
-        return plan
-    table = load_grip_plan(slice_name=slice_name, metre=metre)
-    return replace(plan, grips=draw_grip_plan(table=table, texture=load_lower_texture(slice_name=slice_name, metre=metre),
-                                              plan=plan, bars=grip_bars, seed=seed, phrases=phrases,
-                                              textures=textures))
+    if grip_bars:
+        table = load_grip_plan(slice_name=slice_name, metre=source_metre)
+        grip = draw_grip_plan(table=table, texture=load_lower_texture(slice_name=slice_name, metre=source_metre),
+                              plan=plan, bars=grip_bars, seed=seed, phrases=phrases, textures=textures)
+        plan = replace(plan, grips=grip)
+    if scale != 1:
+        grips = (replace(plan.grips, grid=plan.grips.grid * scale, shortest=plan.grips.shortest * scale)
+                 if plan.grips is not None else None)
+        plan = replace(plan, grips=grips, cells=tuple(tuple(d * scale for d in cell) for cell in plan.cells),
+                       lower_cells=tuple(tuple(d * scale for d in cell) for cell in plan.lower_cells))
+    return plan

@@ -4,8 +4,8 @@
 to this loader, split from it by M008.
 
 Absolutely defensive (external data). `shape_by_role_band` has exact keys `ROLES` x `BANDS` x `LOWER_SHAPES` and sums
-over roles to `shape_by_band` cell by cell; `class_keep` has exact keys the lower classes, `kept <= n`, `n >= 1`,
-`into >= 1` and `sum(n) == sum(into)` (each pair counted once from, once into), and is read as each class's
+over roles to `shape_by_band` cell by cell; `class_keep` has exact keys the lower classes,
+`kept <= min(n, into)` and `sum(n) == sum(into)` (each pair counted once from, once into), and is read as each class's
 chance-corrected persistence k_c = (kept / n - p_c) / (1 - p_c), p_c its share of the pairs into; the two row lists are
 aligned with `rows` (pairwise distinct, so the alignment is unambiguous): a row's longest passage lies between its grip
 bars over its passages (each passage opens with an enter hit) and its grip bars, and its re-strike count
@@ -55,11 +55,13 @@ def _keep(*, raw: object, source: str) -> dict[str, float]:
         c: {k: count(raw=v, source=f"{source}.{c}.{k}")
             for k, v in exact_keys(raw=cell, keys=_KEEP_KEYS, source=f"{source}.{c}").items()}
         for c, cell in exact_keys(raw=raw, keys=classes, source=source).items()}
-    assert all(1 <= f["n"] and f["kept"] <= f["n"] and 1 <= f["into"] for f in rows.values()), (
-        f"{source}: every class needs 1 <= n, kept <= n and 1 <= into, got {rows}")
+    assert all(f["kept"] <= min(f["n"], f["into"]) for f in rows.values()), (
+        f"{source}: every class needs kept <= n and kept <= into, got {rows}")
     pairs: int = sum(f["into"] for f in rows.values())
     assert sum(f["n"] for f in rows.values()) == pairs, f"{source}: pairs from ({rows}) != pairs into: re-mine"
-    return {c: (f["kept"] / f["n"] - f["into"] / pairs) / (1 - f["into"] / pairs) for c, f in rows.items()}
+    # No conditional observations, or no alternative class, gives no measurable persistence term.
+    return {c: (f["kept"] / f["n"] - f["into"] / pairs) / (1 - f["into"] / pairs)
+            if f["n"] and f["into"] < pairs else 0.0 for c, f in rows.items()}
 
 
 def _per_row(*, raw: dict, source: str) -> tuple[tuple[int, ...], tuple[Share | None, ...]]:

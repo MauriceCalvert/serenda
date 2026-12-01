@@ -25,6 +25,7 @@ from fractions import Fraction
 from checker.piece_checker_parallels import find_pair_parallels
 from checker.piece_checker_repetition import _check_literal_repeats
 from common.domain import Note
+from common.ticks import time_ticks
 from theory.voice_line import voice_lines
 from weave.weave_gate import Band, gate_faults
 
@@ -33,15 +34,17 @@ _REACH_BARS: int = 2
 
 def clip_window(notes: list[Note], span: tuple[Fraction, Fraction], bar: Fraction) -> list[Note]:
     """*notes* (in their order) the clipped note's window (module docstring); *span* its onset and unclipped end."""
-    lo, hi = span[0] - _REACH_BARS * bar, span[1] + _REACH_BARS * bar
+    lo = time_ticks(span[0] - _REACH_BARS * bar)
+    hi = time_ticks(span[1] + _REACH_BARS * bar)
     streams: dict[int, list[int]] = {}
     for i, n in enumerate(notes):
         streams.setdefault(n.voice, []).append(i)
     keep: set[int] = set()
     for stream in streams.values():
-        ordered: list[int] = sorted(stream, key=lambda i: notes[i].onset)
+        ordered: list[int] = sorted(stream, key=lambda i: notes[i].onset.ticks)
         for j, i in enumerate(ordered):
-            if notes[i].onset < hi and notes[i].onset + notes[i].duration > lo:
+            note = notes[i]
+            if note.onset.ticks < hi and note.onset.ticks + note.duration.ticks > lo:
                 keep.update(ordered[max(0, j - 1):j + 2])
     strikes = {(notes[i].voice, notes[i].onset) for i in keep}
     return [note for note in notes if (note.voice, note.onset) in strikes]

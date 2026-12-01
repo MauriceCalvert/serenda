@@ -104,10 +104,10 @@ def _hand(*, raw: object, upper: bool, source: str) -> HandGrips:
                      class_kept=_kept(raw=fields["class_kept"], source=f"{source}.class_kept"))
 
 
-def _kept(*, raw: object, source: str) -> Share:
+def _kept(*, raw: object, source: str, min_trials: int = 1) -> Share:
     fields: dict = exact_keys(raw=raw, keys=frozenset({"n", "kept"}), source=source)
     n, kept = count(raw=fields["n"], source=f"{source}.n"), count(raw=fields["kept"], source=f"{source}.kept")
-    assert 1 <= n and kept <= n, f"{source}: needs 1 <= n and kept <= n, got {n} and {kept}"
+    assert min_trials <= n and kept <= n, f"{source}: needs {min_trials} <= n and kept <= n, got {n} and {kept}"
     return Share(n=n, hits=kept)
 
 
@@ -144,7 +144,7 @@ def parse_grip_plan(*, raw: object, metre: tuple[int, int], source: str) -> Metr
     return MetreGrips(
         grid=grid, shortest=shortest, upper=_hand(raw=up, upper=True, source=f"{src}.upper"),
         lower=_hand(raw=low, upper=False, source=f"{src}.lower"),
-        restate=_kept(raw=up["restate"], source=f"{src}.upper.restate"),
+        restate=_kept(raw=up["restate"], source=f"{src}.upper.restate", min_trials=0),
         interval_by_role=_counts(raw=up["interval_by_role"], rows=ROLES, cols=UPPER_INTERVALS,
                                  source=f"{src}.upper.interval_by_role"),
         shape_by_band=_counts(raw={b: band_raw[b] for b in BANDS}, rows=BANDS, cols=LOWER_SHAPES,

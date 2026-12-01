@@ -416,3 +416,215 @@ metres:
       - [8, 0]
       - [19, 2]
       - [18, 2]
+  2/2:
+    movements: 4
+    eligible: {grid: 1/8, shortest: 1/8}
+    upper:
+      rows:
+      - [31, 7, 4, 24, 3, 1, 1, 0]
+      - [33, 19, 16, 14, 4, 1, 1, 2]
+      rows_excluded: {near_chordless: 2, unobserved_stay: 0, no_built_class: 0}
+      subsets:
+        '0': {'0': 1}
+        0,1/8,1/4,3/8: {}
+        0,1/8,1/4,3/8,1/2: {}
+        0,1/8,1/4,3/8,1/2,5/8,3/4,7/8: {}
+        0,1/8,1/4,3/8,1/2,3/4: {}
+        0,1/8,1/4,1/2,3/4: {}
+        0,1/8,1/4,3/4: {'3': 1}
+        0,1/8,3/8,1/2,5/8,3/4,7/8: {}
+        0,1/8,5/8,3/4,7/8: {}
+        0,1/4: {'0,1': 2, '1': 1}
+        0,1/4,3/8,1/2: {}
+        0,1/4,3/8,1/2,5/8,3/4,7/8: {'0': 4}
+        0,1/4,3/8,1/2,3/4: {}
+        0,1/4,3/8,1/2,3/4,7/8: {}
+        0,1/4,1/2: {'0,1,2': 2, '2': 1}
+        0,1/4,1/2,3/4: {'0,1,2,3': 5, '2': 1}
+        0,1/4,1/2,3/4,7/8: {}
+        0,1/4,5/8,3/4,7/8: {}
+        0,1/4,3/4: {'1': 1, '2': 1}
+        0,1/4,3/4,7/8: {'0': 1}
+        0,3/8,1/2,5/8,3/4,7/8: {}
+        0,3/8,1/2,3/4: {}
+        0,3/8,1/2,7/8: {}
+        0,1/2: {'0,1': 1}
+        0,1/2,5/8,3/4: {'0': 3}
+        0,1/2,3/4: {}
+        0,1/2,7/8: {}
+        0,3/4: {'0,1': 1}
+        0,3/4,7/8: {}
+        1/8,1/4,3/8,1/2: {}
+        1/8,1/4,3/8,1/2,5/8,3/4,7/8: {}
+        1/4: {'0': 1}
+        1/4,3/8,1/2,5/8,3/4,7/8: {}
+        1/4,3/8,1/2,3/4: {}
+        1/4,3/8,1/2,3/4,7/8: {}
+        1/4,1/2,3/4: {'0,1,2': 3}
+        1/4,3/4: {}
+        1/2,5/8,3/4,7/8: {}
+        1/2,3/4: {}
+        5/8: {}
+        3/4: {'0': 2}
+        3/4,7/8: {}
+      restate: {n: 0, kept: 0}
+      class_kept: {n: 61, kept: 51}
+      interval_by_role:
+        root: {third: 0, sixth: 8, octave: 15, fifth: 1}
+        third: {third: 17, sixth: 4, octave: 8, fifth: 0}
+        fifth: {third: 9, sixth: 0, octave: 6, fifth: 0}
+        seventh: {third: 0, sixth: 0, octave: 0, fifth: 0}
+        other: {third: 11, sixth: 0, octave: 10, fifth: 0}
+    lower:
+      rows:
+      - [111, 64, 51, 47, 13]
+      - [132, 58, 50, 74, 8]
+      rows_excluded: {near_chordless: 2, unobserved_stay: 0}
+      subsets:
+        '0': {'0': 21}
+        0,1/8,1/4,3/8,1/2,5/8,3/4,7/8: {}
+        0,1/8,1/4,3/8,1/2,3/4: {'5': 12}
+        0,1/4: {}
+        0,1/4,3/8,1/2,3/4: {}
+        0,1/4,1/2: {}
+        0,1/4,1/2,3/4: {'0': 4, '0,1': 3, '0,1,2,3': 32, '0,2': 4, '1,2': 1, '1,2,3': 3, '2': 2}
+        0,1/4,3/4: {'2': 1}
+        0,1/2: {'0': 1, '0,1': 6, '1': 3}
+        0,1/2,5/8,3/4,7/8: {}
+        0,1/2,3/4: {}
+        0,1/2,3/4,7/8: {'0': 1}
+        0,3/4: {'0': 9, '0,1': 12, '1': 4}
+        0,3/4,7/8: {'0': 2}
+        1/8,1/4,3/8,1/2,5/8,3/4,7/8: {}
+        1/4,3/8,1/2,3/4: {}
+        1/4,1/2,3/4: {'0': 3, '0,1,2': 2}
+        1/2: {}
+        1/2,3/4: {}
+        3/4: {}
+      class_kept: {n: 206, kept: 163}
+      shape_by_band:
+        edges: [48, 55, 60]
+        <48: {octave: 69, third: 0, fifth: 1, sixth: 1, triad_53: 0, triad_63: 0, triad_64: 0}
+        48-54: {octave: 20, third: 3, fifth: 3, sixth: 12, triad_53: 0, triad_63: 3, triad_64: 1}
+        55-59: {octave: 1, third: 20, fifth: 6, sixth: 4, triad_53: 10, triad_63: 5, triad_64: 8}
+        '>=60': {octave: 0, third: 56, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+      shape_by_role_band:
+        root:
+          <48: {octave: 62, third: 0, fifth: 1, sixth: 1, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 10, third: 0, fifth: 3, sixth: 2, triad_53: 0, triad_63: 0, triad_64: 1}
+          55-59: {octave: 1, third: 8, fifth: 6, sixth: 0, triad_53: 10, triad_63: 0, triad_64: 0}
+          '>=60': {octave: 0, third: 27, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        third:
+          <48: {octave: 6, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 8, third: 3, fifth: 0, sixth: 10, triad_53: 0, triad_63: 3, triad_64: 0}
+          55-59: {octave: 0, third: 10, fifth: 0, sixth: 4, triad_53: 0, triad_63: 5, triad_64: 0}
+          '>=60': {octave: 0, third: 29, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        fifth:
+          <48: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          55-59: {octave: 0, third: 2, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 8}
+          '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        seventh:
+          <48: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          55-59: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        other:
+          <48: {octave: 1, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 2, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          55-59: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+      class_keep:
+        octave: {n: 60, kept: 58, into: 64}
+        third: {n: 65, kept: 57, into: 57}
+        fifth: {n: 5, kept: 2, into: 10}
+        sixth: {n: 13, kept: 9, into: 11}
+        triad: {n: 19, kept: 19, into: 20}
+      rows_longest: [17, 18]
+      rows_restrike:
+      - [30, 13]
+      - [29, 6]
+  6/8:
+    movements: 1
+    eligible: {grid: 1/8, shortest: 1/8}
+    upper:
+      rows:
+      - [21, 7, 5, 14, 2, 2, 0, 0]
+      rows_excluded: {near_chordless: 0, unobserved_stay: 0, no_built_class: 0}
+      subsets:
+        '0': {}
+        0,1/8,1/4,3/8,1/2,5/8: {'1,2,4,5': 1, '2,3,4,5': 1}
+        0,1/8,1/4,1/2,5/8: {}
+        0,1/4,3/8,1/2,5/8: {}
+        0,1/4,5/8: {}
+        0,3/8: {}
+        0,3/8,1/2,5/8: {}
+        0,1/2,5/8: {'0': 5}
+        0,5/8: {}
+        3/8,1/2,5/8: {}
+        5/8: {}
+      restate: {n: 2, kept: 2}
+      class_kept: {n: 13, kept: 13}
+      interval_by_role:
+        root: {third: 2, sixth: 0, octave: 0, fifth: 0}
+        third: {third: 7, sixth: 1, octave: 0, fifth: 0}
+        fifth: {third: 4, sixth: 0, octave: 0, fifth: 0}
+        seventh: {third: 3, sixth: 0, octave: 0, fifth: 0}
+        other: {third: 2, sixth: 0, octave: 0, fifth: 0}
+    lower:
+      rows:
+      - [25, 15, 14, 10, 2]
+      rows_excluded: {near_chordless: 0, unobserved_stay: 0}
+      subsets:
+        '0': {'0': 3}
+        0,1/8,1/4: {}
+        0,1/8,1/4,3/8: {}
+        0,1/4,3/8,5/8: {}
+        0,3/8: {'0,1': 9, '1': 2}
+        0,3/8,5/8: {'0,1': 1}
+        1/4,3/8: {}
+        3/8: {'0': 1}
+        3/8,5/8: {}
+        5/8: {}
+      class_kept: {n: 22, kept: 12}
+      shape_by_band:
+        edges: [48, 55, 60]
+        <48: {octave: 9, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        48-54: {octave: 0, third: 7, fifth: 3, sixth: 1, triad_53: 0, triad_63: 1, triad_64: 0}
+        55-59: {octave: 0, third: 4, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+      shape_by_role_band:
+        root:
+          <48: {octave: 9, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 0, third: 2, fifth: 3, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          55-59: {octave: 0, third: 3, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        third:
+          <48: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 0, third: 5, fifth: 0, sixth: 1, triad_53: 0, triad_63: 1, triad_64: 0}
+          55-59: {octave: 0, third: 1, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        fifth:
+          <48: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          55-59: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        seventh:
+          <48: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          55-59: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+        other:
+          <48: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          48-54: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          55-59: {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+          '>=60': {octave: 0, third: 0, fifth: 0, sixth: 0, triad_53: 0, triad_63: 0, triad_64: 0}
+      class_keep:
+        octave: {n: 7, kept: 6, into: 7}
+        third: {n: 10, kept: 6, into: 10}
+        fifth: {n: 3, kept: 0, into: 2}
+        sixth: {n: 0, kept: 0, into: 0}
+        triad: {n: 0, kept: 0, into: 1}
+      rows_longest: [11]
+      rows_restrike:
+      - [10, 2]

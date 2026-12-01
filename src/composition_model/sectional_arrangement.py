@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 from functools import lru_cache
+from itertools import groupby
+from operator import attrgetter
 
 from common.constants_formation import HOME_KINDS_DRAWN
 from common.domain import Note, Scoring
@@ -58,6 +60,15 @@ def _seat_line(*, notes: list[Note], voice: int, scoring: Scoring) -> list[Note]
     return out
 
 
+def _source_line(notes: list[Note], part: int, *, wind: bool, foundation: bool) -> list[Note]:
+    line = [note for note in notes if note.voice == part]
+    if not wind:
+        return line
+    onset, pitch = attrgetter("onset"), attrgetter("pitch")
+    edge = min if foundation else max
+    return [edge(chord, key=pitch) for _, chord in groupby(sorted(line, key=onset), key=onset)]
+
+
 def arrange_section(
     *, notes: list[Note], scoring: Scoring, reference: Scoring,
 ) -> tuple[Note, ...]:
@@ -70,5 +81,6 @@ def arrange_section(
         note
         for part, voice in roles.items()
         for note in _seat_line(
-            notes=[note for note in notes if note.voice == part], voice=voice, scoring=scoring)
+            notes=_source_line(notes, part, wind=scoring.assignments[voice].requires_rest,
+                               foundation=part == source.foundation), voice=voice, scoring=scoring)
     )

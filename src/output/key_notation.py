@@ -6,7 +6,7 @@ accidental state from the signature in force, and both backends print the
 same `fifths` count, so the mapping lives once (A007).
 """
 
-from common.constants import NOTE_LETTERS
+from common.constants import KEY_PC, NOTE_LETTERS
 
 # Circle-of-fifths position of each key root the engraved frame supports, per
 # mode: the fifteen signatures from seven flats to seven sharps. A minor key
@@ -39,6 +39,18 @@ def key_to_fifths(key: str) -> int:
         f"the engraved key frame supports {sorted(table)}; respell the key region"
     )
     return table[root]
+
+
+def engravable_key(key: str) -> str:
+    """Give a valid sounding key an available spelling when its own signature cannot be engraved."""
+    minor = mode_of(key) == "minor"
+    root = key[:-1] if minor else key
+    table = _MINOR_FIFTHS if minor else _MAJOR_FIFTHS
+    if root in table or root not in KEY_PC:
+        return key
+    pc = KEY_PC[root]
+    name = min((name for name in table if KEY_PC.get(name) == pc), key=lambda name: abs(table[name]))
+    return name + ("m" if minor else "")
 
 
 def key_signature_alters(key: str) -> dict[str, int]:

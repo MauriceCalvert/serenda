@@ -42,6 +42,7 @@ previous note -- the body median left the window at 62.
 """
 from collections.abc import Iterator
 from fractions import Fraction
+from functools import lru_cache
 from typing import Literal
 
 from common.constants import FULL_MIDI_RANGE
@@ -78,7 +79,8 @@ _SECOND: int = 2
 _PASSING_LONGEST: Fraction = Fraction(1, 16)
 
 
-def _scale_pitches(key: str, band: Band) -> list[int]:
+@lru_cache(maxsize=2048)
+def _scale_pitches(key: str, band: Band) -> tuple[int, ...]:
     """The scale tones of ``key`` inside ``band`` (ascending; none when the band is empty)."""
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
@@ -87,7 +89,7 @@ def _scale_pitches(key: str, band: Band) -> list[int]:
         midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
         if band[0] <= midi <= band[1]:
             out.append(midi)
-    return sorted(set(out))
+    return tuple(sorted(set(out)))
 
 
 def degree_of(key: str, midi: int) -> int:

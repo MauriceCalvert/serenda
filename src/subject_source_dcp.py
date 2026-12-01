@@ -175,7 +175,7 @@ class DcpSubjectSource:
             f"--invertible false) then promote it "
             f"(tools/dcp/dcp_promote_subjects.py) -- DCP is the sole subject source."
         )
-        manifest: dict = read_yaml(manifest_path, yaml.CSafeLoader)
+        manifest: dict = read_yaml(manifest_path, yaml.CSafeLoader, copy_result=False)
         if brief.subject_prizes_only:
             prizes: list[dict] = manifest.get("prizes") or []
             assert any(row.get("home_mode") == brief.mode for row in prizes), (
