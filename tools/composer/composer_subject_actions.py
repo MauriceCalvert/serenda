@@ -9,7 +9,7 @@ from composer_subject_import import register_subject, registered_subject, subjec
 from composer_subject_library import (SOURCE_DIRECTORY, adopt_library_frame, entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
 from composer_subject_lookup import lookup_subject
-from composer_subject_reference import catalogue_rows
+from composer_subject_reference import catalogue_rows, subject_name
 from composer_subject_xml import imported_row, musicxml
 from composition_model import get_model
 from tracer import NULL_TRACER
@@ -69,7 +69,8 @@ def _select_library_subject(data: dict, *, resolve: Callable[[dict], ResolvedBri
     data, adopted = adopt_library_frame(data, choice)
     resolved = resolve(with_library_subject_length(data))
     _library_pin(choice, resolved)
-    return {"subject_choice": choice, "filename": choice["stem"], "home_key": resolved.home_key, **adopted}
+    return {"subject_choice": choice, "filename": subject_name(choice["frame"], choice["stem"]),
+            "home_key": resolved.home_key, **adopted}
 
 
 def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], ResolvedBrief]) -> dict:
@@ -83,7 +84,8 @@ def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], Reso
         return {"rows": [{"stem": stem, "category": category}
                          for stem, (category, _) in entries(item).items()]}
     if action == "detail":
-        return subject_detail(*find_subject(data.get("frame"), data.get("stem")))
+        detail = subject_detail(*find_subject(data.get("frame"), data.get("stem")))
+        return {**detail, "name": subject_name(data["frame"], data["stem"])}
     if action == "import_detail":
         frame, row = imported_row(data.get("import_token"), uploads)
         return subject_detail(frame, "Custom MIDI", row)

@@ -1,6 +1,7 @@
 """Find an explicitly named library subject inside the Brief's frame family."""
 
 from composer_subject_library import entries, flat_entries, library_frames, manifest
+from composer_subject_reference import subject_name
 
 
 def lookup_subject(name: object, *, frame: str) -> dict[str, str]:
@@ -14,7 +15,7 @@ def lookup_subject(name: object, *, frame: str) -> dict[str, str]:
         for candidate in library_frames()
         if candidate.split("_", 2)[::2] == [metre, signature]
         for stem in entries(manifest(candidate))
-        if stem.casefold() == wanted
+        if wanted in (stem.casefold(), subject_name(candidate, stem).casefold())
     ]
     exact_frame = [choice for choice in matches if choice["frame"] == frame]
     choices = exact_frame or matches

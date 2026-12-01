@@ -73,7 +73,7 @@ const subjectBrowser = (() => {
     if (button?.isConnected) button.setAttribute("aria-pressed", "true");
     current = {detail, identifier};
     if (!button?.isConnected && rows.length) tableRows();
-    get("[data-name]").textContent = identifier.filename || detail.stem;
+    get("[data-name]").textContent = identifier.filename || detail.name || detail.stem;
     const frame = detail.frame;
     get("[data-frame]").textContent = [
       frame.metre.join("/"), frame.bars + (frame.bars === 1 ? " bar" : " bars"),
@@ -214,16 +214,19 @@ const subjectBrowser = (() => {
       cell.append(menu);
       menus.append(cell);
     });
-    const sortValue = row => sortColumn === -1 ? row.stem : row.values[sortColumn];
+    // A row's name is what it is called; its stem is the key a pin and a detail request use. Rows of the flat
+    // catalogue are already readable, so they carry no separate name.
+    const nameOf = row => row.name || row.stem;
+    const sortValue = row => sortColumn === -1 ? nameOf(row) : row.values[sortColumn];
     const visible = rows.filter(row => matches(row)).sort((a, b) =>
-      sortDirection * compare(sortValue(a), sortValue(b)) || natural(a.stem, b.stem));
+      sortDirection * compare(sortValue(a), sortValue(b)) || natural(nameOf(a), nameOf(b)));
     const body = layout.createTBody();
-    for (const {frame, stem, values} of visible) {
+    for (const {frame, stem, name = stem, values} of visible) {
       const row = body.insertRow();
       row.tabIndex = 0;
       row.setAttribute("aria-pressed", String(current?.identifier.subject_choice?.stem === stem));
-      row.setAttribute("aria-label", "Preview " + stem);
-      help(row, "Open " + stem + " for " + frame.replaceAll("_", " ") + " to see its notes and certified devices. Enter or Space also opens the row. Double-click plays it.");
+      row.setAttribute("aria-label", "Preview " + name);
+      help(row, "Open " + name + " for " + frame.replaceAll("_", " ") + " to see its notes and certified devices. Enter or Space also opens the row. Double-click plays it.");
       row.onclick = () => loadDetail(frame, stem, row);
       // Double-click opens the row and plays it: the two clicks have already opened it, so wait for the detail.
       row.ondblclick = async () => {
@@ -233,7 +236,7 @@ const subjectBrowser = (() => {
       row.onkeydown = event => {
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); row.click(); }
       };
-      row.append(node("td", stem));
+      row.append(node("td", name));
       for (const value of values) row.append(node("td", value));
     }
     get("[data-library-count]").textContent = visible.length + " of " + rows.filter(inMetre).length + " subjects";

@@ -34,25 +34,36 @@ def digit(value: int, *, what: str) -> str:
     return _DIGITS[value]
 
 
-def audition_prefix(*, mode: str, subject_notes: int, cs_notes: int, cs2_notes: int, strettos: int,
-                    invertible: int, devices: int) -> str:
-    """The fixed fields of an audition's name, everything before the sequence."""
+def counts_prefix(*, mode: str, subject_notes: int, cs_notes: int, cs2_notes: int, strettos: int,
+                  invertible: int) -> str:
+    """The six fields of an audition's name that a row's own material fixes: everything but the device count."""
     assert mode in _MODES, f"mode {mode!r} is neither major nor minor"
     fields = (_MODES[mode], digit(subject_notes, what="the subject's note count"),
               digit(cs_notes, what="the countersubject's note count"),
               digit(cs2_notes, what="the second countersubject's note count"),
-              digit(strettos, what="the stretto count"), digit(invertible, what="the invertible-distance count"),
-              digit(devices, what="the device count"))
+              digit(strettos, what="the stretto count"), digit(invertible, what="the invertible-distance count"))
     return "".join(fields)
+
+
+def audition_prefix(*, mode: str, subject_notes: int, cs_notes: int, cs2_notes: int, strettos: int,
+                    invertible: int, devices: int) -> str:
+    """The fixed fields of an audition's name, everything before the sequence."""
+    return counts_prefix(mode=mode, subject_notes=subject_notes, cs_notes=cs_notes, cs2_notes=cs2_notes,
+                         strettos=strettos, invertible=invertible) + digit(devices, what="the device count")
+
+
+def row_counts_prefix(row: dict) -> str:
+    """The six material fields of the name a combination row earns, for a row whose device count is not certified."""
+    return counts_prefix(
+        mode=row["home_mode"], subject_notes=len(row["subject_degrees"]),
+        cs_notes=len(row.get("cs_degrees") or ()), cs2_notes=len(row.get("cs2_degrees") or ()),
+        strettos=len(row.get("stretto_offsets") or ()) + len(row.get("inversion_stretto_offsets") or ()),
+        invertible=len(row.get("invertible_at") or ()))
 
 
 def row_prefix(row: dict, *, devices: int) -> str:
     """The prefix of the audition a combination row earns, *devices* the clean devices it certified."""
-    return audition_prefix(
-        mode=row["home_mode"], subject_notes=len(row["subject_degrees"]),
-        cs_notes=len(row.get("cs_degrees") or ()), cs2_notes=len(row.get("cs2_degrees") or ()),
-        strettos=len(row.get("stretto_offsets") or ()) + len(row.get("inversion_stretto_offsets") or ()),
-        invertible=len(row.get("invertible_at") or ()), devices=devices)
+    return row_counts_prefix(row) + digit(devices, what="the device count")
 
 
 def device_tail(device: str | None) -> str:

@@ -59,3 +59,57 @@ def check_the_preview_tells_the_tab_to_send_the_brief_for_a_three_line_invention
 def check_the_preview_keeps_a_two_line_invention_on_the_flat_catalogue() -> None:
     controls = _controls("harpsichord")
     assert controls["subject_frame_rows"] is False and controls["voice_count"] == 2
+
+
+import composer_subject_lookup as lookup
+import pytest
+
+_CANDIDATE_FRAME = "4-4_1bar_bar_3v"
+
+
+def _candidate(stem: str, *, mode: str = "major", notes: int = 8, cs: int = 7, cs2: int = 6, strettos: int = 2) -> dict:
+    degrees = list(range(notes))
+    return {"stem": stem, "home_mode": mode, "subject_degrees": degrees, "cs_degrees": degrees[:cs],
+            "cs2_degrees": degrees[:cs2], "stretto_offsets": [0] * strettos, "inversion_stretto_offsets": [],
+            "invertible_at": [8, 10, 12], "subject_pitch_levels": degrees}
+
+
+def _library(monkeypatch, rows: list[dict]) -> None:
+    monkeypatch.setattr(reference, "manifest", lambda frame: {"subjects": rows})
+    monkeypatch.setattr(reference, "library_frames", lambda: {_CANDIDATE_FRAME: None})
+    monkeypatch.setattr(lookup, "manifest", lambda frame: {"subjects": rows})
+    monkeypatch.setattr(lookup, "library_frames", lambda: {_CANDIDATE_FRAME: None})
+    monkeypatch.setattr(lookup, "flat_entries", lambda: [])
+    reference._frame_names.cache_clear()
+
+
+def check_raw_candidate_stems_get_a_readable_audition_style_name(monkeypatch) -> None:
+    _library(monkeypatch, [_candidate("candidate_C_d1_bbbb_2222"), _candidate("candidate_C_d1_aaaa_1111")])
+    names = [reference.subject_name(_CANDIDATE_FRAME, s) for s in ("candidate_C_d1_aaaa_1111", "candidate_C_d1_bbbb_2222")]
+    assert names == ["C876231", "C876232"], "mode, subject/CS/CS2 notes, strettos, invertible distances, then a sequence by stem"
+    reference._frame_names.cache_clear()
+
+
+def check_a_readable_stem_or_an_unknown_frame_is_left_alone(monkeypatch) -> None:
+    _library(monkeypatch, [_candidate("candidate_C_d1_aaaa_1111")])
+    assert reference.subject_name(_CANDIDATE_FRAME, "C58L1A2") == "C58L1A2"
+    assert reference.subject_name("12-8_1bar_bar_2v", "candidate_C_d1_aaaa_1111") == "candidate_C_d1_aaaa_1111"
+    reference._frame_names.cache_clear()
+
+
+def check_every_name_in_a_frame_is_unique_and_the_pin_key_is_kept(monkeypatch) -> None:
+    rows = [_candidate(f"candidate_C_d1_{n:04d}_{m:04d}", notes=8 + n % 2) for n in range(6) for m in range(3)]
+    _library(monkeypatch, rows)
+    catalogue = [reference._catalogue_row(_CANDIDATE_FRAME, row, "-") for row in rows]
+    assert len({row["name"] for row in catalogue}) == len(rows)
+    assert [row["stem"] for row in catalogue] == [row["stem"] for row in rows], "the stem stays the key a pin uses"
+    reference._frame_names.cache_clear()
+
+
+def check_a_typed_display_name_finds_its_subject(monkeypatch) -> None:
+    _library(monkeypatch, [_candidate("candidate_C_d1_aaaa_1111"), _candidate("candidate_C_d1_bbbb_2222")])
+    assert lookup.lookup_subject("c876232", frame=_CANDIDATE_FRAME) == {"frame": _CANDIDATE_FRAME, "stem": "candidate_C_d1_bbbb_2222"}
+    assert lookup.lookup_subject("candidate_C_d1_aaaa_1111", frame=_CANDIDATE_FRAME)["stem"] == "candidate_C_d1_aaaa_1111"
+    with pytest.raises(AssertionError):
+        lookup.lookup_subject("C000000", frame=_CANDIDATE_FRAME)
+    reference._frame_names.cache_clear()
