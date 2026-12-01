@@ -1,37 +1,33 @@
 # Sérenda <img src="docs/assets/logo-readme.png" alt="Sérenda" width="120" height="120">
-Sérenda composes Baroque music. In Composer, choose a genre and a consort, then click **Compose** and **Play**.
+Sérenda composes Baroque music. Pick a genre and a consort, click **Compose**, then **Play**.
 
-[▶ Listen to an example, Toccata in D minor (organ)](publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.mp4?raw=true)
+[▶ Listen to a toccata in D minor (organ)](publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.mp4?raw=true)
 
-[Try it on Windows](#try-it)
+Want to try it? [Start here](#try-it).
 
 ## What it is
 
 Baroque music follows strict conventions. Sérenda uses some 600 musical rules and preferences, drawing on historical treatises by Johann Joseph Fux, Jean-Philippe Rameau, Johann Mattheson, C. P. E. Bach and Heinrich Christoph Koch, as well as modern scholarship by Joel Lester, Job IJzerman and Robert O. Gjerdingen.
 
-The engine writes for one to four voices, in major or minor. The available time signatures depend on the form, consort, mode and eligible subjects. In Composer, playback tempo is set in beats per minute.
+Sérenda writes for up to four voices. Pick a key, set the tempo, or change the seed for a different piece in the same style.
 
-The library holds thousands of precomputed subjects. Depending on the subject, its certified devices can include invertible counterpoint at the octave, tenth or twelfth, direct stretto, or mirror stretto. Sérenda can also use augmentation, diminution and melodic inversion.
+A library of thousands of subjects and their countersubjects gives Sérenda plenty to play with. Voices can swap places, overlap in stretto, or take up the same tune faster, slower or upside down.
 
-Genres include canon, capriccio, fugue, invention and passacaglia. Genre presets live in YAML and use forms and idioms shared by the engine.
-
-The consorts, also readily extendable, cover most of the period ensembles.
+There are canons, capriccios, fugues, inventions, passacaglias and more. The consorts range from a solo instrument to period ensembles.
 
 ## Try it
 
-Open PowerShell in the extracted or cloned Sérenda folder and run the setup command.
+Download and unzip Sérenda, or clone it. Open PowerShell in that folder and run the command below.
 
 ```powershell
 .\setup.cmd
 ```
 
-Setup creates the Python environment, installs missing tools and opens Composer in the default browser. It uses WinGet for LilyPond and REAPER and the Plogue installer for sforzando. Run `.\setup.cmd --check` to report which prerequisites are ready. See the [Windows setup guide](tools/setup/windows_setup.md) for details.
+Setup installs what Composer needs and opens it in your browser. If REAPER opens along the way, click **Yes**, choose your audio output, click **OK**, then close REAPER so setup can finish. For more detail, see the [Windows setup guide](tools/setup/windows_setup.md).
 
-If setup opens REAPER, click **Yes** to choose an audio device, select the output for the speakers or headphones, then click **OK**. Close the main REAPER window. Setup resumes and opens Composer.
+In Composer, click **Compose**, then **Play**. The first play can take a little longer while it gets the samples ready.
 
-Choose a genre and a consort, click **Compose**, then click **Play** when composition finishes. Allow extra time on the first play while Composer prepares the instrument samples.
-
-After setup, the command-line composer is available from the same folder.
+If you prefer the command line, try these from the same folder after setup.
 
 ```powershell
 .venv\Scripts\python.exe tools\compose.py --help
@@ -43,24 +39,19 @@ After setup, the command-line composer is available from the same folder.
 
 ![Sérenda Composer playing a D-minor toccata in the piano roll](docs/assets/composer_screenshot.jpg)
 
-The **Help** tab opens by default. Hover over a control to see its description.
+The **Help** tab opens when you first launch Composer. Hover over a control to see what it does.
 
 ## Output
 
-**Compose** writes MIDI, MusicXML and composition records to a numbered folder such as `output\composer\toccata_001`. With **Score** enabled, it also writes a PDF engraved by LilyPond. Enable **Render** to save a FLAC file in the run folder.
+Look in `output\composer\` for your piece, its MIDI and MusicXML. Tick **Score** for a PDF or **Render** for a FLAC. **Publish** puts a score, audio and score video together under `publish\`.
 
-**Publish** saves a bundle under `publish\` with the score PDF, FLAC master, MP3 copy and synchronised MP4 score video. Publishing requires a checker-clean run composed with **Humanise** enabled.
-
-The `.brief` records the composition settings, the `.trace` records the process bar by bar, and the `.note` lists the notes in CSV format.
+Curious how a piece came together? The **Brief** shows the settings, the **Trace** follows the piece bar by bar, and the **Note** file lists every note in CSV format.
 
 ## How it works
 
-1. **Planning.** The brief supplies the genre, which selects a form and an idiom. The planner lays out the key journey, entries, episodes and cadences. The engine is moving towards [*plan, then execute*](docs/Tier3_Design/plan_execute.md), where a plausibility check clears the plan for an executor that works left to right.
-2. **Realisation.** The plan produces the written notes deterministically. Optional humanisation shapes timing and dynamics in playback.
-3. **Checking.** The checker reports errors and warnings. Generators can use warning costs to rank playable choices.
-4. **Tracing.** The trace records the plan, realisation and checker findings bar by bar.
+The idea is simple. Plan the piece, write the notes, then check the result. The genre gives Sérenda a form and an idiom. The planner lays out where the music goes, where the voices enter and where the cadences fall. The trace lets you follow those decisions as the piece unfolds.
 
-In imitative forms, subjects and countersubjects provide material for entries and episodes. The library [certifies each eligible metre separately](docs/Tier3_Design/subject_search_meterless.md). Rules and choices live in YAML under [`data/`](data/), and Python implements the operations that apply them.
+The musical rules and choices live in YAML under [`data/`](data/). For the details, see [*plan, then execute*](docs/Tier3_Design/plan_execute.md) and [how subjects are certified for each metre](docs/Tier3_Design/subject_search_meterless.md).
 
 ## The repository
 
