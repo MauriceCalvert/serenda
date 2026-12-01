@@ -20,7 +20,7 @@ def _free(phrases: Phrases, test: Callable[[int, PlannedPhrase], bool]) -> list[
 
 
 def _bass_call(rules: ExchangeRules, dep: Departure, phrases: Phrases, home: str, rng: Random) -> Phrases | None:
-    spots = _free(phrases, lambda i, p: i > 0 and p.kind.name in rules.calls)
+    spots = _free(phrases, lambda i, p: 0 < i < len(phrases) - 1 and p.kind.name in rules.calls)
     if not spots:
         return None
     i = rng.choice(spots)
@@ -32,7 +32,7 @@ def _bass_call(rules: ExchangeRules, dep: Departure, phrases: Phrases, home: str
 def _echo(rules: ExchangeRules, dep: Departure, phrases: Phrases, home: str, rng: Random) -> Phrases | None:
     kind = rules.kinds[str(dep.params["kind"])]
     tail = len(kind.rows)
-    spots = _free(phrases, lambda i, p: p.kind.name in dep.params["after"] and all(p.cells[-tail:])
+    spots = _free(phrases, lambda i, p: i < len(phrases) - 1 and p.kind.name in dep.params["after"] and all(p.cells[-tail:])
                   and rules.cells[p.cells[-tail]].steps[0] is not None)
     if not spots:
         return None
@@ -84,7 +84,7 @@ def _syncopation(rules: ExchangeRules, dep: Departure, phrases: Phrases, home: s
 
 
 def _extension(rules: ExchangeRules, dep: Departure, phrases: Phrases, home: str, rng: Random) -> Phrases | None:
-    spots = _free(phrases, lambda i, p: p.kind.name == dep.params["from"])
+    spots = _free(phrases, lambda i, p: i < len(phrases) - 1 and p.kind.name == dep.params["from"])
     if not spots:
         return None
     i = rng.choice(spots)

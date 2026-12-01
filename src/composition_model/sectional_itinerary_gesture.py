@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants import SCORE_GRID
 from common.domain import HarmonicSlot
 from common.domain_chordal import Line
 from common.domain_model_parts import PITCH_CLASSES
@@ -60,15 +61,22 @@ def ladder_for(slot: HarmonicSlot, *, minimum: int, maximum: int, target: int, s
 
 def realise_gesture(*, slot: HarmonicSlot, gesture: Gesture, ladder: dict[int, int], inversion: bool) -> Line:
     length = slot.end - slot.start
-    unit = length / sum(map(abs, gesture.weights))
+    ticks = length / SCORE_GRID
+    total_weight = sum(map(abs, gesture.weights))
+    assert ticks.denominator == 1 and ticks >= total_weight, (
+        f"{slot.local_key} {slot.numeral}: gesture {gesture.weights} cannot fit the grid in {length}")
+    unit = ticks / total_weight
+    weight_used = 0
     clock = slot.start
     contour = iter(addressed_rungs(gesture, inversion=inversion))
     line: list[tuple[Fraction, Fraction, int]] = []
     for weight in gesture.weights:
-        span = abs(weight) * unit
+        weight_used += abs(weight)
+        end = slot.start + round(weight_used * unit) * SCORE_GRID
+        span = end - clock
         if weight > 0:
             line.append((clock, span, ladder[next(contour)]))
-        clock += span
+        clock = end
     return tuple(line)
 
 

@@ -5,7 +5,6 @@ from functools import lru_cache
 
 from common.constants_formation import HOME_KINDS_DRAWN
 from common.domain import Note, Scoring
-from common.range_guard import assert_in_range
 from common.section_parts import section_parts
 from common.yaml_cache import read_yaml
 from driver_scoring import GENRES_DIR, scoring_from_formation
@@ -67,10 +66,6 @@ def arrange_section(
     target = section_parts(scoring=scoring)
     roles = {source.lead: target.lead, source.foundation: target.foundation}
     roles.update(zip(source.inner, target.inner))
-    if len(roles) == len(reference.assignments):
-        exact = [replace(note, voice=roles[note.voice]) for note in notes]
-        assert_in_range(notes=exact, scoring=scoring, where="the unchanged four-part Fantasia")
-        return tuple(exact)
     return tuple(
         note
         for part, voice in roles.items()

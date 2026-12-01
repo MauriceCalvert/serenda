@@ -26,10 +26,8 @@ from checker.piece_checker_parallels import find_pair_parallels
 from checker.piece_checker_repetition import _check_literal_repeats
 from common.domain import Note
 from theory.voice_line import voice_lines
-from weave.weave_gate import Band, fault_keys
+from weave.weave_gate import Band, gate_faults
 
-_PARALLEL: str = "parallel_perfect"
-_REPEAT: str = "literal_repeat"
 _REACH_BARS: int = 2
 
 
@@ -56,8 +54,8 @@ def clip_faults(*, notes: list[Note], voice: int, span: tuple[Fraction, Fraction
     own: list[Note] = [n for n in notes if n.voice == voice]
     assert own, f"the rest pass clips a note of voice {voice}, which sounds nothing"
     window: list[Note] = clip_window(notes, span, Fraction(metre[0], metre[1]))
-    out: set[tuple] = {k for k in fault_keys(notes=window, metre=metre, compass=compass)
-                       if k[0] not in (_PARALLEL, _REPEAT)}
+    out = {(f.kind, f.onset, tuple(f.voices)) for f in gate_faults(
+        notes=window, metre=metre, compass=compass, check_parallels=False, check_repeats=False)}
     for other in sorted({n.voice for n in notes} - {voice}):
         va, vb = min(voice, other), max(voice, other)
         found = find_pair_parallels([n for n in notes if n.voice == va], [n for n in notes if n.voice == vb], va, vb)

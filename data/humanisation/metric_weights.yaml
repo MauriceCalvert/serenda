@@ -47,6 +47,19 @@
   subdivisions:
     0.0625: 0.15
 
+# The 6/8 compound-duple hierarchy at the dotted-minim beat.
+"6/4":
+  bar_duration: 1.5
+  beats:
+    0.0: 1.0
+    0.25: 0.3
+    0.5: 0.3
+    0.75: 0.7
+    1.0: 0.3
+    1.25: 0.3
+  subdivisions:
+    0.125: 0.15
+
 "3/8":
   bar_duration: 0.375
   beats:

@@ -27,10 +27,12 @@ taken on the best-ranked carrier whose release it admits, read against the strea
 breaths already taken; where none is admitted the run waits for its next carrier, exactly as a run with no carrier
 does (R9). This module stays free of the checker: the predicate is the caller's.
 """
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import SCORE_GRID
 from common.domain import Note, Scoring
 
 # Whether releasing a note early is admissible: (the whole stream as it stands, the note, its released copy).
@@ -103,6 +105,8 @@ def _breathe_voice(
     gesture carries its own phrasing. `admits` vets a release on (this voice's line as it stands, the note, its
     release); the best-ranked admitted carrier breathes."""
     result: list[Note] = []
+    counts = Counter(n.onset for n in vnotes)
+    single_attacks = {onset for onset, count in counts.items() if count == 1}
     start: int = 0                         # index in `result` where the current gapless run begins
     prev_end: Fraction | None = None
     for k, note in enumerate(vnotes):
@@ -112,7 +116,7 @@ def _breathe_voice(
         # Adding this note would overrun the breath: open it on the run's latest note able to carry it
         # (`_breath_at`) and restart the run after it. Guarded on a non-empty run so a single note longer
         # than a breath (its own run) is not touched -- it cannot be shortened without moving an onset.
-        ranked: list[int] = _breath_at(result, start, exempt_spans) if (
+        ranked: list[int] = _breath_at(result, start, exempt_spans, single_attacks) if (
             carry > 0 and carry + note.duration > breath_unit) else []
         line: list[Note] = result + list(vnotes[k:])
         at: int | None = next((i for i in ranked if admits is None
@@ -126,14 +130,15 @@ def _breathe_voice(
 
 
 def _breath_at(result: list[Note], start: int,
-               exempt_spans: tuple[tuple[Fraction, Fraction], ...]) -> list[int]:
+               exempt_spans: tuple[tuple[Fraction, Fraction], ...],
+               single_attacks: set[Fraction]) -> list[int]:
     """The notes of the run `result[start:]` a breath may be taken from, best first: its LONGEST notes of
     `_BREATH_CARRIER` or longer, the latest among equals -- a player breathes after the held note, never by clipping a
     quaver in a figure when a longer note lay just before (Bob, 2026-10-02) and never by halving a sixteenth. Empty when
     the run has no such note outside an exempt span (a retrieved cadence keeps its own phrasing): the run is not
     breathed, never a note deleted (his R9, 2026-10-06), and the next carrier the run reaches takes the breath."""
     run = range(len(result) - 1, start - 1, -1)
-    free = [i for i in run if not _in_spans(result[i].onset, exempt_spans)]
+    free = [i for i in run if result[i].onset in single_attacks and not _in_spans(result[i].onset, exempt_spans)]
     carriers = [i for i in free if result[i].duration >= _BREATH_CARRIER]
     return sorted(carriers, key=lambda i: (result[i].duration, i), reverse=True)
 
@@ -143,5 +148,5 @@ def _release_early(note: Note) -> Note:
     its onset is untouched). Only a carrier (`_BREATH_CARRIER` or longer) is released; a run of shorter notes is
     not breathed (R9)."""
     assert note.duration >= _BREATH_CARRIER, f"a breath is never taken from a {note.duration} note (it halves it)"
-    breath: Fraction = min(_BREATH_REST, note.duration / 2)
+    breath: Fraction = min(_BREATH_REST, (note.duration // (2 * SCORE_GRID)) * SCORE_GRID)
     return replace(note, duration=note.duration - breath)

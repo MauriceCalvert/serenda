@@ -356,7 +356,7 @@ def _stamp_parallel_faults(
 
 def check_no_template_carries_internal_parallels() -> None:
     """Every live template, in EVERY metre it declares, with and without
-    a suspension, in major and minor, renders free of D013 parallels
+    a suspension where the template supports one, in major and minor, renders free of D013 parallels
     (finding #0022: the old trillata bass walked a fourth sixteenth under
     the soprano's tonic, making 1/4 -> 2/5 -- parallel fifths no octave
     choice can fix). Sweeps the 3/4 variants (the minuet's triple-time
@@ -369,8 +369,10 @@ def check_no_template_carries_internal_parallels() -> None:
         for metre_key, metre in _METRE_FOR_KEY.items():
             if metre_key not in metres:
                 continue
+            # A downbeat arrival has already left its approach behind.
+            suspensions = (None,) if name.startswith("arrivo_") else (None, "7-6")
             for key in ("C", "Am"):
-                for susp in (None, "7-6"):
+                for susp in suspensions:
                     faults = _stamp_parallel_faults(
                         templates_path=TEMPLATES, name=name,
                         local_key=key, suspension=susp, metre=metre,

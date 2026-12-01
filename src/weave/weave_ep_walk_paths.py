@@ -8,6 +8,7 @@ passing walk is the optimum of the lawful walks.
 """
 import heapq
 from collections.abc import Iterator
+from functools import lru_cache
 
 import numpy as np
 
@@ -23,6 +24,15 @@ def paths(fr: Frame, sets: Sets, layers: list[tuple[Layer, States]]) -> Iterator
     """Complete walks best-first (module docstring)."""
     if len(layers) < len(walking(fr)) or not len(layers[-1][1].content):
         return
+    @lru_cache(maxsize=512)
+    def predecessors(layer: int, state: int) -> tuple[tuple[int, Vec, Vec], ...]:
+        lay, st = layers[layer]
+        prev, pst = layers[layer - 1]
+        rows, totals, codes, ok = column(fr, sets, prev, pst, lay, np.array([st.content[state]]))
+        return tuple((int(rows[r]), tuple(totals[r, 0].tolist()),
+                      tuple((totals[r, 0] - pst.value[rows[r]]).tolist()))
+                     for r in np.nonzero(ok[:, 0] & (codes[:, 0] == st.code[state]))[0])
+
     heap: list = []
     tick: int = 0
     last: int = len(layers) - 1
@@ -36,10 +46,8 @@ def paths(fr: Frame, sets: Sets, layers: list[tuple[Layer, States]]) -> Iterator
         if j == 0:
             yield prio, list(chain)
             continue
-        prev, pst = layers[j - 1]
-        rows, totals, codes, ok = column(fr, sets, prev, pst, lay, np.array([st.content[s]]))
-        for r in np.nonzero(ok[:, 0] & (codes[:, 0] == st.code[s]))[0]:
-            inc = totals[r, 0] - pst.value[rows[r]]
-            heapq.heappush(heap, (tuple((totals[r, 0] + np.array(suffix)).tolist()), tick, j - 1, int(rows[r]),
-                                  tuple((inc + np.array(suffix)).tolist()), chain))
+        for previous, total, increment in predecessors(j, s):
+            prio = tuple(a + b for a, b in zip(total, suffix, strict=True))
+            value = tuple(a + b for a, b in zip(increment, suffix, strict=True))
+            heapq.heappush(heap, (prio, tick, j - 1, previous, value, chain))
             tick += 1

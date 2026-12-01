@@ -10,7 +10,10 @@ warnings.
 Deterministic and pure (A005/A008).
 """
 
+from collections.abc import Iterator
 from fractions import Fraction
+
+import numpy as np
 
 # The repeated cell must recur at least this many times to read as a loop
 # (two copies is a single restatement -- antecedent/consequent, an echo -- which
@@ -41,6 +44,7 @@ _MIN_CELL_BAR_FRACTION: Fraction = Fraction(3, 4)
 # Cap the loop period so cost is O(events * _MAX_PERIOD_EVENTS), not O(events^2),
 # and because a "rut" is a short/medium cell, not a piece-length reprise.
 _MAX_PERIOD_EVENTS: int = 256
+_BATCH_MIN_EVENTS: int = 128
 
 # HARD-fault thresholds (operator ruling 2026-07-11: the same set of notes played
 # IDENTICALLY 3+ times in a row is a hard fault, not merely a warning). A pedal is
@@ -86,10 +90,17 @@ def literal_runs(
     n: int = len(symbols)
     max_period: int = min(_MAX_PERIOD_EVENTS, n // _MIN_LOOP_COPIES)
     runs: list[tuple[int, int, int]] = []
+    ids: dict[tuple[int, Fraction], int] = {}
+    encoded = [ids.setdefault(symbol, len(ids)) for symbol in symbols]
+    if n >= _BATCH_MIN_EVENTS:
+        for start, end, period in _batch_runs(encoded, max_period):
+            if _cell_qualifies(symbols, start, period, bl, min_distinct, min_fraction):
+                runs.append((start, end, period))
+        return runs
     for period in range(_MIN_PERIOD_EVENTS, max_period + 1):
         run_start: int | None = None
         for i in range(period, n + 1):
-            match: bool = i < n and symbols[i] == symbols[i - period]
+            match: bool = i < n and encoded[i] == encoded[i - period]
             if match:
                 if run_start is None:
                     run_start = i - period
@@ -107,6 +118,17 @@ def literal_runs(
     return runs
 
 
+def _batch_runs(encoded: list[int], max_period: int) -> Iterator[tuple[int, int, int]]:
+    """The scalar scan's maximal runs, in period and onset order."""
+    ids = np.asarray(encoded)
+    for period in range(_MIN_PERIOD_EVENTS, max_period + 1):
+        mismatches = np.flatnonzero(ids[period:] != ids[:-period])
+        boundaries = np.concatenate(([-1], mismatches, [len(ids) - period]))
+        found = np.flatnonzero(np.diff(boundaries) - 1 >= (_MIN_LOOP_COPIES - 1) * period)
+        for at in found:
+            yield int(boundaries[at] + 1), int(boundaries[at + 1] + period), period
+
+
 def _cell_qualifies(
     symbols: list[tuple[int, Fraction]],
     start: int,
@@ -122,6 +144,8 @@ def _cell_qualifies(
     distinct: set[int] = {symbols[k][0] for k in range(start, start + period)}
     if len(distinct) < min_distinct:
         return False
+    if not min_fraction:
+        return True
     cell_duration: Fraction = sum(
         (symbols[k][1] for k in range(start, start + period)), Fraction(0)
     )

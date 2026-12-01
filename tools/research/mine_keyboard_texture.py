@@ -49,7 +49,9 @@ _GRIPS_HEADER: str = (
 _WTC_PRELUDES: tuple[int, int] = (846, 893)
 # The metres whose grip eligibility is measured, (grid, shortest value): 3/8 chords on the 8th grid, on 8th-or-longer
 # values (W1-07 a-b, W1-02 b).
-_GRIP_METRES: dict[tuple[int, int], tuple[Fraction, Fraction]] = {(3, 8): (Fraction(1, 8), Fraction(1, 8))}
+_GRIP_METRES: dict[tuple[int, int], tuple[Fraction, Fraction]] = {
+    metre: (Fraction(1, 8), Fraction(1, 8)) for metre in ((3, 8), (4, 4))
+}
 
 
 def _staff(conn: sqlite3.Connection, movement: int, upper: bool) -> int:

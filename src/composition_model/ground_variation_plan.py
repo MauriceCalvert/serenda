@@ -3,6 +3,7 @@
 from collections import defaultdict
 from dataclasses import replace
 from fractions import Fraction
+from itertools import accumulate, pairwise
 
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike, Line
@@ -30,7 +31,7 @@ def _figure(*, onset: Fraction, bar: Fraction, pitches: tuple[int, ...], rhythm:
 
 def _manuals(
     *, cycle: int, cycles: int, bar_index: int, event: tuple[Fraction, Fraction, int],
-    grid: HarmonicGrid, rhythm: tuple[int, ...], turn: bool, upper_high: int,
+    grid: HarmonicGrid, rhythm: tuple[int, ...], turn: bool, upper_high: int, divisions: int,
 ) -> tuple[Line, Line]:
     onset, bar, bass = event
     slot = slot_at(grid=grid, onset=onset)
@@ -60,8 +61,24 @@ def _manuals(
         return ((onset, bar, top),), _figure(onset=onset, bar=bar, pitches=pitches, rhythm=rhythm)
     peak = top_fifth if cycle == cycles - 2 and top_fifth <= upper_high else top_third
     contour = _phrase_contour(bar_index=bar_index, lower=inner_fifth, middle=top_root, peak=peak, turn=turn)
-    entry, length = (0, 3) if cycle <= _TWO_MANUALS else ((1, 2), (1, 1), (2, 1))[cycle % 3]  # lawcheck: L028 -- cycle index selects its support shape
-    return _figure(onset=onset, bar=bar, pitches=contour, rhythm=rhythm), ((onset + bar * entry / 3, bar * length / 3, inner_third),)
+    entry, length = _support_shape(cycle, divisions)
+    return _figure(onset=onset, bar=bar, pitches=contour, rhythm=rhythm), ((onset + bar * entry / divisions, bar * length / divisions, inner_third),)
+
+
+def _support_shape(cycle: int, divisions: int) -> tuple[int, int]:
+    shapes = ((1, divisions - 1), (1, 1), (divisions - 1, 1))
+    return (0, divisions) if cycle <= _TWO_MANUALS else shapes[cycle % 3]  # lawcheck: L028 -- cycle selects shape
+
+
+def _cycle_rhythm(index: int, count: int, ternary: bool, rng: RngSource) -> tuple[int, ...]:
+    menu = _BROAD if index <= _TWO_MANUALS else _QUICK if index >= count - 3 else _FLOWING
+    rhythm = rng.choice(menu)
+    if ternary:
+        return rhythm
+    total = sum(rhythm)
+    subdivided = 1 << (total - 1).bit_length()
+    cuts = (0, *(round(Fraction(acc * subdivided, total)) for acc in accumulate(rhythm)))
+    return tuple(end - start for start, end in pairwise(cuts))
 
 
 def _phrase_contour(*, bar_index: int, lower: int, middle: int, peak: int, turn: bool) -> tuple[int, ...]:
@@ -76,24 +93,22 @@ def variation_spans(
     scoring: Scoring, rng: RngSource,
 ) -> list[FigurationSpec]:
     spans: list[FigurationSpec] = []
-    opening = tuple((onset, duration * 2 / 3, pitch) for onset, duration, pitch in ground.motif)
+    ternary = all((duration / 3).denominator.bit_count() == 1 for _, duration, _ in ground.motif)
+    divisions = 3 if ternary else 4
+    opening = tuple((onset, duration * (divisions - 1) / divisions, pitch) for onset, duration, pitch in ground.motif)
     events = iter(opening + ground.events())
     upper_inst = scoring.assignments[parts.lead]
     inner_inst = scoring.assignments[parts.inner[0]]
-    upper_high = upper_inst.sounding_high
     for index, spec in enumerate(specs):
         lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
-        strikes: list[ChordalStrike] = []
-        menu = _BROAD if index <= _TWO_MANUALS else _QUICK if index >= len(specs) - 3 else _FLOWING
-        rhythm = rng.choice(menu)
+        rhythm = _cycle_rhythm(index, len(specs), ternary, rng)
         reverse = rng.choice((False, True))
         for bar_index in range(spec.bars):
             event = next(events)
             lines[parts.foundation].append(event)
-            strikes.append(ChordalStrike(*event, opens_slot=True))
             upper, inner = _manuals(cycle=index, cycles=len(specs), bar_index=bar_index, event=event,
                                     grid=grid, rhythm=rhythm, turn=(bar_index % 2 == 0) != reverse,  # lawcheck: L028 -- alternate bars
-                                    upper_high=upper_high)
+                                    upper_high=upper_inst.sounding_high, divisions=divisions)
             upper, inner = seat_manuals(upper=upper, inner=inner, bass=event[2],
                                         upper_instrument=upper_inst, inner_instrument=inner_inst)
             lines[parts.lead].extend(upper)
@@ -105,7 +120,8 @@ def variation_spans(
                                                    instrument=scoring.assignments[support],
                                                    answer=upper[(index + bar_index) % len(upper)],  # lawcheck: L028 -- rotate the answering accent
                                                    closing=index == len(specs) - 1))
-        chordal = ChordalPlan(witness=f"ground cycle {index + 1}", strikes=tuple(strikes),
+        chordal = ChordalPlan(witness=f"ground cycle {index + 1}",
+                             strikes=tuple(ChordalStrike(*event, opens_slot=True) for event in lines[parts.foundation]),
                              lines={voice: tuple(notes) for voice, notes in lines.items() if notes},
                              suspensions=(), cost=0, tried=0, fallbacks=())
         lead = parts.foundation if index == _PEDAL_SOLO else parts.inner[0] if index == _ANSWER else parts.lead

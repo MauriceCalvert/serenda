@@ -310,6 +310,27 @@ def check_piece(
     return faults
 
 
+def check_weave_surface(*, notes: list[Note], metre: tuple[int, int],
+                        voice_ranges: dict[int, tuple[int, int]], pairs: PairScope,
+                        check_parallels: bool = True, check_repeats: bool = True) -> list[PieceFault]:
+    """Read the fragment rules used by the weave, in the same order as the piece checker."""
+    _check_inputs(notes=notes, metre=metre, pairs=pairs)
+    by_voice = _split_by_voice(notes=notes)
+    faults = _check_ranges(by_voice=by_voice, voice_ranges=voice_ranges, pairs=pairs,
+                           members=voice_members(notes=notes))
+    if check_repeats:
+        faults.extend(_check_literal_repeats(by_voice=by_voice, metre=metre, open_strings=None))
+    if check_parallels:
+        faults.extend(_check_parallel_perfects(by_voice=by_voice))
+    faults.extend(_check_strong_beat_dissonance(by_voice=by_voice, metre=metre, retrieved_spans=()))
+    faults.extend(_check_masked_resolutions(by_voice=by_voice, free_tail_spans=(), retrieved_spans=()))
+    faults.extend(exposed_second_over_sustain(notes=notes, metre=metre, retrieved_spans=()))
+    faults.extend(unresolved_struck_second(notes=notes, retrieved_spans=()))
+    faults = _assign_severities(faults=faults, spans=None)
+    faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
+    return faults
+
+
 def _check_inputs(*, notes: list[Note], metre: tuple[int, int], pairs: PairScope) -> None:
     """check_piece's preconditions, refused by name (a helper: check_piece sits at the M008 function cap)."""
     assert isinstance(pairs, PairScope), (
