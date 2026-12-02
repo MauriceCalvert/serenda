@@ -34,6 +34,11 @@ bodies:
 # between the instruments every ~5 bars, by crossing the other player's voice above. The routing is the render's
 # (mix.duo_trades); the composition and the .note stay per line.
 trades: [[soprano, alto], [tenor, bass]]
+# The REGISTER ORDER, top to bottom (Bach's medians above: soprano 71-75, alto 64-68, tenor 56-61, bass 49-53): the alto
+# sits above the tenor though the tenor is part 1, so the weave's lanes, the entries' companions and the episodes read
+# the alto above the tenor, as the drawn homes put it. Without it part order said tenor over alto while the homes said the
+# opposite, and the alto's supports were squeezed under the tenor, below its home window (his R16).
+register_order: [soprano, alto, tenor, bass]
 home_groups: []
 eligible: [soprano, tenor, alto, bass]
 presence: {tacet_causes: [solo], silent_bar_share: null}

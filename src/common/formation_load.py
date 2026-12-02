@@ -115,6 +115,13 @@ def _trades(raw: object, where: str) -> tuple[tuple[str, str], ...]:
     return tuple((str(a), str(b)) for a, b in raw)
 
 
+def _register_order(raw: object, where: str) -> tuple[str, ...]:
+    """`register_order: [part, ...]`, the parts top to bottom; the rule checks it against the parts and the bodies."""
+    assert isinstance(raw, list) and all(isinstance(p, str) for p in raw), (
+        f"{where}: `register_order` is a list of part names, top to bottom, got {raw!r}")
+    return tuple(raw)
+
+
 def _close_one_body(raw: object, where: str) -> bool:
     """`close_one_body: true` -- stated only to say so (absent is false), so a formation has one spelling of each."""
     assert raw is True, f"{where}: `close_one_body` is stated only as `true` (omit it for false), got {raw!r}"
@@ -127,7 +134,7 @@ def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
     path = directory / f"{name}.yaml"
     assert path.is_file(), f"formation {name!r} not found at {path}; add the file or fix the name"
     d = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), keys=_TOP,
-                   source=str(path), optional=frozenset({"tenure", "handoff_marks", "trades", "close_one_body"}))
+                   source=str(path), optional=frozenset({"tenure", "handoff_marks", "trades", "close_one_body", "register_order"}))
     assert d["schema"] == FORMATION_SCHEMA and d["name"] == name and str(d["why"]).strip(), (
         f"{path}: `schema: {FORMATION_SCHEMA}`, `name: {name}` and a non-empty `why` are required")
     assert all(isinstance(d[k], list) for k in ("parts", "home_groups", "eligible")) and isinstance(d["bodies"], dict), (
@@ -146,6 +153,7 @@ def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
         tenure=None if "tenure" not in d else _tenure(d["tenure"], str(path)),
         handoff_marks=_marks(d.get("handoff_marks", {}), str(path)),
         trades=_trades(d.get("trades", []), str(path)),
+        register_order=_register_order(d.get("register_order", []), str(path)),
         close_one_body="close_one_body" in d and _close_one_body(d["close_one_body"], str(path)))
     validate(f=f, where=str(path))
     return f

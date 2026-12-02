@@ -46,6 +46,7 @@ _COMPANIONS: dict[str, tuple[int, ...]] = {
     "organ_4_woven": (3, 0, 0, 0),
     "keyboard_4_hands": (3, 0, 0, 0),   # one harpsichordist (lane C 2026-10-03): one body, the foundation last
     "keyboard_duo_4": (3, 0, 0, 0),     # two harpsichords (2026-10-03): two bodies, the foundation last
+    "keyboard_pair_4": (3, 0, 0, 0),    # two keyboards, a right and a left hand each: two bodies, the foundation last
     "organ_toccata": (3, 0, 0, 0),      # one organist, the pedal last, every part eligible in part order
     "trumpet_organ": (3, 0, 0, 0),      # trumpet over manuals I, II and pedal: the pedal last, every part eligible
 }
@@ -68,6 +69,7 @@ _EPISODE_LEADS: dict[str, tuple[int, tuple[int, ...]]] = {
     "organ_4_woven": (3, (3, 3, 3, 0)),
     "keyboard_4_hands": (3, (3, 3, 3, 0)),
     "keyboard_duo_4": (3, (3, 3, 3, 0)),
+    "keyboard_pair_4": (3, (3, 3, 3, 0)),
     "organ_toccata": (3, (3, 3, 3, 0)),
     "trumpet_organ": (3, (3, 3, 3, 0)),
 }
@@ -129,10 +131,12 @@ def check_a_first_part_outside_the_eligible_set_is_refused() -> None:
 
 
 @pytest.mark.parametrize("name", sorted(_COMPANIONS))
-def check_a_shipped_formation_orders_its_parts_top_to_bottom_in_part_order(name: str) -> None:
+def check_a_shipped_formation_orders_its_parts_top_to_bottom_in_register_order(name: str) -> None:
+    """Part order, except where the formation declares its register order (keyboard_duo_4: the alto above the tenor)."""
     formation = load_formation(name)
     parts = range(len(formation.parts))
-    assert vertical_order(formation, reversed(parts)) == tuple(parts)
+    register = tuple(formation.index(n) for n in (formation.register_order or [p.name for p in formation.parts]))
+    assert vertical_order(formation, reversed(parts)) == register
     assert vertical_order(formation, {parts[-1], parts[0]}) == (parts[0], parts[-1])
 
 
@@ -229,3 +233,21 @@ def check_a_part_out_of_range_or_repeated_is_refused() -> None:
         vertical_order(formation, [0, 3])
     with pytest.raises(AssertionError, match="repeat a part"):
         vertical_order(formation, [0, 2, 0])
+
+
+def check_keyboard_duo_4_puts_the_alto_above_the_tenor() -> None:
+    """Two players who each span high and low: the tenor is part 1 and the alto part 2, but the alto sounds above it."""
+    formation = load_formation("keyboard_duo_4")
+    assert vertical_order(formation, range(4)) == (0, 2, 1, 3)
+    assert formation.partner_side(runner=1, partner=2) == "above"   # the alto (2) sounds above the tenor (1)
+
+
+def check_a_register_order_that_contradicts_its_body_is_refused() -> None:
+    from common.formation_rules import validate
+    formation = load_formation("keyboard_duo_4")
+    bad = replace(formation, register_order=("soprano", "alto", "bass", "tenor"))
+    with pytest.raises(AssertionError, match="foundation|contradicts"):
+        validate(f=bad, where="fixture")
+    bad = replace(formation, register_order=("tenor", "alto", "soprano", "bass"))
+    with pytest.raises(AssertionError, match="contradicts"):
+        validate(f=bad, where="fixture")

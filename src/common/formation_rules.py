@@ -11,6 +11,7 @@ from common.constants_formation import (
 )
 from common.constants_notation import NOTATION_MAX_NATIVES, NOTATION_STAFF_LOWER, NOTATION_STAFF_UPPER
 from common.constants_texture import HANDOFF_MARK_ENTRY, HANDOFF_MARKS
+from common.formation_register import check_register_order
 from common.domain_formation import BodySpec, Formation, GapSource, HomeSource
 
 
@@ -40,6 +41,7 @@ def validate(*, f: Formation, where: str) -> None:
     _groups(f=f, where=where)
     _policy(f=f, names=names, where=where)
     _trades(f=f, names=names, where=where)
+    check_register_order(f=f, names=names, where=where)
     _every_part_thematic(f=f, where=where)
 
 

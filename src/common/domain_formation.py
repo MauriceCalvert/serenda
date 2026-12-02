@@ -43,6 +43,10 @@ class Formation:
     # two parts (the woven fugue's closes). A hand-spanned body's close is one body already (`close_order`). False:
     # the close is the formation's line count's row.
     close_one_body: bool = False
+    # The REGISTER ORDER of the parts across bodies, top to bottom, where it is not part order: two players who each span
+    # high and low (keyboard_duo_4: soprano + tenor | alto + bass) put the alto above the tenor though the tenor is part
+    # 1, a body's parts being contiguous in part order. Empty: part order is register order, as in every other formation.
+    register_order: tuple[str, ...] = ()
 
     def index(self, part: str) -> int:
         """The part's index (= its track, = the engine's voice)."""
@@ -62,13 +66,14 @@ class Formation:
 
     def partner_side(self, runner: int, partner: int) -> str:
         """The side *partner* sits on relative to *runner* (nvoice_parts.md S4.5): within one body, the body's declared
-        order (L004); across bodies, the parts' order -- the INTERIM until T1 reads the home windows, whose geometry
-        then decides it (disjoint: above or below; overlapping: `free`, T1). Every shipped formation lists each body's
-        order in part order, so the two agree today (S10.6 item 53)."""
+        order (L004); across bodies, the formation's `register_order` where it declares one, else the parts' order --
+        the INTERIM until T1 reads the home windows, whose geometry then decides it (disjoint: above or below;
+        overlapping: `free`, T1). Every other shipped formation lists each body's order in part order, so the two agree
+        (S10.6 item 53)."""
         assert runner != partner and {runner, partner} <= set(range(len(self.parts))), (
             f"formation {self.name!r}: no side between runner {runner} and partner {partner}")
         a, b = self.parts[runner], self.parts[partner]
-        order = self.body(a.body).order if a.body == b.body else [p.name for p in self.parts]
+        order = self.body(a.body).order if a.body == b.body else self.register_order or [p.name for p in self.parts]
         return SIDE_ABOVE if order.index(b.name) < order.index(a.name) else SIDE_BELOW
 
     def order_pairs(self) -> tuple[tuple[int, int], ...]:

@@ -122,14 +122,17 @@ def episode_lead(formation: Formation | None, previous_lead: int | None) -> int:
 
 
 def vertical_order(formation: Formation | None, parts: Iterable[int]) -> tuple[int, ...]:
-    """*parts* top to bottom before T1's home windows: part order, which every pair of them must agree with under
+    """*parts* top to bottom before T1's home windows: the formation's `register_order` where it declares one, else
+    part order, which every pair of them must agree with under
     `Formation.partner_side`'s interim (a body's declared order within a body, part order across bodies). A
     formation whose body order contradicts its part order has no such interim order and is refused, naming T1."""
     formation = _assert_imitative(formation)
-    ordered: tuple[int, ...] = tuple(sorted(parts))
-    for part in ordered:
+    chosen: tuple[int, ...] = tuple(sorted(parts))
+    for part in chosen:
         _assert_part(formation, part, "part")
-    assert len(set(ordered)) == len(ordered), f"formation {formation.name!r}: parts {list(ordered)} repeat a part"
+    assert len(set(chosen)) == len(chosen), f"formation {formation.name!r}: parts {list(chosen)} repeat a part"
+    rank: dict[str, int] = {n: i for i, n in enumerate(formation.register_order or [p.name for p in formation.parts])}
+    ordered: tuple[int, ...] = tuple(sorted(chosen, key=lambda part: rank[formation.parts[part].name]))
     for i, upper in enumerate(ordered):
         for lower in ordered[i + 1:]:
             assert formation.partner_side(runner=lower, partner=upper) == SIDE_ABOVE, (

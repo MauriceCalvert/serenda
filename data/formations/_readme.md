@@ -30,7 +30,7 @@ presence still later).
 | `keyboard_3_woven` | three one-part players on one harpsichord (soprano on the right hand, alto on either hand, bass on the left), `bound` homes from Bach's 26 three-voice WTC fugues; `close_one_body: true` (toccata.md S6aa) | harpsichord3_woven (the sinfonia as the capriccio's fugue, `capriccio_work`) |
 | `organ_4_woven` | four one-part players on one two-manual organ (soprano manual I, alto and tenor manual II, bass on the pedal, walking in quavers), `bound` homes | organ4_woven (the woven `fugue4` with `--consort organ4_woven`) |
 | `consort_4` | four single-line players, the last the foundation; centre homes, no home group, the trio's hand-off marks | recorder_quartet (R4; composes the woven `fugue4` with `--consort recorder_quartet`) |
-| `keyboard_duo_4` | TWO keyboard players, two parts each, each high and low (soprano+tenor, alto+bass; part order S, T, A, B), keyboard_4_woven's homes and hand bindings; the lines TRADE between the players' like hands at entries (`trades`) | harpsichord_duo_4 (operator 2026-10-03: the four-voice fugue for two harpsichords) |
+| `keyboard_duo_4` | TWO keyboard players, two parts each, each high and low (soprano+tenor, alto+bass; part order S, T, A, B, register order S, A, T, B), keyboard_4_woven's homes and hand bindings; the lines TRADE between the players' like hands at entries (`trades`) | harpsichord_duo_4 (operator 2026-10-03: the four-voice fugue for two harpsichords) |
 | `keyboard_4_hands` | ONE harpsichordist, four parts on one body (`hand_span: 12`, Bach's p99 over the 19 four-voice WTC fugues): every vertical within two hands' reach, plan-hard in the weave's veto and in the close's seat (`playability_hand_reach`); soprano+alto planned on the right hand, tenor+bass on the left, every part `band: body`; Bach's homes on the body's compass | harpsichord4_hands (operator 2026-10-03: a fugue4 one player can play; `--consort harpsichord4_hands`) |
 
 The first eight files RESTATE today's scoring: no home group, and homes that restate today's draw (the last three
@@ -94,7 +94,12 @@ states them, ruled (B) 2026-10-02, `planner/handoff_mark_draw.py`; an `entry` sh
 causes), and `trades: [[part, part], ...]` (TRADE PAIRS: two parts on different two-part bodies at the same place in
 their bodies' order, whose lines the two players' like hands exchange at subject entries -- only `keyboard_duo_4`,
 step 2 of the two harpsichords, 2026-10-03; `src/mix/duo_trades.py`, applied in the MIDI build, so the rendered
-tracks are then SEATS, a (player, hand) each, while the `.note` stays per line). A home is `{kind: artefact_row,
+tracks are then SEATS, a (player, hand) each, while the `.note` stays per line), and `register_order: [part, ...]`
+(the parts top to bottom ACROSS bodies where that is not part order -- only `keyboard_duo_4` states it, 2026-12-01:
+two players who each span high and low put the alto above the tenor though the tenor is part 1, a body's parts being
+contiguous; read by `Formation.partner_side` across bodies and `imitative_parts.vertical_order`, so the weave's lanes,
+the entry companions and the episodes agree with the drawn homes; it must list every part once, agree with each
+body's order and keep the foundation last). A home is `{kind: artefact_row,
 row}`, `{kind: mined, artefact, half_width}`, `{kind: bound, position: [lo, hi], half_width}` or `{kind:
 band_centre, half_width}`. A body's `order` is also the checker's crossing orientation (every pair of its parts,
 the earlier one upper; `checker/pair_scope.py`, K9a). `staves` is NOT read (nvoice_parts.md §10.6 item 90), and
