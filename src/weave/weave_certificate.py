@@ -24,6 +24,7 @@ from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver import register_planned
 from weave.weaver_exposition import exposition_candidates
 from weave.weave_expo_plan import exposition_assembles
+from weave.weave_march_copies import unmarchable_gap
 from weave.weaver_search_steps import stretto_room
 from weave.weave_entry import level_feasible
 from weave.weave_line import relevelled
@@ -42,6 +43,8 @@ def uncovered(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, .
         if not _exists(cx=planned, plan=plan, stamps=stamps, k=k, bar=bar):
             return (f"the bar-{entry.bar} {'exposition' if k < len(cx.parts.order) else entry.treatment} entry "
                     f"({entry.local_key}, subject in voice {entry.lead_voice}) has no candidate clean on its own")
+    if gap := unmarchable_gap(cx=cx, plan_cx=planned, entries=entries, grid=plan.harmonic_grid):
+        return gap
     if not exposition_assembles(cx=planned, entries=entries, grid=plan.harmonic_grid, stamps=stamps):
         return "the exposition does not assemble: a step leaves the next none that sounds clean against it"
     return None

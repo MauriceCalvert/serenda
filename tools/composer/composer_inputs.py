@@ -8,10 +8,11 @@ from assembly.suite_home_key import suite_home_key
 from brief.brief_resolver import resolve
 from brief.brief_genre_names import musical_preset_name, public_genre_name
 from brief.brief_genre_variants import genre_variants
+from brief.brief_intricacy import intricacy_choices
 from composer_affekts import affect_options
 from composer_options import resolve_binding
 from composer_variants import seeded_variant
-from common.constants import KEY_PC
+from common.constants import KEY_PC, WEAVE_LINE_COUNT
 from composer_automatic_subject import automatic_subject
 from composer_subject_actions import subject_pin, subject_request, with_library_subject_length
 from common.domain_brief import ResolvedBrief
@@ -66,6 +67,15 @@ def resolve_input(data: dict) -> dict:
     return brief
 
 
+def subject_lines(resolved: ResolvedBrief) -> int:
+    """The thematic lines the piece seats from its subject: a three-part imitative piece takes the subject and both
+    countersubjects, the organ toccata always draws a committed subject (`manual_pedal.generate_pair`), and every
+    other model needs only the subject, so `solo` (the subject alone) is a choice only below `WEAVE_LINE_COUNT`."""
+    if resolved.composition_model == "manual_pedal":
+        return WEAVE_LINE_COUNT
+    return resolved.thematic_voices if resolved.composition_model == "imitative" else 1
+
+
 def _resolve(brief: dict) -> ResolvedBrief:
     return resolve(GENRES_DIR, AFFECTS_DIR, brief)
 
@@ -97,9 +107,16 @@ def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
     brief, resolved = resolve_binding(brief, resolve=_resolve)
     assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."
     title = resolved.title or resolved.genre.replace("_", " ").title()
+    assert resolved.intricacy in intricacy_choices(invertible=resolved.invertible, lines=subject_lines(resolved)), (
+        f"Intricacy {resolved.intricacy!r} composes the subject alone, which cannot seat the "
+        f"{subject_lines(resolved)} thematic lines of this {resolved.voice_count}-voice {resolved.genre}. "
+        f"Choose ordinary or above.")
     pins = subject_pin(data, uploads, resolved)
     if not pins and (choice := automatic_subject(brief, resolved, resolve=_resolve)) is not None:
-        pins = {"subject_stem": choice.subject, "home_key": choice.home_key, "subject_length_bars": choice.bars}
+        # The Auto draw fixes the key and the length the library has a subject for, but never pins the subject: a
+        # pinned subject that fails certification is refused outright, while the seed's draw walks to the next
+        # certified one (driver_weave._planned_pair).
+        pins = {"home_key": choice.home_key, "subject_length_bars": choice.bars}
     return {**brief, **pins}, title
 
 

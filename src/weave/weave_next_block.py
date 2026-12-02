@@ -12,6 +12,7 @@ from functools import partial
 
 from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_complex import WeaveComplex
+from weave.weave_march_copies import marchable_copies
 from weave.weave_march_plan import planned_levels
 from weave.weave_note import Placed, last_pitches
 from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates, stamp_spans
@@ -57,8 +58,11 @@ def next_block(*, cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, pr
     chunk, busy = march_chunk(prefix, target if stamp is None else stamp.start, half)   # S25 / S36's overhang
     if chunk is not None:
         onset, copies = chunk
+        station: WeaveComplex = station_complex(cx=cx, grid=grid, onset=onset)
+        copies = marchable_copies(cx=station, plan_cx=cx, grid=grid, onset=onset, copies=copies,
+                                  total=int(((target if stamp is None else stamp.start) - onset) / half))
         direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit
-        return Block(march_candidates(cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset, copies=copies,
+        return Block(march_candidates(cx=station, onset=onset, copies=copies,
                                       direction=direction, seed=int(onset / half),
                                       levels=planned_levels(cx=cx, grid=grid, onset=onset, copies=copies),
                                       used=used, last=last, busy=busy), None, k)

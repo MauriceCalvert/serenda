@@ -4,6 +4,7 @@ frame:
   - 4
   bars: 1
   harmonic_rhythm: bar
+  voice_count: 2
   invertible: true
 subject_source:
   product: complex

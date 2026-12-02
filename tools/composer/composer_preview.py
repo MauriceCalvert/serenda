@@ -12,7 +12,7 @@ from common.constants import KEY_PC
 from common.domain_brief import ResolvedBrief
 from composer_affekts import affect_options
 from composer_brief_load import choose_brief, load_brief
-from composer_inputs import _resolve, preview, preview_instruments, read_yaml, resolve_input
+from composer_inputs import _resolve, preview, preview_instruments, read_yaml, resolve_input, subject_lines
 from composition_model import get_model
 from composer_options import consort_options, preview_binding
 from composer_subject_import import subject_frame
@@ -96,7 +96,7 @@ def preview_controls(data: dict) -> dict:
         "mode": "minor" if resolved.home_key.endswith("m") else "major",
         "title": resolved.title or public_genre_name(resolved.genre).replace("_", " ").title(),
         "intricacy": resolved.intricacy,
-        "intricacy_choices": intricacy_choices(invertible=resolved.invertible),
+        "intricacy_choices": intricacy_choices(invertible=resolved.invertible, lines=subject_lines(resolved)),
         "tempo": resolved.playback_tempo_bpm or resolved.tempo_bpm,
         "metre": "/".join(map(str, resolved.metre)),
         "ornament": resolved.ornamentation,

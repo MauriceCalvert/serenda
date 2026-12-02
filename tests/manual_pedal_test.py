@@ -4,8 +4,11 @@ from collections import Counter
 from fractions import Fraction
 
 import pytest
+import yaml
 
 from brief.brief_resolver import resolve
+from common.yaml_cache import read_yaml
+from subject_generator.subject_dcp_frame import LIBRARY_ROOT
 from common.constants import INSTRUMENTS_DIR
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from common.section_parts import section_parts
@@ -19,8 +22,21 @@ from tests.genre_fixture import roster_genres_of
 from theory.metre import bar_length
 
 
+def _committed_minor_stems(count: int) -> tuple[str, ...]:
+    """The first *count* distinct minor-mode stems of the committed 4/4 one-bar three-line frame, the frame an organ
+    toccata draws from: a stem is read from the library, never written into a test (the library is re-swept)."""
+    manifest = read_yaml(LIBRARY_ROOT / "4-4_1bar_bar_3v" / "subject_prizes.yaml", yaml.CSafeLoader)
+    stems = dict.fromkeys(row["stem"] for row in (*manifest.get("subjects", ()), *manifest.get("prizes", ()))
+                          if row.get("home_mode") == "minor")
+    assert len(stems) >= count, f"the committed frame holds only {len(stems)} minor stems, the test needs {count}"
+    return tuple(stems)[:count]
+
+
+_STEMS: tuple[str, ...] = _committed_minor_stems(3)
+
+
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
-@pytest.mark.parametrize("subject", (None, "subject_Am_1004_05", "subject_Am_1112_06"))
+@pytest.mark.parametrize("subject", (None, _STEMS[1], _STEMS[2]))
 def check_the_organist_can_play_every_phase_and_its_close(genre: str, subject: str | None) -> None:
     result = compose({"genre": genre, "idiom": "call", "home_key": "Dm", "seed": 1000, "subject_stem": subject},
                      trace=False)
@@ -86,7 +102,7 @@ def check_pedal_entrance_is_solo_and_has_a_four_part_answer(genre: str) -> None:
 
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_the_seed_changes_opening_chord_placement_with_one_subject(genre: str) -> None:
-    brief = {"genre": genre, "home_key": "Dm", "variant": "chord_flourish", "subject_stem": "subject_Am_1292_175"}
+    brief = {"genre": genre, "home_key": "Dm", "variant": "chord_flourish", "subject_stem": _STEMS[0]}
     layouts, forms, progressions, handoffs = [], [], [], []
     for seed in (1002, 1003):
         result = compose({**brief, "seed": seed}, trace=False)
@@ -113,7 +129,7 @@ def check_the_seed_changes_opening_chord_placement_with_one_subject(genre: str) 
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_running_manuals_echo_the_head_before_pedal_entry(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "running_imitation",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     pedal = formation.foundation()
@@ -147,7 +163,7 @@ def check_the_release_contract_refuses_a_note_carried_into_the_body() -> None:
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_prepared_suspension_sounds_once_and_resolves_after_the_boundary(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "prepared_suspension",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     plan = result.plan.figurations[0].chordal
     assert plan is not None
     held, = plan.suspensions
@@ -161,7 +177,7 @@ def check_prepared_suspension_sounds_once_and_resolves_after_the_boundary(genre:
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_pedal_ostinato_repeats_through_a_change_of_manual_harmony(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "pedal_ostinato",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     pedal = result.scoring.formation.foundation()
     body = result.plan.figurations[1]
@@ -179,7 +195,7 @@ def check_pedal_ostinato_repeats_through_a_change_of_manual_harmony(genre: str) 
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_contrary_expansion_widens_before_pedal_entry(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "contrary_expansion",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     start = result.plan.figurations[1].start_bar - 1
@@ -197,7 +213,7 @@ def check_contrary_expansion_widens_before_pedal_entry(genre: str) -> None:
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_manual_echo_passes_the_subject_before_the_pedal_reply(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "echo_dialogue",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     start = result.plan.figurations[1].start_bar - 1
@@ -218,7 +234,7 @@ def check_manual_echo_passes_the_subject_before_the_pedal_reply(genre: str) -> N
 @pytest.mark.parametrize("seed", (1002, 1003))
 def check_manual_sequence_transposes_a_running_model_before_pedal_entry(genre: str, seed: int) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": seed, "variant": "manual_sequence",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     body = result.plan.figurations[1]
@@ -238,7 +254,7 @@ def check_manual_sequence_transposes_a_running_model_before_pedal_entry(genre: s
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_pedal_sweep_opens_alone_and_lands_before_the_manuals(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "pedal_solo",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     pedal = result.scoring.formation.foundation()
     opening, body, _ = result.plan.figurations
@@ -260,7 +276,7 @@ def check_pedal_sweep_opens_alone_and_lands_before_the_manuals(genre: str) -> No
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_tonic_pedal_sounds_once_under_accelerating_manuals(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "tonic_pedal",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     opening, body, _ = result.plan.figurations
@@ -279,7 +295,7 @@ def check_tonic_pedal_sounds_once_under_accelerating_manuals(genre: str) -> None
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_rhetorical_pause_releases_every_voice_before_the_subject(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "rhetorical_pause",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     chord = [note for note in result.notes if note.onset < 1]
     assert len({note.voice for note in chord}) == 4 and len(chord) == 4
@@ -295,7 +311,7 @@ def check_rhetorical_pause_releases_every_voice_before_the_subject(genre: str) -
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_repeated_notes_launch_the_subject_on_beat_two(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "repeated_note",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     first_bar = [note for note in result.notes if note.onset < 1]
     assert len({note.voice for note in first_bar}) == 1
     first, second, third, subject, next_note = first_bar[:5]
@@ -309,7 +325,7 @@ def check_repeated_notes_launch_the_subject_on_beat_two(genre: str) -> None:
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_trill_opens_the_subject_with_its_upper_neighbour(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "trill_opening",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     trill = [note for note in result.notes if note.onset < 1]
     assert len(trill) == 7 and len({note.voice for note in trill}) == 1
     principal, neighbour = trill[0].pitch, trill[1].pitch
@@ -324,7 +340,7 @@ def check_trill_opens_the_subject_with_its_upper_neighbour(genre: str) -> None:
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_register_opposition_answers_low_before_the_middle_register_run(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "register_opposition",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     high, low, middle = ([n for n in result.notes if bar <= n.onset < bar + 1] for bar in range(3))
@@ -339,7 +355,7 @@ def check_register_opposition_answers_low_before_the_middle_register_run(genre: 
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_antiphonal_chords_trade_manuals_before_the_pedal(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "antiphonal_chords",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     start = result.plan.figurations[1].start_bar - 1
@@ -359,7 +375,7 @@ def check_antiphonal_chords_trade_manuals_before_the_pedal(genre: str) -> None:
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_proclamation_sustains_the_tonic_until_the_solo_sweep(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "chordal_proclamation",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     chord = [n for n in result.notes if n.onset < 1]
     assert len(chord) == len({n.voice for n in chord}) == 4
@@ -373,7 +389,7 @@ def check_proclamation_sustains_the_tonic_until_the_solo_sweep(genre: str) -> No
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_parallel_flourish_moves_in_thirds_before_the_pedal(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "parallel_flourish",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     start = result.plan.figurations[1].start_bar - 1
@@ -389,7 +405,7 @@ def check_parallel_flourish_moves_in_thirds_before_the_pedal(genre: str) -> None
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_fragmented_gestures_exchange_clipped_subject_answers(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "fragmented_gestures",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     seam = result.plan.figurations[1].start_bar - 1
@@ -411,7 +427,7 @@ def check_fragmented_gestures_exchange_clipped_subject_answers(genre: str) -> No
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_cadential_feint_diverts_the_dominant_before_the_tonic_run(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "cadential_feint",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     pedal = result.scoring.formation.foundation()
     body = result.plan.figurations[1]
@@ -431,7 +447,7 @@ def check_cadential_feint_diverts_the_dominant_before_the_tonic_run(genre: str) 
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_scale_and_chord_alternation_frames_a_single_full_reply(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "scale_chord_alternation",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     body = result.plan.figurations[1]
@@ -450,7 +466,7 @@ def check_chromatic_descent_derives_its_endpoints_from_the_key(
     genre: str, key: str, tonic: int, fifth: int,
 ) -> None:
     result = compose({"genre": genre, "home_key": key, "seed": 1002, "variant": "chromatic_descent",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     line = [n for n in result.notes if n.onset < 1]
     first, last = line[0], line[-1]
     assert first.onset == 0 and len({n.voice for n in line}) == 1
@@ -463,7 +479,7 @@ def check_chromatic_descent_derives_its_endpoints_from_the_key(
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_recitative_changes_the_order_of_chord_and_utterance(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "recitative_declamation",
-                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+                      "subject_stem": _STEMS[0]}, trace=False)
     assert result.scoring is not None and result.scoring.formation is not None
     formation = result.scoring.formation
     seam = result.plan.figurations[1].start_bar - 1

@@ -1,11 +1,14 @@
 """Intricacy choices admitted by each subject library frame."""
 
-from common.constants import INTRICACY_LEVELS, INTRICACY_ORDINARY, INTRICACY_SOLO
+from common.constants import INTRICACY_LEVELS, INTRICACY_ORDINARY, INTRICACY_SOLO, WEAVE_LINE_COUNT
 
 
-def intricacy_choices(*, invertible: bool) -> tuple[str, ...]:
-    """Line frames do not select for counterpoint at the tenth or twelfth."""
-    return tuple(INTRICACY_LEVELS) if invertible else (INTRICACY_SOLO, INTRICACY_ORDINARY)
+def intricacy_choices(*, invertible: bool, lines: int = 2) -> tuple[str, ...]:
+    """Line frames do not select for counterpoint at the tenth or twelfth. `solo` composes the subject alone, a
+    pair of one line, so it cannot seat the `WEAVE_LINE_COUNT` lines a three-part imitative piece needs (the
+    exposition wants the subject, CS1 and CS2): it is offered only below that count."""
+    levels: tuple[str, ...] = tuple(INTRICACY_LEVELS) if invertible else (INTRICACY_SOLO, INTRICACY_ORDINARY)
+    return tuple(level for level in levels if level != INTRICACY_SOLO or lines < WEAVE_LINE_COUNT)
 
 
 def resolve_invertible(*, merged: dict, intricacy: str) -> bool:

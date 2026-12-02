@@ -79,7 +79,8 @@ def check_automatic_subject_metre_requires_an_eligible_catalogue_row(tmp_path: P
     result = preview({**request, "metre": [3, 4]})
     assert "3/4" in result["metres"]
     automatic, _ = compose_brief({**request, "metre": [3, 4]}, tmp_path)
-    assert automatic["subject_stem"] == result["subject_choice"]["stem"]
+    assert "subject_stem" not in automatic, "an Auto draw pins the key and length, never the subject (the seed's walk may pass an uncertified one)"
+    assert automatic["subject_length_bars"] == int(result["subject_choice"]["frame"].split("_")[1].removesuffix("bar"))
     assert "subject_prizes_only" not in automatic
     # A subject is valid in every metre it fits, so 6/8 and 12/8 have catalogue rows too; a metre with none (2/4) is refused.
     assert {"6/8", "12/8"} <= set(result["metres"])
@@ -106,3 +107,20 @@ def check_subject_selection_and_name_pin_the_preview_frame(tmp_path: Path) -> No
     assert brief["subject_length_bars"] == bars
     with pytest.raises(AssertionError, match="No subject named"):
         import_subject({**selection, "action": "select_name", "name": "no_such_subject"}, tmp_path)
+
+
+def check_solo_intricacy_is_refused_for_a_three_part_imitative_piece(tmp_path: Path) -> None:
+    """REJECT: `solo` composes the subject alone, which cannot seat a trio's three thematic lines."""
+    request = {"genre": "sinfonia", "seed": 1000, "home_key": "C"}
+    assert "solo" not in preview(request)["intricacy_choices"]
+    with pytest.raises(AssertionError, match="composes the subject alone"):
+        compose_brief({**request, "intricacy": "solo"}, tmp_path)
+    assert "solo" in preview({"genre": "invention", "seed": 1000, "home_key": "C"})["intricacy_choices"]
+
+
+def check_solo_intricacy_is_refused_for_the_organ_toccata(tmp_path: Path) -> None:
+    """REJECT: the toccata always draws a committed subject, so `solo` is not a choice."""
+    request = {"genre": "toccata", "seed": 1000, "home_key": "Dm"}
+    assert "solo" not in preview(request)["intricacy_choices"]
+    with pytest.raises(AssertionError, match="composes the subject alone"):
+        compose_brief({**request, "intricacy": "solo"}, tmp_path)

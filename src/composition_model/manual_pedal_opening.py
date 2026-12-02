@@ -16,11 +16,16 @@ from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to
 _UNIT = Fraction(1, 16)
 PEDAL_PULSE = Fraction(1, 8)
 PEDAL_HEAD_ATTACKS = 3
+CALL_FORMS = 4   # statement, octave echo, inversion over V, fragment
 
 
 def call_bar(*, onset: Fraction, index: int, slot: HarmonicSlot, degree: int,
              cell: GestureCell, instrument: Instrument) -> Line:
-    """Statement, octave echo, inversion over V, then a two-attack fragment."""
+    """Statement, octave echo, inversion over V, then a two-attack fragment; a longer opening cycles the four. A
+    two-attack head's fragment IS its statement, so a bar past the fourth restating the statement made the same
+    cell three bars running (the checker's `literal_repeat`, an error): the cycle never states one cell more than
+    twice running."""
+    index %= CALL_FORMS
     if index == 2:
         cell = invert_cell(cell=cell)
     if index == 3:
