@@ -630,9 +630,10 @@ fugue Em/1023 exceed 180 s with and without the change on the new PC.
 
 ### 7.3.5 The weave as a planned path (DRAFT for the operator, 2026-12-04)
 
-**Status:** a draft for review; nothing is built. It replaces the earlier draft of this section (rule kernels inside
-the existing searches), which the operator discarded the same day as fundamentally flawed: it made each test cheaper
-and kept the tests.
+**Status: NO-GO at step 1 (measured 2026-12-04, S7.3.5.7).** The atlas as specified costs about 28 hours of offline
+certification per subject, and one hard kind reaches past a junction. Nothing is built. It replaced an earlier draft
+(rule kernels inside the existing searches), which the operator discarded the same day as fundamentally flawed: it
+made each test cheaper and kept the tests.
 
 #### 7.3.5.1 Why
 
@@ -742,6 +743,45 @@ stretto follower, the march model and direction, the walk's figures, the support
 3. The planner's path and the rendering executor, for the fugue, beside the current path, selected by the genre file.
 4. The screen: the S7.3.2 fugue seeds, each composed alone, under 180 s with 0 ERRORs; the operator's ear on two.
 5. The other woven genres (sinfonia, trio, trio sonata, capriccio work), then the current executor deleted.
+
+#### 7.3.5.7 Step 1 measured (2026-12-04): NO-GO
+
+Two temporary scripts (session scratch, not committed), one subject: fugue Em/1023's.
+
+**The atlas's size.** Today's streams, enumerated context-free at each of the plan's stations and march gaps (2, 3 and
+4 copies, both directions), each block reduced to its two boundary signatures (per part, the boundary note's pitch
+relative to the local tonic, its offset from the block's edge, its duration). The enumeration alone took 434 s.
+
+| Kind | Stations | Blocks | Entry signatures | Exit signatures |
+|---|---|---|---|---|
+| Exposition step | 4 | 11 | 11 | 4 |
+| Statement | 7 | 1,554 | 677 | 817 |
+| Stretto, mirror stretto | 3 | 25 | 25 | 25 |
+| March, 2 / 3 / 4 copies | 16 each | 7,152 | about 1,100 | about 3,200 |
+| **All** | | **8,880** | **1,484** | **3,996** |
+
+The signature pairs number 5.9 million at most, the march-to-march pairs alone about 4.7 million: about 28 hours at
+one boundary `check_piece` each (17 ms), for ONE subject, before the walked episodes, the largest family, are counted.
+The marches carry the count: their support voicings (the dwells) multiply each model's copies.
+
+**The reach of each hard kind** on Bach's four-line movements (`trusted4`, 89 read, 4 refused by the checker for a
+partial overlap in one voice; up to 150 faults per kind), the least context that still produces each fault:
+
+| Kind | Found | Before the fault | After it |
+|---|---|---|---|
+| unprepared dissonance, exposed 2nd over a sustain, unresolved struck 2nd, range | 1,904 / 519 / 43 / 14 | none | none |
+| masked resolution | 2,449 | none | half a bar or less in 96%, at most a bar and a half |
+| `literal_repeat` | 33 | none | one to three bars (the path state's, as designed) |
+| parallel perfect | 349 | half a bar or less in 73%, a bar or less in 82%; 18% need a bar and a half to over four bars | none in 94% |
+
+Every kind but one is local to a junction. The parallels are not: the checker reads them on each pair's whole streams,
+across rests, so a fifth struck after a rest is parallel to the fifth before it however long the rest.
+
+**What it teaches.** The junction is the right unit for six of the seven hard kinds, and the parallels need each
+pair's last sounding interval carried across rests, a state rather than a window. The atlas's size comes from
+treating every complete texture (the subject's level, seat and every support voicing) as a block of its own; the
+junction's verdict depends on far less than that. A redesign must decide what a block IS before it can be costed.
+The operator's ruling is owed.
 
 ### 7.4 Phases 3-6
 

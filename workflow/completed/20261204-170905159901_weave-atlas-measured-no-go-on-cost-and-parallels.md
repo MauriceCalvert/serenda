@@ -1,0 +1,3 @@
+## 2026-12-04 (17:09) — Weave atlas measured: no-go on cost and parallels reach
+
+S7.3.5 step 1 measured: NO-GO. Atlas for fugue Em/1023: 8,880 blocks (marches 7,152), 1,484 entry and 3,996 exit boundary signatures, 5.9M pairs, about 28 h offline per subject at 17 ms a check, before walked episodes. Fault reach on trusted4 (89 Bach 4-line movements): unprepared dissonance, exposed and struck seconds, range local (no context); masked resolution forward half a bar in 96%; literal_repeat 1-3 bars forward; parallel_perfect needs over a bar of back context in 18% (whole-stream parallels across rests).
