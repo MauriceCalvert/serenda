@@ -628,6 +628,112 @@ fugue Em/1023 exceed 180 s with and without the change on the new PC.
 
 **Next:** S7.3.2 step 3 (capriccio_work's 180 s seeds) and step 4 (the Bob spot-check).
 
+### 7.3.5 The executor, redesigned (DRAFT for the operator, 2026-12-04)
+
+**Status:** a draft for review. Nothing below is built. The operator's word on 2026-12-04: the weave algorithm needs
+redesigning.
+
+#### 7.3.5.1 What the time is spent on
+
+Fugue Bb/6217 (tour_de_force) ran past 700 s; fugue Em/1023 and trio F/1006 run past 180 s. Stack samples of 6217,
+taken every 60 s (temporary, `faulthandler`), placed the time in three places, in this order:
+
+1. **The block gate, once per candidate.** `weave_window_faults.added_faults` gathers the last six bars of the prefix
+   by scanning the WHOLE prefix, converts them with the candidate to `Note`s, and runs `check_piece` over the window
+   (`weave_gate.gate_faults`): parallels, crossing, exposed seconds, repetition, every pair. The window without the
+   candidate is read once per station (`known`); the window with it is read afresh for every candidate.
+2. **The lookahead, nested inside it.** `weave_next_block.plays` runs the same gate over the next block's candidates
+   for every candidate of this block that passes. A station's cost is its candidates times the next station's.
+3. **The rest pass, after the weave.** `weave_rest_pass` tries a clip at each division point and reads the clip's
+   window with `check_piece` again (`weave_rest_window.clip_faults`), plus the veto over the whole surface.
+
+Two smaller costs ride along: the home steer reads a time-weighted quantile of the whole prefix per priced candidate
+(`weave_home_steer.drift`), and the executor recurses once per block (191 frames deep on 6217), rebuilding the prefix
+list and the `used` set at every step.
+
+The length was a fifth cost, now fixed separately: after its rename from `fugue4`, the four-voice fugue drew its body
+from Bach's 143 fugues of every kind (155-182 bars) instead of its own 30-40 (`fugue.yaml` now authors
+`body_bars_range`). That fix divides the work by about five. Each step costs what it did before, which is why the
+fugue is still slow.
+
+#### 7.3.5.2 The principle
+
+The certified tables already vouch for each candidate's OWN counterpoint: a candidate is an image of the complex, and
+the complex is certified by the same gate (`counterpoint.certify`, `weave_gate.clean_tier`). What a candidate ADDS
+in context is therefore confined to a small, enumerable set of relations, and the gate need read only those:
+
+- **the seam:** each part's last note in the prefix against its first note in the block (an approach, a resolution,
+  a leap and its recovery);
+- **the overlap:** every vertical between a block note and a prefix note still sounding at its onset (a sustain the
+  block sounds against);
+- **the pairs across the seam:** each pair of parts over the last onset of the prefix and the first of the block
+  (parallels and their metric variants, crossing, exposed seconds);
+- **the slots:** each grid slot the block attacks, read with the prefix's attacks in that slot (R23, the leading tone);
+- **the long-range kinds:** `literal_repeat`, read on the last four bars of each part with the block appended.
+
+Every hard kind of `WEAVE_HARD_KINDS` is one of these, or is intrinsic to the candidate and settled by its table.
+The gate becomes a sum of small rule kernels over these relations, run against an indexed surface, in place of a
+fresh `check_piece` on a six-bar window.
+
+#### 7.3.5.3 The design
+
+1. **An incremental surface** (`WovenSurface`, new). Per part: its notes in onset order and its last sounding note.
+   Across parts: an interval index of sounding notes, so "what sounds at time t" and "the last onset before t" are
+   logarithmic. Committing a block appends to it; nothing is copied. The surface carries the running per-part
+   time-weighted histograms the home steer reads, so `drift` becomes incremental too.
+2. **Rule kernels** (`weave_seam_rules`, new). One function per hard kind, each reading only the relations of
+   S7.3.5.2 for one candidate against the surface, each returning the faults it adds keyed as `check_piece` keys them
+   (kind, onset, voices). The kernels are written FROM the checker's own predicates (`checker.piece_checker_*`), called
+   on the few notes concerned, never re-implemented: one definition per rule (L017).
+3. **The executor as a loop.** `weave_itinerary` iterates over the itinerary's blocks; each step draws the station's
+   stream, gates each candidate by the kernels, applies the lookahead, commits the first that passes (or the least
+   drift of `_HOME_BRANCH`), appends it to the surface and records its stretto. No recursion, and the contract the
+   module states (commit, never backtrack) is the shape of the code.
+4. **A cheap lookahead.** "The block after it still plays" asks whether ANY candidate of the next station passes the
+   kernels against the surface plus this candidate. Its stream is the same for every candidate of this station, so the
+   next station's candidates are drawn ONCE per station, their intrinsic facts kept, and only their seam relations to
+   each candidate are read. The read stops at the first that passes, as now.
+5. **The rest pass on the same kernels.** A clip changes one note's release; its added faults are the relations of
+   that note's new end (the overlap it leaves, the pairs at its new release), read on the same surface.
+6. **`check_piece` stays the final authority,** once over the finished surface, as `weave_realise` runs it today. A
+   fault it finds that the kernels passed is a bug in a kernel, reported as one (L030), never repaired.
+
+#### 7.3.5.4 How it is proved equivalent
+
+A **differential gate**, run in the same process during the build, not a golden comparison (E008): for every candidate
+of a set of composes, the kernels' verdict and today's `added_faults` verdict are computed side by side and must agree
+kind for kind. A disagreement is a kernel bug, or a relation S7.3.5.2 missed, and is fixed before the old path goes.
+Each kernel ships with fixtures it must reject, one per kind (E007). The differential gate is removed with the old
+path.
+
+#### 7.3.5.5 What it should cost
+
+Per candidate, a handful of kernel calls on a few notes, against a window `check_piece` on six bars of four parts
+today. A measured prediction is owed before the build: time `added_faults` per candidate on 6217 and the kernels'
+prototype on the same candidates. The acceptance bar is the operator's 180 s: every seed of the S7.3.2 screen, each
+genre at its own length, composed alone, under 180 s with 0 ERRORs.
+
+#### 7.3.5.6 What the goal needs that this design leaves open
+
+- **The veto** (`weave_veto`, fusion and collision) reads a pair's line over several notes. Whether it is local to the
+  seam is unmeasured; if not, it stays a window read, cached per part pair.
+- **`literal_repeat`** is a four-bar shape. It is local, but wider than the seam; its kernel reads each part's last
+  four bars, which the per-part index serves directly.
+- **The certificate's own reads** (`_exists`, `_dead_march`, `exposition_assembles`) gate context-free blocks with
+  `added_faults` on an empty prefix. They move to the kernels with an empty surface, unchanged in meaning.
+- **The walk engine** (`weave_walk_fill`, `weave_ep_walk`) composes episodes by its own search, which the samples also
+  caught. It is outside this design; it is measured after the executor, and redesigned on the same principle if it
+  binds.
+
+#### 7.3.5.7 Order of work
+
+1. Measure per-candidate `added_faults` cost and the candidate counts per station on 6217 and Em/1023 (the
+   prediction of S7.3.5.5).
+2. `WovenSurface` and the loop executor, still calling `added_faults` (behaviour unchanged, byte-identical pieces).
+3. The kernels, kind by kind, under the differential gate.
+4. The lookahead and the rest pass on the kernels.
+5. The screen: the S7.3.2 seeds, alone, under 180 s, 0 ERRORs; then the old path and the differential gate removed.
+
 ### 7.4 Phases 3-6
 
 In section 4.3's order: imitative entries and register; episodes and spun lines; canon; subject drafts and the small

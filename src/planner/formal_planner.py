@@ -227,7 +227,8 @@ def _resolve_body_length(
     # is the very final the spine then appends (#0346; `plan` asserts the two agree). The
     # S5.3 `ClosePlan` budget is no longer drawn at plan time: both its consumers (this and
     # `--bars` in the driver) now read the final's span.
-    mined: bool = model.name in _LENGTH_DEBT_MODELS and genre in lengths.cdfs
+    mined: bool = (model.name in _LENGTH_DEBT_MODELS and genre in lengths.cdfs
+                   and brief.body_bars_range is None)   # an authored genre range is the authority
     final_bars: int | None = (
         appended_close_bars(request=model.final_cadence_request(brief=brief, scoring=scoring),
                             templates_path=CADENCE_TEMPLATES_PATH)
@@ -280,7 +281,8 @@ def _draw_body_length(
         genre=brief.genre, form=brief.composition_model, authored=brief.body_bars_range)
     if brief.duration_seconds is None:
         return draw_debt_body_bars(genre=brief.genre, seed=brief.seed, final_bars=final_bars,
-                                   lengths=lengths, bars_range=bars_range)
+                                   lengths=lengths, bars_range=bars_range,
+                                   authored=brief.body_bars_range is not None)
     close = final_bars if final_bars is not None else appended_close_bars(
         request=model.final_cadence_request(brief=brief, scoring=scoring),
         templates_path=CADENCE_TEMPLATES_PATH)

@@ -100,11 +100,15 @@ def load_genre_lengths(*, path: Path = GENRE_LENGTH_PATH) -> GenreLengths:
 
 
 def draw_debt_body_bars(*, genre: str, seed: int, final_bars: int | None,
-                        lengths: GenreLengths, bars_range: tuple[int, int]) -> int:
+                        lengths: GenreLengths, bars_range: tuple[int, int], authored: bool) -> int:
     """The body length for a model that has not yet converted (S4.2 case (c)).
 
     Two routes, no third state, and neither is a fallback: a mined CDF where one exists,
-    the authored range otherwise. Both are declared, enumerated and equally valid
+    the authored range otherwise. *authored* (the genre FILE states `body_bars_range:`) takes the
+    authored route whatever the mined table holds: a genre file is the authority on its own length,
+    and a mined population that merely shares its name is not its population (the four-voice fugue,
+    renamed from `fugue4`, drew 155-182 bars from Bach's 143 fugues of every kind, five times his
+    one-bar-subject keyboard fugues, and its weave ran past 590 s). Both are declared, enumerated and equally valid
     transitional states; neither repairs the other's failure, and the authored table
     shrinks entry by entry as genres are mined.
 
@@ -116,7 +120,7 @@ def draw_debt_body_bars(*, genre: str, seed: int, final_bars: int | None,
     """
     rng = random.Random(seed + SEED_FORM_BARS_SALT)
     # THE TWO ROUTES YIELD DIFFERENT QUANTITIES, and that is the whole point.
-    if genre in lengths.cdfs:
+    if genre in lengths.cdfs and not authored:
         # The mined CDF is measured over whole Bach movements, which contain their own
         # closes, so the drawn number is a PIECE total and the appended close comes off it --
         # the same meaning `--bars` carries (S4.4). What comes off is the FINAL cadence's own

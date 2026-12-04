@@ -45,7 +45,7 @@ def check_a_mined_genre_draws_from_its_own_distribution() -> None:
     lengths = _pinned_at_40()
     for seed in range(1000, 1100):
         got = draw_debt_body_bars(genre=_GENRE, seed=seed, final_bars=_FINAL_BARS,
-                                  lengths=lengths, bars_range=(30, 40))
+                                  lengths=lengths, bars_range=(30, 40), authored=False)
         assert got == 40 - _FINAL_BARS, (seed, got)
 
 
@@ -57,7 +57,7 @@ def check_an_unmined_genre_falls_to_the_authored_range() -> None:
     the close appends on top as new music.
     """
     lengths = _unmined()
-    kw = dict(genre=_GENRE, final_bars=_FINAL_BARS, lengths=lengths, bars_range=(30, 40))
+    kw = dict(genre=_GENRE, final_bars=_FINAL_BARS, lengths=lengths, bars_range=(30, 40), authored=False)
     for seed in range(1000, 1100):
         got = draw_debt_body_bars(seed=seed, **kw)
         assert 30 <= got <= 40, (seed, got)
@@ -68,7 +68,7 @@ def check_the_authored_route_needs_no_final_span_at_all() -> None:
     """Only the MINED route is a piece total, so only it needs the final's span. Passing None
     must be legal on the authored route."""
     got = draw_debt_body_bars(genre=_GENRE, seed=1000, final_bars=None,
-                              lengths=_unmined(), bars_range=(30, 40))
+                              lengths=_unmined(), bars_range=(30, 40), authored=False)
     assert 30 <= got <= 40, got
 
 
@@ -77,14 +77,14 @@ def check_the_mined_route_refuses_a_missing_final_span() -> None:
     optional there and the coupling stays loud."""
     with pytest.raises(AssertionError, match="PIECE total"):
         draw_debt_body_bars(genre=_GENRE, seed=1000, final_bars=None,
-                            lengths=_pinned_at_40(), bars_range=(30, 40))
+                            lengths=_pinned_at_40(), bars_range=(30, 40), authored=False)
 
 
 def check_the_authored_route_is_held_to_the_body_floor() -> None:
     """The close-independent floor survives on both routes."""
     with pytest.raises(AssertionError, match="MIN_BODY_BARS"):
         draw_debt_body_bars(genre=_GENRE, seed=1000, final_bars=None, lengths=_unmined(),
-                            bars_range=(2, 2))
+                            bars_range=(2, 2), authored=False)
 
 
 def check_a_thin_genre_is_rejected_at_load() -> None:
@@ -107,7 +107,7 @@ def check_the_drawn_total_is_a_piece_total_not_a_body_total() -> None:
     final comes off the drawn number: 40 pinned, a 3-bar final, body 37 -- and the piece the
     close engine then appends (body + final) is exactly the drawn 40."""
     got = draw_debt_body_bars(genre=_GENRE, seed=1000, final_bars=3,
-                              lengths=_pinned_at_40(), bars_range=(30, 40))
+                              lengths=_pinned_at_40(), bars_range=(30, 40), authored=False)
     assert got == 37, got
     assert got + 3 == 40
 
@@ -119,5 +119,17 @@ def check_a_body_below_the_floor_is_rejected() -> None:
                                source="genre_length.yaml")
     with pytest.raises(AssertionError, match="MIN_BODY_BARS"):
         draw_debt_body_bars(genre=_GENRE, seed=1000, final_bars=_FINAL_BARS, lengths=tiny,
-                            bars_range=(30, 40))
+                            bars_range=(30, 40), authored=False)
     assert MIN_BODY_BARS == 8
+
+
+def check_a_genre_file_range_outranks_a_mined_population_of_the_same_name() -> None:
+    """The mined table pins the genre at 40; a genre file that authors (12, 14) draws inside its own range, and the
+    same call without the authored flag still draws the mined 40 (the four-voice fugue drew 155-182 bars from Bach's
+    143 fugues after its rename to `fugue`)."""
+    for seed in range(1000, 1050):
+        got = draw_debt_body_bars(genre=_GENRE, seed=seed, final_bars=_FINAL_BARS, lengths=_pinned_at_40(),
+                                  bars_range=(12, 14), authored=True)
+        assert 12 <= got <= 14, (seed, got)
+    assert draw_debt_body_bars(genre=_GENRE, seed=1000, final_bars=_FINAL_BARS, lengths=_pinned_at_40(),
+                               bars_range=(12, 14), authored=False) == 40 - _FINAL_BARS

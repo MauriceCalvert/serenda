@@ -13,6 +13,11 @@ metre:               [4, 4]
 voice_count:         4
 device_grammar:      inventions
 subject_length_bars: 1
+# The BODY range (the close appends). Authored here because the mined `fugue` population in
+# data/mined/_corpus/genre_length.yaml is Bach's 143 fugues of every kind, not this genre: after the rename from
+# `fugue4` it drew 155-182 bars and the weave ran past 590 s. This is the imitative Form's default the genre composed
+# at as `fugue4` (32-41 bars with the close), against Bach's one-bar-subject WTC fugues at 27-35 (note below).
+body_bars_range:     [30, 40]
 inversion_distances: [7, 7, 7]
 invertible:          true
 stretto:             optional
