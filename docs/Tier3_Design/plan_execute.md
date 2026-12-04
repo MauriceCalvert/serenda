@@ -635,26 +635,28 @@ redesigning.
 
 #### 7.3.5.1 What the time is spent on
 
-Fugue Bb/6217 (tour_de_force) ran past 700 s; fugue Em/1023 and trio F/1006 run past 180 s. Stack samples of 6217,
-taken every 60 s (temporary, `faulthandler`), placed the time in three places, in this order:
+**The length, first, fixed separately.** After its rename from `fugue4`, the four-voice fugue drew its body from
+Bach's 143 fugues of every kind (155-182 bars) instead of its own 30-40 (`fugue.yaml` now authors `body_bars_range`).
+Bb/6217 ran past 700 s at 182 bars. At its own length it composes in 261 s (36 bars, 0 ERRORs), and Em/1023 in 218 s
+(40 bars, 0 ERRORs): composed alone, in process, on the new PC. Still past the 180 s bar.
 
-1. **The block gate, once per candidate.** `weave_window_faults.added_faults` gathers the last six bars of the prefix
-   by scanning the WHOLE prefix, converts them with the candidate to `Note`s, and runs `check_piece` over the window
-   (`weave_gate.gate_faults`): parallels, crossing, exposed seconds, repetition, every pair. The window without the
-   candidate is read once per station (`known`); the window with it is read afresh for every candidate.
-2. **The lookahead, nested inside it.** `weave_next_block.plays` runs the same gate over the next block's candidates
-   for every candidate of this block that passes. A station's cost is its candidates times the next station's.
-3. **The rest pass, after the weave.** `weave_rest_pass` tries a clip at each division point and reads the clip's
-   window with `check_piece` again (`weave_rest_window.clip_faults`), plus the veto over the whole surface.
+**Measured, at the fixed length** (S7.3.5.7 step 1, 2026-12-04; a call meter and a full `cProfile` of Em/1023, both
+temporary). The profile doubles the time to 446 s; the shares are what count. **`check_piece` is called 13,177 times
+in one compose and accounts for 228 of the 446 s.** It is the inner predicate of every search in the weave:
+
+| Site | Profiled s | Share | What calls `check_piece` |
+|---|---|---|---|
+| The episode walk (`weave_walk_fill.walk_episodes`, 9 episodes) | 281 | 63% | `weave_ep_uppers.unary`, once per walk node (5,511), over the node's bar and its context (`weave_walk_faults.added`: the context read memoised, the context with the node read afresh) |
+| The executor (`weaver_search.weave_itinerary`) | 66 | 15% | mostly the march's dwells: `weave_dwell.lawful_holds` grades each candidate support tone with `clean_tier` over the WHOLE surface plus that tone (4,515 calls, 46 s); the block gate and the lookahead about 16 s |
+| The certificate (`weave_certificate.uncovered`) | 35 | 8% | `_dead_march` (S7.3.4, 2026-12-04) 24 s of it, through the same march streams and dwells |
+| The rest pass (`weave_rest_pass`) | 20 | 5% | `clip_faults`, once per clip tried, over the clip's window |
+
+The block gate this draft first blamed (`added_faults` per candidate, 53-67 ms a call, 105-138 calls a piece) costs
+about 8 s. The principle below stands; its first target is the walk, then the dwells.
 
 Two smaller costs ride along: the home steer reads a time-weighted quantile of the whole prefix per priced candidate
-(`weave_home_steer.drift`), and the executor recurses once per block (191 frames deep on 6217), rebuilding the prefix
-list and the `used` set at every step.
-
-The length was a fifth cost, now fixed separately: after its rename from `fugue4`, the four-voice fugue drew its body
-from Bach's 143 fugues of every kind (155-182 bars) instead of its own 30-40 (`fugue.yaml` now authors
-`body_bars_range`). That fix divides the work by about five. Each step costs what it did before, which is why the
-fugue is still slow.
+(`weave_home_steer.drift`), and the executor recurses once per block, rebuilding the prefix list and the `used` set at
+every step.
 
 #### 7.3.5.2 The principle
 
@@ -708,10 +710,12 @@ path.
 
 #### 7.3.5.5 What it should cost
 
-Per candidate, a handful of kernel calls on a few notes, against a window `check_piece` on six bars of four parts
-today. A measured prediction is owed before the build: time `added_faults` per candidate on 6217 and the kernels'
-prototype on the same candidates. The acceptance bar is the operator's 180 s: every seed of the S7.3.2 screen, each
-genre at its own length, composed alone, under 180 s with 0 ERRORs.
+Per read, a handful of kernel calls on a few notes, against a `check_piece` of a bar or more of four parts today
+(about 17 ms a call profiled, 228 s over 13,177 calls). If the kernels take the walk's, the dwells' and the
+certificate's reads to a tenth of their cost, Em/1023 falls from 218 s to about 90 s; the executor's own gate is
+small change beside them. The prediction is checked on the walk first: its `unary` reads timed on Em/1023 before and
+after, the same nodes, the same verdicts. The acceptance bar is the operator's 180 s: every seed of the S7.3.2
+screen, each genre at its own length, composed alone, under 180 s with 0 ERRORs.
 
 #### 7.3.5.6 What the goal needs that this design leaves open
 
@@ -721,17 +725,20 @@ genre at its own length, composed alone, under 180 s with 0 ERRORs.
   four bars, which the per-part index serves directly.
 - **The certificate's own reads** (`_exists`, `_dead_march`, `exposition_assembles`) gate context-free blocks with
   `added_faults` on an empty prefix. They move to the kernels with an empty surface, unchanged in meaning.
-- **The walk engine** (`weave_walk_fill`, `weave_ep_walk`) composes episodes by its own search, which the samples also
-  caught. It is outside this design; it is measured after the executor, and redesigned on the same principle if it
-  binds.
+- **The walk's reads** (`weave_walk_faults.added`) keep each verdict's hard/soft flag and the cost terms the walk ranks
+  by (`cost_of`), not a pass/fail. The kernels return the same keyed faults, so the flag and the cost read them
+  unchanged; the walk's own search (`weave_ep_walk.forward`) is untouched.
+- **The dwells** grade a tone as tier 0, 1 or refused (`clean_tier`). A held tone's relations are its verticals over
+  its span and its approach and departure in its part: a kernel read, with the tier rule applied to its faults.
 
 #### 7.3.5.7 Order of work
 
-1. Measure per-candidate `added_faults` cost and the candidate counts per station on 6217 and Em/1023 (the
-   prediction of S7.3.5.5).
-2. `WovenSurface` and the loop executor, still calling `added_faults` (behaviour unchanged, byte-identical pieces).
-3. The kernels, kind by kind, under the differential gate.
-4. The lookahead and the rest pass on the kernels.
+1. ~~Measure~~ DONE 2026-12-04 (S7.3.5.1): the walk 63%, the executor 15% (the dwells most of it), the certificate
+   8%, the rest pass 5%.
+2. The kernels and the indexed surface, kind by kind, under the differential gate, read first by the WALK
+   (`weave_walk_faults`): the largest cost, and one call site.
+3. The dwells (`weave_dwell.lawful_holds`) on the kernels, then the certificate's reads.
+4. The executor as a loop on the surface, its gate, lookahead and home steer on the kernels; then the rest pass.
 5. The screen: the S7.3.2 seeds, alone, under 180 s, 0 ERRORs; then the old path and the differential gate removed.
 
 ### 7.4 Phases 3-6
