@@ -156,7 +156,7 @@ def _attempt(
     fits = prefix_fit(segments=segments, corpus=corpus, entry_bars=entry_bars,
                       floor=MIN_EPISODE_BARS, far_point=far_point, opener=opener)
     if exchanges := len(ledger.exchanges()):
-        devices, panel_bars = exchange_walk(
+        devices = exchange_walk(
             grammar=grammar, rng=walk_rng, exchanges=exchanges,
             lengths=exchange_panel_lengths(corpus=corpus, entry_bars=entry_bars, floor=MIN_EPISODE_BARS))
     else:
@@ -165,8 +165,8 @@ def _attempt(
             span_bars=sum(len(segment) for segment in segments), max_devices=max_devices, fits_prefix=fits)
         if not has_ground(devices=devices):
             return "no ground block"
-        panel_bars = draw_panel_bars(
-            devices=devices, corpus=corpus, rng=span_rng, entry_bars=entry_bars, floor=MIN_EPISODE_BARS)
+    panel_bars = draw_panel_bars(
+        devices=devices, corpus=corpus, rng=span_rng, entry_bars=entry_bars, floor=MIN_EPISODE_BARS)
     caps = panel_caps(segments=segments, devices=devices, far_point=far_point,
                       minimum=minimum, pile_opener=opener, corpus=corpus)
     panels = sum(1 for d in devices if d not in GROUND_DEVICES)

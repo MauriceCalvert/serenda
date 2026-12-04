@@ -20,7 +20,7 @@ def check_exchange_walk_carries_three_owed_panels() -> None:
     )
     corpus = PanelCorpus(span_runs={up: {3: 2}, down: {4: 3}}, area_max=2, home_max=1)
     lengths = exchange_panel_lengths(corpus=corpus, entry_bars=1, floor=2)
-    walk, spans = exchange_walk(grammar=grammar, rng=random.Random(7), lengths=lengths, exchanges=3)
+    walk = exchange_walk(grammar=grammar, rng=random.Random(7), lengths=lengths, exchanges=3)
     assert walk == (GROUND_DEVICE, up, down, up)
-    assert spans == (0, 4, 5, 4)
+    assert lengths == {up: 4, down: 5}
     assert exchange_area_counts(corpus=corpus, areas=4, exchanges=3) == {1: 1, 2: 1, 3: 1}

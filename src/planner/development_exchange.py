@@ -32,8 +32,14 @@ def exchange_area_counts(*, corpus: PanelCorpus, areas: int, exchanges: int) -> 
 
 def exchange_walk(
     *, grammar: ScheduleGrammar, rng: random.Random, lengths: dict[str, int], exchanges: int,
-) -> tuple[tuple[str, ...], tuple[int, ...]]:
-    """Draw a complete grammar path containing the owed exchange sequences."""
+) -> tuple[str, ...]:
+    """Draw a complete grammar path containing the owed exchange sequences.
+
+    *lengths* names the playable exchange devices (`exchange_panel_lengths`); only its keys are
+    read. The path carries no spans: the caller draws each panel's span from the mined histogram
+    on the piece's span stream (`development_panels.draw_panel_bars`), as for any other walk.
+    Fixing every exchange panel at its shortest span left the redraw loop nothing to vary, so an
+    area split into equal gaps once was split so on every attempt and the ruler refused them all."""
     assert grammar.start.get(GROUND_DEVICE), "The exchange walk needs a ground opener."
 
     @cache
@@ -51,4 +57,4 @@ def exchange_walk(
         assert choices, f"{grammar.type_name} cannot express {exchanges} exchange panels."
         weights = [row[device] * ways(device, remaining - 1) for device in choices]
         path.append(rng.choices(choices, weights=weights)[0])
-    return tuple(path), (0, *(lengths[device] for device in path[1:]))
+    return tuple(path)
