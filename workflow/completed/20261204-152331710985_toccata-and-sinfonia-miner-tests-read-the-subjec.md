@@ -1,0 +1,3 @@
+## 2026-12-04 (15:23) — Toccata and sinfonia-miner tests read the subject they test
+
+tests/mine_sinfonia_weave_test.py imported the miner from tools/ after it moved to tools/research/ (collection error); path fixed, 11 pass. Three toccata tests in tests/manual_pedal_test.py hard-coded a three-attack falling subject head: running_imitation now echoes the head the call states before the answer enters, repeated_note checks reiterate_head's rule both ways (long-short-short before a falling head, reversed before a rising one), fragmented_gestures requires varied fragment lengths only under a head longer than the two-attack minimum. All three pass on the committed 3v stems.
