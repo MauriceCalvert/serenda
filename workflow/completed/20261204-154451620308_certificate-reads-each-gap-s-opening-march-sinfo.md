@@ -1,0 +1,3 @@
+## 2026-12-04 (15:44) — Certificate reads each gap's opening march: sinfonia 4476
+
+Sinfonia Dm/4476 grail refused after >180 s: every bar-4 statement candidate died on the march after it, which dropped the minor dominant's leading tone on its own. The subject certificate now reads each gap's opening march chunk (sized, levelled and directed as next_block draws it) novelty-blind and context-free like a fixed station (weave_certificate._dead_march), so the subject is refused before weaving. 4476: 62 s, 0 ERRORs. tests/weave_certificate_march_test.py (4, one must-reject). Woven driver tests 79 pass. trio F/1006 and fugue Em/1023 time out at 180 s on this PC both with and without the change.

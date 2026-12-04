@@ -5,7 +5,8 @@ offer at least one candidate. Read novelty-blind and context-free (no coordinate
 superset of any the executor will draw there), so a station with none is unplaceable under ANY earlier choice -- the
 proof the search's old ``Unplaceable`` probe found only after weaving up to it, now read at plan time. The exposition, opening on nothing, must also ASSEMBLE as the executor lays it, each step
 leaving the next a clean candidate (``weave_expo_plan.exposition_assembles``; F/1018: a first step whose one candidate
-left the second none). The 24-seed
+left the second none). Each gap's OPENING MARCH is read the same way (``_dead_march``; sinfonia Dm/4476: a march
+that dropped the leading tone on its own killed 294 statement candidates in the executor, over 180 s). The 24-seed
 measurement (phase 2 step 1): 19 of 24 strict weaves died at a station with no candidate at all, the subject's.
 
 The planner takes the first subject whose plan is certified (``driver_weave.plannable``): the operator's "try another"
@@ -24,8 +25,10 @@ from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver import register_planned
 from weave.weaver_exposition import exposition_candidates
 from weave.weave_expo_plan import exposition_assembles
-from weave.weave_march_copies import unmarchable_gap
-from weave.weaver_search_steps import stretto_room
+from weave.weave_march_copies import marchable_copies, unmarchable_gap
+from weave.weave_march_plan import planned_levels
+from weave.weaver_episode import march_candidates
+from weave.weaver_search_steps import _next_chunk, stretto_room
 from weave.weave_entry import level_feasible
 from weave.weave_line import relevelled
 from weave.weaver_key import level_for_key
@@ -44,6 +47,8 @@ def uncovered(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, .
             return (f"the bar-{entry.bar} {'exposition' if k < len(cx.parts.order) else entry.treatment} entry "
                     f"({entry.local_key}, subject in voice {entry.lead_voice}) has no candidate clean on its own")
     if gap := unmarchable_gap(cx=cx, plan_cx=planned, entries=entries, grid=plan.harmonic_grid):
+        return gap
+    if gap := _dead_march(cx=planned, plan=plan, stamps=stamps, bar=bar):
         return gap
     if not exposition_assembles(cx=planned, entries=entries, grid=plan.harmonic_grid, stamps=stamps):
         return "the exposition does not assemble: a step leaves the next none that sounds clean against it"
@@ -73,6 +78,41 @@ def _exists(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...
     room = stretto_room(entries=entries, k=k, stamps=stamps, target=onset, bar=bar, body_bars=plan.body_bars)
     return _entry_exists(cx=station_complex(cx=cx, grid=plan.harmonic_grid, onset=onset), entry=entries[k],
                          onset=onset, clean=clean, room=room)
+
+
+def _dead_march(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...], bar: Fraction) -> str | None:
+    """The first gap whose OPENING march chunk offers no candidate clean on its own, named; None where each has one.
+
+    `unmarchable_gap` asks only whether a sequence model exists; a model can exist whose every march still faults on
+    its own (sinfonia Dm/4476, grail: each march into the bar-4 statement's gap drops the minor dominant's leading
+    tone, `weave_leading_tone`), and the executor then refused all 294 statement candidates one by one, each by the
+    dead march after it, for over 180 s. The chunk is sized, levelled and directed as `weave_next_block.next_block`
+    draws it after a prefix that ends where the earlier entry's subject ends, and read like a fixed station
+    (`_exists`): novelty-blind, context-free, the first clean candidate ends the read."""
+    half: Fraction = bar / 2
+    length: Fraction = sum(cx.lines[0].durations, Fraction(0))
+    held: Fraction = -(-length // half) * half
+    spans = stamp_spans(stamps)
+    grid = plan.harmonic_grid
+    for earlier, later in zip(plan.entries, plan.entries[1:]):
+        target: Fraction = (later.bar - 1) * bar
+        chunk = _next_chunk((earlier.bar - 1) * bar + held, target, half)
+        # A gap holding an interior cadence marches toward its stamp instead (`next_block`): not read here.
+        if chunk is None or any((earlier.bar - 1) * bar <= s.start < target for s in stamps):
+            continue
+        start, copies = chunk
+        total: int = int((target - start) / half)
+        station: WeaveComplex = station_complex(cx=cx, grid=grid, onset=start)
+        copies = marchable_copies(cx=station, plan_cx=cx, grid=grid, onset=start, copies=copies, total=total)
+        direction: int = -1 if int(start / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, as next_block
+        stream = march_candidates(cx=station, onset=start, copies=copies, direction=direction, seed=int(start / half),
+                                  levels=planned_levels(cx=cx, grid=grid, onset=start, copies=copies),
+                                  used=frozenset(), last={}, busy={})
+        if not any(not added_faults(cx, [], as_heard(block, grid=grid, rests=cx.rests), {}, spans, grid)
+                   for block, _coord in stream):
+            return (f"the march opening the gap before the bar-{later.bar} {later.treatment} entry "
+                    f"({later.local_key}) has no candidate clean on its own")
+    return None
 
 
 def _entry_exists(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, clean: Clean, room: object = None) -> bool:

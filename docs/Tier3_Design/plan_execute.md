@@ -615,6 +615,17 @@ A's level 0 at centre 76 costs tier 1, never served as tier 0), `weave_displace_
 runs, one per tier), `weave_dwell_pair_test` (unclear, the pair holds the exposed 2nd; clear, it rests), and
 `woven_fidelity_weave_test` (Example A's planned inversion now seats; R1's empty station is built with no mirror axis).
 
+**Sinfonia Dm/4476 (grail, over 180 s): the certificate never read a march (2026-12-04).** The executor refused all
+294 candidates of the bar-4 statement, each because the march after it had no clean block (`after march/stamp:
+leading_tone_dropped` 5,500, `parallel_perfect` 406). The march dropped the minor dominant's leading tone on its own
+(`weave_leading_tone`): a fact of the march against the grid, not of the seam. `unmarchable_gap` asks only whether a
+sequence model exists. Fix: `weave_certificate._dead_march` reads each gap's opening chunk as `next_block` draws it
+(`_next_chunk`, `marchable_copies`, the parity direction, the planned levels), novelty-blind and context-free like a
+fixed station; a gap with no candidate clean on its own refuses the subject before weaving. A gap holding an interior
+cadence marches toward its stamp and is not read. Dm/4476 now composes in 62 s, 0 ERRORs, after one subject refused
+by the new read. Sinfonia D/1016 and trio_sonata Bm/1013 compose with 0 ERRORs and no march refusal. Trio F/1006 and
+fugue Em/1023 exceed 180 s with and without the change on the new PC.
+
 **Next:** S7.3.2 step 3 (capriccio_work's 180 s seeds) and step 4 (the Bob spot-check).
 
 ### 7.4 Phases 3-6
