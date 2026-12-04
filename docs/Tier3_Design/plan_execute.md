@@ -628,118 +628,120 @@ fugue Em/1023 exceed 180 s with and without the change on the new PC.
 
 **Next:** S7.3.2 step 3 (capriccio_work's 180 s seeds) and step 4 (the Bob spot-check).
 
-### 7.3.5 The executor, redesigned (DRAFT for the operator, 2026-12-04)
+### 7.3.5 The weave as a planned path (DRAFT for the operator, 2026-12-04)
 
-**Status:** a draft for review. Nothing below is built. The operator's word on 2026-12-04: the weave algorithm needs
-redesigning.
+**Status:** a draft for review; nothing is built. It replaces the earlier draft of this section (rule kernels inside
+the existing searches), which the operator discarded the same day as fundamentally flawed: it made each test cheaper
+and kept the tests.
 
-#### 7.3.5.1 What the time is spent on
+#### 7.3.5.1 Why
 
-**The length, first, fixed separately.** After its rename from `fugue4`, the four-voice fugue drew its body from
-Bach's 143 fugues of every kind (155-182 bars) instead of its own 30-40 (`fugue.yaml` now authors `body_bars_range`).
-Bb/6217 ran past 700 s at 182 bars. At its own length it composes in 261 s (36 bars, 0 ERRORs), and Em/1023 in 218 s
-(40 bars, 0 ERRORs): composed alone, in process, on the new PC. Still past the 180 s bar.
+At its own length the four-voice fugue composes in 218-261 s (Em/1023, Bb/6217, 0 ERRORs; the length fix of the same
+day). A profile of Em/1023 calls `check_piece` 13,177 times in one compose: once per episode-walk node
+(`weave_ep_uppers.unary`, 63% of the time), once per candidate support tone over the whole surface
+(`weave_dwell.lawful_holds`), once per station candidate and its lookahead (`added_faults`, `plays`), once per
+certificate read and once per breath clip. Every one of them asks the same question at compose time: *does this
+fragment sound clean beside that one?* Section 2's contract forbids exactly that ("Never: render and check a
+candidate"); the conversion of S7.3 moved the loops about without removing the question.
 
-**Measured, at the fixed length** (S7.3.5.7 step 1, 2026-12-04; a call meter and a full `cProfile` of Em/1023, both
-temporary). The profile doubles the time to 446 s; the shares are what count. **`check_piece` is called 13,177 times
-in one compose and accounts for 228 of the 446 s.** It is the inner predicate of every search in the weave:
+The question has a property that makes it answerable once, in advance: the woven body is built from a FINITE stock of
+fragments of ONE certified complex, and whether two fragments sound clean side by side depends only on what each
+sounds where they meet. That is a fact about the subject, not about the piece.
 
-| Site | Profiled s | Share | What calls `check_piece` |
-|---|---|---|---|
-| The episode walk (`weave_walk_fill.walk_episodes`, 9 episodes) | 281 | 63% | `weave_ep_uppers.unary`, once per walk node (5,511), over the node's bar and its context (`weave_walk_faults.added`: the context read memoised, the context with the node read afresh) |
-| The executor (`weaver_search.weave_itinerary`) | 66 | 15% | mostly the march's dwells: `weave_dwell.lawful_holds` grades each candidate support tone with `clean_tier` over the WHOLE surface plus that tone (4,515 calls, 46 s); the block gate and the lookahead about 16 s |
-| The certificate (`weave_certificate.uncovered`) | 35 | 8% | `_dead_march` (S7.3.4, 2026-12-04) 24 s of it, through the same march streams and dwells |
-| The rest pass (`weave_rest_pass`) | 20 | 5% | `clip_faults`, once per clip tried, over the clip's window |
+#### 7.3.5.2 The idea
 
-The block gate this draft first blamed (`added_faults` per candidate, 53-67 ms a call, 105-138 calls a piece) costs
-about 8 s. The principle below stands; its first target is the walk, then the dwells.
+Three layers, each doing one thing:
 
-Two smaller costs ride along: the home steer reads a time-weighted quantile of the whole prefix per priced candidate
-(`weave_home_steer.drift`), and the executor recurses once per block, rebuilding the prefix list and the `used` set at
-every step.
+1. **The atlas** (per subject, computed once, stored with the frozen subject like its certificate). Every block the
+   weave can use, and every junction between two blocks that is clean, enumerated and certified offline. Compose time
+   reads it; it never checks.
+2. **The planner** chooses the piece as a PATH through the atlas: one block per station and per episode cell, every
+   consecutive pair a certified junction, the path the cheapest by the genre's costs. A shortest path over a finite
+   layered graph, solved exactly (Viterbi), which section 2 permits the planner. No path means the subject cannot
+   carry the plan: the planner takes its next subject, as today, decided in milliseconds.
+3. **The executor** renders the path: transposes each block to its station's key and seat, writes the notes. It has
+   nothing left to choose and nothing to check. `check_piece` runs once on the finished piece; any ERROR is a bug in
+   the atlas and asserts with the block and junction named.
 
-#### 7.3.5.2 The principle
+#### 7.3.5.3 The atlas
 
-The certified tables already vouch for each candidate's OWN counterpoint: a candidate is an image of the complex, and
-the complex is certified by the same gate (`counterpoint.certify`, `weave_gate.clean_tier`). What a candidate ADDS
-in context is therefore confined to a small, enumerable set of relations, and the gate need read only those:
+**Blocks.** A block is one complete texture unit, every part's notes over its span, written in scale degrees relative
+to its local key and in octaves relative to its parts' seats. The kinds the weave uses today, each a finite family
+generated from the complex and the authored rules (YAML), never from the piece:
 
-- **the seam:** each part's last note in the prefix against its first note in the block (an approach, a resolution,
-  a leap and its recovery);
-- **the overlap:** every vertical between a block note and a prefix note still sounding at its onset (a sustain the
-  block sounds against);
-- **the pairs across the seam:** each pair of parts over the last onset of the prefix and the first of the block
-  (parallels and their metric variants, crossing, exposed seconds);
-- **the slots:** each grid slot the block attacks, read with the prefix's attacks in that slot (R23, the leading tone);
-- **the long-range kinds:** `literal_repeat`, read on the last four bars of each part with the block appended.
+| Kind | Generated from | Indexed by |
+|---|---|---|
+| Exposition step | the complex's lines, the orbit, the tonal answer | step, voice order |
+| Entry (statement, inversion, stretto, mirror stretto) | the certified levels, orbit seats, stretto delays, inversion axes, the variants | treatment, level, seat, delay, variant |
+| Episode cell (a march copy or a walk half bar) | the certified sequence models, the walk idiom's figures and bass seats | model, copy index, direction, support set |
+| Cadence stamp | the cadence vocabulary | cadence kind, seat |
 
-Every hard kind of `WEAVE_HARD_KINDS` is one of these, or is intrinsic to the candidate and settled by its table.
-The gate becomes a sum of small rule kernels over these relations, run against an indexed surface, in place of a
-fresh `check_piece` on a six-bar window.
+The SUPPORT of a block (the held tones, the free fourth part, the chord fill) is part of the block, enumerated with
+it, not picked at compose time: for each block the atlas keeps every support voicing that is clean within the block,
+ranked by the cost tier of S7.3.4. The BREATHS (the rest grammar) are part of it too: each block carries its rest
+pattern, drawn from the mined cell lengths, so no clip is tried afterwards.
 
-#### 7.3.5.3 The design
+**Within-block legality** is certified once per block, as the complex is today (`counterpoint.certify`): a block
+with a hard fault inside itself is not in the atlas.
 
-1. **An incremental surface** (`WovenSurface`, new). Per part: its notes in onset order and its last sounding note.
-   Across parts: an interval index of sounding notes, so "what sounds at time t" and "the last onset before t" are
-   logarithmic. Committing a block appends to it; nothing is copied. The surface carries the running per-part
-   time-weighted histograms the home steer reads, so `drift` becomes incremental too.
-2. **Rule kernels** (`weave_seam_rules`, new). One function per hard kind, each reading only the relations of
-   S7.3.5.2 for one candidate against the surface, each returning the faults it adds keyed as `check_piece` keys them
-   (kind, onset, voices). The kernels are written FROM the checker's own predicates (`checker.piece_checker_*`), called
-   on the few notes concerned, never re-implemented: one definition per rule (L017).
-3. **The executor as a loop.** `weave_itinerary` iterates over the itinerary's blocks; each step draws the station's
-   stream, gates each candidate by the kernels, applies the lookahead, commits the first that passes (or the least
-   drift of `_HOME_BRANCH`), appends it to the surface and records its stretto. No recursion, and the contract the
-   module states (commit, never backtrack) is the shape of the code.
-4. **A cheap lookahead.** "The block after it still plays" asks whether ANY candidate of the next station passes the
-   kernels against the surface plus this candidate. Its stream is the same for every candidate of this station, so the
-   next station's candidates are drawn ONCE per station, their intrinsic facts kept, and only their seam relations to
-   each candidate are read. The read stops at the first that passes, as now.
-5. **The rest pass on the same kernels.** A clip changes one note's release; its added faults are the relations of
-   that note's new end (the overlap it leaves, the pairs at its new release), read on the same surface.
-6. **`check_piece` stays the final authority,** once over the finished surface, as `weave_realise` runs it today. A
-   fault it finds that the kernels passed is a bug in a kernel, reported as one (L030), never repaired.
+**Junctions.** A junction is clean or not by what the two blocks sound at the seam: each part's last note(s) before it
+and first note(s) after, the notes held across it, and the harmonic slot on each side. The atlas reduces each block
+to its two BOUNDARY SIGNATURES (entry side, exit side: per part, the degree, octave and duration of the boundary
+notes, the held notes, the slot), certifies every compatible (exit signature, entry signature) pair once by
+`check_piece` on the joined boundary bars, and keeps the clean pairs as a table. Blocks share signatures heavily, so
+the table is over signatures, not over block pairs. The relative KEY step across a junction (same key, up a fifth,
+to the relative, and so on: the key relations the route planner can draw) is part of the signature pair.
 
-#### 7.3.5.4 How it is proved equivalent
+**Reach of a fault.** The junction table is complete only if every hard kind is decided within the boundary bars of
+two adjacent blocks. Most are (parallels, crossing, struck and exposed seconds, unprepared and masked dissonance,
+the leading tone of R23, range, the veto's fusion and collision). `literal_repeat` spans up to four bars and the home
+median R16 spans the body; S7.3.5.5 says how each is held.
 
-A **differential gate**, run in the same process during the build, not a golden comparison (E008): for every candidate
-of a set of composes, the kernels' verdict and today's `added_faults` verdict are computed side by side and must agree
-kind for kind. A disagreement is a kernel bug, or a relation S7.3.5.2 missed, and is fixed before the old path goes.
-Each kernel ships with fixtures it must reject, one per kind (E007). The differential gate is removed with the old
-path.
+#### 7.3.5.4 The planner's path
 
-#### 7.3.5.5 What it should cost
+The layered graph: one layer per plan slot, in time order (each exposition step, each development station, each
+episode cell, each stamp), its nodes the atlas blocks admissible there (the slot's treatment, key, voice lead and
+device, as the plan already fixes them), an edge between consecutive layers wherever the junction table holds the
+pair. Costs on nodes and edges, all already defined: the checker's WARNING kinds as costs (2026-10-07), the
+cheaper cost tier first (S7.3.4), novelty (a block repeated costs), the episode idiom's preferences, the register
+home's distance. Viterbi gives the cheapest complete path; ties break by the seeded order, so the piece stays a
+function of the seed (A005).
 
-Per read, a handful of kernel calls on a few notes, against a `check_piece` of a bar or more of four parts today
-(about 17 ms a call profiled, 228 s over 13,177 calls). If the kernels take the walk's, the dwells' and the
-certificate's reads to a tenth of their cost, Em/1023 falls from 218 s to about 90 s; the executor's own gate is
-small change beside them. The prediction is checked on the walk first: its `unary` reads timed on Em/1023 before and
-after, the same nodes, the same verdicts. The acceptance bar is the operator's 180 s: every seed of the S7.3.2
-screen, each genre at its own length, composed alone, under 180 s with 0 ERRORs.
+The plan decisions that today happen inside the searches become the path: the level and seat of each entry, the
+stretto follower, the march model and direction, the walk's figures, the support voicings, the breaths.
 
-#### 7.3.5.6 What the goal needs that this design leaves open
+#### 7.3.5.5 What the goal needs that this design must still answer
 
-- **The veto** (`weave_veto`, fusion and collision) reads a pair's line over several notes. Whether it is local to the
-  seam is unmeasured; if not, it stays a window read, cached per part pair.
-- **`literal_repeat`** is a four-bar shape. It is local, but wider than the seam; its kernel reads each part's last
-  four bars, which the per-part index serves directly.
-- **The certificate's own reads** (`_exists`, `_dead_march`, `exposition_assembles`) gate context-free blocks with
-  `added_faults` on an empty prefix. They move to the kernels with an empty surface, unchanged in meaning.
-- **The walk's reads** (`weave_walk_faults.added`) keep each verdict's hard/soft flag and the cost terms the walk ranks
-  by (`cost_of`), not a pass/fail. The kernels return the same keyed faults, so the flag and the cost read them
-  unchanged; the walk's own search (`weave_ep_walk.forward`) is untouched.
-- **The dwells** grade a tone as tier 0, 1 or refused (`clean_tier`). A held tone's relations are its verticals over
-  its span and its approach and departure in its part: a kernel read, with the tier rule applied to its faults.
+- **The long-range hard kinds.** `literal_repeat` (a set of notes three times in a row, up to four bars): the path
+  state carries the last few block identities, so a repeat is a forbidden transition, not a check. R16 (each part's
+  body median in its home window): held by construction, by admitting at each slot only seats whose register sits in
+  the part's home band, with the band's width taken from the measured drift (S7.3.3); measured on the screen before it
+  is trusted.
+- **The atlas's size and cost.** Blocks per subject: the product of levels, seats, delays, variants and support
+  voicings, of the order of thousands; signatures far fewer. The offline cost is the number of signature pairs times
+  one boundary `check_piece` (about 17 ms today). It must be measured on two subjects before anything else is built,
+  and it decides whether the atlas is built when a subject is frozen into the library (preferred: once, ever) or on
+  first use and cached.
+- **The grid's alterations.** A block's spelling depends on the harmonic slot it sits in (the raised leading tone,
+  `weave_station_key`). The slot is part of a block's identity, which multiplies blocks by the slot kinds the grid
+  uses; measured with the size above.
+- **What carries over.** The certified tables (levels, orbit, stretto delays, sequence models, the walk idiom), the
+  route and entry planners, the exhibition ledger, the cadence vocabulary, the rest grammar's mined targets: all are
+  inputs to the atlas. What goes: the executor's stations and their streams, `plays`, `added_faults`, the walk's
+  forward search and its unary reads, `lawful_holds` at compose time, the rest pass's clips, the certificate's reads
+  (the certificate becomes "a path exists").
 
-#### 7.3.5.7 Order of work
+#### 7.3.5.6 Order of work
 
-1. ~~Measure~~ DONE 2026-12-04 (S7.3.5.1): the walk 63%, the executor 15% (the dwells most of it), the certificate
-   8%, the rest pass 5%.
-2. The kernels and the indexed surface, kind by kind, under the differential gate, read first by the WALK
-   (`weave_walk_faults`): the largest cost, and one call site.
-3. The dwells (`weave_dwell.lawful_holds`) on the kernels, then the certificate's reads.
-4. The executor as a loop on the surface, its gate, lookahead and home steer on the kernels; then the rest pass.
-5. The screen: the S7.3.2 seeds, alone, under 180 s, 0 ERRORs; then the old path and the differential gate removed.
+1. **Measure the atlas** for two subjects of the fugue's frame (one that composes, Em/1023's; one the certificate
+   refuses): blocks per kind, boundary signatures, signature pairs, the offline time. Prove the reach of each hard kind
+   on Bach's four-voice fugues and on composed pieces: every hard fault the final checker finds lies within the
+   boundary bars of two adjacent blocks. Stop and report if either fails.
+2. Build the atlas for the fugue alone, with its tests (each block kind and the junction table ship with fixtures they
+   must reject, E007).
+3. The planner's path and the rendering executor, for the fugue, beside the current path, selected by the genre file.
+4. The screen: the S7.3.2 fugue seeds, each composed alone, under 180 s with 0 ERRORs; the operator's ear on two.
+5. The other woven genres (sinfonia, trio, trio sonata, capriccio work), then the current executor deleted.
 
 ### 7.4 Phases 3-6
 
