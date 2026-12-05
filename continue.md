@@ -22,7 +22,7 @@ Resume from `master` (or `maurice`, which tracks it). Everything below is commit
 ## Not fixed (the outstanding list)
 
 1. **Certificate gap behind seed 4476:** the certificate does not cover the march after a free statement entry (`leading_tone_dropped`, `parallel_perfect`). Shortcut ruled 2026-12-05: `driver_weave_attempt.certify` now runs the executor, refuses a subject it cannot weave and draws the next, with a `CERTIFICATE GAP` warning. Seed 4476 composes. The real fix is a certificate that covers it, and then the shortcut goes.
-2. **Fugue tour_de_force** can exceed 590 s (seed 6217, Bb).
+2. **Fugue tour_de_force** (seed 6217, Bb) exceeded 590 s. Cause: the weave gate ran the whole 30-kind checker per candidate (12,660 calls, 132 of 200 s). `check_piece(kinds=)` now runs only the groups the gate reads: 10.4 to 4.9 ms per call. Not re-timed end to end; the gate is still the largest cost (7 groups, ~5 ms x tens of thousands of candidates), so a candidate-count or incremental-window fix is the next lever.
 3. **Canon:** frame `4-4_2bar_bar_3v` has no minor subjects; canon work is otherwise dropped (2026-09-30).
 4. Older deferred items: the devices threshold gate (still the grail rung), the manifest path still serving Auto draws, 2-voice manifest-only rows and line frames not in the catalogue, 6/8 and 12/8 3-voice frames absent, re-collecting the 2-voice catalogue from all `test*` runs, merging or retiring the `compose-reliability` branch (it will conflict in `composer_preview.py` and `subject_source_dcp.py`).
 
