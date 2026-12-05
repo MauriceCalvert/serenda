@@ -4,7 +4,10 @@ The checker gives the score its findings. It classifies each as an error or warn
 
 **The piece checker**
 
-- `piece_checker.py` — the driver; `piece_checker_faults.py` its domain records (fault, span,
+- `piece_checker.py` — the driver; `piece_checker_groups.py` the check groups, each with the fault kinds it can
+  emit (`check_piece(kinds=...)` runs only the groups that can emit a kind the caller reads, as the weave's
+  candidate gate does, and returns only those kinds; a group that emits an undeclared kind is refused);
+  `piece_checker_faults.py` its domain records (fault, span,
   vertical pair); `piece_checker_timeline.py` the voice-timeline primitives;
   `piece_checker_applicator.py` the simultaneous-pair applicator.
 - `pair_scope.py` — the checker's REQUIRED, named pair input (nvoice_parts.md S8.2): which voice

@@ -56,6 +56,10 @@ core's K9d: `part_fusion` and `part_collision` added, the twenty-second and twen
 
 ### Severity tiers (D012; v1_3_plan item 10, ruled 2026-06-11)
 
+`check_piece(kinds=...)` runs only the check groups (`checker.piece_checker_groups`) that can emit one of the
+kinds the caller reads and returns only faults of those kinds, each as the whole check reports it; the default
+(`None`) is the whole check.
+
 `check_piece` assigns a severity to every fault; the criterion-2
 gate and the entry planner's realisation gate count ERRORS only,
 warnings stay on the dashboard/trace:

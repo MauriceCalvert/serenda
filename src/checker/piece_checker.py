@@ -98,6 +98,7 @@ from checker.piece_checker_parallels import (
 )
 from checker.piece_checker_handoffs import handoff_faults
 from checker.piece_checker_parts import part_faults
+from checker.piece_checker_groups import CheckInputs, run_groups
 from checker.piece_checker_render import at, line, midi, pcs, voices, window
 from checker.piece_checker_sonority import Members
 from checker.piece_checker_spans import _assign_severities, _check_span_boundaries
@@ -130,6 +131,7 @@ def check_piece(
     presence_rests: tuple[PresenceRest, ...] = (),
     rotation_owners: dict[int, int] | None = None,
     ground: PlannedGround | None = None,
+    kinds: frozenset[str] | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every fault found, each tiered by D012
     (`_assign_severities`: error, warning, or cadence-scoped).
@@ -145,6 +147,10 @@ def check_piece(
     every scoring-free caller passes `PAIR_DEFAULT` (one body, every pair in index
     order, the rank names), which is what the retired `voice_bodies=None` gave
     them. There is no silent default.
+    kinds: the fault kinds the caller READS. None (the default) is the whole check. A set runs only the check
+    groups that can emit one of those kinds (`checker.piece_checker_groups`) and returns only faults of those
+    kinds, each exactly as the whole check reports it -- the weave's candidate gate reads seven hard kinds and
+    pays for those groups alone.
     notes: all voices, any order; voice index identifies the line.
     spans: R016 boundaries; when None the span check is skipped
     (the driver always passes them; None is for partial fixtures).
@@ -207,105 +213,15 @@ def check_piece(
     # read by_voice alone. One grouping, the line rule's (theory.voice_line).
     members: Members = voice_members(notes=notes)
 
-    faults: list[PieceFault] = []
-    faults.extend(_check_ranges(
-        by_voice=by_voice,
-        voice_ranges=voice_ranges,
-        pairs=pairs,
-        members=members,
-    ))
-    ground_faults = check_ground(ground=ground, notes=notes)
-    faults.extend(ground_faults + _check_literal_repeats(
-        by_voice=by_voice, metre=metre, open_strings=open_strings, ground=None if ground_faults else ground))
-    faults.extend(_check_repetition_invariant(
-        by_voice=by_voice,
-        metre=metre,
-        runner_by_bar=runner_by_bar,
-    ))
-    # D013's note-to-note walk, W4's beat-sampled one and the metric class neither of them reports
-    # (metric_parallels), side by side: one statement, because check_piece sits at the M008
-    # function cap.
-    faults.extend(_check_parallel_perfects(by_voice=by_voice)
-                  + _check_beat_octaves(by_voice=by_voice, metre=metre)
-                  + _check_metric_parallels(by_voice=by_voice, metre=metre))
-    faults.extend(_check_strong_beat_dissonance(
-        by_voice=by_voice,
-        metre=metre,
-        retrieved_spans=retrieved_spans,
-    ))
-    faults.extend(_check_exposed_seconds(
-        by_voice=by_voice,
-        metre=metre,
-        members=members,
-    ))
-    faults.extend(_check_masked_resolutions(
-        by_voice=by_voice, free_tail_spans=free_tail_spans,
-        retrieved_spans=retrieved_spans,
-    ))
-    faults.extend(exposed_second_over_sustain(
-        notes=notes, metre=metre, retrieved_spans=retrieved_spans))
-    faults.extend(unresolved_struck_second(notes=notes, retrieved_spans=retrieved_spans)
-                  + parallel_seconds(notes=notes, retrieved_spans=retrieved_spans))
-    faults.extend(check_pitch_field(notes=notes, metre=metre))
-    # The NOTES, chords intact: by_voice keeps a chord's head, which would read a chord's
-    # lowest member as a restatement (the law groups the voices itself).
-    faults.extend(check_repeat_runs(
-        notes=notes, metre=metre, open_strings=open_strings,
-    ))
-    # #0399: the LAST chord, which no rule judged -- a bare fourth ended a piece with 0 errors.
-    # Unconditional: it is dropped by KIND at the two-voice fragment gates, so it needs no flag
-    # and nothing here guesses whether these notes are a whole piece.
-    faults.extend(check_final_sonority(notes=notes))
-    if spans is not None and check_span_boundary:
-        faults.extend(_check_span_boundaries(
-            notes=notes,
-            spans=spans,
-            metre=metre,
-        ))
-    if harmonic_grid is not None:
-        faults.extend(_check_chromatic_warrant(
-            by_voice=by_voice,
-            harmonic_grid=harmonic_grid,
-            retrieved_spans=retrieved_spans,
-            members=members,
-        ))
-        faults.extend(_check_cross_relations(
-            by_voice=by_voice,
-            harmonic_grid=harmonic_grid,
-            metre=metre,
-            members=members,
-        ))
-        # The notes against the PLANNED chord. Every check above this reads the
-        # voices against each other or against the KEY; these two are the only
-        # ones that read the CHORD (operator ruling 2026-08-07).
-        faults.extend(check_chord_stated(
-            notes=notes, grid=harmonic_grid, metre=metre,
-            retrieved_spans=retrieved_spans,
-        ))
-        faults.extend(check_rooted_arrivals(
-            notes=notes, grid=harmonic_grid,
-            cadences=cadence_onsets if cadence_onsets is not None else (),
-            retrieved_spans=retrieved_spans,
-        ))
-    faults.extend(voice_crossing_faults(
-        by_voice=by_voice,
-        metre=metre,
-        spans=spans,
-        pairs=pairs,
-        members=members,
-    ))
-    # The shared-body unison (the hand envelope: line + members) and the distinct-body PART kinds (the NOTES, chords
-    # intact: they read a part by its top, as the census does -- piece_checker_parts), side by side: one statement, M008.
-    faults.extend(voice_unison_faults(
-        by_voice=by_voice,
-        metre=metre,
-        spans=spans,
-        pairs=pairs,
-        members=members,
-    ) + part_faults(notes=notes, metre=metre, pairs=pairs, spans=spans)
-      + handoff_faults(notes=notes, metre=metre, rests=presence_rests, owners=rotation_owners or {}))
-
+    faults: list[PieceFault] = run_groups(inputs=CheckInputs(
+        notes=notes, metre=metre, by_voice=by_voice, members=members, pairs=pairs, spans=spans,
+        voice_ranges=voice_ranges, harmonic_grid=harmonic_grid, cadence_onsets=cadence_onsets,
+        retrieved_spans=retrieved_spans, free_tail_spans=free_tail_spans,
+        check_span_boundary=check_span_boundary, open_strings=open_strings, runner_by_bar=runner_by_bar,
+        presence_rests=presence_rests, rotation_owners=rotation_owners, ground=ground), kinds=kinds)
     faults = _assign_severities(faults=faults, spans=spans)
+    if kinds is not None:
+        faults = [f for f in faults if f.kind in kinds]
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
     return faults
 

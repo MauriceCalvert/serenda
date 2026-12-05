@@ -61,9 +61,10 @@ def gate_faults(
     every caller passes its complex's or its canon's full compass, or the weave's unbounded one): the
     weave gate is scoring-free, judged on the named default pair input (nvoice_parts.md S8.2). A fault of a *relaxed*
     kind (``relaxed_kinds``) is admitted unless its onset lies in one of the *cadences* (``[start, end)``)."""
-    faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, pairs=PAIR_DEFAULT)
-    return [f for f in faults if f.kind in WEAVE_HARD_KINDS
-            and (f.kind not in relaxed or any(start <= f.onset < end for start, end in cadences))]
+    faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, pairs=PAIR_DEFAULT,
+                         kinds=WEAVE_HARD_KINDS)
+    return [f for f in faults
+            if (f.kind not in relaxed or any(start <= f.onset < end for start, end in cadences))]
 
 
 def clean_tier(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band]) -> int | None:
