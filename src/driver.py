@@ -97,7 +97,7 @@ from composition_model.woven import is_woven
 from driver_route import shorter_route
 from driver_prize_frames import first_plannable_prize_plan, refuse_frame
 from driver_weave import Replan, block_refusal, form_refusal, plannable, sounded_strettos, walks_subjects, weave_body
-from driver_weave_attempt import certify
+from driver_weave_attempt import Woven, certify
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
@@ -110,7 +110,7 @@ _logger: logging.Logger = logging.getLogger(__name__)
 def _render_body_stages(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
-    all_notes: list[Note], tracer: Tracer,
+    all_notes: list[Note], tracer: Tracer, woven: Woven | None = None,
 ) -> tuple[tuple[tuple[Fraction, Fraction], ...], FormalPlan, WovenRecord | None]:
     """Populate ``all_notes`` with the body (and cadences and episodes) and return the directed
     free-tail spans with the plan the rest of the compose reads. The woven 3-voice sinfonia lays its whole
@@ -124,7 +124,7 @@ def _render_body_stages(
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
         strettos, record = weave_body(brief=brief, plan=plan, pair=pair, scoring=scoring, all_notes=all_notes,
-                                      tracer=tracer)
+                                      tracer=tracer, woven=woven)
         plan = sounded_strettos(plan, strettos)
         # The unified close (S5.10, docs/Tier3_Design/unified_close.md): the weave lays only the
         # BODY; the SHARED cadence stage stamps the final -- an N-voice retrieved Bach close -- after
@@ -354,10 +354,11 @@ def compose(
     # as it always did.
     replan: Replan = functools.partial(_planned, brief=brief, scoring=scoring, curve=curve, model=model, tempo=tempo)
     plan: FormalPlan
+    executed: dict[str, Woven] = {}
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
         found = plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer,
-                          certify=functools.partial(certify, brief=brief, scoring=scoring))
+                          certify=functools.partial(certify, brief=brief, scoring=scoring, executed=executed))
         if found is None:
             # The route is a condition of the development's draw (`driver_route`): a drawn three-key route no subject
             # can plan is drawn again one key shorter -- the whole compose, so the .brief records the pin (D003).
@@ -400,7 +401,7 @@ def compose(
     # off the plan that comes back (the identity: `sounding_parts` is no span's input).
     free_tail_spans, plan, record = _render_body_stages(
         brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
-        spans=spans, all_notes=all_notes, tracer=tracer,
+        spans=spans, all_notes=all_notes, tracer=tracer, woven=executed.get("woven"),
     )
     spans = plan_spans(plan=plan)
     # ...and the pair that PLAYED: a woven piece's first certified subject, which need not be the one drawn.

@@ -21,7 +21,7 @@ Resume from `master` (or `maurice`, which tracks it). Everything below is commit
 
 ## Not fixed (the outstanding list)
 
-1. **Sinfonia Dm seed 4476, grail:** the march after a statement entry has no clean candidate (`leading_tone_dropped`, `parallel_perfect`). The certificate checks only fixed stations; the weave then refuses at execution.
+1. **Certificate gap behind seed 4476:** the certificate does not cover the march after a free statement entry (`leading_tone_dropped`, `parallel_perfect`). Shortcut ruled 2026-12-05: `driver_weave_attempt.certify` now runs the executor, refuses a subject it cannot weave and draws the next, with a `CERTIFICATE GAP` warning. Seed 4476 composes. The real fix is a certificate that covers it, and then the shortcut goes.
 2. **Fugue tour_de_force** can exceed 590 s (seed 6217, Bb).
 3. **Canon:** frame `4-4_2bar_bar_3v` has no minor subjects; canon work is otherwise dropped (2026-09-30).
 4. Older deferred items: the devices threshold gate (still the grail rung), the manifest path still serving Auto draws, 2-voice manifest-only rows and line frames not in the catalogue, 6/8 and 12/8 3-voice frames absent, re-collecting the 2-voice catalogue from all `test*` runs, merging or retiring the `compose-reliability` branch (it will conflict in `composer_preview.py` and `subject_source_dcp.py`).
