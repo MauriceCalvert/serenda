@@ -60,6 +60,8 @@ def allocate_key_bars(
     shape: JourneyShape = HISTORICAL_SHAPE,
     area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS,
     any_area_extra_bars: int = 0,
+    rigid_gap_bars: int = 0,
+    rigid_run_gaps: int = 0,
 ) -> list[tuple[int, str]]:
     """Anchor a key list to bars: (bar, key) pairs, sorted, first = (1, keys[0]).
 
@@ -107,6 +109,7 @@ def allocate_key_bars(
             first_arrival_min_bar=first_arrival_min_bar,
             area_extra_bars=area_extra_bars,
             any_area_extra_bars=any_area_extra_bars,
+            rigid_gap_bars=rigid_gap_bars, rigid_run_gaps=rigid_run_gaps,
         )
 
     for (b1, _), (b2, _) in zip(journey, journey[1:]):

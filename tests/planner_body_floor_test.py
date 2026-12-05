@@ -52,8 +52,14 @@ _SEQUENCE_PANEL_ONE_BAR: int = 1 + 3
 
 def _without_room(bounds: dict) -> dict:
     """The CLAMP's bounds: the model's less the room the conditioned draw reserves (S4g.2), which
-    moves no arrival and is tested on its own (`key_planner_arrival_redraw_test`)."""
-    return {key: value for key, value in bounds.items() if key != "any_area_extra_bars"}
+    moves no arrival and is tested on its own (`key_planner_arrival_redraw_test`), and the rigid-run
+    condition and its one bar of floor slack (`key_planner_rigid_run_test`)."""
+    return {key: value for key, value in bounds.items()
+            if key not in ("any_area_extra_bars", "rigid_gap_bars", "rigid_run_gaps")}
+
+
+# The one bar a journey with two or more arrivals owes so a run of rigid gaps can break.
+_RIGID_SLACK: int = 1
 
 
 def check_the_no_pile_pair_owes_the_far_point_nothing() -> None:
@@ -73,7 +79,7 @@ def check_the_floor_reserves_exposition_every_area_and_the_tonic_return() -> Non
         (2 * 4)
         + 3 * (4 + MIN_EPISODE_BARS)
         + (2 * 4) + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL
-        + _SEQUENCE_PANEL_FOUR_BAR)
+        + _SEQUENCE_PANEL_FOUR_BAR + _RIGID_SLACK)
 
 
 def check_the_floor_is_the_bounds_the_journey_is_actually_clamped_by() -> None:
@@ -84,7 +90,7 @@ def check_the_floor_is_the_bounds_the_journey_is_actually_clamped_by() -> None:
     brief = make_brief(**_FOUR_BAR)
     model = ImitativeModel()
     bounds: dict = model.journey_bounds(brief=brief, pair=_NO_PILE)
-    floor: int = model.minimum_body_bars(brief=brief, pair=_NO_PILE) - _SEQUENCE_PANEL_FOUR_BAR
+    floor: int = model.minimum_body_bars(brief=brief, pair=_NO_PILE) - _SEQUENCE_PANEL_FOUR_BAR - _RIGID_SLACK
     journey = allocate_key_bars(
         keys=brief.subject_key_path, total_bars=floor, jitter_rng=random.Random(1),
         **_without_room(bounds))
@@ -237,7 +243,7 @@ def check_the_far_point_area_holds_the_pile_the_ledger_owes() -> None:
         3 * 1 + 3 * (1 + MIN_EPISODE_BARS) + opener
         + (2 * 1 + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL)) == _UNIFORM_BODY + 1
     # The model's floor adds, once, the room one area holds for the shortest sequence panel (S4g.2).
-    assert model.minimum_body_bars(brief=brief, pair=pair) == floor + _SEQUENCE_PANEL_ONE_BAR
+    assert model.minimum_body_bars(brief=brief, pair=pair) == floor + _SEQUENCE_PANEL_ONE_BAR + _RIGID_SLACK
     for seed in range(8):
         journey = _allocate(brief=brief, body=floor, bounds=bounds, seed=seed)
         assert journey == [(1, "C"), (7, "G"), (10, "Am"), (13, "Em"), (17, "C")]

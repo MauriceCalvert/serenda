@@ -35,6 +35,26 @@ def _committed_minor_stems(count: int) -> tuple[str, ...]:
 _STEMS: tuple[str, ...] = _committed_minor_stems(3)
 
 
+def _frame_rows() -> list[dict]:
+    manifest = read_yaml(LIBRARY_ROOT / "4-4_1bar_bar_3v" / "subject_prizes.yaml", yaml.CSafeLoader)
+    return [row for row in (*manifest.get("subjects", ()), *manifest.get("prizes", ()))
+            if row.get("home_mode") == "minor"]
+
+
+def _head_notes(stem: str) -> int:
+    """How many notes the stem's head (kopfmotiv) holds, read from the manifest row."""
+    return next(int(row["kopfmotiv_notes"]) for row in _frame_rows() if row["stem"] == stem)
+
+
+def _stem_with_cell(cell: tuple[str, ...]) -> str:
+    """The first committed minor stem whose subject carries *cell* as consecutive durations."""
+    for row in _frame_rows():
+        durations = tuple(row["subject_durations"])
+        if any(durations[i:i + len(cell)] == cell for i in range(len(durations))):
+            return row["stem"]
+    raise AssertionError(f"no committed minor stem carries the duration cell {cell}")
+
+
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 @pytest.mark.parametrize("subject", (None, _STEMS[1], _STEMS[2]))
 def check_the_organist_can_play_every_phase_and_its_close(genre: str, subject: str | None) -> None:
@@ -140,8 +160,9 @@ def check_running_manuals_echo_the_head_before_pedal_entry(genre: str) -> None:
     call = [n for n in opening if n.voice == upper]
     answer = [n for n in opening if n.voice != upper]
     assert call[0].onset == 0 < answer[0].onset
+    head = _head_notes(_STEMS[0])
     assert all(a.pitch - b.pitch == 12 and a.duration == b.duration
-               for a, b in zip(call[:3], answer[:3], strict=True))
+               for a, b in zip(call[:head], answer[:head], strict=True))
     assert any(n.onset == answer[0].onset for n in call)
 
 
@@ -311,7 +332,7 @@ def check_rhetorical_pause_releases_every_voice_before_the_subject(genre: str) -
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_repeated_notes_launch_the_subject_on_beat_two(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "repeated_note",
-                      "subject_stem": _STEMS[0]}, trace=False)
+                      "subject_stem": _stem_with_cell(("1/8", "1/16", "1/16"))}, trace=False)
     first_bar = [note for note in result.notes if note.onset < 1]
     assert len({note.voice for note in first_bar}) == 1
     first, second, third, subject, next_note = first_bar[:5]
@@ -420,7 +441,10 @@ def check_fragmented_gestures_exchange_clipped_subject_answers(genre: str) -> No
         assert len(call) >= len(answer) >= 2
         assert all(a.duration == b.duration for a, b in zip(call, answer))
         lengths.add(len(answer))
-    assert len(lengths) > 1
+    head = _head_notes(_STEMS[0])
+    assert max(lengths) <= head and (len(lengths) > 1 or head == 2), (
+        f"answers clip the {head}-note head to lengths {sorted(lengths)}: a head longer than two notes "
+        f"must be clipped to more than one length")
     assert {n.voice for n in result.notes if seam <= n.onset < seam + 1} == {formation.foundation()}
 
 

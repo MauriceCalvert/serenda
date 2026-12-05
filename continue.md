@@ -14,15 +14,17 @@ Resume from `master` (or `maurice`, which tracks it). Everything below is commit
   5. Toccata `call_bar` cycles its four forms (`manual_pedal_opening.CALL_FORMS`), ending a `literal_repeat` error.
   6. `tests/manual_pedal_test.py` reads its subject stems from the committed 3v manifest.
 
+## Fixed since (2026-12-05)
+
+- **Invention body floor:** the arrival draw is conditioned on `rigid_run` (adjacent key areas of one or two minimum blocks fix a run of equal gaps the W1 ruler refuses), and the body floor gains one bar of slack for journeys with two or more arrivals (`key_planner_arrival_jitter`, `imitative_reservation`). Seeds 1801 and 9558 compose. Operator ruling: an invention must demonstrate the devices of its subject, so a grail one is a little longer.
+- `tests/manual_pedal_test.py` reads head size and head cells from the manifest, 32 pass; `tests/mine_sinfonia_weave_test.py` collects again (the miner moved to `tools/research`).
+
 ## Not fixed (the outstanding list)
 
-1. **Invention at the body floor:** the W1 ruler refuses every draw (seeds 1801 and 9558, Klage, Cm, key areas `[3,8,8,7]`). Cause: at the minimum body length an 8-bar key area can only hold two 4-bar gaps, and two such areas in a row plus the arrival gap make three equal gaps. Fix lives in the key journey draw (`planner/key_planner_arrival_jitter.py`) or the floor (`imitative.minimum_body_bars`); neither knows the ruler (`planner/development_ruler.py`). Needs a design decision.
-2. **Sinfonia Dm seed 4476, grail:** the march after a statement entry has no clean candidate (`leading_tone_dropped`, `parallel_perfect`). The certificate checks only fixed stations; the weave then refuses at execution.
-3. **Fugue tour_de_force** can exceed 590 s (seed 6217, Bb).
-4. **Canon:** frame `4-4_2bar_bar_3v` has no minor subjects; canon work is otherwise dropped (2026-09-30).
-5. **Three tests in `tests/manual_pedal_test.py`** still fail: `check_running_manuals_echo_the_head_before_pedal_entry`, `check_repeated_notes_launch_the_subject_on_beat_two`, `check_fragmented_gestures_exchange_clipped_subject_answers`. They assume a subject head shape (`1/8, 1/16, 1/16`, octave echo) the current stems lack.
-6. `tests/mine_sinfonia_weave_test.py` cannot be collected (missing module `mine_sinfonia_weave`), already so on master.
-7. Older deferred items: the devices threshold gate (still the grail rung), the manifest path still serving Auto draws, 2-voice manifest-only rows and line frames not in the catalogue, 6/8 and 12/8 3-voice frames absent, re-collecting the 2-voice catalogue from all `test*` runs, merging or retiring the `compose-reliability` branch (it will conflict in `composer_preview.py` and `subject_source_dcp.py`).
+1. **Sinfonia Dm seed 4476, grail:** the march after a statement entry has no clean candidate (`leading_tone_dropped`, `parallel_perfect`). The certificate checks only fixed stations; the weave then refuses at execution.
+2. **Fugue tour_de_force** can exceed 590 s (seed 6217, Bb).
+3. **Canon:** frame `4-4_2bar_bar_3v` has no minor subjects; canon work is otherwise dropped (2026-09-30).
+4. Older deferred items: the devices threshold gate (still the grail rung), the manifest path still serving Auto draws, 2-voice manifest-only rows and line frames not in the catalogue, 6/8 and 12/8 3-voice frames absent, re-collecting the 2-voice catalogue from all `test*` runs, merging or retiring the `compose-reliability` branch (it will conflict in `composer_preview.py` and `subject_source_dcp.py`).
 
 ## How to reproduce the sweep
 

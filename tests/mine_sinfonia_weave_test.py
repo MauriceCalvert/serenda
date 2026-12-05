@@ -9,7 +9,7 @@ as one unbroken cell and asserts it is two.
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from analysis.io.corpus_reader import Row  # noqa: E402

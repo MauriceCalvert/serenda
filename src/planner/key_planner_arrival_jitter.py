@@ -58,6 +58,8 @@ class JourneyBounds(TypedDict, total=False):
     first_arrival_min_bar: int
     area_extra_bars: Mapping[int, int]
     any_area_extra_bars: int
+    rigid_gap_bars: int
+    rigid_run_gaps: int
 
 
 def _assert_area_extras(*, area_extra_bars: Mapping[int, int], arrivals: int) -> None:
@@ -78,6 +80,8 @@ def minimum_total_bars(
     first_arrival_min_bar: int = 1,
     area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS,
     any_area_extra_bars: int = 0,
+    rigid_gap_bars: int = 0,
+    rigid_run_gaps: int = 0,
 ) -> int:
     """The shortest body `jittered_journey` can clamp *arrivals* arrivals into.
 
@@ -100,8 +104,11 @@ def minimum_total_bars(
     _assert_area_extras(area_extra_bars=area_extra_bars, arrivals=arrivals)
     if arrivals == 0:
         return first_arrival_min_bar - 1 + last_area_min_bars
+    # One bar of slack lets a run of rigid gaps break (`rigid_run`): the body is a bar longer.
+    slack: int = 1 if rigid_gap_bars and arrivals >= 2 else 0
     return (
-        first_arrival_min_bar - 1
+        slack
+        + first_arrival_min_bar - 1
         + min_area_bars * (arrivals - 1)
         + last_area_min_bars
         + sum(area_extra_bars.values())
@@ -145,6 +152,8 @@ def jittered_journey(
     first_arrival_min_bar: int = 1,
     area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS,
     any_area_extra_bars: int = 0,
+    rigid_gap_bars: int = 0,
+    rigid_run_gaps: int = 0,
 ) -> list[tuple[int, str]]:
     """Return *journey* with every arrival after the first jittered and re-clamped.
 
@@ -173,6 +182,9 @@ def jittered_journey(
             journey=journey, total_bars=total_bars, min_area_bars=min_area_bars,
             last_area_min_bars=last_area_min_bars, first_arrival_min_bar=first_arrival_min_bar,
             area_extra_bars=area_extra_bars)
+        if rigid_run(journey=clamped, opening=first_arrival_min_bar - min_area_bars,
+                     gap_bars=rigid_gap_bars, run_gaps=rigid_run_gaps):
+            continue
         if any_area_extra_bars == 0:
             return clamped
         rooms = area_rooms(
@@ -187,11 +199,33 @@ def jittered_journey(
             return clamped
     assert False, (
         f"the {[k for _b, k in journey]} journey over {total_bars} body bars: in "
-        f"{WALK_ATTEMPTS_MAX} draws of its arrivals no key area held {any_area_extra_bars} bars "
+        f"{WALK_ATTEMPTS_MAX} draws of its arrivals (each also free of a run of {rigid_run_gaps} rigid {rigid_gap_bars}-bar gaps) no key area held {any_area_extra_bars} bars "
         f"past its own bound (the room the model reserves for one panel, `any_area_extra_bars`); "
         f"the last draw {clamped} left the areas rooms {rooms}. The body is floored by "
         f"`minimum_total_bars` over these same bounds, so a draw exists only at more slack -- "
         f"lengthen the body or shorten the key path")
+
+
+def rigid_run(
+    *, journey: list[tuple[int, str]], opening: int, gap_bars: int, run_gaps: int,
+) -> bool:
+    """True when adjacent key areas fix *run_gaps* or more equal entry gaps of *gap_bars* (0 = off).
+
+    An area of exactly one minimum block is one gap of *gap_bars*, an area of exactly two is two:
+    no block can change length. A run of those across adjacent areas is the equal-gap clock the W1
+    ruler (`development_ruler`) refuses at every draw, so the arrival draw is conditioned on it, on
+    the same stream as the jitter (D008: nothing is moved to make room). *opening* is the first bar
+    of the first development area (the first arrival's floor less one area)."""
+    if gap_bars == 0:
+        return False
+    bars: list[int] = [opening, *(b for b, _k in journey[1:])]
+    fixed: int = 0
+    for length in (b - a for a, b in zip(bars, bars[1:])):
+        gaps: int = 1 if length == gap_bars else 2 if length == 2 * gap_bars else 0
+        fixed = fixed + gaps if gaps else 0
+        if fixed >= run_gaps:
+            return True
+    return False
 
 
 def _clamped(

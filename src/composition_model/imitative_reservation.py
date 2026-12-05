@@ -40,6 +40,7 @@ from common.domain import GeneratedSubjectPair, ResolvedBrief
 from cadence.cadence_interior_span import interior_arrival_bars
 from composition_model.woven import is_woven
 from planner.development_draw import spaced_pile_opener
+from planner.development_ruler import bach_bound
 from planner.development_grammar import development_grammar
 from planner.development_panels import load_panel_corpus, shortest_sequence_panel
 from planner.development_stations import far_point_index
@@ -80,6 +81,9 @@ def imitative_journey_bounds(
         # with an arrival has a development, and every walk of the inventions grammar carries a
         # sequence. A home-only journey (every canon) has no development and reserves none.
         any_area_extra_bars=sequence_room,
+        # Fixed equal gaps across tight areas are the W1 ruler's run, bound + 1 of them.
+        rigid_gap_bars=entry_bars + MIN_EPISODE_BARS,
+        rigid_run_gaps=bach_bound(slice_name=brief.device_grammar) + 1,
     )
 
 
