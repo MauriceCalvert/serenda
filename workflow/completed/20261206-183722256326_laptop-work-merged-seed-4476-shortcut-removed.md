@@ -1,0 +1,3 @@
+## 2026-12-06 (18:37) — Laptop work merged; seed 4476 shortcut removed
+
+The laptop's eight Dec 4 commits (exchange-panel spans, the certificate reading each gap's opening march, fugue length from fugue.yaml, plan_execute.md S7.3.5 draft and atlas no-go, test fixes) are cherry-picked onto master; its auto-ship commit of README/publish is left out, the main checkout holds a newer copy. Operator 2026-12-06: both invention fixes kept; the seed 4476 certify shortcut (0d334aaa7) reverted now that the certificate covers the march; manual_pedal_test keeps main's manifest reading. 158 targeted tests pass; invention Cm Klage 9558 13 s 0 errors, sinfonia Dm 4476 grail 29 s 0 errors, no CERTIFICATE GAP.

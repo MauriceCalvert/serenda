@@ -89,30 +89,12 @@ def final_close(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> 
 Certify = typing.Callable[..., tuple[FormalPlan, str | None]]
 
 
-def certify(*, pair: GeneratedSubjectPair, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring,
-            executed: dict[str, Woven] | None = None) -> tuple[FormalPlan, str | None]:
-    """Certify the registered device blocks and the other fixed stations before weaving, then EXECUTE the weave.
-
-    The shortcut the operator ruled 2026-12-05 ("shortcut with complaint"): the certificate does not cover the march
-    after a free statement entry, so a subject can pass it and still leave the executor no candidate (sinfonia Dm
-    seed 4476 grail, bar 4: ``leading_tone_dropped``). Such a subject is refused like an uncertified one and the walk
-    draws the next, with a WARNING naming the certificate gap -- the bug stays visible until the certificate covers
-    it. A weave that succeeds is kept in *executed* for ``weave_body``, so it is never woven twice."""
+def certify(*, pair: GeneratedSubjectPair, plan: FormalPlan, brief: ResolvedBrief,
+            scoring: Scoring) -> tuple[FormalPlan, str | None]:
+    """Certify the registered device blocks and the other fixed stations before weaving."""
     cx = complex_from_scoring(pair=pair, scoring=scoring, homes=plan.part_homes)
     stamps = interior_stamps(plan=plan, brief=brief, scoring=scoring)
     certified, why = certify_strettos(cx=cx, plan=plan, stamps=stamps)
     if why is not None:
         return certified, why
-    why = uncovered(cx=cx, plan=certified, stamps=stamps)
-    if why is not None or executed is None:
-        return certified, why
-    try:  # lawcheck: L001 the executor refuses by raising (driver_refusal); a refused certified subject is refused and the next drawn, loudly, never degraded (operator 2026-12-05)
-        executed["woven"] = weave_against(
-            pair=pair, plan=certified, brief=brief, scoring=scoring, homes=plan.part_homes)
-    except AssertionError as refusal:
-        gap = str(refusal).splitlines()[0] if str(refusal) else "(no message)"
-        _logger.warning(
-            "weave: CERTIFICATE GAP -- subject %s passed the certificate but the executor refused it; "
-            "drawing the next subject. The certificate must learn to cover this: %s", pair.source_stem, gap[:600])
-        return certified, f"the executor refused a certified subject: {gap[:300]}"
-    return certified, None
+    return certified, uncovered(cx=cx, plan=certified, stamps=stamps)

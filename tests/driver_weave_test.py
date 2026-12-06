@@ -329,35 +329,3 @@ def check_a_pool_no_subject_of_which_is_certified_is_refused(monkeypatch) -> Non
     pairs = [_triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)]
     with pytest.raises(AssertionError, match="no eligible subject was certified within 3 draws"):
         _certified(monkeypatch, pairs, {0, 1, 2})
-
-
-def _certifying(monkeypatch: pytest.MonkeyPatch, weave) -> None:
-    monkeypatch.setattr(driver_weave_attempt, "complex_from_scoring", lambda *, pair, scoring, homes: None)
-    monkeypatch.setattr(driver_weave_attempt, "interior_stamps", lambda *, plan, brief, scoring: ())
-    monkeypatch.setattr(driver_weave_attempt, "certify_strettos", lambda *, cx, plan, stamps: (plan, None))
-    monkeypatch.setattr(driver_weave_attempt, "uncovered", lambda *, cx, plan, stamps: None)
-    monkeypatch.setattr(driver_weave_attempt, "weave_against", weave)
-
-
-def check_a_certified_subject_the_executor_refuses_is_refused_with_a_complaint(monkeypatch, caplog) -> None:
-    # MUST-REJECT: the certificate passes but the executor finds no candidate -- the subject is refused (so the walk
-    # draws the next) and the certificate gap is complained about; nothing is woven around it.
-    def dead(*, pair, plan, brief, scoring, homes):
-        raise AssertionError("weave Dm: no candidate for the block at bar 4")
-    _certifying(monkeypatch, dead)
-    executed: dict = {}
-    with caplog.at_level("WARNING"):
-        plan, why = driver_weave_attempt.certify(
-            pair=_triple(), plan=_Named("its plan"), brief=_Brief(seed=7), scoring=None, executed=executed)
-    assert why is not None and "no candidate for the block at bar 4" in why
-    assert executed == {} and "CERTIFICATE GAP" in caplog.text
-
-
-def check_a_woven_certified_subject_is_kept_so_it_is_woven_once(monkeypatch) -> None:
-    woven = ([], (), object())
-    calls: list[int] = []
-    _certifying(monkeypatch, lambda *, pair, plan, brief, scoring, homes: calls.append(1) or woven)
-    executed: dict = {}
-    _plan, why = driver_weave_attempt.certify(
-        pair=_triple(), plan=_Named("its plan"), brief=_Brief(seed=7), scoring=None, executed=executed)
-    assert why is None and executed["woven"] is woven and calls == [1]

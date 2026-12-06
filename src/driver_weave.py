@@ -38,7 +38,7 @@ _PLAN_WALK_CAP: int = 8
 
 
 def weave_body(*, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair, scoring: Scoring,
-               all_notes: list[Note], tracer: Tracer, woven: Woven | None = None) -> tuple[tuple[DeployedStretto, ...], WovenRecord]:
+               all_notes: list[Note], tracer: Tracer) -> tuple[tuple[DeployedStretto, ...], WovenRecord]:
     """Weave the body of *pair*, the certified subject ``plannable`` took, against its own *plan*; its notes are added
     to *all_notes*. Returns the strettos the weave DEPLOYED, in bar order (``weave.weave_deployed``, design item 150),
     each traced as one ``L2w Stretto`` line (the mix reads them through ``sounded_strettos``), and the woven body's
@@ -48,8 +48,7 @@ def weave_body(*, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubject
     homes: PartHomes = plan.part_homes
     for home in homes.homes:
         tracer.trace_decision(f"L2w Home part {home.part}: centre {home.centre}, window {home.window} (drawn)")
-    if woven is None:
-        woven = weave_against(pair=pair, plan=plan, brief=brief, scoring=scoring, homes=homes)
+    woven: Woven = weave_against(pair=pair, plan=plan, brief=brief, scoring=scoring, homes=homes)
     return _traced(woven, all_notes, tracer)
 
 
