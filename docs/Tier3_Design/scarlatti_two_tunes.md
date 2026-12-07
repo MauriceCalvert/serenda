@@ -218,7 +218,8 @@ name. DONE 2026-10-11 on his word, before T4: `--genre essercizio`, the four com
 - **The fill:** `surface/two_tune_pairs.py` (each rule's next pair; the tunes turn round at the compass edge or where
   they would close to under a 3rd -- the executor never backtracks) and `surface/two_tune_fill.py` (`seat`: a pair
   sequence starts on the chord tone nearest the anchor from which the whole topic stays in compass, a pedal on the
-  planned degree nearest it; `two_tune_bar` interleaves and asserts S2.1 -- zigzag, no crossing, never a repeat;
+  planned degree nearest it, a chord stepping on the anchor or, where its first pair would leave the compass or have
+  no pair to move on to, the nearest chord tone from which it has one (#528, Gm/51); `two_tune_bar` interleaves and asserts S2.1 -- zigzag, no crossing, never a repeat;
   `in_line`: `fill_line`'s hook, a topic never on the span's landing bar and continued only within one local key).
 - **The hook:** `melody_fill.fill_line` takes `two_tunes`; a planned bar is written by the fill, every other bar as
   before. To take it without growing the over-cap module (M008), the landing (`_clausula`, `_landing`) moved to

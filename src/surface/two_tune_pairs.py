@@ -59,13 +59,26 @@ def next_pair(*, plan: TwoTuneBar, at: Tunes, base: int, pos_midi: PosMidi, low:
     chord lacked, and no legal bass existed under it; `melody_fill` snaps its accents the same way) -- a HELD tune too,
     where it sounds first and the bar's chord lacks it: the pedal moves to the chord (his held note is a chord tone at
     87% of its notes; the gait bass has no consonant chord tone under a non-chord downbeat)."""
-    ways: list[Tunes] = [_move(plan=plan, at=at, base=base, direction=d, snap=s if accent else 0)
-                         for d in (at.direction, -at.direction) for s in (d, -d)]
-    fit: list[Tunes] = [t for t in ways if _inside((t.upper, t.lower), pos_midi, low, high)
-                        and t.upper - t.lower >= _MIN_SPACING and _zigzags(plan=plan, at=at, moved=t)]
+    fit: list[Tunes] = _fitting(plan=plan, at=at, base=base, pos_midi=pos_midi, low=low, high=high, accent=accent)
     assert fit, (f"{plan.rule}: the tunes at {at} can move neither way inside [{low}, {high}] and keep the zigzag -- "
                  f"the planner seated the topic in a compass too narrow for it")
     return fit[0]
+
+
+def _fitting(*, plan: TwoTuneBar, at: Tunes, base: int, pos_midi: PosMidi, low: int, high: int,
+             accent: bool) -> list[Tunes]:
+    """The pairs `next_pair` may take from *at*, in its order of preference."""
+    ways: list[Tunes] = [_move(plan=plan, at=at, base=base, direction=d, snap=s if accent else 0)
+                         for d in (at.direction, -at.direction) for s in (d, -d)]
+    return [t for t in ways if _inside((t.upper, t.lower), pos_midi, low, high)
+            and t.upper - t.lower >= _MIN_SPACING and _zigzags(plan=plan, at=at, moved=t)]
+
+
+def continues(*, plan: TwoTuneBar, at: Tunes, base: int, pos_midi: PosMidi, low: int, high: int) -> bool:
+    """Whether a seated pair *at* sits inside [*low*, *high*] and leaves `next_pair` a pair to take: the executor's own
+    test, one pair on, which a seat reads so the band binds before the topic is made."""
+    return (_inside((at.upper, at.lower), pos_midi, low, high)
+            and bool(_fitting(plan=plan, at=at, base=base, pos_midi=pos_midi, low=low, high=high, accent=False)))
 
 
 def _zigzags(*, plan: TwoTuneBar, at: Tunes, moved: Tunes) -> bool:

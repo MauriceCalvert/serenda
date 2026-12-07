@@ -113,7 +113,7 @@ G3d.2a's role-and-legal target, its cap and its class chain stay; the cap become
   it (`plan_models:`), as G1's binary plan.
 
 ## 4. Stages (each audible, each with its written prediction, the W4-03 scorecard as part of its gate, Bob, and a
-16-seed sweep -- finding #528)
+16-seed sweep -- finding #528, now the Q1 set `ES`, S12)
 
 | Stage | What | The scorecard must move | Bob listens for |
 |---|---|---|---|
@@ -146,7 +146,8 @@ texture decision inside a chorded phrase, at the row's measured rate).
    whole piece, thinning toward the end (83 / 59 / 39% new by third), S0 and S2.2 corrected. S2.3's
    texture-by-material numbers came from the same scratch pass and are re-measured with P3.
 5. **#528** (2 of 16 seeds refuse, 3 carry checker ERRORs, all on master): every stage gates on 16 seeds, so #528's
-   causes are met early; its register and bass ERROR causes may need fixing before P1's gate can pass.
+   causes are met early; its register and bass ERROR causes may need fixing before P1's gate can pass. (Closed
+   2026-12-06, S12.)
 
 ## 6. Still to mine (each a committed tool, verified)
 
@@ -356,4 +357,52 @@ before -> after, Scarlatti 3/8): leaps 0.182 -> 0.200 (0.244), window range 17 -
 prediction "unchanged" was wrong), restated share 0.21 -> 0.19 (0.26), and the climax 0.24 -> 0.61 (0.26) -- the
 piece's highest note now falls in whichever phrase draws the tallest arch AND head, P4b's subject (the half-level
 contour), measured next.
+
+## 12. #528 closed -- the seed sweep (2026-12-06)
+
+**The sweep, before.** Master `eafaad994` composed 156 essercizio pieces (the four; seeds 1-16 and 17-91 on their
+seed-drawn keys; seeds 1-56 on six rotating minor keys; #528's five repros). The repros of S5 risk 5 all composed clean
+by then (H1 and the later stages had moved them). Six pieces failed, on four causes, each a band or an ERROR kind
+the generator read only after the fact:
+
+| Piece | Outcome | Cause |
+|---|---|---|
+| C/14, Bm/22, Cm/17 | `literal_repeat` (bass) | the moving bass loops one cell three times |
+| G/4 | refused: lead MIDI 90 over the band's 89 | a bar opens on the chord tone nearest its arch goal, above the band |
+| Bm/16 | `range` (soprano) F#6 | an interior PAC's 1-3-5 formula rises from a B5 departure over the harpsichord's F6 |
+| Gm/51 | refused: `chord_stepping` cannot move | the topic's moving tune is seated five steps over an anchor near the top, at MIDI 93 |
+
+**1. The bass loop.** `beat_bass` is a deterministic function of the lead and the harmony, so a chord held across
+bars of 16ths (Cm/17 bars 13-14: the line sweeps the triad's three tones), a restated bar (Bm/22 bars 71-73) or
+one-bar spans between identical `arrivo` stamps (C/14 bars 49-54: the stamp's held tonic completes the third copy)
+make it loop. `literal_repeat` is an ERROR kind, so the line search is hard on it: `gait.gait_bass_priced.priced_line`
+takes a REFUSAL, a predicate on a line prefix, and extracts the line as a depth-first walk under a warning budget
+raised one unit at a time, so it returns the least-warning unrefused line, preference-first. The refusal
+(`surface.surface_beat_bass_loops`) reads the checker's own finder (`checker.repetition.find_loops`, hard mode, L017)
+on the bass as it will sound: the bass the piece already sounds before the span (spans, and the cadence stamps that
+end by its start, as `driver_pipeline.cadence_notes` will sound them), then the prefix, and for a complete line the
+stamp that follows. Without a refusal, or where the preferred line is clean, the walk is today's extraction byte for
+byte. The walk is exact; its cost is bounded by the lines a refusal forces it through, which for a loop is a note or
+two (24 beats under one chord: two refusals, 26 prefixes read).
+
+**2. The bar's opening tone.** `surface.melody_fill._reached_anchor` opens a bar on the chord tone nearest its arch
+goal within a sixth of the note before; a goal at the band's ceiling (G/4 bar 101, F6 over V) found F#6 nearest. The
+opening tone is now chosen in the bar's compass, as a stated head already is (S11); in compass, the choice is the same.
+
+**3. The cadence formula's compass.** An interior formula keeps the walk's departure (`planner.cadence_planner_octaves`'
+note: the approach is planned against it). Its contour may carry it past the instrument, which is playability, a hard
+bound: `planner.cadence_formula.formula_in_compass` seats it from the nearest octave of the departure that keeps it
+inside (Bm/16: B4 D5 F#5), and the span's `departure` re-aims at the new first pitch, a plan-time fact.
+
+**4. The chord-stepping seat.** A `chord_stepping` topic started on its anchor whatever the compass; the pedal's seat
+already reserved its room (Gm/16). It now starts on the anchor where the first pair sits in the compass with a pair to
+move on to (`two_tune_pairs.continues`: `next_pair`'s own test), else on the nearest chord tone, within an octave,
+that does.
+
+**The gate.** The sweep is the Q1 set `ES` (`data/selection/q1_sets.yaml`): 46 pieces, composed by
+`tools\q1.py compose <out> ES`; a stage passes when every item exits 0 and every `batch_summary.txt` counts 0 errors.
+
+**The sweep, after.** 156 of 156 compose, 0 checker ERRORs. Only the six pieces above moved (C/14 0.2% of notes,
+Cm/17 0.2%, Bm/16 1.2%, Bm/22 1.9%; G/4 and Gm/51 composed for the first time); the other 150, the four among them,
+are byte-identical. The Q1 confirming sets of every other genre are recorded in the log entry of this change.
 

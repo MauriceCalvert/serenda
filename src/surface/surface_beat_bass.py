@@ -13,18 +13,19 @@ PRICED (G3d.2p, `docs/Tier3_Design/scarlatti_grips/design_g3d2.md` S4.3, operato
 least-WARNING legal line (`gait.gait_bass_priced.priced_line`), each note priced by the checker's `beat_octaves` and
 `metric_parallels` arrivals it decides against the lead (`surface.surface_beat_bass_price`); among the least-warning
 lines, the motion preference above orders the choice. Legality is the gait's, unchanged; the gait itself keeps
-`_gait_bass_line`.
+`_gait_bass_line`. The line is hard on the checker's `literal_repeat` (an ERROR, #528): a prefix whose last note
+completes a three-copy loop of the bass placed so far is refused (`surface.surface_beat_bass_loops`).
 
 The bass seats in the frame's bass band (`two_voice`: the bass part's planning band) around each bar's seated root
-(`MelodyFrame.bass_base`). The injected voicer is inert (the line search owns the voicing); `placed` is not read --
-the span's seams are guarded inside the search.
+(`MelodyFrame.bass_base`). The injected voicer is inert (the line search owns the voicing); the span's seams are
+guarded inside the search, and `placed` is read only for its bass, the stream the loop refusal continues.
 """
 from __future__ import annotations
 
 from dataclasses import replace
 from fractions import Fraction
 
-from common.domain import HarmonicGrid
+from common.domain import HarmonicGrid, Note
 from common.domain_presence import PresenceRest
 from checker.piece_checker_sonority import steps_on_any
 from gait.gait_bass import GaitBassBeat
@@ -37,6 +38,7 @@ from theory.harmony_scale import parse_key
 
 _DOMINANT_SEMITONES: int = 7   # the dominant's root above the tonic
 
+from surface.surface_beat_bass_loops import loop_refusal, sounding_notes
 from surface.surface_beat_bass_price import warning_units
 from surface.surface_types import RawNote, RawVoices, SurfaceFrame
 
@@ -64,6 +66,7 @@ def _leaps_on(*, events: list[RawNote], at: Fraction, pitch: int) -> bool:
 def beat_bass(
     *, lead: list[RawNote], span, frame: SurfaceFrame, grid: HarmonicGrid,
     ranges: dict[int, tuple[int, int]], voicer, placed: list = (), rests: tuple[PresenceRest, ...] = (),
+    following: list[Note] = (),
 ) -> RawVoices:
     """The moving bass under *lead* (module docstring), as the frame's single accompaniment voice."""
     assert len(frame.acc_voices) == 1, (
@@ -100,15 +103,35 @@ def beat_bass(
             mel_events=events, bass_base_pos=mf.bass_base[i], target_midi=pos_midi(mf.bass_base[i]),
             inst_low=lo, inst_high=hi, pos_midi=pos_midi, prefer_motion=True,
         ))
-    # The compass is the SOUNDING pitch's: each pulse knows the natural pcs its slot raises (GaitBassBeat.raised_pcs);
-    # and the keys the right hand strikes while the pulse holds, which the left hand may not hold (struck_over).
-    return {bass_voice: [note for segment in segments if segment
-                         for note in _placed_bass(beats=segment, events=events, frame=mf, grid=grid,
-                                                  last_segment=segment is segments[-1])]}
+    return {bass_voice: _lines(segments=segments, events=events, frame=mf, grid=grid, bars=span.bars, placed=placed,
+                               following=following, voice=bass_voice)}
 
 
-def _placed_bass(*, beats: list[GaitBassBeat], events: list[RawNote], frame,
-                 grid: HarmonicGrid, last_segment: bool) -> list[RawNote]:
+def _lines(*, segments: list[list[GaitBassBeat]], events: list[RawNote], frame, grid: HarmonicGrid, bars: int,
+           placed: list[Note], following: list[Note], voice: int) -> list[RawNote]:
+    """Each segment's line, in order. The compass is the SOUNDING pitch's: each pulse knows the natural pcs its slot
+    raises (GaitBassBeat.raised_pcs); and the keys the right hand strikes while the pulse holds, which the left hand may
+    not hold (struck_over). The literal-loop refusal reads the bass placed so far (#528): the piece's (the spans and
+    stamps before this span, when they run up to it), then each earlier segment's; the last segment continues into the
+    stamp that follows, when the bass sounds up to it."""
+    span_start: Fraction = (frame.start_bar - 1) * frame.bar_length
+    span_end: Fraction = span_start + bars * frame.bar_length
+    abuts: bool = bool(placed) and max(n.onset + n.duration for n in placed) == span_start
+    context: list[Note] = [n for n in placed if n.voice == voice] if abuts else []
+    out: list[RawNote] = []
+    for segment in (s for s in segments if s):
+        last: bool = segment is segments[-1]
+        reaches: bool = last and segment[-1].onset + segment[-1].duration == span_end
+        notes, sounded = _placed_bass(
+            beats=segment, events=events, frame=frame, grid=grid, last_segment=last, context=context,
+            after=[n for n in following if n.voice == voice] if reaches else [], voice=voice)
+        out.extend(notes)
+        context = context + sounded
+    return out
+
+
+def _placed_bass(*, beats: list[GaitBassBeat], events: list[RawNote], frame, grid: HarmonicGrid, last_segment: bool,
+                 context: list[Note], after: list[Note], voice: int) -> tuple[list[RawNote], list[Note]]:
     beats = [replace(b, raised_pcs=slot_at(grid=grid, onset=b.onset).raised_natural_pcs,
                      struck_over=frozenset(e[2] for e in events if b.onset < e[0] < b.onset + b.duration),
                      mel_leaps_on=_leaps_on(events=events, at=b.onset, pitch=b.mel_midi))
@@ -120,6 +143,13 @@ def _placed_bass(*, beats: list[GaitBassBeat], events: list[RawNote], frame,
     end = beats[-1].onset + beats[-1].duration
     if last_segment and _closes_authentically(grid=grid, last=beats[-1].onset, end=end):
         beats[-1] = replace(beats[-1], require_root=True)
-    line: list[int] | None = priced_line(beats=beats, price=warning_units(lead=events, beats=beats, metre=frame.metre))
-    assert line is not None, "an unconstrained bass line has no terminal restriction"
-    return [(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1) for b, p in zip(beats, line)]  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock
+    line: list[int] | None = priced_line(
+        beats=beats, price=warning_units(lead=events, beats=beats, metre=frame.metre),
+        refuse=loop_refusal(beats=beats, context=context, after=after, voice=voice, metre=frame.metre,
+                            bar_length=frame.bar_length))
+    assert line is not None, (
+        f"every legal bass line of the span from onset {beats[0].onset} loops one cell three times (the checker's "
+        f"literal_repeat, an ERROR, #528) -- the lead and harmony leave the left hand no other line; revisit the "
+        f"span's harmonic rhythm or the lead, never a looping bass (L021)")
+    return ([(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1) for b, p in zip(beats, line)],  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock
+            sounding_notes(beats=beats, line=line, voice=voice))

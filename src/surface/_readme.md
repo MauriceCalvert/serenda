@@ -65,7 +65,9 @@ the lines (no line pitch can move).
   a zigzag whose tunes never cross; `fill_line` calls `two_tune_fill.in_line` for it.
 - `surface_beat_bass.py` — `beat_bass`, a left hand that MOVES, striking the planned lower-part cell: the gait's
   legal bass-line search with its moving preference (`GaitBassBeat.prefer_motion`), PRICED since G3d.2p
-  (`gait.gait_bass_priced`): the least-warning legal line.
+  (`gait.gait_bass_priced`): the least-warning legal line, hard on the checker's `literal_repeat` (#528).
+- `surface_beat_bass_loops.py` — the literal-loop refusal of a `beat_bass` line (#528): the checker's hard
+  `find_loops` on the bass as it will sound, continued from the bass placed before the span and into the stamp after.
 - `surface_beat_bass_price.py` — the warning price of one `beat_bass` note (G3d.2p): the `beat_octaves` and
   `metric_parallels` arrivals it decides against the lead, through the checker's own pair finders, a two-note window.
 

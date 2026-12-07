@@ -16,7 +16,9 @@ phrased two-voice dance surface. Relocated here at T12 from `src/figuration/`, t
   gait's interval frame, item 136) and the span's bass laid as ONE preference-first legal line with a
   complete lookahead (`_gait_bass_line`, #0362); `_reach_sets` is its legality, shared.
 - `gait_bass_priced.py` — the PRICED bass line (G3d.2p): over the same legality, the least-warning line by an
-  exact DP over the two previous positions, today's preference ordering the ties; the price is the caller's.
+  exact DP over the two previous positions, today's preference ordering the ties; the price is the caller's. An
+  optional REFUSAL (a hard predicate on a line prefix, #528's literal loop) turns the extraction into an exact
+  depth-first walk under a raised warning budget.
 - `gait_span.py` — the gait span body.
 - `gait_melody_walk.py` — the walked melody pitches over the frame (nearest-chord-tone stepping).
 - `gait_rhythm.py` — the phrase rhythm and strong-beat offsets.

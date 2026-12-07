@@ -200,17 +200,21 @@ def _arpeggio(
     return positions
 
 
-def _reached_anchor(*, goal_pos: int, base_pos: int, pos_midi, last_midi: int | None) -> int:
+def _reached_anchor(*, goal_pos: int, base_pos: int, pos_midi, last_midi: int | None, frame: MelodyFrame) -> int:
     """The bar's opening chord tone: the one nearest its arch goal WITHIN A SIXTH of the note before it (the walk's own
     leap cap), so a high point is climbed to and left by the line rather than leapt at (Bob, G3: a 19-20 semitone
-    drop after each peak). The span's first bar (nothing before it in the span) opens on its goal."""
-    if last_midi is None:
+    drop after each peak). The span's first bar (nothing before it in the span) opens on its goal. Either is IN THE
+    BAR'S COMPASS: the band binds before the bar is made (#528, L021: G/4's arch goal at the band's ceiling, F6, opened
+    its V bar on the chord tone a semitone above it, F#6, and the surface's band assert refused the piece)."""
+    if last_midi is None and _in_compass(positions=[goal_pos], pos_midi=pos_midi, frame=frame):
         return goal_pos
     goal_midi: int = pos_midi(goal_pos)
     tones: list[int] = sorted({base_pos + o + 7 * oc for o in _CHORD_OFFSETS for oc in (-2, -1, 0, 1, 2)},
                               key=lambda p: (abs(pos_midi(p) - goal_midi), p))
-    within: list[int] = [p for p in tones if abs(pos_midi(p) - last_midi) <= _ANCHOR_REACH]
-    assert within, f"no chord tone within {_ANCHOR_REACH} semitones of {last_midi} -- a triad leaves no gap of a sixth"
+    within: list[int] = [p for p in tones if (last_midi is None or abs(pos_midi(p) - last_midi) <= _ANCHOR_REACH)
+                         and _in_compass(positions=[p], pos_midi=pos_midi, frame=frame)]
+    assert within, (f"no chord tone in the compass [{frame.mel_low}, {frame.mel_high}] within {_ANCHOR_REACH} "
+                    f"semitones of {last_midi} -- a triad leaves no gap of a sixth")
     return within[0]
 
 
@@ -301,7 +305,7 @@ def fill_line(
         onsets: list[Fraction] = _bar_onsets(bar_start=bar_start, durs=durs)
         base: int = frame.mel_base[i]
         anchor: int = _reached_anchor(goal_pos=goals[i].pos, base_pos=base, pos_midi=pos_midi,
-                                      last_midi=raw[-1].midi if raw else None)
+                                      last_midi=raw[-1].midi if raw else None, frame=bar_frame)
         onward: int = goals[min(i + 1, n - 1)].midi
         landing: bool = i == n - 1 and (departure is not None or n > 1)
         topic: TwoTuneBar | None = two_tunes[i] if two_tunes else None

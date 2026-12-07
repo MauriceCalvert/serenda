@@ -72,11 +72,13 @@ def render_surface(
     *, recipe: SurfaceRecipe, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction,
     metre: tuple[int, int], harmonic_grid: HarmonicGrid, tracer: Tracer = NULL_TRACER,
     placed: list[Note] = (), departure: int | None = None,
-    presence_rests: tuple[PresenceRest, ...] = (),
+    presence_rests: tuple[PresenceRest, ...] = (), following: list[Note] = (),
 ) -> list[Note]:
     """Render one surface span from its recipe. Same contract as render_arioso/render_gait: list[Note].
     `placed` is the piece rendered before this span (the seam context, S4.4): a producer may veto its
     first note against the previous span's tail (#0122). The melody-first producers ignore it.
+    `following` is the cadence stamp that begins where the span ends, as the cadence stage will sound it (empty
+    where none does): `beat_bass` continues its loop refusal into it (#528).
     `departure` is the first lead pitch of the cadence stamp that follows the span (a plan-time fact; None
     where none follows): the deployment may aim its last bar at it (`sequence_head` does)."""
     # The head and the AriosoPlan are the inputs only SOME families read (#0372): register,
@@ -103,9 +105,11 @@ def render_surface(
                   and rest.part in frame.acc_voices)
     if rests:
         assert recipe.accompaniment == "beat_bass", "the accompaniment must support planned thinning"
+    # The moving bass alone reads the stamp that follows the span: its loop refusal continues the bass stream into it.
     lower: RawVoices = accompaniment(
         lead=lead, span=spec, frame=frame, grid=harmonic_grid, ranges=frame.ranges, voicer=voicer,
         placed=placed, **({'rests': rests} if rests else {}),
+        **({'following': list(following)} if recipe.accompaniment == "beat_bass" else {}),
     )
     assert_lead_in_band(lead=lead, frame=frame)
     assert_accompaniment_chord_tones(lower=lower, grid=harmonic_grid)

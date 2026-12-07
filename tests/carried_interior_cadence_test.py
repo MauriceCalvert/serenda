@@ -17,7 +17,7 @@ from common.constants import CADENCE_WEIGHT_PATH
 from common.constants_root import _ROOT
 from cadence.cadence_grammar import load_weight_model
 from cadence.cadence_interior_draw import CARRIED_FAMILY
-from planner.cadence_planner_octaves import seat_formula
+from planner.cadence_formula import seat_formula
 from planner.entry_planner import _degree_octave_midi
 from common.constants import CADENCE_BROADENING_DURATIONS
 from theory.sg_constants import VALID_DURATIONS

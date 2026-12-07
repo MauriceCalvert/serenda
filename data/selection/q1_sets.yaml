@@ -168,3 +168,19 @@ sets:
       - {genre: capriccio, key: Dm, seeds: [1000, 1001], idiom: chordal}
       - {genre: capriccio, key: C, seeds: [1000, 1001], idiom: arioso}
       - {genre: capriccio, key: Dm, seeds: [1000, 1001], idiom: arioso}
+  ES:
+    why: >-
+      The essercizio SEED SWEEP (finding #528; docs/Tier3_Design/scarlatti_phrase_design.md S4): robustness is
+      measured, not assumed. Seeds 1-16 on their seed-drawn keys, 24 minor pieces on six rotating keys, and the
+      repros #528 recorded (D/3, F/4, Dm/6, F/12, Gm/16, Gm/51). A stage passes when every item exits 0 and its
+      batch_summary.txt counts 0 errors; the four of G3D are composed by that set.
+    composes:
+      - {genre: essercizio, seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}
+      - {genre: essercizio, key: Am, seeds: [6, 12, 18, 24]}
+      - {genre: essercizio, key: Dm, seeds: [1, 6, 7, 13, 19]}
+      - {genre: essercizio, key: Em, seeds: [2, 8, 14, 20]}
+      - {genre: essercizio, key: Gm, seeds: [3, 9, 15, 16, 21, 51]}
+      - {genre: essercizio, key: Bm, seeds: [4, 10, 16, 22]}
+      - {genre: essercizio, key: Cm, seeds: [5, 11, 17, 23]}
+      - {genre: essercizio, key: D, seeds: [3]}
+      - {genre: essercizio, key: F, seeds: [4, 12]}

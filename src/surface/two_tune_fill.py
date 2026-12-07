@@ -5,9 +5,11 @@ A topic's first bar SEATS the tunes from the bar's anchor (the chord tone `melod
 sequence starts on the chord tone nearest the anchor from which the whole topic stays in the compass (the anchor
 itself where none does -- `two_tune_pairs.next_pair` then turns the tunes round at the edge); a pedal holds the
 planned scale degree nearest the anchor where the opening chord holds it, else the chord tone nearest the anchor (his
-held note is a chord tone where his pedal starts, 73 of 88); the other rules start on the anchor. The note that sounds
+held note is a chord tone where his pedal starts, 73 of 88). The note that sounds
 first is a chord tone, as on every later downbeat (`two_tune_pairs.next_pair`'s accent): the gait bass has no consonant
-chord tone under a non-chord downbeat (T3's fourth compose: Am/2 and Dm/4 died at a pedal's first note). Every later pair moves by the rule
+chord tone under a non-chord downbeat (T3's fourth compose: Am/2 and Dm/4 died at a pedal's first note). A chord
+stepping starts on the anchor, or where its first pair would leave the compass or have no pair to move on to, on the
+nearest chord tone from which it has (#528). Every later pair moves by the rule
 (`two_tune_pairs`). A pair sounds its beat note first: the upper tune when the plan says so. The bar is asserted to
 be what S2.1 defines -- a zigzag, the tunes never crossing, never both standing still.
 """
@@ -18,7 +20,8 @@ from collections.abc import Sequence
 from common.domain_two_tune import (TWO_TUNE_ARPEGGIO, TWO_TUNE_PAIR_SEQUENCE, TWO_TUNE_PEDAL, TWO_TUNE_TRIPLE,
                                     TwoTuneBar)
 from surface.melody_chord_tones import _chord_tones_near
-from surface.two_tune_pairs import _MIN_SPACING, PosMidi, Tunes, chord_tone, next_pair, on_chord, partner
+from surface.two_tune_pairs import (_MIN_SPACING, PosMidi, Tunes, chord_tone, continues, next_pair, on_chord,
+                                    partner)
 
 _OCTAVE_STEPS: int = 7
 
@@ -53,7 +56,6 @@ def seat(*, plan: TwoTuneBar, anchor: int, base: int, pos_midi: PosMidi, low: in
     if plan.rule in (TWO_TUNE_PAIR_SEQUENCE, TWO_TUNE_ARPEGGIO):
         return _seat_moving_pair(plan=plan, anchor=anchor, base=base, pos_midi=pos_midi, low=low, high=high,
                                  pairs=pairs, direction=direction)
-    fixed: int = anchor
     if plan.rule == TWO_TUNE_PEDAL:
         # The moving tune must have ROOM TO MOVE: on its side of the held tune, THREE places from the nearest the
         # spacing allows. Every downbeat snaps the moving tune to a chord tone (`next_pair`'s accent), and three
@@ -67,8 +69,26 @@ def seat(*, plan: TwoTuneBar, anchor: int, base: int, pos_midi: PosMidi, low: in
                            and _fits(p + plan.cell, pos_midi, low, high)
                            and _fits(p + side * (_MIN_SPACING + 2), pos_midi, low, high)]
         assert near, f"no chord tone within an octave of {anchor} holds a pedal in [{low}, {high}] -- a planner fault"
-        fixed = min(near, key=lambda p: (p % _OCTAVE_STEPS != plan.degree - 1,  # lawcheck: L028 diatonic-degree wrap, an identity not a clock
+        fixed: int = min(near, key=lambda p: (p % _OCTAVE_STEPS != plan.degree - 1,  # lawcheck: L028 diatonic-degree wrap, an identity not a clock
                                          abs(p - anchor), p))
+        return _held_pair(plan=plan, fixed=fixed, base=base, direction=direction)
+    # A chord stepping starts on the anchor where its pair sits in the compass with a pair to move on to (the
+    # executor's own test, `two_tune_pairs.continues`), else on the chord tone nearest the anchor, within an octave,
+    # that does (#528: essercizio Gm/51 seated the moving tune five steps over an anchor near the band's top, MIDI 93
+    # over an 89 ceiling, and `next_pair` refused).
+    tones: list[int] = [anchor] + sorted((p for p in _chord_tones_near(base_pos=base, near=anchor)
+                                          if p != anchor and abs(p - anchor) <= _OCTAVE_STEPS),
+                                         key=lambda p: (abs(p - anchor), p))
+    pairs_from: list[Tunes] = [_held_pair(plan=plan, fixed=p, base=base, direction=direction) for p in tones]
+    seats: list[Tunes] = [t for t in pairs_from
+                          if continues(plan=plan, at=t, base=base, pos_midi=pos_midi, low=low, high=high)]
+    assert seats, f"no chord tone within an octave of {anchor} seats a {plan.rule} in [{low}, {high}] -- a planner fault"
+    return seats[0]
+
+
+def _held_pair(*, plan: TwoTuneBar, fixed: int, base: int, direction: int) -> Tunes:
+    """The first pair over the FIXED tune at *fixed*: the moving tune *plan.cell* steps from it, snapped to a chord
+    tone where it sounds first (it takes the downbeat)."""
     moving: int = fixed + plan.cell
     if plan.upper_first != (plan.cell < 0):          # the moving tune sounds first: it takes the downbeat
         moving = on_chord(base=base, p=moving, snap=1 if plan.cell > 0 else -1)

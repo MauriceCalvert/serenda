@@ -247,6 +247,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `cadence_planner*.py` — cadence placement at key arrivals, the interior budget and its
   demotion, and per-note octave seating for the two cadence voices: the soprano on the formation's
   first part, the bass on its foundation (`cadence_planner_octaves._octaves_for`; the parts core's K6).
+- `cadence_formula.py` — an interior cadence's soprano FORMULA seat: its own contour from the walk's departure,
+  moved by whole octaves only to stay inside the instrument (#528).
   The retrieved final's close floor is the foundation's too (`register_driver_step._stamp_close_handover`).
 - `cadence_final_draw.py` — the FINAL cadence's own seeded draw, known before the body: the one
   draw the spine builds the final from and `--bars` / the mined length route narrow a piece by

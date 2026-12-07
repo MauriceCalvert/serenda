@@ -134,7 +134,11 @@ Rules:
   was refused: it moved the departure an octave, and the approaching episodes re-aimed
   and leapt (approach leaps of a ninth or more 9 -> 16; blind Bob, invention C/1011
   bar 15). A FINAL keeps the whole walk: its fold into a high tonic is the approved
-  flourish (P2) and its long descent the P3 anchor. The bass is seated under the result
+  flourish (P2) and its long descent the P3 anchor. The formula stays inside the
+  instrument's compass: where its contour from the departure would leave it, it is seated
+  from the nearest octave of the departure that keeps it in (`planner.cadence_formula.
+  formula_in_compass`, #528: an essercizio PAC rose 1-3-5 from B5 to F#6 over a
+  harpsichord's F6). The bass is seated under the result
   (`bass_octaves`). The BASS
   is still seated per note (`assign_octaves`), because the direction of its cadential
   5-1 leap is a register choice (#0417 grounds a final on its root through

@@ -249,6 +249,14 @@ def _departure(
     return None
 
 
+def _stamp_notes(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> list[list[Note]]:
+    """Each cadence stamp's notes as the cadence stage will sound them (`driver_pipeline.cadence_notes`, the one
+    home of a cadence's sound; plan-time facts only), one list per stamp."""
+    from driver_pipeline import cadence_notes
+    return [notes for c in plan.cadences
+            if (notes := cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring))]
+
+
 class PeriodicModel(CompositionModel):
     name = "periodic"
 
@@ -572,6 +580,8 @@ class PeriodicModel(CompositionModel):
         # and handed to every span (gait.gait_parts; nvoice_parts.md S10.6 item 135).
         melody, bass = gait_parts(scoring=scoring)
         notes: list[Note] = []
+        stamps: list[list[Note]] = (_stamp_notes(plan=plan, brief=brief, scoring=scoring)
+                                    if brief.surface is not None else [])
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             if brief.surface is not None:
                 # The surface algebra (surface_algebra.md S7.3): ONE recipe-driven render_surface
@@ -583,13 +593,21 @@ class PeriodicModel(CompositionModel):
                 # `placed` = the piece rendered SO FAR (spans are sorted by start_bar), so a surface
                 # producer can veto its first note against the previous span's tail across the stateless
                 # per-span seam (#0122; continuo_realization.md S2.3). Ignored by the melody-first
-                # producers; the continuo companion consumes it.
+                # producers; the continuo companion consumes it. It holds the cadence stamps that END by the
+                # span's start too, as the cadence stage will sound them (plan-time facts, `_stamp_notes`), and
+                # `following` is the stamp that begins where the span ends: the moving bass's loop refusal reads
+                # the bass stream across both (#528: one-bar spans between three identical `arrivo` stamps looped
+                # the left hand, the third copy completed by the stamp).
+                start: Fraction = (fg.start_bar - 1) * bar_length
+                end: Fraction = start + fg.bars * bar_length
+                sounded: list[Note] = notes + [n for s in stamps for n in s if n.onset + n.duration <= start]
+                following: list[Note] = next((s for s in stamps if min(n.onset for n in s) == end), [])
                 # `departure`: the first lead pitch of the cadence stamp the span runs into, so a deployment can
                 # arrive at it (scarlatti_genre.md S4 G3: the gait leapt a major seventh into each leading note).
                 surface_notes: list[Note] = render_surface(
                     recipe=brief.surface, spec=fg, scoring=scoring, bar_length=bar_length,
-                    metre=brief.metre, harmonic_grid=plan.harmonic_grid, tracer=tracer, placed=notes,
-                    presence_rests=plan.presence_rests,
+                    metre=brief.metre, harmonic_grid=plan.harmonic_grid, tracer=tracer, placed=sounded,
+                    presence_rests=plan.presence_rests, following=following,
                     departure=_departure(fg=fg, plan=plan, brief=brief, scoring=scoring, bar_length=bar_length,
                                          lead_part=melody.part),
                 )
