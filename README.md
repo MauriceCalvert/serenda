@@ -14,7 +14,7 @@ Baroque music follows strict conventions. Sérenda uses some 600 musical rules a
 
 The engine composes up to 4 voices in major or minor, with a choice of tempo and time signatures supported by the genre.
 
-It has a precomputed library with thousands of subjects, with their countersubjects. Some support invertible counterpoint at the octave, tenth and twelfth, as well as direct and mirror strettos. With this material, Sérenda can weave augmentation, diminution, melodic inversion, and exchanges of subject and countersubjects into florid counterpoint.
+It has a precomputed library with thousands of subjects, with their countersubjects. Many support invertible counterpoint at the octave, tenth and twelfth, as well as direct and mirror strettos. With this material, Sérenda can weave augmentation, diminution, melodic inversion, and exchanges of subject and countersubjects into florid counterpoint.
 
 There is a large selection of Baroque genres (canon, capriccio, fugue, invention, passacaglia, ...). New genre presets can be added in YAML.
 
@@ -27,7 +27,7 @@ On Windows, open PowerShell in the cloned or extracted folder:
 ```powershell
 .\setup.cmd
 ```
-Setup creates the Python environment, installs LilyPond and REAPER with WinGet and sforzando with the Plogue installer, and opens the Composer in your browser. `.\setup.cmd --check` shows what it would do without installing anything; the [setup guide](tools/setup/windows_setup.md) has the details.
+Setup creates the Python environment, installs LilyPond, REAPER and sforzando with the Plogue installer, and opens the Composer in your browser. `.\setup.cmd --check` shows what it would do without installing anything; the [setup guide](tools/setup/windows_setup.md) has the details.
 
 Setup will take some 8 minutes. When asked if you want to set up REAPER audio, reply Yes, choose an audio output and click OK, then close REAPER so setup can continue.
 
