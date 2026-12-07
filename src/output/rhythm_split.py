@@ -74,6 +74,7 @@ _NOTE_SPANS: dict[tuple[int, int], frozenset[tuple[Fraction, Fraction]]] = {
     # always-allowed whole-bar symbol and needs no row. A seed-drawn prelude metre
     # (prelude / prelude_arch draw it).
     (3, 8): frozenset({(Fraction(0), Fraction(1, 4))}),
+    (6, 4): frozenset(),
     (6, 8): frozenset(),
     (9, 8): frozenset(),
     (12, 8): frozenset(),

@@ -24,6 +24,7 @@ from cadence.final_seat import (
 )
 from common.close_order import close_compasses
 from common.domain import CadenceSpec
+from composition_model import MODELS
 from brief.brief_resolver import resolve
 from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
@@ -49,9 +50,13 @@ def _roster_scorings() -> dict[str, object]:
     for path in sorted(GENRES_DIR.glob("*.yaml")):
         if "_" in path.stem:
             continue                    # compound presets; their atoms are already here
-        pinned: object = yaml.safe_load(path.read_text(encoding="utf-8")).get("fixed_home_key")   # a preset may pin its key
+        preset: dict = yaml.safe_load(path.read_text(encoding="utf-8"))
+        pinned: object = preset.get("fixed_home_key")   # a preset may pin its key
+        # A Form may require a home mode (the ground_variation passacaglia is minor): C, or its minor where required.
+        model = MODELS.get(preset.get("form"))
+        default: str = "Cm" if model is not None and model.required_home_mode == "minor" else "C"
         brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
-                        brief={"genre": path.stem, "home_key": pinned or "C", "seed": 1})
+                        brief={"genre": path.stem, "home_key": pinned or default, "seed": 1})
         scoring = _resolve_scoring(brief=brief, humanise_profile=None)[0]
         if len(scoring.assignments) >= 2:
             out[path.stem] = scoring

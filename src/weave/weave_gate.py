@@ -55,14 +55,16 @@ def relaxed_kinds() -> frozenset[str]:
 def gate_faults(
     *, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band],
     relaxed: frozenset[str] = frozenset(), cadences: tuple[Span, ...] = (),
+    kinds: frozenset[str] = WEAVE_HARD_KINDS,
 ) -> list:
-    """The surface's hard faults (``PAIR_GATE_HARD_KINDS`` only). Empty == admissible. *compass*
+    """The surface's hard faults (``WEAVE_HARD_KINDS``, or the subset *kinds* a caller reads: the rest pass reads
+    parallels and repeats on whole lines, never on its window). Empty == admissible. *compass*
     bounds every voice sounding (the checker holds no default range, nvoice_parts.md S10.6 item 159;
     every caller passes its complex's or its canon's full compass, or the weave's unbounded one): the
     weave gate is scoring-free, judged on the named default pair input (nvoice_parts.md S8.2). A fault of a *relaxed*
     kind (``relaxed_kinds``) is admitted unless its onset lies in one of the *cadences* (``[start, end)``)."""
     faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, pairs=PAIR_DEFAULT,
-                         kinds=WEAVE_HARD_KINDS)
+                         kinds=kinds)
     return [f for f in faults
             if (f.kind not in relaxed or any(start <= f.onset < end for start, end in cadences))]
 

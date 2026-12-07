@@ -67,6 +67,8 @@ _BOOTSTRAP: str = "sys.path.insert"
 _OTHER_TREE_ENTRY_POINTS: frozenset[str] = frozenset({
     # Composer pack builders import flat tools from composer/ and tools/.
     "tools/composer/build_reaper_pack.py", "tools/composer/cello_pack.py",
+    # The Composer reliability sweep drives the Composer's own flat modules (composer_inputs, q1_guard).
+    "tools/compose_reliability.py",
     "tools/weave_capture_frames.py",
     # Research and DCP CLIs share BLAS caps or the REAPER helper.
     "tools/dcp/dcp_finalize_manifest.py",

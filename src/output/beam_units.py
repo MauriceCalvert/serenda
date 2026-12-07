@@ -21,6 +21,8 @@ from output.score_types import NotatedNote
 _PRIMARY_STARTS: dict[tuple[int, int], tuple[Fraction, ...]] = {
     (4, 4): (Fraction(0), Fraction(1, 2)),
     (3, 4): (Fraction(0),),
+    (3, 2): (Fraction(0),),
+    (6, 4): (Fraction(0), Fraction(3, 4)),
     (2, 4): (Fraction(0),),
     (2, 2): (Fraction(0), Fraction(1, 2)),
     (3, 8): (Fraction(0),),
@@ -36,6 +38,7 @@ _SECONDARY_STEP: dict[tuple[int, int], Fraction] = {
     (2, 2): Fraction(1, 2), (3, 8): Fraction(3, 8), (6, 8): Fraction(3, 8),
     (9, 8): Fraction(3, 8), (12, 8): Fraction(3, 8),
     (12, 16): Fraction(3, 16),
+    (3, 2): Fraction(1, 2), (6, 4): Fraction(3, 4),
 }
 
 

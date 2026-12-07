@@ -7,7 +7,7 @@ from functools import lru_cache
 from typing import Callable
 
 from composition_model.phrase_exchange_departures import OPERATIONS
-from composition_model.phrase_exchange_expansion import expand_phrases
+from composition_model.phrase_exchange_expansion import align_phrase, expand_phrases
 from composition_model.phrase_exchange_plan import (ExchangePlan, PlannedDeparture, PlannedPhrase, check_plausible,
                                                     draw_phrases)
 from composition_model.phrase_exchange_records import STRENGTHS, ExchangeRules
@@ -58,6 +58,7 @@ def plan_piece(*, rules: ExchangeRules, seed: int, home: str, window_bars: int,
             assert placed is not None, f"{rules.slice} seed {seed}: no {strength} departure has room; widen the slice"
             taken.append(placed[0])
             phrases = placed[1]
+    phrases = [align_phrase(p, window_bars) for p in phrases]
     if target_bars is not None and rules.expansion:
         phrases = expand_phrases(rules=rules, phrases=phrases, target_bars=target_bars,
                                  windows_per_bar=window_bars, rng=rng)

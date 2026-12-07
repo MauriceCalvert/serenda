@@ -25,25 +25,28 @@ from fractions import Fraction
 from checker.piece_checker_parallels import find_pair_parallels
 from checker.piece_checker_repetition import _check_literal_repeats
 from common.domain import Note
+from common.ticks import time_ticks
 from theory.voice_line import voice_lines
-from weave.weave_gate import Band, fault_keys
+from weave.weave_gate import WEAVE_HARD_KINDS, Band, gate_faults
 
-_PARALLEL: str = "parallel_perfect"
-_REPEAT: str = "literal_repeat"
 _REACH_BARS: int = 2
+# The window reads every hard kind except the two read on whole streams and lines (module docstring).
+_WINDOW_KINDS: frozenset[str] = WEAVE_HARD_KINDS - {"parallel_perfect", "literal_repeat"}
 
 
 def clip_window(notes: list[Note], span: tuple[Fraction, Fraction], bar: Fraction) -> list[Note]:
     """*notes* (in their order) the clipped note's window (module docstring); *span* its onset and unclipped end."""
-    lo, hi = span[0] - _REACH_BARS * bar, span[1] + _REACH_BARS * bar
+    lo = time_ticks(span[0] - _REACH_BARS * bar)
+    hi = time_ticks(span[1] + _REACH_BARS * bar)
     streams: dict[int, list[int]] = {}
     for i, n in enumerate(notes):
         streams.setdefault(n.voice, []).append(i)
     keep: set[int] = set()
     for stream in streams.values():
-        ordered: list[int] = sorted(stream, key=lambda i: notes[i].onset)
+        ordered: list[int] = sorted(stream, key=lambda i: notes[i].onset.ticks)
         for j, i in enumerate(ordered):
-            if notes[i].onset < hi and notes[i].onset + notes[i].duration > lo:
+            note = notes[i]
+            if note.onset.ticks < hi and note.onset.ticks + note.duration.ticks > lo:
                 keep.update(ordered[max(0, j - 1):j + 2])
     strikes = {(notes[i].voice, notes[i].onset) for i in keep}
     return [note for note in notes if (note.voice, note.onset) in strikes]
@@ -56,8 +59,8 @@ def clip_faults(*, notes: list[Note], voice: int, span: tuple[Fraction, Fraction
     own: list[Note] = [n for n in notes if n.voice == voice]
     assert own, f"the rest pass clips a note of voice {voice}, which sounds nothing"
     window: list[Note] = clip_window(notes, span, Fraction(metre[0], metre[1]))
-    out: set[tuple] = {k for k in fault_keys(notes=window, metre=metre, compass=compass)
-                       if k[0] not in (_PARALLEL, _REPEAT)}
+    out = {(f.kind, f.onset, tuple(f.voices)) for f in gate_faults(
+        notes=window, metre=metre, compass=compass, kinds=_WINDOW_KINDS)}
     for other in sorted({n.voice for n in notes} - {voice}):
         va, vb = min(voice, other), max(voice, other)
         found = find_pair_parallels([n for n in notes if n.voice == va], [n for n in notes if n.voice == vb], va, vb)

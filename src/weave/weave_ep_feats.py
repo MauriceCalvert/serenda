@@ -33,10 +33,9 @@ def pitch_at(line: Sequence[Note], t: Ticks) -> int | None:
 
 def tail(a: Sequence[Note], b: Sequence[Note], lo: Ticks, hi: Ticks, beat: Ticks, sub: Ticks) -> Tail:
     lo_t, hi_t = lo.ticks, hi.ticks
-    both: list[Ticks] = [t for t in sorted({n.onset for n in list(a) + list(b) if lo_t <= n.onset.ticks < hi_t},
-                                           key=TICKS_KEY, reverse=True)
-                         if pitch_at(a, t) is not None and pitch_at(b, t) is not None]
-    last: Ticks | None = both[0] if both else None
+    attacks = {n.onset for line in (a, b) for n in line if lo_t <= n.onset.ticks < hi_t}
+    last = next((t for t in sorted(attacks, key=TICKS_KEY, reverse=True)
+                 if pitch_at(a, t) is not None and pitch_at(b, t) is not None), None)
     pts: list[Ticks | None] = [last, hi - beat, hi - sub]
     return tuple(x for t in pts for x in ((None, None) if t is None else (pitch_at(a, t), pitch_at(b, t))))
 
@@ -54,7 +53,8 @@ def feats(fr: Frame, node: Node, walk: Sequence[Note]) -> Feats:
     """*node*'s bar-line keys under the fixed *walk* (the foundation's notes, onset order) -- module docstring."""
     lo, hi = bar_span(fr, node.bar)
     beat, sub = fr.beat, subdivision_length(metre=fr.cx.metre)
-    lines: list[list[Note]] = [sorted((n for n in node.notes if n.voice == v), key=lambda n: n.onset.ticks)
+    notes = node.notes
+    lines: list[list[Note]] = [sorted((n for n in notes if n.voice == v), key=lambda n: n.onset.ticks)
                                for v in fr.run_parts]
     w: list[Note] = [n for n in walk if n.onset.ticks < hi.ticks and n.onset.ticks + n.duration.ticks > lo.ticks]
     pairs: list[tuple[list[Note], list[Note]]] = [(lines[0], lines[1]), (lines[0], w), (lines[1], w)]

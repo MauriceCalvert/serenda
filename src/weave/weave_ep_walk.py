@@ -25,6 +25,7 @@ import numpy as np
 from weave.weave_ep_content import Content, contents, walking
 from weave.weave_ep_layer import Layer, layer, words
 from weave.weave_ep_pairs import pairs
+from weave.weave_ep_rank import group_minima
 from weave.weave_ep_sets import Sets
 from weave.weave_ep_trans import WIDTH, Vec, first
 from weave.weave_walk_frame import Frame
@@ -104,11 +105,9 @@ def _keep(fr: Frame, sets: Sets, prev: Layer, pst: States, cur: Layer, cs: np.nd
     r_i, c_i = np.nonzero(ok)
     if not len(r_i):
         return
-    group: np.ndarray = cs[c_i] * (1 << _LAWS) + codes[r_i, c_i]
-    vals: np.ndarray = totals[r_i, c_i]
-    order: np.ndarray = np.lexsort(tuple(vals[:, j] for j in range(WIDTH - 1, -1, -1)) + (group,))
-    _g, firsts = np.unique(group[order], return_index=True)
-    pick: np.ndarray = order[firsts]
+    group = c_i * (1 << _LAWS) + codes[r_i, c_i]
+    vals = totals[r_i, c_i]
+    pick = group_minima(group, vals, len(cs) * (1 << _LAWS))
     out_c.append(cs[c_i[pick]])
     out_code.append(codes[r_i[pick], c_i[pick]])
     out_v.append(vals[pick])

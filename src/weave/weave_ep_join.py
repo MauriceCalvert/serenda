@@ -90,7 +90,7 @@ class Junction:
 
     def keys(self, cols: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """The packed pairwise terms of every left node into the right nodes *cols*: three (N_left, len(cols))."""
-        k0: np.ndarray = sum(t[li][:, ri[cols]] for li, ri, t in self.tables)
+        k0: np.ndarray = sum(t[li[:, None], ri[cols][None, :]] for li, ri, t in self.tables)
         last, first = self.lasts[:, None, :], self.firsts[cols][None, :, :]
         leap: np.ndarray = np.where((last >= 0) & (first >= 0), np.abs(first - last), 0)
         k0 = k0 + ((leap > _OCTAVE).sum(axis=2) << place("prefs")[1])

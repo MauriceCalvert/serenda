@@ -21,6 +21,7 @@ hard faults added as the whole-surface read, at a fraction of its cost; the veto
 from dataclasses import replace
 from fractions import Fraction
 
+from common.domain import Note
 from common.domain_realisation import STAMP_ROLE, is_full_subject
 from weave.weave_complex import WeaveComplex
 from weave.weave_note import Placed, surface_sorted, to_notes
@@ -90,26 +91,35 @@ def _covered(surface: list[Placed], voice: int, lo: Fraction, hi: Fraction) -> b
     return reach >= hi
 
 
-def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) -> list[Placed]:
-    """*surface* with the note at *key* clipped by the first breath that adds no hard fault (read on the clip's window,
-    ``weave_rest_window``), no veto hit and no SILENCE (``_covered``: another part sounds through the breath), else
-    unchanged."""
-    held: list[Fraction] = [p.onset + p.duration for p in surface if (p.voice, p.onset) == key]
-    if not held:
+def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction],
+          live_notes: list[Note] | None = None) -> list[Placed]:
+    """Try the first covered breath that adds no hard fault and passes the veto.
+
+    The pass supplies the already sorted surface and its notes. Only the clipped note changes, so
+    its trial reuses every other Note object. An accepted trial also updates the pass's note list.
+    """
+    ordered = surface_sorted(surface) if live_notes is None else surface
+    index = next((i for i, p in enumerate(ordered) if (p.voice, p.onset) == key), None)
+    if index is None:
         return surface
-    span: tuple[Fraction, Fraction] = (key[1], max(held))
-    standing: frozenset[tuple] = clip_faults(notes=to_notes(surface_sorted(surface), cx.key), voice=key[0], span=span,
-                                             metre=cx.metre, compass=cx.compass)   # a clip adds no fault
+    held = ordered[index]
+    span = held.onset, held.off
+    standing = live_notes if live_notes is not None else to_notes(ordered, cx.key)
+    prior = clip_faults(notes=standing, voice=held.voice, span=span, metre=cx.metre, compass=cx.compass)
     for clip in _CLIPS:
-        trial: list[Placed] = [
-            replace(p, duration=p.duration - clip, prov=p.prov + "+clip")
-            if (p.voice, p.onset) == key and p.duration >= clip + _MIN_TAIL else p
-            for p in surface]
-        notes = to_notes(surface_sorted(trial), cx.key)
-        if (trial != surface and _covered(surface, key[0], max(held) - clip, max(held)) and not clip_faults(notes=notes, voice=key[0], span=span, metre=cx.metre,
-                                                 compass=cx.compass) - standing
-                and not veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)):
-            return trial
+        if held.duration < clip + _MIN_TAIL or not _covered(ordered, held.voice, held.off - clip, held.off):
+            continue
+        shorter = replace(held, duration=held.duration - clip, prov=held.prov + "+clip")
+        notes = standing.copy()
+        notes[index] = to_notes([shorter], cx.key)[0]
+        if (clip_faults(notes=notes, voice=held.voice, span=span, metre=cx.metre, compass=cx.compass) - prior
+                or veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)):
+            continue
+        trial = ordered.copy()
+        trial[index] = shorter
+        if live_notes is not None:
+            live_notes[index] = notes[index]
+        return trial
     return surface
 
 
@@ -133,8 +143,9 @@ def breath_share(parts: WeaveParts) -> dict[int, Fraction]:
 
 def grammar_rest_pass(*, cx: WeaveComplex, placed: list[Placed]) -> list[Placed]:
     """Grade ``placed`` toward the mined register-graded cell lengths with clean, even breaths."""
-    surface: list[Placed] = list(placed)
+    surface = surface_sorted(placed)
+    live_notes = to_notes(surface, cx.key)
     for voice, target_wn in _graded(cx.parts):  # the bottom part first
         for key in _division_keys(surface, voice, target_wn):
-            surface = _clip(cx, surface, key)
-    return surface_sorted(surface)
+            surface = _clip(cx, surface, key, live_notes)
+    return surface

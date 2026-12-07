@@ -128,7 +128,16 @@ function saveSettings() {
   }
   writeSetting(settingsKey, {...values, custom:options});
 }
+function updateModeKeys(mode, preferred) {
+  const available = defaults?.keys_by_mode?.[mode];
+  if (!available) return;
+  const keys = defaults.form === "imitative" ? ["auto", ...available] : available;
+  choices("key", keys, keys.includes(preferred) ? preferred : keys[0]);
+  if ($("key").options[0]?.value === "") $("key").options[0].remove();
+  labelAutoKey(defaults);
+}
 function restoreSettings(saved) {
+  if (defaults?.modes.includes(saved.mode)) updateModeKeys(saved.mode, saved.key);
   for (const id of settingsFields) {
     const input = controls[id], value = saved[id];
     if (input.type === "checkbox") {
@@ -463,6 +472,7 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
   }
 }
 for (const id of ["key","mode","intricacy"]) $(id).onchange = () => {
+  if (id === "mode") updateModeKeys($("mode").value, $("key").value);
   if (defaults?.form === "assembly") saveSettings();
   else refreshSubject();
 };

@@ -6,6 +6,7 @@ frame:
   harmonic_rhythm: bar
   voice_count: 2
   invertible: true
+  voice_count: 2
 subject_source:
   product: complex
   archetype: mixed

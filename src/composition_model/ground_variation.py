@@ -20,6 +20,7 @@ from tracer import NULL_TRACER, Tracer
 
 class GroundVariationModel(SectionalModel):
     name = "ground_variation"
+    required_home_mode = "minor"
     plan_spine = CompositionModel.plan_spine
 
     def body_bars(self, *, brief: ResolvedBrief) -> int:

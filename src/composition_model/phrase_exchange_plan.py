@@ -79,9 +79,10 @@ def phrase(*, rules: ExchangeRules, kind: PhraseKind, strain: int, key: str, rng
 
 def _strain_phrases(*, rules: ExchangeRules, strain: Strain, number: int, home: str, call: PlannedPhrase | None,
                     rng: Random) -> list[PlannedPhrase]:
-    start, goal = (rules.goals[mode_of(home)][name] for name in (strain.start, strain.goal))
-    start_key = key_above(key=home, interval=start.offset, minor=start.mode == "minor")
-    goal_key = key_above(key=home, interval=goal.offset, minor=goal.mode == "minor")
+    mode = mode_of(home)
+    goals = (rules.goals[mode][name] for name in (strain.start, strain.goal))
+    start_key, goal_key = (home if g.offset == 0 and g.mode == mode else
+                           key_above(key=home, interval=g.offset, minor=g.mode == "minor") for g in goals)
     out: list[PlannedPhrase] = []
     for index, token in enumerate(strain.phrases):
         key = goal_key if index == len(strain.phrases) - 1 else start_key

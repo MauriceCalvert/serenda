@@ -11,6 +11,7 @@ from composer_automatic_subject import SubjectOption, automatic_subject, draws_l
 from common.constants import KEY_PC
 from common.domain_brief import ResolvedBrief
 from composer_affekts import affect_options
+from composer_compatibility import notation_keys
 from composer_brief_load import choose_brief, load_brief
 from composer_inputs import _resolve, preview, preview_instruments, read_yaml, resolve_input, subject_lines
 from composition_model import get_model
@@ -41,7 +42,8 @@ def _eligible_metres(
     for metre in sorted(candidates):
         candidate = {**brief, "metre": list(metre)}
         try:  # lawcheck: L001 the same resolver and subject source preflight both menu choices and Compose
-            point = resolved if metre == current else _resolve(candidate)
+            point = _resolve(candidate)
+            assert point.metre == metre, "This form fixes a different time signature."
             option = automatic_subject(candidate, point, resolve=_resolve)
         except (AssertionError, ValueError) as error:
             if metre == current:
@@ -89,7 +91,8 @@ def preview_controls(data: dict) -> dict:
         "affekt": resolved.affect,
         "affekts": affect_options(),
         "key": resolved.home_key.removesuffix("m"),
-        "keys": [resolved.home_key.removesuffix("m")] if preset.get("fixed_home_key") else sorted(KEY_PC),
+        "keys": [resolved.home_key.removesuffix("m")] if preset.get("fixed_home_key") else notation_keys(resolved.mode),
+        "keys_by_mode": {mode: notation_keys(mode) for mode in ("major", "minor")} if not preset.get("fixed_home_key") else {},
         "variable_bar_metre": model.variable_bar_metre,
         "modes": (["minor" if resolved.home_key.endswith("m") else "major"] if preset.get("fixed_home_key")
                   else [required_mode] if required_mode else ["major", "minor"]),

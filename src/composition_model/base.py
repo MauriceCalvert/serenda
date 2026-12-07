@@ -209,6 +209,9 @@ class CompositionModel(ABC):
     required_home_mode: str | None = None
     variable_bar_metre: bool = False
 
+    def check_brief_compatibility(self, *, brief: ResolvedBrief) -> None:
+        """Check the form-owned requirements that can be decided before planning."""
+
     def pinned_metre(self, *, merged: dict, seed: int, mode: str) -> tuple[int, int] | None:
         """The metre this Form composes in whatever the genre declares, or None to let the resolver
         draw it from the genre's palette (`brief_resolver_metre`). Asked once at resolve time, before

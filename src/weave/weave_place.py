@@ -11,13 +11,13 @@ alteration pattern), so a level-0 placement is byte-identical to ``realise_state
 """
 from fractions import Fraction
 
-from theory.harmony_scale import (
-    MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key)
+from theory.harmony_scale import diatonic_pos_to_midi
 
 from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine
 from weave.weave_pace import paced_notes
 from weave.weave_note import Placed
+from weave.weave_pitch_geometry import pitch_shape, scale_for
 
 Band = tuple[int, int]
 
@@ -25,18 +25,13 @@ Band = tuple[int, int]
 SEAT_OCTAVES: tuple[int, ...] = tuple(range(0, 11))
 
 
-def _scale(key: str) -> tuple[int, tuple[int, ...]]:
-    root_pc, mode = parse_key(key=key)
-    return root_pc, MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-
-
 def realized_midis(line: WeaveLine, key: str, seat_octave: int, level: int) -> list[int]:
     """The MIDI pitches of the whole line at ``(seat_octave, level)`` -- the seat search reads
     this without minting notes."""
-    root_pc, scale = _scale(key)
-    base: int = seat_octave * 7 + (line.degrees[0] - 1) + level
-    return [diatonic_pos_to_midi(pos=base + pl, root_pc=root_pc, scale=scale)
-            + _stored_raise(line, level, i) for i, pl in enumerate(line.pitch_levels)]
+    at_zero = pitch_shape(key, line.degrees[0] - 1 + level, line.pitch_levels,
+                           line.alteration if level == 0 else ())
+    octave_shift = seat_octave * 12
+    return [p + octave_shift for p in at_zero]
 
 
 def _stored_raise(line: WeaveLine, level: int, index: int) -> int:
@@ -55,7 +50,7 @@ def realize_line(
     the part's (``WeaveComplex.pace``; REQUIRED, so no call site can omit it silently): the line is
     sounded on its pace grid (``paced_notes``); an absorbed note does not sound, so its ficta has
     nothing to colour."""
-    root_pc, scale = _scale(key)
+    root_pc, scale = scale_for(key)
     base: int = seat_octave * 7 + (line.degrees[0] - 1) + level
     out: list[Placed] = []
     for i, local, length in paced_notes(line=line, pace=pace, drop_head=drop_head, drop_tail=drop_tail):

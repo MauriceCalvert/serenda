@@ -2,10 +2,11 @@
 
 from dataclasses import replace
 from functools import lru_cache
+from itertools import groupby
+from operator import attrgetter
 
 from common.constants_formation import HOME_KINDS_DRAWN
 from common.domain import Note, Scoring
-from common.range_guard import assert_in_range
 from common.section_parts import section_parts
 from common.yaml_cache import read_yaml
 from driver_scoring import GENRES_DIR, scoring_from_formation
@@ -59,6 +60,15 @@ def _seat_line(*, notes: list[Note], voice: int, scoring: Scoring) -> list[Note]
     return out
 
 
+def _source_line(notes: list[Note], part: int, *, wind: bool, foundation: bool) -> list[Note]:
+    line = [note for note in notes if note.voice == part]
+    if not wind:
+        return line
+    onset, pitch = attrgetter("onset"), attrgetter("pitch")
+    edge = min if foundation else max
+    return [edge(chord, key=pitch) for _, chord in groupby(sorted(line, key=onset), key=onset)]
+
+
 def arrange_section(
     *, notes: list[Note], scoring: Scoring, reference: Scoring,
 ) -> tuple[Note, ...]:
@@ -67,13 +77,10 @@ def arrange_section(
     target = section_parts(scoring=scoring)
     roles = {source.lead: target.lead, source.foundation: target.foundation}
     roles.update(zip(source.inner, target.inner))
-    if len(roles) == len(reference.assignments):
-        exact = [replace(note, voice=roles[note.voice]) for note in notes]
-        assert_in_range(notes=exact, scoring=scoring, where="the unchanged four-part Fantasia")
-        return tuple(exact)
     return tuple(
         note
         for part, voice in roles.items()
         for note in _seat_line(
-            notes=[note for note in notes if note.voice == part], voice=voice, scoring=scoring)
+            notes=_source_line(notes, part, wind=scoring.assignments[voice].requires_rest,
+                               foundation=part == source.foundation), voice=voice, scoring=scoring)
     )
