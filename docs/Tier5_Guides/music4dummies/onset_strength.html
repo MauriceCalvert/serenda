@@ -21,7 +21,7 @@
 <p>Computation: (1) Compute short-time Fourier transform (STFT) producing spectrogram: magnitude at each frequency bin for each time frame. (2) For each frame, compute spectral difference from previous frame: sum of positive changes across all frequency bins (or weighted sum emphasizing certain frequencies). (3) Smooth the resulting curve (moving average, lowpass filter) to reduce noise. (4) Result is OSE: curve over time where high values indicate likely onsets. Alternatives: energy-based OSE (track amplitude envelope changes), phase-based OSE (detect phase discontinuities), complex-domain OSE (combine magnitude and phase). Peak-picking: apply threshold and local maxima detection to OSE, finding time points where OSE peaks above neighbors—these are detected onsets. Applications: rhythm analysis, beat tracking (OSE peaks should align with beats), tempo estimation (periodicity in OSE indicates tempo).</p>
 
 <h2>Related</h2>
-<p><a href="onset_detection.html">onset detection</a>, <a href="spectral_flux.html">spectral flux</a>, <a href="beat_tracking.html">beat tracking</a>, <a href="novelty_curve.html">novelty curve</a>, <a href="audio_feature_extraction.html">audio feature extraction</a></p>
+<p><a href="onset_detection.html">onset detection</a>, spectral flux, <a href="beat_tracking.html">beat tracking</a>, novelty curve, <a href="audio_feature_extraction.html">audio feature extraction</a></p>
 
 </body>
 </html>

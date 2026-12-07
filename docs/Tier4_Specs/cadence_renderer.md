@@ -14,7 +14,12 @@ before any template machinery: the close is a real Bach gesture transposed and
 octave-seated, not a degree-spelled stamp. `spec.template`/`octaves`/`weight`
 are unused on that path.
 
-**File:** `src/cadence/cadence_renderer.py`
+**File:** `src/cadence/cadence_renderer.py` (the facade and the one public
+entry, `render_cadence`, which dispatches a retrieved final to
+`cadence_gesture_render` and every other cadence to
+`cadence_render_pipeline.render_cadence`; the template model and loader live
+in `cadence_template.py`, the positional and pitch internals in
+`cadence_voice_geometry.py`, split under M008)
 **Data:** `data/cadences/templates.yaml`
 **Tests:** `tests/cadence_renderer_test.py`
 
@@ -77,8 +82,17 @@ def render_cadence(
     templates_path: Path,
     harmonic_grid: HarmonicGrid | None = None,
     scoring: Scoring | None = None,
+    homes: PartHomes = NO_HOMES,
 ) -> list[Note]:
 ```
+
+- `homes` are the piece's drawn part homes
+  (`planner.part_home_draw.draw_part_homes`; empty on a formation that
+  draws none), where a retrieved final's per-line close seats each part.
+  Only the retrieved path reads them, and `render_retrieved` refuses a
+  scoring whose formation draws homes when none are passed. The template
+  path (`cadence_render_pipeline.render_cadence`) takes the other five
+  parameters.
 
 - `harmonic_grid` is the grid the stamp is spelled against (the driver
   path); `None` takes the pre-grid rules (Minor mode, below).

@@ -1,3 +1,10 @@
+> **Status (2026-12): historical record (early 2026).** The L1-L8 layer
+> model below was an early plan of the pipeline; the engine is not built
+> in these layers. The current stage-by-stage map is
+> [`../Tier2_Architecture/compose_pipeline.md`](../Tier2_Architecture/compose_pipeline.md)
+> (resolve, choose material, plan, realise, check, write). The
+> terminology note at the end still holds.
+
 | Layer | Name | Input | Output |
 |-------|------|-------|--------|
 | L1 | Rhetoric | Brief | Sections, tension arc |

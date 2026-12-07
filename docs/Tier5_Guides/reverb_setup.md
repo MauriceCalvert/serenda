@@ -347,10 +347,11 @@ the planner's `FormationBinding`), so reverb cannot perturb the engraved music.
 consistent with A005/A008. It sits past the engraving boundary (like the
 humanisation pass), operating on rendered audio; it never touches a note.
 
-Render a piece through its consort:
+Render a piece through its consort (with the checkout's own interpreter: the tool imports the
+`src/` package, which a bare `python` does not see):
 
 ```
-python tools/reaper_render.py --mid <piece>.human.mid --consort recorder_duo --out mix.flac
+.venv\Scripts\python.exe tools\reaper_render.py --mid <piece>.human.mid --consort recorder_duo --out mix.flac
 ```
 
 Pass `--no-render` to write only the `.rpp` and inspect the routing before

@@ -52,8 +52,10 @@ replaces segments of the melody itself. The skeleton is preserved;
 the surface is new. Both were expected of performers in the baroque:
 the written score was a framework, not a final text.
 
-**Relevance to Sérenda.** The answer generator already places chord tones
-on strong beats and non-chord tones on weak beats. Melodic recomposition
+**Relevance to Sérenda.** The episode solver already prices a strong-beat
+non-chord tone (`non_chord_tone_cost` in `data/episode/solver_config.yaml`),
+and the realizer's construction contract keeps every strong-beat attack a
+chord tone; the episode figures are Quantz / C.P.E. Bach diminutions. Melodic recomposition
 would require a higher-level module that assesses the "interest" of a
 melodic contour (range, direction changes, approach to structural tones)
 and reshapes it while respecting the harmonic grid.
@@ -93,10 +95,10 @@ baroque vocabulary:
   used sparingly, typically in minor keys approaching a cadence.
 
 **Relevance to Sérenda.** The cadence planner already selects cadence types.
-Harmonic enrichment would operate between the key planner and the note
-writer, inserting secondary dominants, applied chords, and suspensions
-into the harmonic grid. The laws already permit 4-3 and 7-6 suspensions;
-the question is when to deploy them (Principle 8: emphasis requires
+The harmonic grid (`src/planner/harmonic_planner.py`) already carries
+secondary dominants (V/V before the final, the applied dominant at a
+key seam), and suspensions are live in the cadences, the episode solver
+and the `spun_suspension` texture; the question is when to deploy them (Principle 8: emphasis requires
 contrast).
 
 ---
@@ -135,9 +137,11 @@ material); parallel motion blends them (they lock together); free
 counterpoint separates them (they assert independence). Alternating
 these across episodes is itself a major source of variety and contrast.
 
-**Relevance to Sérenda.** The episode techniques document already
-distinguishes imitative from parallel-6ths episodes. Textural contrast
-between sections is the higher-level application of this principle.
+**Relevance to Sérenda.** `baroque_compositional_techniques.md`
+distinguishes imitative from parallel-6ths episodes, and the engine
+realises the parallel-sixth texture as the `spun_parallel` figure family
+of the device schedule's sequences. Textural contrast between sections
+is the higher-level application of this principle.
 
 ---
 
@@ -169,8 +173,8 @@ boundaries are fluid, but this fluidity comes from overlapping entries
 and elided cadences, not from asymmetric phrase construction. Irregular
 phrase lengths (3+5, 5+3) are not a baroque device.
 
-**Relevance to Sérenda.** The baroque_rhythmic_cells document defines the
-rhythmic vocabulary. Rhythmic sophistication at the phrase level requires
+**Relevance to Sérenda.** `baroque_rhythmic_cells.md` names the standard
+rhythmic cells. Rhythmic sophistication at the phrase level requires
 the planner to specify where harmonic acceleration occurs — this is
 architectural, not local.
 
@@ -214,8 +218,8 @@ fulfils. A subject that implies no countersubject, an episode that
 goes nowhere, a binary form whose second half merely repeats the
 first — these are failures of formal implication, not of note choice.
 
-**Relevance to Sérenda.** The arc planner and planner already operate at
-this level — they decide formal structure, episode placement, and key
+**Relevance to Sérenda.** The arc planner (`src/planner/arc_planner.py`)
+and the formal planner already operate at this level — they decide formal structure, episode placement, and key
 journeys. This strategy validates that architecture: the formal plan
 is where the music's coherence is determined.
 

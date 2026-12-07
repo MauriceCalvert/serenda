@@ -1,5 +1,16 @@
 # Andante Viterbi Engine — Extracted Specification
 
+> **Reference record of an external engine (banner added 2026-12-07).** This document describes
+> the Viterbi engine of Andante, a separate project (`andante/viterbi/`, as of 2025). It specifies
+> no Sérenda module and is kept as background reading for the cost vocabulary Sérenda learned
+> from. Sérenda's own episode pathfinder is the beam-search solver in `src/episode/episode_solver.py`
+> and its `solver_*` submodules (`solver_path.solve_episode_voice`, its beam width and step costs
+> in `data/episode/solver_config.yaml`), specified in [`episode_solver.md`](episode_solver.md) and
+> designed in [`viterbi_design.md`](../Tier3_Design/viterbi_design.md). Section 7's remarks on
+> Sérenda describe the project as it stood at the extraction; the sounds_nice specification it
+> mentions has been deleted, and its research survey survives as
+> [`sounds_nice.md`](../Tier5_Guides/sounds_nice.md).
+
 ## Purpose
 
 Reference documentation of the Viterbi pathfinding engine built and
@@ -428,7 +439,7 @@ Specifically reusable:
   random nor mechanical.
 
 These three are the genuinely novel sub-scorers in the sounds_nice
-spec.
+spec (since deleted; see the banner).
 
 ---
 

@@ -3,7 +3,11 @@
 Compact, machine-usable table of clausula arrivals by mode, with schema mappings.
 Distilled from Zarlino → Fux → early 18th-c. practice.
 
-**Status:** Reference for future multi-voice and modal work. Not used in 2-voice generation.
+**Status:** Reference for multi-voice and modal work, read by people rather than code.
+The engine's cadence data name the same clausulae: the soprano-clausula menu of
+`data/cadences/final_family.yaml`, the `comma_cantizans` interior, and the two-line
+authentic gate of `src/cadence/finals_clausula.py` (cantizans over bassizans in
+two-voice finals). Overview: `cadences.md` §3 and §9.
 
 ---
 

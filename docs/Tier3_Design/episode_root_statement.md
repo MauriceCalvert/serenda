@@ -49,6 +49,11 @@ under an upper chord tone is bare-octave-safe and consonant (root against the fi
 
 ## Carrier register frame (bar-23 register dip, root-caused + built 2026-09-02, ear-gated)
 
+> **Note (2026-12-07):** this section is live, under new names. The frame is
+> `episode.render_carrier_frame.register_frame` and its centre `interpolated_centre` (moved out of
+> `render_certified_arpeggio` by M3a). Since #0518 the arrival and departure pitches are the voice's own
+> PLANNED notes, stated by `driver_spans.planned_stamp_pitches`, not read back from the rendered stream.
+
 **Symptom.** `invention --seed 1000 --subject prize_Am_10_05`, bar 23 soprano: the dominant figure
 F♯5-A♯5-C♯6 was followed by the tonic figure B4-D5-F♯5 — the whole tonic figure a fifth (its top
 = the dominant's bottom, so the ear hears an octave) below the line it continued; bar 24's entry

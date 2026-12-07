@@ -1,6 +1,8 @@
 # The scarlatti TWO-TUNE figure -- one hand, two interleaved tunes
 
-2026-10-11. Status: **T1, T2 BUILT (S10, S11); T3 BUILT, at least his rates (S12-S14); T4, T5 to build, in order (the operator, S8).** The rules and their parameters are measured on the 69 DCML sonatas and
+2026-10-11. Status: **T1, T2 BUILT (S10, S11); T3 BUILT, at least his rates (S12-S14); returns carry their topics
+(S15); T4, T5 to build, in order (the operator, S8).** Checked 2026-12-07: T4 and T5 are still unbuilt; the genre is
+`essercizio` (`data/genres/essercizio.yaml`, `--genre essercizio`), renamed from `scarlatti` (S8). The rules and their parameters are measured on the 69 DCML sonatas and
 validated by the operator's ear; a hand-written audition of seven topics to these rules was judged *"instantly
 scarlatti, even without the bass"*. Grounded in the study of 2026-10-11 (S2, data and scratch tools in
 `D:\Downloads\serenda\scarlatti_zigzags`), the phrase plan (`scarlatti_phrase_design.md`) and the code S6 names.
@@ -24,7 +26,7 @@ over the harmony, then interleave them note by note -- a new kind of right-hand 
 
 ## 1. What we have
 
-- **Right hand:** `surface_figure.sequence_head` -> `melody_fill.fill_line` (`src/surface/melody_fill.py:301`): one
+- **Right hand:** `surface_figure.sequence_head` -> `melody_fill.fill_line` (`src/surface/melody_fill.py:266`): one
   line, bar by bar from the figure plan's roles (STATE / RESTATE / FREE), aimed at the phrase goals. The grip surface
   (`surface_grip*`) adds chord tones under the line and never moves a line pitch.
 - **Rhythm:** `figure_cells` -- each bar's planned cell from the figure plan (`planner/figure_plan.py`).
@@ -233,7 +235,7 @@ name. DONE 2026-10-11 on his word, before T4: `--genre essercizio`, the four com
   zigzags; its one ERROR was a parallel octave between a topic's last note and the placeholder bass -- the real
   bass (`beat_bass`, which prices against the line) must keep clear of it, checked at T3's compose.
 - **Confirmed:** with no topic planned, scarlatti C/1 and Am/2 compose byte-identical before and after (the patch
-  recipe, `git_sop.md`).
+  recipe, `workflow/git_sop.md`).
 
 ## 12. T3 -- the draw (2026-10-11)
 
@@ -289,7 +291,7 @@ Am/2 share a seed, and G/2's returns copied two 8-bar phrases three times). No c
 No: ours ran 52-70 bars; his 23 sonatas in 3/8 run median 116 bars [P25 75, P75 152] (all 69, every metre: 70 [47,
 113]). `data/genres/scarlatti.yaml` set `body_bars_range: [46, 70]`, "the measured lower quartile to median" -- of all
 69 sonatas, every metre: G1 composed in 3/4, and when the genre moved to 3/8 (half a 3/4 bar) the range stayed. Now
-[75, 116], his 3/8 sonatas' lower quartile to median. The binary plan draws proportions (`planner.binary_plan`), the
+[75, 116] (`data/genres/essercizio.yaml` since the rename), his 3/8 sonatas' lower quartile to median. The binary plan draws proportions (`planner.binary_plan`), the
 phrase plan gaps, the two-tune draw a per-bar rate: nothing else assumed the shorter piece.
 
 ## 14. At least his rates (2026-10-11)

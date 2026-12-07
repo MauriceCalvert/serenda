@@ -1,9 +1,16 @@
 # Spec: domain.py
 
-**Responsibility:** All shared data types. No logic. No functions. Pure
-data containers.
+**Responsibility:** All shared data types. Pure data containers; their only logic is
+construction-time validation (`__post_init__` asserts) and small accessors (e.g.
+`EpisodeSpec.pair_other`).
 
-**File:** `domain.py`
+**File:** `src/common/domain.py`, a re-export facade over the `src/common/domain_*.py` modules
+(59 of them, split under M008: `domain_plan.py` holds `EntrySpec` and `EpisodeSpec`,
+`domain_cadence.py` `CadenceSpec` and `DramaturgicArc`, `domain_form.py` `FormalPlan`,
+`domain_note.py` `Note`, `domain_subject.py` `GeneratedSubjectPair` and `SubjectZones`,
+`domain_brief.py` `ResolvedBrief`, `domain_instrument.py` `Instrument`, `domain_scoring.py`
+`Scoring`). Importers read `common.domain`. Each listing below shows a class's core fields; the
+class itself is the authority, and where a listing is abridged it says so.
 
 ---
 
@@ -21,56 +28,21 @@ sees written pitch.
 
 ## Duration convention
 
-All durations and onsets are `Fraction` beats. Beat 1 of bar 1 =
-`Fraction(0)`. A crotchet = `Fraction(1, 4)`. A 4/4 bar = `Fraction(1)`. A 3/4 bar = `Fraction(3, 4)`.
+All durations and onsets are in WHOLE-NOTE units: `Fraction` on the plan and subject types,
+`common.ticks.Ticks` (the same values on the 3840-tick grid) on `Note`. Beat 1 of bar 1 =
+`0`. A crotchet = `Fraction(1, 4)`. A 4/4 bar = `Fraction(1)`. A 3/4 bar = `Fraction(3, 4)`.
 
 ---
 
 ## Data Types
 
-### SubjectPair
+### SubjectPair — RETIRED
 
-```python
-@dataclass(frozen=True)
-class SubjectPair:
-    subject_degrees:         list[int]                   # 1-based diatonic degrees
-    subject_durations:       list[Fraction]              # one per note, in beats
-    cs_degrees:              list[int]                   # 1-based diatonic degrees
-    cs_durations:            list[Fraction]              # one per note, in beats
-    bar_length:              Fraction                    # e.g. Fraction(1) for 4/4, Fraction(3,4) for 3/4
-    inversion_interval:      int                         # 7, 9, or 11 diatonic steps
-    skeleton:                list[tuple[Fraction, int]]  # (beat_offset, vertical_interval)
-                                                         # vertical = steps from CS up to subject
-                                                         # orientation 1 (subject above CS)
-    harmonic_annotation:     list[str]                   # Roman numeral per bar, e.g. ["I","V"]
-    tonal_answer_mutations:  list[tuple[int, int]]       # (note_index, delta_diatonic)
-    answer_type:             str                         # "tonal" | "real"
-    stretto_offsets:         list[tuple[Fraction, float]] # (beat_offset, quality 0–1)
-                                                           # viable stretto offsets; empty = not viable
-    cs2_degrees:             list[int] | None            # 1-based degrees for second CS; None if absent
-    cs2_durations:           list[Fraction] | None       # one per note, in beats
-    cs2_inversion_interval:  int | None                  # 7, 9, or 11; None if cs2 absent
-    cs2_skeleton:            list[tuple[Fraction, int]] | None  # same format as skeleton; None if cs2 absent
-```
-
-`skeleton` contains one entry per strong-beat onset shared by subject
-and CS. Vertical interval is diatonic steps from CS pitch up to subject
-pitch (positive = subject above CS). The same entry inverted gives
-`inversion_interval - vertical_interval` diatonic steps from subject
-up to CS.
-
-`stretto_offsets` lists beat offsets at which the imitating voice can
-enter before the leading voice has finished, together with a quality
-score (0 = unusable, 1 = perfect). Used by `entry_planner` to validate
-stretto treatment assignments. Empty list means stretto is not viable
-for this subject.
-
-`cs2_degrees` / `cs2_durations` / `cs2_inversion_interval` / `cs2_skeleton`
-are an optional second countersubject invertible at a different distance
-from the first. All four fields are either all None or all non-None.
-Currently used only for reference; the planner uses `cs_degrees` for
-all entries. Future use: development entries at the second inversion
-distance.
+The hand-authored `SubjectPair` type and its library are gone (`planner/entry_planner.py`'s module
+docstring; `cadence_planner.py`, #0479). Every planner reads the as-built
+`GeneratedSubjectPair` (Subject Generator Types, below), which carries the subject, its answer,
+its countersubjects and their certified capabilities (`invertible_at`, `stretto_offsets`,
+`inversion_stretto_offsets`).
 
 ### EntrySpec
 
@@ -120,6 +92,13 @@ class EntrySpec:
                                                # (mix_resolve_timeline), which exempts these parts over the
                                                # entry's sounding window (common.entry_window);
                                                # None = lead_voice alone
+    stretto_options: tuple[StrettoOption, ...] = ()
+                                               # complete seats certified on the registered woven plan,
+                                               # in preference order
+    varied:       tuple[tuple[tuple[int, ...], ...], ...] | None = None
+                                               # a VARIED statement's ranked variants (the pitch levels of
+                                               # every line of the complex), drawn at plan time by
+                                               # planner.entry_variation; None = the plain complex
 ```
 
 The block mirrors `src/common/domain_plan.py`'s `EntrySpec` (brought up to the class 2026-09-30 at
@@ -127,7 +106,7 @@ the parts core's WS, `nvoice_parts.md` S10.6 items 150-151: `lead_voice` is the 
 `delay` is in whole notes -- it read "voice index carrying the subject" and "in beats" -- and
 `sounding_parts` is new; `key_windows` through `carry` were missing; `lead_voice`'s and
 `sounding_parts`' comments restated the same day at WS2, items 164-165, when the block path began
-writing the field).
+writing the field; `stretto_options` and `varied` added 2026-12-07).
 
 ### EpisodeSpec
 
@@ -138,24 +117,36 @@ class EpisodeSpec:
     bars:                  int
     from_key:              str
     to_key:                str
-    fragment_degrees:      list[int]                   # 1-based diatonic degrees
-    fragment_durations:    list[Fraction]
-    transposition_per_bar: int                         # signed diatonic steps per bar
-    imitation_offset:      Fraction                    # in beats
     lead_voice:            int
     follower_voice:        int                         # the lead's companion (common.imitative_parts.companion,
                                                        # nvoice_parts.md S10.6 item 122); != lead_voice
                                                        # (__post_init__); the exchange swaps the two;
                                                        # pair_other(v) is the other member (asserts v in the pair)
+    skeleton:              PairedSkeleton              # the two lines the repetitions transpose (domain_skeleton.py)
+    transposition_interval: int                        # signed diatonic steps per repetition
+    repetition_count:      int
+    fragmentation_schedule: tuple[int, ...]            # per repetition: skeleton notes to use
+    transform_schedule:    tuple[str, ...]             # per repetition: leader rhythm transform
+    follower_transform_schedule: tuple[str, ...]       # per repetition: follower rhythm transform
     register:              dict[int, tuple[int, int]]  # voice_index -> (min_midi, max_midi)
-                                                       # register zone targets at start_bar; retained for zone
-                                                       # documentation; not used for pitch computation under L025
-    octaves:               dict[int, list[int]]        # voice_index -> [base octave per degree in fragment_degrees]
-                                                       # renderer adds transpose_fragment's octave_offset to get
-                                                       # the final octave for each transposed degree
-                                                       # assigned by episode_planner at plan time
-                                                       # keys == register.keys()
+    opening_octave:        dict[int, int]              # voice_index -> opening octave (planner decides)
+    pl_offset:             int = 0                     # diatonic shift applied to all pitch levels (register drift)
+    exchange_at:           int | None = None           # repetition index where the voices swap; None = no exchange
+    exchange_interval:     int | None = None           # the certified exchange this episode exhibits (8/10/12)
+    pseudo_third_voice:    bool = False                # duetto Device D
+    start_offset:          Fraction = Fraction(0)      # whole notes into start_bar where the episode begins (#0500)
+    implied_polyphony:     bool = False                # duetto Device E
+    target_pitch_level:    tuple[int, int] | None = None  # (upper_pl, lower_pl) endpoint for the free passage
+    harmonic_progression:  tuple[int, ...] = ()        # one root degree (in from_key) per half-bar
+    device:                str = ""                    # the walked device this episode realises (fingerprints W1)
+    sequence_step:         int = 0                     # a D.sequence panel's per-unit diatonic step (W6)
+    root_pin:              RootPinRule | None = None   # the planned root-statement rule
+    material:              tuple[tuple[int, ...], ...] | None = None   # the authored variation (toccata S4c)
+    laps:                  tuple[tuple[int, bool], ...] = ()
+    returns:               int | None = None
 ```
+
+The class's comments (`src/common/domain_plan.py`) give each field's contract in full.
 
 ### CadenceSpec
 
@@ -163,14 +154,18 @@ class EpisodeSpec:
 @dataclass(frozen=True)
 class CadenceSpec:
     bar:           int        # resolution bar, 1-based
-    cadence_type:  str        # "PAC" | "HC" | "IAC" | "DC"
+    cadence_type:  str        # "PAC" | "HC" | "IAC" | "DC" | "PHRYGIAN"
     local_key:     str
     suspension:    str | None # "4-3" | "7-6" | "9-8" | None
-    bars:          int        # bars consumed: 2 for PAC/IAC/DC, 1 or 2 for HC
+    bars:          int        # bars consumed: 2 for PAC/IAC/DC, 1 or 2 for HC/PHRYGIAN
     octaves:       dict[int, list[int]]  # voice_index -> [octave per note in this voice's template sequence]
                                          # length == number of notes in that voice's template for this cadence type
                                          # and metre; assigned by cadence_planner from templates.yaml + arc register
 ```
+
+The listing shows the core fields. A defaulted tail follows them (`src/common/domain_cadence.py`):
+`template`, `slot`, `strength`, `tells`, `weight`, `soprano_close`, `voicing`, `third_quality`,
+`retrieved`, `gather_target` and further fields, each documented on the class.
 
 ### DramaturgicArc
 
@@ -190,19 +185,26 @@ class FormalPlan:
     genre:              str
     voice_count:        int
     total_bars:         int
+    body_bars:          int                # the declared body length; REQUIRED
     bar_length:         Fraction
     entries:            list[EntrySpec]
     episodes:           list[EpisodeSpec]
     cadences:           list[CadenceSpec]
     arc:                DramaturgicArc
-    coverage_validated: bool  # True iff _validate_coverage has been run and passed
-                              # set by Planner._validate_coverage; False for manually
-                              # constructed plans. Renderer.render asserts this is True.
+    harmonic_grid:      HarmonicGrid
+    coverage_validated: bool               # set True by planner.formal_planner once the plan is validated
 ```
 
+The listing shows the required fields. About twenty defaulted fields follow them
+(`src/common/domain_form.py`): `figurations`, `key_areas`, `close_plan`, `canon`,
+`crossing_exempt_pairs`, `register_script`, `register_frame`, `line`, `line_grips`,
+`owner_schedule`, `presence_rests`, `metric_groupings`, `rotation_owners`, `ground`,
+`march_follows_plan`, `episode_idiom`, `breath_plan`, `break_plan`, `episode_lines` and
+`part_homes`, each documented on the class.
+
 Every bar from 1 to `total_bars` is covered by exactly one section.
-No gaps, no overlaps. This invariant is checked by `_validate_coverage`;
-it is not enforced by the dataclass itself.
+No gaps, no overlaps. This invariant is checked by the plan invariants
+(`planner/plan_invariants_checks.assert_coverage`); it is not enforced by the dataclass itself.
 
 ### Instrument
 
@@ -224,7 +226,9 @@ The listing shows the core fields. Three keyword-only fields are REQUIRED: `gm_p
 `planning_body` (`<body>/<actuator>` for a `band: own` part on a multi-part body, else
 empty) is set by `driver_capability.part_instrument`. A physical-capability tail defaults
 after them and is read from the instrument YAML actuator (`driver_capability._capability_fields`):
-`tessitura_high/low`, `harmonics_fundamental`, and
+`tessitura_high/low`, `harmonics_fundamental`, `max_simultaneous` (the notes one actuator sounds at
+once, default 1), `appoggiatura_min_attack_ms` and `turn_min_attack_ms` (the ornament attack floors),
+`open_strings` (a bowed body's open-string pitches), and
 the breath constraint `requires_rest: bool = False` / `breath_unit: Fraction | None
 = None` (True + a whole-note span for a wind body; enforced by `forces.breath`).
 `VoiceCapability` mirrors the breath fields per voice. (The physical
@@ -292,13 +296,19 @@ class Note:                        # common/domain_note.py, re-exported by commo
 
 ## Treatment Vocabulary
 
-Valid strings for `EntrySpec.treatment`. These align with
-`data/treatments/treatments.yaml`:
+Valid strings for `EntrySpec.treatment` are `TREATMENT_VOCABULARY` (`src/common/domain_plan.py`),
+the treatments an emitter renders:
 
 ```
-statement | imitation | stretto | inversion | augmentation |
-diminution | fragmentation | dialogue_invert
+statement | stretto | inversion | fragmentation | mirror_stretto
 ```
+
+Narrowed 2026-09-15 (operator ruling): `imitation`, `augmentation`, `diminution` and
+`dialogue_invert` were named and never rendered. `GRAIL_DEVICE_TREATMENTS` (`stretto`,
+`mirror_stretto`) are the certified two-voice devices. `data/treatments/treatments.yaml` is a
+separate table, the soprano/bass expansion parameters (`common/treatment_table.py`): it holds
+`statement`, `stretto`, `inversion` and `fragmentation` beside the pedal rows `pedal_tonic` and
+`pedal_dominant`; the mirror stretto is realised by `entry/entry_renderer_mirror.py`.
 
 `head_sequence` was removed from this vocabulary. It is structurally
 an episode (sequential repetition of the subject head at a fixed
@@ -316,26 +326,12 @@ Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`
 
 ## Invariants (enforced by validators, not this file)
 
-- `SubjectPair.inversion_interval` in {7, 9, 11}
-- `SubjectPair.answer_type` in {"tonal", "real"}
-- All `subject_degrees` and `cs_degrees` in [1, 7]
-- `max(subject_degrees) - min(subject_degrees) <= 7` (subject spans at most one octave)
-- `max(cs_degrees) - min(cs_degrees) <= 7` (CS spans at most one octave)
-- CS derives from subject by transformation (PR-051); the transformation
-  must be audible
-- At Jv = -7 (inversion_interval = 7): no fifths between subject and CS
-  on strong beats (PR-020)
-- At Jv = -7: only 7-6 and 2-3 suspensions (PR-021, PR-032)
-- Variable intervals (consonant in original, dissonant in derivative)
-  treated as dissonant in both positions (PR-022)
-- When inversion_interval in {9, 11} (compound Jv): allowed intervals
-  are the intersection of all interval tables (PR-023)
-- Pair works in both voice positions with zero hard-rule violations (PR-056)
-- Pair clean at >= 3 diatonic transposition levels (PR-047)
-- EpisodeSpec.fragment_degrees drawn from the shared cell catalogue
-  built during pair generation (subject_architecture.md §18)
-- `sum(cs_durations) <= ceil(sum(subject_durations) / bar_length) * bar_length`
-  (CS does not exceed the entry window; see validate_pair in planner.md)
+- The pair rules the retired `SubjectPair` carried here (its `inversion_interval` and
+  `answer_type` ranges, the PR-020 .. PR-056 pair rules, the CS window) now belong to the
+  subject library's certifier: a `GeneratedSubjectPair` reaches a plan as a certified library
+  row (`data/counterpoint/subjects/_readme.md`; `counterpoint_solver_legal_set.md`), or on the
+  solo rung as a bare subject composed on demand.
+  `GeneratedSubjectPair.answer_type` is one of `ANSWER_TYPES` (asserted in `__post_init__`).
 - `FormalPlan.total_bars >= 1`
 - `len(FormalPlan.arc.tension_curve) == FormalPlan.total_bars`
 - All elements of `FormalPlan.arc.tension_curve` are in [0.0, 1.0]
@@ -355,9 +351,8 @@ Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`
   on a `stretto` or `mirror_stretto` entry only (guaranteed where it is written: `driver_weave.sounded_strettos` on the
   woven path, `entry_renderer.rendered_strettos` on the block path, each refusing a second write;
   the block writer also refuses a stretto seating no companion; WS2, the same day)
-- `len(EpisodeSpec.octaves[voice]) == len(EpisodeSpec.fragment_degrees)` for each voice in `EpisodeSpec.octaves`
-- `EpisodeSpec.octaves.keys() == EpisodeSpec.register.keys()`
-- `CadenceSpec.cadence_type` in {"PAC", "HC", "IAC", "DC"}
+- `EpisodeSpec.follower_voice != EpisodeSpec.lead_voice` (asserted in `__post_init__`)
+- `CadenceSpec.cadence_type` in {"PAC", "HC", "IAC", "DC", "PHRYGIAN"}
 - `CadenceSpec.bars` in {1, 2}
 - `CadenceSpec.suspension` must not be "4-3" when the entry uses invertible
   counterpoint at Jv = -7 (inversion_interval = 7); only "7-6" and "9-8"
@@ -380,9 +375,10 @@ Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`
 
 ## Subject Generator Types
 
-These types are used exclusively by the subject generator pipeline
-(brief_resolver, subject_generator, subject_scorer). They do not appear
-in FormalPlan or any renderer.
+These types carry the brief and the subject. `ResolvedBrief` is built by `brief/brief_resolver.py`;
+`GeneratedSubjectPair` and its `SubjectZones` come from the subject library (the subject source)
+and are read across the planner and the renderers, which take the pair as an argument rather than
+from `FormalPlan`.
 
 ### SubjectZones
 
@@ -409,35 +405,45 @@ class GeneratedSubjectPair:
     subject_durations: list[Fraction]   # one per note, whole-note units
     answer_degrees:    list[int]        # 1-based; tonal or real
     answer_durations:  list[Fraction]   # same rhythm as subject (tonal) or modified (real)
-    answer_type:       str              # "tonal" | "real"
-    cs1_degrees:       list[int]        # 1-based; generated against subject by generate_cs1
+    answer_type:       str              # one of ANSWER_TYPES ("tonal" | "real" | "octave")
+    cs1_degrees:       list[int]        # 1-based
     cs1_durations:     list[Fraction]   # interlocks with subject rhythm; same total duration
-    cs2_degrees:       list[int] | None # 1-based; generated against subject + cs1; None for 2-voice
-    cs2_durations:     list[Fraction] | None  # same total duration as subject; None for 2-voice
+    cs2_degrees:       list[int] | None # 1-based; None for a two-line pair
+    cs2_durations:     list[Fraction] | None  # same total duration as subject; None for a two-line pair
+    subject_pitch_levels: list[int]     # cumulative diatonic offsets; pl[0] = 0
+    cs1_pitch_levels:  list[int]        # cumulative diatonic offsets; pl[0] = 0
+    cs2_pitch_levels:  list[int] | None # None for a two-line pair
     zones:             SubjectZones
     home_key:          str              # key string, e.g. "C", "Am"
-    metre:             tuple[int, int]  # [numerator, denominator]
-    # Pair-design fields (subject_architecture.md §18, pair_design.md)
-    cs1_transform:     str              # transformation used for CS1 derivation, e.g.
-                                        # "inverted_augmentation", "inverted_redistribution"
-                                        # from TRANSFORM_SAFETY_ORDER (PR-051)
-    cs2_transform:     str | None       # transformation used for CS2; None if cs2 absent
-    cell_catalogue:    object | None    # CellCatalogue from cells.py; built from subject +
-                                        # CS + answer and all transformations (§18.1).
-                                        # Used by subject_scorer for fragment yield counting
-                                        # and by episode_planner for fragment selection.
-                                        # None only during incremental construction.
+    metre:             tuple[int, int]  # (numerator, denominator)
+    cs1_transform:     str = ""         # transformation used for CS1
+    stretto_offset:    Fraction | None = None  # the legacy single-offset stretto gate
+    cs2_transform:     str | None = None
+    cell_catalogue:    object | None = None
+    cell_tables:       object | None = None
+    gesture:           str | None = None       # the gesture the subject was built from
+    subject_alteration: list[int] | None = None   # per-note chromatic alterations of each line
+    subject_sounding:  list[Fraction] | None = None
+    answer_alteration: list[int] | None = None
+    cs1_alteration:    list[int] | None = None
+    cs2_alteration:    list[int] | None = None
+    answer_clean:      bool = True               # the CS is clean against the answer
+    invertible_at:     tuple[int, ...] = ()      # the certified double-counterpoint intervals (8/10/12)
+    inversion_shifts:  tuple[tuple[int, int], ...] = ()
+    stretto_offsets:   tuple[tuple[Fraction, float, float], ...] = ()   # certified self strettos
+    inversion_stretto_offsets: tuple[tuple[Fraction, float, float], ...] = ()   # certified mirror strettos
+    source_stem:       str | None = None         # the library row's stem (the subject the piece played)
 ```
 
 `cs1_degrees` / `cs1_durations` are always present. `cs2_degrees` /
-`cs2_durations` are present only when `len(brief.inversion_distances) == 2`;
-otherwise `None`. CS generation is sequential: CS1 is generated first
-against the subject; CS2 is generated second against both the subject and
-CS1 simultaneously (subject_architecture.md §11).
+`cs2_durations` are present on a three-line pair (the weave's complex, `line_count ==
+WEAVE_LINE_COUNT`), otherwise `None`. Each stretto tuple is `(offset, overlap, quality)`, the
+offset in whole notes, ranked source-side by the DCP sweep.
 
-This is the output of `subject_generator.generate`. It is not stored
-directly; it is scored by `subject_scorer` and, if accepted, converted
-to the hand-authored `SubjectPair` format for storage.
+A live pair is drawn from the committed subject library and realised to the brief's key by
+`subject_source_dcp` (`subject_generator.subject_dcp_render.pair_from_survivor`); the solo rung
+composes one on demand (`subject_source_dcp.pair_from_subject`). The pair is not stored back:
+the library rows are the stored form.
 
 ### ResolvedBrief
 
@@ -452,8 +458,9 @@ class ResolvedBrief:
     answer_key_path:        list[str] | None # None unless subject_modulates
     archetype:              str
     metre:                  tuple[int, int]
-    voice_count:            int
-    subject_length_bars:    tuple[int, int]  # (min, max)
+    voice_count:            int              # the PART count: every part the scoring carries
+    thematic_voices:        int
+    subject_length_bars:    int              # fixed subject length in bars
     inversion_distances:    list[int]
     stretto:                str              # "none" | "optional" | "required"
     opening_degree:         int              # 1 or 5
@@ -469,10 +476,9 @@ class ResolvedBrief:
     # REMOVED 2026-09-21 (#0440) -- carried here and read by no generator.
 ```
 
-There is no brief-level `kopfmotiv_length` or `stretto_offset`: zone
-note counts are derived from the subject length, and the stretto offset
-is per Kopfmotiv candidate (`KopfmotivCandidate.stretto_offset =
-sum(km.durations)`; subject_architecture.md §15).
+Zone note counts are derived from the subject (its `SubjectZones`), and the stretto offsets
+are the drawn pair's certified ones (`GeneratedSubjectPair.stretto_offsets`), so the brief
+carries neither a `kopfmotiv_length` nor a `stretto_offset`.
 
 The listing above shows the core fields; several optional fields default at the
 tail of the dataclass (e.g. `figure_family`, `forces`, `simultaneity`,
@@ -515,25 +521,12 @@ Retired entire 2026-09-21 (operator ruling, #0440). Its five fields (`step_bias`
 carried on the `ResolvedBrief`; no generator read any of them. The dataclass, the affect
 block and the brief field all went together.
 
-### CellStretchMap
+### CellStretchMap — RETIRED
 
-```python
-@dataclass(frozen=True)
-class CellStretchMap:
-    cell_a_clean: frozenset[tuple[int, Fraction]]        # clean (transposition, delay) pairs for cell A
-    cell_b_clean: frozenset[tuple[int, Fraction]] | None # None if no cell B extractable
-```
-
-A (transposition, delay) pair is in `cell_a_clean` or `cell_b_clean` when the cell,
-imitated at that delay with the cell transposed by that many diatonic steps, produces
-no parallel fifths or octaves at any common offset in the overlap window.
-
-Transposition is a signed diatonic step count (e.g. -3 = descending third).
-Delay is in whole-note units (e.g. `Fraction(1)` = one bar in 4/4).
-
-Computed by `subject_checker.compute_cell_stretch_map` at subject registration time.
-Stored by `SubjectLibrary` alongside `EntryValidityMap`. Read by `episode_planner`
-to select safe imitation offsets.
+`CellStretchMap`, `subject_checker.compute_cell_stretch_map`, `SubjectLibrary` and
+`EntryValidityMap` were removed in the Stage F dead-code sweep (2026-09-03). An episode's
+imitation is planned from its `PairedSkeleton` and the pair's certified capabilities; the subject
+library (`data/counterpoint/subjects/`) is the stored form of a subject.
 
 ---
 
@@ -547,15 +540,19 @@ class SubjectScore:
     cell_independence:          float  # [0, 1]; 0 = cells identical, 1 = fully independent
     melodic_quality:            float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
     cell_sequenceability:       float  # [0, 1]; nothing weights it (#0440)
-    # Pair-design components (pair_design.md §4, pair_rules.md)
-    cs_rhythmic_complementarity: float # [0, 1]; fraction of CS onsets between subject onsets (PR-026/028)
-    cs_melodic_quality:          float # [0, 1]; CS assessed as independent melody (PR-001 to PR-009)
-    pair_sequenceability:        float # [0, 1]; full pair clean at N transposition levels (PR-047/048)
-    fragment_yield:              float # [0, 1]; validated two-voice fragment count normalised (PR-055)
-    cs_stretto_compatibility:    float # [0, 1]; CS clean at stretto offsets vs incoming subject (PR-043)
-    overall:                     float # weighted sum using per-genre priority table
-    genre_type:                  str   # "fugue" | "invention"
+    overall:                    float  # weighted sum using per-genre priority table
+    genre_type:                 str    # "fugue" | "invention"
+    # Pair-design components (pair_design.md §4, pair_rules.md), defaulted 0.0
+    cs_rhythmic_complementarity: float = 0.0 # fraction of CS onsets between subject onsets (PR-026/028)
+    cs_melodic_quality:          float = 0.0 # CS assessed as independent melody (PR-001 to PR-009)
+    pair_sequenceability:        float = 0.0 # full pair clean at N transposition levels (PR-047/048)
+    fragment_yield:              float = 0.0 # validated two-voice fragment count normalised (PR-055)
+    cs_stretto_compatibility:    float = 0.0 # CS clean at stretto offsets vs incoming subject (PR-043)
 ```
+
+`src/common/domain_subject_score.py` defines it and `common.domain` re-exports it; no module in
+`src/` constructs one (the subject scorer it reported for has left the tree). It is a candidate
+for removal with its re-export.
 
 ---
 

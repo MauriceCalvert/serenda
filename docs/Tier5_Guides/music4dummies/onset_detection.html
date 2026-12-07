@@ -9,7 +9,7 @@
 <h1>Onset Detection</h1>
 
 <h2>Definition</h2>
-<p>The computational task of automatically identifying time points where musical notes or events begin in audio recordings. Onset detection algorithms analyze spectral or energy changes to locate attack transients—the sharp increases in amplitude or spectral flux indicating new note starts. Accurate onset detection enables: <a href="beat_tracking.html">beat tracking</a>, <a href="tempo_estimation.html">tempo estimation</a>, rhythm analysis, automatic transcription, and audio-to-score alignment.</p>
+<p>The computational task of automatically identifying time points where musical notes or events begin in audio recordings. Onset detection algorithms analyze spectral or energy changes to locate attack transients—the sharp increases in amplitude or spectral flux indicating new note starts. Accurate onset detection enables: <a href="beat_tracking.html">beat tracking</a>, tempo estimation, rhythm analysis, automatic transcription, and audio-to-score alignment.</p>
 
 <h2>Why it matters</h2>
 <p>Onset detection is fundamental to computational music analysis—knowing when notes start enables determining rhythm, meter, and temporal structure. It supports applications like: automatic drum transcription, beat-synchronized visualization, music-score alignment (matching audio to notation), and rhythm analysis of performances. Understanding onset detection reveals computational approaches to perceiving musical time and segmenting continuous audio into discrete events. For generation systems with audio feedback, onset detection enables measuring timing accuracy.</p>
@@ -21,7 +21,7 @@
 <p>Methods: (1) <b>Energy-based</b>: detect rapid increases in signal energy (amplitude envelope peaks). (2) <b>Spectral flux</b>: measure frame-to-frame spectral change, peaks indicate onsets. (3) <b>Phase deviation</b>: detect phase discontinuities in frequency bins. (4) <b>Complex domain</b>: combine magnitude and phase information. (5) <b>Machine learning</b>: train neural networks on labeled onset data. Processing: compute short-time Fourier transform (STFT), derive onset strength envelope (OSE), apply peak-picking to identify onsets. Parameters: frame size (smaller = better time resolution), hop size (affects latency), threshold (sensitivity vs. false positives). Challenges: soft onsets (strings, voices), simultaneous onsets (chords), vibrato/tremolo (creates spurious energy changes). Evaluation: compare against manual annotations, measure F-score, timing tolerance typically ±50ms.</p>
 
 <h2>Related</h2>
-<p><a href="onset_strength.html">onset strength</a>, <a href="beat_tracking.html">beat tracking</a>, <a href="tempo_estimation.html">tempo estimation</a>, <a href="transcription.html">transcription</a>, <a href="event_detection.html">event detection</a></p>
+<p><a href="onset_strength.html">onset strength</a>, <a href="beat_tracking.html">beat tracking</a>, tempo estimation, transcription, event detection</p>
 
 </body>
 </html>

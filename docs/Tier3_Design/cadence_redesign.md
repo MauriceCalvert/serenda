@@ -685,6 +685,11 @@ In the same commit as the code:
 - **Monophonic finals.** Serenda composes ≥2 voices, so it never *emits* a
   monophonic final; the ~7 % corpus category informs analysis only and needs no
   generator support. Recorded here so the gap is explicit, not silent.
+  [Update, 2026-12-07: since 2026-09-18 the `solo_line` Form composes one-voice pieces
+  (`voice_count: 1` in `data/genres/cello_prelude.yaml`, `violin_prelude.yaml` and
+  `chaconne.yaml`), so Serenda now emits monophonic finals. That Form states its own final
+  music and requests no cadence from this engine (`src/composition_model/solo_line.py`); the
+  family draw here still serves the ≥2-voice genres.]
 - **Half/Phrygian finals** are in scope (operator ruling 2026‑07‑19) as first-class
   family members for genres that model an *attacca* movement-end; covered by the
   existing `half_cadence`/`phrygian_cadence` templates, mode-gated (Phrygian

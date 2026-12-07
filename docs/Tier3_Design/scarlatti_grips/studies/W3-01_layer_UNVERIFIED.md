@@ -1,12 +1,12 @@
 ===== report
-VERDICT. The current generator's model, M0 (one note at a time per staff), represents 61.0% of upper-staff bars and 67.2% of lower-staff bars across 66 Scarlatti sonatas. Adding lockstep chord tones (M1) raises this to 76.6% / 92.0%. Adding a SINGLE-note layer with its own rhythm (M2, K=1) raises it to 97.3% / 99.2%. Everything beyond that is small: K=2 adds 1.7 / 0.4 points, K=3 adds 0.2 / 0.1, and letting the layer notes move independently (M3) adds at most 0.6. Only 4 staff-bars out of 9,924 fit no model, and all 4 are crossings between line and layer. The layer is not mainly a held layer. By count, two thirds of layer events are faster than the line; by time the split is about even (held 53%, moving 42%). A layer that may only hold reaches 86.5% of upper bars, against 99.1% for M2(2). In the upper staff the layer is tied to the left hand resting: 63% of layer attacks fall while the lower staff is silent, against 19% of upper-staff time at baseline.
+VERDICT. The generator's model before G3d, M0 (one note at a time per staff), represents 61.0% of upper-staff bars and 67.2% of lower-staff bars across 66 Scarlatti sonatas. Adding lockstep chord tones (M1) raises this to 76.6% / 92.0%. Adding a SINGLE-note layer with its own rhythm (M2, K=1) raises it to 97.3% / 99.2%. Everything beyond that is small: K=2 adds 1.7 / 0.4 points, K=3 adds 0.2 / 0.1, and letting the layer notes move independently (M3) adds at most 0.6. Only 4 staff-bars out of 9,924 fit no model, and all 4 are crossings between line and layer. The layer is not mainly a held layer. By count, two thirds of layer events are faster than the line; by time the split is about even (held 53%, moving 42%). A layer that may only hold reaches 86.5% of upper bars, against 99.1% for M2(2). In the upper staff the layer is tied to the left hand resting: 63% of layer attacks fall while the lower staff is silent, against 19% of upper-staff time at baseline.
 
 DATA AND HYGIENE
 - Database: corpus/scarlatti.db, opened read-only.
 - Of 69 movements, 66 are used. K 31, K 33 and K 51 are skipped because their metre changes.
 - Movements per metre: 3/8 has 22, 3/4 has 9, 2/4 has 9, 4/4 has 16, 2/2 has 4, 12/8 has 5, 6/8 has 1.
 - tNoteJunk is empty.
-- 210 zero-length grace notes are excluded: 159 upper, 51 lower.
+- 210 zero-length notes are excluded: 159 upper, 51 lower. They are same-pitch unison duplicates of two notated voices, not grace notes (the DB holds none).
 - Upper staff = the actuator with the higher mean pitch (the same rule as tools/research/mine_keyboard_texture.py _staff_bars). The same split gives 38,192 upper notes and 22,056 lower notes.
 - Gate check: every release_tick - onset_tick is a notated value. As fractions of a whole note (5,760 ticks) the denominators are 16, 8, 4, 24, 32, 2, 12, 64 and so on, all straight, triplet or quintuplet values. 92.6% of top-note releases land exactly on the next top onset, and every gap is a notated rest (720, 1440, 360 ticks and so on). There is no systematic gate shortening, so nothing was normalised. 317 notes carry the release doubt 'overlap_truncated' (same-pitch overlaps cut short).
 - Bar windows: a notional bar line is computed from each note as onset - (beat-1) x beat-unit. Each bar number gives exactly one start; this is asserted, and it holds for all 66 movements. The window runs to the start of the next bar.
@@ -148,9 +148,9 @@ FILES (scratchpad; the repo was not touched): C:\Users\Momo\AppData\Local\Temp\c
 ===== headline_claims
 [
  {
-  "claim": "M0 (one note at a time per staff, what the generator does now) represents only about 3 in 5 upper-staff bars",
+  "claim": "M0 (one note at a time per staff, what the generator did before G3d) represents only about 3 in 5 upper-staff bars",
   "value": "upper 3195/5242 = 61.0% pooled (3/8: 1722/2551 = 67.5%); lower 3148/4682 = 67.2% (3/8: 1627/2252 = 72.2%); M0 keeps 79.4% of upper notes",
-  "how_measured": "Staff-bar = notional bar window (onset - (beat-1) x beat-unit) holding at least 1 onset of that staff. The bar is M0 iff no segment between consecutive onset/release/bar-line ticks has 2 or more sounding notes. 66 sonatas; K31, K33 and K51 excluded for metre changes; 210 zero-length grace notes excluded."
+  "how_measured": "Staff-bar = notional bar window (onset - (beat-1) x beat-unit) holding at least 1 onset of that staff. The bar is M0 iff no segment between consecutive onset/release/bar-line ticks has 2 or more sounding notes. 66 sonatas; K31, K33 and K51 excluded for metre changes; 210 zero-length unison duplicates excluded."
  },
  {
   "claim": "Lockstep chord tones (M1) lift coverage to 77% upper and 92% lower; the upper-staff gap is not chords",

@@ -4,7 +4,11 @@
 home key into a list of concrete key strings. No musical decisions;
 pure lookup arithmetic.
 
-**File:** `key_journey_resolver.py`
+**File:** `src/planner/key_journey_resolver.py`
+
+The label table (`ROMAN_OFFSETS`) is also the alphabet
+`imitative.imitative_journey` filters mined key-area tokens by, so a label
+added here widens that alphabet.
 
 ---
 
@@ -60,16 +64,26 @@ label not in this table causes `ValueError`.
 | iv    | 5                             | minor           |
 | v     | 7                             | minor           |
 | VI    | 9                             | major           |
+| bVI   | 8                             | major           |
+
+Labels are case-sensitive and read from the home's own degree, not from
+the key signature: `VI` is the MAJOR key +9 (from a minor home, the
+raised sixth: F minor to D major), and `bVI` the major key +8, the flat
+submediant (F minor to D-flat, F-sharp minor to D, E minor to C), the
+cello prelude's third middle key in minor
+(`data/grammars/cello_prelude/frame.yaml` `keys.third`).
 
 **Enharmonic spelling policy.** Use sharps when the home key uses
 sharps (G, D, A, E, B, F#, C#); use flats when the home key uses flats
-(F, Bb, Eb, Ab, Db, Gb). For C major / A minor, use sharps. The
+(F, Bb, Eb, Ab, Db, Gb). For C major / A minor, use sharps (`SHARP_KEYS`:
+C G D A E B F# C# and Am Em Bm F#m C#m G#m D#m A#m; every other home spells
+with flats). The
 destination key string uses the same accidental convention as the home
 key. This is a hard rule, not a preference — the renderer and subject
 checker use the key string directly for pitch lookup, so the spelling
 must be unambiguous.
 
-Preconditions (assert before use):
+Preconditions (each refused with `ValueError` naming the fault):
 - `home_key` parses as a valid key string (root in A–G, optional `#`
   or `b`, optional `m`).
 - `journey` is non-empty.
@@ -95,11 +109,22 @@ Returns a prefix of `journey` of length determined by `scope`:
 | `"extended"` | all            |
 
 If `len(journey) < stops`, returns the full journey (no error).
-Raises `ValueError` if `scope` not in the three permitted values.
+Raises `ValueError` if `scope` not in the three permitted values
+(`SCOPE_LENGTHS`).
+
+Its callers today are its tests: each Form supplies its own journey labels
+(`CompositionModel.journey_labels`, brief_resolver.md step 3), and the
+imitative route length is the corpus-typical one. It stands as the scope
+rule's one statement.
 
 ---
 
 ## Tests
+
+`tests/key_journey_resolver_test.py` (each `test_<name>` below is
+`check_<name>`, the `pytest.ini` convention). It also carries
+`check_resolve_flat_submediant` (`bVI`: Fm -> Db, F#m -> D, Em -> C) and
+`check_the_table_s_twelve_labels_resolve_by_their_offsets`.
 
 ### `test_resolve_major_canonical`
 `resolve_journey("C", ["I", "V", "vi", "ii", "I"])` == `["C", "G", "Am", "Dm", "C"]`.

@@ -2,7 +2,16 @@
 
 ## Status
 
-Normative. Last updated: 2026-03-18. Companion to pair_design.md.
+**Superseded; kept as a historical record (bannered 2026-12-07).** These rules were the
+normative rule set of the retired kopfmotiv/CP-SAT subject generator (deleted @`128812bf`,
+2026-08-19; `subject_generator_retirement.md`). The live authority for subject and
+countersubject legality is `docs/Tier3_Design/counterpoint_solver_legal_set.md`: legality is
+the subject-hard set, and preference is the objective. Where this file and the legal set
+differ, the legal set governs. Example: PR-004's repeated-pitch cap is HARD here, while the
+legal set classes the adjacent-repeat ban as a melodic preference (§1.1) and the library's
+one-re-strike bound is an operator-ruled bound (§20.1). The PR tags remain citable as history.
+
+As first written: Normative. Last updated: 2026-03-18. Companion to pair_design.md.
 
 Rules are classified as:
 

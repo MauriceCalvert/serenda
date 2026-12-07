@@ -12,6 +12,10 @@
 > (`2adebc8c`, 2026-09-02). The live `MODELS` (`composition_model/__init__.py:25-42`) are `imitative`,
 > `periodic`, `device_schedule`, `canon`, `canon_engine`, `prelude_arch` — so §1's "only four Forms survive"
 > note is stale too. "WIRED" below means the `periodic.py:335` branch exists.
+> (Corrected 2026-12-07: the 2026-09-15 roster has grown. The live `MODELS` (`src/composition_model/__init__.py`)
+> are `imitative`, `periodic`, `device_schedule`, `canon`, `cantus_variation`, `canon_engine`, `prelude_arch`,
+> `solo_line`, `sectional`, `manual_pedal`, `ground_variation`, `sectional_itinerary`, `phrase_exchange`; the
+> `render_surface` branch is now at `periodic.py:587-607`.)
 >
 > **Preconditions corrected 2026-09-21 (#0372).** `render_surface` used to assert a `GaitVariant` head
 > AND an `AriosoPlan` before any family dispatch, so EVERY recipe was refused for inputs four of the five
@@ -24,7 +28,7 @@
 > (`goals: list[GoalNote]` comes from the deleted melody-core arch planner). A default head is a fallback
 > and is refused.
 
-> **REVIVED 2026-10-09 for the `scarlatti` genre (operator ruling; the dances stay shelved).** It declares the first
+> **REVIVED 2026-10-09 for the `scarlatti` genre (renamed `essercizio` 2026-10-11, `data/genres/essercizio.yaml`; operator ruling; the dances stay shelved).** It declares the first
 > live `surface:` block -- `two_voice` / `figure_cells` / `sequence_head` / `beat_bass` / `voice_led_veto`
 > (`docs/Tier3_Design/scarlatti_genre.md` S4 G3) -- and answers #0372's open question for that genre: the lead line
 > is HEAD-DERIVED (the subject generator's Kopfmotiv, D020) and `sequence_head` is registered, `melody_fill.fill_line`
@@ -35,7 +39,8 @@
 > `beat_bass` (the gait's bass-line search with a moving preference; since G3d.2p, 2026-10-10, the LEAST-WARNING legal line -- `gait.gait_bass_priced`, each note priced by the checker's `beat_octaves` / `metric_parallels` finders against the lead, `surface.surface_beat_bass_price`, a two-note state -- the motion preference ordering the least-warning lines; the gait keeps `_gait_bass_line`). The §8 "minutes" test is still not the measure
 > this revival was built to: it took a corpus study, two primitives and a deployment.
 
-Status: **BUILT & WIRED, currently DORMANT** (reconciled 2026-08-14). Originally DESIGN
+Status: **BUILT & WIRED, LIVE for `essercizio`** (its one `surface:` block, `data/genres/essercizio.yaml`, since
+the 2026-10-09 revival above; DORMANT 2026-08-14 to 2026-10-09, when the reconciliation below was written). Originally DESIGN
 (E001 — full design before code); it has since been implemented.
 Thesis: **a new sub-genre must be a DECLARATION over reusable note-making primitives,
 not a new set of renderers.** Today it is the latter, and that is the entire "hours" tax.
@@ -241,7 +246,7 @@ lexicographically by the warnings a grip adds, then the planned onsets left unst
 nats, in which the left hand's planned target shape costs 0 (G3d.2a, `surface_grip_target`: its uniform through P(shape | bass role, band) over the onset's legal shapes, the band row in a role cell under 10 grips, or the previous target's class kept by the gated class chain; every cost stays -log P(shape | band)); "none" is always a legal, priced state (no fallback, no greedy completion). `beat_bass` never sees a grip, so
 the lead and the bass are the accompaniment's, byte for byte. Its contract, `surface_contract.assert_grips`, runs
 on the emitted notes; its trace is `L1 Grips` (planner) and `L2g` (per span, each "none" with its reason).
-`scarlatti` is the only genre with a `surface:` block; it declares `grip: lockstep` since G3d's audible step (B9) passed (2026-10-09, G3d build log B9-close).
+`scarlatti` (renamed `essercizio` 2026-10-11) is the only genre with a `surface:` block; it declares `grip: lockstep` since G3d's audible step (B9) passed (2026-10-09, G3d build log B9-close).
 
 ---
 

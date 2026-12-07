@@ -61,7 +61,8 @@ left as specified.
   that seats the pile the ledger owes (`development_walk.pile_seats`). `span_bars` is
   `tileable_bars` and `max_devices` is `affordable_devices` (§4.7b). [2026-09-23: superseded by
   the layout settle, below -- the loop is `development_draw.draw_development`, on three streams,
-  under FIVE conditions; `_blocks` and `pile_seats` are deleted.]
+  under SIX conditions (five at the settle; the sixth, the travelling strettos, joined 2026-09-28, §4.7c);
+  `_blocks` and `pile_seats` are deleted.]
 - §4.3's `draw_links` takes `rng` (the piece's one link stream, which the cells continue), not `seed`.
   [2026-09-23: and `entry_bars` and `floor`, to render the population at the piece's subject.]
 - §4.4's `draw_pile_size` takes a `ceiling` (#0505): the ledger's floor is owed, the drawn surplus
@@ -79,7 +80,7 @@ left as specified.
   `exchange_panels`, `tileable_bars`, `affordable_devices` and `WALK_ATTEMPTS_MAX = 64` (since S4g.2 in `common/constants_form.py`, shared with the key journey's conditioned arrival draw);
   `development_tiler` keeps `segments_of` and `ground_of`.
 - **The conditioned draw** is `development_draw.draw_development(*, brief, entry_bars,
-  key_journey, dev_start, recap_bar, ledger, cadence_bars) -> DevelopmentDraw` (§4.5's
+  key_journey, dev_start, recap_bar, ledger, waves, cadence_bars) -> DevelopmentDraw` (§4.5's
   correction), with its per-attempt body `_attempt`. A rejected attempt returns the NAME of the
   condition it failed, and those names are the refusal's tally.
 - **New modules.** `development_panels` (`PanelCorpus`, `load_panel_corpus`, `draw_panel_bars`),
@@ -98,7 +99,7 @@ left as specified.
   -- its departing statement, the link set to its span -- so the placer builds every cause from
   cells.
 - **The ruler's entry list.** The exposition is read as `range(1, dev_start, entry_bars)`, with an
-  assert that `dev_start == 1 + voice_count * entry_bars`, and the peroration as `recap_bar`.
+  assert that `dev_start == 1 + brief.thematic_voices * entry_bars`, and the peroration as `recap_bar`.
 - **The refusal's "an exchange panel needs" figure** takes the shortest playable span over ALL
   exchange devices -- `D.modulate`'s 2 -- so it names 8 bars for the 2-bar invention, where the
   settle's LS6 prose says 9 (the sequence's 3).
@@ -129,8 +130,9 @@ corpus frozen.
 
 ### 1.1 In scope
 
-The development span of every `imitative` genre (invention, duetto, sinfonia): from
-`dev_start = 1 + voice_count * entry_bars` to the peroration. The exposition (bars
+The development span of every `imitative` genre (invention, duetto, sinfonia; since then also fugue,
+fugue_a_due, trio and trio_sonata -- every `data/genres/*.yaml` with `form: imitative`): from
+`dev_start = 1 + voice_count * entry_bars` (as built, `brief.thematic_voices`) to the peroration. The exposition (bars
 `1 + i * entry_bars`, one statement per voice, `exposition_key`) and the peroration placement
 (`_append_peroration_entry`, `_recap_bar`) are unchanged except where §4.6 names a change. The
 episode planner's per-gap choice of skeleton, lead voice, carrier and exchange interval. The genre
@@ -167,6 +169,9 @@ device_grammar: inventions        # the promoted grammar the development walks (
 device_grammar: inventions        # EXPLICIT PROXY (ruling 2026-09-18): no duetti/sinfonias grammar is promoted yet; replace when one is (ruling 5)
 ```
 
+*(As built: the later imitative genres -- fugue, fugue_a_due, trio, trio_sonata -- declare the same
+`device_grammar: inventions` proxy.)*
+
 - `src/brief/brief_keys.py`: `device_grammar` added to the closed key list (#0380).
 - `src/common/domain_brief.py` `ResolvedBrief`: `device_grammar: str = ""` with the comment "the
   promoted device grammar an imitative genre's development walks; `""` = the genre declares none,
@@ -192,7 +197,8 @@ generalisation*).
 ## 3 · Domain types — `src/common/domain_development.py` (new, ≤ 80)
 
 ```python
-ENTRY_CAUSES: frozenset[str] = frozenset({"exposition", "arrival", "trade", "pile", "panel_start", "panel_end", "peroration"})
+ENTRY_CAUSES: frozenset[str] = frozenset({"exposition", "arrival", "trade", "pile", "panel_start", "panel_end", "peroration",
+                                          "pair"})   # pair: the partner restating at once (planner.entry_pairs.PAIR_CAUSE; toccata_implement.md S4c item 7)
 GROUND_DEVICES: frozenset[str] = frozenset({"D.trade", "D.imitate"})   # ground-class blocks realised by trade cells: D.imitate IS a subject statement in the imitative context (inventions.yaml: its detector reports a point; 8 of 15 member paths carry it)
 GROUND_DEVICE: str = "D.trade"          # the grammar's ground: the imitative fabric itself
 CLOSE_DEVICE: str = "D.close"
@@ -584,7 +590,8 @@ FIFTH condition** (campaign doc §4 W1, LS2.4). `plan_development` asserts step 
 
 The three streams (walk, span, link) are one per piece each, continued across attempts, and the
 pile's draw is re-seeded from the seed alone, so the accepted draw is a function of the seed (A005).
-After `WALK_ATTEMPTS_MAX` the draw REFUSES, naming the five conditions, the
+After `WALK_ATTEMPTS_MAX` the draw REFUSES, naming the six conditions (the sixth, the travelling strettos,
+§4.7c), the
 key areas' lengths, the owed exchanges, the bars an exchange panel needs in one key area, the pile
 the far point owes, Bach's bound and the rejection tally -- *"never a shortened block or a relaxed
 bound (L021)"*. Step 3's rotation and step 5's per-block `trade_cells` call are gone. Step 5's
@@ -966,7 +973,7 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
   candidate that clears their gates, none of which reads the melody into the next stamp.
 
   *Built:* a module `episode.render_seam_melody`, read by the certified paths' shared seam gate
-  (`render_certified_exchange._clears_seams`): at the last repetition of an exactly-filled episode (read by time,
+  (`render_certified_exchange._clears_seams`, since folded into `render_certified_seams.seam_faults`): at the last repetition of an exactly-filled episode (read by time,
   `rep_onset + statement_span >= episode_end`), no voice may enter the next stamp by an EXPOSED TRITONE (#0062/#0063:
   six semitones its next note does not leave by step) or a FALLING AUGMENTED SECOND (L007; Bob's "the D# points at E
   and is then dropped ... ugly"), each note spelled off its own degree and key; the driver handed each episode the next
@@ -1062,7 +1069,11 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
   successor raised where its slot raises it). **The certified carriers** (the scheduled interval exchange, the compound
   and plain arpeggio carriers, the D3 exchange): their shared seam gate `_clears_seams` admits only a candidate the law
   admits, so each carrier seats its first ranked LAWFUL candidate and a carrier with none declines to the next in the
-  existing order -- the law is one more gate of the same shape as the chord-statement and cross-rep gates. **Never a
+  existing order -- the law is one more gate of the same shape as the chord-statement and cross-rep gates.
+  *(Corrected by the operator ruling of 2026-10-07: the law RANKS, it never gates. The carriers' shared seam faults,
+  `render_certified_seams.seam_faults`, add an `ENTRY_SEAM_KIND` fault for a candidate the law refuses
+  (`render_entry_seam.hands_over_lawfully`), which ranks it below every other fault; each carrier seats its best-ranked
+  candidate, lawful where one exists. `_clears_seams` is gone.)* **Never a
   degrade:** where no carrier has a lawful candidate, the carriers seat as they would with no stamp to enter (a trace
   line names the seam); a rep is never handed to the joint solve for a seam, because the joint solve's leader is pinned
   by its skeleton and could not repair it either (the probe below: the joint path found a lawful final vertical at 2 of
@@ -1209,7 +1220,7 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
     harmony and start the V/V where the episode opens -- harmonic-planner work that moves every piece whose stretto
     hands the prep an overhang.
 - **RULED 2026-10-02 (relayed) and BUILT: the pile and bar 44** (lane D). (1) The pile's second wave is led by the
-  OTHER voice, accepting the break in the alternation (`entry_planner_spans._development_lead`: a `pile` cause not
+  OTHER voice, accepting the break in the alternation (`entry_planner_spans.development_leads`: a `pile` cause not
   abutting the entry before it opens a later wave): bar 22 is now led by the left hand, the inversion in the right,
   and no longer restates bar 18. (2) The final stretto prefers a delay whose overhang ends on a beat
   (`exhibition_ledger._peroration_offset`, the best-ranked such offset, else the best): D/37's peroration enters at
@@ -1335,7 +1346,7 @@ following panel are always two gaps; `split_gaps_at_journeys` stays as a guard. 
 | `HULL_MAX_WEIGHT` | 0.50 | `common/constants_planner_axes.py` (moved; facade re-export) | mechanism |
 | `IMITATIVE_FORBIDDEN_OPENERS` | `{"D.solo"}` | `planner/development_grammar.py` | design bound (the exposition is the solo) |
 | `EXCHANGE_DEVICES` | `{D.sequence.down, D.sequence.up, D.modulate}` | `common/domain_development.py` | vocabulary (the panels a voice exchange can sound on) |
-| `WALK_ATTEMPTS_MAX` | 64 | `planner/development_walk.py` | design bound (the conditioned walk's search cap) |
+| `WALK_ATTEMPTS_MAX` | 64 | `common/constants_form.py` (since S4g.2) | design bound (the conditioned walk's search cap) |
 | `PREP_DEVICE` | `"dominant_prep"` | `common/domain_development.py` | vocabulary |
 | `COMPOUND_LINK_MIN_BARS` | 3 | `common/constants_figuration.py` | feasibility bound |
 | `MIN_EPISODE_BARS` | 2 (existing) | `constants_form.py` | feasibility bound (comment rewritten) |

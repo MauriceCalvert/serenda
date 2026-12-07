@@ -31,18 +31,22 @@ error there.)*
 ## Constants
 
 ```python
-EXORDIA_DIR: Path = DATA_ROOT / "exordia"
+EXORDIA_DIR: Path = _ROOT / "data" / "exordia"
 
+# exordium_recipe_material.py
 VALID_MATERIALS: frozenset[str] = frozenset({
-    "subject", "answer", "counter_subject",
-    "subject_inverted", "silent",
+    "subject", "answer", "counter_subject", "counter_subject_with_answer",
+    "counter_subject_2", "subject_inverted", "silent",
 })
 
 VALID_SYMBOLIC_ONSETS: frozenset[str] = frozenset({
-    "0", "subject_end", "answer_end",
+    "0", "subject_end", "answer_end", "third_entry_end",
     "stretto_offset", "half_subject",
 })
 ```
+
+Recipes shipped in `data/exordia/`: `standard_exposition`, `stretto_exposition`,
+`inverted_answer`, `three_part_exposition`, `four_part_exposition`.
 
 ---
 
@@ -86,10 +90,11 @@ class ExordiumEvent:
     degrees:      list[int]        # 1-based diatonic degrees
     durations:    list[Fraction]   # whole-note units
     pitch_levels: list[int]        # cumulative diatonic offsets
+    alteration:   list[int] | None = None  # per-note semitone alteration; None = diatonic
 ```
 
-`ExordiumEventSpec` and `ExordiumRecipe` live in `domain.py`.
-`ExordiumEvent` lives in `domain.py`.
+All three dataclasses live in `src/common/domain_exordium.py`, re-exported
+through the `common.domain` facade.
 
 ---
 
@@ -111,7 +116,8 @@ Load `exordia_dir / f"{name}.yaml"`. Parse YAML. Validate:
 - No two events share the same `(voice, onset)` pair.
 
 Raises `FileNotFoundError` if the file does not exist.
-Raises `ValueError` naming the offending field on validation failure.
+A validation failure is an `AssertionError` naming the offending field
+(a malformed Fraction onset string raises `ValueError` from `Fraction`).
 
 Returns a frozen `ExordiumRecipe`.
 
@@ -133,6 +139,7 @@ Resolve a symbolic onset string to a concrete `Fraction`.
 | `"0"` | `Fraction(0)` |
 | `"subject_end"` | `sum(pair.subject_durations)` |
 | `"answer_end"` | `sum(pair.subject_durations) + sum(pair.answer_durations)` |
+| `"third_entry_end"` | `2 * sum(pair.subject_durations) + sum(pair.answer_durations)` (the fourth entry of a four-part exposition) |
 | `"stretto_offset"` | `pair.stretto_offset` (assert not None) |
 | `"half_subject"` | `sum(pair.subject_durations) / 2` |
 | Fraction string | `Fraction(onset_str)` |
@@ -147,19 +154,28 @@ Assert that the result is non-negative.
 def resolve_material(
     material: str,
     pair: GeneratedSubjectPair,
-) -> tuple[list[int], list[Fraction], list[int]]:
+) -> tuple[list[int], list[Fraction], list[int], list[int] | None]:
 ```
 
-Return `(degrees, durations, pitch_levels)` for the given material.
+Return `(degrees, durations, pitch_levels, alteration)` for the given
+material (`src/exordium/exordium_recipe_material.py`). `alteration` is the
+per-note semitone colour (mined chromatics), `None` for a wholly diatonic
+line.
 
-| Material | degrees | durations | pitch_levels |
-|---|---|---|---|
-| `subject` | pair.subject_degrees | pair.subject_durations | pair.subject_pitch_levels |
-| `answer` | pair.answer_degrees | pair.answer_durations | `answer_pitch_levels(...)` via `second_entry(pair)` (the subject's contour moved; never rebuilt from degrees) |
-| `counter_subject` | pair.cs1_degrees | pair.cs1_durations | pair.cs1_pitch_levels |
-| `counter_subject_with_answer` | `second_entry(pair)`: cs1 transposed with the answer | pair.cs1_durations | the countersubject's contour moved by its per-note step: the fifth, or the fourth where a tonal answer's fourth run holds the note at its attack and its strongest point (`counterpoint.answer_countersubject`) |
-| `subject_inverted` | `melodic_inversion(...)` degrees | pair.subject_durations | the subject's own levels negated (`melodic_inversion`) |
-| `silent` | `[]` | `[]` | `[]` |
+| Material | degrees | durations | pitch_levels | alteration |
+|---|---|---|---|---|
+| `subject` | pair.subject_degrees | pair.subject_durations | pair.subject_pitch_levels | pair.subject_alteration |
+| `answer` | `second_entry(pair)[0]`: the answer | pair.answer_durations | `answer_pitch_levels(...)` (the subject's contour moved; never rebuilt from degrees) | the answer's |
+| `counter_subject` | pair.cs1_degrees | pair.cs1_durations | pair.cs1_pitch_levels | pair.cs1_alteration |
+| `counter_subject_with_answer` | `second_entry(pair)[1]`: cs1 transposed with the answer | pair.cs1_durations | the countersubject's contour moved by its per-note step: the fifth, or the fourth where a tonal answer's fourth run holds the note at its attack and its strongest point (`counterpoint.answer_countersubject`) | transposed exactly with its accidentals (#0436) |
+| `counter_subject_2` | pair.cs2_degrees | pair.cs2_durations | pair.cs2_pitch_levels | pair.cs2_alteration |
+| `subject_inverted` | `melodic_inversion(...)` degrees | pair.subject_durations | the subject's own levels negated (`melodic_inversion`) | `None` (left diatonic) |
+| `silent` | `[]` | `[]` | `[]` | `None` |
+
+`counter_subject_with_answer` asserts `pair.answer_clean` (subject selection
+refuses a pair whose transported CS1 clashes with the answer).
+`counter_subject_2` asserts the pair carries a second countersubject (generated
+only for three or more voices).
 
 `subject_inverted` is `theory.harmony_degrees.melodic_inversion` over the subject's OWN pitch levels
 (rebased on its head): each level is negated and the degree follows from it, so every leap keeps
@@ -182,19 +198,34 @@ def resolve_recipe(
 
 Resolve all events in the recipe against the pair and brief.
 
-1. Assert `brief.voice_count` is within `recipe.voice_count` range.
+1. Assert `brief.thematic_voices` is within `recipe.voice_count` range.
 2. For each `ExordiumEventSpec` in `recipe.events`:
-   a. Call `resolve_onset` to get the concrete onset.
-   b. Call `resolve_material` to get degrees, durations, pitch_levels.
-   c. Construct an `ExordiumEvent`.
-3. Sort the result by `(onset, voice)`.
+   a. Assert the event's voice index is below `brief.thematic_voices`.
+   b. Call `resolve_onset` to get the concrete onset.
+   c. Call `resolve_material` to get degrees, durations, pitch_levels, alteration.
+   d. Construct an `ExordiumEvent`.
+3. Sort the result by onset (a stable sort, so events at one onset keep
+   their recipe order).
 4. Return the sorted list.
 
-Assert no event references a voice index >= brief.voice_count.
+## Function: `answer_voices`
+
+```python
+def answer_voices(name: str, exordia_dir: Path = EXORDIA_DIR) -> frozenset[int]:
+```
+
+The voices a recipe states the ANSWER in -- the exposition entries the
+planner keys to the dominant (#0436).
 
 ---
 
 ## Tests
+
+`tests/exordium_recipe_test.py`. `pytest.ini` collects `check_*`, so each
+`test_<name>` below is the check `check_<name>`. The file also carries
+`check_resolve_material_carries_alteration`,
+`check_event_notes_applies_alteration` and
+`check_resolve_material_subject_inverted_reflects_the_subjects_own_leaps`.
 
 ### `test_load_standard_exposition`
 `load_recipe("standard_exposition")` returns an `ExordiumRecipe`
@@ -233,7 +264,7 @@ A recipe with two events at (voice=0, onset="0") raises `ValueError`.
 Returns pair.subject_degrees, pair.subject_durations, pair.subject_pitch_levels.
 
 ### `test_resolve_material_silent`
-Returns three empty lists.
+Returns three empty lists and `None` alteration.
 
 ### `test_resolve_recipe_standard`
 Given a standard_exposition recipe and a valid pair, returns 3
@@ -244,6 +275,19 @@ A recipe with voice_count=(3,4) and a brief with voice_count=2
 raises AssertionError.
 
 ---
+
+## Historical: the integration instructions (done)
+
+> The three "Changes to ..." sections below were the integration
+> instructions of the original design and are a historical record. They
+> are carried out: the brief resolver reads the recipe name
+> (`brief_resolver_journey._resolve_exordium`, default
+> `standard_exposition`; the imitative model's `prepare_exordium` loads it)
+> and stores it as `ResolvedBrief.exordium` (`brief_resolver.py`,
+> `exordium=journey.exordium_name`); the genre files name their recipe,
+> per voice-count variant where a genre has several (`invention.yaml`:
+> `standard_exposition`, `three_part_exposition`, `four_part_exposition`);
+> and the exposition is seated by `exordium_span.seat_exposition`.
 
 ## Changes to brief_resolver.py
 

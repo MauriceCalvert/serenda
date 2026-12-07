@@ -1,6 +1,6 @@
 # Spec: fingerprints W8 — the woven sinfonia sounds the plan (#0411)
 
-**Status:** PARTLY BUILT (updated 2026-09-22). **Section 3's STATION KEY is built and landed** as
+**Status:** PARTLY BUILT (updated 2026-09-22; status re-read against the code 2026-12-07). **Section 3's STATION KEY is built and landed** as
 `src/weave/weave_station_key.py` (+ `Placed.local_key`, `weave_itinerary(grid=...)`,
 `weaver_algorithm.md` sec 2.5; `2cf1743b8`), closing #0411's binding fault: each woven BLOCK is a real
 transposition to the key the plan's grid sounds at its onset, so a non-home station sounds its own
@@ -33,18 +33,25 @@ Also on `master`: the exposition's line keyed by its ENTRY, not the grid (`10e37
 (`4b52ba54c`, `weaver_algorithm.md` sec 2.5.1); the inner voice's support role read from the mined
 grammar (`598292435`, `weave_support.py`).
 
-§2, §4's gate, §5, §6 and §7 remain UNBUILT, as do §3's slot read in `dwell_candidates` and §10's new
-test files. **Both conditions §12's fourth hard stop names are present on `master` today:** the march's parity
-clocks survive — direction by half-bar parity (`weaver_search.py:108`, in `_assemble`), exchange by
-copy parity (`weave_march.py:49`) — beside the copy ceiling `_MAX_MARCH_COPIES = 4`
-(`weaver_search_steps.py:16`, beside `_next_chunk`, its one reader) that §5 retires with them (both
-still live; re-pointed 2026-09-30 at the parts core's WS, `nvoice_parts.md` S10.6 item 153, which
-moved the ceiling out of `weaver_search.py`); and `weave_rest_pass._TARGET_BEATS` is a copy of the mined cell-length medians
+§2, §4's gate, §6 and §7 remain UNBUILT, as do §3's slot read in `dwell_candidates` and §10's new
+test files. §5 is PARTLY BUILT (`32a30361b`, 2026-10-03) as `src/weave/weave_march_plan.py` (the
+spec's `weaver_march_plan.py`): a march chunk lying wholly inside a SEQUENCED episode
+(`FormalPlan.march_follows_plan`; a drawn `EpisodeSpec.sequence_step`) takes its copy levels from the
+planned roots (`planned_levels`), and `src/weave/weave_march_copies.py` sizes a chunk to the copy
+counts the complex's model table certifies. Everywhere else the parity march stays the ranked
+backstop, so **both conditions §12's fourth hard stop names are still present on `master`:** the
+march's parity clocks survive — direction by half-bar parity (`weave_next_block.py:64`, with its
+certificate twin `weave_certificate.py:107`), exchange by copy parity (`weave_march.py:51`) — beside
+the copy ceiling `_MAX_MARCH_COPIES = 4` (`weaver_search_steps.py:23`, read by `_next_chunk` and by
+`weave_march_copies`); and `weave_rest_pass._TARGET_BEATS` is a copy of the mined cell-length medians
 (`weave_grammar.yaml` `chop.cell_length_beats`: 6.75 / 5.75 / 2.75), which §2's reader replaces.
-Prerequisites: W1/W2 are on `master` (`d757106fb`, `68437bdce`); W3's seam grades are not (§4's gate
-keys on them; no `seam_grade` in `src/`); the corpus freeze was granted 2026-09-21 (#0405) and the
-last rebuild is owed (`algorithmic_fingerprints.md` §5.1 item 10), after which §5.1 item 9
-regenerates `weave_grammar.yaml`.
+§5's lift of W3's woven cap is unbuilt too: `imitative` still passes `woven=is_woven(...)` to
+`draw_seam_grades`, so every woven seam stamps `light` (`SeamGrade.woven`).
+Prerequisites: W1/W2 are on `master` (`d757106fb`, `68437bdce`); W3's seam grades are too
+(`HarmonicSlot.seam_grade`, drawn by `planner.seam_grade_draw`, stamped by
+`planner.harmonic_planner_seam_grade`), which §4's gate keys on; the corpus freeze was granted
+2026-09-21 (#0405) and the last rebuild is owed (`algorithmic_fingerprints.md` §5.1 item 10), after
+which §5.1 item 9 regenerates `weave_grammar.yaml`.
 Original status: specification, nothing built (2026-09-18). #0411's own session (`severity: high`, `scope:
 weave`, `rules: [D017]`, READY in the queue); this file and `algorithmic_fingerprints.md` are its
 brief. The common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`. The weave's
@@ -68,6 +75,11 @@ piece); the sinfonia anchors are read fresh, never re-baselined
 3. The weaver has NO cost function: every decision is first-fit over a fixed candidate order gated by
    `gate_faults` (`PAIR_GATE_HARD_KINDS`). W4's `beat_octaves` (ruled "priced, not vetoed") has no
    pricing seat in the weave; it stays reported at the piece gate and never steers the search (§7).
+   [Current: `gate_faults` reads `weave_gate.WEAVE_HARD_KINDS` (`PAIR_GATE_HARD_KINDS` plus
+   `unresolved_struck_second`). Beat octaves now steer the weave at two seats sharing the checker's
+   predicates (L017): `weave_veto` refuses a part shadowing another in beat octaves
+   (`find_pair_beat_octaves`), and `weave_ep_join` prices a beat octave and a metric parallel at an
+   episode join (`is_beat_octave_pair`, `is_metric_parallel_pair`).]
 4. The sinfonia's lead order is round robin (`LEAD_STRATEGY_DEFAULT`), NOT seed-varied — the campaign
    doc's §10 already records the correction; its §2 R1 still lists "the woven lead schedule" among
    the seed-varied inputs and is fixed under §11.
@@ -86,7 +98,10 @@ piece); the sinfonia anchors are read fresh, never re-baselined
    and `weave_march.py:49` — the copy parity moved into `weave_march.py` with `598292435`; both
    still live.] [2026-09-30, the parts core's WS (`nvoice_parts.md` S10.6 item 153): the direction
    parity is in `weaver_search._assemble`; `_MAX_MARCH_COPIES` moved to `weaver_search_steps` with
-   `_next_chunk`, its one reader.]
+   `_next_chunk`, its one reader.] [Current: the direction parity sits in `weave_next_block.py:64`
+   (and `weave_certificate.py:107`), the copy parity in `weave_march.py:51`; `_MAX_MARCH_COPIES` is
+   read by `_next_chunk` and `weave_march_copies`; the seeded rotation is
+   `weaver_episode.march_candidates`' `seed`.]
 7. The literal recapitulation has a code cause: exposition coordinates `("exp", k, breaths)` and
    development `("stmt", level, order, ...)` never meet in the novelty set, and level-0
    `statement_candidates` walks the orbit in the exposition's order.
@@ -121,6 +136,18 @@ strettos), `weave.weaver_tables` (`admissible`), `weave.weave_dwell`, `weave.wea
 (`HarmonicGrid`, `HarmonicSlot`), `theory.harmony_scale` (`parse_key`, `MAJOR_SCALE_ST`,
 `MINOR_SCALE_ST`, `diatonic_pos_to_midi`), `episode.render_certified_chord._slot_stated` (pattern),
 `tools/research/mine_sinfonia_dwell.py`.
+
+**Name map (re-read against the code 2026-12-07).** The sections below keep the names of 2026-09-18;
+a reader following them into `src/` finds: `weaver_search._clean_with` is gone, and
+`weaver_search._try` commits the first candidate whose SOUNDED block (`as_heard`) adds no hard fault
+(`weave_window_faults.added_faults`), with no backtracking — a block no candidate passes asserts (plan_execute.md S7.3);
+`_weave_body_substituting` is gone too: `driver_weave` takes the first subject whose certificate
+covers its own plan (`plannable`) and weaves it once, so no subject is substituted after the weave
+(his R17, 2026-10-05); `stretto_candidates` is `weaver_station_stretto.planned_stretto_candidates`
+(the planned stretto or none, his R2/R3/R19); `episode_notes` lives in `weave.weave_march`; the
+tonal-answer repair functions (`tonal_answer_ficta` and its memo) are retired, the name surviving
+as the `Deviation.TONAL_ANSWER_FICTA` record. §4's "where the refusal lands" and §9's substitution
+count therefore read against that executor.
 
 ---
 
@@ -380,7 +407,9 @@ count per cell in the matrix; a cell whose rate exceeds the inventions' is a fin
 `check_span_boundary=False` stays (one continuous body). `weave_gate.gate_faults` is unchanged
 (`PAIR_GATE_HARD_KINDS`; W4's `beat_octaves` stays out of the weave's veto — ruled priced, and the
 weave has no price; its per-piece count is read at the piece gate against T3's ceiling for the
-sinfonias). The `_gate_and_score` docstring ("a modal journey ... the grid is passed as None") is
+sinfonias). [Current: `gate_faults` itself is unchanged, and beat octaves reach the weave through
+`weave_veto` (the shadow veto) and `weave_ep_join` (the join price), extraction item 3.] The
+`_gate_and_score` docstring ("a modal journey ... the grid is passed as None") is
 rewritten to the truth.
 
 ---
@@ -468,8 +497,8 @@ span-boundary check stays exempt, `check_span_boundary=False`); `driver_pipeline
 `woven.py`, `weaver_key.py`, `weave_place.py`, `weave_rest_pass.py`, `weave_dwell.py` docstrings;
 `data/mined/sinfonias/weave_grammar.yaml` header; `sinfonia.yaml` comments (`weave_grammar:`, the
 seams sounded); `algorithmic_fingerprints.md` §0 (the sinfonia cells), §2 R1 (round robin, not
-seed-varied), §3 item 12, §4 W8 (the settled design), §9; `src/weave/_readme.md` (NEW — none
-exists; 30 modules).
+seed-varied), §3 item 12, §4 W8 (the settled design), §9; `src/weave/_readme.md` (NEW — still to
+write; `src/weave/` holds 116 modules).
 
 ---
 

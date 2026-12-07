@@ -2,7 +2,7 @@
 
 **Status: IMITATIVE ARM LANDED 2026-09-23** (`s/w3-land`, re-based onto `master` `2ec349827`) for
 the invention, the duetto and the sinfonia: the draw, the stamp, the grid field, the annotation, the
-trace and their tests (§6). It was first built on `s/w3-seams`, refused by blind Bob at two of its own
+trace and their tests (§6); four later genres declare a vocabulary on the same path (§2.2). It was first built on `s/w3-seams`, refused by blind Bob at two of its own
 seams and parked on two questions; the operator ruled both on 2026-09-23 (charter §5.1 items 17-18),
 and §14 builds them and records the gate. **The PRELUDE ARM is NOT BUILT.** It waits for the n-voice
 preludes' S1.0 (charter `algorithmic_fingerprints.md` §5.1 item 1); its bill is §10. Charter §5.1
@@ -212,6 +212,11 @@ cadence_vocabulary: inventions     # DECLARED PROXY (charter S5.1 item 8): BWV 8
 # data/genres/prelude.yaml, praeludium.yaml -- NOT declared until the prelude arm (§10)
 ```
 
+The three declarations above are the build's (2026-09-23). Four genres added since confirm their
+seams and declare a vocabulary in the same way: `fugue.yaml`, `trio.yaml` and `trio_sonata.yaml`
+draw from `sinfonias`, and `fugue_a_due.yaml` from `inventions`. The current roster is whatever
+`data/genres/*.yaml` sets `confirm_key_seams: true` with a `cadence_vocabulary:`.
+
 - **Plumbing, as built.** `brief_keys._READ_BY_RESOLVER` gains the key (13 → 13 statements).
   `ResolvedBrief.cadence_vocabulary: str = ""` sits beside `device_grammar` (`domain_brief.py`
   71 → 72). `brief_resolver` reads it inside the existing `ResolvedBrief(` construction, a keyword
@@ -252,6 +257,9 @@ StationTable = dict[str, dict[str, int]]
 @dataclass(frozen=True)
 class SeamGrade:
     arrival_bar: int; from_key: str; incoming: str; station: str; grade: str
+    woven: bool = False                           # the woven sinfonia's surface (§14 Q2)
+    @property
+    def stamp(self) -> str                        # the grade the stamp WRITES (D7; §14 Q2)
 @dataclass(frozen=True)
 class SeamGrades:
     slice_name: str
@@ -263,13 +271,17 @@ def load_station_table(*, slice_name: str, path: Path | None = None) -> StationT
 def grade_weights(*, types: dict[str, int]) -> dict[str, int]
     """Type counts -> grade weights in SEAM_GRADES order, zero weights dropped; empty -> the floor."""
 def draw_seam_grades(*, slice_name: str, key_journey: list[tuple[int, str]], seed: int,
-                     tracer: Tracer = NULL_TRACER) -> SeamGrades
+                     woven: bool, tracer: Tracer = NULL_TRACER) -> SeamGrades
 ```
 
-Module-private: `_TABLE = "interior_cadence.yaml"`, `_GRADE_OF_TYPE` (the D2 map), `_FLOOR =
-{"light": 1}`, `_MAX_WORK_SHARE = Fraction(1, 2)`. `draw_seam_grades` does the following:
+Module-private: `_TABLE = "interior_cadence.yaml"`, `_GRADE_OF_TYPE` (the D2 map, since extended
+with `evaded` → `deceptive`), `_FLOOR = {"light": 1}`, `_EPISODE_STAMP` (the D7 map: `deceptive`
+stamps `light`; moved here from the stamp module, §14 Q2), `_WOVEN_STAMP = "light"`,
+`_MAX_WORK_SHARE = Fraction(1, 2)`. `woven` is required and never enters the draw: it names the
+surface the grades will be stamped on, so a seed draws the same grades either way.
+`draw_seam_grades` does the following:
 - asserts a non-empty `slice_name`, naming `cadence_vocabulary` (L021);
-- asserts that consecutive journey keys differ;
+- asserts that consecutive journey keys differ, and that the journey's bars strictly ascend;
 - loads the table (the path is `common.constants_root.MINED_DIR`, new, re-exported by the facade);
 - for each `(from_key, incoming)` pair over `key_journey[1:]`, reads the station with
   `seam_station`, the weights with `grade_weights`, and the grade with
@@ -301,7 +313,8 @@ reads it at a seam's arrival. The rule is shared; what it counts is not.
 
 ### 3.1 Threading: `plan_harmonic_grid(..., seam_grades: SeamGrades | None = None)`
 
-`seam_grades` is `plan_harmonic_grid`'s last parameter, positional-or-keyword like the others. It is
+`seam_grades` is a `plan_harmonic_grid` parameter (followed today by `authored` and `walked`),
+positional-or-keyword like the others. It is
 threaded as a REQUIRED keyword into `_apply_harmony_passes` (one caller), and on to the imitative
 pass ONLY. `harmonic_planner.py` stays at 76 (grandfathered). The `pivot_seams` docstring there now
 says that the device schedule always sets `pivot_seams` and the imitative model sets it from
@@ -311,8 +324,10 @@ The model draws inside the existing `plan_harmonic_grid(` call in `imitative.bui
 `imitative.py` stays at 79 (grandfathered) and `build_spans` at 18:
 
 ```python
-seam_grades=draw_seam_grades(slice_name=brief.cadence_vocabulary, key_journey=key_journey,
-                             seed=brief.seed, tracer=tracer) if brief.confirm_key_seams else None,
+seam_grades=draw_seam_grades(
+    slice_name=brief.cadence_vocabulary, key_journey=harmonic, seed=brief.seed,
+    woven=is_woven(brief=brief, pair=pair),
+    tracer=tracer) if brief.confirm_key_seams else None,
 ```
 
 The refusal is the imitative pass's (D6 step 3), never `plan_harmonic_grid`'s (D8).
@@ -327,8 +342,8 @@ def applied_dominant_numeral(*, from_key: str, incoming: str) -> str
     module, harmonic_planner_windows). V/x, x = the incoming key's degree in the OUTGOING key, cased
     by the incoming mode. NEW RULE: returns plain "V" when incoming == from_key (an approach into
     IV/iv, whose first half is the outgoing key's own V), never "V/I"."""
-_EPISODE_GRADE: dict[str, str] = {"light": "light", "approach": "approach", "dwell": "dwell",
-                                  "deceptive": "light"}                         # D7
+# The D7 remap (deceptive -> light) lives in the draw module as `_EPISODE_STAMP`, read through
+# `SeamGrade.stamp` (§2.3; moved there by §14 Q2).
 def blocking_dominant(*, first: Proto, second: Proto, seam: SeamGrade) -> str
     """Why the grade cannot be stamped -- a half it re-stamps already carries secondary_target,
     force_dominant or is_dominant_prep -- as 'already carries a functioning dominant (<flags>)',
@@ -339,7 +354,8 @@ def seam_trace_line(*, seam: SeamGrade, stamped: tuple[Proto, Proto] | None, rea
 
 `stamp_episode_seam`:
 - **Asserts** that the halves are adjacent (`first.end == second.start`), that both halves'
-  `local_key == seam.from_key` (a stamp never re-keys; §9), and that `seam.grade in SEAM_GRADES`.
+  `local_key == seam.from_key` (a stamp never re-keys; §9). It writes `seam.stamp`, which asserts
+  that the grade is in the vocabulary.
 - **light:** the second half gets `secondary_target=incoming`,
   `numeral_override=applied_dominant_numeral(from_key, incoming)` and `seam_grade="light"`. The
   first half is untouched.
@@ -353,8 +369,8 @@ def seam_trace_line(*, seam: SeamGrade, stamped: tuple[Proto, Proto] | None, rea
   dominant" rule, now extended to the first half whenever the grade re-stamps it. It was silent until
   now; tracing it is new.
 
-The module imports only `dataclasses.replace`, `Proto`, `key_planner`, `SEAM_GRADES` and the
-`SeamGrade` record, so there is no cycle. `harmonic_planner_seam` imports it, never the reverse.
+The module imports only `dataclasses.replace`, `Proto`, `key_planner` (`dominant`, `is_major`,
+`tonic_midi_class`) and the `SeamGrade` record, so there is no cycle. `harmonic_planner_seam` imports it, never the reverse.
 
 **The grid contract is unchanged.** A `secondary_target` proto carries its `numeral_override`. The
 chord is `dominant_triad_pcs(target)`, and `_resolve_chord`'s secondary branch gives it function `D`.
@@ -967,7 +983,8 @@ C/1000, duetto G/1 and duetto Am/1000:
     direction (D4 up to G4 against B2 up to G3)"*. The approach's last notes are new (master reached
     the same downbeat by F♯4 → G4). The class is not W3's: nothing costs an episode's last vertical
     against the next ENTRY's first. The solver's `direct_perfect` term lives inside the episode
-    (`solver_path`), and `_clears_seams` checks only parallels at a rep seam. Bob hears the same class
+    (`solver_path`), and `_clears_seams` checked only parallels at a rep seam (since 2026-10-07 the
+    rep seams are priced faults, `render_certified_seams.seam_faults`). Bob hears the same class
     on `master` (duetto G/1 bar 29, *"a hidden octave with a leap"* at a cadence). It is homed on the
     link/episode join work (`fingerprints_w6_episodes.md` §3.5), which owns that join.
 

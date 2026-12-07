@@ -1,5 +1,15 @@
 # Harmonic Rhythm Layer — Design
 
+> **Status (2026-12): historical design record (early 2026), superseded.**
+> This is the pre-implementation design for the engine of that time: the
+> Viterbi solver, `data/schemas/schemas.yaml` and the `builder/` and
+> `viterbi/` modules it names are not in the tree. The harmonic grid that
+> shipped is a per-bar / half-bar functional grid, not schema-annotated:
+> `HarmonicSlot` / `HarmonicGrid` in `src/common/domain_harmony.py` (re-exported
+> by `common.domain`), built by `src/planner/harmonic_planner.py` from the
+> function table `data/harmony/functions.yaml`. The current specification
+> is [`../Tier4_Specs/harmonic_grid.md`](../Tier4_Specs/harmonic_grid.md).
+
 ## The Problem
 
 The Viterbi solver interpolates melodically between schema anchor points.

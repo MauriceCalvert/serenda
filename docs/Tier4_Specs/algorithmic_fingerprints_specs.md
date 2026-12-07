@@ -178,7 +178,8 @@ suite. Don't run what a hook runs.
 
 **Docs.** Doc drift is a defect: every document stating the old behaviour changes in the same
 commit; each spec carries its list; each item's section in the campaign doc gains its settled design
-and outcome; `_readme.md` files of touched packages updated (W8 creates `src/weave/_readme.md`).
+and outcome; `_readme.md` files of touched packages updated (W8 owes `src/weave/_readme.md`; as of
+2026-12-07 the package carries no `_readme.md` yet).
 Findings kept current in the session that touches them; an `implemented` finding gets
 `## Resolution` in the same commit; new findings only for work that deserves its own session
 (`way_of_working.md` § "When you find an issue"; bugs in the work at hand go on the session's
@@ -223,8 +224,9 @@ before choosing a new one. W3's 733 is in `AXIS_SALTS` (built 2026-09-23).
 
 Constants moved or added with a cross-module home: `HULL_MAX_WEIGHT = 0.50` (W1, from
 `axis_hull._HULL_MAX_WEIGHT` to `common/constants_planner_axes.py` beside `HULL_BLEND_K`, re-exported
-through the `common/constants.py` facade — which defines no value itself), `COMPOUND_LINK_MIN_BARS = 3`
-(W1, `constants_figuration.py`), `beat_octave_cost` (W4, DATA in `solver_config.yaml`). W3 added or
+through the `common/constants.py` facade — which defines no value itself), `COMPOUND_LINK_MIN_BARS`
+(W1, `constants_figuration.py`; 3 at W1, raised to 5 by the operator on 2026-11-29 so the compound
+carrier hosts only the longest links), `beat_octave_cost` (W4, DATA in `solver_config.yaml`). W3 added or
 moved these:
 - `SEAM_GRADES`, new in `constants_form`;
 - `JOURNEY_STATIONS`, moved from `analysis.form.journey_stations.STATIONS` to `constants_form`;

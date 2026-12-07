@@ -10,7 +10,8 @@
 > `annotation.vocab.voice_full(voice, present)` over the present parts' ascending tuple. The notes below
 > and the body are the record.
 
-> **Anchors moved or deleted since (corrected 2026-09-15).** `src/common/voice_layout.py` is live.
+> **Anchors moved or deleted since (corrected 2026-09-15).** `src/common/voice_layout.py` was live at
+> that date (deleted at K12, banner above).
 > `SpanRoles`/`span_roles` moved with `figuration_span_frame.py` to `src/register/span_frame.py:35/54`
 > (`54ef4c38`; retired at K5 of the parts core, below). The one fill loop is GONE: `src/figuration/inner_fill_core.py`, its test and
 > `figuration_inner_fill.py` were deleted at T10 (`ea2e17f3`); its other adopter, `fortspinnung/fill.py`,
@@ -23,6 +24,7 @@
 > layout.top` in `episode_planner_build.py` was a gap-index clock (L028); fingerprints W1
 > (`d757106fb`) replaced it with the hand-off `episode_planner_material.lead_for_gap` — the episode
 > is led by the outer voice that did NOT lead the entry before it. The layout seats are unchanged.
+> (`lead_for_gap` itself went at K10, `607da47de`: the hand-off is `common/imitative_parts.episode_lead`.)
 > **`driver_scoring.keyboard_scoring` is GONE (K1 of the parts core).** The keyboard SEAT is now data:
 > the keyboard formation's parts (`data/formations/keyboard_*.yaml`, the foundation last, on the left
 > hand), scored by `driver_scoring.scoring_from_formation` with the preferences of `voice_layout.dense`.
@@ -62,7 +64,7 @@
 > `spec.lead_voice` and `layout.bass` reads until K12 deletes it with the dormant surface package (nvoice_parts.md S10.6 items 132-137). Steps 9-10
 > are the record.
 
-**Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
+**Status (2026-08-01, historical; superseded at K12, banner above):** BUILT, byte-neutral. Steps 1-5 and 8-18 landed as designed;
 `src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE
 layer over it, and `src/figuration/inner_fill_core.py` the one fill loop. Acceptance
 was a note-for-note compose sweep over every genre preset at two seeds in ONE

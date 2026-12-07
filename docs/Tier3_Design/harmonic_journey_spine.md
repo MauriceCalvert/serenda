@@ -338,6 +338,11 @@ this is retired — the spine is always-on wherever a journey is mined; §status
 
 ## 5 · Consolidation map — EXISTS vs NEW
 
+> **Note (2026-12-07):** the Status column is the 2026-08-14 snapshot. The journey types, the
+> itinerary/bar-budget planner (`src/planner/journey_planner.py`), the mine and the repeat checker
+> have since landed on master, as have the elided pivot (`planner/harmonic_planner_seam.py`); the
+> header and §8 record what is live.
+
 | Piece | Owner session | Status |
 |---|---|---|
 | Quality draw = locally-complete | quality-layering | **LANDED** @0c4d6f20 (Phase A) |
@@ -479,8 +484,11 @@ ear-gated texture change merged.
   always-on bullet below already records. The first bridge is live.)*
 - **The spine is WIRED end-to-end and ALWAYS-ON for the prelude (flag retired 2026-08-15).** The gate
   is `device_schedule_spine.has_journey_spine` — true iff the schedule_type ships a mined journey
-  artifact (`data/mined/<schedule_type>/*_journey.yaml`); the prelude does, the invention does not.
-  `device_schedule_model.plan_spine`: it draws a planned journey and, via `key_journey_spine`, places
+  artifact (`data/mined/<schedule_type>/*_journey.yaml`); the prelude does (today
+  `data/mined/motion_preludes/prelude_journey.yaml`). The invention, on the imitative Form, reads its
+  own `data/mined/inventions/invention_journey.yaml` through `imitative.imitative_journey`, never
+  through this gate (corrected 2026-12-07, as the gate's docstring was on 2026-09-15).
+  `device_schedule_model.plan_spine`: it draws a planned journey and, via `spine_key_journey`, places
   the journey's phase keys across the piece by bar (scaled to the actual length), changing key at the
   covering block seam. `plan_phrased_body` then derives the progression from that key journey
   automatically, and the pivot fires at the fifth-up seams. **A schedule_type with no mined journey is

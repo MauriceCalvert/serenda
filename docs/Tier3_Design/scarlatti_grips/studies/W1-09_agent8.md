@@ -1,3 +1,5 @@
+> Historical record (G3d input study, 2026-10-09): the corpus measurements stand. The `Note.chord` field it discusses was not built: G3d marks a grip tone with `Note.grip` on co-onset Notes of one voice (src/common/domain_note.py); the built design is `../design.md`.
+
 ===== report
 ## Verdict
 In the 22 single-metre 3/8 sonatas, Scarlatti's chords are mostly beat-level dyads (3rds and 6ths) in the right hand, and 3rds, octaves and triads in the left. They come in whole passages and are spread very unevenly across sonatas. Almost half the right-hand chords sound while the left-hand staff is silent. G3c has 0 chords in either hand (RH 0/1123 onsets, LH 0/675).

@@ -14,10 +14,13 @@ are listed here. Aspirational types belong in Tier3_Design.
 
 ```
 Note            ::= pitch: INT            # concert-pitch MIDI
-                    onset: FRACTION        # from piece start
-                    duration: FRACTION     # > 0
+                    onset: FRACTION        # from piece start (a Ticks, definitions.md §1.1)
+                    duration: FRACTION     # > 0 (a Ticks)
                     voice: NAT             # 0-based
-                    degree: DEGREE         # 1-based
+                    degree: DEGREE         # 1-based, in the local key
+                    local_key: KEY_STRING | NULL   # default NULL
+                    ornament: STRING | NULL        # default NULL; a planned ornament sign (D010)
+                    grip: BOOL                     # default false; a grip tone (vocabulary.md §5)
 
 Instrument      ::= name: STRING
                     sounding_low: INT
@@ -55,22 +58,6 @@ SubjectZones    ::= kopfmotiv_end: INT
                     kadenz_end: INT
                     codetta_end: INT | NULL
 
-SubjectPair     ::= subject_degrees: [DEGREE+]
-                    subject_durations: [FRACTION+]
-                    cs_degrees: [DEGREE+]
-                    cs_durations: [FRACTION+]
-                    bar_length: FRACTION
-                    inversion_interval: 7 | 9 | 11
-                    skeleton: [(FRACTION, INT)+]
-                    harmonic_annotation: [STRING+]
-                    tonal_answer_mutations: [(INT, INT)*]
-                    answer_type: "tonal" | "real"
-                    stretto_offsets: [(FRACTION, FLOAT)*]
-                    cs2_degrees: [DEGREE+] | NULL
-                    cs2_durations: [FRACTION+] | NULL
-                    cs2_inversion_interval: INT | NULL
-                    cs2_skeleton: [(FRACTION, INT)+] | NULL
-
 GeneratedSubjectPair ::= subject_degrees: [DEGREE+]
                          subject_durations: [FRACTION+]
                          answer_degrees: [DEGREE+]
@@ -83,9 +70,12 @@ GeneratedSubjectPair ::= subject_degrees: [DEGREE+]
                          zones: SubjectZones
                          home_key: KEY_STRING
                          metre: (POS_INT, POS_INT)
-                         cs1_transform: STRING
+                         cs1_transform: STRING             # "solo" on a subject-only pair
                          cs2_transform: STRING | NULL
                          cell_catalogue: OBJECT | NULL
+                         # (plus pitch levels, alterations, stretto offsets, invertibility and the
+                         # source stem: src/common/domain_subject.py, rebuilt from a DCP library row
+                         # by subject_dcp_render.pair_from_survivor)
 
 EntrySpec       ::= bar: POS_INT
                     local_key: KEY_STRING
@@ -117,14 +107,20 @@ EpisodeSpec     ::= start_bar: POS_INT
                     bars: POS_INT
                     from_key: KEY_STRING
                     to_key: KEY_STRING
-                    fragment_degrees: [DEGREE+]
-                    fragment_durations: [FRACTION+]
-                    transposition_per_bar: INT
-                    imitation_offset: FRACTION
                     lead_voice: NAT
                     follower_voice: NAT               # != lead_voice: the lead's companion
+                    skeleton: PairedSkeleton          # the paired fragment the episode sequences
+                    transposition_interval: INT       # signed diatonic steps per repetition
+                    repetition_count: POS_INT
+                    fragmentation_schedule: [NAT+]    # per repetition: skeleton notes used
+                    transform_schedule: [STRING+]     # per repetition: the leader's transform
+                    follower_transform_schedule: [STRING+]
                     register: { NAT: (INT, INT) }
-                    octaves: { NAT: [INT+] }
+                    opening_octave: { NAT: INT }      # the planner's opening octave per voice (L025)
+                    start_offset: FRACTION            # default 0; whole notes into start_bar
+                    # (plus pl_offset, exchange_at / exchange_interval, pseudo_third_voice,
+                    # implied_polyphony, target_pitch_level, harmonic_progression, device,
+                    # sequence_step, root_pin, material, laps, returns: src/common/domain_plan.py)
 
 CadenceSpec     ::= bar: POS_INT
                     cadence_type: "PAC" | "HC" | "IAC" | "DC"
@@ -140,7 +136,9 @@ DramaturgicArc  ::= climax_bar: POS_INT
 FormalPlan      ::= genre: STRING
                     voice_count: POS_INT
                     total_bars: POS_INT
+                    body_bars: POS_INT
                     bar_length: FRACTION
+                    harmonic_grid: HarmonicGrid
                     entries: [EntrySpec*]                 # empty on a Form that states no subject entry
                     episodes: [EpisodeSpec*]              # empty on every Form that plans none: the
                                                           # spun, periodic, canon and solo_line Forms
@@ -152,6 +150,8 @@ FormalPlan      ::= genre: STRING
                     register_frame: RegisterFrame | NULL  # drawn before the spans (S1.0 C8); NULL
                                                           # unless ResolvedBrief.draws_register_frame
                                                           # (a register_slice and no canon lock)
+                    # (plus figurations, key_areas, close_plan, canon, ground, breath_plan,
+                    # break_plan, line, presence_rests and the rest: src/common/domain_form.py)
 
 RegisterFrame   ::= home: { NAT: HomeBand }               # voice -> the band it lives in
                     shape: { NAT: STRING }                # voice -> REGISTER_SHAPE_CLASSES
@@ -167,6 +167,7 @@ OwnerSchedule   ::= turns: [OwnerTurn+]                   # contiguous, maximal 
 OwnerTurn       ::= start: POS_INT  bars: POS_INT
                     owner: NAT                            # a PART index, formation part order (K2)
                     cause: "swap_turn" | "migration" | "solo" | "develop" | "spin" | "pedal" | "phase"
+                         | "entry" | "episode" | "swell"  # OWNER_CAUSES (common/constants_texture.py)
                     co_owner: NAT | NULL                  # a co-run turn's second part (none before A3b)
                     mark: { "entry" | "yield" | "echo" }  # the hand-off INTO the turn; only where the
                                                           # owner changes (planned from T1)
@@ -234,10 +235,6 @@ ParallelFault   ::= onset_from: FRACTION
                     key: KEY_STRING
                     stretto_offset: FRACTION | NULL
 
-EntryValidityMap ::= faults: (ParallelFault*)
-
-CellStretchMap  ::= cell_a_clean: frozenset[(INT, FRACTION)]
-                    cell_b_clean: frozenset[(INT, FRACTION)] | NULL
 ```
 
 ---
@@ -424,9 +421,9 @@ CO_RUN_CAUSE    ::= "swell"                               # constants_texture.CO
 
 handoffs_block  ::= palette: [MARK+]                      # distinct
                     marks: marks_block
-MARK            ::= "echo" | "entry" | "yield"            # entry: refused on a spun preset (no producer
-                                                          # yet); echo: "report" only; yield: "hard" only (KB3.3)
-marks_block     ::= modes: {MARK: "report" | "hard"}      # one per palette mark (KB3.3); all "report" at N=2
+MARK            ::= "echo" | "entry" | "yield"            # on a spun preset: echo "report" only; entry and
+                                                          # yield refused (planner.texture_preset_handoffs)
+marks_block     ::= modes: {MARK: "report" | "hard"}      # one per palette mark (KB3.3); "report" at N=2
                     formations: [STRING+]                 # distinct; a policy with a "hard" mark covers the new
                                                           # formations, an all-"report" one the pre-core ones
                     provenance: STRING                    # non-empty
@@ -435,18 +432,17 @@ owners_block    ::= rotation: [SELECTOR, SELECTOR+]       # distinct; the tenure
                     pedal: SELECTOR  develop: SELECTOR  spin: SELECTOR  migration: SELECTOR
 SELECTOR        ::= "first_in_order" | "foundation"      # over the formation, never a part name
 
-clock_block     ::= law: "period_pair" | "even_split" | "rotation"
-                                                          # the tenure law; each Form asserts it runs it
-                                                          # (device_schedule period_pair | rotation,
-                                                          # prelude_arch even_split: assert_tenure_law)
+clock_block     ::= law: "period_pair" | "even_split"     # TENURE_LAWS; each Form asserts it runs it
+                                                          # (device_schedule period_pair, prelude_arch
+                                                          # even_split: assert_tenure_law)
                     population: population_block
 
                     # EXACTLY ONE of the two: never both, never neither (an empty population is refused).
-population_block ::= reference: "device_vocabulary" | "phase_bank" | "formation_tenure"
+population_block ::= reference: "device_vocabulary" | "phase_bank"
                                                           # N=2: the home the law reads, and it must be
-                                                          # the law's own (period_pair ->
-                                                          # device_vocabulary, even_split -> phase_bank,
-                                                          # rotation -> formation_tenure).
+                                                          # the law's own (LAW_POPULATION_REFERENCE:
+                                                          # period_pair -> device_vocabulary,
+                                                          # even_split -> phase_bank).
                                                           # No floor_exception beside it
                    | rows: [NUM+]                         # measured values (N=3, S2); numbers, never bools
                      floor_exception: STRING              # optional; REQUIRED when len(rows) <
@@ -538,6 +534,8 @@ canon_v2        ::= generators: [generator+]
 generator       ::= id: STRING
                     material: "subject" | "cantus"        # default "subject"
                     cantus: STRING                        # data/cantus/<stem>.yaml; required iff material == "cantus"
+                                                          # (the data/cantus/ directory is still to be
+                                                          # committed)
                     span: "body" | "cycle"                # default "body"
 
 voice           ::= voice: INT                            # 0 = top voice
@@ -641,9 +639,9 @@ Duration values are fraction-of-bar strings (see definitions.md §13).
 (`soprano`/`bass`) — a 2-voice-shaped production. Extending the cadence renderer
 to N voices (indexed voices; the middle fills the triad / carries the suspension)
 is **R4.5** (`docs/Tier3_Design/nvoice_readiness.md`), which also replaces the live
-`assert len(spec.octaves) == 2`. Not changed here. (The `SubjectPair` /
-`GeneratedSubjectPair` productions carry a subject+CS[+cs2] structure that is
-likewise pair/triple-shaped; their N-voice cs2 contract is **R5.3**, per R2.8(a).)
+`assert len(spec.octaves) == 2`. Not changed here. (The `GeneratedSubjectPair`
+production carries a subject+CS[+cs2] structure that is likewise pair/triple-shaped;
+its N-voice cs2 contract is **R5.3**, per R2.8(a).)
 
 ### data/instruments/*.yaml
 
@@ -847,8 +845,8 @@ pattern         ::= STRING          (fnmatch glob, lower-case only)
   owner schedule or the figurations' carriers (`render_mix.md` S4.1). (Corrected 2026-09-30 at the parts core's WS:
   it read "must be non-empty". `FormalPlan.episodes` is empty on the same Forms, which plan no episode either; it
   read `[EpisodeSpec+]`.)
-- `SubjectPair.subject_degrees` and `subject_durations` must have same length
-- `SubjectPair.cs_degrees` and `cs_durations` must have same length
+- `GeneratedSubjectPair.subject_degrees` and `subject_durations` must have same length
+- `GeneratedSubjectPair.cs1_degrees` and `cs1_durations` must have same length
 - Duration sums must equal `bars × bar_length`
 - `EntrySpec.bar` must be ≥ 1
 - `EntrySpec.sounding_parts`, when set, must name two or more distinct parts (asserted where it is
@@ -880,4 +878,14 @@ FORMATION_MAP   ::= { FORMATION_NAME: VALUE+ }                # a genre key writ
                                                           # map lacks, or a map with no consort, is refused
 ```
 
-*Last updated: 2026-03-18*
+*Last updated: 2026-12-07*
+
+### data/grammars/close_shape.yaml and data/grammars/genre_length.yaml
+
+Two mined, corpus-wide tables read by the planner. Both are regenerable and carry their own provenance header.
+
+- `close_shape.yaml` (`python tools/research/mine_close_shape.py`, then promoted by copying): the length and
+  dominant-upper statistics of a piece's close. Re-asserted at load by `close_statistics.assert_close_statistics`;
+  a re-mine against a different population is rejected rather than adopted. Re-mining moves the close of every piece.
+- `genre_length.yaml` (`python tools/research/mine_genre_length.py`): per-genre piece bar counts from `canonical.db`.
+  A genre appears only when at least 16 movements back it; an absent genre draws from the authored `GENRE_BARS_RANGE`.

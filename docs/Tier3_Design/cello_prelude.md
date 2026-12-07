@@ -37,6 +37,10 @@
 
   Every tool re-runs as `.venv\Scripts\python.exe tools\<tool>.py --db corpus\canonical.db`. `arc` and `strands`
   read `implied_harmony.yaml`, and `arc` also reads `figures.yaml`; each tool asserts the corpus stamp.
+  > **Note (2026-12-07):** the miners now live in `tools/research/` (re-run as
+  > `tools\research\<tool>.py`); `succession.yaml`, `texture.yaml` and their miners were deleted with the
+  > weave (commit 6444376cb, 2026-09-25). The folder now holds `arc`, `census`, `chains`, `figures`,
+  > `implied_harmony`, `plan`, `register` and `strands`, with `provenance.json`.
 - **Method:** five measurers, then an independent verifier that re-derived 12 design-critical claims with its own
   code and about 220 hand-read bars (4 confirmed, 8 partly, 0 refuted), and a completeness critic.
 - **Why not the banalyser engine:** it fixes `voice_roles` at `keyboard_2hand`. That reads a one-instrument,
@@ -310,7 +314,9 @@ CLAUDE.md refuses corpus voice separation.
 - **`data/instruments/cello.yaml` carries a string-reach model** (`reach.method: strings`, the four strings,
   `max_position`, `finger_reach`, `combinable` pairs, `max_simultaneous: 2`). Its vetoes are inert today (nothing
   outside `src/playability` calls them). Under R2 it stays inert: the idiom is copied as style, not enforced as
-  geometry.
+  geometry. *(Note 2026-12-07: the geometry is now live engine-wide -- `ActuatorReach.can_hold` judges a
+  `strings` actuator by `playability_string_geometry.multistop_reachable`, reached through
+  `playability_body_reach.body_can_hold`, and `mix/mix_string_ring.py` reads it for the ring.)*
 
 ### 2.9 Texture against form [MEAS, WEAK]
 - **Texture changes do NOT reliably mark form events.** Pooled over the three preludes, 32 of 121 texture changes
@@ -360,7 +366,8 @@ Measured on the hand roots, independently reproduced to the unit.
 - **The tile seam falls while the interior is balanced** [MEAS]: interior intervals 851 down / 901 up (0.486 down,
   the sum of the three preludes' leaves); seams **312 down / 184 up / 9 repeat** of the 505 seams read (0.63 down).
   The verifier counts 315 / 188 because its tiling also reads the 8 seams that span a silent tile; the mined file's
-  figures are the ones promoted to `data/grammars/cello_prelude/line_seam.yaml`.
+  figures are the ones promoted to `data/grammars/cello_prelude/line_seam.yaml` (deleted with the weave,
+  2026-09-25).
 - **The seam's SIZE is set by the bass** [MEAS]: median absolute seam interval 3 semitones under the same root, 2
   when the root changes and the bass moves with it, **9 when the bass holds a pedal** (landing on the tile's lowest
   note 23 of 34). When a pedal holds, the tile leaps back to its anchor.
@@ -368,7 +375,8 @@ Measured on the hand roots, independently reproduced to the unit.
   [HAND]: 1009 bars 45-61, **51 seams, 50 down**, median 11, 49 landing on the tile's lowest note (the G2 opens each
   tile); 1007 bars 37-41, **10 seams, 9 up**, median 8, 6 landing on the highest (the D3 ends each tile). The same
   device, mirrored. (These are `shape.yaml`'s counts, as promoted into the model files; earlier drafts of this
-  paragraph were one seam short in each.)
+  paragraph were one seam short in each. `shape.yaml` and the model files were deleted with the weave,
+  2026-09-25.)
 - **1009's pedal chain has an exactly periodic two-bar figure grammar** [HAND]: bars 47/49/51/53 are ABB' and bars
   48/50/52/54-58/60 are AA'A. A bar line inside a bass pedal makes one shape hold for the whole bar in all three
   preludes.
@@ -414,6 +422,11 @@ Measured on the hand roots, independently reproduced to the unit.
 
 ### 2.13 The engine's checker refuses all three Bach preludes (round 3)
 
+> **Note (2026-12-07):** this is the 2026-09-17 checker. The committed calibration is now
+> `tests/analysis/checker_bowed_preludes_test.py` (`cello_prelude_passage.md` S7.8), on today's corpus:
+> BWV 1007/1 raises nothing, 1008/1 one `bar_shape_repeat` warning, and 1009/1 six `literal_repeat` errors
+> (bars 21, 62, 64, 66, 68, 70) and one `unseated_repeat` warning.
+
 - **`check_piece` returns 16 / 16 / 49 faults on BWV 1007 / 1008 / 1009, nearly all ERRORS** [MEAS on a constructed
   plan]. E010 would call every one of them unfit for audition. Only three kinds fire: `unwarranted_chromatic` (72),
   `literal_repeat` (8), `bar_shape_repeat` (1).
@@ -458,7 +471,9 @@ These were 2026-09-16 readings from raw MIDI with crude methods; do not design o
 
 From the 2026-09-17 inventory. Each fact above that the engine cannot express. (S1, 2026-09-18, closed four of
 them: `voice_count: 1` is admitted, the `cello` consort exists, a solo staff reads its clef from its register,
-and `cello.yaml` carries `gm_program`. The rest stand until their stage, §8.9.)
+and `cello.yaml` carries `gm_program`. The rest stand until their stage, §8.9.) *(Note 2026-12-07: this is
+the engine of 2026-09-17. The cello prelude now composes on the `solo_line` Form's passage engine
+(`data/genres/cello_prelude.yaml`, `line_engine: passage`); `cello_prelude_passage.md` holds its current state.)*
 
 - **One line.** A one-voice piece is refused at resolve (`voice_count` 2-4). Every prelude realiser is a two-voice
   keyboard texture. The `D.solo` block and the retired rondo `tacet` companion drop a voice after planning, which is
@@ -883,6 +898,17 @@ Chaz checkpoint: the line is still a skeleton, with no music to judge.
 
 ### 8.11 S3, the walk: what the measurement adds, and the design (2026-09-18)
 
+> **Note (2026-12-07), what of this section runs today.** The walk chain is `solo_line_walk` (the sampler,
+> `_RUN_CAP = 2`), `solo_line_walk_anchors` (the anchors) and `solo_line_walk_rules` (the bar-line rules),
+> reading a `WalkPlan` (`common/domain_walk_plan.py`) that the passage engine's frame supplies
+> (`solo_line_frame_walk`); the free grammar is `data/grammars/bowed_prelude/walk_free.yaml`. The anchors
+> that run are the tonic at bar 1 and the final bar, the final cadence, V under a static pedal and at the
+> dominant block's first bar, a changing-harmony pedal run opening on a chord that holds the pedal, the
+> pivot at a region's first bar, the block's and close's own degrees, a V->I in every region, and the line
+> engine's `admits`. Three parts of the design below left with the model plans (commit 6444376cb,
+> 2026-09-25): the model's devices held as class patterns at its bars (`chains.hand`, `sequences`; the walk
+> now places no chain), the apex-bar anchor, and `walk_degrees.yaml` with the model files.
+
 **Three facts §8.3 did not use,** all on the hand grid read at each bar's downbeat:
 
 - **Most of the harmony is schemata, not free succession** [HAND, `chains.yaml` `hand_reading.chains` and
@@ -1005,6 +1031,12 @@ built to do, and the three identical bars are the skeleton's, like 81-88. No sec
 seed 1001 bars 6-8 and 81-88** (the S2 loop at 49-60 is gone with S1's walk).
 
 ### 8.12 S3b, the applied dominants: design and prediction (2026-09-18)
+
+> **Note (2026-12-07):** built as `solo_line_quality.applied_dominants`, reading the `applied` shares of
+> `data/grammars/bowed_prelude/walk_free.yaml`. Two changes since: a bar is eligible only inside a frame
+> section whose `applied` flag allows it (`solo_line_frame_walk.plain_bars`), and `plan_harmonic_grid`'s
+> `secondaries` is now also passed by `prelude_arch`, `sectional_plan` and `phase_bank_journey`. The gate is
+> `tests/solo_line_quality_test.py`.
 
 **The facts** [HAND, census statistic 7]: the three preludes carry 19 APPLIED dominants — a dominant seventh on a
 root other than V, or a major triad on a degree whose own triad is minor (1007's III7, I7 and two II7; 1009's A7s,

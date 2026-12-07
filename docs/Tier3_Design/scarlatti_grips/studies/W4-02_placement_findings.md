@@ -190,8 +190,6 @@ honest enough to be drawn from.
   can happen, not a trigger.
 - Pairs of hands: the two staves were mined apart; how one hand's chord start relates to the other's is in the
   features (`other_now`, `other_prev`) but not studied as a joint plan.
-- Owed: an independent verification pass (W2-02's convention), and reading a handful of the listed (K, bar) examples
-  in the score.
 
 ===== headline_claims
 [

@@ -1,5 +1,17 @@
 # Baroque Melody Generation
 
+> **Status (2026-12): historical design record (early 2026).** This was a
+> plan for a pitch generator in the old subject generator, which has since
+> been deleted. The modules it names (`head_enumerator.py`,
+> `cpsat_generator.py`, `pitch_generator.py`, `duration_generator.py`,
+> `rhythm_cells.py`, `selector.py`, `scoring.py`, `stretto_gpu.py` and
+> their constants) are not in the tree. Fugue subjects now come from the
+> committed DCP counterpoint library or the DCP on-demand composer
+> (`src/subject_source_dcp*.py`, `src/subject_generator/subject_dcp_*.py`);
+> the harmonic grid a piece is planned on is `HarmonicGrid`
+> (`docs/Tier4_Specs/harmonic_grid.md`). The musical rules below remain
+> useful reference.
+
 ## Purpose
 
 Define how pitch sequences are generated for fugue subjects by combining

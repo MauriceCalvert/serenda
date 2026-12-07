@@ -104,6 +104,11 @@ its bars. Nothing carves a number decided up front. The shape already exists in 
 `grammar/program_fit.py` derives its total from summed skeleton spans, and
 `composition_model/device_schedule_model` returns `sum(bars_of(dev) for dev in chain)` when no
 length is requested. Length-as-outcome is supported; it is simply not the default.
+*(Corrected 2026-12-07: `src/grammar/` is gone (`program_fit.py` was cut with the ritornello Form,
+2026-09-02). The device-schedule path stands: `DeviceScheduleModel.body_bars` sums `bars_of(dev)` over
+the walk's BODY devices, floored at `MIN_BODY_BARS`, when no `--bars` is given
+(`src/composition_model/device_schedule_model.py:160-175`; `planner/duration_target.schedule_length`),
+and the close engine appends the final past it.)*
 
 ---
 
@@ -602,7 +607,7 @@ reached the notes.
 
 | # | site | what it did | status |
 |---|---|---|---|
-| 1 | `theory/grid_harmony.raised_from_chord` | files every flat borrowing as a raise | §10.3, known |
+| 1 | `theory/grid_harmony.raised_from_chord` (now `alterations_from_chord`, `src/theory/grid_harmony.py:74`) | files every flat borrowing as a raise | §10.3, known |
 | 2 | `grid_harmony_spelling._revert_augmented_seconds` | **reverted lowerings**, via two proxies | FIXED |
 | 3 | `checker/piece_checker_chromatic._pitch_is_licit` | no lowered warrant: every mixture note a fault | FIXED |
 | 4 | `checker/piece_checker_chromatic._check_cross_relations` | compared a lowering against the wrong natural | FIXED |
@@ -638,6 +643,8 @@ diatonic one, in every key and mode; the identical proof §10.3b records for `ra
 rejection set. No fixture can reject a branch nothing reaches, so
 `checker_mixture_is_a_warrant_test.check_NO_chromatic_pc_is_unreachable_from_a_natural` **pins the
 emptiness** instead, and the branch is gone rather than left looking like a guard.
+*(2026-12-07: that test went with the lowered channel at `8706b0f9`, 2026-09-14; the emptiness is now
+recorded at the fault builder, `src/checker/piece_checker_chromatic.py`, `_unwarranted`.)*
 
 ### 10.4 The six questions, answered
 
@@ -843,6 +850,12 @@ no rhythm plan. It depends only on the Tier-1 ruling in §10.7.
 >   a spelling fix, not a representation.
 > * **Step 1 (outstanding item 12, the one `local_key` stamp) is untouched**, and its rationale
 >   survives the deletion unchanged: the frame it protects is now the RAISED one.
+>
+> *(Line numbers above are as of 2026-09-14; at 2026-12-07 the same code sits at
+> `src/theory/grid_harmony.py:74` (`alterations_from_chord`), `src/common/domain_harmony.py:32-38`,
+> `src/theory/locally_complete.py:21` (`_MAJOR_FORMS`), `src/planner/quality_draw.py:186-187` (the
+> palette veto), `src/planner/harmonic_planner_resolve.py:219, 225` (the diatonic root) and `:185-188`
+> (`_drawn_chord`'s +1 reseat). The facts are unchanged.)*
 
 **The withdrawn step 0, kept because the error is more useful than the claim was.** This table first
 put `iv` in major *before* the lowered channel, reasoning that its flat sixth *"arrives as a chord
@@ -952,6 +965,12 @@ series** — "generator 4", never "the fourth".
 >
 > **What is still unbuilt in the ceiling:** §10.8 steps 3a and 4-7 — see the correction marker
 > under that table. **§11.2's unit is spent**: item 1 is void, item 2 landed, item 3 is moot.
+>
+> *(Line numbers as of 2026-09-14. At 2026-12-07: `src/theory/grid_harmony.py:74`,
+> `src/common/domain_harmony.py:32-38`, the resolver's readers `src/planner/harmonic_planner_resolve.py:248,
+> 305`, the speller's "no third, LOWERING pass" note `src/theory/grid_harmony_spelling.py:68`, the checker's
+> `_check_cross_relations` `src/checker/piece_checker_chromatic.py:53-105`, and the route
+> `src/composition_model/device_schedule_model.py:87, 337`.)*
 
 *As written 2026-08-08, retained:*
 
@@ -983,6 +1002,10 @@ engine has had.
    can construct a slot they cannot. **Items 2 and 3 go with it**: item 2, the route, landed at
    `420af09c` (`src/composition_model/device_schedule_model.py:310, 328`), and item 3's "validate
    instead of infer" is moot because nothing infers any more.
+   *(2026-12-07: the producers have since multiplied -- the ground-line, phrase-exchange, sectional-itinerary
+   and planner-window grids among them -- and every one still goes through `alterations_from_chord`. One
+   addition: a W3 approach's first half also declares the raises of the chord it moves into
+   (`harmonic_planner_resolve._forward_raises`, L010 as amended 2026-09-23), still derived from a chord.)*
 
    **The `dim7` table below SURVIVES the deletion and is still the settled answer** — §11.4 item 5
    pins it, and the natural-pc reading it chose is exactly the reading the sharp-only ruling made
@@ -1092,6 +1115,8 @@ gate.
    not something any render can be scored against.
 3. **`src/chromatic/` is not a wiring target** (§10.9) — orphaned, PROPOSAL status, its genre culled.
 4. **The quality draw is unreachable, not merely unused**: no genre declares `form: figuration`.
+   *(Superseded 2026-08-07 by the quality route, `420af09c`: `device_schedule_model` passes
+   `quality=quality_context(...)`; see §11.1's correction and §11.7e.)*
 5. **The `dim7` discriminator question is SETTLED, not open** — §11.2 carries the table and the
    56-combination result. Do not re-derive it; the natural-pc reading is the one that fits.
 6. **`iv` in major is not an independent step** — claimed, refuted and withdrawn (§10.8).
@@ -1340,7 +1365,8 @@ the point of the repair: the 5 it used to report were pcs 3, 10 and 1 (E♭, B�
 dominant slots — flat-side mixture all along, mislabelled as unwarranted raises. They were **never
 faults**. `checker_mixture_is_a_warrant_test.check_an_UNDECLARED_chromatic_is_still_a_fault` pins
 that an undeclared C# in the same slot still faults, which is what makes this a warrant added
-rather than a rule removed.
+rather than a rule removed. *(Record: that test, and the flat licence it pinned, were removed at
+`8706b0f9`, 2026-09-14 -- §11.1's correction.)*
 
 ##### The criterion was over-broad, and a wrong FALSIFIER is worse than a wrong fact
 

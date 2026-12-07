@@ -1,8 +1,10 @@
 # Fux Implementation Rules
 
+> **Predecessor-project notes.** The rules and citations below stand as reference. The sections addressed to Andante (Serenda's predecessor) — implementation notes, priorities, module and file names such as the §10 implementation priorities — describe that project's own layout. Serenda's laws are `docs/Tier1_Normative/laws.md`; `composition_rule_synthesis.md` consolidates these rules for Serenda.
+
 Extracted from: Johann Joseph Fux, *Gradus ad Parnassum* (English translation, 18th century edition)
 
-OCR source: gradusadparnassum.txt (64KB, 2k lines)
+OCR source: `SourceMaterial/gradusadparnassum.txt` (64KB, 2k lines)
 
 ---
 

@@ -18,32 +18,40 @@ Stage 3 (this session): **non-octave tonal intervals** and **diatonic inversion 
 leader), on **distinct-body consorts** so the voices keep their own registers. New: `canon_compass`
 (§21) derives the register from the brief at both the draw and the render, so the two solves agree; the
 octave keyboard canon stays byte-identical. (Rewritten 2026-09-05 by #0354 into the gate compass and
-the seat plan; the "keyboard split" it originally shipped is superseded.) `canon_candidate.cell_images` applies the generator anchor before the image transport. Tonal inversions and real chromatic shifts use the same mint as the completed canon. The `key_plan: journey` per-span key stations (§23) WERE built entire @`647bf774` and PARKED on the
-operator's ear 2026-09-03/04 (design §11.3) — `canon_schedule.key_spans`/`key_at`, `SolveCtx.spans`
-and `key_at` (`src/canon/canon_candidate.py:46`, `:56`), the per-span cell mint, the per-span
-`canon_invariant` re-derivation — and nothing reaches them: all eight presets carry `key_plan: single`
-(`data/canon/presets/*.yaml`). The HARMONIC TRAVEL that §22 and §23 below call "the unanimous next
-step" is REFUSED WORK, not pending work — the journey's applied dominants on the inferred grid
-(`canon_grid_applied`, DELETED), any seventh/flat-side channel and a canon journey vocabulary were
-DROPPED, NOT PARKED, by the operator's scope ruling of 2026-09-05 (design §11.11, and the ruling
-paragraph lower in this banner; the rationale is restated in `src/canon/canon_grid_infer.py`'s
-docstring). Do not re-propose it. STILL genuinely unbuilt: the close's per-voice register clamp (a
-narrow treble overflows the appended final, §22). Stages 5-7
+the seat plan; the "keyboard split" it originally shipped is superseded.) `canon_candidate.cell_images` applies the generator anchor before the image transport. Tonal inversions and real chromatic shifts use the same mint as the completed canon. The `key_plan: journey` per-span key stations (§23) were built entire @`647bf774`, parked on the
+operator's ear 2026-09-03/04 (design §11.3), and are LIVE since 2026-11-24 (`f626ea7d0`,
+`3f6b4bc24`): both engine variants of `data/genres/canon.yaml` (`octave_accompanied`,
+`contrary_accompanied`) write `canon: {preset: …, key_plan: journey}`, the block key overriding
+the preset's `key_plan: single`. `CanonEngineModel.journey_labels` then plans a three-part arch
+(tonic, the genre's development key, tonic; `src/composition_model/canon_engine_model.py:73-86`),
+`canon_engine.build_ctx` turns the allocated key journey into `canon_schedule.key_spans`
+(`src/canon/canon_engine.py:146`), `SolveCtx.spans`/`key_at` (`src/canon/canon_candidate.py:51`,
+`:63`) mint each span in its station's key, `canon_invariant` re-derives per span, and
+`canon_grid_infer.infer_grid` reads each slot in its station's key (`stations=`). What the
+operator's scope ruling of 2026-09-05 dropped stays dropped: the applied-dominant pass on the
+inferred grid (`canon_grid_applied`, deleted) — the grid declares the chords the pair sounds in
+each station's key and nothing further. The close's per-voice register clamp, listed here as
+open, landed with #0481 (2026-09-20): the appended final is clamped into each voice's checker
+compass (`cadence/final_seat.py`, `cadence_gesture_render._seat_to_compass`). Stages 5-7
 (scale/reverse; spiral/twist; two generators/enigma) not built.
 **The BREATHING stages built 2026-09-05** (`docs/Tier3_Design/canon_breathing_solution.md`; the
 companion spec `canon_breathing_specs.md` is folded into the sections it named and is superseded by
 them). Stage 0: the breathing measurements (§24) and the canon rhythm mine
-(`data/mined/_corpus/canon_rhythm.yaml`). Stage A1: the seven engine genres draw a COMPOSED
+(`data/mined/_corpus/canon_rhythm.yaml`). Stage A1: the engine genres (today the two `canon_engine`
+variants of `data/genres/canon.yaml`, `octave_accompanied` and `contrary_accompanied`; the
+third/fifth/contrary genres of 2026-09 are retired, `data/canon/presets/_readme.md`) draw a COMPOSED
 product-A subject (`intricacy: solo`) whose duration window, seam breath and close arrival come from
 that mine (`subject_rhythm_source: canon`), and a solo pair's non-existent countersubject stops
 being fed back as material (§6/§7). Stage A2: the REST channel -- `WeaveLine.sounding`, carried by
 the slice, the transports, the generator and the image mint, so a canonic voice can stop. Stage B:
-the INFERRED harmonic grid (§14) at the beat, in the home key, the free bass solved and SPELLED
+the INFERRED harmonic grid (§14) at the beat, in the home key (per station key on a journey
+since 2026-11-24), the free bass solved and SPELLED
 against it (§13), and the pair solved ONCE at plan time (§17). Stage C: SEQUENCED cells --
 Fortspinnung as vocabulary (§6). **Scope ruling 2026-09-05** (`canon_breathing_solution.md`, "Scope
 ruling"): harmonic travel in the accompanied canon (the journey's applied dominants on the inferred
 grid) and a free-bass register trajectory are DROPPED, not parked; every preset runs the default four
-lag-cycles; the audition set is the octave and the three `_accompanied` genres.
+lag-cycles; the audition set was the octave and the three `_accompanied` genres (2026-09-05). The
+live engine set is the two accompanied variants above.
 
 A Tier 4 spec states what each module must do, not why (`docs/tier_structure.md`); the why is the
 design. Every module below is NEW (M006 unique names; M008 ≤ 80 SLOC per module, ≤ 30 per
@@ -60,8 +68,11 @@ Stage numbers refer to the design §11.
 
 ## 1 · `common/domain_canon.py` — the domain types (Stage 0)
 
-Frozen dataclasses only; no imports from `canon/` (A009). `CanonLock` is retained through Stage 2
-for the v1 translation and deleted at the design's deletion gate.
+Frozen dataclasses only; no imports from `canon/` (A009). `CanonLock` lives in
+`common/domain_canon_lock.py` (re-exported here) and is still live: the genre's `standard` variant
+composes through the v1 `canon` Form, `brief_resolver._resolve_canon_lock` reads it and
+`canon_draw.draw_canon_pair` draws against it. The design's deletion gate removes that file.
+The block below is the module as of 2026-12 (`src/common/domain_canon.py`).
 
 ```python
 @dataclass(frozen=True)
@@ -78,7 +89,7 @@ class TransportMap:
 class GeneratorSpec:
     id: str
     material: str              # "subject" | "cantus"
-    cantus: str | None         # data/cantus/<stem>.yaml when material == "cantus"
+    cantus: str | None         # data/cantus/<stem>.yaml when material == "cantus" (NOT BUILT: no data/cantus/)
     span: str                  # "body" | "cycle"
 
 @dataclass(frozen=True)
@@ -87,7 +98,6 @@ class VoiceSpec:
     kind: str                  # "image" | "free"
     source: str | None         # generator id when kind == "image"
     map: TransportMap | None   # when kind == "image"
-    rhythm: str | None         # free voices: mined rhythm family stem
 
 @dataclass(frozen=True)
 class TimeStructure:
@@ -95,6 +105,7 @@ class TimeStructure:
     cycle_bars: int            # 0 for open
     step_semitones: int        # 0 unless spiral
     cycles: int                # 1 for open
+    body_cycles: int           # >= 1; strict body length = widest image lag x this
     sections: int              # >= 1; > 1 only for open (design §3.3, the midpoint exchange)
     exchange: tuple[tuple[int, ...], ...]   # one image-voice permutation per section after the first
 
@@ -104,6 +115,7 @@ class SolverWeights:
     w_clash: float
     w_arch: float
     w_fidelity: float
+    max_fast_run: int          # no default; 0 = breathing cap off (design 11.5)
 
 @dataclass(frozen=True)
 class CanonSpec:
@@ -116,6 +128,10 @@ class CanonSpec:
     coda_bars: int                         # 0 unless close == "free_coda"
     presentation: str                      # "plain" | "enigma"
     solver: SolverWeights
+    cell_families: tuple[str, ...] = CANON_CELL_FAMILIES   # span-schedule draw, multiplicity = weight
+    inferred_unit: str = "beat"                            # "beat" | "half_bar" | "bar"
+    crossing_exempt: bool = False                          # planned crossing (R-4, #0356)
+    phrasing: CanonPhrasing | None = None                  # the dux's phrase plan (design §11.14)
 ```
 
 Invariants (asserted in `__post_init__`, each with a fix-naming message): `delay >= 0`;
@@ -152,7 +168,7 @@ def spec_from_block(
   refusal, because it has a SECOND reader: `canon_map.planned_crossing_pairs` turns it into the
   image pairs the plan declares to the checker (#0356), so one declaration serves both halves.
 - Output is fully resolved: defaults filled (`scale 1`, `reverse false`, `level 0`, `inversion
-  false`, `axis 1`, `mode tonal`, solver weights from `common/constants.py` `CANON_SOLVER_DEFAULTS`).
+  false`, `axis 1`, `mode tonal`, solver weights from `common/constants_canon.py` `CANON_SOLVER_DEFAULTS`).
 
 ---
 
@@ -213,7 +229,7 @@ strategies; a non-permutation is rejected by the assert.
 ```python
 def cell_vocabulary(
     *, subject: WeaveLine, extras: tuple[WeaveLine, ...] = (), min_notes: int = 2, run_cap: int = 0,
-    sequences: tuple[tuple[int, int], ...] = (),
+    sequences: tuple[tuple[int, int], ...] = (), reshape_rhythm: bool = False,
 ) -> tuple[WeaveLine, ...]
 def cell_family(name: str) -> str        # "seq" | "head" | "tail" | "cs", read off the slice name
 
@@ -227,7 +243,10 @@ Every contiguous slice of `subject` with ≥ `min_notes` notes (`weave_line.slic
 `extras` (the CS1 / CS2 lines, which `canon_engine.countersubject_lines` builds from the pair),
 names carrying their origin (`S[2:5]`, `CS1[0:3]`). `run_cap` drops a slice whose own fast run
 exceeds the breathing cap (design 11.5). Deterministic order. AS BUILT the lines are passed
-directly rather than the pair, so the vocabulary needs no subject-domain import (A009). Fixtures:
+directly rather than the pair, so the vocabulary needs no subject-domain import (A009).
+`reshape_rhythm` (set by `canon_engine.build_ctx` when the spec has a free voice) adds, beside each
+fully sounding slice, its rhythm-reversed copy (`~rhythm`) when that copy differs and keeps within
+the run cap. Fixtures:
 the count of slices for a 4-note subject is 6 at `min_notes 2`; a 4-note subject plus a 3-note CS
 gives 9, covering all three families.
 
@@ -255,12 +274,18 @@ cell's images pass `derivation_breaches` under a direct and an inverted map.
 ```python
 @dataclass(frozen=True)
 class SpanSlot:                                            # canon_schedule.py
-    start: Fraction; end: Fraction; key: str; family: str = ""   # "head" | "tail" | "cs"
+    start: Fraction; end: Fraction; key: str; family: str = ""   # "head" | "tail" | "cs" | "seq"
+    role: str = ""; target_pl: int = 0      # a phrased canon's span role and register target (§11.14)
 
+def key_spans(                                             # canon_schedule.py: the key stations
+    *, key_journey: list[tuple[int, str]], body_end: Fraction, bar_length: Fraction,
+) -> tuple[SpanSlot, ...]
 def span_schedule(                                         # canon_span_plan.py
     *, keys: tuple[SpanSlot, ...], opening_end: Fraction, body_end: Fraction,
     bar_length: Fraction, families: tuple[str, ...], rng: RngSource,
+    opening_sequences: tuple[Fraction, ...] = (),
 ) -> tuple[SpanSlot, ...]
+def material_schedule(...)  -> tuple[SpanSlot, ...]       # canon_phrase_plan.py: phrased or drawn
 def span_at(*, schedule: tuple[SpanSlot, ...], onset: Fraction) -> SpanSlot
 ```
 
@@ -348,22 +373,25 @@ which material sounds where.
 
 ```python
 @dataclass(frozen=True)
-class CanonSolution:
+class CanonSolution:                         # canon_solution.py
     generators: dict[str, WeaveLine]         # the solved lines (opening + cells + links)
     seats: dict[int, int]                    # voice -> seat_octave
     placed: tuple[Placed, ...]               # every image voice, strict body only
     nodes: int                               # search effort, for the trace
+    bass: tuple[Placed, ...] = ()            # the free bass, filled at plan time (§17)
 
 def solve(
-    *, spec: CanonSpec, opening: dict[str, WeaveLine], cantus: dict[str, WeaveLine],
-    vocab: dict[str, tuple[WeaveLine, ...]], schedule: dict[str, tuple[SpanSlot, ...]],
-    key: str, metre: tuple[int, int], compass: dict[int, Band], apex: dict[int, int] | None,
-    body_end: Fraction,
+    *, ctx: SolveCtx, subject: WeaveLine, tracer: Tracer = NULL_TRACER,
 ) -> CanonSolution | None
 ```
 
+AS BUILT the solve's inputs ride one frozen `SolveCtx` (`canon_candidate.py`), which
+`canon_engine.build_ctx` fills identically for the draw and the render: the spec, home key, metre,
+compass, seats, vocabulary, weights, lookback, `body_end`, node budget, the key stations (`spans`)
+and the material schedule (`schedule`).
+
 - Depth-first over spans in onset order: each generator grows forward from its current end
-  (`span_at(schedule, onset=gen.total())`, `canon_solver.py:42`; corrected 2026-09-15: this said
+  (`span_at(schedule, onset=gen.total())`, `canon_solver.py:70`; corrected 2026-09-15: this said
   `placement_order`, which `canon_order.py` builds and tests but the solver never calls), generators in declaration order, candidates by
   ascending `candidate_cost`; forward check by `window_faults`; backtrack on an empty domain; stop
   at `spec.solver.node_budget` nodes → `None` (the honest refuse; the caller redraws). Deterministic.
@@ -398,11 +426,23 @@ own refusal and the solve's, so a burnt draw says which of the three gates burnt
 corollary). Fixtures (`tests/canon_solver_test.py`): the octave subject returns `None`; a four-octave
 line in a 36-semitone band returns a reason that `startswith("no seat")`. A clash fixture is owed.
 
-## 12 · `canon/canon_draw.py` — the draw loop (kept; Stage 2)
+## 12 · `canon/canon_draw.py` and `canon_engine.draw_engine_pair` — the draw loops (Stage 2)
 
-Unchanged contract (`draw_canon_pair(*, brief, subject_source, spec, tracer) ->
-GeneratedSubjectPair`), the rehearsal replaced by `admits`; the attempt budget and seed stride
-stay; the refusal message names the map set and the fix.
+`canon_draw.draw_canon_pair(*, brief, subject_source, lock: CanonLock, total_bars, tracer) ->
+GeneratedSubjectPair` is kept unchanged as the v1 lock's draw (the `canon` Form). The engine draws
+through its own loop in `canon/canon_engine.py`:
+
+```python
+def draw_engine_pair(
+    *, brief: ResolvedBrief, subject_source: SubjectSource, spec: CanonSpec,
+    key_journey: list[tuple[int, str]], body_end: Fraction, bar_length_: Fraction,
+    tracer: Tracer = NULL_TRACER,
+) -> GeneratedSubjectPair
+```
+
+It screens each drawn subject with `canon_admit.refusal`, ranks the admitted ones against the corpus
+bands (`canon_select`), and returns the first in rank order that solves; the attempt budget and seed
+stride stay, and the refusal message names the gate that burnt the draws and the fix.
 
 ---
 
@@ -427,8 +467,14 @@ def solve_free_voice(
     *, pair_placed: list[Placed], subject: WeaveLine, grid: HarmonicGrid, key: str,
     metre: tuple[int, int], bar_length: Fraction, body_end: Fraction, seed: int, bass_band: Band,
     bass_voice: int, enter_bar: int, solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
+    tracer: Tracer = NULL_TRACER, complementary: bool = False,
+    rhythm_rank: int = 0, refusal: list[str] | None = None,
 ) -> list[Placed]
 ```
+
+`CanonEngineModel._plan_bass` calls it at up to three `rhythm_rank`s, collecting each refusal, and
+refuses loudly when all three fail; `complementary` is set when no image map inverts. The running
+line's solve (`solver.solve_voice`) lives in `canon/canon_free_line.py`.
 
 The alternating motivic/running texture (`canon_bass_plan.mixed_grid`, operator-approved) is KEPT;
 what changed is what it harmonises. Each motivic unit's `figure_targets` anchor to the INFERRED
@@ -468,6 +514,7 @@ def inferred_unit_length(*, name: str, metre: tuple[int, int]) -> Fraction
 def infer_grid(
     *, placed: list[Placed], key: str, unit: Fraction, metre: tuple[int, int], body_end: Fraction,
     cadences: list[CadenceSpec], total: Fraction,
+    stations: tuple[tuple[Fraction, str], ...] = (),
 ) -> HarmonicGrid
 
 def implied_root(                                          # theory/harmony_infer.py
@@ -480,8 +527,11 @@ def triad_scores(*, weights: dict[int, Fraction], key: str) -> dict[int, Fractio
 Windows of `unit` tile `[0, body_end)`; per window the sounding `placed` notes give a root through
 `implied_root`, and a window in which NEITHER voice sounds inherits the previous root (the harmony
 has not changed, the voices have stopped). The first window must sound: the leader states the
-subject from the body's first instant, so an empty one is a refusal, not an inheritance. The body
-stays in the HOME KEY; then the appended close's bars take `harmonic_planner_cadence`'s own cadence
+subject from the body's first instant, so an empty one is a refusal, not an inheritance. Each
+window is read in its LOCAL KEY: the home key for a single-key canon, and on a journey the key of
+the station covering it (`stations`, one `(start, key)` per key-journey arrival, which
+`CanonEngineModel._grid` passes; a window opening a new station restarts root continuity at the
+tonic). `src/canon/canon_grid_infer.py:20` states the rule. Then the appended close's bars take `harmonic_planner_cadence`'s own cadence
 protos (the close is composed outside the canon); then `harmonic_planner_resolve.resolve_protos`
 (the B2 forced dominant rides in with it, so a minor-key degree-5 slot before a tonic declares its
 leading tone). **No dominant-prep override on body slots** -- the pair sounds what it sounds.
@@ -501,7 +551,9 @@ An applied-dominant pass (`canon_grid_applied.declare_applied_dominants`, the pl
 tonicisations declared where the pair sounded no contradicting natural) was built on this grid,
 measured over a 16-bar body to declare nothing -- a strict pair sounding the whole key leaves the
 bass no beat to tonicise on -- and DROPPED by operator ruling 2026-09-05 with the journey it served
-(`canon_breathing_solution.md`, "Scope ruling"). The grid declares nothing the home key does not own.
+(`canon_breathing_solution.md`, "Scope ruling"). The grid declares the diatonic triads of each
+window's local key and the close's cadence harmony; a journey's change of key comes from its
+stations, never from an applied-dominant declaration.
 
 Fixtures: a pair spelling I–V–I over three beats yields those numerals; a window with both voices
 resting inherits; a silent opening window refuses; a minor-key degree-5 slot before a tonic carries
@@ -514,18 +566,23 @@ its raised leading tone; no body slot carries a secondary target.
 ```python
 def derivation_breaches(
     *, notes: list[Note], solution: CanonSolution, spec: CanonSpec, key: str, bar_length: Fraction,
-    body_end: Fraction | None,
+    body_end: Fraction | None, spans: tuple[SpanSlot, ...] | None = None,
 ) -> list[CanonBreach]
 ```
+
+`spans` carries the key stations, so a journey's images are re-derived in each span's own key.
 
 For each image voice: the multiset of re-derived sounds (`canon_image.images` of the solution's
 generator line under the voice's map, with wrapped copies for `periodic`/`spiral`) versus the
 multiset of that voice's notes before `body_end`; cantus voices versus their line; free voices
 skipped. Exact Fractions, no tolerance. Reject fixtures: one per map term (design §9), cantus
-altered, image dropped, image added; negative control on a mutated free note. `canon_model.
-render_model_body` asserts zero breaches on every compose (kept).
+altered, image dropped, image added; negative control on a mutated free note.
+`canon_engine_model.render_model_body` asserts zero breaches on every compose.
 
-## 16 · `canon/canon_enigma.py` — the riddle solver (Stage 1; used Stage 7)
+## 16 · `canon/canon_enigma.py` — the riddle solver (NOT BUILT; deferred to Stage 7)
+
+The contract below is the design's; no `canon_enigma` module, `solve_enigma` or `candidate_maps`
+exists (see the status banner).
 
 ```python
 def solve_enigma(*, leader: WeaveLine, key: str, metre: tuple[int, int], compass: dict[int, Band], candidates: tuple[TransportMap, ...]) -> tuple[TransportMap, ...]
@@ -538,11 +595,14 @@ solver-built canon; empty for a leader that is dissonant with itself at every ca
 
 ---
 
-## 17 · `composition_model/canon_model.py` — the Form (rewritten across Stages 2–6)
+## 17 · `composition_model/canon_engine_model.py` — the Form (Stages 2–6)
 
-Keeps `name = "canon"` and the `ImitativeModel` base (material seam). Overrides:
+AS BUILT the engine is a SIBLING Form, `CanonEngineModel` (`name = "canon_engine"`, registered in
+`composition_model/__init__.py`), on the `ImitativeModel` base (material seam). The v1 lock keeps
+its own Form, `composition_model/canon_model.py` (`name = "canon"`, `canon_draw.draw_canon_pair`),
+for the genre's `standard` variant. The design contract the engine Form follows:
 
-- `generate_pair` → `canon_draw.draw_canon_pair` with `admits`.
+- `generate_pair` → `canon_engine.draw_engine_pair` (§12), screened by `canon_admit.refusal`.
 - `body_bars` → `open`: the request minus the appended bars (`appended` / `free_coda`), else the
   request; `periodic`/`spiral`: `cycles * cycle_bars`.
 - `plan_spine` → key journey per `key_plan`; `close in {"appended", "free_coda"}`: one final
@@ -569,36 +629,45 @@ re-solve is GONE -- with it goes the seam in which a render-time re-solve could 
 grid the plan was built on and nothing would say so. The DRAW's feasibility solve stays
 (infeasibility is settled at the draw, L021).
 
-`FigurationSpec.progression` -- the model-supplied through-composed harmony a span REPORTS -- is
-read off the grid (`_reported_progression`, one root degree per body bar), because under an inferred
-grid the declared `ground:` describes nothing and reporting it would state what the music
-contradicts. The seven engine genres therefore drop `ground:` entirely.
+`build_spans` returns ONE body `FigurationSpec` (`start_bar=1`, the whole body, `from_key` the home
+key) with `progression=()`: the span keeps the body's boundaries for the checker and the phrasing,
+and the harmony itself lives on the grid, which carries the chords the pair sounds, chromatic roots
+and changing local keys included (`canon_engine_model.py:149-153`). A preset that still declares
+`harmonic_grid: ground` builds its report grid from the declared ground instead
+(`CanonEngineModel._grid`, one root degree per body bar). The engine variants inherit the genre's
+top-level `ground:` from `data/genres/canon.yaml`; their `inferred` presets never read it.
 
 ## 18 · Readers outside the package
 
-- `brief/brief_resolver._resolve_canon_lock` → `_resolve_canon_spec` calling `canon_spec.spec_from_block`.
+- `brief/brief_resolver_canon.resolve_canon_spec` (called from `brief_resolver.py:330`) calls
+  `canon_spec.spec_from_block` and fills `ResolvedBrief.canon_spec`; `brief_resolver._resolve_canon_lock`
+  stays beside it for the v1 `ResolvedBrief.canon`.
 - `planner/register_driver_step._canon_plan` → a `RegisterFrame` with one `HomeBand` per voice from
   the solution's seats (report-only, regime `legacy`); the `brief.canon` guards unchanged.
-- `annotation/build_canon_spans.py` (new): one `Span(voice, start_bar, end_bar, LAYER_THEMATIC,
-  label)` per image/cantus/free voice from the solution; validated like every other label.
+- `annotation/build_canon_spans.py` (NOT BUILT; `src/annotation/` builds through
+  `annotation_build.py`): one `Span(voice, start_bar, end_bar, LAYER_THEMATIC, label)` per
+  image/cantus/free voice from the solution; validated like every other label.
 - `driver_pipeline._gate_and_score`: unchanged.
 
 ## 19 · Data files
 
 - `data/canon/presets/<stem>.yaml` — the design §10.2 rows, grammar §10.1; a `_readme.md`.
-- `data/cantus/<stem>.yaml` — `{name, metre, key, degrees: [...], durations: [...], pitch_levels: [...],
+- `data/cantus/<stem>.yaml` (NOT BUILT: cantus material is unimplemented and no `data/cantus/`
+  exists) — `{name, metre, key, degrees: [...], durations: [...], pitch_levels: [...],
   source: "canonical.db BWV …"}`, mined (ruling R-8); a `_readme.md`.
-- `data/genres/canon.yaml` — `canon: {preset: octave_below}` (the v2 form of today's block) once
-  Stage 2 lands; new genre files per auditioned row thereafter (each is a genre named after the
-  technique, the M009-legal direction).
-- `common/constants.py` — `CANON_SOLVER_DEFAULTS`, the enigma candidate grid bounds, the window
-  lookback (cross-module constants; nothing inline).
+- `data/genres/canon.yaml` — AS BUILT one genre file with `variants:`: `standard` keeps the v1
+  `canon: {distance_bars, interval_semitones}` lock and its `ground:` on the `canon` Form;
+  `octave_accompanied` and `contrary_accompanied` set `form: canon_engine` and
+  `canon: {preset: <stem>, key_plan: journey}`. The per-row genre files of 2026-09 are retired.
+- `common/constants_canon.py` — `CANON_SOLVER_DEFAULTS`, `CANON_SEQUENCE_SHAPES`,
+  `CANON_LINK_MAX_BEATS` and the other cross-module canon constants. The window lookback is
+  module-local (`canon_engine._LOOKBACK_BARS = 2`); the enigma candidate grid bounds belong to the
+  unbuilt §16.
 - `data/mined/_corpus/canon_rhythm.yaml` — the canon RHYTHM grammar (§24), read live by
   `counterpoint/gesture_rhythm_table.py`. Regenerable: `python tools/research/mine_canon_rhythm.py`.
-- The seven engine genre files declare `intricacy: solo` and `subject_rhythm_source: canon`, and
-  declare NO `ground:`; each preset they use declares `harmonic_grid: inferred` and
-  `inferred_unit: beat`. `data/genres/canon.yaml` and `data/canon/presets/octave_below.yaml` are
-  UNTOUCHED (R-1: the shipped v1 lock is the measurement baseline).
+- The two engine variants declare `intricacy: solo` and `subject_rhythm_source: canon`; each preset
+  they use declares `harmonic_grid: inferred` and `inferred_unit: beat`. The `standard` variant's v1
+  lock and `data/canon/presets/octave_below.yaml` stay the measurement baseline (R-1).
 
 ## 20 · Documents to update in the landing commits (doc drift is a defect)
 
@@ -742,17 +811,17 @@ which reproduces the design's own §2.1 table; reading it IS the Stage-0 gate.
 
 ---
 
-## 22 · The next step — the harmonic journey, and the close's register clamp (NOT built)
+## 22 · The next step — the harmonic journey, and the close's register clamp (both BUILT)
 
-> **SUPERSEDED 2026-09-05 — the harmonic journey is REFUSED, not pending.** The operator's scope
-> ruling (design §11.11; `canon_breathing_solution.md` § "Scope ruling") DROPPED, NOT PARKED, the
-> accompanied canon's harmonic travel: the applied dominants on the inferred grid
-> (`canon_grid_applied`) were deleted and the grid stays in the HOME key
-> (`src/canon/canon_grid_infer.py:20-24`). The melodic `key_plan: journey` layer this section argues
-> for was itself built @`647bf774` and parked 2026-09-03/04 (design §11.3); all eight
-> `data/canon/presets/*.yaml` carry `key_plan: single`. **Do not build from this section.** What
-> survives it as real open work is the SECOND half — the close's per-voice register clamp. The rest is
-> kept as the 2026-09-04 record of the verdict that motivated it.
+> **Record of 2026-09-04; both halves now built.** The `key_plan: journey` layer this section
+> argues for was built @`647bf774`, parked 2026-09-03/04 (design §11.3), and is LIVE since
+> 2026-11-24: both engine variants of `data/genres/canon.yaml` write `key_plan: journey`, and the
+> inferred grid reads each slot in its station's key (`src/canon/canon_grid_infer.py:20`, §14). The
+> applied-dominant pass on the inferred grid (`canon_grid_applied`) stays deleted by the operator's
+> scope ruling of 2026-09-05 (design §11.11; `canon_breathing_solution.md` § "Scope ruling"). The
+> close's per-voice register clamp landed with #0481 (2026-09-20): the appended final is clamped
+> into each voice's checker compass (`cadence/final_seat.py`). The text below is the verdict that
+> motivated both.
 
 **The harmonic journey (`key_plan: journey`) is the unanimous next step.** Across the operator's ear
 and Bob's isolated read of every Stage-2/3 canon (octave, third, contrary), one verdict repeats: the
@@ -778,14 +847,16 @@ while a wide one (violin — top C7) holds it. Fix at the cadence realiser, not 
 
 ## 23 · `key_plan: journey` — the module contracts (the priority build, ear-gated)
 
-> **SUPERSEDED 2026-09-05 — BUILT, then PARKED, and the travel it served is DROPPED.** Every contract
-> below shipped @`647bf774`: `canon_schedule.key_spans` / `key_at` (imported by `canon_candidate.py:22`,
-> `canon_engine.py:25`, `canon_invariant.py:22`, `canon_span_domain.py:36`, `canon_span_plan.py:23`),
-> `SolveCtx.spans` and `key_at` (`src/canon/canon_candidate.py:46`, `:56`), the per-span mint in
-> `canon_candidate.cell_images`, the per-span re-derivation in `canon_invariant`. It is unreachable by
-> data — all eight `data/canon/presets/*.yaml` carry `key_plan: single` — and the accompanied canon's
-> harmonic travel it was to serve is refused work (design §11.11). **Read this as the record of what
-> was built, never as a build order.**
+> **BUILT @`647bf774`, parked 2026-09-03/04, LIVE since 2026-11-24.** Every contract below
+> shipped: `canon_schedule.key_spans` (called by `canon_engine.build_ctx`, `canon_engine.py:146`)
+> and `key_at` (imported by `canon_candidate.py:23` and `canon_invariant.py:22`), `SolveCtx.spans`
+> and `key_at` (`src/canon/canon_candidate.py:51`, `:63`), the per-span mint in
+> `canon_candidate.cell_images`, the per-span re-derivation in `canon_invariant`, and
+> `CanonEngineModel.journey_labels`' three-part arch. Data reaches it through the genre: both
+> engine variants of `data/genres/canon.yaml` write `canon: {preset: …, key_plan: journey}`, the
+> block key overriding the presets' `key_plan: single`. The applied-dominant pass is the one part
+> of the 2026-09 plan the scope ruling dropped (design §11.11). **Read this as the record of the
+> contracts the build followed.**
 
 The harmonic journey is the unanimous next step (design §11.3; feasibility measured @`7929f28e`). What
 EXISTS: `planner/journey_planner.plan_journey` → `journey_plan.HarmonicJourney` → `as_key_journey`
@@ -814,7 +885,9 @@ re-key (design §11.3, self-consonance-safe for the non-octave tonal pair). The 
 - **`canon_invariant.derivation_breaches` re-derives per span** with each span's key (today one `key`);
   it is the LOUD safety net — a mismatched re-key fails the assert on every compose, so a wrong seam
   cannot ship silently.
-- **`canon_engine_model.journey_labels`** returns `plan_journey(...)`'s itinerary (today `[tonic]`);
+- **`canon_engine_model.journey_labels`** returns `plan_journey(...)`'s itinerary (today `[tonic]`;
+  AS BUILT it returns `[tonic, *development_journey_<mode>, tonic]` from the genre, not
+  `plan_journey`, and `[tonic]` for `single`);
   `body_bars_for` takes the retuned lag/length (step 1).
 
 Fixtures (E007): a 2-station C→G journey composes strict (invariant clean per span) and the G station's

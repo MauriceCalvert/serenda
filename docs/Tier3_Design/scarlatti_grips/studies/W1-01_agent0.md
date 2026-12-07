@@ -1,3 +1,5 @@
+> Historical record (G3d input study): it reads the code as it stood on 2026-10-09, before the grips landed. Its code facts are that day's; the built design is `../design.md`. Since then: a grip tone is marked by `Note.grip` (src/common/domain_note.py), and `theory.voice_line._line_note` (formerly `_chord_head`) reads a grip group's unmarked member as the line; the harpsichord hand span is 12 (operator ruling 2026-10-09, data/instruments/harpsichord.yaml); the toccata's two-part struck support (its chord members in `planner/support_plan.py` / `realizer/realize_support.py`) was deleted on 2026-10-09; and the genre `scarlatti` was renamed `essercizio` on 2026-10-11 (data/genres/essercizio.yaml). Names and paths below are corrected where a reader would follow them; the analysis is left as written.
+
 ===== summary
 VERDICT: a `Note.chord` field is safe for byte-identity in this slice, because every checker and playability reader sees only `Note.pitch`. A field that every check ignores by default is invisible to the whole gate, so each rule that must judge chord tones has to opt in through one accessor. The rest stay unchanged.
 
@@ -17,11 +19,11 @@ Proposed judging model, which follows the operator's rule that "a chord is one h
   - (a) it is consonant in chord context; chord tones join `other_pitches` for the 6/3 rule;
   - (b) the other member is a LINE note that treats it (R015's either-voice lenience);
   - (c) both pitches are tones of the slot's planned chord (`chord_pcs`, e.g. the seventh of V7). This needs the grid passed to R015; `check_piece` already holds it.
-- **A struck 2nd involving a chord tone counts as resolved** when the same hand's next attack holds a pitch within a step of it. This is the chord moving as voices, as `support_plan.chord_members` pairs members "low to low".
+- **A struck 2nd involving a chord tone counts as resolved** when the same hand's next attack holds a pitch within a step of it. This is the chord moving as voices, as `support_plan.chord_members` (deleted 2026-10-09) paired members "low to low".
 
 Playability is a real hole, not just a reading. keyboard_2 (data/formations/keyboard_2.yaml:15) states `hand_span: null`, so `reach_bodies` returns nothing and no hand check runs on a two-hand piece. A per-hand check is needed: line note plus chord tones held by the voice's own actuator, via `ActuatorReach.can_hold` (count <= `max_simultaneous` 3, the hand's span, the hand's own range).
 
-harpsichord.yaml gives each hand `span: 10` (lines 33, 46), which refuses the octave. Measured on scarlatti.db (69 sonatas, read-only):
+harpsichord.yaml gave each hand `span: 10` (lines 33, 46), which refuses the octave (now `span: 12`, ruling 2026-10-09). Measured on scarlatti.db (69 sonatas, read-only):
 - LH chord spans: 30.8% are exactly 12 and 32.8% exceed 10; p90 12, p99 14.
 - RH chord spans: 11.6% are exactly 12; p90 12. Spans up to 40 occur because a DCML actuator is a staff, not a hand.
 - R8's ruled 12 (`ruled_hand_span`) is the precedent. The span value needs an operator ruling.
@@ -34,7 +36,7 @@ Laws:
 - L025 / finding 0179: the checker never reads `Note.degree` (the CLI fills it with 1), so it needs pitches only. The speller does need a degree per chord tone, so `chord: tuple[int, ...]` of MIDI alone is not enough for spelling. A (pitch, degree) record per tone, sharing the line note's `local_key`, would serve both.
 
 ===== precedents
-One precedent is ALREADY LIVE, so the "wall" is not absolute inside the engine. A voice may carry an equal-duration double-stop, written as extra Notes with the same voice, onset and duration (theory/voice_line.py:1-35, `_chord_head` at line 23, which asserts equal durations).
+One precedent is ALREADY LIVE, so the "wall" is not absolute inside the engine. A voice may carry an equal-duration double-stop, written as extra Notes with the same voice, onset and duration (theory/voice_line.py:1-35, `_line_note` at line 35, then `_chord_head` at line 23, which asserts equal durations).
 
 How it flows today:
 - **Readers.** The checker and `theory.artefact_detect` read the LOWEST member as the head, the "real line". The extra members are deliberately invisible to `_split_by_voice` and so to every line and vertical rule: parallels, R015, struck second, exposed seconds, masked resolution, chromatic warrant, cross relation, crossing, unison, range, literal_repeat.
@@ -48,10 +50,10 @@ How it flows today:
 
 Producers of that representation, each CERTIFYING its members at source because the checker cannot see them:
 1. **Duetto Device D**, `episode/pseudo_third.py`: the lower line doubled a diatonic tenth above. A double must coincide with a real attack at that attack's duration, stay inside the leader's compass, form no parallel perfect against any real voice (via `find_pair_parallels`), and double only a head reached and left by step. It runs at most 3 beats (Kirnberger II.6).
-2. **Toccata struck support**, `planner/support_plan.py` with `realizer/realize_support.py`: chord members ride in the BASS's voice, so the head is the bass. They are triad tones only, never the seventh and never a raised natural (Bob Dm/1002: an unresolved seventh, "a doubled leading note", a false relation). They are certified a whole tone or more below the runner, inside the compass, with no parallel perfect from the previous strike's member. Members that fail are dropped and traced.
+2. **Toccata struck support** (deleted 2026-10-09), `planner/support_plan.py` with `realizer/realize_support.py`: chord members ride in the BASS's voice, so the head is the bass. They are triad tones only, never the seventh and never a raised natural (Bob Dm/1002: an unresolved seventh, "a doubled leading note", a false relation). They are certified a whole tone or more below the runner, inside the compass, with no parallel perfect from the previous strike's member. Members that fail are dropped and traced.
 
 Other precedents:
-- **Struck chords as N VOICES** on `keyboard_3` (`planner/chordal_search.py`, `planner/arioso_struck.py`, `planner/sequence_plan.py`), certified by `body_can_hold` at plan time. This is the sub-voice model the operator refused for hands.
+- **Struck chords as N VOICES** on `keyboard_3` (`planner/chordal_search.py`, `planner/arioso_struck.py`, `planner/sequence_plan.py` (deleted 2026-10-09)), certified by `body_can_hold` at plan time. This is the sub-voice model the operator refused for hands.
 - **`Note.ornament`**: a planner-owned sign. Writers engrave it, the `.note` and `.mid` writers ignore it, and no checker rule reads it. It is the model for "a field the checker ignores by default".
 - **The woven C2 stamp-chord fidelity** (`checker/woven_stamp_chord_fidelity.py`): report-only, not gating. It holds "the leading tone sounds in at most one part" at a cadence's V, the only doubled-leading-tone reading in `src/checker`.
 
@@ -65,7 +67,7 @@ Other precedents:
    - 38.3% of RH co-onset groups and 12.1% of LH groups have UNEQUAL releases;
    - on 8.3% of RH onsets (2.6% LH) a note is still sounding at the hand's next onset.
 
-   A same-duration chord field cannot express a held note under a moving line, and `voice_line._chord_head` asserts against it. This caveat assumes DCML MIDI releases are notated values.
+   A same-duration chord field cannot express a held note under a moving line, and `voice_line._line_note` (then `_chord_head`) asserts against it. This caveat assumes DCML MIDI releases are notated values.
 
 3. **Dissonance is routine in Scarlatti's chords.** In scarlatti.db:
    - a chord member is dissonant against the other hand on 12.4% of downbeat joint chord onsets (8.5% where the outer pair is consonant);
@@ -76,7 +78,7 @@ Other precedents:
 
 4. **Parallels through doublings.** Across 2528 consecutive equal-size chord pairs, parallel perfects involving a chord member occur 218 times (8.6%), against 31 (1.2%) between the outer pair. Letting D013, W4 or `metric_parallels` see chord tones would multiply warnings about 7x on writing Scarlatti does routinely. Keep them on lines only. If Bob names doubling octaves, price them as a generator cost; never veto.
 
-5. **Hand reach.** keyboard_2 states no `hand_span`, so no reach check runs at all. harpsichord.yaml's span of 10 refuses the octave, which is 30.8% of LH chord spans. A new per-hand check needs an operator-ruled span (R8's 12 is the precedent), or it refuses a third of Scarlatti's left-hand chords.
+5. **Hand reach.** keyboard_2 states no `hand_span`, so no reach check runs at all. harpsichord.yaml's span of 10 (now 12) refuses the octave, which is 30.8% of LH chord spans. A new per-hand check needs an operator-ruled span (R8's 12 is the precedent), or it refuses a third of Scarlatti's left-hand chords.
 
 6. **Range.** Range is checked against the keyboard body's UNION compass (`Scoring.voice_compass`). A chord tone outside its own hand's range is caught only by a per-actuator `can_hold`, not by the `range` ERROR.
 
@@ -84,7 +86,7 @@ Other precedents:
    - Generator-side callers of the checker predicates (`surface_contract.introduced_parallels`, `surface_companion`, `arioso_accompaniment`, `pseudo_third`) must never splice chord tones into a voice list as extra Notes.
    - `_walk_ticks` assumes one monophonic onset-sorted voice and would mis-pair silently.
 
-8. **Doc drift if built.** The playability.py docstring ("the engine writes one monophonic line per voice today") and the checker `_readme.md` / `voice_line.py` head notes would all go stale.
+8. **Doc drift if built.** The playability.py docstring ("the engine writes one monophonic line per voice today"; since rewritten) and the checker `_readme.md` / `voice_line.py` head notes would all go stale.
 
 9. **New fault kinds.** A per-hand reach kind, or an intra-hand second, must be tiered in `constants_piece` (the partition assert fires at import). Playability must be generator-HARD regardless of the checker's tier, as `fault_cost.py`'s docstring rules.
 
@@ -110,8 +112,8 @@ Other precedents:
  },
  {
   "path": "src/theory/voice_line.py",
-  "symbol": "_chord_head / voice_lines",
-  "line": 23,
+  "symbol": "_line_note (then _chord_head) / voice_lines",
+  "line": 35,
   "role": "Shared line reading (L017) for the checker and artefact_detect; lowest member = head; asserts equal durations",
   "classification": "must_audit",
   "chord_impact": "The lowest-is-head convention contradicts a top-melody RH dyad. The equal-duration assert refuses Scarlatti's in-hand polyphony (38% of RH co-onset groups have unequal releases).",
@@ -200,7 +202,7 @@ Other precedents:
  },
  {
   "path": "src/checker/piece_checker_exposed_seconds.py",
-  "symbol": "_check_exposed_pair / _leap_isolated_index",
+  "symbol": "_check_exposed_pair / _voice_leap_isolated",
   "line": 89,
   "role": "`exposed_second` warning: a literal weak-beat 2nd between two lines where one is leap-isolated",
   "classification": "must_change",
@@ -375,14 +377,14 @@ Other precedents:
   "line": 33,
   "role": "Can one actuator hold these pitches: max_simultaneous, range, span",
   "classification": "must_audit",
-  "chord_impact": "The code is right for a hand chord, but the data is not: harpsichord span 10 refuses the octave. In scarlatti.db 30.8% of LH chord spans are exactly 12 and 32.8% exceed 10; p90 12 in both hands, LH p99 14.",
+  "chord_impact": "The code is right for a hand chord, but the data was not: harpsichord span 10 (now 12) refused the octave. In scarlatti.db 30.8% of LH chord spans are exactly 12 and 32.8% exceed 10; p90 12 in both hands, LH p99 14.",
   "proposed_handling": "No code change. The span the per-hand check uses must be ruled: R8's 12 (ruled_hand_span) is the precedent, while harpsichord.yaml says its general 10 'is not changed for them'. That is an operator ruling."
  },
  {
   "path": "data/instruments/harpsichord.yaml",
   "symbol": "right_hand/left_hand reach.span, max_simultaneous",
   "line": 33,
-  "role": "Hand data: span 10 (lines 33, 46), max_simultaneous 3 (lines 30, 43), RH range 53-89, LH range 29-65",
+  "role": "Hand data: span 10 (lines 33, 46; now 12), max_simultaneous 3 (lines 30, 43), RH range 53-89, LH range 29-65",
   "classification": "must_audit",
   "chord_impact": "A per-hand check on this data refuses a third of Scarlatti's LH chords (octaves). max_simultaneous 3 covers 94% of LH and 98% of RH chord sizes.",
   "proposed_handling": "Rule the span (12 or a measured value) before wiring the per-hand check. Keep max_simultaneous 3 or rule otherwise; 4-note chords are 3.3% LH and 1.4% RH."

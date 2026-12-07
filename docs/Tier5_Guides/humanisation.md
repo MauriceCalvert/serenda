@@ -165,8 +165,10 @@ target dialect, consort mix). Auditions and the lab play `X.human.mid`. `HUMANIS
 fallback when a genre omits it; `tools/humanise_midi.py --intensity`
 overrides it for standalone files.
 
-To tune by ear, compose persists a self-contained replay record beside
-each run (`<run>.humanise.json`: the mechanical notes plus the
+To tune by ear, the lab has compose persist a self-contained replay record
+beside each run (`<run>.humanise.json`, written only when `write_sidecar`
+is set -- off by default, operator 2026-07-09, `src/driver_outputs.py`;
+compose always builds it in memory to drive the render: the mechanical notes plus the
 plan-derived phrase/thematic structure, and the per-voice GM programs so
 the re-render keeps each voice's scored timbre rather than defaulting to
 the harpsichord, #0104). Set the genre's `humanisation_intensity` to tune the effect. The melodic-lead model advances only
@@ -684,7 +686,7 @@ never-shipped vocabulary — `agogic_strength`, `rubato_range`,
 the code.)
 
 ```yaml
-# data/humanisation/instruments/harpsichord.yaml  (excerpt, verbatim 2026-07-01)
+# data/humanisation/instruments/harpsichord.yaml  (values as committed 2026-12; comments abridged)
 timing:
     melodic_lead_ms: 28.0          # melody leads the bass; prominent
     agogic_downbeat_ms: 12.0       # downbeat lean
@@ -698,8 +700,8 @@ timing:
     stochastic_sigma: 0.006        # loaded; drift model not yet built (C3)
     stochastic_theta: 0.3          # loaded; drift model not yet built (C3)
 dynamics:
-    velocity_min: 38               # WIDE window: this soundfont renders
-    velocity_max: 102              #   velocity as dynamics, so notes span it
+    velocity_min: 62               # TIGHT mid-anchored window: a harpsichord's expression
+    velocity_max: 74               #   is time, not velocity (the wide 38-102 read as "elbows")
     phrase_envelope_strength: 0.75
     phrase_peak_position: 0.4
     metric_weight_range: 12
@@ -709,11 +711,11 @@ dynamics:
     voice_balance_thematic: 6
     touch_variation: 2             # loaded; touch model not yet built (C3)
 articulation:
-    default_gate: 0.88             # crisp (baroque style overrides to 0.68)
+    default_gate: 0.98             # runs bind, near-seamless (baroque style overrides to 0.68)
     legato_gate: 1.02
     staccato_gate: 0.55
-    phrase_end_gate: 0.82
-    fast_passage_gate: 0.85
+    phrase_end_gate: 0.90
+    fast_passage_gate: 0.98
 enabled_models: [timing, dynamics, articulation]
 ```
 
@@ -738,10 +740,10 @@ layer since 2026-11-16, because a note is shaped about its nominal velocity
 clamped into the window, and the former floor of 40 left the mechanical 58
 standing, so the first piano render struck the pp layer throughout and
 sounded like a harp) and the most rubato; the clavichord's
-window is the *narrowest* (50–95) but its rubato and phrase envelope are the
+window is narrow (50–95; the harpsichord's 62–74 is narrower still) but its rubato and phrase envelope are the
 strongest (intimate, very expressive). See the files under
-`data/humanisation/instruments/`. The frozen pre-port copies remain in
-`docs/Tier6_Reference/andante/data/humanisation/` for provenance.
+`data/humanisation/instruments/`. The pre-port andante copies are not kept
+in the tree; git history holds the provenance.
 
 ---
 
@@ -1002,8 +1004,9 @@ normalised differently.
 ### A.4 Articulation Defaults (maps to §4.1 Duration Modification)
 
 KTH default note duration = 85% of inter-onset interval (we use 92% — KTH's value is
-crisper, more suited to harpsichord than piano). Legato overlap = 20–30 ms. These align
-with our harpsichord profile (0.88) better than our piano profile (0.92).
+crisper, more suited to harpsichord than piano). Legato overlap = 20–30 ms. The
+piano profile's gate is 0.92; the harpsichord instrument file binds runs at 0.98, and the
+baroque style's 0.68 default gate is crisper than KTH's.
 
 ### A.5 Leap Articulation (maps to §1.4 Melodic Contour)
 
@@ -1152,6 +1155,17 @@ numbers are per target, but the switch KEYS turned out to be per PATCH -- each p
 clear its compass -- so they live in each instrument mix, and the mix names its target.)
 
 ### The render stack these notes assume
+
+> **As built (2026-12).** The stack below is the 2026-06-21 plan. The
+> shipped render is REAPER hosting the Sforzando sampler, one saved
+> fx_source `.rpp` per instrument (`reaper.yaml` `fx_sources`): VCSL SFZ
+> patches for the keyboards, harp, organ and recorders; Virtual Playing
+> Orchestra `-KS` patches for the strings and winds; the generated
+> Philharmonia patch for the cello ([`bowed_string_dynamics.md`](bowed_string_dynamics.md)).
+> Temperament is written into each patch (Werckmeister III at A4 = 415),
+> and the room is the shared convolution bus of
+> [`reverb_setup.md`](reverb_setup.md). Pianoteq, Miroire / SINE and
+> Hauptwerk are not used.
 
 Split by physics, unavoidable:
 

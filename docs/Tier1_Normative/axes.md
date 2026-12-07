@@ -102,9 +102,9 @@ excised — §3a records why, and what carries the dance accent tell instead.
 |---|---|---|---|
 | idiom | distribution | the live `VALID_IDIOMS` | Idiom |
 | archetype-bias | distribution | scalar · triadic · chromatic · compound · sequence | `VALID_ARCHETYPES` |
-| density | curve | notes-per-bar (rising = animation) | `notes_per_bar` |
+| density | curve | notes-per-bar (rising = animation) | the genre's `base_subdivision` grain, counted by `planner.tempo` (the affect's `notes_per_bar` was retired 2026-09-21, #0440) |
 | surface-rhythm | distribution | even · dotted · syncopated · mixed | `rhythmic_archetype` |
-| contour | distribution | arch · ascending · descending · mixed | `ResolvedBrief.contour` |
+| contour | distribution | arch · ascending · descending · mixed | unassigned today: the affect `contour` key left the brief 2026-09-21 (#0440); the value set is `definitions.md` § *Contours* |
 
 ## 3a · gait — EXCISED (operator ruling 2026-07-31)
 
@@ -227,8 +227,9 @@ Applied so far, these are **presets (labels / macros), not axes**:
 - **form** — **dissolved**: it is the bundle `opening-gambit +
   development-strategy + cadence-architecture + length`. Not a separate axis
   (this supersedes `form` as a chooseable class — the A002 target).
-- **treatment** — the 26 Voice-Expansion values (statement, imitation, stretto,
-  inversion, melody_accompaniment, pedal_tonic, parallel_sixths, …) are
+- **treatment** — the Voice-Expansion values (statement, stretto, inversion,
+  fragmentation, mirror_stretto; the 26 of the 2026-07 tally were pruned to these
+  on 2026-09-15) are
   **presets over the five counterpoint axes** (material-source, time-offset,
   pitch-offset, follower-transform, lead). `definitions.md`'s *Function Map*
   (passage-function → treatment) is a preset expansion; the *Expansion
@@ -256,8 +257,9 @@ function-role label carries this — a voice recedes by *behaving* as support, n
 by wearing a tag; #0113 is a refuted mechanism, `planner_authority_rejected.md`.)
 
 The **number** of voices — `voice_count` — is a genre-level structural **scalar**
-that *sizes* this per-voice vector: it is fixed in the genre YAML and validated to
-{2, 3, 4} (`brief_resolver_genre`), known **before** the planner draws (the
+that *sizes* this per-voice vector: it is fixed in the genre YAML (`voice_count`) or
+chosen from the genre's `voice_counts` by the consort's part count, and validated to
+{1, 2, 3, 4} (`brief_resolver_genre`), known **before** the planner draws (the
 exordium recipe, entry planner, and staff assignment all key on it). It is **not a
 genre axis** (§8): it is the *arity* of the counterpoint and surface dimensions,
 not a coordinate within any of the five, and none of §2's four axis type-classes

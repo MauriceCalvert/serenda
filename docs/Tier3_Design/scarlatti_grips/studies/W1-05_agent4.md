@@ -1,3 +1,5 @@
+> Historical record (G3d input study): it reads the code as it stood on 2026-10-09, before the grips landed. Its code facts are that day's; the built design is `../design.md`. Since then: a grip tone is marked by `Note.grip` (src/common/domain_note.py), and `theory.voice_line._line_note` (formerly `_chord_head`) reads a grip group's unmarked member as the line; the harpsichord hand span is 12 (operator ruling 2026-10-09, data/instruments/harpsichord.yaml); the toccata's two-part struck support (its chord members in `planner/support_plan.py` / `realizer/realize_support.py`) was deleted on 2026-10-09; and the genre `scarlatti` was renamed `essercizio` on 2026-10-11 (data/genres/essercizio.yaml). Names and paths below are corrected where a reader would follow them; the analysis is left as written.
+
 ===== summary
 VERDICT: the proposed field is byte-safe for every other genre, but as specified it is wrong in one place and it is not the smallest change.
 
@@ -5,7 +7,7 @@ VERDICT: the proposed field is byte-safe for every other genre, but as specified
 
 (2) Pitch-only `tuple[int, ...]` is NOT enough. A chord tone must carry its own DEGREE. The engraving speller (output/spelling.spell_voice:68) takes the letter as the local key's tonic letter advanced by degree-1, and the accidental by folding pitch against that letter. Rule S4.1-1 lets a chromatic note carry its TARGET's degree, so a degree cannot be derived back from the pitch. Deriving it at the writer would repeat the re-derivation that finding 0179 removed. The chord tone shares the line note's local_key: same hand, same instant, and replace(local_key=...) carries it along. It needs no accidental of its own (alter = _fold). Its natural pre-raise MIDI is needed only at emission, as input to spell_lines. So the shape is `chord: tuple[tuple[int, int], ...]` of (pitch, degree), sorted, distinct, never the line pitch, with the same duration as the line note.
 
-(3) The stated wall does not hold on the composing path. `_assert_voices_monophonic` guards only the corpus R6 reader (analysis/proof/corpus_check.movement_notes). On the composing side a voice is explicitly "monophonic EXCEPT for an equal-duration double-stop" (theory/voice_line.py, checker/piece_checker_timeline._split_by_voice). Device D, the duetto's pseudo-third (episode/pseudo_third.py), already sounds chords in ONE voice as extra co-onset, equal-duration Notes. That representation already flows end to end: checker, the part-kind and final-sonority readers, humanisation, chord roll, the engraver, .note/.mid, and the .note re-read. It is one voice, not N voices, so it meets the operator's rule. It has exactly one defect for Scarlatti: the line is taken to be the LOWEST member (voice_line._chord_head, chord_group, snap_chord_onsets), which is wrong for right-hand thirds/sixths under the melody.
+(3) The stated wall does not hold on the composing path. `_assert_voices_monophonic` guards only the corpus R6 reader (analysis/proof/corpus_check.movement_notes). On the composing side a voice is explicitly "monophonic EXCEPT for an equal-duration double-stop" (theory/voice_line.py, checker/piece_checker_timeline._split_by_voice). Device D, the duetto's pseudo-third (episode/pseudo_third.py), already sounds chords in ONE voice as extra co-onset, equal-duration Notes. That representation already flows end to end: checker, the part-kind and final-sonority readers, humanisation, chord roll, the engraver, .note/.mid, and the .note re-read. It is one voice, not N voices, so it meets the operator's rule. It has exactly one defect for Scarlatti: the line is taken to be the LOWEST member (voice_line._chord_head, now `_line_note`; chord_group, snap_chord_onsets), which is wrong for right-hand thirds/sixths under the melody.
 
 (4) The field approach therefore adds a SECOND representation of the same musical fact. Every reader of sounding pitch has to learn it, or the chord tones silently vanish from .note (Bob's input), .mid, the score and the sidecar — the "hidden from the checker and Bob" failure that got render-only doubling rejected. The must-change readers are: driver_outputs._score_render_events, driver_sidecar.build_humanise_sidecar, output/score_source.build_score_source, output/ornament_realise, range_guard.assert_in_range, the surface contracts, part_slices._top_line and piece_checker_final. The .note re-read (tools/check_piece_cli.load_note_csv) always returns the co-onset form, so the checker would see different surfaces in memory and after a re-read.
 
@@ -28,11 +30,11 @@ RawNote has two homes under one name:
 
 RawVoices is defined twice, identically: emission/emit.py:26 and surface/surface_types.py:28. RawNote becomes a Note in emission.emit.spell_and_emit (Note built at :51, no local_key; callers stamp it, the surface at surface_render:115). exordium_span_assembly:57 and entry_renderer_register:81 spell their own; surface_contract and spun_* build probe Notes.
 
-Doc drift found (read-only, not fixed): common/domain_note.py:33-35 says the .mid writer ignores the ornament. It sounds it (ornament_realise; driver_outputs docstring).
+Doc drift found (read-only, not fixed; since fixed): common/domain_note.py:33-35 said the .mid writer ignores the ornament. It sounds it (ornament_realise; driver_outputs docstring).
 
 ===== precedents
 1. DEVICE D, the duetto pseudo-third: the live same-voice chord. episode/pseudo_third.doubled_notes:68 mints extra Notes in the leader's OWN voice, co-onset and equal-duration, each with its own degree. They are spelled as their own line in a SEPARATE spell_lines call (pseudo_third.py:178), which is uncoordinated with the real voices, so a cross-voice false relation is possible. They are bound to a real attack's duration (_bind_to_real_attacks), certified at the seat (no leap, no parallels, compass) and appended AFTER the ties (render_finalise.py:190). Downstream:
-- Checker vertical checks read the LOWEST member as the line: theory/voice_line._chord_head:23 via piece_checker_timeline._split_by_voice. Upper members are "deliberately invisible to the vertical checks".
+- Checker vertical checks read the LOWEST member as the line: theory/voice_line._chord_head:23 (now `_line_note`:35) via piece_checker_timeline._split_by_voice. Upper members are "deliberately invisible to the vertical checks".
 - The part kinds read each part by its TOP (checker/part_slices._top_line:66).
 - Final sonority (piece_checker_final._final_pitches:56) and repeat runs (piece_checker_repeat_runs._onsets:95) read every pitch, chords intact.
 - Humanisation re-unites the members on the head's onset before articulation (humanisation/chords.snap_chord_onsets:16, engine.py:213).
@@ -45,7 +47,7 @@ Doc drift found (read-only, not fixed): common/domain_note.py:33-35 says the .mi
 
 3. Keyboard bodies with a hand_span (keyboard_3/4_hands): one hand holds more than one PART. That is the N-voices form the operator refused for Scarlatti. It is judged by playability_hand_reach and piece_checker_hand_reach:21. keyboard_2 (Scarlatti) states hand_span null, so its hands are never judged.
 
-4. Instrument.max_simultaneous: harpsichord hands allow 3, span 10 (data/instruments/harpsichord.yaml:30/43). The playability vertical veto is built, but its own docstring (playability/playability.py) says "nothing triggers it yet".
+4. Instrument.max_simultaneous: harpsichord hands allow 3, span 10 (data/instruments/harpsichord.yaml:30/43; now 12). The playability vertical veto is built, but its own docstring (playability/playability.py) says "nothing triggers it yet".
 
 5. Corpus side: double-stops are refused whole (corpus_check.simultaneity_refusal), and written-out trills are collapsed to signs (analysis/io/ornament_collapse). Retrieved cadences refuse co-onset voices (cadence_retrieval_voices.py:49).
 
@@ -62,7 +64,7 @@ Doc drift found (read-only, not fixed): common/domain_note.py:33-35 says the .mi
 - HOT PATH. __post_init__ runs on every Note and every replace(); validate only under `if self.chord`.
 - REPR AND HASH change value but not equality. Verified that nothing orders by hash or serialises repr.
 - TRACE COUNTS. tracer_plan_lines.render_span_line and trace_render_total count Notes, so a chorded Note counts once. Decide what the count should mean.
-- DOC DRIFT, already present: domain_note.py:33-35 says the .mid ignores ornaments.
+- DOC DRIFT, present then (since fixed): domain_note.py:33-35 said the .mid ignores ornaments.
 - RawNote/RawVoices names are duplicated (domain_line_plan vs melody_fill; emit vs surface_types). Widening RawNote touches 72 files, so the chord channel has to ride beside it.
 
 ===== consumers
@@ -186,8 +188,8 @@ Doc drift found (read-only, not fixed): common/domain_note.py:33-35 says the .mi
  },
  {
   "path": "src/theory/voice_line.py",
-  "symbol": "_chord_head / voice_lines",
-  "line": 23,
+  "symbol": "_line_note (then _chord_head) / voice_lines",
+  "line": 35,
   "role": "The one reading of a voice as its line (checker verticals, artefact detector): each co-onset group collapses to its LOWEST member; other overlaps are refused.",
   "classification": "must_audit",
   "chord_impact": "With the field: one Note, so the line note is read correctly in any register, and chord tones are invisible to vertical checks (as Device D members are today). With the co-onset form: lowest = line is WRONG for right-hand dyads below the melody.",
@@ -383,7 +385,7 @@ Doc drift found (read-only, not fixed): common/domain_note.py:33-35 says the .mi
   "proposed_handling": "None."
  },
  {
-  "path": "src/driver_weave_walk.py",
+  "path": "src/driver_weave_walk.py (deleted since)",
   "symbol": "ProcessPoolExecutor (Notes pickled between workers)",
   "line": 44,
   "role": "Pickles Notes across processes in memory.",

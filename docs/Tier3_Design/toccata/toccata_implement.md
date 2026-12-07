@@ -4,6 +4,21 @@
 work"*; `vocabulary.md` §8). The text below is kept as written; read "toccata" as "capriccio" wherever it names our
 piece, and as Bach's where it names BWV 910-916.
 
+**Names as they stand now** (the text below keeps the names of its day; a reader following a command or path uses these):
+
+| in the text | now |
+|---|---|
+| `tools/toccata_fugue.py` | `tools/capriccio_fugue.py` |
+| suites/occasions `toccata_fugue`, `toccata_imitation_fugue`, `toccata_arioso_fugue`, `toccata_work` | `capriccio_fugue`, `capriccio_imitation_fugue`, `capriccio_arioso_fugue`, `capriccio_work` (three-part since S6 item 9; the four-part work is `capriccio_work_four`) |
+| the genre `fugue4` (`fugue4.yaml`) | `fugue` (`data/genres/fugue.yaml`) |
+| `data/mined/toccata/` (t1, t2, fugue_ideas, sequence_links) | `data/mined/manualiter_toccata/` |
+| `tests/toccata_{omissions,walk_skip,body}_test.py` | `tests/capriccio_{omissions,walk_skip,body}_test.py` |
+| `tools/mine_toccata_{openings,adagios}.py` | `tools/research/mine_toccata_{openings,adagios}.py` |
+
+**Superseded mechanism:** the weave's subject SUBSTITUTION walk (the "weave substitutes", "draw offset" and
+`weave/weave_search_budget.py` of S4-S4gg) was deleted on 2026-10-11 (`plan_execute.md`): a woven piece now takes the
+first subject whose certificate covers its own plan, and the weave never substitutes after it (`src/driver_weave.py`).
+
 `../toccata.md` S6r points here. The prompt: `D:\projects\serenda-wt\_prompts\toccata_implement.md` (his *"write a
 prompt to continue the toccata work, starting by analysing how we can implement what we've discovered"*). Branch
 `s/toccata-implement`. **No engine code in this stage**: the only code is a `.note` reader for the study tools, with
@@ -217,7 +232,7 @@ tools\research\toccata_filler.py --note <a.note> --note <b.note> ... --idea S TO
 
 ### B. A restatement keeps its rhythm and moves its pitches at the leaps
 
-- **Corpus:** `toccata_fragments.md` S6.4; the counts mined in `data/mined/toccata/fugue_ideas.yaml` (`variation`).
+- **Corpus:** `toccata_fragments.md` S6.4; the counts mined in `data/mined/manualiter_toccata/fugue_ideas.yaml` (`variation`).
 - **Engine site:** `weave/weaver_station.py` `entry_candidates` (`:145-168`) and `inversion_candidates` (`:127-142`);
   the planner's treatment vocabulary (`domain_plan.py:27` `TREATMENT_VOCABULARY`); the harmony built from each
   entry's degrees (`harmonic_planner_lines._entry_lead_degrees`).
@@ -681,7 +696,7 @@ fugue). But only about HALF sound varied:
 Branch `s/toccata-omissions`. Every change is keyed to the toccata suite alone: the slice `restatement_variation:
 toccata_fugues`, which `suites.yaml` now names on BOTH movements, and the fugue's `head_from: opening`. `fugue4.yaml` and
 `toccata.yaml` are untouched; with the slice "" every planner below returns its input object, byte-identical
-(`tests/assembly_test.py`, `tests/toccata_omissions_test.py`). Each item was MEASURED first; every number the composer
+(`tests/assembly_test.py`, `tests/capriccio_omissions_test.py`). Each item was MEASURED first; every number the composer
 reads is mined into a file (R10), never typed.
 
 **The measurements** (all over `canonical.db`, read-only; commands in each tool's docstring):
@@ -690,14 +705,14 @@ reads is mined into a file (R10), never typed.
 |---|---|---|
 | 3 | `tools/research/toccata_countersubject.py` -> `fugue_ideas.yaml` `countersubject` | the countersubject against the middle entries: LOCKED (exact or a variant against half or more) in 910/2, 913/4, 915/2, 915/3; NOT KEPT in 910/3, 911/2, 913/2, 914/4, 916/3: **4 of 9** (not S6.3's 3/3/3: 910/2 keeps its C pitch-varied at b18, 22, 27, 48, 53; 911's C never returns against a middle entry, a NEW 16th companion does) |
 | 3 | (the same, the companions) | where C is not kept the companion is a free running line, its rhythm NOT kept (median 5 values changed); "fresh intervals on C's rhythm" is Bach's in 8 of 120 middle entries only, all where C is one running value |
-| 2, 5, 9 | `tools/research/toccata_links.py` -> `data/mined/toccata/sequence_links.yaml` | 116 chains, 374 links over the nine fugues' gaps and the sequence sections. Exact runs are short (1 link 96, 2 links 35, 3+ 11). A link 2 is exact 51, varied 14, an excursion 8; link 3: 22, 15, 2; link 4+: 28, 31, 10. A varied link moves 1 strike (39), 2 (31), 3+ (14); 27 of 84 at the join only. After a varied link the varied form is kept 29 times, the old model restored 4. Excursions: 1 unit 15, 2 units 5 |
+| 2, 5, 9 | `tools/research/toccata_links.py` -> `data/mined/manualiter_toccata/sequence_links.yaml` | 116 chains, 374 links over the nine fugues' gaps and the sequence sections. Exact runs are short (1 link 96, 2 links 35, 3+ 11). A link 2 is exact 51, varied 14, an excursion 8; link 3: 22, 15, 2; link 4+: 28, 31, 10. A varied link moves 1 strike (39), 2 (31), 3+ (14); 27 of 84 at the join only. After a varied link the varied form is kept 29 times, the old model restored 4. Excursions: 1 unit 15, 2 units 5 |
 | 5 | (the same, `returns`) | a whole sequence returns 4+ bars later in **5 of 9**: 911/2 (b56 at b68 and b92, the study's stock episode), 913/4, 914/4, 915/2, 915/3 |
 | 7 | `tools/research/toccata_entry_pairs.py` -> `fugue_ideas.yaml` `entry_pairs` | **26 of 120** middle entries are followed at once by an entry in the same key (911/2 10 of 22, 913/2 6 of 28, 910/2 and 914/4 none) |
 | 4 | `toccata_keys.episode_changes` -> `fugue_ideas.yaml` `key_changes` | **45 of 106** key changes come out of an episode (reproduces S3 rule 12) |
 
 **What each item builds** (one module each, its docstring the design):
 
-0. **V's next step** (`planner/entry_variation.py`, `weave/weaver_station.py`, `weave/weave_search_budget.py`): a
+0. **V's next step** (`planner/entry_variation.py`, `weave/weaver_station.py`, `weave/weave_search_budget.py`, deleted 2026-10-11 with the substitution walk): a
    middle statement decides per line whole or varied at the mined odds, then draws its varied lines FOUR times; the
    distinct variants are ranked fewest notes moved ON A BEAT first (the plan's harmony is the plain subject's), then
    fewest moved. The weave seats them in rank, each at the station's own level only (the level substitutes stay the
@@ -1591,7 +1606,7 @@ was dead, errors 0. **Hard stops:** a baseline moving; a refusal at the RUNNER (
 **Composed** (toccata movements, `harpsichord4_hands`, before and after at once): **as predicted.** The four baselines
 byte-identical to master; D/1006 chordal (15 warnings), G/1001 (41) and D minor/1002 imitation (11) compose with 0
 errors and no refusal anywhere downstream. D/1006's walking tenor at b5: A3 F#3 | E3 G3 -> F#3 over B minor -- a third
-inside D major, a third inside C#-E-G, once a slot, every other move a step. Tests: `tests/toccata_walk_skip_test.py`
+inside D major, a third inside C#-E-G, once a slot, every other move a step. Tests: `tests/capriccio_walk_skip_test.py`
 (the step walk refuses the parity, the skip a third between chord tones, a skip onto a non-chord tone refused, one skip
 a slot, a support that plans by steps takes none, the miniature dead strike refused without the skip and planned with
 it). Gm/1005 under the re-mined `half_bar_clock` is not composed here: that table is mined over the preludes slice's
@@ -1600,11 +1615,11 @@ it.
 
 ### 4h.1 The toccata tables re-mined (t1, t2, seq; DCML S6's handoff, item 2)
 
-`tools/mine_toccata_{openings,adagios,sequences}.py --db canonical.db` (the S1-S5 corpus): **t1 and seq change their
+`tools/research/mine_toccata_{openings,adagios}.py` and the since-deleted `tools/mine_toccata_sequences.py --db canonical.db` (the S1-S5 corpus): **t1 and seq change their
 stamps only. t2's Adagio-body key areas move** (S4's key areas): BWV 911/1 i8 III3 v7 i4 -> i8 III3 **v11** (the body
 ends in the dominant; `sectional_body.body_areas` appends the home area its close is in, `_HOME_BARS`); BWV 913/3
 i1 III2 i1 bVI3 i2 iv2 i7 -> iv2 i2 bVI4 i1 iv3 i6; BWV 910/1 VII 2 -> 3, i 11 -> 10; 915/2 and 916/2 unchanged.
-`tests/toccata_body_test.py` re-pins 911's tour.
+`tests/capriccio_body_test.py` re-pins 911's tour.
 
 **Prediction** (the E012 four, the toccata movements, against the tree with S4h's walk and the old tables): C/1000
 arioso (913/3) and D/1004 chordal (910/1) MOVE from their bodies, errors 0; Gm/1005 arioso (916/2) and D minor/1009
@@ -1666,7 +1681,7 @@ close, now BWV 636's, a Picardy D major).
 58-59 (*"one harpsichordist cannot play"*), Dm/1000 b29-31, 40 and the close b63-64 -- but the work's `.formation`
 line said ONE player for every bar: `tools/capriccio_fugue.py` copied the first movement's sidecar for the whole work, and
 the woven fugue is four players on the one harpsichord (S6o.3). **Fixed at the source:** the work's line is the
-movements' shared line, or each movement's own line with its bars where they differ (`_formation`;
+movements' shared line, or each movement's own line with its bars where they differ (`_formation`, now `assembly.work_join._formation`;
 `tests/capriccio_work_formation_test.py`, a malformed sidecar refused). Re-read with the true line: **C/1002 no BLOCKER**;
 **Dm/1000 one BLOCKER, b40** (a minor ninth on the fugue entry, medium confidence) -- a bar the finals do not move,
 inherited. Both closes are FLAWs. Delivered for his ear: `d:\downloads\serenda\capriccio_fugue_C_1002_finals\`,
@@ -2602,7 +2617,7 @@ displacement and variant tag included -- and only against earlier STATEMENTS: an
 
 **Fix:** the exposition step's coordinate carries its seat (`weaver_exposition`: line i in the part the subject
 entered k-i steps ago); a statement is novel only where its coordinate is unused AND its SEAT (level, order) is one no
-earlier entry sounded (`weaver_station._seated`). A preference, never a veto: the repeats stay the backstop.
+earlier entry sounded (`weaver_station._seated`, now `weave.weave_seat_novelty.seated_by`). A preference, never a veto: the repeats stay the backstop.
 
 **Prediction** (the four default works against master 413784fbd): capriccios byte-identical; each fugue moves from its
 first statement whose first choice re-seated an earlier entry; Gm b23's literal restatement gone (another part
@@ -2772,14 +2787,14 @@ capriccio's opening (`head_from: opening`), so the two cannot compose side by si
    - its LENGTH: Bach's 4/4 fugues run 50-143 bars, ours 37-42, and D2 needs longer episodes;
    - THREE voices or four: Bach sounds 3 at 23-69% of onsets and 4 at 0-16%. The sinfonia is the three-part woven
      Form, and his ear approved the walk in it. *Corrected 2026-10-09 (toccata.md S6z's session, a trial not
-     landed):* it is NOT a one-line option in `suites.yaml` alone. The work driver `tools/capriccio_fugue.py` finds
+     landed):* it is NOT a one-line option in `suites.yaml` alone. The work driver `tools/capriccio_fugue.py` then found
      the fugue by the genre `fugue4` (`_FUGUE`, for its seed and its consort), so a suite naming the sinfonia refuses
      there (*"max() iterable argument is empty"*). The option needs the driver to take a three-part woven fugue as
      well: a small change in the fugue lane. Bob's fugue FLAWs on every audition (collisions, bare octaves, players
      crowding: toccata.md S6t-S6y) are the four-part texture's, which this would test. *Built BESIDE the four-part
      work the same day (toccata.md S6aa):* `capriccio_work_three` with `--fugue-consort harpsichord3_woven`. On D/1010
      the three-part fugue carried no BLOCKER where the four-part one did; on Gm/1005 Bob's one BLOCKER (parallel thirds
-     and sixths) is Bach's own, shown. Both works are delivered (`_s6aa`); which the work keeps is still his word.
+     and sixths) is Bach's own, shown. Both works are delivered (`_s6aa`); which the work keeps: DECIDED in S6 item 9 (three-part; the driver now takes `_FUGUES = {fugue, sinfonia}`).
    - Both can be keyed to the toccata's fugue alone.
 4. **D2, the restated bar:** whether to design a bar-length unit for the walk (S2.D's requirements), accepting the
    risk of Bob's "one machine" and the Bach precedent measured first. Bob, blind on six of Bach's toccatas

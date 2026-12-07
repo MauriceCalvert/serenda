@@ -1,3 +1,5 @@
+> Historical record (G3d input study, 2026-10-09): the corpus measurements stand. The `Note.chord` field it discusses was not built: G3d marks a grip tone with `Note.grip` on co-onset Notes of one voice (src/common/domain_note.py); the built design is `../design.md`.
+
 ===== report
 ## Right-hand chords in scarlatti.db: what the data shows
 
@@ -10,7 +12,7 @@
 Scripts are in `C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\rh_chords\`. The shared reader is `rhc_common.py`. Each number below names the script that produced it.
 
 ### Method
-- **Corpus:** 69 preferred movements; the 3 with a metre change (K24, K26, K39) are skipped, as the miner does. That leaves 66: 3/8 has 22, 3/4 has 9.
+- **Corpus:** 69 preferred movements; the 3 with a metre change (K31, K33, K51; movement IDs 24, 26, 39) are skipped, as the miner does. That leaves 66: 3/8 has 22, 3/4 has 9.
 - **Upper staff:** the actuator with the higher mean pitch.
 - **Clean data:** `tNoteJunk` has 0 rows. Grace notes are dropped by `tools/corpus/dcml_note_read.py`, so the DB holds no ornaments.
 - **Chord:** an onset group of two or more distinct pitches. There are 215 same-pitch duplicate rows in the DB (8 RH groups in 3/8), and they are collapsed. Raw "two or more notes" gives 1750 instead of 1743 in 3/8.

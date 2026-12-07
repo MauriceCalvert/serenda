@@ -1,3 +1,9 @@
+# Chronological boundaries of the style
+
+**Status:** Reference — an assessment of which repertoire Serenda's model can reach,
+recorded from a design conversation. "Your pipeline" and "your system" below mean
+Serenda's barred-metre, polyphonic generation model.
+
 Backward limit is roughly **1450** — Ockeghem, Josquin's generation. Before that, the counterpoint rules change fundamentally (medieval parallel fifths are correct, not forbidden; rhythm is mensural in ways that don't map onto bar lines). Your pipeline assumes barred metre and Bach-era consonance rules. Rewriting those assumptions is a different system, not a configuration change.
 
 Forward limit is roughly **1780** — late Haydn, early Mozart. Once you hit Classical style proper, the music is driven by phrase-period structure (antecedent-consequent), homophonic texture with Alberti bass, and dramatic contrast between themes. Your system generates contrapuntal texture where every voice has melodic independence. Classical music has servants and masters — an accompaniment figure that exists only to support the melody. That's a fundamentally different generation model.

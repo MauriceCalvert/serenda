@@ -17,7 +17,9 @@ through `src/realizer/`; the budget figure family is deleted (T10); the chromati
 the VM; the remnant was renamed (`src/gait/` + the arioso surface into `src/surface/`, T12); #0294 (the
 ladder now spells altered chord tones) and #0296 (the applied-dominant Q3 false positive) were fixed en
 route. Scoped by a second ruling the same day: **the dances are deferred
-until later** (§5.2/§5.3, step 8). This document is the architecture and the build order; **the
+until later** (§5.2/§5.3, step 8). *(Corrected 2026-12-07: the invention left the VM on 2026-08-16 for
+the imitative Form, `ba246faf7`, `data/genres/invention.yaml` `form: imitative`; the genres declaring
+`realizer: vm` are `prelude` (`form: device_schedule`) and `prelude_arch` (`form: prelude_arch`). The dances still compose on `form: periodic`.)* This document is the architecture and the build order; **the
 executable task spec is `docs/Tier4_Specs/vm_implementation.md` (tasks T0–T13), which is where the
 work has actually been done** and which the next session must follow. The reconciliation §0a below
 is the bridge between this doc's step 0–10 and that spec's T-tasks, measured against the tree.

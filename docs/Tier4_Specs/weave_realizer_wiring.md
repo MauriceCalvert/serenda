@@ -1,6 +1,6 @@
 # Spec: weave realizer wiring — the woven N-voice sinfonia pipeline
 
-**Status: W0–W2 BUILT and live; W3 not recorded as landed** (corrected 2026-09-15; this read "DESIGN — spec for review, nothing built"). W0 and the dormant splice landed @e3d004f9. W1 was built as `src/weave/weaver.py`, not the proposed `weave_schedule.py`, and landed armed @44d7c264. The §4.3 cadence row is superseded by the shared close (`unified_close.md`; `src/driver.py:143-148`). Still in the tree from W3's list: the `_UNBOUNDED` full-MIDI-range placeholders (`weave_entry.py`; built from `FULL_MIDI_RANGE` since #0373, still unfed) and the 71/50 `stack_seat` centres, which no weave module reads since `place_stack` (`weave_place.py:150`, test-only caller) was deleted at the parts core's W (2026-09-30, `nvoice_parts.md` S10.6 item 143: its one calibration check re-pointed to `theory.stack_seat.seat_triple`, the certifier's own geometry, which stays with the frozen DCP library). Wires the LANDED weave realizer
+**Status: W0–W2 BUILT and live; W3 not recorded as landed** (corrected 2026-09-15; this read "DESIGN — spec for review, nothing built"). W0 and the dormant splice landed @e3d004f9. W1 was built as `src/weave/weaver.py`, not the proposed `weave_schedule.py`, and landed armed @44d7c264. The §4.3 cadence row is superseded by the shared close (`unified_close.md`; `src/driver.py:126-138`, `_render_body_stages` stamping only the final past the body). **Scope as built (2026-12):** the switch is `composition_model.woven.is_woven` (an imitative piece whose drawn pair carries a three-line complex, `pair.line_count == WEAVE_LINE_COUNT`, with `WEAVE_SCHEDULER_READY` armed), read at `src/driver.py:124`; it keys on the pair, not on a genre flag, so the woven genres are sinfonia, trio, trio_sonata and fugue (`data/genres/fugue.yaml`, "the four woven genres"). §1, §3.1, §4.4's per-genre switch and §5's "sinfonia only" are the original W-stage design and read as history. Still in the tree from W3's list: the `_UNBOUNDED` full-MIDI-range placeholders (`weave_entry.py`; built from `FULL_MIDI_RANGE` since #0373, still unfed) and the 71/50 `stack_seat` centres, which no weave module reads since `place_stack` (`weave_place.py:150`, test-only caller) was deleted at the parts core's W (2026-09-30, `nvoice_parts.md` S10.6 item 143: its one calibration check re-pointed to `theory.stack_seat.seat_triple`, the certifier's own geometry, which stays with the frozen DCP library). Wires the LANDED weave realizer
 (`src/weave/*`, master `c6c9ebaa`; reproduces the prototype Example A/B/C note-for-note and
 gates E010-clean) into the real sinfonia compose pipeline, so `compose --genre sinfonia`
 produces a **woven** surface instead of the raw block complex it plays today.
@@ -44,21 +44,22 @@ correction.) Every claim below carries a `file:line`.
 
 ## 1 · The current path this replaces (for the sinfonia only)
 
-`compose` realises the sinfonia body at `driver.py:266-288`:
+`compose` realised the sinfonia body (then at `driver.py:266-288`; as built, the block branch of
+`driver._render_body_stages`, `src/driver.py:139-145`):
 
-- `model.render_body(brief, plan, pair, scoring, bar_length, tracer)` (`driver.py:266`) — the
-  imitative model stamps exposition + development entries (the block texture).
-- `_render_cadences` (`driver.py:271`), then `_render_episodes` (`driver.py:285`) — the shared
-  cadences and the adaptive episodes.
+- `model.render_body(...)` (now `stamp_notes(plan, brief, pair, scoring, model, bar_length, tracer)`)
+  -- the imitative model stamps exposition + development entries (the block texture).
+- `_render_cadences`, then `_render_episodes` -- the shared cadences and the adaptive episodes.
 
-For the sinfonia these three are replaced by the weave realizer (§4.4). **Invention (2-voice)
-and every non-woven genre keep this path byte-for-byte** — the switch is per-genre (§4.4).
+For a woven piece these are replaced by the weave realizer (§4.4). **Invention (2-voice)
+and every non-woven piece keep this path byte-for-byte**; as built the switch is `is_woven` on the
+pair (see the status line), not a per-genre flag.
 
 ---
 
 ## 2 · The weave engine (the consumer, already built)
 
-- `WeaveComplex` (`src/weave/weave_complex.py:27-55`) bundles the certified lines with a register
+- `WeaveComplex` (`src/weave/weave_complex.py:34`) bundles the certified lines with a register
   plan: `compass: dict[int,(int,int)]` (hard MIDI band the gate reads), `bands` (soft seating
   window), `centres: dict[int,int]` (per-voice seating median), and since the parts core's W
   (2026-09-30, `nvoice_parts.md` S10.6 item 141) a REQUIRED `parts: WeaveParts` (`weave_parts.py`:
@@ -66,12 +67,12 @@ and every non-woven genre keep this path byte-for-byte** — the switch is per-g
   position is that index, placed by `parts.order` (part order until T1), so position 0 is the top on
   every shipped formation (was: "Register position 0 = top").
 - `from_pair(*, pair: GeneratedSubjectPair, compass, bands, centres, parts) -> WeaveComplex`
-  (`weave_complex.py:162-171`) — the production adapter. Uses `triple_lines(pair)`. **Has no
-  caller yet** — this spec is its first caller. (Corrected 2026-09-15: called since W0 by `weave_register.py:60`.
+  (`weave_complex.py:223`) — the production adapter. Uses `triple_lines(pair)`. **Has no
+  caller yet** — this spec is its first caller. (Corrected 2026-09-15: called since W0 by `weave_register.py`, now at `:85`.
   `parts` added at the parts core's W, 2026-09-30: `complex_from_scoring` passes `weave_parts(scoring)`.)
 - Building blocks the itinerary calls (all consume `cx.bands[voice]`/`cx.centres[voice]`):
   `entry_notes(cx, order, level, onset, prov, breaths)`, `episode_notes(cx, model, weave_voices,
-  dwell_voice, onset, copies, prov)`, `stretto_notes(...)` (`weave_plan.py:58-88`; `cadence_notes` was deleted when the unified close landed,
+  dwell_voice, onset, copies, prov)`, `stretto_notes(...)` (`weave_entry.py:37`, `weave_march.py:117`, `weave_stretto.py:58`; `cadence_notes` was deleted when the unified close landed,
   `3fc25b3f8`: the close is appended by the shared close engine, `unified_close.md`), plus `_voice_line` (`weave_plan.py:26-35`).
 - `seat_octave_for(line, key, level, band, centre)` (`weave_place.py:79-93`) — the register
   CONSUMPTION seam: a pure octave-snap into `band` nearest `centre`. (Corrected at the parts core's W,
@@ -87,7 +88,7 @@ and every non-woven genre keep this path byte-for-byte** — the switch is per-g
   which is W8's to price inside the weave, not this gate's to refuse.
 - `compose_example_a(cx)` (`weave_plan.py:58-88`) — a **hand-written Example-A itinerary**
   (fixed bars/levels). §4.3 replaces it with a plan-driven itinerary.
-- Voice-count-general: `example_b` is 4-voice (`weave_complex.py:120-133`) — the texture machinery
+- Voice-count-general: `example_b` is 4-voice (`weave_complex.py:179`) — the texture machinery
   is on abstract voice indices, so this wiring is voice-count-general except where it asserts three
   parts (below; §6 4-voice note). (Since the parts
   core's W, 2026-09-30: part indices placed by `WeaveComplex.parts`; the stretto's one dwell and the
@@ -129,6 +130,9 @@ def window(*, scoring: Scoring, voice: int, bar: int) -> tuple[Band, Band, int]:
     register is a fixed instrument compass); a RegisterFrame later varies it by bar."""
 ```
 
+(As built, `src/weave/weave_register.py:25`: `window(*, scoring, voice, bar, homes: PartHomes | None)`
+-- the drawn part homes, his R16, also feed the centre.)
+
 - `compass[voice]` = the voice's instrument sounding range (`scoring.assignments[voice]`
   `.sounding_low/.sounding_high`).
 - `band[voice]` = the instrument planning band (`planning_low()/planning_high()`), the soft seat.
@@ -142,7 +146,7 @@ def window(*, scoring: Scoring, voice: int, bar: int) -> tuple[Band, Band, int]:
 ### 4.2 `from_pair` wiring
 
 Build the `WeaveComplex` from the sinfonia's `GeneratedSubjectPair` (already carries cs2, design
-S8) plus the §4.1 dicts. `from_pair` exists (`weave_complex.py:162`) — this seam is a call, not
+S8) plus the §4.1 dicts. `from_pair` exists (`weave_complex.py:223`) — this seam is a call, not
 new weave code.
 
 ### 4.3 The schedule adapter — `formal_plan -> weave itinerary`  ← the hard seam
@@ -172,16 +176,20 @@ building-block calls:
 
 - **Per-genre switch** at `driver.py:266`: when the genre is weave-realised (a genre flag, e.g.
   `realizer: weave`, or `form == imitative and voice_count >= 3`), route to the weave realizer
-  instead of `model.render_body` + `_render_cadences` + `_render_episodes`.
+  instead of `model.render_body` + `_render_cadences` + `_render_episodes`. (As built: the switch is
+  `composition_model.woven.is_woven(brief, pair)` at `src/driver.py:124` -- imitative and a
+  three-line pair -- and the woven branch runs only the shared cadence stage, for the final.)
 - **Gate → refuse.** After `weave_schedule` composes the surface, run `gate_faults`; on any hard
   fault, **raise** (reject the piece, L030 — like the seed-42 developability rejection), never
   clamp. This IS #0345's leap-avoidance for the weave path.
 - **Output adapter.** Map the weave's `Placed` to the driver's `Note` (`weave_note.to_notes`
   already yields the note surface) into `all_notes`, so cadence finalisation, engraving,
   humanisation and render consume it unchanged. (Since the parts core's WS, 2026-09-30,
-  `nvoice_parts.md` S10.6 items 150-151: `weave_realise.realise_notes` returns `(notes, strettos)`,
-  or `None` on the honest refuse; `driver_weave._weave_body_substituting` extends `all_notes` with
-  the notes, traces one `L2w Stretto` line per deployed stretto and returns `(pair, strettos)`, and
+  `nvoice_parts.md` S10.6 items 150-151, as built now: `weave_realise.realise_notes` returns
+  `(notes, strettos, record)`, the `WovenRecord` beside the notes and the deployed strettos, and
+  refuses by raising; `driver_weave.weave_body` hands them to `driver_weave._traced`, which extends
+  `all_notes` with the notes, traces one `L2w Stretto` line per deployed stretto (and each
+  `L2w Variation` line) and returns `(strettos, record)`, and
   `driver._render_body_stages` writes them onto the plan with `driver_weave.sounded_strettos`, the
   planned stretto entry at each bar gaining `EntrySpec.sounding_parts = (lead, follower)`, which
   only the mix reads. The notes are unchanged.)
@@ -231,7 +239,7 @@ trio). Keep every seam here voice-count-general so 4-voice rides on top, not a r
   `band`/`centre`", which W's own §2 correction refutes.)
 - **Determinism.** No RNG through the engraved surface (the humanisation pass is the one
   sanctioned exception, ruling 2026-06-22).
-- **Byte-identity.** Invention and every non-woven genre keep the current realizer; the switch
-  is per-genre.
+- **Byte-identity.** Invention and every non-woven piece keep the current realizer; the switch
+  is `is_woven` (imitative Form, three-line pair).
 - **Doc drift is a defect.** Any behaviour change updates every doc stating the old behaviour in
   the same commit.

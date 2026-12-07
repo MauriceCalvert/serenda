@@ -18,7 +18,7 @@
 <p>Bach frequently roots the closing bars of a prelude or fugue over a tonic pedal, letting the last cadential harmonies unfold above a fixed low tonic so the ending feels planted and inevitable; the companion device is the <a href="dominant_pedal.html">dominant pedal</a> that signals a return.</p>
 
 <h2>Technical note</h2>
-<p>In this engine a tonic pedal is consumed in the seam layer: the bass holds the tonic and inner-voice generation is interdicted for the span, so no line is spun where the pedal governs. Compare the fixed re-struck <a href="drone.html">drone</a> companion.</p>
+<p>In this engine the WTC-style prelude arch closes on a two-bar tonic pedal (<code>TONIC_PEDAL_BARS</code> in <code>src/common/constants_phase_bank_arch.py</code>): the held bass receives the dominant pedal's V and the upper voice arpeggiates I and its plagal neighbour IV(6/4) over it, so the pedal stays a chord tone throughout. Compare the fixed re-struck <a href="drone.html">drone</a> companion.</p>
 
 <h2>Related</h2>
 <p><a href="pedal_point.html">pedal point</a>, <a href="dominant_pedal.html">dominant pedal</a>, <a href="tonic.html">tonic</a>, <a href="drone.html">drone</a>, <a href="organ_point.html">organ point</a>, <a href="ostinato.html">ostinato</a>, <a href="ground_bass.html">ground bass</a></p>

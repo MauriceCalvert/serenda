@@ -1,7 +1,7 @@
 # Subject generation, gesture-first — a design (2026-09-03)
 
 > **STATUS: APPROVED 2026-09-03; head-first landed (`6dbb3971`), then SUPERSEDED IN PART by the
-> CONSTRUCT approach of `D:\Downloads\sg_engaging_subjects_solution.md` (the rut synthesis).** A §7
+> CONSTRUCT approach of `docs/Tier3_Design/sg_engaging_subjects_solution.md` (the rut synthesis).** A §7
 > "measure first" probe (2026-09-03) validated construct-first — the head-cell restatement metric
 > moves 0.00 (library) → 1.00 (constructed) vs Bach 0.27, and freely-constructed subjects admit an
 > invertible countersubject at a healthy rate — so **fork 2 is REVERSED: the tail is CONSTRUCTED by
@@ -9,6 +9,10 @@
 > **Session 1 (the product-A subject composer) is BUILT** — see "Session 1 — the composer (LANDED)"
 > at the end. A build authority beside `counterpoint_solver_legal_set.md` (the DCP legal set) and
 > `sg_engaging_subjects_solution.md` (the construct design it now follows).
+> *(Corrected 2026-12-07: the library's subjects are composed by `counterpoint.subject_library_compose`
+> (`subject_quality_first.md` P6); this document's composer, `counterpoint.gesture_compose`, serves only the
+> closed canons' on-demand subject (`DcpSubjectSource.generate_subject`). The current offline sweep is
+> `subject_search_meterless.md`.)*
 
 ## 1. The verdict this answers
 
@@ -190,7 +194,7 @@ This decides fork 3 and whether the architecture is feasible, on the machinery t
   `gesture_stream` composer — a direction-driven note generator (P3) + turn-taking conversation (P4)
   that WALKED the mined grammar to make notes (`9ef06c1c`). The operator EAR-REJECTED it — *"modern
   player improvising Bach"* — and had it removed entirely, keeping only the ruler + the mining
-  (`bb671a51`; findings #118/#157 → wontfix). `src/gesture_stream/` is now empty; the grammar has no
+  (`bb671a51`; findings #118/#157 → wontfix). `src/gesture_stream/` was emptied, and has since been removed; the grammar has no
   live consumer. **The lesson: sampling a gesture distribution produces locally-plausible moves with
   no motivic through-line — improvisation, not composition.** This is the SAME failure as G2's
   frequency heads and the DCP's move-scoring objective: all three *sample* a distribution; character

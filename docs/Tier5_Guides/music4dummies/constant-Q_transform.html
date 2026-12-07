@@ -9,19 +9,19 @@
 <h1>Constant-Q Transform</h1>
 
 <h2>Definition</h2>
-<p>A time-frequency analysis technique similar to <a href="STFT.html">Short-Time Fourier Transform</a> but with logarithmically-spaced frequency bins matching musical <a href="pitch.html">pitch</a> perception. Each <a href="octave.html">octave</a> contains the same number of bins, making it ideally suited for musical signal processing.</p>
+<p>A time-frequency analysis technique similar to Short-Time Fourier Transform but with logarithmically-spaced frequency bins matching musical pitch perception. Each <a href="octave.html">octave</a> contains the same number of bins, making it ideally suited for musical signal processing.</p>
 
 <h2>Why it matters</h2>
-<p>The constant-Q transform aligns frequency analysis with musical structure: <a href="pitch.html">pitches</a> are logarithmically spaced, not linear. This enables better <a href="pitch_detection.html">pitch detection</a>, <a href="chord_recognition.html">chord recognition</a>, and harmonic analysis than standard Fourier methods. It's fundamental to modern <a href="music_information_retrieval.html">music information retrieval</a> for tasks requiring pitch-based representations.</p>
+<p>The constant-Q transform aligns frequency analysis with musical structure: pitches are logarithmically spaced, not linear. This enables better pitch detection, <a href="chord_recognition.html">chord recognition</a>, and harmonic analysis than standard Fourier methods. It's fundamental to modern <a href="music_information_retrieval.html">music information retrieval</a> for tasks requiring pitch-based representations.</p>
 
 <h2>Example</h2>
-<p>Analyzing Bach's C <a href="major.html">major</a> Prelude with constant-Q reveals clear energy at C, E, G frequencies across <a href="octave.html">octaves</a>, with bins spaced to capture each <a href="semitone.html">semitone</a> distinctly. The transform produces <a href="piano_roll.html">piano roll</a>-like visualizations where horizontal represents time, vertical represents <a href="pitch.html">pitch</a> (logarithmic), brightness represents energy. Used in automatic transcription, <a href="chord_recognition.html">chord detection</a>, key estimation.</p>
+<p>Analyzing Bach's C major Prelude with constant-Q reveals clear energy at C, E, G frequencies across <a href="octave.html">octaves</a>, with bins spaced to capture each semitone distinctly. The transform produces piano roll-like visualizations where horizontal represents time, vertical represents pitch (logarithmic), brightness represents energy. Used in automatic transcription, <a href="chord_recognition.html">chord detection</a>, key estimation.</p>
 
 <h2>Technical note</h2>
-<p>Q factor (quality factor) = center frequency / bandwidth. Higher Q gives better frequency resolution, lower time resolution. Typical: 12 bins per <a href="octave.html">octave</a> (one per <a href="semitone.html">semitone</a>) or 24/36 for finer resolution. Computational cost higher than FFT but libraries optimize via FFT decomposition. Output: spectrogram with logarithmic frequency axis.</p>
+<p>Q factor (quality factor) = center frequency / bandwidth. Higher Q gives better frequency resolution, lower time resolution. Typical: 12 bins per <a href="octave.html">octave</a> (one per semitone) or 24/36 for finer resolution. Computational cost higher than FFT but libraries optimize via FFT decomposition. Output: spectrogram with logarithmic frequency axis.</p>
 
 <h2>Related</h2>
-<p><a href="STFT.html">STFT</a>, <a href="FFT.html">FFT</a>, <a href="spectrogram.html">spectrogram</a>, <a href="chroma_features.html">chroma features</a>, <a href="pitch_detection.html">pitch detection</a>, <a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+<p>STFT, <a href="FFT.html">FFT</a>, spectrogram, <a href="chroma_features.html">chroma features</a>, pitch detection, <a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
 
 </body>
 </html>

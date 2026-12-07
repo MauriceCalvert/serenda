@@ -6,15 +6,33 @@ This is the Capriccio campaign and its measured design record. Its early section
 work"*; `vocabulary.md` §8). The text below is kept as written; read "toccata" as "capriccio" wherever it names our
 piece, and as Bach's where it names BWV 910-916.
 
+**Names and paths a reader follows today (checked 2026-12-07).** The sections below keep the names of their day:
+- our genre file `data/genres/toccata.yaml` and occasion `toccata` -> `data/genres/capriccio.yaml`, occasion
+  `capriccio`; `toccata.yaml` and the `toccata` occasion now belong to the organ toccata (`manual_pedal` Form);
+- `data/mined/toccata/` -> `data/mined/manualiter_toccata/` (`t1.yaml`, `t2.yaml`, `fugue_ideas.yaml`);
+- the free-line witness loader `planner/sweep_measures.py` -> `planner/opening_witnesses.py`;
+- the suite `toccata_fugue` and `tools/toccata_fugue.py` -> `capriccio_fugue` and `tools/capriccio_fugue.py`;
+- the genre `fugue4` -> `fugue` (renamed 2026-11-23);
+- the suite `capriccio_work_three` -> `capriccio_work` (its three-part fugue became the default 2026-10-10); the
+  four-part work is `capriccio_work_four` (`data/taxonomy/suites.yaml`);
+- the consorts `harpsichord4_hands`, `harpsichord4_woven` and `harpsichord3_woven` -> one `harpsichord` consort with
+  layouts (`data/consorts/harpsichord.yaml`, consolidated 2026-11-22): the capriccio plays `four_hands`; the woven
+  fugue consorts were retired, and `tools/capriccio_fugue.py` takes `--fugue-consort` and `--fugue-layout`;
+- the S6q sequence body's code (`tools/mine_toccata_sequences.py`, `seq.yaml`, S6q.2's `planner/sequence_*.py` modules,
+  `tests/toccata_sequence_test.py`) was deleted 2026-10-09 (below).
+The study tools under `tools/research/` and `tools/analysis/` keep the names used here.
+
 **Standalone Capriccio, 2026-11-23.** If the brief leaves the idiom open, the seed draws the body's process from
 the Capriccio occasion's palette: chordal, arioso, or a fast section followed by arioso. Each keeps the free sweep
 and its Adagio entrance. A brief, suite movement, or `--idiom` can pin the process.
 
 Status: T1 BUILT on the `sectional` Form (S6d-S6g). The four-part opening and close are on master; the opening's
-step walk still refuses some seeds (S6f.3-S6f.5).
+step walk still refuses some seeds (S6f.3-S6f.5; as of 2026-10-07. The 2026-10-10 stress screens, S6hh-S6ss,
+composed all 27 of their seeds).
 
 T2 BUILT 2026-10-07 (S6h-S6n): the body after the opening, a chain of short ideas realised by the chordal search.
-T3a BUILT 2026-10-08 (S6o): the `toccata_fugue` assembly, the toccata then a `fugue4`, one work.
+T3a BUILT 2026-10-08 (S6o): the `toccata_fugue` assembly, the toccata then a `fugue4`, one work (today the
+`capriccio_fugue` suite, composed by `tools/capriccio_fugue.py`, its fugue the `fugue` genre).
 
 **2026-10-08: his ear REFUSED the T2 body** (*"the intro is ok-ish but the rest isn't anything like bach's
 bwv910,11,12"*). The study over every keyboard toccata (S6p) finds the cause: Bach's sections are one idea carried by
@@ -3494,7 +3512,7 @@ drawn from the toccata, one score's engraving.
      Adagio's 62 and the fugue's 93 are Bach's practice: an Adagio and an Allegro, two sections. S6m's recorded
      ruling is on tempo INSIDE the body; this is between sections.
    - Refused unless both use the same ticks per beat and track count, and the first ends on a bar line.
-2. **`tools/toccata_fugue.py`** (the CLI), one key and seed:
+2. **`tools/toccata_fugue.py`** (the CLI, now `tools/capriccio_fugue.py`), one key and seed:
    - compose the toccata (genre `toccata`);
    - compose a `fugue4` in the same key for the same one-player formation (consort `harpsichord4_hands`, tracks in
      the same order), at the suite's salted seed or `--fugue-seed` outright (a refused seed fails the run, M4);
@@ -3757,6 +3775,10 @@ mosaic, because the plan holds no idea to carry.
 - **906/2 breaks off at b48:** the fugue is unfinished, as published.
 
 ## 6q. The slow section as ONE idea carried by SEQUENCE (design, 2026-10-08; his *"1. yes"* to S6p.4)
+
+*Superseded 2026-10-09: the sequence body was retired on his ear and its code deleted (`toccata/toccata_implement.md`
+S4i); the capriccio's idioms are `chordal`, `imitation`, `arioso` and `fast_arioso` (`data/taxonomy/legality.yaml`).
+This section is the record.*
 
 **His word** (2026-10-08, on S6p.4's three asks): *"1. yes"* to the redesign, *"2. yes"* to the commit, *"3. give me
 the cli"* for the corpus rebuild. The rebuild ran GREEN at 11:45 (certify, 0 violations): 915's preferred first
@@ -5221,6 +5243,10 @@ Dm `--idiom fast_arioso`):
   (per-voice medians: soprano 70-74, alto 62-67, bass 50-54). The consort is `harpsichord3_woven`.
 - **The suite:** `capriccio_work_three`, `capriccio_work`'s chains with the sinfonia as the fugue. `capriccio_work` is
   unchanged: Gm/1005 recomposed through the new driver is byte-identical to its S6y delivery.
+
+*(Corrected 2026-12-07: this three-part work has been `capriccio_work` itself since 2026-10-10, the four-part one
+`capriccio_work_four`; the consort `harpsichord3_woven` was retired 2026-11-22. The command today is
+`tools/capriccio_fugue.py --occasion capriccio_work`.)*
 
 **Composed** (`--occasion capriccio_work_three --fugue-consort harpsichord3_woven`):
 - D/1010: 82 bars, the fugue from b42 (41 bars);

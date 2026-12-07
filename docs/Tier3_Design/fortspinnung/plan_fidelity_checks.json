@@ -1,4 +1,5 @@
 {
+ "status": "The check rows of plan_fidelity_spec.md S6, written 2026-10-05 before the build. Built: every row with buildable_now true except F1 (src/checker/woven_*_fidelity.py, cadence_spec_fidelity.py, subject_statement_scan.py, src/weave/weave_fidelity_{spelling,register}.py, src/planner/woven_plan_contract.py, src/driver_woven_attest.py). Never built: F1-F23, C4, L1, L3 and Tier D -- the FRAGEN pass (S8.5) they run in was abandoned (design_fortspinnung.md S8.7, S8.10). Deviation statuses are DEVIATION_STATUS's (src/common/domain_deviation.py). dropped_today is the 2026-10-05 list; its cures are recorded in plan_fidelity_spec.md S17-S38.",
  "checks": [
   {
    "name": "E0 sounding_pitch_matches_label",
@@ -155,7 +156,7 @@
   },
   {
    "name": "C1 interior_stamp_survives",
-   "planned_fact": "FormalPlan.cadences with bar <= body_bars, rendered by cadence_notes (driver_weave.interior_stamps)",
+   "planned_fact": "FormalPlan.cadences with bar <= body_bars, rendered by cadence_notes (driver_weave_attempt.interior_stamps)",
    "rule": "SURVIVAL: every (onset, duration, pitch + recorded seat) of the recomputed cadence_notes sounds in its part on the final notes, at the seat StampRealisation records; parts uncrossed",
    "runs_where": "pure fn checker.woven_cadence_fidelity (stamp notes passed in); assert at both boundaries",
    "fixture_must_reject": "a stamp note shortened by a breath; one stamp bass lifted alone; a part shifted by an octave other than the recorded seat; a seat putting the soprano under the bass",
@@ -193,7 +194,7 @@
    "name": "C4 body_close_seam",
    "planned_fact": "the last episode joins the final cadence",
    "rule": "each part's last body note to its first final-cadence note is a lawful join <= a major sixth; no perfects across the seam",
-   "runs_where": "weave_fragen_fidelity_roles (C landing aimed at the final's first notes); attest_woven",
+   "runs_where": "weave_fragen_fidelity_roles (C landing aimed at the final's first notes); attest_woven -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a dominant_prep episode ending in a ninth leap into the close",
    "fixture_must_admit": "a step join into the close",
    "buildable_now": false
@@ -328,7 +329,7 @@
    "name": "P4 drawn_home_median",
    "planned_fact": "PartHomes (part_home_draw, traced L2w Home)",
    "rule": "each part's body median lies in its drawn window +- tolerance; PartHomes stored on the plan",
-   "runs_where": "pure fn; REPORT until R16",
+   "runs_where": "pure fn weave_home_median.body_outliers, read by weave_fidelity_register (P4) and asserted in weave_realise.realise_notes: HOME_MEDIAN_OUTSIDE unlawful since his R16 (spec S27)",
    "fixture_must_reject": "manual II median 71-72 against a drawn 59-69 (reported)",
    "fixture_must_admit": "a median inside the window",
    "buildable_now": true
@@ -409,7 +410,7 @@
    "name": "L1 rotation_owner_heard",
    "planned_fact": "FormalPlan.rotation_owners / owner_schedule",
    "rule": "per owner turn over body bars the owner carries the largest share of subject/CS/lead material by structured owner and FRAGEN roles (pending R10, R18)",
-   "runs_where": "pure fn with S8.5 records",
+   "runs_where": "pure fn with S8.5 records -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "organ_trio C1 bars 9-12: the pedal owner playing only the walk",
    "fixture_must_admit": "a turn led by its owner's entry",
    "buildable_now": false
@@ -427,7 +428,7 @@
    "name": "L3 readers_name_sounding_leader",
    "planned_fact": "EpisodeSpec.lead_voice/follower_voice (unread by FRAGEN, S8.5.3)",
    "rule": "the trace names the plan's unread pair (UNREAD_EPISODE_PAIR, pending R18) beside FRAGEN's roles; mix and annotation read FRAGEN's record",
-   "runs_where": "test only with the S8.5 record",
+   "runs_where": "test only with the S8.5 record -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "an engraved 'episode, v0' label over an episode whose FRAGEN leader is v1",
    "fixture_must_admit": "labels from the record",
    "buildable_now": false
@@ -490,10 +491,10 @@
    "name": "F1 episode_record_never_empty",
    "planned_fact": "EpisodeSpec.start_bar/bars/start_offset: every planned episode is spun",
    "rule": "len(record.episodes) == len(plan.episodes) and each window sounds; an empty geometry is EPISODE_EMPTY (unlawful, asserted)",
-   "runs_where": "assert in weave_fragen_pass; count now, full record in S8.5",
+   "runs_where": "assert in weave_fragen_pass; count now, full record in S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a one-bar episode with start_offset 1/2 (no geometry, no notes, no line)",
    "fixture_must_admit": "every episode with notes and a record",
-   "buildable_now": true
+   "buildable_now": false
   },
   {
    "name": "F5a sequence_offset_table",
@@ -508,7 +509,7 @@
    "name": "F2 window_holds_only_its_episode",
    "planned_fact": "S8.1: every gap is FRAGEN's and nothing else's",
    "rule": "every note with onset in episode i's window has structured owner EpisodeOwner(i); neighbours unchanged except recorded cuts",
-   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a march note, an extra subject entry or an episode-j note inside episode i",
    "fixture_must_admit": "a held subject note from before the window (EpisodeRealisation.held)",
    "buildable_now": false
@@ -517,7 +518,7 @@
    "name": "F3 opens_at_start_offset",
    "planned_fact": "EpisodeSpec.start_offset (#0500)",
    "rule": "no FRAGEN onset < (start_bar-1)*bar + start_offset, else HALF_BAR_FLOOR (pending R13)",
-   "runs_where": "weave_fragen_fidelity; S8.5",
+   "runs_where": "weave_fragen_fidelity; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a walk seat struck on the floored half-bar line while the follower still owes its subject",
    "fixture_must_admit": "an episode opening at its offset",
    "buildable_now": false
@@ -526,7 +527,7 @@
    "name": "F4 frame_one_key_spelling",
    "planned_fact": "S8.5.3 frame, H8 spelling",
    "rule": "every FRAGEN note's label key == record.key == from_key and E0 holds; pcs natural or the slot's raise; no natural on a line in a raising slot; no melodic augmented second",
-   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a natural 7 struck on a line under a raising V; F to G# in one part",
    "fixture_must_admit": "a spelled episode",
    "buildable_now": false
@@ -535,7 +536,7 @@
    "name": "F5 laps_at_sequence_offset",
    "planned_fact": "EpisodeSpec.sequence_step",
    "rule": "lapped notes (pitch-read diatonic positions) = model + sequence_offset(step, u) - sequence_offset(step, u0), sequence_offset pinned by F5a",
-   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a +3 episode lapped +3,+3 where the plan goes 0,+3,-1 (the _step fold); a lap lifted by demud unrecorded",
    "fixture_must_admit": "laps at the plan's offsets",
    "buildable_now": false
@@ -544,7 +545,7 @@
    "name": "F6 figure_plan_map",
    "planned_fact": "S8.5.8 figures (P, A over <= 2, B.., C last bar; step 0 unlapped)",
    "rule": "recomputed figure map from the plan == record.figures == each note's figure owner",
-   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a 6-bar episode with B over three units",
    "fixture_must_admit": "A then C on a 2-bar episode",
    "buildable_now": false
@@ -553,7 +554,7 @@
    "name": "F7 roles_and_unread_pair",
    "planned_fact": "S8.5.8 roles; S8.5.3 item 2",
    "rule": "leaders recomputed independently (alternation, B swap, C by the DEPLOYED next entry, scrap law); the foundation never leads; the trace names the plan's unread pair (R18)",
-   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "C led by the next entry's part; a foundation note tagged leader",
    "fixture_must_admit": "alternating A leaders",
    "buildable_now": false
@@ -562,7 +563,7 @@
    "name": "F8 idiom_rests_silent",
    "planned_fact": "idiom rest (bar/beat/episode) for the next entry's part",
    "rule": "the resting part is silent for the idiom's length and its next note is the DEPLOYED entry's subject, never across a cadence",
-   "runs_where": "weave_fragen_fidelity_roles; S8.5 (next_lead from the deployed entry moves here)",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5 (next_lead from the deployed entry moves here) -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a sinfonia part resting a whole bar (rest: beat); a part resting for an entry beyond a cadence; a rest keyed to the planned lead when the stretto's record leads elsewhere",
    "fixture_must_admit": "organ_trio manual resting through C",
    "buildable_now": false
@@ -571,7 +572,7 @@
    "name": "F9 seats_root_or_third",
    "planned_fact": "grid slot roots, W1/W2, Q5",
    "rule": "the foundation attacks every half-bar line on the slot's root or third (third on diminished), never the fifth; W2 moves; seat_reach spanned",
-   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a 6/4 seat; a root on vii; a repeated seat pitch; a missing seat",
    "fixture_must_admit": "the S8.5.11 worked example's seats",
    "buildable_now": false
@@ -580,7 +581,7 @@
    "name": "F10 root_pin_strong_tonic",
    "planned_fact": "EpisodeSpec.root_pin (ruling 2026-09-28)",
    "rule": "on a strong-beat home-tonic slot the foundation seats the root, else ROOT_PIN_SUPERSEDED (pending R14)",
-   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a strong-beat I seated on its third with no record",
    "fixture_must_admit": "a root seat on the downbeat tonic",
    "buildable_now": false
@@ -589,7 +590,7 @@
    "name": "F11 walk_rhythm_connectors",
    "planned_fact": "W3/W5: four quavers per half bar",
    "rule": "each foundation half bar has exactly four 1/8 attacks equal to the record's connectors; lawful shapes; W5 breath only before its own entry",
-   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a half bar with three attacks; a quaver removed by an unrecorded breath",
    "fixture_must_admit": "a walk with the W5 crotchet breath",
    "buildable_now": false
@@ -598,7 +599,7 @@
    "name": "F12 noodle_law_on_sound",
    "planned_fact": "W4 N1-N5",
    "rule": "the engine's noodle predicate holds on the FINAL foundation line across seams",
-   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "two step-step turns in a bar; a demud lift turning a step into a seventh",
    "fixture_must_admit": "a lawful walk",
    "buildable_now": false
@@ -607,7 +608,7 @@
    "name": "F13 spacing",
    "planned_fact": "S8.5.4 spacing, H7",
    "rule": "the walk is below every upper part; upper line notes >= seat + 5 semitones; a 7+ leap lands > 3 below the lowest upper note",
-   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a fugue4 connector octave leap over the tenor",
    "fixture_must_admit": "a spaced walk",
    "buildable_now": false
@@ -616,7 +617,7 @@
    "name": "F14 line_law_and_band",
    "planned_fact": "EpisodeSpec.register widened by stated slack; H1-H8",
    "rule": "leader notes == record model; line notes on declared chord tones; every note inside the band derived from EpisodeSpec.register within the compass; H6 doubling limit",
-   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a manual note 5 semitones above register[0].hi; a seat pc doubled on consecutive lines",
    "fixture_must_admit": "vii's third doubled in the bass (H6 exemption)",
    "buildable_now": false
@@ -625,7 +626,7 @@
    "name": "F15 answer_and_interlock",
    "planned_fact": "idiom imitations; own-chain interlock 3/5; A10",
    "rule": "follower copies at the recorded interval and a delay the idiom lists; own chain coincides on <= 3/5 of attacks; every quaver point attacked",
-   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "'two beats later' over a one-beat answer; a 16th unison leader/answer",
    "fixture_must_admit": "a half-bar answer at the recorded fourth",
    "buildable_now": false
@@ -634,7 +635,7 @@
    "name": "F16 landing_C",
    "planned_fact": "S8.5.8 C landing",
    "rule": "each part's last note to its aim (the deployed next entry or the cadence's first note) is a lawful join <= a major sixth; raised pcs resolve; no perfects across the seam",
-   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a tenth leap into the entry; a leading tone falling into the aim",
    "fixture_must_admit": "a step into the entry",
    "buildable_now": false
@@ -643,7 +644,7 @@
    "name": "F17 memory_from_sound",
    "planned_fact": "S8.5.7 as revised by Q3 (new-or-return)",
    "rule": "each figure's fine signature recomputed from the SOUNDING notes equals its token; NEW is unspent; RETURN changes key, root step or parts; never a literal repeat",
-   "runs_where": "weave_fragen_fidelity_memory; S8.5",
+   "runs_where": "weave_fragen_fidelity_memory; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a RETURN in the same key and parts; a token disagreeing with the sound after a lift",
    "fixture_must_admit": "a return a step higher with parts exchanged",
    "buildable_now": false
@@ -652,7 +653,7 @@
    "name": "F18 transforms_and_durations",
    "planned_fact": "S8.5.6 verbs and tiers",
    "rule": "every duration in GENERATOR_DURATIONS; the recorded verb chain applied to the played pair's slice reproduces the cell; no chain opens on R/RI/augmentation",
-   "runs_where": "weave_fragen_fidelity_memory; S8.5",
+   "runs_where": "weave_fragen_fidelity_memory; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a 3/32 note; a chain opening on R",
    "fixture_must_admit": "a P/I/D chain from Stail",
    "buildable_now": false
@@ -661,7 +662,7 @@
    "name": "F19 trace_record_sound",
    "planned_fact": "S8.5.10 trace",
    "rule": "the trace line is rendered from the record alone and the record holds on the final notes (seats, laps, rests, answer)",
-   "runs_where": "weave_fragen_fidelity_memory; S8.5",
+   "runs_where": "weave_fragen_fidelity_memory; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "'t2 rests' while t2 sounds; a line for an episode with no notes",
    "fixture_must_admit": "a rendered record matching the notes",
    "buildable_now": false
@@ -670,7 +671,7 @@
    "name": "F20 no_gated_fault_in_episode",
    "planned_fact": "S8.5.9 verify; S8.5.14 zeros",
    "rule": "gated kinds plus metric_parallels/beat_octaves/veto hits in an episode window or its seams on the FINAL surface == 0; at most 2 FRAGEN substitutions per seed",
-   "runs_where": "attest_woven + weave_fragen_verify; S8.5",
+   "runs_where": "attest_woven + weave_fragen_verify; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a metric_parallels hit inside an episode on the final surface; a third FRAGEN substitution",
    "fixture_must_admit": "a clean episode",
    "buildable_now": false
@@ -679,7 +680,7 @@
    "name": "F21 idiom_governs",
    "planned_fact": "genre episode_idiom block",
    "rule": "the record names the genre's idiom block; delays, rest kind, seat_reach and bass_borrows sound as it states",
-   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "an organ_trio walk with an F6 borrowed slice (bass_borrows: no); an idiom block missing a field",
    "fixture_must_admit": "the genre's idiom honoured",
    "buildable_now": false
@@ -688,7 +689,7 @@
    "name": "F22 dominant_prep_shape",
    "planned_fact": "dominant_prep episodes (V/V V/V | V V)",
    "rule": "figures == (A, C); seats on held chords follow the same-chord row",
-   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a dominant_prep episode with a B; the same member repeated on a held V",
    "fixture_must_admit": "A then C over V/V and V",
    "buildable_now": false
@@ -697,7 +698,7 @@
    "name": "F23 upper_notes_on_chord_after_spelling",
    "planned_fact": "grid chord_pcs over each episode half bar",
    "rule": "every FRAGEN upper note attacked on a half-bar line has pc in the slot's chord_pcs on the FINAL notes",
-   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5 -- NEVER BUILT: the FRAGEN pass (S8.5) was abandoned (design_fortspinnung.md S8.7, S8.10)",
    "fixture_must_reject": "a V/V half bar whose F sounds natural on the line",
    "fixture_must_admit": "chord tones on every line",
    "buildable_now": false

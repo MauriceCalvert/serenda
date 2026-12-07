@@ -41,6 +41,12 @@ records, each screened byte-identical on the violin. Then C1: the cello flips to
 weave is deleted in the same commit, four pieces are pre-registered, composed once, read blind by Bob, and land on
 his verdict (§7.14).
 
+> **Note (2026-12-07):** C1-C3 remain master's cello prelude: the records `data/grammars/cello_prelude/` states
+> (`pedal_holds`, `fall: six_five`, `refit.fall: least_motion_fresh_entry`, the middle pool) are §12.2's. Since this
+> record, the consort is named `cello` (`cello_solo` until 2026-11-23), the genre's public name is `suite_solo` (the
+> preset `cello_prelude` composes unchanged, 2026-11-25), and the line-engine registry holds `ground_line`, the solo
+> chaconne's engine, beside `passage` (2026-11-25; `src/composition_model/solo_line_engines.py`).
+
 Evidence (every `scratchpad\` path below is under
 `C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda\202e3315-ca95-42d7-9e21-6a49be954f3d\scratchpad\`; bare
 `design\`, `S\`, `M\`, `L\`, `chaz\`, `preserve\`, `reviser\`, `verify\` paths are under its `design\`): five study
@@ -291,6 +297,11 @@ and §9.2 items 1 and 5), he answered:
 
 ### 5.1 Shared and cello-specific
 
+> **Note (2026-12-07):** commit 9 (§7.18) renamed `solo_line_plan` to `solo_line_walk_grid`, `solo_line_tiles` to
+> `solo_line_pitch` and `domain_figure` to `domain_line_note`, and folded `solo_line_trace` into
+> `solo_line_frame_trace`; the registry (`solo_line_engines.ENGINES`) holds `passage` and, since 2026-11-25,
+> `ground_line`, one engine per genre.
+
 | Part | Shared by both preludes | Cello-specific |
 |---|---|---|
 | Code | The `solo_line` Form, the one-engine registry, the passage engine (14 modules), the walk chain (`walk`, `walk_rules`, `walk_grammar`, `walk_anchors`, `quality`, `draw`), the trimmed `plan`, `tiles`, `trace`, `slice`, the checker (P1, repeat runs) | **None by name.** The cello's differences are record VALUES the engine implements generally (`above_tonic`, `distinct`, `member: third`, the `'4/4'` tables); no code names an instrument, a pitch or a genre |
@@ -323,7 +334,8 @@ The cello's `_population.yaml`: `catalogue: [BWV 1006 … BWV 1012]`, `form: [BW
   `check_the_per_piece_list_only_shrinks` needs while the file stays on `_PER_PIECE_STILL`.
 - `_readme.md` states the byte rule: a change to `free_grammar` or `applied` moves notes of BOTH genres; a change to
   headers, `corpus.stamp` or `downbeats:` moves none. The owed re-mine (stamp 2026-09-17 against the 2026-09-23 DB)
-  belongs to the harmony re-promotion (violin V4), never to a cello stage.
+  belongs to the harmony re-promotion (violin V4), never to a cello stage. (Re-stamped 2026-10-09 by the DCML S6
+  re-mine, `5b0f25d7d`: the stamp is the 2026-10-08 generation, and no `free_grammar` or `applied` value moved.)
 - Both genre files: `walk_grammar: bowed_prelude`. The loader needs no change (`solo_line_slice.read_grammar`
   resolves any slice name).
 - **The promotion test is re-pointed in this commit** (`tests/analysis/cello_prelude_grammar_test.py:28`'s
@@ -510,7 +522,8 @@ deletion and after it:
   row it should read: *"The solo cello prelude | `docs/Tier3_Design/cello_prelude_passage.md` -- the cello on the
   violin's passage engine (C1). **R10 still binds: composing never reads a named Bach piece.** The superseded
   `cello_prelude.md` (its S8.11-S8.12 the walk both preludes run), `cello_prelude_rules_layer.md` and
-  `cello_prelude_phrasing.md` are the measurement record."*
+  `cello_prelude_phrasing.md` are the measurement record."* **Done since:** `CLAUDE.md`'s cello row now points at
+  this design and states that R10 still binds.
 
 ---
 
@@ -978,7 +991,7 @@ with no live walk); the home pin falls to T+12 as §7.4 explains. Across all ton
 **`data/genres/cello_prelude.yaml` at commit 6:** `occasion: prelude`, `form: solo_line`, `idiom: broken_chord`,
 `voice_count: 1`, `harmonic_rhythm: bar`, `plan_models: cello_prelude`, `line_engine: passage`, `walk_grammar:
 bowed_prelude`, `consort: cello`, `engrave_solo: true`, `base_subdivision: 16`, `metre: [3, 4]` (declared; the
-frame pins the drawn metre, `brief_resolver.py:242-251`), `scope: medium`, `default_affect: Zaertlichkeit`,
+frame pins the drawn metre, `src/brief/brief_resolver.py`'s `pinned_metre` call), `scope: medium`, `default_affect: Zaertlichkeit`,
 `humanisation_intensity: 0.4`. No `figure_hold_windows` (a retired knob, refused if a stale brief names it). The
 header comment is rewritten (the weave, R10 and S4d paragraphs go).
 
@@ -995,7 +1008,7 @@ both instruments −7 (A's D-A5): F minor on the cello ↔ B♭ minor on a compa
 --intensity 0.4`, then `tools/reaper_render.py --consort cello`; the dynamics guard stays on (a record:
 `--target` was retired 2026-09-29, see the note below). **Style
 `cantabile`, not A's `baroque`:** the runbook names `cello/cantabile` as the cello's sustained publish condition
-(`workflow/runbook.md:426-433`), and it is the style for *"the bowed & blown singing line"*; timbre is outside Bob and
+(`workflow/runbook.md`, the solo-lines bullet's cello recipe), and it is the style for *"the bowed & blown singing line"*; timbre is outside Bob and
 the operator vetoes asynchronously. `s/cello-bow` is not landed.
 
 **The sound since 2026-09-28 (this paragraph above is the record of C1-C3's VPO renders).** The

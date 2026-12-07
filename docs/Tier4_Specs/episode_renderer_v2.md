@@ -10,11 +10,25 @@ finished surface.
 repetition, fill_weak_beats, find_parallels, substitute_passing_tone).
 The old machinery is entirely replaced by the episode solver.
 
-**File:** `src/episode/episode_renderer.py`
+**File:** `src/episode/episode_renderer.py` — the FACADE (`cascade_episode`, `finalise_episode`,
+`render_episode`); the realisation lives in its `render_*` sibling modules. `src/episode/_readme.md`
+is the module map.
 
-**Depends on:** `common.domain`, `subject_generator.harmony`,
-`subject_generator.metre`, `episode.episode_solver`,
-`episode.rhythm_transform`.
+**Depends on:** `common.domain`, `theory.harmony_scale` (`parse_key`, the scales),
+`theory.metre`, `episode.episode_solver`, `episode.rhythm_transform`,
+`counterpoint.entry_seam_law`, `checker.pair_scope` (`episode_scope`).
+
+> **Reading this spec (2026-12-07).** §1, §3.1, §5 and §9 state the current module. §2, §3.2 and
+> §4 are the v1 design record (2026-07): the algorithm still runs in that order, but its functions
+> now live in split modules with changed signatures — `_transpose_voice` (`render_grids_pitch.py`),
+> `_slice_lower_to_span` (`render_grids_tile.py`), `_build_knots` and `_octave_shift_if_needed`
+> (`render_knots_build.py`), `_grid_chord_context` (`render_knots_context.py`),
+> `_render_free_tail(ctx, cumulative_offset, results, leader_voices, figure_history, tracer)`
+> (`render_free_tail.py`), `_degrees_to_notes(results, spec, key, episode_end, leader_voices,
+> harmonic_grid)` (`render_finalise.py`); §4.7's `_compute_pl_range` is now
+> `render_grids_register._pl_range_and_octave` / `_pl_range_in_frame`. `RepetitionResult` lives in
+> `render_types.py` and carries the opening degree and octave of each line and the lower line's
+> pedal zone beside the fields §2 lists. The functions' docstrings are the authority.
 
 ---
 
@@ -59,23 +73,35 @@ class RepetitionResult:
 ```python
 def render_episode(
     spec: EpisodeSpec,
-    pair: GeneratedSubjectPair,
     scoring: Scoring,
     bar_length: Fraction,
-    mode: str,
     metre: tuple[int, int],
+    harmonic_grid: HarmonicGrid,
     prev_seam: dict[int, int] | None = None,
     next_seam: dict[int, int] | None = None,
+    arrival: dict[int, int] | None = None,
+    departure: dict[int, int] | None = None,
+    entry_seam: dict[int, StampOpening] | None = None,
+    neighbours: tuple[Note, ...] = (),
+    solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
+    tracer: Tracer = NULL_TRACER,
+    tail_span_out: list[tuple[Fraction, Fraction]] | None = None,
 ) -> list[Note]:
-    """Render a complete episode to Note objects.
+    """Render a complete episode to Note objects: finalise_episode(cascade_episode(...)),
+    kept for the callers that render one episode whole (the tests). Notes for both voices,
+    absolute onsets, sorted by onset then voice. The free tail's span, when there is one,
+    is appended to tail_span_out.
 
-    Returns notes for both voices with absolute onsets, MIDI pitches,
-    and voice indices. Notes are sorted by onset then voice.
-
-    Asserts: R016 time-window contract â€” no note extends beyond
-    the episode's end boundary.
+    Asserts: R016 -- no note extends beyond the episode's end boundary.
     """
 ```
+
+The key and mode come from `spec.from_key`; the planned pair (lead and follower) is oriented by
+`scoring.formation`, which the render asserts is present. The pipeline renders in two phases:
+`cascade_episode` (same keywords, no `tail_span_out`) returns an `EpisodeCascade`
+(`render_types.py`), which the plan-time cascade (`planner/episode_cascades.py`) and the driver
+read, and `finalise_episode(cascade=...)` turns it into notes. `render_episode` is the one-call
+wrapper over both.
 
 **Seam contract (v1.5 N6, #0008, OD-E).** `prev_seam` / `next_seam`
 are the adjacent sections' verticals (voice-indexed natural MIDI) at
@@ -105,7 +131,8 @@ across either seam:
 tail may not finish; since #0435 the tail is also DIRECTED at where it should:
 its endpoint knot is the pitch level nearest the pitch that voice opens on in the
 next stamp -- `driver_pipeline` already hands the renderer each voice's own first
-sounded note there (`arrival`/`departure`, `driver_spans._voice_pitches_within`),
+sounded note there (`arrival`/`departure`, `driver_spans.planned_pitches_before` / `planned_pitches_within`,
+the PLANNED lines since #0518),
 and before #0435 only the certified-arpeggio carrier read it. So the continuing
 voice WALKS into the statement that follows instead of being relocated at the
 barline, which is Bach's spine over 296 lower-led development entries of BWV
@@ -168,7 +195,7 @@ for r in range(spec.repetition_count):
     transform_name = spec.transform_schedule[r]
     transform_spec = _get_transform(transform_name)
     # Leader gets the scheduled transform; follower keeps "original"
-    # (complementary density â€” D004).
+    # (complementary density — D004).
     upper_grid = apply_transform(
         base_durations=upper_dur,
         transform=leader_transform,
@@ -404,7 +431,7 @@ def _grid_chord_context(
     chord pitch classes into frame_key degrees
     (chord_degrees_in_frame), so the solver compares degrees in its
     own frame. Replaces the v1 _harmonic_context_for_repetition
-    (per-repetition transposed numerals via CHORD_TONES) â€” harmony is
+    (per-repetition transposed numerals via CHORD_TONES) — harmony is
     planned, not derived in the renderer.
     """
 ```
@@ -544,16 +571,19 @@ def _degrees_to_notes(
 
 ## 5. Voice Exchange
 
-For episodes with `spec.bars >= 4`, the renderer supports voice exchange
-at the midpoint: the leader/follower assignment reverses halfway through.
+The PLAN decides the exchange, and the renderer executes it. `EpisodeSpec.exchange_at` is the
+repetition index at which the voices swap material (`None`: no exchange), and
+`EpisodeSpec.exchange_interval` the interval of a planned invertible exchange (the exhibition
+ledger's panel, `fingerprints_w2_devices.md` §4.1). The episode context reads `exchange_at`, and
+`None` becomes the repetition count, so no repetition reaches it
+(`episode_renderer._build_episode_context`).
 
-Implementation: split the repetitions into two halves. First half:
-`spec.lead_voice` leads. Second half: `1 - spec.lead_voice` leads. Each
-half runs the rendering loop independently. The second half's first
-repetition uses the first half's last result as prior context.
-
-Voice exchange is triggered when `spec.bars >= 4`. It is not a separate
-EpisodeSpec field â€” the renderer decides internally based on the bar count.
+Implementation: each repetition resolves its roles in `render_repetition_frame._build_rep_frame`.
+A repetition `r < exchange_at` is led by `spec.lead_voice`; from `exchange_at` on, the other voice of
+the planned pair (`ctx.pair_other`) leads, and the follower is always the leader's partner. The
+repetitions run as one continuous loop, so the first exchanged repetition reads its predecessor's
+result as prior context (§6). A dominant-preparation pedal repetition may swap the roles again so
+that the pedal rides the bass.
 
 ---
 
@@ -649,16 +679,13 @@ for n in notes:
 #### `test_render_episode_no_parallel_fifths`
 
 ```python
-from subject_generator.subject_checker import (
-    build_voice_events, find_common_offsets,
-    compute_interval_sequence, detect_parallel_faults,
-)
+from checker.piece_checker_parallels import find_pair_parallels
 notes = render_episode(...)
 # Split into voice 0 and voice 1, check for parallel faults.
 v0 = [n for n in notes if n.voice == 0]
 v1 = [n for n in notes if n.voice == 1]
-# Build VoiceEvents and check (reuse existing checker infrastructure).
-# Assert no faults.
+# The shared D013 authority over the realised pair.
+assert not find_pair_parallels(a_notes=v0, b_notes=v1)
 ```
 
 #### `test_render_episode_cost_finite`
@@ -772,6 +799,11 @@ assert new_pls == pls  # no shift needed
 
 ### 7.6 Voice Exchange
 
+> (2026-12-07) The two sketches below date from the bar-count rule §5 replaced; the exchange is now
+> keyed by `EpisodeSpec.exchange_at`, so a current test sets that field (an exchanged episode, and
+> one with `exchange_at=None`) rather than the bar count. The live tests are
+> `tests/episode_renderer_test.py` and `tests/episode_renderer_solo_test.py`.
+
 #### `test_voice_exchange_long_episode`
 
 ```python
@@ -834,20 +866,21 @@ pitch substitution, no RNG (A005). This is prevention at source
 ## 9. File Dependencies
 
 ```
-src/episode/
-    __init__.py
-    episode_solver.py       # spec: episode_solver.md
-    episode_renderer.py     # this spec
-    rhythm_transform.py     # spec: rhythm_transform.md
+src/episode/                # 89 modules; the map is src/episode/_readme.md
+    episode_renderer.py     # this spec: the facade (cascade_episode, finalise_episode, render_episode)
+    render_*.py             # the realisation: grids, knots, seams, repetitions, free tail, finalise
+    episode_solver.py       # spec: episode_solver.md (with its solver_*.py siblings)
+    rhythm_transform.py     # spec: rhythm_transform.md (with its rhythm_transform_*.py siblings)
+    episode_planner.py      # spec: episode_planner_v2.md
 
-src/episode/episode_planner.py   # spec: episode_planner_v2.md
-
-common/domain.py            # EpisodeSpec (revised), PairedSkeleton (new)
+common/domain_plan.py       # EpisodeSpec (re-exported by common/domain.py)
+common/domain_skeleton.py   # PairedSkeleton
 data/episode/
     solver_config.yaml
     rhythm_transforms.yaml
 
 tests/
-    test_episode_renderer.py
+    episode_renderer_test.py
+    episode_renderer_solo_test.py
 ```
 

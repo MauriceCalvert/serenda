@@ -5,12 +5,16 @@ sequence) into a varied rhythm grid for one repetition of an episode
 sequence. The transform preserves recognisability while preventing
 literal repetition across sequential statements.
 
-**File:** `src/episode/rhythm_transform.py`
+**Files:** `src/episode/rhythm_transform.py` (the facade) over
+`rhythm_transform_types.py` (`TransformSpec`, `TransformedGrid`), `rhythm_transform_load.py`
+(`load_transforms`), `rhythm_transform_apply.py` (`apply_transform`),
+`rhythm_transform_select.py` (`select_transform`) and `rhythm_transform_subdivide.py`
+(the per-note split).
 
 **Data:** `data/episode/rhythm_transforms.yaml` (A003)
 
-**Depends on:** `subject_generator.constants.VALID_DURATIONS`,
-`subject_generator.metre.bar_length`, `subject_generator.metre.is_strong_beat_onset`.
+**Depends on:** `theory.sg_constants.VALID_DURATIONS` (defined in
+`common/constants_duration.py`), `theory.metre.split_to_valid`.
 
 ---
 
@@ -161,9 +165,10 @@ def apply_transform(
     repetitions sequentially in time).
 
     Asserts: all resulting durations are in VALID_DURATIONS. If a
-    subdivision produces a duration not in VALID_DURATIONS, that note
-    is not subdivided (treated as subdivisions=1 for that position)
-    and a warning is logged.
+    subdivision produces a duration not in VALID_DURATIONS, a dotted
+    note splits as [undotted, dot-remainder] instead; any other note is
+    not subdivided (treated as subdivisions=1 for that position). See
+    section 5, Validity Check.
     """
 ```
 
@@ -248,15 +253,17 @@ d = 1/4  →  [1/16, 3/16]
 
 ### Validity Check
 
-Every resulting duration must be in `VALID_DURATIONS`. If not, the
-subdivision is silently downgraded to 1 for that note.
+Every resulting duration must be in `VALID_DURATIONS` (minim down to demisemiquaver, with the
+dotted crotchet and dotted quaver; `common/constants_duration.py`). When a split produces a value
+outside the set, `rhythm_transform_subdivide._subdivide_note` tries the undotted decomposition
+`[undotted, dot-remainder]` instead (the remainder marked as the short of a dotted pair); when no
+such decomposition exists, the note is kept whole as a knot.
 
-Common failures:
-- `1/16` subdivided by 2 → `1/32` — valid (in VALID_DURATIONS? Check:
-  VALID_DURATIONS includes 1/16 but not 1/32 unless added). If 1/32 is
-  not valid, the 1/16 note stays undivided.
+Examples:
+- `1/16` subdivided by 2 → `1/32` — valid.
 - `3/8` subdivided by 2 → `3/16` — valid.
-- `3/16` subdivided by 2 → `3/32` — likely not valid. Stays undivided.
+- `3/16` subdivided by 2 → `3/32` — not valid (the dotted semiquaver is outside the set), so the
+  note splits as `[1/8, 1/16]`.
 
 ### Duration Floor
 
@@ -293,8 +300,9 @@ and the unconsumed span became a free run-on long enough to loop
 withholds every `type: augment` entry from a carrier texture
 (`carrier_texture`, the predicate the renderer's carrier gate reads) BEFORE
 `select_transform` sees the list; `select_transform` itself is unchanged, and
-its rule 2 gate still governs every other texture. Since only the two-voice
-duetto has `scope: extended`, no shipped genre schedules augment today.
+its rule 2 gate still governs every other texture. The two-voice duetto is the
+only episode-bearing genre with `scope: extended` (the chaconne also declares it, as a
+solo-line form with no episodes), so no shipped genre schedules augment today.
 
 ---
 
@@ -310,6 +318,17 @@ remaining time is free Viterbi material (no knots).
 ---
 
 ## 8. Tests
+
+> **The original test plan.** The `test_*` names below were the design's plan; the repository's
+> tests use `check_*` names. The module's own suite is `tests/rhythm_transform_variety_test.py`
+> (`check_a_long_high_tension_run_does_not_settle_into_a_two_cycle`,
+> `check_every_admissible_transform_is_spun_before_any_is_spun_twice`,
+> `check_a_new_round_reopens_the_whole_set`, `check_repetition_zero_is_still_the_original`);
+> the episode tests (`episode_renderer_test`, `episode_statement_rhythm_test`,
+> `episode_rep_fill_test`, `episode_tail_knot_test` and others) exercise `apply_transform`
+> through the render. The examples below remain a statement of the intended behaviour, with one
+> correction: 1/32 is in `VALID_DURATIONS`, so `test_invalid_subdivision_result_downgrades`'s
+> 1/16 splits into two 1/32s.
 
 ### 8.1 Transform Application Tests
 

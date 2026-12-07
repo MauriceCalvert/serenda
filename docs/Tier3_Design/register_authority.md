@@ -3,7 +3,7 @@
 **Status: APPROVED — operator ruling 2026-08-27 ("design and spec approved"), on the doc as
 committed @4f9dc2ba + the Tier4 spec @2316cc6d. This is now the live register design; the
 campaign runs per `docs/Tier4_Specs/register_authority_specs.md` (S0 unblocked; S0–S3 the
-committed prefix, §9.1.1).** (Corrected 2026-09-15: this line read "Nothing is built yet". S0 @f7aad9fe, S1 @bf453a4b, S2 @70ff702f and S5 Phase 1 @ee4fd6a2 landed 2026-08-27. S5 Phase 2 was built and shelved; the final-lands fix landed @2574a34a (§4.5). `attach_register_plan` is called from `src/driver.py:329`. S3–S8 were re-scoped at spec §13.14, and the spec records no build outcome for them.)
+committed prefix, §9.1.1).** (Corrected 2026-09-15: this line read "Nothing is built yet". S0 @f7aad9fe, S1 @bf453a4b, S2 @70ff702f and S5 Phase 1 @ee4fd6a2 landed 2026-08-27. S5 Phase 2 was built and shelved; the final-lands fix landed @2574a34a (§4.5). `attach_register_plan` is called from `src/driver.py:329`. S3–S8 were re-scoped at spec §13.14, and the spec records no build outcome for them.) (Corrected 2026-12-07: the call is now at `src/driver.py:204` (`planner.register_driver_step`). The leap-keyed repairs this document names as live -- `reseat_rep_seams`, `reseat_cadence_seams`, the imitative entry reseat, `seam_octave_shift`, `_bar_opens_on_root` -- were deleted 2026-08-31 with the per-instrument leap ceiling (`c87fa7b3f`); §1 and §5 describe the tree of 2026-08-27, see the status note under §5.)
 Committed 2026-08-27 (the §12 pre-S0 action: approval binds a commit hash, not a moving file
 in d:\downloads; the downloads copy is now a stale convenience copy). Authored 2026-08-27,
 overnight session under operator directive *"the design is fundamentally flawed. redesign
@@ -591,8 +591,8 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
 - **One compass authority.** `VoiceCapability` becomes the single door: seats, solvers,
   checker and gates all read the compass of **the actuator currently carrying the voice** (at
   two keyboard voices the voice→hand map is constant, which is what makes this "per-voice hand
-  compass" today — the phrasing, not the door, is 2-voice) and the same `max_leap`
-  (today: five layers, two doors, and a 24-st seat/checker disagreement — §1.3). The
+  compass" today — the phrasing, not the door, is 2-voice) and the same `max_leap` (excised
+  2026-08-31, §4.1) (today: five layers, two doors, and a 24-st seat/checker disagreement — §1.3). The
   body-union `voice_compass()` survives only where a *body* fact is genuinely meant.
 - **Candidates are generated in-window.** The second-voice families (support / peer / shadow /
   suspension), the weave's envelope, and the episode solvers draw their candidate pitches
@@ -732,6 +732,12 @@ on a green sweep (E008).
 | leash / lift / swap special cases | `planner\figure_register_trajectory.py` | S2: subsumed by frame + events (§4.3 table) |
 | `complete_understated_slots` | `episode\render_knots_complete.py` | S6: solver obligation term live |
 | divergent register-target models + module register constants + exordium YAML re-read | §1.3 | S2-S4 as each consumer moves to the frame |
+
+(Status 2026-12-07: `reseat_rep_seams`, `_reseat_entry_to_predecessor`, `reseat_cadence_seams` and the
+`_bar_opens_on_root` back-off were deleted 2026-08-31 with the per-instrument leap ceiling (`c87fa7b3f`),
+ahead of the stage gates above. Still present: `_search_anchor_grid` (`planner/entry_planner_build.py:213`),
+`complete_understated_slots` (`episode/render_knots_complete.py`), and the parallel family's seam shift and
+shadow seat, now `seam_shift` / `seat_shadow` in `realizer/spun_parallel_seat.py`.)
 
 Kept, deliberately: the seat-window geometry (`register\seat_window.py` — it is correct and
 becomes the script's reach input); the weave; `_assert_no_episode_crossing` (promoted from
@@ -1030,7 +1036,9 @@ drops one), and invention G/1000 bars 16-20 (the arc raises the bass to C4 at th
    about 1 semitone CLOSER (#0521). So the target is real and falsifiable but does NOT rank the
    two, which is why #0521 is `assignee: operator` for the direction ruling rather than ready
    session work. Not a rejected alternative so much as a rejected DEFAULT -- it is what is in the
-   tree, and #0521 is the finding that would replace it.
+   tree, and #0521 is the finding that would replace it. (Corrected 2026-12-07: #0521 closed `wontfix`
+   the same day -- operator ruling 2026-09-21 abandoned the direction and dropped the plan-governed entry
+   seat from the imitative path, `workflow/findings/archive/0521-*.md`.)
 
 8. **A DP edge term pricing the change in the two voices' SEPARATION** — the literal reading of
    blind Bob's *"Nothing keeps the gap between the hands steady ... I hear no plan in the
@@ -1397,6 +1405,8 @@ wiring), now with rule 7's trailing-deletion mechanics making it true post-commi
    impossible (ledger + postconditions), and their reseat mechanisms are gone from the tree —
    measurable as: the checker can only ever report them from *within-span* material, i.e. the
    draw-gated class of §6.2.
+   (Corrected 2026-12-07: the `physical_leap` fault kind named in predictions 1-2 and §6.2 was excised
+   2026-08-31 with the per-instrument leap ceiling, `c87fa7b3f`; `voice_crossing` remains.)
 3. A session can predict every seam of a seed from the .trace register table before composing
    — the way-of-working's predict-first loop works again on register questions.
 4. The per-bar register-move distribution of composed pieces approaches the corpus quantiles

@@ -5,7 +5,7 @@
 > package (including `fill.py`) and both `FortspinnungModel` classes — was deleted in the VM migration
 > (commit 2bf281de); the prelude now composes on `device_schedule` + the VM. File references below into
 > `figuration/fortspinnung/` are to deleted code. Kept as design record; `fortspinnung` survives only as
-> an idiom vocabulary value and corpus texture/subject-zone term.
+> a corpus texture/subject-zone term (it left the idiom vocabulary, `VALID_IDIOMS`, on 2026-09-15, #0375).
 
 Status: SCOPE RATIFIED 2026-07-01 — operator ruled **(a)**: this is a
 **period / prelude generator**, not a subject generator. Engine set + the

@@ -1,5 +1,7 @@
 # Andante Grounding
 
+> **Historical record of the predecessor project, Andante.** This page traces Andante's planner (`Brief.affect`, `affects.yaml`, `Section.final_cadence`, `Phrase.tonal_target`, the Partita executor) to its sources; those names are Andante's. Serenda's affects are `data/rhetoric/affects/*.yaml`, its laws `docs/Tier1_Normative/laws.md`, and its source register `bibliography.md`.
+
 ## Overview
 
 This document identifies the musicological foundations underlying the Andante planning system. All design decisions should be traceable to historical practice or scholarly analysis.

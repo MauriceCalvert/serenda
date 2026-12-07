@@ -38,7 +38,7 @@ the same shape, through the same function.
 These arrival bars are a **proportional centre, not a final stamp**, and the jitter draws around
 that centre. A composition_model may BOUND the draw through its `journey_bounds` hook
 (`composition_model/base.journey_bounds(brief, pair)`, a `JourneyBounds` splatted into
-`allocate_key_bars`), which hands `key_planner_arrival_jitter.jittered_journey` five keywords:
+`allocate_key_bars`), which hands `key_planner_arrival_jitter.jittered_journey` seven keywords:
 
 - `min_area_bars` -- every later arrival at least this far from the previous;
 - `last_area_min_bars` -- bars reserved after the last arrival;
@@ -56,6 +56,12 @@ that centre. A composition_model may BOUND the draw through its `journey_bounds`
   slice's shortest mined sequence run at or above `MIN_EPISODE_BARS`; 1 + 3 in the inventions) where
   the journey has an arrival (toccata_implement.md S4g.2: the fugue planner refused a quarter of all
   seeds whose journeys left no area room for one).
+- `rigid_gap_bars`, `rigid_run_gaps` -- the equal-gap clock the W1 ruler (`development_ruler`)
+  refuses: an area of exactly one or two blocks of `rigid_gap_bars` fixes one or two equal entry
+  gaps, and a run of `rigid_run_gaps` such gaps across adjacent areas is refused at the draw
+  (`key_planner_arrival_jitter.rigid_run`), the jitter being drawn again on the same stream as for
+  `any_area_extra_bars`. Default 0 (off). The imitative reservation sets `rigid_gap_bars` to
+  `entry_bars + MIN_EPISODE_BARS` and `rigid_run_gaps` to the slice's `bach_bound + 1`.
 
 The imitative `min_area_bars` also pays for the CARRIED interior cadence, which resolves at the
 next arrival minus one and so takes the area's last bar (#0490; `cadence_interior_span`). It is 0
@@ -70,15 +76,16 @@ is the PAIR's (its certified strettos), which is why `journey_bounds` and `plan_
 pair. Sinfonia C/1 is the case: its 21-bar body sat on the uniform floor, the Em far point got 3
 bars against a 4-bar pile opener, and the development draw refused every walk; the floor is now 22.
 
-`minimum_total_bars` (same module, same five keywords, same defaults) is that clamp solved for
-`total_bars`, plus `any_area_extra_bars` once where there are arrivals: the shortest body a given
+`minimum_total_bars` (same module, same seven keywords, same defaults) is that clamp solved for
+`total_bars`, plus `any_area_extra_bars` once where there are arrivals, plus one bar of slack
+where `rigid_gap_bars` is set and there are two or more arrivals (so a rigid run can break): the shortest body a given
 arrival count fits in. `formal_planner` floors the length
 draw by it through `CompositionModel.minimum_body_bars`, so a body can never be drawn that its own
 journey cannot then be allocated over (the imported 4-bar subject, 2026-09-19). `merged_keys` and
 `arrival_count` are the one place consecutive duplicates are collapsed -- the opening tonic is not
 an arrival, and an octave-answer exposition that repeats it does not add one.
 
-All four default to `MIN_KEY_AREA_BARS`/bar 1/no extras, so a model that says nothing is
+All seven default to `MIN_KEY_AREA_BARS` (3)/bar 1/no extras/rigid run off, so a model that says nothing is
 unchanged. The
 IMITATIVE model passes its own (fingerprints W1 S4.7): a key arrival is ESTABLISHED by a subject
 statement preceded by an episode, so an area is one subject plus the shortest renderable episode,
@@ -90,8 +97,30 @@ development's density-grid entry starts AFTER the fact; W1 deletes that grid, an
 arrival to suit the entries is exactly the post-hoc repair D008 forbids. The bound is imposed at
 the draw instead. The KEY SEQUENCE (L017, from `subject_key_path`) was never touched by either.
 
-Asserts `total_bars >= 8`, ascending bar positions, and all bars in
-[1, total_bars].
+Asserts `total_bars >= MIN_JOURNEY_BARS` (7, as `MIN_ARC_BARS`: the capriccio's 3 + 4 bars),
+ascending bar positions, and all bars in [1, total_bars].
+
+Full signature:
+
+```python
+def allocate_key_bars(
+    keys: list[str], total_bars: int, jitter_rng: RngSource | None = None,
+    min_area_bars: int = MIN_KEY_AREA_BARS, last_area_min_bars: int = MIN_KEY_AREA_BARS,
+    first_arrival_min_bar: int = 1, shape: JourneyShape = HISTORICAL_SHAPE,
+    area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS, any_area_extra_bars: int = 0,
+    rigid_gap_bars: int = 0, rigid_run_gaps: int = 0,
+) -> list[tuple[int, str]]
+```
+
+Without `jitter_rng` the proportional centres are returned unjittered.
+
+### `merged_keys(*, keys: list[str]) -> list[str]`
+
+*keys* with consecutive duplicates collapsed: the journey's real areas.
+
+### `arrival_count(*, keys: list[str]) -> int`
+
+`len(merged_keys(keys=keys)) - 1`: the arrivals, the opening tonic excluded.
 
 ### `key_at_bar(key_journey: list[tuple[int, str]], bar: int) -> str`
 
@@ -127,73 +156,42 @@ Returns the chromatic pitch class (0–11) of the tonic.
 C=0, C#/Db=1, D=2, …, B=11.
 `"C"` → 0, `"G"` → 7, `"Am"` → 9, `"F#"` → 6.
 
-### `diatonic_scale(key: str) -> list[int]`
+### `key_above(*, key: str, interval: int, minor: bool) -> str`
 
-Returns the 7 chromatic pitch classes (0–11) of the diatonic scale of
-`key`, in ascending order from the tonic.
-Major: whole-whole-half-whole-whole-whole-half pattern.
-Natural minor: whole-half-whole-whole-half-whole-whole.
-`"C"` → [0, 2, 4, 5, 7, 9, 11].
-`"Am"` → [9, 11, 0, 2, 4, 5, 7].
+The key whose tonic lies *interval* semitones above *key*'s, in the mode
+*minor* names.
+
+### `degree_key(key: str, degree: int) -> str | None`
+
+The key whose tonic is scale degree *degree* of *key*, in the mode of that
+degree's diatonic triad (the key an applied dominant on that degree
+tonicises); `None` for a diminished triad, which names no key.
+`degree_key("C", 2)` -> `"Dm"`, `degree_key("C", 5)` -> `"G"`,
+`degree_key("C", 7)` -> `None`.
+
+### Scale and distance helpers
+
+The diatonic scale of a key is `theory.grid_harmony.natural_scale_pcs(key)`
+(the seven natural-scale pitch classes by degree; natural minor for a minor
+key), which `degree_key` reads. It serves where the earlier draft specified
+`diatonic_scale` and `key_distance` here; key distances are pitch-class
+arithmetic on `tonic_midi_class`.
 
 Note: `degree_to_pitch_class` is **not** defined here (corrected 2026-09-15: nor anywhere --
 the `music_math` module this note named was never built). Key parsing is
 `theory.harmony.parse_key`, which key_planner imports; degree-to-pitch conversion with an explicit
 octave is `theory.harmony_scale.degrees_to_midi_with_octave` (L025). (B14a; L005.)
 
-### `key_distance(from_key: str, to_key: str) -> int`
-
-Returns the signed diatonic step count from `from_key`'s tonic to
-`to_key`'s tonic, measured within the 7-degree scale of `from_key`.
-Range: [−3, +4] (shortest path, preferring positive on tie).
-`key_distance("C", "G")` → 4.
-`key_distance("G", "C")` → −4.
-`key_distance("C", "Am")` → 5.
-
 ---
 
 ## Tests
 
-### `test_plan_key_journey_invention_starts_at_one`
-Assert the first entry of `plan_key_journey("invention", 22, "C")`
-has `bar == 1` and `key == "C"`.
-
-### `test_plan_key_journey_invention_visits_dominant`
-Assert the result contains an entry with key `"G"`.
-
-### `test_plan_key_journey_invention_returns_tonic`
-Assert the last key area is `"C"`.
-
-### `test_plan_key_journey_too_short`
-Assert `plan_key_journey("invention", 4, "C")` raises `ValueError`.
-
-### `test_plan_key_journey_all_bars_in_bounds`
-For `plan_key_journey("fugue", 48, "C")`: assert every `(bar, key)`
-tuple has `1 <= bar <= 48`.
-
-### `test_dominant_major`
-Assert `dominant("C") == "G"` and `dominant("F") == "C"`.
-
-### `test_dominant_minor`
-Assert `dominant("Am") == "Em"`.
-
-### `test_relative_major_to_minor`
-Assert `relative("C") == "Am"` and `relative("G") == "Em"`.
-
-### `test_relative_minor_to_major`
-Assert `relative("Am") == "C"`.
-
-### `test_is_major`
-Assert `is_major("C")` is True and `is_major("Am")` is False.
-
-### `test_diatonic_scale_c_major`
-Assert `diatonic_scale("C") == [0, 2, 4, 5, 7, 9, 11]`.
-
-### `test_diatonic_scale_a_minor`
-Assert `diatonic_scale("Am") == [9, 11, 0, 2, 4, 5, 7]`.
-
-### `test_key_distance_up_fifth`
-Assert `key_distance("C", "G") == 4`.
-
-### `test_key_distance_down_fifth`
-Assert `key_distance("G", "C") == -4`.
+The arrival draw is covered by `tests/key_planner_arrival_redraw_test.py`
+(the per-area rooms, the unchanged first draw, the redraw on the same stream,
+the floor that adds the room once, the refusal past `WALK_ATTEMPTS_MAX`, and
+the imitative reservation's shortest sequence panel) and
+`tests/key_planner_rigid_run_test.py` (`rigid_run` cases, the bar of slack in
+the floor, and a seeded check that the conditioned draw never returns a rigid
+run). `allocate_key_bars` and the key arithmetic are also exercised through
+`tests/formal_planner_test.py`, `tests/planner_body_floor_test.py` and
+`tests/journey_station_shape_test.py`.

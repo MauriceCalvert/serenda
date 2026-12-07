@@ -9,8 +9,8 @@ nodes and their bitsets, ``weave_ep_sets``), pass 1 (the walk, ``weave_ep_walk``
   (R3, ``weave_walk_step.unmoved``) and adds no HARD fault (``weave_walk_faults``) -- the first accepted is the
   episode. Its COSTS are traced, never asserted.
 Walks come best-first, and under each the uppers best-first, so the episode is the best walk that admits lawful
-uppers, with its best lawful uppers. None where no walk admits any: PLAN-EMPTY, the weave refuses the subject. The
-trace states the walk's vector, the uppers' terms, the costs the verify reads, and how many walks and upper paths were
+uppers, with its best lawful uppers. None where no walk admits any: PLAN-EMPTY, which ``weave_realise.realise_notes``
+asserts (no subject is substituted). The trace states the walk's vector, the uppers' terms, the costs the verify reads, and how many walks and upper paths were
 tried. The node budget is gone: nothing here counts toward a stop.
 """
 from collections import Counter

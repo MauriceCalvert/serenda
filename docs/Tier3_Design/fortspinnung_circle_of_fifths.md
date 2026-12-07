@@ -9,6 +9,9 @@
 > behind an approved Form. The prelude and invention now run on `device_schedule` + the VM. What survives
 > is `fortspinnung` as an idiom vocabulary value and as the corpus texture/subject-zone term (the
 > "landmine" survivor sense §8 warns about); the model/tower described below does not. Kept as design record.
+> **Note (2026-12-07):** `fortspinnung` also left `VALID_IDIOMS` on 2026-09-15 (#0375), so it survives as the
+> corpus texture/subject-zone term only; the invention's default Form is `imitative` again (since 2026-08-16), with
+> `device_schedule` a legal alternative (`data/taxonomy/legality.yaml`, `data/genres/invention.yaml`).
 
 **Status (2026-07-13, threaded spin BUILT — awaiting operator audition):** the §4 threaded
 spin is implemented on `s/fortspinnung-circle` and composes fault-clean. Build order §7 steps

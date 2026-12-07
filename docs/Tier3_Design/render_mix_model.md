@@ -172,6 +172,8 @@ balance:
                               # (#0382, §3): the sustained consorts' former 1.02
                               # overlap glided nothing on today's patches and put
                               # two notes on one tempered channel
+                              # (cap lifted 2026-09-17 with #0469, §3: a fill
+                              # above 1 connects again)
       staccato: {fill: 0.55}
 # instrument -> data/instruments/*.yaml           (compass/reach — COMPOSE, A005)
 # profile    -> data/humanisation/instruments/*.yaml (timing/dynamics — RENDER)
@@ -224,7 +226,7 @@ consort, per instrument and house-wide); the *timing* is the composition's.
 > contrapuntal-function model was excised at `86f059ca` (2026-06-28): `FunctionSchedule`, the
 > plan's `function_schedule` field and `data/texture/*.yaml` are gone, and its design doc
 > `contrapuntal_function_model.md` (cited below) was retired at `6d27e2b8`. The lead timeline is
-> now `lead_timeline` (`src/mix/mix_resolve_timeline.py:34`, re-pointed 2026-09-30 at the parts core's WS;
+> now `lead_timeline` (`src/mix/mix_resolve_timeline.py:42`, re-pointed 2026-09-30 at the parts core's WS;
 > chosen by `src/mix/resolve.py`'s `_timeline`):
 > a phrase's leader is the lead voice of the most recent subject entry. A plan with no entries reads
 > its owner schedule (`owner_timeline`) or else its figuration carriers (`carrier_timeline`) instead;
@@ -398,7 +400,8 @@ decisions to pin, then what is deliberately out of scope.
    phrase by construction** — so the gap ambiguity dissolves and the two-headed
    ambiguity is resolved upstream by the planner. Today's duck still pivots on the
    static pin `is_lead = (ch == _LEAD_VOICE_CHANNEL == 0)`; M3 replaces that with
-   the schedule. What remains to build/spec:
+   the schedule. *(Corrected 2026-12-07: M3 landed; the pin is gone and the duck
+   follows `mix_resolve_timeline.lead_timeline`, §5's banner.)* What remains to build/spec:
    - **Widen `driver._thematic_spans` to carry `lead_voice`.** It returns
      `(start, end)` only today; the stretto exemption needs the per-span leader.
      (Not built: the mask reads the plan's entries directly, over each entry's own
@@ -453,8 +456,9 @@ decisions to pin, then what is deliberately out of scope.
    2026-06-26, reversing the earlier deferral).** The room is realised as a single
    shared ReaVerb aux fed by per-voice sends (§6.3), with `send` as the depth knob
    (portable consort data) and the saved `reverb_bus` carrying the IR + pre-delay
-   + return EQ (host, configure-once — Option A, reusing the §8.2 boundary). What
-   this still needs built:
+   + return EQ (host, configure-once — Option A, reusing the §8.2 boundary).
+   *(Corrected 2026-12-07: built; `tools/reaper_render.py` clones the bus and writes
+   one `AUXRECV` per voice.)* What this needed built:
    - **`reaper_render.py` grows the bus + send topology.** Today it only writes
      voice tracks; it must clone `reverb_bus` as one extra aux and emit an
      `AUXRECV` per voice at the voice's `send` level — the first time the generator
@@ -471,7 +475,8 @@ decisions to pin, then what is deliberately out of scope.
    (`<VOLENV>` in the generated `.rpp`) is exact for the REAPER path but
    REAPER-only. Recommendation: **track-volume automation for the REAPER host** —
    exact, visible, and outside the CC loudness contest; CC7 only if a non-REAPER
-   MIDI target ever needs it.
+   MIDI target ever needs it. *(As built: the REAPER host writes the ride as a
+   track volume envelope, `tools/reaper_render.py`.)*
 
 ## 9. Staged build (each stage data-validated and ear-gated)
 

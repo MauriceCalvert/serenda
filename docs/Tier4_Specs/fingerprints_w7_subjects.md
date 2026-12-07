@@ -4,11 +4,18 @@
 alignment gate's TAIL clause is relaxed (`6093bbd7f`; `algorithmic_fingerprints.md` §4 W7), beside
 the certifier fixes #0500, #0509, #0511 (`e255c0bb4`) and #0519 (`911f170dc`) and #0497's draw
 repair (`74bd3d04d`: the blind draw reads both manifest spans).
-None of it reaches a composed note yet: compose reads the manifests, and all six
-`subject_prizes.yaml` still date from `fd28ee68f` (2026-09-17). Against the live certifier they
-differ by **1,546 stretto offsets** (406 recorded, 1,756 live: 1,448 gained, 98 lost —
-`workflow/todo.md`), and the three 2-bar frames hold one prize between them (charter §4 W7). §2–§9
-are NOT built. **Ruled 2026-09-22** (`algorithmic_fingerprints.md` §5.1), in this order: the
+On 2026-09-22 none of it reached a composed note: compose reads the manifests, and all six
+`subject_prizes.yaml` then dated from `fd28ee68f` (2026-09-17). Against the live certifier they
+differed by **1,546 stretto offsets** (406 recorded, 1,756 live: 1,448 gained, 98 lost —
+`workflow/todo.md`), and the three 2-bar frames held one prize between them (charter §4 W7).
+[Current, re-read 2026-12-07: the library has since been re-swept on the live certifier — all six
+frames re-swept and re-layered (`6ced6e124`, 2026-10-07), then rebuilt by the meter-agnostic sweep
+(the test11 run, promoted `2fd55c4da` and `be6217363`, 2026-11-30) — and now holds 13 frames (3/4,
+4/4 and 6/8 at one and two bars, 12/8 at one bar, the two 4/4 line frames, and four 3-voice frames)
+under `data/counterpoint/subjects/`. Compose still reads each frame's `subject_prizes.yaml`
+(`subject_source_dcp`), so the certifier fixes above now reach composed notes; the 1,546-offset and
+one-prize figures are the 2026-09-22 measurement and were not re-taken. The pipeline the frames now
+come from is `data/counterpoint/subjects/_readme.md` § "Current sweep".] §2–§9 are NOT built. **Ruled 2026-09-22** (`algorithmic_fingerprints.md` §5.1), in this order: the
 certifier's parallel-unison admission (duetto G/1007 bar 23) is FIXED first (item 5); then the
 six-frame re-sweep runs NOW, not after W4, a second sweep accepted if W4 later moves the legal set
 (item 3); Bob ranks the demos across inventions and duetti and the operator receives the winners'
@@ -149,8 +156,12 @@ side and the attestation are unchanged until §4 rules).
 > 2-bar zero was neither the answer gate nor sweep depth (charter §4 W7). What stands is the
 > six-frame re-sweep and promotion on the live certifier, ruled NOW (`algorithmic_fingerprints.md`
 > §5.1 item 3, after item 5's certifier fix); not run. The committed rows are still `fd28ee68f`'s.]
+> [2026-12-07: the re-sweep has run — `6ced6e124` (2026-10-07, all six frames), then the
+> meter-agnostic test11 sweep promoted 2026-11-30 (status line). The recipe below is the
+> 2026-09-18 seed-sweep record; the current commands are `data/counterpoint/subjects/_readme.md`
+> § "Current sweep".]
 
-From the main checkout (the library is committed data; `_readme.md` § "Re-sweep after 2026-09-17"):
+From the main checkout (the library is committed data; `_readme.md` § "Historical re-sweep after 2026-09-17"):
 
 ```
 .venv\Scripts\python.exe tools\dcp\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers 32 --length-bars 2 --seeds 400 --seed-base 0 --out output\resweep\4-4_2bar_bar_2v

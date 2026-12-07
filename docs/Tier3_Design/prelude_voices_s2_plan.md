@@ -8,6 +8,13 @@ at K2), S2.8-S2.13 (secondary types and draws, the pedal runner seat, the arcs, 
 lanes: at T1 and KB3, re-keyed by part) and S2.14 (the render reads `SpanTexture`: at K3) -- are specified here
 and nowhere else; everything rank-keyed below (phi, the rank floors, the union inner seat, the rank-keyed
 tables, `prelude3.yaml`) is dropped. Read it as a specification of those items, never as instructions.
+*(Corrected 2026-12-07: KB3 itself was ruled WONTFIX on 2026-10-06 and its dark code deleted on 2026-10-07
+(`nvoice_parts_build.md`, the KB3 row): the owner rotation, the secondary seats and role draw, the joint
+secondary nodes and companion ledger rows, the 3v preset and `harpsichord3_free` are gone. The live survivors
+of the harvest are `planner/register_rank_bounds.py`, `planner/register_frame_floors.py`,
+`planner/register_companion_floors.py`, the 3-row frame loader and `planner/owner_clock.py`. The prelude is
+two-voice (`data/genres/prelude.yaml`, `voice_counts: [2]`). The praeludium named below was deleted on
+2026-11-25.)*
 
 ---
 

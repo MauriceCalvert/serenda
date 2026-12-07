@@ -49,8 +49,16 @@ InstrumentMix = frozen dataclass:
     by_label:       dict[str, ArticFill]   # label -> fill; labels ⊆ ARTIC_LABELS
     default_fill:   Fraction          # a label the instrument does not distinguish
     keyswitch:      dict[str, int]    # the patch's own switch keys; label -> MIDI note
+    accompanying_registration: str | None  # mix stem of the LIGHTER registration played when it
+                                      # accompanies solo instruments (§5.3); None = this mix everywhere
+    duck_depth_db:  float | None      # this INSTRUMENT's duck depth under the leader (§2, §4.3);
+                                      # None = the consort's / house depth applies
     string_ring:    StringRing | None # the ring on a string CROSSING; None = rings nothing
+    high_shelf:     HighShelf | None  # the post-sampler high-shelf (mix.mix_tone_shelf: freq_hz, non-zero
+                                      # gain_db); timbre only; None = no shelf
     treble_fill:    TrebleFill | None # a connection fill rising with pitch; None = flat
+    fixed_registration: bool = False  # an organ registration: a static seat, no role gain or role
+                                      # articulation (§5.3, "Held accompaniment"); `organ` sets it
 
 StringRing = frozen dataclass (mix.mix_string_ring):
     instrument:     str               # the mix stem, whose instrument file holds the strings
@@ -189,10 +197,14 @@ ConsortVoice = frozen dataclass:
                              # Refused on a keyboard's hand: the left-hand rule derives those seats (§5.3)
     duck_depth_db: float|None# in [0, -DUCK_DB_MIN]; THIS VOICE's duck depth under the leader (§4.3);
                              # None = none authored, the consort's / instrument's / house depth applies
-    actuator:   str | None   # the actuator of a multi-actuator instrument the part rides (COMPOSE — A005);
-                             # required on a keyboard; None = a single-actuator instrument
+    actuators:  tuple[str, ...]  # the actuator(s) of a multi-actuator instrument the part rides
+                             # (COMPOSE — A005): `actuator: right_hand` names one; a HAND-FREE part
+                             # (nvoice_parts.md S2.4 (2)) names two or more, `actuators: [right_hand,
+                             # left_hand]`; required on a keyboard; () = a single-actuator instrument
     placeholder: bool        # default false; a compose-time partner the consort is not auditioned with:
                              # the §5.3 rules count sounding bodies only. Render-side; silences nothing
+    held_duck_db: float      # default 0.0, >= 0; the extra depth of a HELD accompaniment note under
+                             # its partner's lead ("Held accompaniment", below); render gain only
     # NOT authored (operator rulings 2026-09-16): pan and duck. A voice row naming either is refused at
     # load; the global rules of §5.3 derive them, and the final mix and level, onto ConsortMix.
 
@@ -213,6 +225,8 @@ Consort = frozen dataclass:
     voices:  tuple[ConsortVoice, ...]    # len == voice_count; index == position
     balance: Balance
     reverb_room: str | None = None       # logical room NAME (§5.4); None = the host default room
+    accompanying_keyboard_db: float | None = None  # in [DUCK_DB_MIN, 0]; this consort's accompaniment
+                                         # cut (§5.3 B2); None = the house value in balance.yaml
 ```
 
 A consort names its `formation:` (`data/formations/<name>.yaml`) and each row its `part:` (row i =
@@ -251,8 +265,11 @@ The dB values the global rules APPLY are not constants at all — they are data,
 the house `duck_depth_db`, and the two seats of §5.3 (`keyboard_bass_seat_db`,
 `accompanying_keyboard_db`). The duck depth resolves most-specific-first — the consort VOICE's
 `duck_depth_db`, else the CONSORT's `balance.duck.depth_db`, else the INSTRUMENT mix's
-`duck_depth_db`, else the house value, which always exists. The two seats are the rules' own
-and stay unauthorable per consort.
+`duck_depth_db`, else the house value, which always exists. The left-hand seat
+(`keyboard_bass_seat_db`) is the rule's own and global. The accompaniment cut
+(`accompanying_keyboard_db`) is a house default that a measured consort may override with its own
+`accompanying_keyboard_db` (`Consort.accompanying_keyboard_db`, applied in
+`mix.consort_accompaniment._voice_level`; `trumpet_organ` authors -12.5).
 
 ### 2.1 The loader split (the A005-boundary contract — MUST be machine-enforced)
 
@@ -266,7 +283,8 @@ FormationBinding = frozen dataclass:      # the ONLY thing the planner receives 
     # .instruments: each part's instrument stem, in part order
 
 ConsortMix = frozen dataclass:                    # the ONLY thing the render layer receives
-    profiles, mixes, pans, sends, levels, ducks, balance, reverb_room  # no instrument-compass data
+    profiles, mixes, pans, sends, levels, ducks, duck_depths, balance, reverb_room,
+    held_duck_depths                              # no instrument-compass data
     # pans: the stereo rule; levels: the left-hand seat rule; mixes / levels / ducks: the accompaniment
     # rule on top (§5.3), derived ONCE in
     # load_consort, so the humanisation (.human.mid) and the REAPER project read the same values
@@ -341,7 +359,7 @@ ReaperHost = frozen dataclass:
     tail_ms:            int = 1500     # >= 0
     render_format:      str            # "flac24" (default) | "flac16": the FLAC bit depth
     tuning:             TuningSpec     # the temperament every render plays (finding #0366)
-    fx_sources:         dict[str, str] # instrument stem -> saved .rpp (opaque FX state)
+    fx_sources:         dict[str, str] # mix stem -> saved .rpp (opaque FX state); one per patch (§1.1)
     reverb_bus:         str | None     # DEFAULT room aux .rpp (ReaVerb+IR+pre-delay+EQ); None disables reverb
     reverb_rooms:       dict[str, str] # room NAME -> saved bus .rpp; the per-consort room selection (§5.4)
 ```
@@ -369,7 +387,10 @@ one authority each:
    (`publisher.temperament.assert_tuned_patch`).
 2. *Each tuned patch sounds its offsets at full size, in every register it can sound, at
    `reference_hz`* — `publisher.temperament_certificate.assert_certified`: the consort's
-   certificate `data/tuning/certificates/<consort>.yaml` must exist, must have been measured
+   certificate must exist -- `data/tuning/certificates/<consort>.yaml`, or
+   `<consort>--<layout>.yaml` for a consort with layouts (every keyboard consort:
+   `harpsichord--two_hands.yaml`, `organ--trio.yaml`; `mix.consort_layouts.certificate_owner`)
+   -- must have been measured
    under the current key (`publisher.certificate_key`: per voice its index, mix, fx_source hash,
    the hashes of every SFZ file its tuned patch copy loads, its sounding compass — the instrument's
    compass cut to the keys the patch has samples for — and, while its instrument's open strings are
@@ -694,10 +715,12 @@ nothing, whatever its neighbours speak.
   `humanisation.performable.assert_no_stolen_note` refuses any re-attack of a pitch still
   sounding. With the adjacent note repeating the pitch this is the 2026-08-15 rule
   unchanged (released exactly at the re-attack); the general form is what a ring reaching
-  past the next onset needs, and every fill at or below 1 is untouched by it. Every
-  shipped consort duck and the `harp` mix sit at 1.0 today; restoring a connection (1.02,
-  florence 1.15, harp 1.15) is an ear call. The `cello` mix's `string_ring` (1.5) is the
-  only fill above 1 shipped today.
+  past the next onset needs, and every fill at or below 1 is untouched by it. The
+  fills above 1 shipped today: the `piano` mix's `legato` and `default_fill` (1.16, with
+  its `treble_fill` rising to 2 at C6) and the `piano` consort's duck `default_fill`
+  (1.16, 2026-11-16); the `cello` mix's `string_ring` (1.5) and its open strings'
+  `ring_either_way_fill` (1.25). Every other shipped consort duck and the `harp` mix sit
+  at 1.0; restoring a connection there (1.02, florence 1.15, harp 1.15) is an ear call.
 - **history: the connection fill, 2026-06-26 → 2026-09-15, capped to 2026-09-17.** A `fill > 1` was a
   CONNECTION into the next note, overlapping so a sustained library would glide
   instead of re-attacking (SINE era). Two refinements followed on 2026-08-15:
@@ -835,8 +858,9 @@ Everywhere else each voice keeps its authored `mix`, its seat and its duck -- a 
 players' like hands at subject entries, routed in the MIDI build after each line's phrasing, each seat's level ride
 the ride of the line it carries -- `src/mix/duo_trades.py`, the formation's `trades`). Two keyboards beside a
 solo instrument are refused. Both dB values above are read from `data/humanisation/balance.yaml`
-(`mix/balance_house.py`), not written in the rules' code (operator ruling 2026-09-18); they stay
-GLOBAL, so no consort authors either. Of these fields only the mix is keyed by the temperament certificate, and
+(`mix/balance_house.py`), not written in the rules' code (operator ruling 2026-09-18). The left-hand
+seat stays GLOBAL; the accompaniment cut is the house default a consort may override (B2,
+`Consort.accompanying_keyboard_db`). Of these fields only the mix is keyed by the temperament certificate, and
 the derived mix is the one the certificate was measured with.
 
 ### 5.4 The shared reverb bus (single-instance invariant)
@@ -869,9 +893,12 @@ When the resolved bus is set, the generator (`reaper_render.py`):
 
 ### 5.5 Per-voice base tracks (supersedes clone-one)
 
-`build_project` selects the prototype **per voice** from `fx_sources`:
-`prototype_for(voice.instrument)` parses that instrument's saved `.rpp` once
-(memoised) and uses its `<TRACK>` as the prototype for that voice. Each voice
+The prototype is selected **per voice** from `fx_sources`, keyed by the voice's MIX stem:
+`reaper_render._consort_specs` resolves `ReaperHost.fx_source_for(mix_stem, consort)`, and
+`_voice_prototype` parses that saved `.rpp` once (memoised by path, its Sforzando slots
+repointed at the tuned patch copies, §3) and takes its first `<TRACK>`. The track rides
+`VoiceTrackSpec.prototype` (with the resonator bank, §5.7, and the high-shelf appended after
+the sampler when the mix states them) into `build_project`. Each voice
 track: FX chain copied verbatim, `<TRACK>` GUID dropped, `FXID` leaf lines
 stripped (`_strip_leaf_lines`), so clones/instances coexist with fresh identity.
 The degenerate single-instrument consort (all voices one instrument, a keyboard
@@ -934,7 +961,8 @@ loads, so a certificate's library-patch twin carries the same bank.
 
 Every rule in §1–§5 is a pure function of the `FormalPlan` (itself deterministic
 past the A005 boundary) and the four descriptors. The lead timeline is a pure
-function of `function_schedule × phrase_grid`; the duck ride is a pure function of
+function of the ONE record §4.1 reads (`mix.resolve._timeline`: the subject entries, else the
+owner schedule, else the figuration carriers) × `phrase_grid`; the duck ride is a pure function of
 the timeline + the consort; the ramp clamp is arithmetic on span durations. No
 RNG. Two renders of the same piece + descriptors are byte-identical. The mix sits
 past the engraving boundary like the rest of the performance layer (design §7).
@@ -957,9 +985,10 @@ past the engraving boundary like the rest of the performance layer (design §7).
 2. **Consort loader rejects**: `len(voices) != voice_count` (names both); a
    duplicate/missing `index`; an authored `pan` or `duck`; a `send: -0.1`; a `duck.level_db`
    at all (the key retired 2026-09-18); a NEGATIVE `duck.depth_db` or voice `duck_depth_db`;
-   a missing `instrument`/`profile`/`mix` file; a `duck.default_fill:
-   1.02` and a duck `articulation` fill of 1.02 (#0382). Accepts a duck
-   `default_fill: 1.0`, a `depth_db: 0.0` (never duck), and every shipped `data/consorts/*.yaml`.
+   a missing `instrument`/`profile`/`mix` file; a `duck.default_fill: 2.01` and a duck
+   `articulation` fill of 2.01 (above `MAX_FILL`; `tests/consort_mix_test.py`). Accepts a duck
+   `default_fill: 1.0`, a connection `default_fill: 1.02` (the #0382 cap was lifted 2026-09-17),
+   a `depth_db: 0.0` (never duck), and every shipped `data/consorts/*.yaml`.
 3. **Loader split**: `FormationBinding` exposes no render attribute; the
    `Scoring`-building function (`scoring_from_formation`) type-rejects a `ConsortMix`.
    (The A005-boundary guard, §2.1.)
@@ -967,8 +996,9 @@ past the engraving boundary like the rest of the performance layer (design §7).
    render byte-identical `.note` and `.rpp`; the engraved-note guard + CP-SAT
    snapshot stay green. (M2's record: since K1 the `instrumentation:` key is refused; K12 deleted it with
    `ResolvedBrief.instrumentation`, a retired knob refused even null.)
-5. **M1 byte-identity**: the BFO render with the `_KS_*` constants vs with
-   `mix/bfo_solo_flute.yaml` emits identical MIDI (the constant→data move is
+5. **M1 byte-identity** *(historical: the M1 record; `bfo_solo_flute.yaml` no longer ships, §1,
+   so this row has no live fixture)*: the BFO render with the `_KS_*` constants vs with
+   `mix/bfo_solo_flute.yaml` emitted identical MIDI (the constant→data move was
    faithful).
 6. **Lead timeline**: a 3-voice fugue's resolved timeline equals
    `[(phrase.span, lead voice of the latest entry at or before it)]` for every phrase (§4.1); the

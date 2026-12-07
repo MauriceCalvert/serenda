@@ -21,7 +21,7 @@
 <p>Training: extract all n-grams from corpus, count occurrences of each (context, next) pair, compute conditional probabilities P(next | context) = count(context→next) / count(context). Storage: hash table or trie mapping contexts to probability distributions. Generation: initialize with seed context, sample next item from learned distribution, update context (shift window), repeat. Smoothing: handle unseen n-grams using back-off (use shorter context), add-one smoothing, or interpolation. Trade-offs: larger n captures more context but requires exponentially more data, risks sparsity (many n-grams never appear). Variable-order models adapt n based on context frequency. Limitations: no global structure, repetitive patterns, difficulty with cadences/boundaries. Extensions: hierarchical n-grams (phrase-level then note-level), constraint-guided sampling (force cadential progressions).</p>
 
 <h2>Related</h2>
-<p><a href="Markov_model.html">Markov model</a>, <a href="n-gram_analysis.html">n-gram analysis</a>, <a href="statistical_generation.html">statistical generation</a>, <a href="language_model.html">language model</a>, <a href="probabilistic_model.html">probabilistic model</a></p>
+<p><a href="Markov_model.html">Markov model</a>, <a href="n-gram_analysis.html">n-gram analysis</a>, statistical generation, language model, probabilistic model</p>
 
 </body>
 </html>

@@ -5,9 +5,10 @@
 > migration (commit 2bf281de) deleted the fortspinnung engines outright — both the
 > self-sizing tower and the registry Form, `fortspinnung_model.py`/`fortspinnung.py`,
 > `data/genres/fortspinnung.yaml`, and the `length_authority` scaffolding that kept them
-> apart (#0280 residual sweep). No `form: fortspinnung` model remains; the prelude and
-> invention run on `device_schedule` + the VM. `fortspinnung` survives only as an idiom
-> vocabulary value (`VALID_IDIOMS`) and as the corpus texture/subject-zone term. The build
+> apart (#0280 residual sweep). No `form: fortspinnung` model remains; the prelude
+> runs on `device_schedule` + the VM, and the invention on `imitative` (its default since
+> 2026-08-16; `device_schedule` legal). `fortspinnung` survives only as the corpus
+> texture/subject-zone term: it left `VALID_IDIOMS` on 2026-09-15 (#0375). The build
 > order below never completed and will not; kept as the design record of the abandoned rework.
 
 **Status:** design (predict-before-run), 2026-07-19. Supersedes design decision 3

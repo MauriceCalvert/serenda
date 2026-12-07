@@ -83,6 +83,10 @@ def canonic_voices(conn, movement_id: int) -> tuple[int, int, int | None]       
 - The seven engine genre files (`canon_engine`, `canon_third`, `canon_fifth`, `canon_contrary`,
   `canon_third_accompanied`, `canon_fifth_accompanied`, `canon_contrary_accompanied`) declare
   `intricacy: solo` and `subject_rhythm_source: canon`. `canon.yaml` is untouched (R-1).
+  [Paths as of 2026-09. The seven engine genre files have since been folded into `data/genres/canon.yaml`:
+  its `octave_accompanied` and `contrary_accompanied` variants (form `canon_engine`) declare
+  `intricacy: solo` and `subject_rhythm_source: canon`, and the canon variants are presets in
+  `data/canon/presets/*.yaml`.]
 
 ### S1.2 `counterpoint/gesture_rhythm.py` (new)
 

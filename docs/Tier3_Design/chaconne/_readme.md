@@ -2,7 +2,8 @@
 
 **Status (2026-11-25): S0 measured; the operator's rulings recorded (§6); the 16-statement arc approved (§7);
 S1 written (§8): the rule slice `data/grammars/chaconne/` and its loader, tested. S2 built (§8.9): the `ground_line`
-engine composes an error-clean piece; rolled stops and the similarity gate are owed.** The
+engine composes an error-clean piece; the similarity gate is built (§8.10); the rolled triple and quadruple stops
+are owed.** The
 genre is new. It takes the general features of the Ciaccona that closes Partita 2 in D minor, BWV 1004:
 its form, its families of ground, its rate of motion and its use of chords. The notes are composed afresh.
 R10 governs the sequence: study, then rules, then composition. The composer reads the rules alone and never

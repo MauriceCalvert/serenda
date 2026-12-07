@@ -195,6 +195,11 @@ are thinner than the spec claims.
 
 ## Stage 5 — Close the round trip
 
+> **Note (2026-12-07):** the round trip is now a gate: `tests/analysis/roundtrip_gate_test.py`
+> runs the executor, then `src/analysis/proof/roundtrip.py` recovers the grammar and returns a
+> `Verdict`. The executor moved to `tools/analysis/grammar_executor.py` (commit 8de42a036);
+> `src/analysis/proof/` now holds `roundtrip.py`, `corpus_check.py` and `grammar_min.yaml`.
+
 `src/analysis/proof/` already holds the loop — `grammar_executor` runs a `grammar.yaml` into
 notes, `roundtrip` recovers the grammar from those notes and compares. It is not in the engine
 and not in any gate.
@@ -207,6 +212,11 @@ judges whether the mined grammar says what the notes say. *Medium.*
 ---
 
 ## Stage 6 — E2: the grammar becomes composable
+
+> **Note (2026-12-07):** E2's bridge served only the ritornello Form, which was cut on
+> 2026-09-02 together with `ProgramTable`, `SegmentParams` and the `data/grammars/` dispatch.
+> `base.render_body` is now a straight delegate to `render_model_body`, and genre YAMLs name
+> no `grammar:` (see the docstring in `src/composition_model/base.py`).
 
 The far end. `analysis_harness.md` §13 records E1 as landed and E2 as outstanding, and E2 is
 still outstanding — there is no `get_grammar` registry and `ResolvedBrief` has no `grammar`

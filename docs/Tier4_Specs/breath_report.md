@@ -8,7 +8,9 @@ census tool runs it over a Q1 root. The line reaches every `.trace`, flat or a d
 census's verdict `output/nvoice_parts/br/ceiling/verdict.md` S3.2; the interruption definitions are the ceiling
 census's any8 (`ceiling/ours.md`, "What was measured"). His rule (2026-10-01): *"after 30 seconds of continuous
 motion, start looking for a place to place a breath"*; his 16-25 bars, said in seconds, is the report-only 65 s
-ceiling.
+ceiling. (The `output/` tree is a local, untracked artefact area: these design and census files lived in the build
+session's checkout and are not in the repository. The tracked record is `docs/Tier3_Design/nvoice_parts.md`'s BR row
+and items 205-221.)
 
 **Responsibility:** measure, on the finished surface, every stretch of unbroken motion in seconds at the brief's
 tempo; list every stretch past `BREATH_AFTER_SECONDS` (30) with its excess and flag one past `BREATH_CEILING_SECONDS`
@@ -18,7 +20,8 @@ a strong default, not a law). It refuses only inputs that break its contract, na
 
 **Modules:** `src/checker/breath_report.py` (the API, the stretches, the line; 41 statements),
 `src/checker/breath_report_stops.py` (the runner rest, the general hold, the merge; 32),
-`src/checker/breath_report_arrival.py` (the articulated arrival; 40), `src/driver_pipeline.py` (the call),
+`src/checker/breath_report_arrival.py` (the articulated arrival; 40), `src/driver_breath.py` (the driver's two
+stages, `runner_by_bar` and `trace_breath_report`, called from `src/driver_pipeline.py`),
 `tools/research/breath_census.py` (the census; an analysis tool, M008 opt-out). Tests: `tests/breath_report_test.py`,
 `tools/research/breath_census_test.py`.
 
@@ -69,9 +72,11 @@ The clock is the brief's `tempo_bpm`: the playback `--tempo` and the humanised r
 
 ## 2 · Where it runs, and its inputs
 
-- **The driver** (`driver_pipeline._gate_and_score`), right after the gate's faults are traced:
+- **The driver** (`driver_pipeline._gate_and_score`), after the gate's faults are traced, calls
+  `driver_breath.trace_breath_report(tracer, notes=all_notes, brief, plan, runners)`, which traces
   `measure_breath(surface=surface_of(all_notes), metre=brief.metre, tempo_bpm=brief.tempo_bpm,
-  runner_by_bar=_runner_by_bar(plan, brief), planned=<the plan's phrase breaths>)`, the runner per bar the same the
+  runner_by_bar=runners, planned=<the plan's phrase breaths>)`; `runners` is `driver_breath.runner_by_bar(plan, brief)`,
+  taken before the gate runs. The runner per bar is the same the
   repetition warning reads (None for a genre with no texture preset), the planned breaths `FormalPlan.breath_plan`'s
   `(bar, landing, barline)` (none where the plan has no breath plan). One `.trace` line (S3).
 - **The census** (`tools/research/breath_census.py`, S4) reads the same three facts from a composed piece's files: the

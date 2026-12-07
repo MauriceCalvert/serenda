@@ -368,24 +368,25 @@ Treble" is the better reading, and the exact `−7` quote in bar 41 makes it pre
 ## 10. Device inventory and engine status
 
 The devices this piece hands a generator, ranked by variety-per-unit-effort, with their
-status in the codebase as audited on `s/device-audit`.
+status in the codebase as audited on `s/device-audit` (2026-07), with paths and the
+rows marked *Corrected 2026-12-07* brought to the current tree.
 
 | # | device | engine status |
 |---|---|---|
-| 1 | **Countersubject internal rests / dovetailing** — the CS goes silent on beat 2, covered by the subject; the surface is continuous but the *voices* are not | **BUILT.** `subject_generator/countersubject_rhythm_life.py` (operator ruling 2026-07-20): `DOVETAIL_WEIGHT = 15` rewards interlock bidirectionally, `RHYTHM_VARIETY_WEIGHT = 10` rewards duration change. Wired into `countersubject_scoring._solution_score:186` and the DCP search ranking. Achieves the effect with a **held note** rather than a literal rest — on harpsichord the distinction is near-inaudible, since the string decays either way and what reaches the ear is the attack pattern. Pending its ear gate. |
-| 2 | **Role swap inside an episode** — scale against arpeggio, exchanging every bar; 4 bars of variety from 1 bar of invention | **BUILT.** `D.trade` with `swap_period_bars: 2` → `_trade_specs` in `device_schedule/device_schedule_device_isa.py:88`. |
+| 1 | **Countersubject internal rests / dovetailing** — the CS goes silent on beat 2, covered by the subject; the surface is continuous but the *voices* are not | **BUILT.** `subject_generator/subject_dcp_rhythm_life.py` (operator ruling 2026-07-20; the module was `countersubject_rhythm_life.py` at the audit): `DOVETAIL_WEIGHT = 15` rewards interlock bidirectionally, `RHYTHM_VARIETY_WEIGHT = 10` rewards duration change. Consumed by the DCP search ranking (`subject_generator/subject_dcp_search.py`). Achieves the effect with a **held note** rather than a literal rest — on harpsichord the distinction is near-inaudible, since the string decays either way and what reaches the ear is the attack pattern. Pending its ear gate. |
+| 2 | **Role swap inside an episode** — scale against arpeggio, exchanging every bar; 4 bars of variety from 1 bar of invention | **BUILT.** `D.trade` with `swap_period_bars: 2` → `_trade_specs` in `device_schedule/device_schedule_device_isa.py`. |
 | 3 | **Bare-octave collapse at a seam** — one bar, both voices in octaves, a scale spelling the target key and landing on its leading tone; the only punctuation available in a piece with no cadences | **ABSENT AND HARD-BLOCKED.** No octave/unison/doubling anywhere in `device_schedule`. `is_parallel_perfect_pair` fires on similar motion into the same perfect class, so one such bar is ~11 `parallel_perfect` faults. Needs a new policy **plus a device-scoped exemption** — the pattern exists (`R.picardy` is phase-scoped; `literal_repeat` exempts a held pedal). Nearest existing device: `D.solo` (one voice tacet). |
-| 4 | **Episode recall at a distance** — restate an earlier episode transposed with the voices exchanged; halves invention cost and makes the piece read as designed rather than wandering | **ABSENT, and prevented by design.** The shared `_FIFTHS_CYCLE` cursor exists so "a device revisited in the SAME key still renders differently — no literal repeat". Note the `literal_repeat` law would *not* block Bach's version: it fires on 3+ **consecutive** identical cells (`checker/piece_checker_repetition.py`), and his reuse is two bars, nineteen bars apart. A reversible design decision, not a rule collision. |
+| 4 | **Episode recall at a distance** — restate an earlier episode transposed with the voices exchanged; halves invention cost and makes the piece read as designed rather than wandering | **ABSENT.** At the audit it was prevented by design: a shared `_FIFTHS_CYCLE` cursor made "a device revisited in the SAME key still render differently — no literal repeat". *Corrected 2026-12-07:* that cycle and its cursor were removed (harmonic_grammar_campaign.md step 3; `device_schedule_device_isa.py` notes the deletion), and spun spans now take their roots from the authored root-motion grammar in `planner/harmonic_grammar.py`. Note the `literal_repeat` law would *not* block Bach's version: it fires on 3+ **consecutive** identical cells (`checker/piece_checker_repetition.py`), and his reuse is two bars, nineteen bars apart. A reversible design decision, not a rule collision. |
 | 5 | **Seam bleed** — the texture change overlaps the structural boundary rather than aligning with it (bar 19's doubling continues four sixteenths into bar 20) | **ABSENT in the VM.** Device spans are `start_bar: int` + `bars: int`. The entry renderer works in `Fraction` and could; the device schedule structurally cannot. |
 | 6 | **Mode-shadow of an earlier entry** — restate an earlier transposition late with the third flipped | **ABSENT.** No entry ledger. `D.modulate` steps a fifth and that is the whole key vocabulary. |
 | 7 | **Endgame moves** — head in contrary motion; the other voice stealing the subject's tail; a coda quoting the tail transposed | **PARTIAL.** `entry_renderer_treatments.py` has `inversion` (inverts the *whole* subject, not the head as a gesture) and `fragmentation` (head cells sequenced — related to the tail-theft but not it). `R.picardy` covers the raised final third. No coda-quote. |
 
 ### The design note
 
-Three mechanisms keep the engine safe — `no_parallels`, `literal_repeat`, and the
-fifths-cursor anti-repeat. They exist to stop a naive generator's failure modes:
-droning octaves and copy-paste. **Two of them stand directly in the way of the two most
-audible devices in this fugue.**
+At the audit, three mechanisms kept the engine safe — `no_parallels`, `literal_repeat`,
+and the fifths-cursor anti-repeat. They exist to stop a naive generator's failure modes:
+droning octaves and copy-paste. **Two of them stood directly in the way of the two most
+audible devices in this fugue.** (The fifths cursor has since been removed — row 4.)
 
 They are correct as **floors** and wrong as **ceilings**. The fix is to scope them, not
 weaken them, and both patterns already exist in the codebase.
@@ -394,15 +395,18 @@ weaken them, and both patterns already exist in the codebase.
 
 The devices split across two machines that do not currently meet:
 
-- **`src/entry/`** — subject + countersubject as data, four treatments
-  (statement / inversion / stretto / fragmentation), `Fraction` time. Fugue-shaped.
-- **`src/device_schedule/`** — three policies (`spin`, `pedal`, `cadence`), five harmony
+- **`src/entry/`** — subject + countersubject as data, the treatments of
+  `TREATMENT_VOCABULARY` (`common/domain_plan.py`: statement / inversion / stretto /
+  fragmentation, and since the duetto the `mirror_stretto`), `Fraction` time.
+  Fugue-shaped.
+- **`src/device_schedule/`** — the `spin` and `pedal` realise policies plus the
+  `D.close` cadence, five harmony
   ops, three develop modes, the carrier swap. Integer bar spans. **No notion of a
   subject entry at all.**
 
 Devices 2, 4 and 5 live in the VM; 1, 6 and 7 in the entry renderer; 3 in neither.
-Implementing the set touches both, which is the engine-unification work already on
-`workflow/todo.md`.
+Implementing the set touches both, which was the engine-unification work on
+`workflow/todo.md` at the audit.
 
 ---
 
@@ -415,7 +419,7 @@ than a general constraint.
 
 The nearest test set is the **two-part Inventions** — not fugues, but the same two-voice
 constraint with subject-plus-countersubject material, and already in the corpus.
-Measuring against them is established practice here: `entry_renderer_treatments.py`
-justifies its stretto no-breath rule with "0/22 bare downbeats in the two-part
-inventions". Running §7's rules across the fifteen would separate the general
+Measuring against them is established practice here: at the audit,
+`entry_renderer_treatments.py` justified its stretto no-breath rule with "0/22 bare
+downbeats in the two-part inventions". Running §7's rules across the fifteen would separate the general
 constraints from this subject's accidents.

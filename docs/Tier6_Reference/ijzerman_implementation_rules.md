@@ -1,5 +1,7 @@
 # IJzerman Implementation Rules
 
+> **Predecessor-project notes.** The rules and citations below stand as reference. The sections addressed to Andante (Serenda's predecessor) — implementation notes, priorities, module and file names such as `voice_checks.py`, `harmonization.py`, `planner/schemata.py` and the OCR file — describe that project's own layout. Serenda's laws are `docs/Tier1_Normative/laws.md`; `composition_rule_synthesis.md` consolidates these rules for Serenda.
+
 Extracted from: Job IJzerman, *Harmony, Counterpoint, Partimento: A New Method Inspired by Old Masters* (Oxford University Press, 2018)
 
 OCR source: harmony-counterpoint-partimento-a-new-method-inspired-by-old-masters.txt (700KB, 23k lines)

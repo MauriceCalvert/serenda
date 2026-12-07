@@ -3,7 +3,8 @@
 > **MODULE ABSENT (corrected 2026-09-15).** No `renderer.py`, `Renderer` class,
 > `validate_render` or `_bar_onset` exists in `src/`. The sections it dispatched are rendered
 > from `src/driver.py` (`compose`) via `src/driver_pipeline.py` (`_render_cadences` →
-> `render_cadence`, `_render_episodes` → `render_episode`) and from
+> `render_cadence`; `stamp_notes` → the model's entry stamps; `_render_episodes`, which writes the
+> episodes realised at plan time by `planner.episode_lines` in time order) and from
 > `src/composition_model/imitative.py` (`render_entry`); the renderers themselves are
 > `src/entry/entry_renderer.py`, `src/episode/episode_renderer.py` and
 > `src/cadence/cadence_render_pipeline.py`. Kept for history.
@@ -46,10 +47,11 @@ Steps:
    - `EpisodeSpec` → `self._episode_renderer.render_episode(spec, pair, scoring, plan.bar_length)`
    - `CadenceSpec` → `render_cadence(spec, brief.metre, templates_path, plan.harmonic_grid,
      scoring)` — the live signature, `cadence.cadence_render_pipeline.render_cadence`
-     (`src/cadence/cadence_render_pipeline.py:269`), where `harmonic_grid` and `scoring`
-     both default to `None`. `src/cadence/cadence_renderer.py` is a definition-free M008
-     facade that re-exports it, so `cadence.cadence_renderer.render_cadence` resolves to
-     the same function. There is no `onset` argument and no `bar_length` argument: the
+     (`src/cadence/cadence_render_pipeline.py:293`), where `harmonic_grid` and `scoring`
+     both default to `None`. `src/cadence/cadence_renderer.py` is the M008 facade whose own
+     `render_cadence` (the public entry, adding `homes: PartHomes = NO_HOMES`) dispatches a
+     retrieved final to `cadence_gesture_render.render_retrieved` and every other cadence
+     to the pipeline's function (cadence_renderer.md). There is no `onset` argument and no `bar_length` argument: the
      cadence's window is `[spec.bar - spec.bars + 1 .. spec.bar]`, derived inside the
      renderer from `metre`. (Corrected 2026-08-05 — the previous line named a signature
      that matched no live function.)

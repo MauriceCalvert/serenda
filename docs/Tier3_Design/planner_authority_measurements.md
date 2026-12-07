@@ -48,7 +48,7 @@ Two pooled marginals for the same quantity existed side by side:
 
 | source | upper | lower | equal | population |
 |---|---|---|---|---|
-| `common/constants_two_voice_texture.py:54` `TWO_VOICE_BUSY_TARGET` | 0.6056 | 0.2673 | 0.1360 | **not recorded anywhere** |
+| `common/constants_two_voice_texture.py:54` (`:59` at 2026-12-07) `TWO_VOICE_BUSY_TARGET` | 0.6056 | 0.2673 | 0.1360 | **not recorded anywhere** |
 | this table, as first written | 0.5979 | 0.2603 | 0.1418 | 239 two-actuator movements / 13,965 bars |
 
 **Operator ruling: 0.6056 / 0.2673 / 0.1360 is the truth**, and the table above now carries it. The
@@ -991,7 +991,7 @@ of the 86 quality-bearing relief bars: median **6**, minimum 2, and only **1 of 
 3** — while the four 1-onset relief bars in the population all sit on PLAIN harmony. So the licensed
 rule keys on the *onsets the breath leaves*, not on the chord: a relief bar whose augmented cell
 cannot leave the quality tones an unaccented onset to sound on is the one thing Bach does not write
-(`relief_schedule._relieved_bar_statable`).
+(`relief_schedule.relieved_bar_statable`).
 
 ---
 

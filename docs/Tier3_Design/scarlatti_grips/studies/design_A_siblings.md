@@ -1,5 +1,12 @@
 # Design A — hand chords as MARKED SIBLING NOTES (scarlatti G3d)
 
+*Record (2026-12-07):* one of three competing G3d proposals; the built design is `../design.md` (Design C as base).
+Names proposed here only (`Note.rider`, `.chords`, `hand_chord_plan`, ...) were never built. Its citation keys point
+at session scratch that was not kept; the studies are kept beside this file: `W1-NN` (`output/chords_study/wf1/NN_agentK.txt`)
+is `W1-NN_agentK.md` (K = NN - 1), `W2-01` / `W2-02` are `W2-01_release.md` / `W2-02_release_verify.md`, `W3` is
+`W3-01_layer_UNVERIFIED.md`; `design_scratch/*.py` and `_prompts/` were not kept. The capriccio's sequence stacks it
+counts as a producer were deleted on 2026-10-09, and the genre is `essercizio` since 2026-10-11.
+
 Designer A of three. Angle: extend the existing path. A chord stays what four live producers already
 make: co-onset, same-voice, equal-duration sibling `Note`s. One defaulted bool on `Note` says which
 sibling is NOT the line, so the line is never inferred from register. The shared chord path is fixed

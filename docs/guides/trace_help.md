@@ -1,6 +1,6 @@
 # Published trace messages
 
-This guide shows one real example for each of the 86 [message prefixes](trace_help_keys.md) found in the 17 published traces in the published set. Each source path and line refers to that snapshot.
+This guide shows one real example for each of the 86 [message prefixes](trace_help_keys.md) found in the 17 published traces of the 2026-11-30 published set. Every one of the 86 still occurs in the current set of 23 traces under `publish/`. Each "From" line names the current bundle and line where that exact example still stands; where a bundle has since been renumbered or republished and the exact line is gone, it names the 2026-11-30 snapshot instead. The traces added since (the capriccio, the device-tree prelude and others) carry further prefixes that this guide does not cover yet; see [the prefix list](trace_help_keys.md).
 
 The [Music for Dummies trace glossary](../Tier5_Guides/music4dummies/trace_terms.html) explains the musical and Sérenda-specific terms used below.
 
@@ -14,7 +14,7 @@ Bar numbers start at 1 unless the line gives a plan-level placeholder. Voice IDs
 
 The checker heard parallel fifths between soprano and bass in bar 11. Both lines descend, from D5 over G2 to C5 over F2, and both intervals are fifths across octaves. This is a warning.
 
-From `publish/009_Essercizio_F_Major_Harpsichord/009_Essercizio_F_Major_Harpsichord.trace:256`.
+From `publish/009_Essercizio_F_Major_Harpsichord/009_Essercizio_F_Major_Harpsichord.trace:257`.
 
 ## Breath report (report, never gating): q=
 
@@ -24,7 +24,7 @@ Breath report (report, never gating): q=59; 23 stretches; longest 5.1 s = 1.2 ba
 
 At 59 quarter notes per minute, the breath measurement found 23 stretches. The longest lasted about 5.1 seconds, from bar 1 beat 1 to bar 2 beat 2. None exceeded 30 seconds, and the plan contained no explicit breath points.
 
-From `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:87`.
+From `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:88`.
 
 ## Chromatic hinge before bar
 
@@ -52,7 +52,7 @@ Faults: 0 error(s), 9 warning(s) (criterion 2 counts errors; D012 tiers)
 
 The checker found zero errors and nine warnings. Criterion 2 uses the error count, so these warnings do not count as errors there.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:155`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:155`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## Ground statement
 
@@ -82,7 +82,7 @@ From `publish/006_Passacaglia_G_Minor_Recorder_quartet/006_Passacaglia_G_Minor_R
 
 The evaluation counted zero hard faults. The four decimal places are the score’s display format.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:166`.
+From `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace:256`.
 
 ## harmonic_quality:
 
@@ -92,7 +92,7 @@ From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsich
 
 The score assigns 0.6009 to the consonance of the sounding intervals, weighted by where they fall in the metre. This is a metric value, rather than a count of chords.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:169`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:169`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## Itinerary declamation:
 
@@ -112,7 +112,7 @@ From `publish/005_Chromatic Fantasia_C#_Minor_Harpsichord/005_Chromatic Fantasia
 
 The observed pitch-class distribution correlates 0.8831 with the home key’s reference profile. This measures overall tonal resemblance, including passages that move to other keys.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:170`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:170`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## L1 Canon: subject admitted at draw
 
@@ -132,7 +132,7 @@ L1 Development blocks=[D.trade:3@4, D.trade:3@8, D.sequence.up:5@11, D.trade:8@1
 
 The development trades material for three bars starting at bar 4, trades again from bar 8, then sequences upward for five bars from bar 11. The last two trades begin at bars 17 and 25. Read `D.trade:3@4` as activity, length, then start bar.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:6`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:6`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## L1 Development: walk=
 
@@ -152,7 +152,7 @@ L1 Exhibition: [inversion@None bar 10]
 
 The plan schedules an inverted subject at bar 10. `None` occupies the extra device-parameter field because this inversion has no delayed-entry offset.
 
-From `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:106`.
+From `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:109`.
 
 ## L1 Frame draw:
 
@@ -282,7 +282,7 @@ L1 SeamGrades inventions: Am@10 approach (middle), F@20 approach (far_point), Dm
 
 The invention seam draw chooses approach-style arrivals into A minor at bar 10, F major at the far point in bar 20, and the return to D minor in bar 27.
 
-From `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:108`.
+From the 2026-11-30 snapshot of `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:108`; the republished trace no longer carries this exact line.
 
 ## L1 SeamTable
 
@@ -292,7 +292,7 @@ L1 SeamTable inventions: exposition=floor middle=approach:7 far_point=approach:1
 
 The invention model uses a floor for the exposition. Its middle has seven approach cases, its far point one, and its return has one approach and one deceptive case. These counts describe the seam vocabulary, rather than seven actual events in this piece.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:16`.
+From `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace:18`.
 
 ## L1 SeedForm: bars=
 
@@ -342,7 +342,7 @@ L1 Subject: library row subject_C_2_160 (seed draw), sounding in F
 
 The seed selected library row `subject_C_2_160`. The run sounds it in F, so the C in the row’s name is its library identifier and does not give the performance key.
 
-From `publish/004_Canon_F_Major_Harp/004_Canon_F_Major_Harp.trace:3`.
+From the 2026-11-30 snapshot of `publish/004_Canon_F_Major_Harp/004_Canon_F_Major_Harp.trace:3`; the republished trace no longer carries this exact line.
 
 ## L1 Subject: the tune
 
@@ -432,7 +432,7 @@ L2 Cause bar 4 trade block=0 D.trade station=middle
 
 The lead changes hands at bar 4 because development block 0 is a `D.trade` in the middle station. The block index is zero-based.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:7`.
+From `publish/011_Trio Sonata_D_Minor_Flute_pair_cello/011_Trio Sonata_D_Minor_Flute_pair_cello.trace:8`.
 
 ## L2 Entry bar
 
@@ -442,7 +442,7 @@ L2 Entry   bar 21 A stretto voice=2 cause=pile
 
 A stretto entry begins at bar 21 in A, with voice index 2 taking the subject. `cause=pile` places it in the cluster of closely spaced entries.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:91`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:91`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## L2 Episode bars
 
@@ -452,7 +452,7 @@ L2 Episode bars 21-25 F -> F device=link band v0=(63,87) v1=(44,66)
 
 Bars 21–25 are a linking episode that stays in F. The planned pitch band runs from MIDI 63 to 87 for voice 0 and 44 to 66 for voice 1.
 
-From `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:206`.
+From the 2026-11-30 snapshot of `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:206`; the republished trace no longer carries this exact line.
 
 ## L2 Mark bar
 
@@ -472,7 +472,7 @@ L2a Fidelity BREACH UNRECORDED unrecorded: P1 bar 2 part 1: entry statement S to
 
 At bar 2, part 1 reached pitch 86, one semitone above its planned apex of 85. The fidelity checker found no recorded decision to account for the difference.
 
-From `publish/011_Trio Sonata_D_Minor_Flute_pair_cello/011_Trio Sonata_D_Minor_Flute_pair_cello.trace:135`.
+From `publish/011_Trio Sonata_D_Minor_Flute_pair_cello/011_Trio Sonata_D_Minor_Flute_pair_cello.trace:134`.
 
 ## L2a Fidelity REPORT:
 
@@ -482,7 +482,7 @@ L2a Fidelity REPORT: Q3 bar 0 part -: answer_interval 8 with an exposition answe
 
 Check Q3 reports that the octave answer (`answer_interval 8`) is assigned outside the home key in the exposition. `pending R12` identifies the open ruling under which this is reported. Bar 0 and part `-` indicate a plan-level report.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:139`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:139`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## L2d Entry bar
 
@@ -492,7 +492,7 @@ L2d Entry bar 28: treatment=stretto cause=pile combination=5 delay=3/8 octaves={
 
 At bar 28, the stretto in the pile uses combination 5 and a follower delay of three eighths of a whole note. The two voices use octave anchors 5 and 4.
 
-From `publish/008_Duetto_G_Minor_Clavichord/008_Duetto_G_Minor_Clavichord.trace:170`.
+From `publish/008_Duetto_G_Minor_Clavichord/008_Duetto_G_Minor_Clavichord.trace:173`.
 
 ## L2e Episode bar
 
@@ -502,7 +502,7 @@ L2e Episode bar 5: v0 figures ['turn_down'] (Phase F)
 
 During the episode at bar 5, Phase F added a downward turn to voice 0. This line describes a particular ornament that was realized.
 
-From `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:239`.
+From the 2026-11-30 snapshot of `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:239`; the republished trace no longer carries this exact line.
 
 ## L2g grips bars
 
@@ -532,7 +532,7 @@ L2h Harmony: IAC at bar 33 is self-prepared (final_ninth) -- dominant prep skipp
 
 The imperfect authentic cadence at bar 33 uses `final_ninth` and supplies its own approach. The separate dominant preparation is skipped because adding it would produce the unwanted dominant-to-subdominant move described as V → IV.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:18`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:18`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## L2h Harmony: imitative seam bar
 
@@ -542,7 +542,7 @@ L2h Harmony: imitative seam bar 17 into C at bar 18: the comma_puntata cadence i
 
 The planner drew a light arrival into C at bar 18. The `comma_puntata` cadence in F already supplies the connection at bar 17, so the planner adds no seam stamp there.
 
-From `publish/011_Trio Sonata_D_Minor_Flute_pair_cello/011_Trio Sonata_D_Minor_Flute_pair_cello.trace:21`.
+From the 2026-11-30 snapshot of `publish/011_Trio Sonata_D_Minor_Flute_pair_cello/011_Trio Sonata_D_Minor_Flute_pair_cello.trace:21`; the republished trace no longer carries this exact line.
 
 ## L2h Harmony: no episode bar before
 
@@ -562,7 +562,7 @@ L2s Organ body phrase lower_sequence: (1, 4, 2, 5)
 
 The organ phrase `lower_sequence` follows scale degrees 1, 4, 2 and 5 in order.
 
-From `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:11`.
+From `publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.trace:11`.
 
 ## L2s Organ call from
 
@@ -572,7 +572,7 @@ L2s Organ call from prize_Am_1510_316: intervals (-1,), rhythm (Fraction(1, 8), 
 
 The organ call borrows its motif from library row `prize_Am_1510_316`: one downward interval of a diatonic step and two durations, an eighth and a dotted eighth.
 
-From `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:26`.
+From `publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.trace:26`.
 
 ## L2s Organ certified excursion bar
 
@@ -582,7 +582,7 @@ L2s Organ certified excursion bar 41: Am, order (0, 1), augmentation 2, upper fi
 
 An excursion in A minor begins at bar 41. It uses the upper line first, doubles the note values (`augmentation 2`), and schedules the trade at bar 41.
 
-From `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:20`.
+From `publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.trace:20`.
 
 ## L2s Organ harmony phrases:
 
@@ -592,7 +592,7 @@ L2s Organ harmony phrases: [(1, 'authentic'), (6, 'terminal')]
 
 The organ harmony assigns an authentic phrase starting at bar 1 and a terminal phrase starting at bar 6.
 
-From `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:6`.
+From `publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.trace:6`.
 
 ## L2s Organ opening handoff:
 
@@ -602,7 +602,7 @@ L2s Organ opening handoff: solo_arpeggiation_then_pedal, continuation arpeggiati
 
 The organ starts with manual arpeggiation. The pedal then takes the tonic-degree fragment alone. The upper voice takes the chordal reply on degree 5, with inner, lower and pedal parts accompanying.
 
-From `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:4`.
+From `publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.trace:4`.
 
 ## L2s Organ opening register targets:
 
@@ -612,7 +612,7 @@ L2s Organ opening register targets: (8, -7, 8, -8, 0)
 
 The organ opening’s five register targets are `8, −7, 8, −8, 0`. Positive values place a target higher in its reference frame, negative values place it lower, and zero keeps the reference target.
 
-From `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:27`.
+From the 2026-11-30 snapshot of `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:27`; the bundle is now `publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.trace`, and its trace no longer carries this exact line.
 
 ## L2s Organ section lengths:
 
@@ -622,7 +622,7 @@ L2s Organ section lengths: (5, 3, 5); harmony: (('manual opening', (1, 1, 7, 5, 
 
 The organ opening budgets five bars for manual playing, three for the pedal entry and sequence, and five for runs and chordal replies. The corresponding lists give the degrees of the planned harmony in each section.
 
-From `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:5`.
+From the 2026-11-30 snapshot of `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:5`; the bundle is now `publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.trace`, and its trace no longer carries this exact line.
 
 ## L2s Organ sequence
 
@@ -632,7 +632,7 @@ L2s Organ sequence descending_pedal: unit 1 bar(s), step 3, roots (1, 4, 7)
 
 The descending pedal sequence uses one bar per unit, a sequence step of three, and planned roots on degrees 1, 4 and 7.
 
-From `publish/002_Toccata_D_Minor_Organ/002_Toccata_D_Minor_Organ.trace:7`.
+From `publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.trace:7`.
 
 ## L2s surface bars
 
@@ -672,7 +672,7 @@ L2w Stretto bar 18: the subject sounded in v1 and, 1/2 later, in v2
 
 The score contains an actual stretto at bar 18: voice 1 starts the subject and voice 2 follows half a whole note later.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:99`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:99`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## L2x bars
 
@@ -722,7 +722,7 @@ L3 Entry   bar 2 -> 9 notes v0 | 9 notes v1
 
 The entry at bar 2 produced nine notes in each of its two voices.
 
-From `publish/008_Duetto_G_Minor_Clavichord/008_Duetto_G_Minor_Clavichord.trace:156`.
+From `publish/008_Duetto_G_Minor_Clavichord/008_Duetto_G_Minor_Clavichord.trace:159`.
 
 ## L3 Episode bars
 
@@ -732,7 +732,7 @@ L3 Episode bars 4-5 -> 22 notes v0 | 14 notes v1
 
 The linking span over bars 4–5 realized 22 notes in voice 0 and 14 in voice 1.
 
-From `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:241`.
+From the 2026-11-30 snapshot of `publish/007_Sonata da chiesa_D_Minor_Violin_cello/007_Sonata da chiesa_D_Minor_Violin_cello.trace:241`; the republished trace no longer carries this exact line.
 
 ## L3 Figuration bars
 
@@ -752,7 +752,7 @@ L3 Total: 618 notes
 
 The renderer produced 618 notes in total for this trace section.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:103`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:103`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## mean_interval_st:
 
@@ -762,7 +762,7 @@ From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsich
 
 The mean melodic interval is about 3.16 semitones. This summarizes interval size across the sounding lines.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:168`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:168`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## Optional ornament:
 
@@ -792,7 +792,7 @@ R1 Register frame [legacy]: home v0=71.0+/-6 v1=71.0+/-6 | apex v0=77 v1=77 @bar
 
 The legacy register frame gives each voice a home near MIDI 71 with a half-width of six semitones. Both are assigned an apex of 77 over bars 1–30 and gather back at 71; no events or final refusals were recorded.
 
-From `publish/004_Canon_F_Major_Harp/004_Canon_F_Major_Harp.trace:62`.
+From `publish/004_Canon_F_Major_Harp/004_Canon_F_Major_Harp.trace:63`.
 
 ## R2 Register bar
 
@@ -802,7 +802,7 @@ R2 Register bar 1: v0=(71,65,77) v1=(71,65,77)
 
 At bar 1 both voices get register center 71, low bound 65, and high bound 77, all in MIDI pitches.
 
-From `publish/004_Canon_F_Major_Harp/004_Canon_F_Major_Harp.trace:63`.
+From `publish/004_Canon_F_Major_Harp/004_Canon_F_Major_Harp.trace:64`.
 
 ## REGISTER (S1, dark)
 
@@ -812,7 +812,7 @@ REGISTER (S1, dark)
 
 This heading opens the S1 register diagnostics in the trace version labelled `dark`. The register frame and bar rows beneath it hold the actual register values.
 
-From `publish/004_Canon_F_Major_Harp/004_Canon_F_Major_Harp.trace:61`.
+From `publish/004_Canon_F_Major_Harp/004_Canon_F_Major_Harp.trace:62`.
 
 ## Scores:
 
@@ -822,7 +822,7 @@ Scores:
 
 This heading introduces the numerical evaluation rows that follow.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:165`.
+From `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace:255`.
 
 ## smoothness:
 
@@ -832,7 +832,7 @@ From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsich
 
 The score gives the whole surface a melodic smoothness value of 0.6503. It summarizes stepwise motion across sounding parts.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:167`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:167`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## smoothness_v
 
@@ -842,7 +842,7 @@ From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsich
 
 The first sounding part, `v0`, has smoothness 0.6870. The voice suffix identifies which part the stepwise-motion measure describes.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:172`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:172`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 
 ## tension_dtw:
 
@@ -852,4 +852,4 @@ From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsich
 
 The realized tension shape differs from the planned arc by 3.4502 on the dynamic time warping measure. Smaller distances indicate a closer shape match.
 
-From `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:171`.
+From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:171`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.

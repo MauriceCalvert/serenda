@@ -1,5 +1,19 @@
 # Algorithmic fingerprints — the campaign
 
+> **Note (2026-12-07):** this is the campaign's record. Its last live item, the key plan (§5.1 item 33),
+> was abandoned on 2026-10-02 (`key_plan.md` S9) and its long-subject residue settled on 2026-10-05
+> (`long_subject_invention_form.md`); the status lines below are dated and stand as history. Since then:
+> the praeludium genre was deleted on 2026-11-25 (commit `d762c8905`), so its rows in the F3 table, §4 W4
+> and the §6 matrix name a genre that no longer composes; `toccata` is now `capriccio` and `organ_trio` is
+> `trio`; since 2026-11-24 the invention composes in two, three or four voices, and its two-voice setting
+> owes `deploy_exchange: [8, 10, 12]` (`data/genres/invention.yaml` `voice_count_settings`, commit
+> `3bf51f8ae`), which supersedes the `[8]` quoted in §4 W2 and §5.1; findings #0411, #0414 and #0496,
+> listed as open in §4 W8 and §8, closed `superseded` on 2026-09-23 (`workflow/findings/archive/`); the
+> canons reopened on 2026-11-24 (`canon_engine.md` §11.14), and `canon/canon_free_line.py` now carries
+> the canon's `solve_voice` call; the Step 0 mining tools live under `tools/research/`. The modules,
+> constants and data keys the "as built" paragraphs name (the W1 layout settle, W2's ledger, W3's seam
+> grades, W4's `beat_octaves` and `metric_parallels`, W7's stretto tail) are in the tree as described.
+
 **Status (2026-09-24), superseding the stale clauses below:** W3's imitative arm LANDED on `master` (`a28b64fbf`, `e061a8b3c`; `s/w3-seams` pruned); W6 §3, §3.3 and §3.4 LANDED (the sequence panel steps per bar, its halves follow the model, a delivering link closes on V). W6 §3.5 (the link's texture, item 4) is still OWED: two attempts were built and refused by blind Bob -- Stage A's planned texture and the operator's thematic-link pivot -- and the question they isolate (what realises a link's non-sequenced half) is the operator's (`fingerprints_w6_episodes.md` §3.5.R). [Answered: links become shorter (§5.1 item 20), designed with the key plan (item 33, 2026-09-28).] Outstanding repairs landed with them: O3 (the far point's area reserves the pile it owes), O1 (the free tail is never re-seated), O4 (zone skeletons keep the certified countersubject's contour).
 
 **Status (2026-09-22): PARTLY BUILT, NOT complete** (the completion audit and its unblocking
@@ -185,7 +199,7 @@ now carry `@2.0.0@2026-09-21T16:14:30`** — re-mined by #0523 on the rebuilt co
 grammar's 2026-08-03 stamp. The `preludes` rows in §3.3–§3.5 below are the 2026-09-18 102-work
 reading; the artefacts now hold the 96-work one (e.g. `beat_verticals` 35 works measured, not 40;
 raw interior cadences 462, not 463) — read the artefact, not the table.] The tools are
-`tools/mine_{subject_length,entry_spacing,beat_verticals,interior_cadence,sequence_spans,episode_material,walk_panels}.py`,
+`tools/research/mine_{subject_length,entry_spacing,beat_verticals,interior_cadence,sequence_spans,episode_material,walk_panels}.py`,
 each taking `--slice` as an argument (M010) with a pure core under `src/analysis/`. The stale
 2026-08-03 figures this section used to quote are gone.
 

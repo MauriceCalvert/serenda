@@ -311,7 +311,10 @@ one-pitch-per-voice consort. Doubling is a modifier, not a standalone role.
 
 ## 5. Mapping to the engine's function vocabulary (`#0113`)
 
-The taxonomy seeds the engine's per-voice contrapuntal-function set. Each engine
+*Historical (corrected 2026-12-07): this mapping describes the function model excised at
+`86f059ca` (#0113 `superseded`); it is kept as the record of that design.*
+
+The taxonomy seeded the engine's per-voice contrapuntal-function set. Each engine
 function is a **distinct generative path** — its own rhythm computed from the
 harmonic/motivic budget (D005), *not* one figuration generator at varied density:
 

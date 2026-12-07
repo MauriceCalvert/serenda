@@ -2,6 +2,10 @@
 
 *The opening/head grammar is §§1–8; the whole-piece FORM (full-depth) is §9.*
 
+> **Status (2026-12-07):** the analysis stands as a corpus record. The `fantaisie_*` genres it fed
+> (§9.7) were culled on 2026-08-06; see the banner of
+> [telemann_fantaisie_genre.md](telemann_fantaisie_genre.md).
+
 
 *Written 2026-07-10. Evidence base: the 25 distinct keyboard-fantaisie openings of
 Telemann's **36 Fantaisies pour le clavessin, TWV 33** (Nos 1–13, 25–36), extracted
@@ -24,9 +28,9 @@ in the telemann_fantaisie analysis dossier, retired in the canonical.db rebuild 
 
 *Tooling note: the `extract_features.py` / `form_digest.py` / `*_workflow.js` that ran
 this pass have since been generalised into the reusable `analysis/` harness
-([analysis_harness.md](analysis_harness.md)) — `analysis/features.py` +
-`analysis/form_digest.py` over `analysis/corpus_reader.py`, driven by `analysis/run.py`
-+ `analysis/workflows/`. The committed JSON above remains the numeric record.*
+([analysis_harness.md](analysis_harness.md)) — `src/analysis/features/features.py` +
+`src/analysis/form/form_digest.py` over `src/analysis/io/corpus_reader.py`, driven by
+`src/analysis/run.py` + `src/analysis/workflows/`. The committed JSON above remains the numeric record.*
 
 *Method mirrors [bwv1054_grammar.md](bwv1054_grammar.md): the abstract figures,
 contracts, proportions and joints are grammar and may be reused; **quoted pitch

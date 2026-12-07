@@ -165,7 +165,7 @@ short-circuits the cadence stage. `weave_cadence.cadence_notes` is excised (and 
 `weave_plan.compose_example_a`). The three-voice sinfonia gets a real three-voice Bach close, 0
 errors, operator-approved (Am/1000). The S5.10 post-close GATE
 (`plan_invariants.assert_declared_total_matches_spans`) is not yet wired for the woven plan (its
-reach computation counts episodes/figurations, not imitative entries) — deferred to Stage 3. (Corrected 2026-09-15: Stage 3 wired it for every plan, §3.3. `formal_planner.py:260` calls it, and `plan_invariants.py:262-267` counts imitative entries.)
+reach computation counts episodes/figurations, not imitative entries) — deferred to Stage 3. (Corrected 2026-09-15: Stage 3 wired it for every plan, §3.3. `formal_planner.py:260` calls it, and `plan_invariants.py:262-267` counts imitative entries; at 2026-12-07 they sit at `formal_planner.py:354` and `plan_invariants.py:253`.)
 
 ## Stage 3 — every genre appends: ONE placement mechanism — **BUILT** (2026-09-01)
 
@@ -291,7 +291,7 @@ minuet C / bourree D / hornpipe C 16, sarabande Am 27 (the mined route), sinfoni
   audition question for the dances**: if the operator wants the 16-bar period back, the body range
   is re-authored to 14 (a one-line change; the 3-bar grande would then make 17), not the mechanism.
 * **ritornello** — no live genre; its tests are the witness. The da-capo replay is no longer
-  truncated for the close.
+  truncated for the close. (The ritornello Form was cut entire 2026-09-02, `src/composition_model/__init__.py`.)
 
 ### 3.5 Task B — the thin minor 3-voice pool, MEASURED (no filter change)
 

@@ -1,4 +1,7 @@
 # Lester: Compositional Theory in the Eighteenth Century
+
+> **Predecessor-project notes.** The rules and citations below stand as reference. The sections addressed to Andante (Serenda's predecessor) — implementation notes, priorities, module and file names such as `voice_checks.py`, `figured_bass.py`, `engine/cadence.py`, `cpe_bach_rules.yaml` and the OCR path — describe that project's own layout. Serenda's laws are `docs/Tier1_Normative/laws.md`; `composition_rule_synthesis.md` consolidates these rules for Serenda.
+
 ## Implementation-Relevant Rules Extracted
 
 Source: Joel Lester, *Compositional Theory in the Eighteenth Century* (Harvard, 1992)
@@ -157,7 +160,7 @@ OCR: D:/projects/Barok/barok/source/andante/docs/Tier4_Reference/compositional-t
 - Rule of Octave: see partimenti_rule_of_octave.md
 - Galant schemas: see partimenti_schemas.md
 - Bass motion patterns: see partimenti_regole.md
-- CPE Bach ornaments: see cpe_bach_rules.yaml
+- CPE Bach ornaments: see cpe_bach_rules.md
 
 ### Implementation Priorities
 1. **voice_checks.py**: Direct 5ths/8ves outer voices; hidden 5ths check; suspension resolution

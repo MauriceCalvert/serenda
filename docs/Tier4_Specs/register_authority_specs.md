@@ -218,6 +218,10 @@ class RegisterFrame:
     opening: Mapping[int, int]                   # voice -> disposition st vs home
     gather: GatherSpec
     home_shift: HomeShift | None                 # None unless M1 attests bimodality
+    # companion geometry (KB3.8a.1), empty on every 2-row frame:
+    pair_floors: Mapping[tuple[int, int], float] = {}   # R7(b) per within-body adjacent pair
+    companion_floor: Mapping[int, float] = {}           # A2 per outer runner part
+    member_band: Mapping[int, tuple[float, float]] = {} # part -> (lo, hi) MIDI about its home
 
 @dataclass(frozen=True)
 class RegisterEvent:
@@ -278,6 +282,8 @@ class SeamRow:
                                    #   companion_companion | line_line (S1.0 emits line_line, bound 8)
     bar: int | None = None         # order rows: the bar judged -- one row per (pair, bar, window)
     window: int = 0                # order rows: the chord window (0 = the bar's first)
+    runner: int | None = None      # anchored rows (principal_runner, companion_runner): the unscripted runner
+    anchor: int | None = None      # anchored rows: the runner's planned root or lane extreme
 ```
 
 Row POLICY per pair class (design §4.2; `nvoice_parts.md` §5.1-§5.2, the parts core's K5): a `line_line`
@@ -296,9 +302,10 @@ def draw_frame(*, scoring: Scoring, slice_name: str, total_bars: int,
 
 - Streams: one per field × voice, six FRESH DISTINCT PRIMES registered in
   `common/constants_planner_axes.py` and appended to `AXIS_SALTS`:
-  `SEED_REG_HOME_SALT = 659`, `_SHAPE_SALT = 661`, `_APEX_SALT = 673`,
-  `_OPENING_SALT = 677`, `_GATHER_SALT = 683`, `_SHIFT_SALT = 691`; voice offset ×2 (so
-  derived values stay between the primes). NOT base+k arithmetic off
+  `SEED_REG_HOME_SALT = 659`, `_SHAPE_SALT = 673`, `_APEX_SALT = 683`,
+  `_OPENING_SALT = 691`, `_GATHER_SALT = 701`, `_SHIFT_SALT = 709` (as built, §12.0.6: the first
+  bases 659/661/673/677/683/691 collided under the voice offset); voice offset ×2
+  (`REG_VOICE_SALT_STRIDE`, so each base..base+6 window stays disjoint). NOT base+k arithmetic off
   `SEED_AXIS_REGISTER_SALT` — +1..+6 collides with live streams (619 = CLOSE_LENGTH,
   631 = HULL, 641/643 = QUALITY_*; `axis_rng` is `random.Random(seed + salt)`, so an equal
   salt is an IDENTICAL stream). Extend the `AXIS_SALTS` distinctness test to cover
@@ -308,23 +315,29 @@ def draw_frame(*, scoring: Scoring, slice_name: str, total_bars: int,
   = one hull point — design §12 risk 4). `blend_vectors` today returns only
   `(vector, rows)` — the simplex weights are a local variable — so **S1 extends
   `blend_vectors`/`resolve_blend` to also return the weights** (signature change,
-  E002-documented; all existing callers ignore the new element). Where S0's dispersion
+  E002-documented; all existing callers ignore the new element; `resolve_blend` itself was deleted
+  2026-09-15, §12.0.1). Where S0's dispersion
   report shows contraction, the axis is `draw: quantile` (operator ruling at S1).
-- Every home draw is truncated into `Scoring.voice_planning_band()[voice]`; assert
-  `home ± half_width ⊂ band` naming the voice, instrument, band.
+- Every home draw is truncated into the part's OWN instrument planning band
+  (`instrument.planning_low()..planning_high()`, never the shared-body union; §12.2 B.3), via
+  `register_home_admission.draw_home_centre`; `home ± half_width` lies inside that band.
 - Apex per shape class: `late_singleton` draws (bar_range from M1 position quantiles ∩
   climax_placement where it fires, heights from M1); corridor classes: apex = the corridor
   ceiling, `bar_lo, bar_hi = 1, total_bars`.
-- Rung 0 (design §4.2): `assert frame_feasible(...)` — apex attainable within the form,
-  clearance satisfiable; failure = conditioned redraw (bounded, then throw naming the field).
+- Rung 0 (design §4.2): `_feasibility_violations(...)` inside `draw_frame`'s redraw loop — apex
+  attainable within the form, clearance satisfiable; failure = conditioned redraw on a sub-seed
+  (`_FRAME_REDRAW_LIMIT = 8` attempts), then throw naming the violations.
 - By PART (as built since the parts core's K7, `nvoice_parts.md` §3.1 and S10.6 items 69-72): the draw
   loops the scoring formation's parts, each on the artefact ROW its home names (`home: {kind: artefact_row,
   row}`, §9.1), the stream offset its part index (the rank index it replaced, so the draw is unchanged); the
   apex span and the quantile-drawn `apex_h`/`opening` go to the part on the artefact's first row; the rung-0
   home clearance binds each `Formation.order_pairs()` pair, never two players. A scoring with no formation, a
-  home of another kind, a row the artefact lacks, or a 3-row artefact (its middle row is KB3's, drawn as the
-  middle part's own `artefact_row` home; the S2 `RegisterFrame.inner` meant for it, always empty, was deleted
-  at K8, S10.6 items 77, 81) is refused by name.
+  home of another kind, a row the artefact lacks, or a formation whose rows do not match the artefact's one to
+  one is refused by name. A 3-row artefact (preludes_3v) is drawn like any other since KB3.5: its middle row is
+  the middle part's own `artefact_row` home (the S2 `RegisterFrame.inner` meant for it, always empty, was
+  deleted at K8, S10.6 items 77, 81), and its companion geometry is projected onto the frame
+  (`register_companion_floors.companion_geometry`). No shipped genre binds a 3-row slice
+  (`data/genres/prelude.yaml` `register_slice:`).
 
 ### 4.3 The event classifier — `src/planner/register_events.py`
 
@@ -394,7 +407,7 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
   an inconsistency.
 - **DONE at S3 (#0518, 2026-09-21).** The certified arpeggio — 330 of 356 apportioned episode
   bar-voices — does not follow the band at all: it seats itself between the voice's arrival and
-  departure pitches (`_interpolated_centre`), and those endpoints were built from `all_notes` in
+  departure pitches (`episode.render_carrier_frame.interpolated_centre`), and those endpoints were built from `all_notes` in
   `driver_pipeline`, which is S7's rejected alternative 5, "realized-feedback seating", live
   since 2026-09-02 on its own ear evidence. S3 was never "place the band better" — a better-placed
   band moves only the fallback. It was to **state that interpolation in the PLAN**, and it now is:
@@ -452,7 +465,7 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
 - Deterministic, integer, RNG-free (A005).
 - Tests (S1, named): `check_dp_matches_bruteforce` (randomized ≤6 spans × ≤4 candidates,
   exchange joins + tacet gaps; equal cost AND identical chain), `check_tie_break_is_total`
-  (a genuine tie fixture), `check_rosalia_does_not_lock` (seed-23 shape).
+  (a genuine tie fixture), `check_rosalia_does_not_lock_to_prev` (seed-23 shape).
 
 ### 4.4b The co-selection ladder — `src/planner/register_ladder.py`
 
@@ -472,7 +485,7 @@ named>` — per the operator's Q1 ruling. Built at S1 (dark), live from S2. Rung
 
 **Doc drift recorded, not silently carried (#0517):** the table below says rung 1 removes *the
 violating candidate*; `_rung_replace` removes the TOP candidate from EVERY span, and
-`apply_ladder` does `del violations`, so no rung can see which span failed. That was invisible
+`apply_ladder` takes `violations` but never reads it, so no rung can see which span failed. That was invisible
 while an imitative span had one candidate (`_trim` skips a singleton) and became a demolition the
 moment they had several. Confined to the figuration path for now; making the rungs act on the
 named span is its own work. Since prelude_voices.md S1.0 C29 a figuration walk's apex breach no
@@ -480,7 +493,7 @@ longer reaches it: the DP refuses the seat where it is chosen (§4.4).
 
 | rung | move |
 |---|---|
-| 0 | frame feasibility redraw (§4.2 `frame_feasible` — runs BEFORE material draws) |
+| 0 | frame feasibility redraw (§4.2 `_feasibility_violations` in `draw_frame` — runs BEFORE material draws) |
 | 1 | re-place the span (remove the violating candidate) |
 | 2 | relax the seam as an entry → it becomes an `entry` event (carriage `breath`: a looser reach bound, no rest written -- not the phrase breath) |
 | 3 | re-schedule or drop the exchange (it was not at a joint) |
@@ -494,7 +507,7 @@ Every rung is a change to the DP's INPUT followed by a **full re-solve of the ch
 ladder never edits a placement chain in place. Each firing is trace-logged (rung id + seam,
 §4.6) and the per-stage rate is reviewed at every gate (§2.10). Tests: a fixture per rung
 transition (a violation that rung k resolves and rung k−1 cannot), the DCP refusal fixture,
-and `check_ladder_never_edits_in_place` (the re-solve is observable: the returned script is
+and `check_ladder_returns_a_fresh_resolve_not_an_in_place_patch` (the re-solve is observable: the returned script is
 solved from the mutated input, not patched).
 
 ### 4.5 The ledger + validator — `src/planner/register_ledger_build.py`,
@@ -532,8 +545,8 @@ raised-pc slot seated at the compass ceiling with no raise reservation (design �
 
 - Plan table into the `.trace` (tree mode and flat): per bar per voice
   `planned(target, lo, hi) | TACET`, event kinds, regime tag (`script` | `legacy`).
-- REALIZED columns stamped after the `all_notes.sort` in `driver.py` (the driver hook,
-  `driver.py:290`): median sounding MIDI per bar per voice + delta -- per chord window, each against
+- REALIZED columns stamped on the final note stream by `register_trace.trace_realized_register`, called
+  from the driver hook `driver_pipeline._gate_and_score` (§13.5): median sounding MIDI per bar per voice + delta -- per chord window, each against
   its own planned window, on a split bar the script carries later windows for (`R3 Realized bar B wW`,
   prelude_voices.md S1.0 C24). Diagnostics only — never a seat input (design §12 risk 1).
 - One cheap assert in `output/ornament_realise.py`: a realized ornament auxiliary stays
@@ -617,8 +630,8 @@ builder, for every exordium voice that shares a body.)*
 
 Checker: error table not worse per `expected_faults.yaml`. Bob. Operator spot-check riding a
 normal audition night + **batch ranking**: 4 seeds ranked for distinctness. **Finals
-included** in the listening set (the S2→S5 window rides `reseat_cadence_seams`
-out-of-distribution — design §9.1.2). Baseline `baseline-S2\` captured first. Cross-regime
+included** in the listening set (the S2→S5 window rode `reseat_cadence_seams`
+out-of-distribution — design §9.1.2; the reseat was deleted 2026-08-31, commit c87fa7b3f). Baseline `baseline-S2\` captured first. Cross-regime
 boundaries this stage creates enumerated per §2.9 (prelude body = script; its final cadence
 = legacy until S5).
 
@@ -631,8 +644,9 @@ boundaries this stage creates enumerated per §2.9 (prelude body = script; its f
 > **Phase 1 (§13.9, LANDED @ee4fd6a2)** builds the handover as a gather-target octave-seat, not variant
 > admission (step 3). **Phase 2 (§13.10, design approved 2026-08-27, BUILT & SHELVED 2026-08-28 — see §13.11)** is step 2's gather
 > WALK — the walk voice descends toward the gather over the last 3 body bars. Neither deletes
-> `reseat_cadence_seams` (step 4). §13.9/§13.10 govern; the steps below are the superseded starting
-> point.
+> `reseat_cadence_seams` (step 4); it was deleted separately on 2026-08-31 (commit c87fa7b3f, the excision
+> of the per-instrument leap ceiling), so step 4 is DONE. §13.9/§13.10 govern; the steps below are the
+> superseded starting point.
 
 1. **Handover**: wire the existing `src/close/close_context.py` (built, tested, uncalled —
    read its test file for the API, then wire; any API change is E002-documented here first).
@@ -648,7 +662,7 @@ boundaries this stage creates enumerated per §2.9 (prelude body = script; its f
    are filtered at the draw (`cell_seats_spans` pattern). Empty candidate set = L030 refusal
    naming the seam. **E007 fixture** (`tests/close_admission_test.py`): a tail + gather
    under which every variant breaches — asserts the refusal fires and names the seam.
-4. **Delete** `driver_cadence_reseat.py` (trailing, at S3's opening).
+4. **Delete** `driver_cadence_reseat.py` (trailing, at S3's opening). *(DONE 2026-08-31, commit c87fa7b3f.)*
 5. Gate: full operator evening — finals across genres, incl. ≥1 periodic seed
    (gait-vs-gather distance read from the trace); duetto seed 1 bar-44 class must be dead.
 
@@ -675,7 +689,7 @@ Prerequisite: the formal-joint definition landed (post-M4 paper design, appended
    where a body fact is genuinely meant). *(The figuration half is built: at `prelude_voices.md` §10
    S1.5b R0 the spun and pedal carries became one voice-keyed `realizer.seam_carry.SeamCarry`. The
    `ctx.prev_seam` half is still owed.)*
-5. Delete `render_rep_reseat.py` (trailing, at S4's opening).
+5. Delete `render_rep_reseat.py` (trailing, at S4's opening). *(DONE 2026-08-31, commit c87fa7b3f.)*
 6. Acceptance: `compose --genre duetto --seed 1 --subject prize_C_314_168` → zero
    `physical_leap`/`voice_crossing` errors OR plan-time refusal naming the seam. Plus
    (design §6.5): **duetto seeds 1–5 re-measured**, every survivor classified by owner
@@ -692,7 +706,8 @@ Prerequisite: the formal-joint definition landed (post-M4 paper design, appended
 
 - **S4 entries-as-events**: pre-code analysis of what `_search_anchor_grid` buys beyond
   register (CS anchor, stretto delay, GRAIL device coupling — design §9 S4); entry event
-  gains the device-coupled variant; exordium migrates here (§9.1.6); delete entry reseat +
+  gains the device-coupled variant; exordium migrates here (§9.1.6); delete entry reseat
+  (DONE 2026-08-31, `imitative._reseat_entry`, commit c87fa7b3f) +
   render-ahead search (trailing) **+ `SUBJECT_MIDI_FLOOR` and the exordium YAML re-read**
   (their last consumers migrate here); the deletion commit also edits
   `docs/Tier4_Specs/entry_planner.md`'s realisation-gate section (doc-drift). One canon
@@ -754,18 +769,22 @@ apex_h_log_slope: <float>      # OLS slope of apex_h ~ ln(bars) over the mine po
 # gap; the `floors` table) were split out then, values unchanged, into the staged
 # `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml` (`schema: frame_ranks`), which production never
 # reads (the kept census tools read it through `tools/research/register_frame_ranks_load.py`; nvoice_parts.md S10.6 items
-# 77-78); here they are refused as unknown keys. The draw still refuses a 3-row artefact: its middle row is KB3's.
-# A file still carrying `ranks:` is refused by name. History: S1.0 C9 (prelude_voices.md) keyed the rows by RANK
-# (`schema: ranks`, `ranks: [top, bass]`, formerly `voices: {upper, lower}`); K7 re-keyed them by name (top ->
-# upper, mid -> middle, bass -> lower), every value unchanged. The two 2-row artefacts are a hand re-key of the
-# 2026-08-03 mine (RQ14), their ids kept as provenance.
+# 77-78); here they are refused as unknown keys. Two RETURNED at KB3.8a.1 (nvoice_parts.md S10.6 item 224), the
+# ones the N>=3 register DP's secondary rows read: each row's `member_band` and the top-level `companion_floors`
+# (below) -- stated from three rows, refused at two as unknown keys. The draw draws a 3-row artefact like any other
+# since KB3.5 (§4.2). A file still carrying `ranks:` is refused by name. History: S1.0 C9 (prelude_voices.md) keyed
+# the rows by RANK (`schema: ranks`, `ranks: [top, bass]`, formerly `voices: {upper, lower}`); K7 re-keyed them by
+# name (top -> upper, mid -> middle, bass -> lower), every value unchanged.
 movements:
-  - id: <tMovement.ID>
+  - movement: [BWV, '806', 1]  # exactly one of `movement` (a catalogue triple [catalog, number, ordinal], #0484;
+                               # preludes and preludes_3v, re-mined 2026-10-08) or `id: <tMovement.ID>` (the
+                               # pre-#0484 id a hand re-keyed 2-row artefact keeps as provenance, RQ14: inventions)
     work: <catalogue name>     # "BWV 772" — human-readable; ids are corpus-generation-scoped
     bars: <int>
     rows:                      # keyed by ROW name (the file's `rows:`), mined by median pitch
       upper: {home: <float>, home_sd: <float>, shape: <class>, apex_h: <float>,
               apex_frac: <float>, opening: <float>, gather: <float>, half_delta: <float>}
+                               # + `member_band: [<lo>, <hi>]` (about the row's home) from three rows only
       lower: {...}
     gap_q: {upper_lower: [<p10>, <p50>, <p90>]}   # the JOINT fact: per-bar (upper - lower) quantiles.
                                # Loaded (`RegisterMovement.gap_q` since S1.0 C9) and READ by
@@ -784,6 +803,9 @@ seam_bounds:                   # M4, per event kind: the ledger's reach bounds. 
 dispersion:                    # per frame field: blend-sd / corpus-sd (design §12 risk 3)
   home_upper: <float>
   ...
+companion_floors: {...}        # from three rows only (KB3.8a.1): the ruled R7(b) runner row -> adjacent
+                               # companion row floors and A2 per lone outer runner row, parsed by
+                               # planner.register_companion_floors.parse_companion_floors
 ```
 
 Loader (`src/planner/register_frame_load.py`) is absolutely defensive: unknown keys, missing
@@ -835,13 +857,23 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/register/support_seat.py` | `support_target`, `planned_runner_root` (the line plan's planned runner seat, shift included), `planned_support_seat` / `planned_support_seat_at` (`pair_seats` / `pair_seats_at` until the parts core's M1, whose figure half died: `figure_memory.md` S3.4), `figure_seat`, `support_octave`: the spun seats the planner's fills and the register plan share (S1.0 C10) | seat tests |
 | `src/register/chord_window.py` | `bar_windows`, `ChordWindow`: the sub-bar chord window (S1.0 C10) | window tests |
 | `src/planner/register_driver_step.py` | `run_register_plan` — the §4.8 production caller (its script READ by the lane door and the close handover since prelude_voices S1.0 C14/C17) + canon §4.7 (32) — **doc-drift add**; it reads the plan's frame (`FormalPlan.register_frame`, drawn in `formal_planner.plan` since prelude_voices.md S1.0 C8) | wiring test |
+| `src/planner/register_script_costs_spans.py` | `build_dp_spans`, `figuration_bars` (the walk's apex `admissible` hook, S1.0 C29), `pedal_nodes`, `tacet_nodes`: the DP's span nodes | DP tests |
+| `src/planner/register_rank_bounds.py` | `reach_bounds_by_voice` / `reach_bounds`: the ledger's reach bounds by voice, corpus-wide at two rows, per row from three (KB3.8b, §12.2 B.4) | ledger tests |
+| `src/planner/register_home_admission.py` | `home_sample`, `draw_home_centre`: a part's home drawn from the mode nearest its own band (§12.0.3) | frame tests |
+| `src/planner/register_frame_floors.py` | `pair_clearance`: the rung-0 home clearance per order pair (house clearance, or Bach's tightest home gap where tighter) | frame tests |
+| `src/planner/register_companion_floors.py` | `parse_companion_floors`, `population_bands`, `companion_geometry`: the 3-row companion geometry (KB3.8a.1) | frame tests |
+| `src/planner/entry_line_seats.py` | `line_seats`, `line_home_seat`: an entry span's candidates and window from its line (§4.4, #0514) | `tests/entry_line_seats_test.py` |
+| `src/planner/episode_band_seats.py` | `band_seats`, `episode_bands`: an episode span's window from `EpisodeSpec.register` (§4.4, #0515) | `tests/episode_band_seats_test.py` |
 | `tools/research/mine_register_frame.py` + `_m1.._m5` | S0 instruments | gold-sample checks in-tool |
 | `tests/register_wiring_test.py` | per-stage production-caller gates | itself |
 
 Signature refinements over §4/§4.5 (S1, recorded per doc-drift, transcription needed them):
 `build_seam_ledger` and `validate_register_plan` gained `bar_length` (anchor seams to event
-onsets); `build_seam_ledger` gained `frame` (parity); `apply_ladder` gained `m4_bounds`
-(re-validate between rungs) and `tracer`; the tracer gained a `trace_register` port (survives
+onsets); `build_seam_ledger` gained `frame` (parity) and, later, `figurations`/`grid` (they place
+the runners the script does not seat); `solve_register_script` gained the optional `pair`
+(`GeneratedSubjectPair`) and `reach_bounds`, and `apply_ladder` `pair`; `grid` is
+`HarmonicGrid | None` throughout; `m4_bounds` is a `ReachBounds` (voice -> kind -> bound, KB3.8b);
+`apply_ladder` gained `m4_bounds` (re-validate between rungs) and `tracer`; the tracer gained a `trace_register` port (survives
 tree mode — the planned/realized table would otherwise be dropped by the device-schedule tree).
 
 Constants: the six `SEED_REG_*` salts in `common/constants_planner_axes.py` (§4.2, appended
@@ -892,6 +924,9 @@ same commit — done inline where cheap, flagged where structural).
    to clash with. Reuse becomes a one-line swap once the density draw is wired (draw
    `resolve_blend(seed, axes_for(brief))`, pass its rows+weights to `draw_frame`); the
    `blend_vectors`→weights extension built this session is exactly what that swap needs.
+   *(As built 2026-09-15: `resolve_blend`, `resolve_rates`, `axes_for`, `contextual_rates` and
+   `blend_conditioned` were deleted with the refused planner-axis artefact (`axis_hull.blend_vectors`
+   docstring), so this swap path is gone; the register frame's own hull point is the only one drawn.)*
 
 2. **[operator ruling 2026-08-27, Q1] Contracted axes → band-conditioned quantile override.**
    S0 dispersion (all four measured axes 0.583–0.612×) contracts variety under k=3 blend.
@@ -918,7 +953,10 @@ same commit — done inline where cheap, flagged where structural).
    below the observed 5–11 st valley, above within-mode ~2 st spacing; a "different register
    world" feasibility bound, D018-legal) AND ≥ `HOME_MODE_SPLIT_GAP_RATIO` (3×) the median
    adjacent gap; else the marginal is unimodal and used whole (the invention slice, n=15, is
-   unimodal → no-op). No per-work hardcoding — the design §4.1/§6.9 keyboard-vs-consort band
+   unimodal → no-op). *(As built: `draw_homes` is `register_frame_quantile.band_nearest_mode`, called
+   through `register_home_admission.draw_home_centre`; the constants are its private
+   `_MODE_SPLIT_MIN_ST = 2.0` (lowered from 3.0 for the 2.14 st prelude-bass valley, §13.8 item 3) and
+   `_MODE_SPLIT_GAP_RATIO = 3.0`.)* No per-work hardcoding — the design §4.1/§6.9 keyboard-vs-consort band
    fix realised inside one slice. *(Since 2026-10-09 the "largest adjacent gap" is the largest that
    leaves at least `_MODE_MIN_MEMBERS` (2) movements on each side: a gap isolating one movement is an
    outlier, not a register world. The DCML re-mine's BWV 924a (upper home 66.0) narrowed the lute
@@ -1026,6 +1064,9 @@ blast radius (verified — tiny): the sole `blend_vectors` caller is `resolve_bl
 only test unpack is `tests/axis_draw_test.py:228` (`_vector, drawn, _weights =`). `blend_conditioned`
 is untouched (it builds `weights` itself and returns only a vector; not on the register path).
 The `weights` are the k simplex weights over the k source rows, already asserted `max < 1.0`.
+*(As built 2026-09-15: `resolve_blend`, `resolve_rates` and `blend_conditioned` were deleted with the
+refused planner-axis artefact; `blend_vectors` returns `(vector, rows, weights)` and the register frame
+is its production caller.)*
 
 **B.2 — draw the register frame's own hull point.** `register_frame_load.py` loads
 `register_frame.yaml` (grammar §9.1) into a `RegisterArtefact` (absolutely defensive: unknown
@@ -1090,7 +1131,10 @@ the S0 artefacts) → `continuation.p99` robust default. *(Since KB3.8b the boun
 apex is attainable within the form (`apex.bar_range ⊂ [1, total_bars]`, `apex.midi_by_voice[v] ≤
 voice_compass[v].hi`), and the home windows respect `FIGURATION_SUPPORT_CLEARANCE` between
 concurrent voices. Failure = a bounded conditioned redraw (re-draw the offending field on its
-salted stream, capped attempts), then throw naming the field — never silent.
+salted stream, capped attempts), then throw naming the field — never silent. *(As built:
+`register_frame_draw._feasibility_violations`, run by `draw_frame`'s loop, which redraws the whole
+frame on a sub-seed (`seed + attempt × _REDRAW_STRIDE`, `_FRAME_REDRAW_LIMIT = 8`) and then throws
+naming the violations; the clearance is per order pair, `register_frame_floors.pair_clearance`.)*
 
 **B.6 — salts + distinctness.** Register the six bases in `constants_planner_axes.py`
 (`SEED_REG_HOME_SALT=659`, `_SHAPE_SALT=673`, `_APEX_SALT=683`, `_OPENING_SALT=691`,
@@ -1150,7 +1194,8 @@ transcription forced; the rest transcribes the mechanism.
    `surface/surface_frame.py`, `surface/melody_fill.py`, `surface/arioso_*` (verified grep) — never
    from the spun/figuration render. It reads `GAIT_MELODY_TARGET_MIDI` (S8 constant) and
    `FIGURATION_LOWER_TARGET_MIDI` with a **silent constant fallback**. Because the register script
-   only covers prelude+invention genres (`register_driver_step._REGISTER_SLICE`) and returns None on
+   only covers prelude+invention genres (`register_driver_step._REGISTER_SLICE`; as built, genre data:
+   each genre's `register_slice:` key, `data/genres/prelude.yaml`, `invention.yaml`) and returns None on
    the gait path, migrating `melody_skeleton` to the script at S2 would strand it with no script.
    **So S2 does NOT touch `melody_skeleton`**; it migrates at S8 with `GAIT_MELODY_TARGET_MIDI`
    (design §5 deletion table's "gait/periodic still read them"). §5.1's `melody_skeleton.py:137-138`
@@ -1596,8 +1641,10 @@ variant-admission of §6.3 (re-draw `draw_retrieved_final` filtered by the final
 the `cell_seats_spans` pattern). The octave-seat is the minimal mechanism that reaches the goal
 (seat toward the gather register); variant-admission + the reach-row filter are deferred — they are
 only needed where no octave of the drawn variant is legal, and no such case arises on Bb 1–24
-(zero refusals, zero new faults). `reseat_cadence_seams` is NOT deleted (§6.4 deferred): its
-retrieved-final early-return is now moot for the seat, but template finals still use it.
+(zero refusals, zero new faults). `reseat_cadence_seams` was NOT deleted here (§6.4 deferred): its
+retrieved-final early-return was then moot for the seat, but template finals still used it. *(Since
+2026-08-31 it is gone: `driver_cadence_reseat.py` was deleted with the per-instrument leap ceiling,
+commit c87fa7b3f.)*
 
 **Results (Bb prelude, seeds 1–24, mechanical).** 15 of 24 closes change; **all 24 match the
 pre-stage baseline's error+warning counts exactly (zero regression)**; the FIGURE + walk body is
@@ -1617,7 +1664,7 @@ octave-raise is fit to the ear, including seed 22 at A#5. The averaging seat sta
 **Deferred (noted, not blocking).** Phase 2 — the lead-in gather WALK over the close bars (the drop
 as a prepared conclusion, not an ambush; §6.2's true "flow into the cadence"), re-scope with the
 operator first. Also deferred: the variant-admission reach-row filter (§6.3); the physical deletion
-of `reseat_cadence_seams` (§6.4); and the pre-existing dead close scaffolding the understand pass
+of `reseat_cadence_seams` (§6.4; done 2026-08-31, commit c87fa7b3f); and the pre-existing dead close scaffolding the understand pass
 surfaced — `CloseShape.dominant_upper` (parsed, unread), `FormalPlan.close_plan` (set, unread; since
 #0346 no longer set at plan time either — its two length consumers read the final's own span), and
 the dangling `close_harmony`/`close_handover`/`CLOSE_TAIL_BARS` references — wire-or-delete, its own
@@ -1694,7 +1741,7 @@ at the walk-figure interaction or the last-body→final seam; use the S2 SOFT-wi
 on any new fault (even a warning).
 
 **Still deferred after Phase 2.** Variant-admission reach filter (§6.3); `reseat_cadence_seams`
-delete (§6.4); dead close scaffolding (`task_da2c4e9a`); the retrieved-final texture seam.
+delete (§6.4; done 2026-08-31, commit c87fa7b3f); dead close scaffolding (`task_da2c4e9a`); the retrieved-final texture seam.
 
 ### 13.11 · S5 Phase 2 — SHELVED: the walk-bass descent is unrealizable (build finding, 2026-08-28)
 
@@ -1755,7 +1802,7 @@ there, not at the pre-cadence walk. §6.3 variant-admission stays deferred and i
 
 ### 13.12 · The cadence non-arrival — retrieved finals must LAND (build outcome, 2026-08-28, worktree s/register-final-lands)
 
-**Direction A of the post-Phase-2 decision point (`NEXT_CHAT_PROMPT.md`): the cadence gesture's
+**Direction A of the post-Phase-2 decision point (`NEXT_CHAT_PROMPT.md`, a session hand-off file no longer in the repository): the cadence gesture's
 NON-ARRIVAL.** §13.11 named it (Bob, isolated, seed 9): the retrieved final is a bare Bb-octave
 sixteenth with NO held/broadened tonic — the close halts rather than lands. This is a cadence-gesture
 / duration concern (Phase-1 family, the retrieved final), NOT the support walk. Selected and worked
@@ -1778,10 +1825,10 @@ straight through the barline). Bach's landed close is a broadened tonic; the run
 exception the ear rejects.
 
 **The fix (minimal, additive, corpus-grounded, gesture- and render-preserving).** A draw-time predicate
-`_lands(entry, metre, subdivision)`: the resolving tonic octave (held to the barline = `bl*bars -
+`_lands(entry, metre, subdivision)` (as built: `_lands(lines, *, metre, subdivision, bars)`): the resolving tonic octave (held to the barline = `bl*bars -
 max(hi_last_onset, lo_last_onset)`) must be held STRICTLY LONGER than the piece's running_subdivision —
 it must broaden to land. Placed in the draw WALK alongside `_composable_on_grid` and `_two_voice_fit`
-(NOT in `_appropriate`), exactly the module's STAMPABILITY pattern: the seed->final map stays stable,
+(since renamed `_lines_fit`, `src/cadence/cadence_retrieval.py`) (NOT in `_appropriate`), exactly the module's STAMPABILITY pattern: the seed->final map stays stable,
 so a piece that already drew a landing final is UNCHANGED and only a would-be non-arrival draw is
 redirected to the next landing final. No fallback (L030): a slice with no landing survivor throws with
 a clear message, never degrades.
@@ -1841,7 +1888,7 @@ vocabulary. A fuller/stronger cadence is the separate cadence-strength/vocabular
 ### 13.13 · Direction B — the gathering — SHELVED at design (adversarial pre-mortem, 2026-08-28)
 
 **Verdict (operator ruling 2026-08-28): SHELVE.** Direction B (the pre-cadence "gathering" — the
-bass thins/drops and the surface slows before the close, `NEXT_CHAT_PROMPT.md`) was designed
+bass thins/drops and the surface slows before the close, `NEXT_CHAT_PROMPT.md`, a session hand-off file no longer in the repository) was designed
 corpus-honest and adversarially pre-mortemed; the pre-mortem shelved it (one FATAL, two WOUNDED,
 converging on the same wall §13.11 hit). Never built. With A landed (§13.12) and B shelved, the close
 arc is **parked** ("cadence work completed for now").
@@ -1923,7 +1970,8 @@ trajectory-owned. §5.3's trajectory deletions do not run at any stage.
   script window **for the walk voice**); ledger rows for rep seams + boundaries as WALK-voice rows
   (§7.3); the SpunCarry / `ctx.prev_seam` seam-state unification (its figuration half built at
   `prelude_voices.md` §10 S1.5b R0, the one `SeamCarry`; `ctx.prev_seam` still owed) and the `VoiceCapability` compass door
-  (§7.4 — voice-agnostic plumbing, untouched by the split); `render_rep_reseat.py` deletion (§7.5).
+  (§7.4 — voice-agnostic plumbing, untouched by the split); `render_rep_reseat.py` deletion (§7.5;
+  done 2026-08-31, commit c87fa7b3f).
 - *Re-scoped:* `EpisodeSpec.opening_octave` derives from the script **for the walk voice**; the
   episode FIGURE keeps its trajectory/episode-figure register (the episode figure is not scripted).
   The episode-only `exchange` event stays a **carrier-swap of the FIGURE** → trajectory-owned
@@ -1946,8 +1994,9 @@ trajectory-owned. §5.3's trajectory deletions do not run at any stage.
   stage, with register contributing only the walk-voice seam bound. Exordium migration + the trailing
   deletions (`SUBJECT_MIDI_FLOOR`, exordium YAML re-read, entry reseat) are unaffected by the split.
   *(As built (K10, `nvoice_parts.md` item 120): the first two left `src/` at the N-voice parts core's K10 --
-  `exordium_octave.shared_body_frame()`, the default binding's first part's planning band -- so only the entry
-  reseat is left to this deletion.)*
+  `exordium_octave.shared_body_frame()`, the default binding's first part's planning band -- and the entry
+  reseat, `imitative._reseat_entry`, went on 2026-08-31 with the per-instrument leap ceiling, commit c87fa7b3f,
+  so none of these deletions is left to S4.)*
 
 **S6 — obligations (§8).** Aligned; minor re-scope.
 - The **bass-function line** (per-slot `HarmonicSlot` field, §4.3) IS the authority/support voice's

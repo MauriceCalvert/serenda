@@ -1,5 +1,7 @@
 # Koch's Mechanical Rules of Melody - Condensed
 
+> **Predecessor-project notes.** The rules and citations below stand as reference. The sections addressed to Andante (Serenda's predecessor) — implementation notes, priorities, module and file names such as the closing application notes — describe that project's own layout. Serenda's laws are `docs/Tier1_Normative/laws.md`; `composition_rule_synthesis.md` consolidates these rules for Serenda.
+
 **Source**: Heinrich Christoph Koch, *Versuch einer Anleitung zur Composition* (1782-1793)
 **Purpose**: Core rules for melodic composition, applicable to andante/slow movement generation
 

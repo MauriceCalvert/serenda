@@ -1,5 +1,13 @@
 # Analysis Harness & Grammar-Stack Schema — generalising the full-piece pipeline
 
+> **Note (2026-12-07):** the analysis harness (moves A–D, §14–§16) is live under
+> `src/analysis/` and `tools/analysis/`. The grammar stack of move E (§7, §13) is a record:
+> the `bwv1054` genre and the Telemann `fantaisie_*` genres were culled on 2026-08-06
+> (commit ca21c0b06), and the ritornello Form, `src/grammar/` and `data/grammars/ritornello/`
+> were cut on 2026-09-02 (commit 76c3e7117). The two grammars this spec started from are
+> therefore analysis records; the composer's live Forms are the `MODELS` registry in
+> `src/composition_model/__init__.py`.
+
 For the current launcher, see the [workflow runner](../../src/analysis/workflows/_readme.md).
 It runs the original opening and form scripts from a validated slice and saves individual
 profiles alongside the bounded workflow result.
@@ -21,7 +29,7 @@ workflow-state claims were corrected.*
 ## 0. Why this exists
 
 We have run the same full-piece analysis method twice and produced two grammars that
-now drive the composer. But the **method** and the **machinery** exist in two
+drove the composer in July 2026 (both genres were culled on 2026-08-06; see the note above). But the **method** and the **machinery** exist in two
 incompatible states, and the **grammar data** it yields has no shared schema:
 
 1. **The harness is proven twice, codified once, and misfiled.** The Telemann pass
@@ -402,6 +410,11 @@ is rejected (two fixtures, one per family).
 ---
 
 ## 7. Move E — the grammar-stack schema (the real prize)
+
+> **Note (2026-12-07):** this section and §13 record deleted code. The `bwv1054` genre went
+> on 2026-08-06 (ca21c0b06); `RitornelloModel`, `src/grammar/` and `data/grammars/ritornello/`
+> went on 2026-09-02 (76c3e7117). Each "*Today*" below means July 2026. Current: the Form
+> registry `MODELS` in `src/composition_model/__init__.py`.
 
 **Goal.** `data/ritornello/` proves the target shape. Make it a *named, validated,
 engine-backed schema* so a new deep analysis ships a grammar-in-schema + a figure package —

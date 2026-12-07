@@ -9,19 +9,19 @@
 <h1>Audio Feature Extraction</h1>
 
 <h2>Definition</h2>
-<p>Audio feature extraction converts raw audio waveforms into numerical representations that capture musically relevant properties. These features describe characteristics such as <a href="pitch.html">pitch</a>, <a href="timbre.html">timbre</a>, loudness, and temporal structure, transforming acoustic signals into data suitable for computational analysis.</p>
+<p>Audio feature extraction converts raw audio waveforms into numerical representations that capture musically relevant properties. These features describe characteristics such as pitch, timbre, loudness, and temporal structure, transforming acoustic signals into data suitable for computational analysis.</p>
 
 <h2>Why it matters</h2>
 <p>Feature extraction bridges the gap between audio recordings and symbolic music analysis. It enables automated transcription, genre classification, instrument recognition, and structural analysis of performances. Without good features, even sophisticated machine learning models cannot effectively process musical audio.</p>
 
 <h2>Example</h2>
-<p>Analyzing a Bach violin partita recording might extract <a href="mfcc.html">MFCCs</a> (mel-frequency cepstral coefficients) for <a href="timbre.html">timbre</a>, <a href="chroma_features.html">chroma features</a> for harmonic content, <a href="onset_detection.html">onset strength</a> for rhythmic structure, and <a href="spectral_centroid.html">spectral centroid</a> for brightness. These features together characterize the acoustic properties of the performance.</p>
+<p>Analyzing a Bach violin partita recording might extract <a href="MFCC.html">MFCCs</a> (mel-frequency cepstral coefficients) for timbre, <a href="chroma_features.html">chroma features</a> for harmonic content, <a href="onset_detection.html">onset strength</a> for rhythmic structure, and spectral centroid for brightness. These features together characterize the acoustic properties of the performance.</p>
 
 <h2>Technical note</h2>
-<p>Low-level features include <a href="spectral_centroid.html">spectral centroid</a>, <a href="spectral_flux.html">spectral flux</a>, and <a href="zero_crossing_rate.html">zero-crossing rate</a>. Mid-level features like <a href="chroma_features.html">chroma</a> and <a href="beat_spectrum.html">beat spectrum</a> capture musically meaningful attributes. High-level features describe structure and style. The <a href="constant_q_transform.html">constant-Q transform</a> is particularly suited to musical signals due to its logarithmic frequency resolution.</p>
+<p>Low-level features include spectral centroid, spectral flux, and zero-crossing rate. Mid-level features like <a href="chroma_features.html">chroma</a> and <a href="beat_spectrum.html">beat spectrum</a> capture musically meaningful attributes. High-level features describe structure and style. The <a href="constant-Q_transform.html">constant-Q transform</a> is particularly suited to musical signals due to its logarithmic frequency resolution.</p>
 
 <h2>Related</h2>
-<p><a href="mfcc.html">MFCC</a>, <a href="chroma_features.html">chroma features</a>, <a href="spectral_centroid.html">spectral centroid</a>, <a href="constant_q_transform.html">constant-Q transform</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+<p><a href="MFCC.html">MFCC</a>, <a href="chroma_features.html">chroma features</a>, spectral centroid, <a href="constant-Q_transform.html">constant-Q transform</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
 
 </body>
 </html>

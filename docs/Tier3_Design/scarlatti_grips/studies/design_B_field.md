@@ -1,5 +1,12 @@
 # G3d design B -- the struck chord as a NOTE-LEVEL FIELD
 
+*Record (2026-12-07):* one of three competing G3d proposals; the built design is `../design.md` (Design C as base).
+Names proposed here only (`Note.struck`, `StruckTone`, `.struck`, `struck_plan`, ...) were never built. Its citation
+keys point at session scratch that was not kept; the studies are kept beside this file: `wf1/NN` (or `NN`) is
+`W1-NN_agentK.md` (K = NN - 1), `wf2_release/01` / `02` are `W2-01_release.md` / `W2-02_release_verify.md`,
+`wf3_layer_partial/01` is `W3-01_layer_UNVERIFIED.md`; the `b_*.py` scratch scripts were not kept. The genre is
+`essercizio` since 2026-10-11.
+
 Designer B, 2026-10-09. Read-only: nothing under `src/`, `tests/`, `data/`, `docs/` or `workflow/` was edited. Three
 scratch scripts were written and run, all under `output/chords_study/design_scratch/`, all prefixed `b_`:
 `b_m008.py` and `b_m008_more.py` (statement counts), `b_corpus_eligible.py` (scarlatti.db, `mode=ro`) and

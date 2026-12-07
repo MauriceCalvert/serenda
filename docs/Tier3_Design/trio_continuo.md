@@ -2,7 +2,7 @@
 
 **DELETED 2026-10-07 (the operator's approved deletion, `workflow/survey_2026-10-07_constraints.md` S4-S5): the genre,
 its formation, consort and temperament certificate, the accompany stage and its producers are gone (S11). This file is
-the record.**
+the record.** The walk solver the partite kept is `src/accompany/` (`src/accompany/_readme.md`; S11's last list).
 
 **PARKED by the operator 2026-10-04 ("park it"), after S10: the accompaniment cannot release the genre while the
 duetto core's faults stand (lead collisions, no breath, 8 of 16 seeds refused). Reopen only with the core: the two

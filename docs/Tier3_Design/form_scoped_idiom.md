@@ -53,11 +53,11 @@ span to span. Calling that "no idiom" is the scalar reading applied to a distrib
 (`broken_chord`, `scalar`, `chromatic`). `figure_family`'s vocabulary is *accompaniment
 texture* — what the non-lead voice does: `spun_gesture` (held support), `spun_dialogue`
 (moving counter-line), `spun_parallel`, `spun_suspension`, `spun_leapbass` (the toccata's
-leaping bass, pinned by a genre's `contract:`), `pedal`
+leaping bass, pinned by a genre's `contract:`; deleted 2026-11-25, d762c8905), `pedal`
 ([recipe_device_parse.py:17](../../src/device_schedule/device_schedule_recipe_device_parse.py); the family is
-data-authored on the device recipe, [recipe_types.py:59](../../src/device_schedule/device_schedule_recipe_types.py),
-and stamped per device by the ISA, [device_isa.py:134](../../src/device_schedule/device_schedule_device_isa.py)
-`family = recipe.figure_family or _SPUN`). The figure *shape* lives in the **cell**
+data-authored on the device recipe, [recipe_types.py:67](../../src/device_schedule/device_schedule_recipe_types.py),
+and stamped per device by the ISA, [device_isa.py:136](../../src/device_schedule/device_schedule_device_isa.py)
+`device_family`, which takes the recipe's `figure_family` through `spin_family(..., default=_SPUN)`). The figure *shape* lives in the **cell**
 (`GestureCell.intervals`, drawn from the mined vocabulary or the subject generator), not in the
 family. Renaming `figure_family → idiom` would file textures under a word that has meant shapes.
 

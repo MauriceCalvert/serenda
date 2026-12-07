@@ -12,7 +12,9 @@
 > warrants the warning.
 
 **Status:** design (paper-first), 2026-08-25. Folds findings #0314, #0329, #0331 into one root
-fix. Ear-gated (a texture change); build staged, checker-throw last.
+fix. Ear-gated (a texture change); build staged, checker-throw last. (Status 2026-12-07: Stages 1-2
+landed and the pin is wired as a per-span `RootPinRule` (#0381); Stage 3's first slice (the weave and
+the relief statability gate) landed; Stage 5 is abandoned per the banner above.)
 
 ## The invariant, and why it is a fact not a preference
 
@@ -30,6 +32,11 @@ over-strict checker; it catches a real defect. The canonical route is to make th
 planner guarantees the root, a fired check can only mean a planner bug, and must be loud.
 
 ## The current seam — why the root goes missing today
+
+(Corrected 2026-12-07: this section records the seam as it stood on 2026-08-25. `_bar_opens_on_root`
+and its playability back-off were deleted 2026-08-31 with the per-instrument leap ceiling (`c87fa7b3f`),
+and since the N-voice parts core's M1 the parallel family's root-opening is planned through the span
+frame's `opens_on_root` (`realizer.spun_window.span_frame`); the line numbers below are those of 2026-08-25.)
 
 The plan commits to `slot.root_pc` — a pitch **class** — but never to *a pitch at an onset*
 (`harmonic_planner_resolve.py:244`). The realizer is then free to state it or not, and declines in
@@ -98,7 +105,7 @@ the root pitch class**. Per family:
     root is unstated. Key fact: a support **on the root** against a figure **on the third** is a
     3rd/10th — *itself an imperfect consonance* — so honoring the pin here does **not** fight the
     support's consonance aesthetic; it re-ranks within it.
-  - **Dialogue peer** (`spun_peer._ranked_peer_positions`, `states_want`) — #0329 promoted the root
+  - **Dialogue peer** (`spun_peer._ranked_peer_positions`, now `realizer/spun_peer_rank.py`; `states_want`) — #0329 promoted the root
     term for this family already; the pin formalizes it as the single obligation.
   - **Parallel 6th** (`spun_parallel`, `opens_on_root=True`) — the figure opens on the root and the
     6th-below shadow states it; already correct **except** the playability back-off (below).
@@ -115,7 +122,8 @@ feasibility), never a silent third.
 would exceed the physical leap from the prior close. This is the one place a *register* choice
 defeats the pin. It is folded into the Stage-3 feasibility ladder: the register solve prefers an
 octave where the root-opening is playable, and only where none exists does the plan reassign the
-root to the other voice — never a silent back-off.
+root to the other voice — never a silent back-off. (Superseded: the back-off was deleted 2026-08-31;
+see the note under *The current seam*.)
 
 ### Feasibility ladder (terminating)
 
@@ -334,7 +342,7 @@ without the ear (the contour-character question above), so it stays the horizon,
 What lands now is the design's own **decoration tier**, alone — the subset that touches nothing the
 two failures touched:
 
-- **The weave** (`realizer/spun_weave.py`, applied in `spun_bar._bar_fig_notes` on the elaborate
+- **The weave** (`realizer/spun_weave.py`, applied in `spun_bar.bar_fig_notes` on the elaborate
   path): after the cell is spun (rotation or rosalia), each **quality tone the bar's slot owes**
   (`quality_tone_pcs` — a seventh, a dim/aug fifth) that the figure did not sound **takes one WEAK
   onset**: the eligible note (weak attack, never the bar's first note, inside the slot's window)

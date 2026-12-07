@@ -1,10 +1,11 @@
 # Two-voice dialogue texture: grounding targets (spun_dialogue)
 
-Grounding target for the genuine two-voice dialogue texture (`figuration_spun_dialogue`, live in
-the device-schedule spin policy; the old BaroqueGrammar figure engine that first motivated it has
-been excised). Originally the "figures → real music" rework (operator directive 2026-07-13).
+Grounding target for the genuine two-voice dialogue texture (the `spun_dialogue` figure family,
+`src/realizer/spun_dialogue.py`, live in the device-schedule spin policy and the prelude arch; the
+old BaroqueGrammar figure engine that first motivated it has been excised). Originally the
+"figures → real music" rework (operator directive 2026-07-13).
 Every number below is measured from real Bach — the 2-part inventions BWV 772–786 in
-`corpus/bach.db`, via `analysis/corpus_reader.py` — by a 9-agent analysis
+`corpus/bach.db`, via `analysis/corpus_reader.py` (now `src/analysis/io/corpus_reader.py`) — by a 9-agent analysis
 (`workflows/scripts/ground-grammar-rework-*.js`). These are the falsifiable targets the
 rework is judged against; **do not invent or drift from them** (operator: no fabricated
 benchmarks). Where the corpus disagrees with an earlier assumption, the corpus wins.
@@ -81,6 +82,12 @@ Analysable set: the 7–8 inventions stored as two separate MIDI tracks (4 minor
   in minor. The current engine emits none — a concrete missing-vocabulary item.
 
 ## 2. Architecture (each goal reuses existing machinery — map-confirmed)
+
+> **Note (2026-12-07):** this section records the 2026-07-13 plan against the excised figure engine;
+> `figuration_spun_support.spin_bar_support`/`_support_pos`, `_line_roles`, `resolve_key`, `size_phases`,
+> `CADENCE_RESERVE_BARS`, `progression_cycle` and `RoundedBinaryMinor` left with it. Current: the peer
+> line is `src/realizer/spun_dialogue.py` (its rhythm grammar `src/common/peer_grammar.py`), driven by
+> the device-schedule Form (`src/composition_model/device_schedule_model.py`).
 
 - **G2 dialogue (the core).** The drone lives in `figuration_spun_support.spin_bar_support`/`_support_pos`
   (one held chord tone per strong beat). Replace with a moving PEER line derived from the same

@@ -2,6 +2,8 @@
 
 The planner chooses a detailed, plausible plan. The executor commits local choices from left to right, and the checker reads the resulting piece. The capriccio conversion landed first. The woven and block paths have partial conversions, with their measured results and open steps in section 7. The dated screens below describe the roster and gates at the time they were run.
 
+**Where it stands (2026-12-07).** Phase 1 (the capriccio) is done (S7.2.1). Phase 2 (the woven fugue) is a strict executor on master with the subject certificate; S7.3.2's steps 1 and 2 are done (S7.3.3, S7.3.4), and its steps 3 (capriccio_work's 180 s seeds) and 4 (the Bob spot-check) and phase 2's rest are next. The weave as a planned path (S7.3.5) measured NO-GO on 2026-12-04 and awaits the operator's ruling. Phase 3's first cut, the block path's entry/episode seams (S7.4.1), landed on master in `e15621192`.
+
 **Ruling** (the operator, 2026-10-10): *"the problem is that we're searching when we should have planned"* -- *"remove
 all the search code. back to basics. plan properly and then execute, it must pass or there's a bug"*. Refined the same
 day:
@@ -71,7 +73,7 @@ local executor choice (kept as best-of-options, its backtracking/budget/fallback
 
 The checker in the loop: `check_piece`, `gate_faults`, `support_cost` and the pair predicates are called from about
 forty generator sites. Under the contract they survive in two places only: the executor's local scoring, and the one
-final verification (`driver_pipeline.py:304`).
+final verification (`driver_pipeline.py`, its `check_piece` call).
 
 ## 4. The design, per subsystem
 
@@ -790,10 +792,13 @@ give-ways. Each phase: re-run its inventory sweep, measure with asserts, plan, d
 
 ### 7.4.1 Phase 3, first cut (2026-11-16, `s/duetto-device`): the block path's entry/episode seams
 
-**Status: BUILT 2026-11-16 on the operator's word ("Build it"), uncommitted on `s/duetto-device`.** As built, see
-*Built* at the end of this section for where it differs from the design.
+**Status: BUILT 2026-11-16 on the operator's word ("Build it"), landed on master in `e15621192`**
+(`src/episode/render_seam_clash.py`, `tests/seam_clash_test.py`; `_PLAN_WALK_CAP = 8` in `src/driver_weave.py`). As
+built, see *Built* at the end of this section for where it differs from the design.
 
-**The case.** The published duetto `publish\004_Duetto_A_Major_Harpsichord` (A, seed 12241, grail, harpsichord) no
+**The case.** The published duetto `publish\004_Duetto_A_Major_Harpsichord` (A, seed 12241, grail, harpsichord;
+republished on the fix in `41326b785`; index 4 was rebriefed on 2026-11-22, `f40100b7e`, and holds
+`004_Canon_F_Major_Harp` today; today's `publish\002_Duetto_A_Major_Clavichord` is a different brief, seed 4514) no
 longer republishes. Library re-sweep `4776321d5` deleted its subject `prize_C_17_74`. The seed now draws
 `prize_C_47_2299`, and the piece has two checker ERRORs, both `unresolved_struck_second`:
 

@@ -42,7 +42,7 @@ and what to drive instead.
 ## 2. The industry method: three controllers, three jobs
 
 The settled canon for programming sampled orchestral dynamics (see
-[§9 References](#9-references)) is that **velocity, CC1 and CC11 do three
+[§11 References](#11-references)) is that **velocity, CC1 and CC11 do three
 different jobs and must never be conflated**:
 
 | Control | Job | Applies to |
@@ -81,7 +81,7 @@ tells you which controller is live. For VPO the answer is a surprise; see §4.
 ## 3. The acoustic ground truth: the bowed attack
 
 The measured reference is **Guettler & Askenfelt (1997)**, the acceptance-limit
-study for bowed-string attack transients ([§9](#9-references)). A bowed note does
+study for bowed-string attack transients ([§11](#11-references)). A bowed note does
 **not** speak instantly: the string first slips chaotically in a **pre-Helmholtz
 transient** before the tone locks into stable Helmholtz motion. Their perceptual
 acceptance limits (open G string):
@@ -673,10 +673,11 @@ stay off (the violin later, *"with special care"*, §10). What that changed:
   F minor 1006 composed on master before and after has the same `.note` and `.mid`, and its
   `.human.mid` differs in exactly two note-offs -- its 2 downward open rings, the G2s -- and one
   breakpoint of the unchanged dynamic curve, sampled over the longer span (§8.3 P2).
-- The bank sits in every cello voice's chain, so the four consorts holding a cello were
+- The bank sits in every cello voice's chain, so the four consorts then holding a cello were
   re-certified with it and their certificates key it: `cello`, `flute_cello`,
-  `violin_cello` (runbook §3). A change to any number in the cello's block stales
-  all four again.
+  `violin_cello` and the since-retired `violin_isolation` (runbook §3). A change to any number
+  in the cello's block stales the certificate of every consort holding a cello -- today `cello`,
+  `flute_cello`, `flute_pair_cello` and `violin_cello`.
 - The published cello bundles (009 in D minor and in F minor) were rendered with it off. They are
   candidates for a republish, which is his call; nothing was republished with this change.
 
@@ -689,8 +690,8 @@ before the standalone `violin` consort became canonical:
 
 - **Register separation (S10).** Two violins in an invention overlap registers
   and the planner rejects the compose. So the isolation rig pairs the violin with
-  a **cello** as an unsounded, register-separating lower voice; render only voice
-  0 (`reaper_render --voice 1`).
+  a **cello** as an unsounded, register-separating lower voice; render only the
+  violin, voice 0 (`reaper_render --voice 0`: `--voice` takes the 0-based consort index).
 - **The phantom duck.** The consort-balance **duck** (a CC7 level ride) drops the
   soloed voice under a partner that isn't in the render — audible
   as wild level swings. The rig **neutralises** it: `depth_db: 0.0` against a lead at 0 dB

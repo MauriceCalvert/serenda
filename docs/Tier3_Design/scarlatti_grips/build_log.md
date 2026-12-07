@@ -1,5 +1,9 @@
 # G3d build log -- what each build step of `design.md` did, its Q1, and the OUTSTANDING list it hands on
 
+*Reading note (2026-12-07):* this is a dated record. The genre it calls `scarlatti` is `essercizio` since 2026-10-11:
+`data/genres/scarlatti.yaml` below is today's `data/genres/essercizio.yaml`. The capriccio's sequence idiom (its
+"sequence stacks") was deleted on 2026-10-09, and grips are placed by phrase since 2026-10-10 (the last two sections).
+
 ## B0a+B0b -- Census and proof set, then the mining (dark)
 
 2026-10-09. Worktree `serenda-wt\scarlatti-chords`, branch `s/scarlatti-chords` at HEAD `9630dcaee` (nothing

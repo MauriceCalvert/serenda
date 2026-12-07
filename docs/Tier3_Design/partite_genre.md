@@ -2,7 +2,9 @@
 
 **Status:** AS BUILT and approved 2026-10-05, Bob's craft notes worked 2026-10-06 (S12, Bob FIT, S12.8 overrides
 S11 where they differ) -- **S11 is the design that shipped and overrides everything above it**,
-which stays as the record (v2 design, critique rounds 1 and 2, then the operator steering it by ear). Worktree
+which stays as the record (v2 design, critique rounds 1 and 2, then the operator steering it by ear). S13 (2026-10-06)
+adds the route that reads a tune from its source. The Form is `cantus_variation`
+(`src/composition_model/cantus_variation*.py`, `data/genres/partite.yaml`). Worktree
 `serenda-wt\partita`, branch `s/partita`, master `26f404bb0`. Prompt `serenda-wt\_prompts\design_partita_genre.md`.
 
 His answers to the shape questions:
@@ -714,6 +716,8 @@ Open:
    - Render: `d:\downloads\serenda\partite\scarborough_partite_Dm_1000_v9.{flac,mid}`, at crotchet 110.
 4. **APPROVED by his ear (2026-10-06): "partite v9 is best so far".** Republished as
    `publish\013_scarborough_fair_partite_D_Minor` (with video) at crotchet 120, replacing the v8 bundle.
+   (Corrected 2026-12-07: the bundle is now `publish\017_Scarborough_D_Minor_Harpsichord`, and Korobeiniki's,
+   the published "014" of S13, is `publish\018_Korobeinki_A_Minor_Harpsichord`.)
 
 ## 13 . A tune with a pick-up, opening anywhere (2026-10-06)
 
@@ -731,7 +735,7 @@ Both rules belong to the FUGAL row. A row seats a subject from degree 1 or 5 (`s
 opening as 1 or 5, and `build_search_brief` asserts it), and its countersubject, answer and stretto are solved on a
 frame that starts on the downbeat. The partite uses none of that.
 - It reads `pair.subject_*` and nothing else.
-- It seats the tune from its own first degree (`cantus_variation_render.tune_base`).
+- It seats the tune from its own first degree (`cantus_register.tune_base`).
 - It enumerates its own harmonisations at compose time (`cantus_variation_rows._harmonisations`), not the row's
   skeleton.
 
@@ -751,7 +755,7 @@ reason the fugal rules apply to a tune at all.
      never both.
 2. **A pick-up is read as the corpus reads one.** The `.mid` pads the pick-up into a bar 1 of its own: the first
    attack falls inside the first bar, and the tune proper starts on the second bar's downbeat
-   (`corpus\tools\suite_split.py`'s convention).
+   (`src\corpus\tools\suite_split.py`'s convention).
 3. **The pick-up is carried at the END of the tune's frame.** Every onset is rotated to `(onset - bar) mod span`.
    - In a partite the statements run back to back, so statement k's pick-up IS the last beat of statement k-1.
      The rotated tune tiles the body from the downbeat exactly as Scarborough does, and the grid, the walks, the

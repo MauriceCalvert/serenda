@@ -13,7 +13,17 @@ repeats, downbeat tritones) -- §5.3 *B3 refit Outcome*; delivered as `preludes4
 APPROVED the same day, and MERGED on that ruling. The follow-on faults are the next B3 work. 2026-09-25:
 A3 REVISED -- a drawn swell never diminishes; its density event (a second voice running a figure of its
 own) is the next build, A3b; a first design lifting the free peer was refused by Bob and archived (§5.3
-A3 REVISED, §5.6 item 6).** Written against the five preludes the operator
+A3 REVISED, §5.6 item 6).**
+
+*(Corrected 2026-12-07: the `praeludium` genre was deleted on 2026-11-25 (operator: "delete praeludium
+entirely", d762c8905), and with it the `fixed_leaping_bass` contract, the `spun_leapbass` family and its
+drawn-bass planner (design C), the `leaping_bass_2v` preset and the `figure_entry: voice_led` key. The swap
+dialogue is the one built contract (`device_schedule/device_schedule_contract.py`,
+`common/constants_two_voice_contract.py`). Every statement below that a leaping bass or a praeludium is LIVE
+is the record of that line's life between 2026-09-16 and 2026-11-25. A3b's co-run (`realizer/spun_corun.py`)
+and the B3 half-bar clock and refit are live on `prelude`.)*
+
+Written against the five preludes the operator
 auditioned (`d:\downloads\serenda\preludes`, seeds 1–5, master `1d5d4fbf`) and his verdict: *"they
 are all cut from the same cloth and each on its own has little variety, very predictable."*
 
@@ -257,8 +267,8 @@ also cannot produce (P4). The operator excluded that type from his ideals
 Fortspinnung (856, 860), fixed-division leaping bass (850), interlocked pedal-oscillation bass
 engine (865). `bach_prelude_grammar.md` rungs 0–4. The engine renders rung 3 (`D.trade`) and rung 0
 as a walking/held pedal (`D.pedal`, never an opener); the leaping bass and the interlocked engine
-are absent. *(Since built: the leaping bass at B1a below, as 850's every-beat strike, live on every
-praeludium. The parts core's M1w built a bass drawn per piece from a hull of three Bach keyboard-prelude
+are absent. *(Since built and since deleted: the leaping bass at B1a below, as 850's every-beat strike, was
+live on every praeludium until the genre's deletion on 2026-11-25. The parts core's M1w built a bass drawn per piece from a hull of three Bach keyboard-prelude
 bass models under a running figure, and did NOT enable it: Bob refused both blind reads, B1 below,
 `figure_memory.md` S4.2 "M1w".)*
 
@@ -746,7 +756,8 @@ restated at the model's own rate, and a `seesaw` tier in the bass's solve (a pit
 octave alternation free). It replaces this strike on every 2/4, 3/4 and 4/4 praeludium; a 6/8 praeludium (G_3,
 G_8) keeps the B1a strike (under the hull floor). Q1 moved only C_2, F_5, G_4, D_1's bass tracks, 0 errors; Bob,
 blind, preferred the drawn bass on D_7, G_4 and D_1 by a wide/clear margin, the 850 strike NOT FIT (a mechanical
-every-beat pulse, rocking).
+every-beat pulse, rocking). *(Both basses, the strike and design C, were deleted with the praeludium on 2026-11-25,
+d762c8905; the swap dialogue is the one built contract.)*
 
 **Surfaced 2026-09-25 (swell-idiom): `praeludium` G/1 carries one `literal_repeat` ERROR on
 master** -- the bass loops A3-E4 four times over bars 25-26 (then A3-D3 in 27). Root, traced: the
@@ -1122,7 +1133,8 @@ ENABLED: Bob refused both blind reads (a patchwork of models' rhythms; contours 
 master's 850 strike stayed on every praeludium.)* *(Its redesign, design C (2026-10-02,
 `output/nvoice_parts/bass/design_c.md`: one model per run, its own restatement rate, the bass solve's `seesaw` tier),
 is LIVE on every 2/4, 3/4 and 4/4 praeludium; Bob, blind, preferred it to the 850 strike on D_7, G_4 and D_1. The
-strike stays on a 6/8 praeludium only, under the hull floor.)*
+strike stays on a 6/8 praeludium only, under the hull floor.)* *(All of it, the voice-led entry included, was
+deleted with the praeludium on 2026-11-25, d762c8905.)*
 
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
@@ -1251,7 +1263,7 @@ bar 2 alternates F minor and D diminished every quarter); a bar with an unnamed 
   plan and every earlier draw are untouched. A half-bar slot draws a triad through the existing
   `MIN_SEVENTH_SPAN` gate; a held bar keeps its bar-long draw.
 - **(c) The figure (realiser).** The spun orchestrator reads every chord window of a bar
-  (`realize_window.bar_windows`; one window per bar everywhere today). The cell still tiles from the
+  (`realize_window.bar_windows`, now `register/chord_window.bar_windows`; one window per bar everywhere today). The cell still tiles from the
   barline; at a window start the note there re-opens on that chord's opening tone (the third for an
   upper figure, the root for a bass figure, exactly as at a barline) and the cell's intervals run on
   from it — a half-bar cell states each statement on its own chord, a whole-bar cell keeps every note

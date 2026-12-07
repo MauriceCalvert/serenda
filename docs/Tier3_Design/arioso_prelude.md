@@ -2,9 +2,11 @@
 
 Status: BUILT 2026-07-16 (`c37747b6`), now UNREACHABLE (corrected 2026-09-15). The planner half and the
 facade — `composition_model/periodic_arioso.py` and `figuration/arioso_renderer.py` (`render_arioso`) —
-were deleted with the D3 excision (`eef62753`, 2026-08-07); no genre declares `idiom: arioso`
-(`periodic.py:155-156`). The note-making modules survive as
-`src/surface/arioso_{rhythm,fill,accompaniment,voicing}.py` (relocated at T12, `22b92e0b`) behind the
+were deleted with the D3 excision (`eef62753`, 2026-08-07); the periodic Form's idiom roster is
+`[chordal, broken_chord, walking_bass, batterie]` (`data/taxonomy/legality.yaml`), and the name `arioso`
+returned on 2026-10-08 on the sectional Form only (the capriccio's body, `toccata/toccata_implement.md` §4f), a
+different realizer. The note-making modules survive as
+`src/surface/arioso_{rhythm,fill,pulse_accompaniment,voicing}.py` (relocated at T12, `22b92e0b`) behind the
 surface-algebra entries `cantabile`, `voice_led_cantabile`, `pulsing_triad` and `voice_led_veto`. The head
 and the `AriosoPlan` that `voice_led_cantabile` sings from are still drawn by no production planner, so a
 genre declaring that deployment is refused — but since #0372 the refusal comes from those two entries and
@@ -223,8 +225,9 @@ twice with the same seed and diffing `(onset,pitch,duration,voice)` (E008: same-
 (corrected 2026-09-15: the 2026-07-16 build-time map. Deleted with D3, `eef62753`: `_plan_circle_of_fifths_spine`,
 `_circle_of_fifths_areas`/`_anchors`, `validate_periodic_continuous_invariants`, `cell_from_subject_pair`;
 `plan_register_trajectory` went at `d4b59a4b` (2026-08-22). Moved: `_figuration_spans` →
-`planner/figuration_span_plan.py:39` (`figuration_spans`); `build_frame` → `register/melody_skeleton.py:99`;
-`key_pos_midi`/`voice_base_pos` → `register/skeleton.py:159/200`; `spell_and_emit` → `emission/emit.py:27`;
+`planner/figuration_span_plan.py:40` (`figuration_spans`); `build_frame` → `register/melody_skeleton.py:90`;
+`key_pos_midi`/`voice_base_pos` → `register/skeleton.py:163/203`; `spell_and_emit` → `emission/emit.py:57`
+(line numbers as of 2026-12-07);
 `_seam_bass_position` → `gait/gait_bass.py:117` (deleted there at the N-voice parts core's K11, 2026-09-29: its only
 callers were the gait's dead development span); `plan_harmonic_grid` lost `tonicise_key_seams` (§2.3). Of the
 new modules below, `arioso_rhythm`/`arioso_fill`/`arioso_pulse_accompaniment` live in `src/surface/`;

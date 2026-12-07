@@ -6,7 +6,7 @@ steps of the line. THE LINE RULE (`_line_note`, one function; `docs/Tier3_Design
 
 - An UNMARKED group (no `Note.grip` member) reads its LOWEST member -- the reading every producer before G3d declares
   by placement (the duetto's pseudo-third double, duetto_genre.md S3.3a, `episode.pseudo_third`; the struck support;
-  the arioso's struck octaves; the capriccio's sequence stacks) and the corpus readers rely on (a bowed double stop).
+  the arioso's struck octaves) and the corpus readers rely on (a bowed double stop).
 - A MARKED group (any GRIP TONE, `Note.grip`) has exactly one unmarked member, and that is its line note: the
   scarlatti right hand's line note sits on TOP of its grip tones, the left hand's bass at the bottom. A lost or
   doubled marker is refused here, naming the producer to fix.
@@ -34,7 +34,7 @@ from common.domain import Note
 
 def _line_note(*, group: list[Note], voice: int) -> Note:
     """The line note of a co-onset group. An UNMARKED group (no grip tone) reads its lowest member, the reading every
-    producer before G3d declares by placement (Device D, the struck support, the arioso octaves, the sequence stacks)
+    producer before G3d declares by placement (Device D, the struck support, the arioso octaves)
     and the corpus readers rely on. A MARKED group has exactly one unmarked member, which is its line: a lost or
     doubled marker is refused here, naming the producer to fix. All members share one duration (D008, as today).
 

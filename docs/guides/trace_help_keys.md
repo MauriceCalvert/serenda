@@ -1,6 +1,8 @@
 # Published trace message prefixes
 
-The 86 fixed prefixes observed in 17 published trace files, in alphabetical order. Variable values, spacing differences, blank lines, and title or movement separators are excluded. See [trace help](trace_help.md) for a worked example of each prefix.
+The 86 fixed prefixes observed in the 17 published trace files of 2026-11-30, in alphabetical order. Variable values, spacing differences, blank lines, and title or movement separators are excluded. See [trace help](trace_help.md) for a worked example of each prefix. The Composer's diagnostics (`tools/composer/composer_diagnostics.js`) carry the same prefixes, indexed to this list.
+
+All 86 still occur in the current 23 traces under `publish/`. The six traces published since add prefixes this list does not cover yet, among them `R3 Realized bar` and the device-tree lines of the prelude (`PIECE`, `GRAMMAR`, `WALK`, `Foreground cell`, the tree's `plan` / `realise` / `corun` nodes), and the capriccio's `L2s idea bars`, `L2s inner part`, `L2s sections:`, `L2s chordal body bars`, `L2v support bars`, `L2v sweep bars` and `L2h Phrase (virtual bars`.
 
 ```text
 bar

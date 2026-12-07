@@ -11,6 +11,10 @@ a native diatonic second-order pathfinder (`episode_solver.py`, spec
 in docs/Tier4_Specs/episode_solver.md) operating in degrees and pitch
 levels, re-implementing the Viterbi approach in Sérenda's own domain.
 The Andante-bridge sections are retained as design history.
+(Checked 2026-12-07: the four modules and the spec exist; the
+subject, and so the Kopfmotiv, now comes from the DCP library,
+`counterpoint_solver_legal_set.md`, not the deleted subject
+generator.)
 
 Outstanding imports from the Andante line (tracked in
 workflow/todo.md): the full 28K diminution table; an audit of
@@ -716,7 +720,7 @@ hard limits; the register estimate guides the soft planning.
 
 | Component | Status |
 |---|---|
-| Subject generator | Unchanged. Produces Kopfmotiv, CS, zones. |
+| Subject generator | Unchanged. Produces Kopfmotiv, CS, zones. *(Corrected 2026-12-07: the kopfmotiv subject generator was deleted 2026-08-19; subjects now come from the DCP library, `counterpoint_solver_legal_set.md`. The skeleton still reads `GeneratedSubjectPair` and `SubjectZones.kopfmotiv_end`, `src/common/domain_subject.py`.)* |
 | SubjectZones | Unchanged. Identifies kopfmotiv_end. |
 | Andante Viterbi engine | Copied and adapted. No modifications to cost function. |
 | Andante cost function | The 30+ cost terms and their tuned constants are the quality function. |
@@ -803,8 +807,8 @@ load-bearing. The Viterbi cost function does the heavy lifting.
    use Bach's strong-beat chord tones as knots, run the solver on his
    rhythm grids, measure how often it reproduces his free-position
    choices. CMA-ES optimises the ~40 weight floats. ~15 minutes on the
-   Threadripper for 15 inventions. Full design:
-   `Tier3_Design/weight_learning.md`.
+   Threadripper for 15 inventions. (The full design, planned as
+   `Tier3_Design/weight_learning.md`, was never written.)
 
 ---
 

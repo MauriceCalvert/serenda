@@ -9,7 +9,7 @@
 <h1>Chroma Features</h1>
 
 <h2>Definition</h2>
-<p>Chroma features (also called pitch class profiles) represent the energy distribution across the 12 <a href="pitch_class.html">pitch classes</a> (C, C♯, D, ..., B) in an audio signal. All octaves are collapsed into a single 12-dimensional vector, capturing harmonic content while ignoring <a href="octave.html">octave</a> information and <a href="timbre.html">timbre</a>.</p>
+<p>Chroma features (also called pitch class profiles) represent the energy distribution across the 12 <a href="pitch_class.html">pitch classes</a> (C, C♯, D, ..., B) in an audio signal. All octaves are collapsed into a single 12-dimensional vector, capturing harmonic content while ignoring <a href="octave.html">octave</a> information and timbre.</p>
 
 <h2>Why it matters</h2>
 <p>Chroma features are fundamental to audio-based harmonic analysis. They enable <a href="chord_recognition.html">chord recognition</a>, <a href="key_detection.html">key detection</a>, and <a href="cover_song_detection.html">cover song identification</a> because they capture tonal content in a format that is relatively invariant to instrumentation, dynamics, and timbre—making them robust for comparing different performances of the same harmonic progression.</p>
@@ -18,10 +18,10 @@
 <p>A recording of Beethoven's "Ode to Joy" theme in D major would produce chroma features with strong values for D, F♯, and A (the D major triad), regardless of whether it's performed by orchestra, piano, or choir. The chromagram visualization shows these pitch classes lighting up as vertical bands at corresponding time points.</p>
 
 <h2>Technical note</h2>
-<p>Chroma features are typically computed from the <a href="constant_q_transform.html">constant-Q transform</a> or <a href="stft.html">STFT</a> by summing energy across octaves for each pitch class. Enhancement techniques include tuning correction, harmonic-percussive separation, and smoothing. The resulting 12-dimensional vector at each time frame enables direct comparison of harmonic content across different recordings.</p>
+<p>Chroma features are typically computed from the <a href="constant-Q_transform.html">constant-Q transform</a> or STFT by summing energy across octaves for each pitch class. Enhancement techniques include tuning correction, harmonic-percussive separation, and smoothing. The resulting 12-dimensional vector at each time frame enables direct comparison of harmonic content across different recordings.</p>
 
 <h2>Related</h2>
-<p><a href="pitch_class.html">pitch class</a>, <a href="constant_q_transform.html">constant-Q transform</a>, <a href="chord_recognition.html">chord recognition</a>, <a href="key_detection.html">key detection</a>, <a href="audio_feature_extraction.html">audio feature extraction</a></p>
+<p><a href="pitch_class.html">pitch class</a>, <a href="constant-Q_transform.html">constant-Q transform</a>, <a href="chord_recognition.html">chord recognition</a>, <a href="key_detection.html">key detection</a>, <a href="audio_feature_extraction.html">audio feature extraction</a></p>
 
 </body>
 </html>

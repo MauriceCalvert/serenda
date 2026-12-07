@@ -5,7 +5,12 @@ the caller's brief dict, run the nine-step dependency chain from
 subject_architecture.md §9, and return a fully-resolved `ResolvedBrief`.
 This is the entry point for every subject generation run.
 
-**File:** `brief_resolver.py`
+**File:** `src/brief/brief_resolver.py` (the `resolve` entry point), with its
+steps split into sibling modules of `src/brief/`: `brief_resolver_genre.py`
+(genre load and overlay), `brief_resolver_affect.py` (affect),
+`brief_resolver_journey.py` (home key, exordium, key paths, archetype),
+`brief_resolver_metre.py`, `brief_resolver_subject_length.py`, and others
+(`brief_resolver_*.py`, `brief_keys.py`, `brief_slice.py`).
 **Data:**
 - `data/genres/<name>.yaml`
 - `data/rhetoric/affects/<name>.yaml`
@@ -15,16 +20,16 @@ This is the entry point for every subject generation run.
 ## Constants
 
 ```python
-DEFAULT_SEED: int = 42
+DEFAULT_SEED: int = 42                                                      # brief_resolver_journey.py
 
-VALID_STRETTO:         frozenset[str] = frozenset({"none","optional","required"})
-VALID_HARMONIC_RHYTHM: frozenset[str] = frozenset({"bar","half_bar","beat"})
-VALID_SCOPE:           frozenset[str] = frozenset({"short","medium","extended"})
+VALID_STRETTO:         frozenset[str] = frozenset({"none","optional","required"})  # common/constants_figuration.py
+VALID_HARMONIC_RHYTHM: frozenset[str] = frozenset({"bar","half_bar","beat"})       # brief_resolver_genre.py
+VALID_SCOPE:           frozenset[str] = frozenset({"short","medium","extended"})   # brief_resolver_genre.py
 # VALID_CODETTA retired 2026-09-15 with the `codetta` knob (#0375); the key is refused at load.
-VALID_ARCHETYPES:      frozenset[str] = frozenset({"scalar","triadic","chromatic","compound","sequence"})
+VALID_ARCHETYPES:      frozenset[str] = frozenset({"scalar","triadic","chromatic","compound","sequence"})  # common/constants_figuration.py
 # VALID_CHROMATICISM and VALID_CONTOURS retired 2026-09-21 with the `interval_vocabulary:` block
 # and the `contour` key (#0440); both are refused at load.
-VALID_RHYTHMIC_ARCH:   frozenset[str] = frozenset({"running","dotted","suspensive","mixed"})
+VALID_RHYTHMIC_ARCH:   frozenset[str] = frozenset({"running","dotted","suspensive","mixed"})  # brief_resolver_affect.py
 ```
 
 ---
@@ -128,14 +133,28 @@ If `brief` contains `"home_key"`, use it. Otherwise choose randomly from
 the affect's `key_set` using `random.Random(seed).choice(key_set)`.
 `seed` comes from `brief.get("seed", DEFAULT_SEED)`.
 
-Use `mode` to select the correct journey list: if `mode == "major"`,
-use `key_journey_major`; if `mode == "minor"`, use `key_journey_minor`.
-If `brief` contains `"key_journey"`, use that list directly (no
-scope truncation).
+(`brief_resolver_journey.resolve_journey`. A Form may require a home mode,
+`model.required_home_mode`, and a genre may fix its home key,
+`fixed_home_key`.)
 
-Truncate to `scope` stops using `key_journey_resolver.truncate_journey`.
-Call `key_journey_resolver.resolve_journey(home_key, truncated_journey)`
-→ `subject_key_path`.
+The Form supplies the journey's Roman-numeral labels: if `brief` contains
+`"key_journey"`, that list is used directly; otherwise
+`model.journey_labels(merged, mode_key, tonic, dominant_label, answer_interval, seed, scope)`
+returns them (`brief_resolver_journey._build_key_paths`). Each Form travels
+its own journey: the imitative Form states the exposition (tonic, then the
+dominant for a fifth answer or the tonic again) and draws the development
+route from the corpus-mined key-area alphabet (`imitative.imitative_journey`),
+at the corpus-typical route length, under the home-mode guard; the
+canon engine reads the genre's `development_journey_<mode>` list; other
+Forms state their own. Call
+`key_journey_resolver.resolve_journey(home_key, journey_labels)`
+-> `subject_key_path`. (`key_journey_resolver.truncate_journey` and the
+genre's `key_journey_major` / `key_journey_minor` lists of the original
+design are no longer on this path.)
+
+The exordium recipe name is resolved in the same step
+(`_resolve_exordium`: the genre's `exordium:`, default
+`standard_exposition`; the model's `prepare_exordium` validates it).
 
 If `subject_modulates` is True, build `answer_key_path` by calling
 `resolve_journey` with the reversed journey (inverted journey: reverse
@@ -208,7 +227,9 @@ fields populated. No field may be None except `answer_key_path`
 (when `subject_modulates` is False).
 
 **L021 warning.** If any brief field, when combined with genre defaults,
-makes generation impossible, log an L021 warning before returning.
+makes generation impossible, log an L021 warning before returning. The
+model emits them (`model.emit_warnings(merged, stretto, archetype)`: the
+imitative Form's stretto/inversion advisories; other Forms have none).
 Impossible combinations caught here (not at generation time):
 - (RETIRED 2026-09-28, with the merge of `stretto: expected` into `required`: the
   `stretto == "required"` x `archetype == "sequence"` warning. Its 5-semitone fugue
@@ -223,12 +244,18 @@ Impossible combinations caught here (not at generation time):
 
 ## Tests
 
+The cases below are the resolver's specified behaviour (`pytest.ini` collects `check_*`). The
+suite exercises `resolve` through `tests/brief_resolver_texture_test.py`,
+`tests/brief_resolver_episode_test.py`, `tests/brief_resolver_instrument_test.py`,
+`tests/brief_round_trip_test.py`, `tests/brief_voice_counts_test.py`,
+`tests/genre_block_keys_test.py` and `tests/close_coverage_guarantee_test.py`.
+
 ### `test_resolve_minimal_major`
 `resolve(genres_dir, affects_dir, {"genre": "invention"})` returns a
 `ResolvedBrief` with `genre == "invention"` and `mode == "major"`.
 
 ### `test_resolve_minimal_minor`
-`resolve(genres_dir, affects_dir, {"genre": "fugue_3", "affect": "Klage"})` returns
+`resolve(genres_dir, affects_dir, {"genre": "fugue", "affect": "Klage"})` returns
 a `ResolvedBrief` with `mode == "minor"`.
 
 ### `test_resolve_brief_overrides_genre`
@@ -275,13 +302,11 @@ Default invention brief: assert `resolved.answer_key_path is None`.
 ### `test_resolve_bad_harmonic_rhythm`
 Brief with `"harmonic_rhythm": "triplet"` raises `ValueError`.
 
-### `test_resolve_scope_truncates_journey`
-With scope `"short"` (3 stops), assert `len(resolved.subject_key_path) == 3`.
-
-### `test_resolve_explicit_key_journey_overrides_scope`
+### `test_resolve_explicit_key_journey`
 Brief with `"key_journey": ["I", "V"]` produces
-`len(resolved.subject_key_path) == 2` regardless of scope.
+`len(resolved.subject_key_path) == 2`: an explicit route overrides the Form's own journey.
 
-### `test_resolve_l021_warning_stretto_sequence`
-Brief `{"genre": "fugue_3", "archetype": "sequence"}` triggers L021
-warning (captured via logging). Assert `resolved` is still returned.
+(Two cases of the original list are retired: `test_resolve_scope_truncates_journey`, since
+`scope` no longer truncates the Form's journey (the imitative route length is the corpus-typical
+one), and `test_resolve_l021_warning_stretto_sequence`, whose warning was retired 2026-09-28,
+above.)

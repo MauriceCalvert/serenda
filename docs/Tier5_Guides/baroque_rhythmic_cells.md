@@ -14,8 +14,8 @@ The standard named rhythmic cells, mostly borrowed from poetic metre:
 
 **Siciliana** — dotted rhythm in compound time (6/8 or 12/8). Lilting, pastoral.
 
-**Tirata** — a run of equal fast notes (four or more semiquavers). Scalar energy, no internal accent. What subject 01 lacks entirely.
+**Tirata** — a run of equal fast notes (four or more semiquavers). Scalar energy, no internal accent.
 
 **Hemiola** — regrouping beats: three groups of two become two groups of three (or vice versa). Only works in triple/compound time. Common at cadences.
 
-The ones most relevant to your duration generator are the first six — they're the atomic cells from which baroque rhythm is built.
+The first six are the atomic cells from which baroque rhythm is built.

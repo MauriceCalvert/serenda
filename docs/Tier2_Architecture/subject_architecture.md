@@ -6,10 +6,9 @@
 > transformation-guided CP-SAT countersubject (§21) — does not exist. `128812bf`
 > ("retirement Phases 4/5b/6") deleted 73 kopfmotiv / cell / solver / continuation /
 > countersubject / transform / scorer / objective modules plus 21 old-core tests.
-> `src/subject_generator/` now holds ONLY the DCP bridge (`subject_dcp_*.py`) and the three
-> shared checkers `subject_checker_pitch.py` / `subject_checker_voices.py` /
-> `subject_checker_lockstep.py` — see
-> `src/subject_generator/_readme.md`. Every `sg_*.py` the build plan in §§22–23 names
+> `src/subject_generator/` now holds the DCP bridge (`subject_dcp_*.py`), the corpus-subject
+> import (`subject_import_*.py`) and the shared checkers (`subject_checker_*.py`,
+> `subject_faults.py`, `subject_contour.py`) — see `src/subject_generator/_readme.md`. Every `sg_*.py` the build plan in §§22–23 names
 > (`sg_kopfmotiv.py`, `sg_solver.py`, `sg_objective.py`, `sg_cells.py`,
 > `sg_countersubject.py`, `sg_relaxation.py`, …), and `generate.py` / `countersubject.py`
 > with them, is gone. Do not grep for them; do not build from §§21–23.
@@ -18,28 +17,37 @@
 > `docs/Tier3_Design/counterpoint_solver_legal_set.md` is the live authority — legality is
 > the counterpoint solver's subject-hard set, preference is the objective/selection layer —
 > with the committed library documented at `data/counterpoint/subjects/_readme.md`. The
-> compose-time draw is `DcpSubjectSource` (`src/subject_source_dcp.py:91`) behind the
+> compose-time draw is `DcpSubjectSource` (`src/subject_source_dcp.py:98`) behind the
 > `SubjectSource` port (`src/subject_source.py:38`,
 > `DEFAULT_SUBJECT_SOURCE = DcpSubjectSource()`). The on-demand product-A route
 > (`intricacy: solo` with no pinned `subject_stem` — operator ruling 2026-09-03, no
-> committed solo library) is `generate_subject` (`src/subject_source_dcp.py:99`) →
-> `compose_subject` (`src/counterpoint/gesture_compose.py:123`), designed in
+> committed solo library) is `generate_subject` (`src/subject_source_dcp.py:108`) →
+> `compose_subject` (`src/counterpoint/gesture_compose.py:129`), designed in
 > `docs/Tier3_Design/sg_engaging_subjects_solution.md`. The retirement itself is
 > `docs/Tier3_Design/subject_generator_retirement.md`. The four Tier4 siblings
 > (`subject_{generator,scorer,checker,library}.md`) and `src/subject_generator/rules.md`
 > already carry the matching "SUPERSEDED (Stage F, 2026-09-03)" banner; this Tier2 parent
 > was missed by that sweep.
 >
-> **The pointers that still land here.** Four live specs dereference this document BY
-> SECTION NUMBER — `Tier4_Specs/brief_resolver.md:5,41,52,120,136` (§§7, 9, 10, 15),
-> `Tier4_Specs/domain.md:266,343,359,401` (§§11, 15, 18), `design.md:208,671` (§§18, 11.9),
-> `Tier3_Design/pair_design.md:39`. Read them with this split in mind: the brief / genre /
-> zone / affect / archetype vocabulary (§§2–10, 13–14, 16–17, 19–20) is still what
-> `src/brief/brief_resolver.py` resolves, but §§11, 12, 15 and 18 describe how the RETIRED
-> engine produced those fields. The fields themselves survive —
-> `GeneratedSubjectPair`, `CellTable`, `cell_catalogue`, `zones` in
+> **The pointers that still land here.** Live specs dereference this document BY
+> SECTION NUMBER — `Tier4_Specs/brief_resolver.md` (§§7, 9, 10, 15),
+> `Tier4_Specs/domain.md` (§§11, 15, 18), `design.md` §4.3 (§18),
+> `Tier3_Design/pair_design.md`. Read them with this split in mind (re-checked
+> 2026-12-07 against `src/brief/brief_keys.py`, the closed genre and brief key set):
+> **§2's four zones** and **§6's archetype values** are current — `SubjectZones` and
+> `archetype_bias` resolve exactly as written. **§§3–5, 7–10, 12–14, 16–17 and 19–20** record
+> the RETIRED engine's brief: its keys `name`, `composition_model`,
+> `permitted_destinations`, `destination_weights`, `instrument_profiles` and `codetta`, and
+> the affect keys `key_character`, `interval_vocabulary`, `contour`, `rhythm_density`,
+> `sequenceability_weight` and `archetype_bias_refinement`, are each refused at load
+> today; the key journey comes from the Form's own journey labels
+> (`brief/brief_resolver_journey.py`, `planner/key_journey_resolver.py`), the answer type
+> from `counterpoint.answer.derive_answer_type` (`definitions.md` § *Answer Types*), and
+> the live genre and affect grammars are `docs/Tier1_Normative/grammar.md`. **§§11, 15, 18
+> and 21–23** describe how the retired engine produced the pair. The pair's fields
+> survive — `GeneratedSubjectPair`, `cell_tables`, `cell_catalogue`, `zones` in
 > `src/common/domain_subject.py` — and are now populated by the lossless DCP row rebuild
-> (`pair_from_survivor`, `src/subject_generator/subject_dcp_render.py:45`), never by a
+> (`pair_from_survivor`, `src/subject_generator/subject_dcp_render.py:47`), never by a
 > CP-SAT solve.
 >
 > **Still true and still worth reading:** §1 — contrapuntal viability before melodic
@@ -764,16 +772,17 @@ The profile for each instrument defines:
 | `requires_rest` | bool | If true, Fortspinnung must contain at least one breath point before the Kadenz. Keyboard: false. Wind and vocal: true. |
 | `breath_unit` | string | Minimum duration of a breath point, as a whole-note fraction. Used only when `requires_rest` is true. |
 
-> **Status (2026-07-10).** As built, `requires_rest` / `breath_unit` are
+> **Status (2026-07-10; updated 2026-12-07).** As built, `requires_rest` / `breath_unit` are
 > per-instrument-YAML **actuator** fields (not a scalar genre `instrument_profile`,
 > which was retired, nor the per-voice `instrument_profiles` list sketched
-> below — the per-voice binding is `forces`/`consort`). Breath is enforced
-> generally by `forces.breath.apply_breaths` (a deterministic pass that releases
+> below — the per-voice binding is the `consort`). Breath is enforced
+> generally by `playability.breath.apply_breaths` (a deterministic pass that releases
 > a note early to open a rest when a wind line overruns `breath_unit`), not by a
-> Fortspinnung-specific breath_point tag. Melodic leaps are bounded only
-> by the affect's stylistic ceiling `IntervalVocabulary.max_leap_semitones`,
-> clamped at generation; the per-instrument physical leap ceiling was
-> excised (operator ruling 2026-08-31).
+> Fortspinnung-specific breath_point tag. Both leap ceilings are gone: the
+> per-instrument physical ceiling was excised (operator ruling 2026-08-31) and the
+> affect's stylistic `IntervalVocabulary.max_leap_semitones` followed it (2026-09-21,
+> #0440); a leap is judged by the counterpoint rules (R014) and the subject solver's
+> legal set (`docs/Tier3_Design/counterpoint_solver_legal_set.md`).
 
 **Register derivation.** The generator places each voice's opening note
 within the upper portion of that voice's available range, leaving room below
@@ -968,11 +977,15 @@ One YAML file per imitative genre in `data/genres/`, named
 is identical; any field present in the brief overrides the genre file value.
 
 The file's stem IS the genre's identity: there is no `name:` key (retired by
-#0380, and refused by name if set). The two sketches below predate the live
-key set and are kept for their shape only: `composition_model:` is now `form:`,
-and `permitted_destinations`, `destination_weights` and `instrument_profiles`
-are refused as keys no reader reads. The live allowlist is
-`src/brief/brief_keys.py`.
+#0380, and refused by name if set). The two sketches below and the `affects.yaml`
+schema after them predate the live key sets and are kept for their shape only:
+`composition_model:` is now `form:`; `permitted_destinations`, `destination_weights`
+and `instrument_profiles` are refused as keys no reader reads; `stretto: expected` is
+outside `VALID_STRETTO`; `fugue_3.yaml` was never committed (the four-voice fugue is
+`data/genres/fugue.yaml`); and the affects are one file each under
+`data/rhetoric/affects/`, whose closed key set (`mode`, `key_set`, `tempo_term`,
+`default_tension_curve`, `rhythmic_archetype`, `name`) is `grammar.md` § *affects*. The
+live genre allowlist is `src/brief/brief_keys.py`.
 
 `invention.yaml`:
 

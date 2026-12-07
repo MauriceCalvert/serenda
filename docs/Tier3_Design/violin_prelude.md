@@ -1,6 +1,6 @@
 # Solo violin prelude (BWV 1001–1006): what the cello taught, and the plan
 
-**SHELVED by the operator, 2026-10-06 ("shelve ... violin prelude").** V1 stands on master as released. **Reopened 2026-11-25 for seed variety only** (§13, designed, not built).
+**SHELVED by the operator, 2026-10-06 ("shelve ... violin prelude").** V1 stands on master as released. **Reopened 2026-11-25 for seed variety only** (§13: designed, then built and measured the same day, §13.10-§13.11).
 The new design that §12.3 asks for is NOT owed. Reopen only on his word.
 
 **Status (2026-09-24): V1 BUILT (steps 1–6) and RELEASED BY THE OPERATOR'S EAR. Bob read the four pieces
@@ -314,7 +314,8 @@ so a pedal tied to the bass (`solo_line_bass_rules.py:115`) cannot write the vio
 separate sounding voices would make every bariolage crossing an L004 fault. `voice_count` stays 1;
 each passage carries 2–3 RANKS (pedal / principal / secondary) with register targets, held in a
 Form-local `ImpliedRank` entered as the violin's row in `prelude_voices.md` §4.2 so N-voice S1.0 can
-absorb it later (Q8).
+absorb it later (Q8). *(As built, no `ImpliedRank` type exists: the ranks are the passage figures' named
+ranks, re-fitted by `src/composition_model/solo_line_passage_ranks.py`, §11.4.)*
 
 **7.2 What in `solo_line` is cello-specific.**
 
@@ -2052,7 +2053,7 @@ Still true from §11.16, and binding on the next violin design:
   violin rows first.
 - `--target` is retired; §11.15's render note gives the V1 recipe on master.
 
-## 13. V2 — seed variety (design, 2026-11-25; not built)
+## 13. V2 — seed variety (design, 2026-11-25; built as ruled A and B, §13.10-§13.11)
 
 **2026-11-26:** The Sonata Solo alias and its non-violin scoring were retired. Composer lists this preset as Violin Prelude.
 
@@ -2220,7 +2221,7 @@ figure ones; it waits for M0's key-region table, which this M0 did not measure.
 (`solo_line_frame_records.checked`) accepts them by provenance rather than by witness.
 
 - **A, lengths.** `frame.yaml` gains `pools.lengths`: one list of options per length record the sections name
-  (`statement`, `approach`, `pin`, `arrival`), each option a record (`door: band, ruled: V2-A`). They are written out
+  (`statement`, `approach`, `pin`, `arrival`), each option a record (`door: ruling, ruled: V2-A`). They are written out
   explicitly, so the code never expands a band: statement 3-9, approach 3-4, pin 3-8, arrival 2-5, V1's value among
   them. `drawn_frame` appends one draw per pooled length, in the file's order, after the middle. Both pin sections
   (home and M2) name the one `pin` record, so they share the length drawn.

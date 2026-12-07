@@ -2,7 +2,9 @@
 > the complete publication-grade MusicXML + LilyPond spec. This file describes the
 > original dumb serialiser (voice->part, sharps-only spelling) and is kept only for
 > the divisions/lyric-contract detail the new spec still references. Do not build from
-> this file.
+> this file. The live writer (`src/output/musicxml_writer.py`) writes at
+> `DIVISIONS_PER_QUARTER = 96` (`src/output/mx_support.py`), so the 32nd values this file
+> leaves unsupported (16 divisions per quarter, `NotImplementedError`) are written today.
 
 # Spec: musicxml_writer.py
 

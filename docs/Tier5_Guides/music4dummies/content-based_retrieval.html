@@ -12,16 +12,16 @@
 <p>Content-based retrieval searches music collections using musical features rather than metadata. Instead of searching by title, artist, or genre, queries are based on melodic contours, harmonic progressions, rhythmic patterns, or acoustic properties—finding pieces that sound similar to a query example or match a hummed melody.</p>
 
 <h2>Why it matters</h2>
-<p>When metadata is incomplete, inconsistent, or unavailable, content-based methods enable search based on what music actually sounds like. This supports <a href="query_by_humming.html">query-by-humming</a>, finding cover versions, detecting plagiarism, and organizing large unlabeled archives based on musical similarity rather than textual descriptions.</p>
+<p>When metadata is incomplete, inconsistent, or unavailable, content-based methods enable search based on what music actually sounds like. This supports query-by-humming, finding cover versions, detecting plagiarism, and organizing large unlabeled archives based on musical similarity rather than textual descriptions.</p>
 
 <h2>Example</h2>
 <p>A user hums the opening of Mozart's Symphony No. 40 into a retrieval system. The system extracts the melodic contour (up-down-down-up pattern) and interval sequence, compares it against a database using <a href="dynamic_time_warping.html">dynamic time warping</a>, and returns the correct symphony along with other pieces with similar opening gestures, such as certain Haydn symphonies.</p>
 
 <h2>Technical note</h2>
-<p>Retrieval systems use feature extraction (<a href="chroma_features.html">chroma</a>, <a href="mfcc.html">MFCCs</a>, melodic contours), indexing structures (inverted indices, locality-sensitive hashing), and similarity metrics (<a href="edit_distance.html">edit distance</a>, <a href="dynamic_time_warping.html">DTW</a>). <a href="fingerprinting.html">Audio fingerprinting</a> enables exact match retrieval even from noisy recordings. The challenge is creating compact, discriminative representations that capture perceptual similarity.</p>
+<p>Retrieval systems use feature extraction (<a href="chroma_features.html">chroma</a>, <a href="MFCC.html">MFCCs</a>, melodic contours), indexing structures (inverted indices, locality-sensitive hashing), and similarity metrics (<a href="edit_distance.html">edit distance</a>, <a href="dynamic_time_warping.html">DTW</a>). <a href="fingerprinting.html">Audio fingerprinting</a> enables exact match retrieval even from noisy recordings. The challenge is creating compact, discriminative representations that capture perceptual similarity.</p>
 
 <h2>Related</h2>
-<p><a href="music_information_retrieval.html">music information retrieval</a>, <a href="query_by_humming.html">query-by-humming</a>, <a href="fingerprinting.html">fingerprinting</a>, <a href="similarity_metric.html">similarity metric</a>, <a href="cover_song_detection.html">cover song detection</a></p>
+<p><a href="music_information_retrieval.html">music information retrieval</a>, query-by-humming, <a href="fingerprinting.html">fingerprinting</a>, similarity metric, <a href="cover_song_detection.html">cover song detection</a></p>
 
 </body>
 </html>

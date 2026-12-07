@@ -3,7 +3,10 @@
 *This document contains musical and architectural thinking only.
 No code, no function names, no class names, no signatures.
 A reader with no programming knowledge should be able to follow it.
-Last updated: 2026-03-18.*
+Written 2026-03-18 as the founding design of the imitative engine; brought up to
+date with the engine on 2026-12-07. The genre roster lives in
+`docs/Tier1_Normative/definitions.md` (Occasion, Form) and the pipeline in
+`compose_pipeline.md`.*
 
 ---
 
@@ -14,9 +17,13 @@ Not a statistical imitation of Bach's note frequencies. Not the absence
 of rule violations. Music with shape, direction, inevitability, and
 character — music that sounds composed, not generated.
 
-The scope is all imitative baroque genres: invention, fugue, ricercar,
-canzona, fantasia, duetto, and the imitative sections of toccatas.
-Galant music is not in scope but must not be architecturally prohibited.
+The founding scope was all imitative baroque genres: invention, fugue,
+ricercar, canzona, fantasia, duetto, and the imitative sections of toccatas.
+The engine now composes the invention, sinfonia, fugue, duetto, canon and
+the capriccio's fugue on this imitative machinery, beside the free, dance and
+ground genres on Forms of their own; ricercar and canzona left the roster on
+2026-09-15. Galant music is not in scope but must not be architecturally
+prohibited.
 
 ---
 
@@ -60,9 +67,10 @@ with a recognisable rhythmic and melodic identity. It must have:
 - A rhythmic character that is consistent with the intended genre and
   affect
 
-Subjects are composed by the generator and selected by the composer.
-The library stores selected subjects. Three subjects are currently
-held for listening-test purposes; the generator produces more on demand.
+Subject pairs are drawn from a committed library of certified pairs,
+each searched and certified for double-counterpoint invertibility before it
+is committed (law D020: every subject comes from the subject source). A genre
+that wants a subject alone (the canon family) has one composed on demand.
 
 ### 3.2 The Countersubject
 
@@ -150,7 +158,10 @@ in one or more voices. The entry sequence lists every entry in the
 piece with: its bar number, the key it is in, which voice carries the
 subject, and its treatment type.
 
-Treatment types:
+Treatment types (the engine realises statement, stretto, inversion,
+fragmentation and the mirror stretto; augmentation, diminution, head sequence
+and dialogue invert are the musical vocabulary the design started from, pruned
+from the engine on 2026-09-15 until a consumer is built):
 
   Statement — subject in one voice, countersubject in another, both
     in their original forms (transposed to the local key). The plain,
@@ -298,9 +309,8 @@ Normative sequence for a two-voice invention:
     motion). Entries approaching the climax: stretto or diminution
     (compression, urgency).
 
-  Peroration: parallel_tenths or statement with broader register
-    (full return, widened texture). Final entry: always statement
-    in the home key.
+  Peroration: statement with broader register (full return, widened
+    texture), or stretto. Final entry: always statement in the home key.
 
 The planner must produce a treatment for every entry, following this
 progression. A development section where every entry is a plain
@@ -402,10 +412,11 @@ corresponding realisation procedure.
 Entry realisation: transpose the subject degrees to the local key
 and octave, transpose the countersubject degrees to the local key
 and octave, verify consonance at all shared strong-beat onsets,
-write the notes. No decisions. No search. Octave placement uses the
-actual MIDI pitch of the previous note as context: the plan carries
-scale degrees and direction hints (up/down/nearest) only; MIDI
-octaves are resolved at render time, never pre-stored in the plan.
+write the notes. No decisions. No search. Every octave is explicit
+(law L025): the plan carries each voice's octave for the entry, chosen by
+the Specification against the register targets, and the realisation
+computes each pitch from its degree, octave and key, never from the
+previous note's pitch.
 
 Episode realisation: take the specified fragment, repeat it at the
 specified transposition interval, have the second voice enter at the
@@ -590,10 +601,11 @@ For four-voice pieces: soprano, alto, tenor, bass. The exposition
 has four entries before the first development episode. This is the
 standard four-voice fugue exposition.
 
-Voice count is specified in the brief, not fixed by genre. A four-voice
-invention is legal. A two-voice fugue is legal. The system places no
-constraints on voice count beyond what the instrument scoring makes
-physically possible.
+Voice count belongs to the genre: a genre either fixes one count, where
+the count is its identity (a sinfonia has three voices), or declares the
+counts it admits, and then the chosen consort's part count picks one (the
+invention admits two, three or four; a two-voice fugue is its own genre).
+A brief never sets it (axes.md §8).
 
 ---
 
@@ -667,21 +679,20 @@ Explicitly out of scope, to be addressed when they become relevant:
   Counterpoint beyond two simultaneous voices: handled by the pair
   design's compound Jv system. When `inversion_distances` has two
   entries (e.g., [9, 11] for a 3-voice fugue), triple counterpoint is
-  computed automatically — all three pairwise Jv values are checked
-  simultaneously at strong beats. See subject_architecture.md §11.9.
-  Extension to 4+ voices adds O(V) pairwise constraints; the CP-SAT
-  solver handles this. No additional architectural work is needed.
+  required — all three pairwise Jv values hold at strong beats — and the
+  committed subject library certifies each complex for the distances it
+  is drawn at.
 
   Musica ficta and chromatic alteration: the system works in diatonic
   degrees and applies standard leading-tone sharpening. Expressive
   chromaticism beyond this is deferred.
 
-  Ornamentation: trills, mordents, turns at cadential notes. The
-  system produces plain notes; ornaments are added as a post-process
-  or left to the performer.
+  Ornamentation (built since): the realisation writes plain notes; an ornament is
+  either written out by its producer or planned as a sign on a host note
+  and expanded only at the MIDI boundary (law D010).
 
-  Notation output: the system produces MIDI. Score notation is a
-  separate output stage.
+  Notation output (built since): the system produces MIDI, and a separate output stage
+  engraves the score (MusicXML, LilyPond source and PDF).
 
   Galant genres: see section 12.
 
@@ -689,22 +700,18 @@ Explicitly out of scope, to be addressed when they become relevant:
 
 ## 14. Output Port (A006)
 
-The domain layer (planner, renderer) must not import `midi_writer` directly.
-All output goes through `output_port.py`, which defines the abstract interface.
-`midi_writer.py` is the sole current implementation of that interface.
+The domain layer (planner, renderer) never writes a file itself. Every output
+goes through a port the driver injects at the edge, so the domain does not know
+whether the result is MIDI, notation, or any other format; adding a second
+output target means adding a second implementation of the port, not modifying
+the domain.
 
-The domain calls `output_port.write(notes, path, scoring, tempo, metre)`. It
-does not know whether the result is MIDI, notation, or any other format. Adding
-a second output target means adding a second implementation of `OutputPort`, not
-modifying the domain.
-
-See `docs/archive/output_port.md` (archived 2026-09-15) for the interface spec as designed.
-
-> **Corrected 2026-09-15 — not built as written.** No `output_port.py`, `OutputPort` or
-> `midi_writer.py` was ever committed. A006's port boundary exists instead as injected
-> `typing.Protocol` ports in `src/exordium/exordium_buildmid.py` — `MidiWriter` (`REAL_MID_WRITER`)
-> and `NoteWriter` (`NOTE_WRITER`), keyword parameters of `driver.compose` — and MusicXML goes
-> through `output.engrave.engrave_score`. See the banner on `output_port.md`.
+As built (corrected 2026-09-15), the ports are injected `typing.Protocol`s in
+`src/exordium/exordium_buildmid.py` — `MidiWriter` (`REAL_MID_WRITER`) and
+`NoteWriter` (`NOTE_WRITER`), keyword parameters of `driver.compose` — and MusicXML
+goes through `output.engrave.engrave_score`. The design first named a single
+`output_port.py` with an `OutputPort` interface and a `midi_writer.py`
+implementation; that interface spec is archived as `docs/archive/output_port.md`.
 
 ---
 

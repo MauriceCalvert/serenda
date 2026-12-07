@@ -337,7 +337,7 @@ measured here -- and with it retrieve 85% of the subject occurrences of WTC I wi
 episode paper (*Detecting Episodes with Harmonic Sequences for Fugue Analysis*, ISMIR 2012) uses the same length rule
 with up/down interval classes for sequences.
 
-These counts are mined into `data/mined/toccata/fugue_ideas.yaml` (`variation`) by `tools/research/mine_toccata_ideas.py`,
+These counts are mined into `data/mined/manualiter_toccata/fugue_ideas.yaml` (`variation`) by `tools/research/mine_toccata_ideas.py`,
 and the variation operator (`src/paired_ideas/paired_vary.py`, `toccata_subject.md`) draws from them.
 
 ## 7. Three papers applied (the operator supplied them, 2026-10-08)
@@ -457,7 +457,7 @@ Everything in the outer lines of a fugue that is not S or C (or their variants, 
 
 Asked for on 2026-10-08: *"a subject+cs generator for this specific case"* and *"a function that can generate
 variations on the subject/cs"*. Built in `src/paired_ideas/` (named for the technique, M009), additive, reading only
-`data/mined/toccata/fugue_ideas.yaml` (mined by `tools/research/mine_toccata_ideas.py` from S6.2's cuts and S6.4's counts,
+`data/mined/manualiter_toccata/fugue_ideas.yaml` (mined by `tools/research/mine_toccata_ideas.py` from S6.2's cuts and S6.4's counts,
 each fugue read in its own key), never a Bach piece (R10).
 
 - **The line (911's case):** a head drawn on a mined head's rhythm, its intervals drawn by what they join (a short
@@ -565,8 +565,8 @@ All but `toccata_subject_ends` and the two writers also read one of OUR 4/4 `.no
 | `tools/research/toccata_keys.py` | the key journeys | `journey\|fugues\|entries\|moves\|summary` |
 | `tools/research/toccata_chords.py` | the struck chords | `summary\|fugue\|strikes --section 913/3` |
 | `tools/research/toccata_filler.py` | the filler, its labels and the episode detector | (about two minutes for all nine) |
-| `tools/research/mine_toccata_ideas.py` | writes `data/mined/toccata/fugue_ideas.yaml`, the composer's rules | `[--out ...]` |
+| `tools/research/mine_toccata_ideas.py` | writes `data/mined/manualiter_toccata/fugue_ideas.yaml`, the composer's rules | `[--out ...]` |
 | `tools/research/toccata_countersubject.py` | each fugue's countersubject against its middle entries: LOCKED or NOT KEPT | `[--db ...]` |
-| `tools/research/toccata_links.py` | how sequence chains restate, vary and break; whole sequences returning; writes `data/mined/toccata/sequence_links.yaml` | `[--chains] [--out ...]` |
+| `tools/research/toccata_links.py` | how sequence chains restate, vary and break; whole sequences returning; writes `data/mined/manualiter_toccata/sequence_links.yaml` | `[--chains] [--out ...]` |
 | `tools/research/toccata_entry_pairs.py` | middle entries followed at once by an entry in the same key | `[--db ...]` |
 | `tools/paired_ideas_demo.py` | composes subject + countersubject lines and their variations to `.mid`/`.note` | `--key Cm --seeds 1 2 3 [--variations 3]` |

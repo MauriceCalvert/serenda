@@ -27,6 +27,8 @@ ruling above):
 The one that STAYS is `_DENSITY_FLOOR_NPB = 16` (in `device_schedule_cells`), because it carries a
 measurement (Bach dashboard p10). The test is: a number with a corpus measurement behind it is
 grammar; a number chosen because it sounded right is a template and is forbidden.
+*(Corrected 2026-12-07: `_DENSITY_FLOOR_NPB` was deleted 2026-08-19 with the generator figure cell,
+`d5fceccf1`; the prelude's cell comes from the mined vocabulary, `analysis.device.extract_cell_vocab`.)*
 
 ## 2 · The measured grammar (canonical.db, 262 two-voice movements, 14,325 bars)
 
@@ -95,6 +97,7 @@ in figure gaps) is the residue, not a hocket.
   adds the figure-dependent bounds the planner draw is blind to — the mandatory strong-beat figure
   onsets (R015) and the never-out-move cap — then reads the drawn slots. It also respects the
   actuator's compass (born-in-compass, `_playable`), since #0278 widened its candidate band.
+  *(Since M1, 2026-10-01: the candidates and their compass/side filter are `realizer.spun_peer_rank`'s.)*
 
 ## 4 · Build order and gates
 

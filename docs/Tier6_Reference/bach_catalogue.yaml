@@ -134,9 +134,12 @@
 #     and BWV 915's ordinal 1 contained its ordinal 2 because preference mixed a 2-way and a
 #     3-way segmentation (barred since 2026-10-06 by canonical segmentation_witness.py; the
 #     bwv 3-way split is now preferred whole). Empty, whole family.
-#   * BWV 988 (Goldberg), BWV 1080 (Art of Fugue), BWV 1079 (Musical Offering) and BWV 990 --
-#     the corpus's ordinals do not index the work (finding 0253), so no record here can reach
-#     the right music. Refused until the corpus is fixed, not deferred for want of sources.
+#   * BWV 1079 (Musical Offering) and BWV 990 -- the corpus's ordinals do not index the work,
+#     and finding 0253 (implemented) names both as unsettleable from the corpus, so no record
+#     here can reach the right music. Refused until the corpus can say, not deferred for want
+#     of sources. BWV 988 (Goldberg) and BWV 1080 (Art of Fugue) were refused on the same
+#     ground until 0253's fixes (the `substantial` selection rule, the count oracle) landed;
+#     both are now enumerated below, each with a comment on its ordinals.
 #   * The VOCAL type words -- recitative, chorus/coro, arioso, duetto, terzetto, and 'aria'
 #     in its vocal sense -- are NOT genres and 199 of the 203 genre-less vocal movements stay
 #     empty. **OPERATOR RULING 2026-08-02: leave the vocal families empty.** Three reasons
@@ -157,17 +160,21 @@
 #     nothing to the vocabulary: BWV 227/6 `fugue` and BWV 156/1 `sinfonia`.
 #   * `chorale` is the one vocal type that IS a genre in the sarabande/fugue sense, and the
 #     183 records already here were authored from the chorale-tune index (which names hymn
-#     and stanza), never from a title. It is NOT extended, because the index join is already
-#     producing four rows on the wrong music -- BWV 248/5, /9, /12 and BWV 227/1, finding
-#     0254. The arithmetic: every sound chorale row spans 38-131 quarters; BWV 248/9 spans
-#     11.5 and BWV 227/1 spans 1,892.
+#     and stanza), never from a title. It is NOT extended, because the index join produced
+#     four rows on the wrong music -- BWV 248/5, /9, /12 and BWV 227/1, finding 0254. The
+#     arithmetic: every sound chorale row spans 38-131 quarters; BWV 248/9 spans 11.5 and
+#     BWV 227/1 spans 1,892. 0254's ordinal fixes are implemented; the two outliers that
+#     remain (248/9, 227/1) are corpus mis-joins, reported by the certify chorale-span
+#     check rather than repaired here.
 #
-# NOT REACHABLE AT ALL, whatever this file says: 230 of the 1,322 movements carry
-# `ordinal_authority = 'single'`, and `file_plan` refuses to join a `single` ordinal to
-# the catalogue -- rightly, because `single` means "one window, and no source said where it
-# sits". Not one of them carries a genre and no edit here can give one. That is the whole
-# invention / sinfonia / standalone-fugue / little-prelude tier, and finding 0252 carries
-# it. Do not author records for those works expecting an effect.
+# SINGLE-WINDOW MOVEMENTS take the WORK's genre: 230 of the 1,322 movements carry
+# `ordinal_authority = 'single'` ("one window, and no source said where it sits") -- the
+# whole invention / sinfonia / standalone-fugue / little-prelude tier. `file_plan` does not
+# join a `single` ordinal to a movement record; instead `file_plan._catalogue_genre`
+# (finding 0252, rule 2) gives such a movement its work's `genre` where the catalogue
+# divides the work into no movements, the file plans exactly one sounding window, and the
+# work genre is not a container. So for those works, author the genre on the WORK record;
+# a movement record for them has no effect.
 #
 # WHAT THE PASS MOVED, measured rather than estimated: the file went from 162 enumerated
 # works / 356 movement records / 353 with a genre to 290 / 730 / 686. Projected onto the

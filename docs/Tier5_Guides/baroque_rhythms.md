@@ -1,5 +1,14 @@
 # Baroque Rhythm Cells
 
+> **Status (2026-12): historical design record (early 2026).** This was a
+> plan for the rhythm half of the old subject generator, which has since
+> been deleted. The `motifs/subject_gen/` directory, `rhythm_cells.py`,
+> `duration_generator.py` and the constants it replaces are not in the
+> tree. Subject rhythms now come with the subjects of the DCP counterpoint
+> library, or from a mined rhythm table chosen by the genre's
+> `subject_rhythm_source` for a subject composed on demand. The cell
+> definitions and transition table below remain useful reference.
+
 ## Purpose
 
 Replace the current bar-fill duration enumerator with a musically principled

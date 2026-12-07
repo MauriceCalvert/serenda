@@ -10,14 +10,16 @@ the prelude family's grading is W3's prelude arm, after S1.0. W3's ear is Bob's,
 gate: since 2026-09-21 the operator delegates every ear gate to Bob (CLAUDE.md, Pipeline and
 Evaluation step 4). The DENSITY step stays unbuilt (§4.4).
 
-**The WOVEN Form breathes too (2026-10-03, lane C).** trio_sonata, organ_trio and fugue4 take the invention's own
+**The WOVEN Form breathes too (2026-10-03, lane C).** trio_sonata, trio and fugue (named `organ_trio` and `fugue4`
+until 2026-11-23) take the invention's own
 interior cadences (`continuous_flow: false`, `carry_interior_cadence: true`: the carried comma, budget
 `body_bars // 14`), and the weave PLACES each one (`weave/weave_stamp.py`): it marches into the stamp, seats each
 stamp part at the octave nearest its own line, fills the cadence's chord in the parts the stamp leaves free
 (`weave/weave_stamp_chord.py`: never the leading tone in two parts at once -- the support takes V's third and leaves
-it where the clausula reaches it; fugue4 step 6, `docs/Tier3_Design/cadences/design_stamp_support.md`), and the cadence stage
+it where the clausula reaches it; the fugue's step 6, `docs/Tier3_Design/cadences/design_stamp_support.md`), and the cadence stage
 stamps only the final. Bach: trio sonatas 0.57, organ trios 0.72 interior PACs per 10 bars. The woven
-SINFONIA stays continuous (its seams light until W8 §5). Record: `output/nvoice_parts/t2/design_interior_cadence.md`.
+SINFONIA stays continuous (its seams light until W8 §5). Record: commit `965c40c0a` (the lane's design note sat
+in the untracked `output/` tree) and, for the support's leading tone, `docs/Tier3_Design/cadences/design_stamp_support.md`.
 
 > **§5's MEASURED VOCABULARY IS SUPERSEDED (2026-09-18).** It was mined from the 2026-08-03 corpus.
 > The 2026-09-17 rebuild changed what the `degree-arrival` detector states on the SAME 96 works: 338

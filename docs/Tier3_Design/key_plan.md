@@ -1,5 +1,5 @@
 > **Record note (2026-10-02):** this is the key-plan design as it stood at its STOP (S9). **ABANDONED for good
-> 2026-10-02 late** after the FX dry-run failed its criterion (S9 end). Its measurement scripts and outputs live in the lane's gitignored `output/key_plan/` folder; the core readings are reproduced by the committed ruler, `tools/key_stays_ruler.py` (`bach --works 772-786`, `plan <.trace>`, `sound <.note>`).
+> 2026-10-02 late** after the FX dry-run failed its criterion (S9 end). Its measurement scripts and outputs live in the lane's gitignored `output/key_plan/` folder; the core readings were reproduced by the committed ruler `tools/key_stays_ruler.py` (`bach --works 772-786`, `plan <.trace>`, `sound <.note>`), deleted on 2026-10-07 (commit ae8557a7b; S9 end); git history keeps it.
 
 # The key plan -- more, closer key changes (fingerprints charter item 33; design v1, 2026-10-02, lane D)
 
@@ -243,7 +243,7 @@ Bach-length areas), and the next decision is his.** Options, as asked:
   to it.
 - Q2 (the carried cadence at every invention arrival: thin to Bach's ~1 in 4-5?) is owed before A or B builds.
 
-KP0's ruler (`tools/key_stays_ruler.py` + test) is built and lands now (tools only, dark).
+KP0's ruler (`tools/key_stays_ruler.py` + test) is built and lands now (tools only, dark). (Deleted 2026-10-07: S9 end.)
 
 **RULED 2026-10-02 (his answer, relayed by the summary session): C and Q2; A, B and D not chosen.**
 - **C, Root 1: built, gated, and STOPPED -- not landed.** Built as `_leave_the_exposition` in `imitative_journey`
@@ -392,7 +392,7 @@ the criterion, by much less.** Lane files `output/key_plan/`: `design_PK.md` (de
 **PAUSED -- D, decided 2026-10-02 night** (by the summary session under his delegation, "make sensible decisions in
 my place"). Three designs (A, A', PK) failed his criterion; the next step, the walk inside the packing, would deepen
 a design whose own result predicts the fault he has refused (short areas that never breathe) and skews the spans
-from Bach's. Nothing of A, A', PK or Root 1/Q2 is in the engine; the ruler (`tools/key_stays_ruler.py`) is.
+from Bach's. Nothing of A, A', PK or Root 1/Q2 is in the engine; the ruler (`tools/key_stays_ruler.py`) is (until its deletion on 2026-10-07: S9 end).
 **The starting point for any redesign is the corpus finding, not the packer:** at Bach's lengths a key area is NOT
 "a statement plus devices". His run length is independent of his area's length (3-bar mode at every length); his
 short areas (2-4 bars) hold a run only one time in four or five and are otherwise entries and free material; and

@@ -55,7 +55,7 @@ suites:
   # player (tools/capriccio_fugue.py joins the two). Each keeps its genre's own tempo and affect.
   # The fugue's episodes WALK (toccata/toccata_implement.md D1, 2026-10-08): the walking bass under a two-line run of
   # the certified complex, his approved episode texture (design_fortspinnung.md S8.13.14), lit here for the capriccio's
-  # fugue alone -- fugue.yaml keeps the march. Composed on harpsichord4_woven (`capriccio_fugue.py --fugue-consort`).
+  # fugue first; fugue.yaml walks too since (episode_idiom: wtc4). Composed on harpsichord4_woven (`capriccio_fugue.py --fugue-consort`).
   # Its middle statements are VARIED (toccata_implement.md S4a, V; his "the next bar is a variation, not a simple
   # transposition"): each line of the complex whole at Bach's odds, else varied at the leaps, its rhythm kept.
   # The same slice names, for the fugue, the toccata omissions (toccata_implement.md S4c): ranked variants, the

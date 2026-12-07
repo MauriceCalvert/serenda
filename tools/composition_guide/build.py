@@ -189,7 +189,8 @@ def render_generic_table(sid):
 _GEN_RE = {
     "occasion": re.compile(r"occasion\s+([A-Za-z_]+)"),
     "form": re.compile(r"form\s+([A-Za-z_]+)"),
-    "idiom": re.compile(r"idiom\s+([A-Za-z_]+|seed-drawn)"),
+    # `seed-drawn` first: the word alternative would otherwise match its `seed` prefix.
+    "idiom": re.compile(r"idiom\s+(seed-drawn|[A-Za-z_]+)"),
     "metre": re.compile(r"metre\s+\[(\d+),\s*(\d+)\]"),
 }
 def render_genres_table(sid):

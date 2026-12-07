@@ -49,7 +49,8 @@ tonic-return arrival; the plan invariants; the trace; tests and docs.
 
 - The arc curve (`arc_planner`) and `climax_placement`'s `CLIMAX_LATEST_END` are untouched; W2
   reads `fifths_distance` only (a key fact). The remaining tension readers are not W2's:
-  `tension_at` in `cadence_planner` (:255, :276) and `periodic` (:83); `arc.tension_curve[...]`
+  `tension_at` in `cadence_planner` (:287, :313) and `composition_model/periodic.py` (:105), line
+  numbers re-read 2026-12-07; `arc.tension_curve[...]`
   indexed directly in `_plan_one_episode` (`episode_planner_build.py:209-210`) and in
   `episode_planner_register.py:169`.
 - The weave's own device tables (`weave_stretto._DELTAS`; `weaver_station._INVERSION_AXES` /
@@ -62,7 +63,9 @@ tonic-return arrival; the plan invariants; the trace; tests and docs.
   operator re-opened exchange and mirror stretto for the invention (#0496 axis 1, reversing
   2026-08-16), so `invention.yaml` now declares the block and an invention publish owes the octave
   exchange its line frame certifies on every row, plus a mirror stretto wherever the drawn row
-  certifies one. A sinfonia's ledger is still plan-time discipline only; nothing new is owed there.
+  certifies one. (Current: the 2-voice setting declares `deploy_exchange: [8, 10, 12]`, so a 2-voice
+  invention publish owes each of those exchanges its pair certifies; the trigger is
+  `src/publisher/publish.py`.) A sinfonia's ledger is still plan-time discipline only; nothing new is owed there.
 
 ---
 
@@ -87,7 +90,8 @@ class ExhibitionLedger:
     placed: tuple[int, ...] = ()                    # ordinals placed so far (functional update)
     def next_for(self, *, station: str) -> Combination | None: ...   # the first unplaced combination of that station
     def exchange_for_panel(self, *, panel_ordinal: int) -> int | None: ...  # the interval of the panel_ordinal-th exchange, None beyond
-    def exchanges(self) -> tuple[Combination, ...]: ...             # the `panel`-station combinations, build order -- W1 S4.2's `min_exchange_panels` is its length
+    def exchanges(self) -> tuple[Combination, ...]: ...             # the `panel`-station combinations, build order -- its length is the exchange count `development_draw` reserves
+    def travelling(self) -> tuple[Combination, ...]: ...            # the `travel`-station strettos (the cap, §3 step 5)
     def mark(self, *, ordinal: int) -> "ExhibitionLedger": ...      # asserts not already placed (no repeats)
     def pile_floor(self) -> int: ...                # 1 + the number of far_point_pile combinations (the arrival entry is a statement)
     def unplaced(self) -> tuple[Combination, ...]: ...
@@ -101,7 +105,8 @@ with W1's two fields). `common/domain.py` re-exports.
 ## 3 · Building the ledger — `src/planner/exhibition_ledger.py` (new)
 
 ```python
-def build_ledger(*, pair: GeneratedSubjectPair, schedule: DeviceSchedule | None, stretto: str) -> ExhibitionLedger
+def build_ledger(*, pair: GeneratedSubjectPair, schedule: DeviceSchedule | None, stretto: str,
+                 pile_entries_max: int) -> ExhibitionLedger
     """`schedule=None` is read as DeviceSchedule() (the byte-neutral defaults) -- one code path for
     the off-schedule genres and the test fixtures."""
 ```
@@ -176,9 +181,11 @@ walks: **a mean of 2.88 against 3 owed** (3.02 at 50 target bars), so the refusa
 roughly half of all duetto seeds. The three ways out are a longer body (the genre is already at
 `scope: extended`), a smaller `deploy_exchange` (which overturns the 2026-08-23 full-set ruling),
 or **conditioning the walk on the exhibition's own requirement** — the same move W1 already makes
-for the journey's arrivals, and the only one that overturns nothing. W1 §4.2's
-`walk_development(min_exchange_panels=len(ledger.exchanges()), ...)` draws successive walks from
-its one salted stream until the requirement is met, refusing after `WALK_ATTEMPTS_MAX`. The
+for the journey's arrivals, and the only one that overturns nothing. As built, the conditioned draw
+is `planner/development_draw.py` (`draw_development`): each attempt (`_attempt`) with
+`len(ledger.exchanges())` owed draws its walk through `planner.development_exchange.exchange_walk`,
+a complete grammar path that reserves the owed exchange panels before their sequence directions are
+drawn, and the draw refuses after `WALK_ATTEMPTS_MAX` (64, `constants_form.py`) attempts. The
 condition is conservative (the tiler can only raise the realised count) and the attempt count is
 traced, so the confirming compose MEASURES the conditional rate. The refusal above therefore stays
 as the last line of defence — reported, never tuned away.
@@ -426,7 +433,12 @@ combination once) and the trace's `L2 Cause` lines (every device on its station)
   peroration plus the pile's if certified; the `L1 Exhibition` line lists ≤ 2 items. [2026-09-22:
   superseded by `2194e89a7` (#0496 axis 1): the invention now declares `deploy_exchange: [8]` and
   `deploy_mirror_stretto: true`, so every ledger carries `exchange@8` and runs to 2-3 items (C/1000
-  `[exchange@8, inversion]`; Am/1000 and Am/1002 three); #0496, axis 1 §5.]
+  `[exchange@8, inversion]`; Am/1000 and Am/1002 three); #0496, axis 1 §5.] [Current, re-read
+  2026-12-07: the invention's 2-voice setting (`invention.yaml` `voice_count_settings: 2: duetto:`)
+  declares `deploy_exchange: [8, 10, 12]` with `deploy_mirror_stretto: true`, the duetto's full set,
+  so a 2-voice invention ledger owes every exchange its pair certifies among the octave, tenth and
+  twelfth; the 3-voice setting declares the mirror stretto alone. The 2-3 item counts above are
+  the 2026-09-22 measurement and were not re-measured.]
 - Sinfonia: the plan's treatments follow the ledger; the weave substitutes where its own tables cannot
   certify (deploy-or-substitute; since his R1, 2026-10-05: a device station yields its device or nothing, plan_fidelity_spec.md S22, it refuses the subject) — W8's territory; read fresh.
 - No `parallel_perfect`-class change is predicted by W2 itself (that is W4).

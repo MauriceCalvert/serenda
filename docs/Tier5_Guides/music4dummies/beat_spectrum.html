@@ -15,13 +15,13 @@
 <p>Beat spectrum analysis enables automatic <a href="tempo.html">tempo</a> estimation and <a href="beat_tracking.html">beat tracking</a> without requiring symbolic notation. It reveals metric hierarchies (quarter-<a href="note.html">note</a> level, half-<a href="note.html">note</a> level, etc.) and can distinguish simple from compound <a href="meter.html">meters</a>. Essential for <a href="music_information_retrieval.html">music information retrieval</a> tasks involving rhythmic analysis.</p>
 
 <h2>Example</h2>
-<p>Analyzing Bach's C <a href="major.html">major</a> Prelude (WTC Book I), the beat spectrum shows strong peaks at sixteenth-<a href="note.html">note</a>, eighth-<a href="note.html">note</a>, and quarter-<a href="note.html">note</a> levels (continuously flowing sixteenth <a href="note.html">notes</a>). For a Haydn minuet, peaks appear at quarter and half <a href="note.html">note</a> levels (3/4 <a href="meter.html">meter</a>). The spectrum's peak indicates the most salient metric level.</p>
+<p>Analyzing Bach's C major Prelude (WTC Book I), the beat spectrum shows strong peaks at sixteenth-<a href="note.html">note</a>, eighth-<a href="note.html">note</a>, and quarter-<a href="note.html">note</a> levels (continuously flowing sixteenth <a href="note.html">notes</a>). For a Haydn minuet, peaks appear at quarter and half <a href="note.html">note</a> levels (3/4 <a href="meter.html">meter</a>). The spectrum's peak indicates the most salient metric level.</p>
 
 <h2>Technical note</h2>
 <p>Computed via FFT of <a href="onset_detection.html">onset</a> strength function or autocorrelation thereof. The x-axis represents period (in seconds or BPM), y-axis shows energy. Peaks indicate periodicities; the highest peak typically corresponds to the tactus level. Multiple peaks reveal metric hierarchy. Used in conjunction with <a href="onset_detection.html">onset detection</a> for comprehensive rhythmic analysis.</p>
 
 <h2>Related</h2>
-<p><a href="beat_tracking.html">beat tracking</a>, <a href="tempo.html">tempo</a>, <a href="tempo_estimation.html">tempo estimation</a>, <a href="onset_detection.html">onset detection</a>, <a href="meter_detection.html">meter detection</a>, <a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+<p><a href="beat_tracking.html">beat tracking</a>, <a href="tempo.html">tempo</a>, tempo estimation, <a href="onset_detection.html">onset detection</a>, <a href="meter_detection.html">meter detection</a>, <a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
 
 </body>
 </html>

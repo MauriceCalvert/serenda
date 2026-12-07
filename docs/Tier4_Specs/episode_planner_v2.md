@@ -9,16 +9,20 @@ and voice assignment.
 extraction, imitation offset). The old spec's gap-finding and key-
 distance logic is retained; the fragment model is replaced entirely.
 
-**File:** `src/episode/episode_planner.py`
+**Files:** `src/episode/episode_planner.py` (the facade: `plan_episodes`) and its family
+`episode_planner_{build,gaps,material,octaves,offset,register,schedule,skeleton,transposition,zone}.py`
+(e.g. `extract_paired_skeleton` in `episode_planner_skeleton.py`, `transposition_for` in
+`episode_planner_transposition.py`, `_compute_fragmentation_schedule` in `episode_planner_schedule.py`).
 
-**Depends on:** `common.domain`, `subject_generator.harmony`,
-`subject_generator.metre`, `episode.rhythm_transform`.
+**Depends on:** `common.domain`, `theory.harmony` (`parse_key`),
+`theory.metre`, `episode.rhythm_transform`.
 
 ---
 
 ## 1. Revised EpisodeSpec
 
-The `EpisodeSpec` in `common/domain.py` is replaced:
+`EpisodeSpec` lives in `common/domain_plan.py` (re-exported by `common.domain`); that file is
+the authority for its fields and their comments. Its required fields:
 
 ```python
 @dataclass(frozen=True)
@@ -28,24 +32,31 @@ class EpisodeSpec:
     from_key:               str
     to_key:                 str
     lead_voice:             int
+    follower_voice:         int                          # the lead's companion (S3.2)
     skeleton:               PairedSkeleton
-    transposition_interval: int                 # signed diatonic steps per repetition
+    transposition_interval: int                          # signed diatonic steps per repetition
     repetition_count:       int
-    fragmentation_schedule: tuple[int, ...]     # per repetition: how many skeleton notes to use
-    transform_schedule:     tuple[str, ...]     # per repetition: transform name from rhythm_transforms.yaml
-    register:               dict[int, tuple[int, int]]
-    octaves:                dict[int, list[int]]
+    fragmentation_schedule: tuple[int, ...]              # per repetition: skeleton notes to use
+    transform_schedule:     tuple[str, ...]              # per repetition: leader transform name
+    follower_transform_schedule: tuple[str, ...]         # per repetition: follower transform name
+    register:               dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
+    opening_octave:         dict[int, int]               # voice_index -> opening octave
 ```
 
-Fields removed: `fragment_degrees`, `fragment_durations`,
-`imitation_offset`, `transposition_per_bar`.
+followed by defaulted fields: `pl_offset`, `exchange_at`, `exchange_interval`,
+`pseudo_third_voice`, `start_offset`, `implied_polyphony`, `target_pitch_level`,
+`harmonic_progression`, `device`, `sequence_step`, `root_pin`, `material`, `laps`, `returns`.
+`__post_init__` asserts `follower_voice != lead_voice`; `pair_other(voice)` returns the other
+member of the planned pair.
 
-Fields added: `skeleton`, `transposition_interval`,
-`repetition_count`, `fragmentation_schedule`, `transform_schedule`.
+The original rewrite removed `fragment_degrees`, `fragment_durations`, `imitation_offset` and
+`transposition_per_bar`, and added `skeleton`, `transposition_interval`, `repetition_count`,
+`fragmentation_schedule` and `transform_schedule`.
 
 ### PairedSkeleton
 
-New frozen dataclass in `common/domain.py`:
+Frozen dataclass in `common/domain_skeleton.py` (re-exported by `common.domain_plan` and
+`common.domain`):
 
 ```python
 @dataclass(frozen=True)
@@ -277,17 +288,22 @@ For each gap:
    - First repetition: full skeleton (`len(skeleton.upper_degrees)`).
    - Middle repetitions: full skeleton.
    - Last 1-2 repetitions (if n_reps >= 3): fragment to first
-     `max(2, len // 2)` notes. Creates acceleration toward cadence.
+     `max(2, len // 2, _min_upper_for_lower_two(skeleton))` notes. Creates
+     acceleration toward cadence; the third term keeps at least two lower-voice
+     notes inside the fragment's span, so the solver never meets a one-note lower line.
    - If n_reps >= 4 and scope is "extended": penultimate repetition
      may use full skeleton (for augmentation — broader rhythm needs
      more notes to fill time).
+   - Tension acceleration: at an episode tension `>= FRAGMENTATION_TENSION_THRESHOLD`
+     (0.6, `episode_planner_schedule.py`) and n_reps >= 2, every repetition after the
+     first is fragmented. This rule is checked before the n_reps == 2 and n_reps >= 3 rules.
 
 6. **Compute transform schedule**: a tuple of `n_reps` transform
    names, selected by `rhythm_transform.select_transform` per
    repetition.
 
-7. **Lead voice**: alternates starting at voice 1 (same logic as old
-   spec).
+7. **Lead voice**: the hand-off, `episode_planner_material.planned_pair` (S3.2): the part
+   that did NOT lead the preceding entry, and its companion as the follower.
 
 8. **Register and octaves**: same logic as old spec — derive from
    `arc_planner.register_target` and `entry_planner.assign_octaves`.
@@ -339,11 +355,13 @@ def _compute_fragmentation_schedule(
     skeleton: PairedSkeleton,
     repetition_count: int,
     scope: str,
+    tension: float = 0.0,
 ) -> tuple[int, ...]:
 ```
 
 Returns one integer per repetition: the number of upper skeleton
-notes to use. Implements the rules from §3.1 step 5.
+notes to use. Implements the rules from §3.1 step 5, including the
+tension acceleration (`episode_planner_build._schedules` passes the episode's tension).
 
 ### 3.4 transposition_for
 
@@ -355,13 +373,17 @@ def transposition_for(
 ) -> int:
 ```
 
-**Unchanged from old spec:**
-
 1. `d = key_distance(from_key, to_key)`.
-2. `raw = round(d / bars)`.
-3. If `raw == 0`: return `+1` if `d >= 0` else `-1`.
-4. If `abs(raw) in {4, 5}`: return `-4` (circle of fifths).
-5. Otherwise return `raw`.
+2. If `d == 0`: return `0`. A same-key gap stays in place; its motion comes from the moving
+   local harmony under it. (The old spec's `d == 0 -> +1` clamp made every same-key episode
+   climb a step per repetition and walk out of its register over a long gap; it is retired.)
+3. `raw = round(d / bars)`.
+4. If `raw == 0`: return `+1` if `d > 0` else `-1`, so a slow modulation still takes one
+   real step toward its target.
+5. If `abs(raw) in {4, 5}`: return `-4` (circle of fifths).
+6. Otherwise return `raw`.
+
+Asserts `bars >= 1`.
 
 ### 3.5 key_distance
 
@@ -415,6 +437,17 @@ Assert: `total_planned <= available` after adjustment.
 ---
 
 ## 5. Tests
+
+> **The test plan of the original rewrite.** The `test_*` names below were the design's plan;
+> the repository's tests use `check_*` names and cover this module in
+> `tests/episode_zone_cs_test.py` (the zone's CS span, its levels and viability, the inverted
+> zone), `tests/episode_planner_form_test.py` (`check_skeletons_tolerate_unviable_kopfmotiv`,
+> `check_extract_skeletons_asserts_when_none_viable`, the register recovery),
+> `tests/episode_planned_pair_test.py` (the hand-off lead and its follower, the exchange's
+> orientation) and `tests/episode_transposition_test.py` (the per-unit sequence step).
+> Two of the planned tests describe retired rules: `test_plan_episodes_alternates_skeletons`
+> (the source is now chosen by the gap's seams and device, §3.1 step 2) and
+> `test_plan_episodes_lead_voice_alternates` (the lead is now the hand-off, §3.2).
 
 ### 5.1 Skeleton Extraction
 
@@ -621,16 +654,16 @@ For repetition `r`:
 ### FormalPlan
 
 `FormalPlan.episodes` changes type from `list[EpisodeSpec]` (old) to
-`list[EpisodeSpec]` (new dataclass). All consumers of EpisodeSpec
-must be updated: `renderer.py`, `note_writer.py`, `tracer.py`,
-`planner.py`.
+`list[EpisodeSpec]` (new dataclass). At the rewrite every consumer of EpisodeSpec was
+updated; those modules have since been renamed and split (the episode render is
+`src/episode/episode_renderer.py` and its family).
 
 ### Deleted
 
 - `fragment_from()`: replaced by `extract_paired_skeleton`.
 - `select_imitation_offset()`: episodes no longer use imitation offset.
   Both voices get their own skeleton; the temporal relationship is
-  The temporal relationship IS stored on the paired skeleton as
+  stored on the paired skeleton as
   `lower_onset_offset`, computed from the voices' rhythmic structure
   at extraction time.
 - `imitation_offset_for()`: replaced by `_best_rhythmic_offset`.

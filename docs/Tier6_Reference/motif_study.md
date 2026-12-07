@@ -1,5 +1,7 @@
 # Motif Study: Bach's Techniques for Motivic Variety
 
+> **Historical record of the predecessor project, Andante.** The Bach analysis stands as reference; the design recommendations, `passage.py` and the v3/v4 plan are Andante's. Serenda's subject and countersubject generation is `src/subject_generator/`, its entry treatments `src/entry/`.
+
 Analysis of Bach's Two-Part Inventions, Three-Part Sinfonias, and Well-Tempered Clavier fugues to address Andante's duplication problem.
 
 ## The Problem

@@ -1,6 +1,6 @@
 # Spec: metric parallels — one class on two metric grids, a warning kind, priced tiered at the spun seat
 
-**Status:** C1 (the checker arm) BUILT and LANDED (2026-09-25): every registered prediction held at its confirming compose (see *C1 measured*) and it moved no note. C2 (the seat's price) ANALYSED and NOT BUILT (2026-09-25): attempt 1 was refused by Bob, and every variant a greedy seat can make either buys a fault Bob names or needs the render loop this lane may not touch (see *C2 status* at the end). **The cure is BUILT at span scale by the N-voice parts core's M1 (landed as M1-S, 2026-10-01, his answer "Land without the carry"): the runner is TODAY's figure, planned unchanged at plan time, and the second voice is planned over the span against it (`docs/Tier3_Design/figure_memory.md` S4); its layer L departs from the ranker's line only to cure a `metric_parallels` member -- decision 5 at span scale, priced under the safety prefix, never vetoed -- with every uncured member traced beside the protection that blocks it.** **A second pricing seat (2026-10-10, scarlatti G3d.2p, `docs/Tier3_Design/scarlatti_grips/design_g3d2.md` S4.3):** the keyboard `beat_bass` line search prices the whole class (`find_pair_metric_parallels`) beside W4 (`find_pair_beat_octaves`), each arrival once, as a cost -- the least-warning legal line, never a veto (`surface.surface_beat_bass_price`).
+**Status:** C1 (the checker arm) BUILT and LANDED (2026-09-25): every registered prediction held at its confirming compose (see *C1 measured*) and it moved no note. C2 (the seat's price) ANALYSED and NOT BUILT (2026-09-25): attempt 1 was refused by Bob, and every variant a greedy seat can make either buys a fault Bob names or needs the render loop this lane may not touch (see *C2 status* at the end). **The cure is BUILT at span scale by the N-voice parts core's M1 (landed as M1-S, 2026-10-01, his answer "Land without the carry"): the runner is TODAY's figure, planned unchanged at plan time, and the second voice is planned over the span against it (`docs/Tier3_Design/figure_memory.md` S4); its layer L departed from the ranker's line only to cure a `metric_parallels` member -- decision 5 at span scale, priced under the safety prefix, never vetoed.** **Since 2026-10-07 the second voice's solve is ONE finite weighted sum in one unit, "one checker warning" (`src/planner/spun_line_weights.py`), and the class is a `unit` term (`W["class"]`, added per completed member in `planner.spun_line_moves` and `planner.spun_line_skeleton`): priced at the cost of one warning, never vetoed, and no longer lexicographically under a safety prefix.** **A second pricing seat (2026-10-10, scarlatti G3d.2p, `docs/Tier3_Design/scarlatti_grips/design_g3d2.md` S4.3):** the keyboard `beat_bass` line search prices the whole class (`find_pair_metric_parallels`) beside W4 (`find_pair_beat_octaves`), each arrival once, as a cost -- the least-warning legal line, never a veto (`surface.surface_beat_bass_price`). **Where the class is read today (2026-12):** it is PRICED by the spun line solve (above), `surface.surface_beat_bass_price`, the toccata's support texture (`realizer/support_cost.py`, a cost of one per member), the subject library (`subject_generator/subject_dcp_class.py`, M3c.1), the countersubject CP-SAT fill (`counterpoint/law_metric_class.py`, `counterpoint/solve_class.py`, M3c.2) and every search that prices warnings through `checker.fault_cost`. It is VETOED by one seat: the accompanied canon's free bass, whose pair gate (`canon/canon_bass_pair_gate._bass_pair_clean`, since 2026-11-24) refuses a bass candidate that makes any `find_pair_metric_parallels` or `find_pair_beat_octaves` member against either strict voice. That veto breaks the price-never-veto rule this design and D012/D013 (`docs/Tier1_Normative/laws.md`) state, and no ruling retires the rule for the canon; it is recorded as a code defect, and the rule stands.
 
 **Ruling:** no new ruling from the operator. The lane follows W4's precedent (2026-09-18, approved:
 W4's `beat_octaves` is a WARNING kind, and the seats PRICE its class and never veto it). Everything this
@@ -18,6 +18,7 @@ It is ONE class with ONE authority, `find_pair_metric_parallels`. A new warning 
 `metric_parallels`, reports only what no sibling kind already reports. The spun vertical seat prices
 the whole class under each ranker's safety keys, never above them. D013, W4's kind and its seats,
 the subject library, the CP-SAT law, the episode solver's price and every gate set stay unchanged.
+[That was C1's scope. The seats that read the class today are listed in the Status.]
 
 **Design:** this file is the design of record (C0). It was settled from the session's plan after
 three critics (music, law, tests). The fault is root 3 of the N-voice S1.6 whole-set read
@@ -37,7 +38,11 @@ AFTER. Coordination: session "Continue S2" (afba71d3) builds in `spun_gesture` a
 C2 adds one keyword argument to `spun_gesture._strong_beat_support`, and that hunk is sent to S2
 before C2 is committed. `spun_dialogue` is not touched.
 
-**Depends on:** `checker.piece_checker_beat_octaves` (the home), `checker.piece_checker_parallels`
+**Depends on** (the C0 base `97fe7d523`; several of these have since been renamed or deleted:
+the class walk reads `checker.piece_checker_timeline._walk_ticks`, the peer ranker is
+`realizer.spun_peer_rank.ranked_peer_positions`, and `spun_leapbass`, `_strike_order`,
+`spun_gesture._strong_beat_support`, `spin_bar_support` and `spun_suspension._suspension_support`
+are gone, the second voice now being solved by `planner.spun_line_*`): `checker.piece_checker_beat_octaves` (the home), `checker.piece_checker_parallels`
 (`is_parallel_perfect_pair`, `find_pair_parallels`), `checker.piece_checker_applicator`
 (`verticals_for_pair`, `_all_voice_pairs`), `checker.piece_checker_timeline._sounding_walk`,
 `checker.piece_checker` (`check_piece`), `common.constants_piece`, `theory.metre` (`beat_length`,
@@ -221,7 +226,8 @@ pre-rebuild corpus, as W4 recorded), `voice_crossing` 10, `voice_unison` 5, 0 er
 - Across about 35 keyboard preludes the class is a minority habit: about 1.3 per 100 bars, in
   roughly a third of the works. **It is not rare in the inventions** (11/15 works). So the class
   is **priced, never vetoed, and reported as a warning.** The numbers justify not being stricter
-  than Bach. They are not the target.
+  than Bach. They are not the target. (The accompanied canon's free bass vetoes the class today,
+  against this rule; see the Status.)
 - The target is Bob's sentence (the 2026-09-19 ruling: "Bob's sentence is the spec, never a mined
   ratio").
 - **Bach writes Bob's B♭_3 bar 14 shape (BWV 893, 2/2) five times.** Pricing it trades Bob's
@@ -287,10 +293,11 @@ same-safety alternative is D013-vetoed or priced". The evidence so far:
   - `grid_onsets_in_range(*, start, end, metre, step)`, which asserts that `step` divides the bar
     evenly.
 
-  `beat_onsets_in_range` delegates to `grid_onsets_in_range` unchanged. Its four readers stay
-  byte-identical, because the beat always divides the bar: `analysis/form/beat_grid.py`,
+  `beat_onsets_in_range` delegates to `grid_onsets_in_range` unchanged. Its four readers at base
+  stayed byte-identical, because the beat always divides the bar: `analysis/form/beat_grid.py`,
   `checker/piece_checker_dissonance.py`, `subject_generator/subject_dcp_stretto_points.py` and
-  `realizer/spun_leapbass.py`.
+  `realizer/spun_leapbass.py` (since deleted). Its readers today are the first three and
+  `theory/metric_grid.py`.
 - **`src/checker/piece_checker_beat_octaves.py`**, D013's metric arm (38 statements at base; a new
   module, so the 80 cap applies), holds:
   - `is_metric_parallel_pair`;
@@ -303,12 +310,15 @@ same-safety alternative is D013-vetoed or priced". The evidence so far:
     checker reads it.
 
   Both read one walk, so the class is stated once and the report partition is a filter on it. Since
-  M3.0 (2026-10-01, `output/nvoice_parts/m3/design.md` S2) that walk is public, `metric_members`,
+  M3.0 (2026-10-01; its design note was scratch under `output/`, and `nvoice_parts.md` S10.2's M3
+  row is the committed record) that walk is public, `metric_members`,
   returning a `MetricMember` record per member (t1, t2, the grid, the four notes, `reported`), so a
   corpus miner or a seat reads the class's one home rather than parsing a fault's detail; every
   detail stays byte-identical.
-- **`check_piece`** is at its 30-statement cap. The kind is a third term in its one existing D013/W4
-  statement, so it adds no statement.
+- **`check_piece`** was at its 30-statement cap. The kind was a third term in its one existing
+  D013/W4 statement, so it added no statement. [Today `check_piece` dispatches through check
+  groups (`checker.piece_checker.run_groups`), and the kind is its own group, `metric_parallels`,
+  beside `parallel_perfects` and `beat_octaves` (`checker/piece_checker_groups.py`).]
 - These stay byte-stable: `beat_octaves`, `find_pair_beat_octaves`, `law_beat_octaves`,
   `solver_costs_beat`, `subject_dcp_statement_gate` and `episode_exchange`.
 - **Vocabulary.** The grid is called the "subdivision", because `vocabulary.md` reserves "section"
@@ -332,8 +342,10 @@ once per span with the class as a lexicographic tier under the safety and harmon
 (`figure_memory.md` S4.2 "M1w"); L's protected prefixes for a solved line are per row -- pinned `cons, clear, root
 | tier`, skeleton `clear, rub, chord, cons | tier, repeat, hidden` (a change row's edge led by `tritone`), fill
 `clear, rub | tier, repeat, hidden` (FM S4.3). The table below stays the record of the rankers' own prefixes;
-`peer, weak onset`'s `melodic` is no longer protected on the solved peer. The leaping bass is unchanged: 850's
-`(move, floor)` binds every praeludium (M1w's drawn, solved bass is built but not enabled -- Bob refused it).]
+`peer, weak onset`'s `melodic` is no longer protected on the solved peer. The leaping bass was unchanged then: 850's
+`(move, floor)` bound every praeludium (M1w's drawn, solved bass was built but not enabled -- Bob refused it). Since
+2026-10-07 the solved line is one weighted sum (`planner/spun_line_weights.py`), so these prefixes are history, and
+the leapbass ranker (`realizer/spun_leapbass.py`, `_strike_order`) has been deleted.]
 
 - **Input.** Each ranker returns `(pos, safety)` pairs in rank order. `safety` is the ranker's own
   safety prefix: the keys that protect a Bob-named or law-named fault. The ranker's sort key nests
@@ -396,6 +408,10 @@ once per span with the class as a lexicographic tier under the safety and harmon
   "E011 would revert; the lane cannot without a planner edit" (§4, decision 7).
 
 ### 2.5 Byte-identical by construction
+
+[The C1 record. Since then the subject library and the countersubject CP-SAT fill price the class
+(M3c.1, M3c.2) and the accompanied canon's free bass vetoes it (Status); the episode solver alone
+still does not read it.]
 
 - C (the cello, now on the passage engine) and V are one voice each, so they have no pairs.
 - The subject library, the CP-SAT law and the episode solver's price do not read the kind.
@@ -562,7 +578,7 @@ and no finding is filed without asking the operator.
    inventions write it in 11 of 15 works (§1.2). This is the operator's question. [2026-09-28, RULED
    **YES**, against the recommendation: the invention, subject and episode seats price the class too. E011
    does not bind (his ruling). **Its owner is the N-voice parts lane's M3** (`nvoice_parts.md` S10.2,
-   `output/nvoice_parts/m3/design.md`: M3.0 and M3a landed, the episode seat M3b's, the library M3c's); the
+   its scratch design note under `output/nvoice_parts/m3/` is uncommitted: M3.0 and M3a landed, the episode seat M3b's, the library M3c's); the
    N-voice parts build
    (`nvoice_parts.md`) names its owner in its staged plan, since those seats are converted there.]
    [2026-10-06, M3 CLOSED (his (a)): the entry seat and the subject library price the class (M3c.1-M3c.3);
@@ -678,7 +694,8 @@ states it.
 ### C2 status: analysed, NOT built (2026-09-25)
 
 **Decision (under the operator's delegation, decision 14):** C2 is not built. C1 stands on master, so the
-class is reported in every trace; no seat prices it.
+class is reported in every trace; no seat prices it. [As of 2026-09-25. The seats that price it
+since are listed in the Status.]
 
 **The measurement behind it.** A variant simulator (scratch `c2b\`, then `c2r\`) replays every spun
 window of the 49 spun pieces of the Q1 sets, threading `prev_pos`, `prev_dir` and the seam tail as the
@@ -722,9 +739,11 @@ render does; run with attempt 1's rule over `q1_c2_before` it reproduces `q1_c2_
   every spun seam, and L, one exact solve per segment of the span chain with the runner fixed, departs from G only
   where a departure cures a `metric_parallels` member and adds no fault instance G lacks (its relational
   protections are the faults Bob refused in attempt 1). L judges the SOUNDING surface, so a departure re-spells
-  nothing (A.0 R33). Each uncured member is traced with the first protection that blocks every cure
-  (`line {member} uncured: {protection}`). The archive's Bach weak-attack measure was reproduced and committed as
+  nothing (A.0 R33). As landed, each uncured member was traced with the first protection that blocked every
+  cure (`line {member} uncured: {protection}`); no such line is emitted by `src/` today, the solve having become
+  one weighted sum on 2026-10-07 (`planner/spun_line_weights.py`). The archive's Bach weak-attack measure was reproduced and committed as
   M1.0 F4 (`data/mined/nvoice/figure_memory/weak_attacks.yaml`), the class and its named sites are columns of the
   figure-memory reporter (`tools/research/figure_memory_report.py`), and the archive is deleted with M1's landing (S7.6).
 - **What stands.** C1: the class is reported (`metric_parallels`), so every piece's trace names the
-  instances Bob hears; the named sites stay residual, as they were before this lane.
+  instances Bob hears; the named sites stay residual, as they were before this lane. [2026-09-25. Since
+  M1 (2026-10-01) the spun second voice prices the class; see the Status.]

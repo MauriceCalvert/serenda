@@ -6,7 +6,9 @@ rung) @`b3e7b86d`, 2026-09-03; the subject shape operations (§4.2 step 2, `gest
 whose commit records Session 3's per-genre eighth-base canon currency as built, auditioned and reverted. Session 4's
 §5 deletions landed 2026-09-16 (§5, §6): the joint subject solve, its enumerated head pool and the head-memorability
 score are gone, and every sweep composes its subjects. Its ruler floor was built the same day
-(`gesture_floor.md`) and FAILS the composed inventions (§6).)*
+(`gesture_floor.md`) and FAILS the composed inventions (§6).)* *(2026-12-07: since 2026-11-27 the offline sweep
+composes unmetered lines and then certifies each in the frames that carry it; see `subject_search_meterless.md`. The
+library composer of §4.2 and §4.8, `counterpoint.subject_library_compose`, is its Stage 1.)*
 Sources read: `docs/Tier3_Design/subject_gesture_first.md`,
 `D:\Downloads\sg_implementation_instructions.md`, `D:\Downloads\sg_study_report_draft.md`, findings #0349 and
 #0350, the nine SG session logs of 2026-09-01..03, the live `counterpoint_solver_legal_set.md` (all of §11
@@ -898,8 +900,7 @@ the keys in the worktree's `output\cs_bach_practiceb_keys\`. Each file: subject
 octave exchange. Carried from the first A/B: the builder can sit the upper line an octave higher in section 3 than
 in section 1 (the same in both files of a pair, as the subject is shared).
 
-*Ear verdict (operator, blind, 2026-09-16; unblinded after both modes, `ab_keys
-esults_unblinded.txt`):* relaxed 11,
+*Ear verdict (operator, blind, 2026-09-16; unblinded after both modes, `ab_keys\results_unblinded.txt`):* relaxed 11,
 before-relaxation 8. Major relaxed 6-4; minor relaxed 5-4, minor pair 9 unpicked. A near split: the relaxation is not
 heard as worse, and not clearly heard as better.
 
@@ -1132,7 +1133,7 @@ toward Bach's 75 to 79%; the duetto grail pool grows. Ear gate: the canon A/B th
 - **Duetto grail-directed selection:** DONE by construction. The duetto draws `intricacy: grail`, and the grail rung
   requires a viable self stretto and a mirror stretto (`subject_source_dcp_select`).
 - **Opening degree 3: NOT WARRANTED for the imitative genres.** Over Bach's 54 imitative P1 expositions (inventions,
-  sinfonias, WTC fugues; canonical.db; main checkout `outputpruned_worktreessg-2bar-inventionmeasure_opening_degree.py`) the subject opens on degree 1 in 36 (67%), 5 in 15 (28%), 3 in 2 (4%, both
+  sinfonias, WTC fugues; canonical.db; main checkout `output\pruned_worktrees\sg-2bar-invention\measure_opening_degree.py`) the subject opens on degree 1 in 36 (67%), 5 in 15 (28%), 3 in 2 (4%, both
   fugues), 2 in 1, and every measurable invention opens on 1. The 18% share of degree 3 in `subject_geometry.yaml`
   is the top line of every opening, homophonic ones included, not an imitative subject.
 - **Invention length over 1-2 bars: LANDED (#0468).** Bach's measurable invention subjects round up to 4 one-bar

@@ -1,6 +1,7 @@
 # Canon engine — a general, data-driven derivation engine for every canon type
 
-**Status: DESIGN 2026-09-02, SCOPE-RULED 2026-09-05 (§11.11 — read that before proposing anything).
+**Status: DESIGN 2026-09-02, SCOPE-RULED 2026-09-05 (§11.11), CLOSED 2026-09-14 (§11.13), REOPENED
+2026-11-24 (§11.14 — read that before proposing anything).
 Stages 0-1 built (Stage 0: the v2 spec loader with the v1 translation,
 `CanonSpec` beside `CanonLock`; Stage 1: the map algebra, image minting, and the general derivation
 invariant -- `twisted`/spiral deferred to Stage 6, the enigma solver to Stage 7). Stage 2 (the cell
@@ -8,30 +9,43 @@ solver + the `canon_engine` Form) built and taken through its EAR gate, then car
 ACCOMPANIED canon (a free bass, R-5) -- OPERATOR-APPROVED by ear 2026-09-02 (§11.1). Stage 3
 (non-octave tonal intervals + diatonic inversion, on distinct-body consorts) built 2026-09-03 (§11.2);
 Bob-clean and register-separated, but harmonically static (§11.2). The BREATHING stages then landed
-@`55af8e76` (2026-09-05, `canon_breathing_solution.md`): the seven engine genres draw a COMPOSED
+@`55af8e76` (2026-09-05, `canon_breathing_solution.md`): the engine genres draw a COMPOSED
 product-A subject with the mined duration window, seam breath and a REST channel
-(`subject_rhythm_source: canon` on all seven genre rows; `WeaveLine.sounding`); the INFERRED harmonic
-grid at the BEAT, in the HOME key, as the ONE grid the free bass, the checker and the close read
-(`src/canon/canon_grid_infer.py`); the bass solved and SPELLED against it; the sequenced-cell family
-(`canon_vocab_seq.py`); the span schedule (§11.8); the #0354 keyboard reseat (`canon_compass.py`); the
-#0356 pair-scoped checker crossing @`ef6e562e`. Stages 5-7 not built. THE HARMONIC JOURNEY IS NOT THE
-NEXT STEP — IT IS REFUSED WORK (§11.11); DO NOT RE-PROPOSE IT. Two layers, two fates. (a)
-`key_plan: journey`, the melodic per-span key stations, was BUILT ENTIRE @`647bf774` and PARKED on the
-operator's ear 2026-09-03/04 (§11.3): the code stands — `canon_schedule.key_spans`/`key_at`,
-`SolveCtx.spans` and `key_at` (`src/canon/canon_candidate.py:46`, `:56`), the per-span cell mint, the
-per-span `canon_invariant` re-derivation — but nothing reaches it, because all eight presets carry
-`key_plan: single` (`data/canon/presets/*.yaml`); a strict pair under an f = 1.00 lock is either
-static or clashing whatever the subject. (b) Harmonic TRAVEL in the accompanied canon — the journey's
-applied dominants declared on the inferred grid (`canon_grid_applied`, DELETED, never committed), any
-seventh/flat-side channel, a canon journey vocabulary — together with the free bass's register
-trajectory and the 16-bar bodies, was DROPPED, NOT PARKED, by the operator's scope ruling of
-2026-09-05 (§11.11): every preset now runs the default four lag-cycles (an 8-bar body) and the
-audition set is the octave plus the three `_accompanied` genres. Remaining canon work is the open
-findings queue (`todo.cmd`), not a journey.** Companion spec:
+(`subject_rhythm_source: canon` on every engine row, today the two accompanied variants of
+`data/genres/canon.yaml`; `WeaveLine.sounding`); the INFERRED harmonic grid at the BEAT as the ONE
+grid the free bass, the checker and the close read (`src/canon/canon_grid_infer.py`); the bass
+solved and SPELLED against it; the sequenced-cell family (`canon_vocab_seq.py`); the span schedule
+(§11.8); the #0354 keyboard reseat (`canon_compass.py`); the #0356 pair-scoped checker crossing
+@`ef6e562e`. Stages 5-7 not built. The harmonic journey has had three fates. (a) `key_plan: journey`,
+the melodic per-span key stations, was BUILT ENTIRE @`647bf774` and PARKED on the operator's ear
+2026-09-03/04 (§11.3). (b) Harmonic TRAVEL in the accompanied canon — the journey's applied dominants
+declared on the inferred grid (`canon_grid_applied`, deleted), any seventh/flat-side channel, a canon
+journey vocabulary — together with the free bass's register trajectory and the 16-bar bodies, was
+DROPPED by the operator's scope ruling of 2026-09-05 (§11.11), and canons were closed on 2026-09-14
+(§11.13). (c) The operator REOPENED canons on 2026-11-24 (`f626ea7d0`, `3f6b4bc24`, `70be82cd0`):
+both accompanied variants of `data/genres/canon.yaml`, `octave_accompanied` and
+`contrary_accompanied`, set `key_plan: journey` over their presets' `key_plan: single`
+(`canon.canon_spec` overlays the genre's `canon:` block on the preset), and
+`CanonEngineModel.journey_labels` plans a tonic, excursion, tonic arch
+(`src/composition_model/canon_engine_model.py`). The per-span machinery of (a) carries it —
+`canon_schedule.key_spans`/`key_at`, `SolveCtx.spans`, the per-span cell mint and the per-span
+`canon_invariant` re-derivation — with the chord inferred on either side of each seam. A journey
+canon sizes its body from the key arch and any duration request, so the contrary canon now runs
+31-33 bars, and its dux is planned as phrases (§11.14). Remaining canon work is the open findings
+queue (`todo.cmd`).** Companion spec:
 `docs/Tier4_Specs/canon_engine_specs.md` (module contracts, fixtures). This document supersedes
 the 2-voice strict-canon design recorded in finding #0136's resolution and `src/canon/_readme.md`
 for *direction*; the shipped code stays the measurement baseline until the engine below replaces
 it stage by stage (§11).
+
+> **Note (2026-12-07): genre names.** Commit `83cb7a2d9` (2026-11-20) folded the canon genre files
+> into variants of `data/genres/canon.yaml`; the dated sections below keep the names they were
+> measured under. `canon_engine` is now `--genre canon --variant octave_accompanied`,
+> `canon_contrary_accompanied` is `--variant contrary_accompanied`, and the shipped v1 canon is the
+> `standard` variant. `canon_third`, `canon_fifth`, `canon_contrary`, `canon_third_accompanied` and
+> `canon_fifth_accompanied` are retired as genres; their rows live on as the presets `third_above`,
+> `fifth_inverted`, `contrary`, `third_accompanied` and `fifth_accompanied` in
+> `data/canon/presets/` (`_readme.md` there is the current inventory).
 
 Governing rules cited throughout: A003 (rules are data), A005 (RNG in the planner, determinism in
 the executor), A008 (pure core), D008 (generators construct, nothing repairs), D010 (guards detect,
@@ -524,7 +538,7 @@ canon package changes shape; four seams gain a canon *reader*.
 | close (`driver._render_cadences`) | none (private coda) | the unified appended close, N-voice retrieved final (`unified_close.md` §"The canonical target"); nothing canon-specific |
 | checker (`driver_pipeline._gate_and_score`) | `check_piece` with `harmonic_grid=plan.harmonic_grid` | unchanged call; `voice_bodies` from the consort decides L004 (since the parts core's K9a the formation's pair input, `checker.pair_scope.formation_scope`: the same-body pairs, oriented by the body's order; `nvoice_parts.md` S10.6 items 85-86); a `crossing_exempt` preset (R-4, §12) declares its IMAGE pairs on the plan, and `driver_spans` stamps them on the body spans as a pair-scoped exemption -- the free bass is not an image, so its crossings still report (#0356) |
 | annotation | none | `annotation.model.Span` on `LAYER_THEMATIC` per image voice: `"dux"`, `"comes a 5 sopra, 1 bar"`, `"cantus firmus"`, `"free"` — from the solution, so the label always matches the music (the annotation validator's rule) |
-| CLI | `--genre canon` | unchanged; variants are genre YAMLs or `--canon-preset <name>` (a `data/canon/presets/*.yaml` stem overlaying the genre's `canon:` block, A003). There is no `--voices`; voice count stays a genre scalar (axes.md §6) |
+| CLI | `--genre canon` | unchanged; variants are genre YAMLs or `--canon-preset <name>` (a `data/canon/presets/*.yaml` stem overlaying the genre's `canon:` block, A003). There is no `--voices`; voice count stays a genre scalar (axes.md §6). *(As built: the variants are the `variants:` of `data/genres/canon.yaml`, chosen with `--variant`, each naming its preset in its `canon:` block; `--canon-preset` was not built.)* |
 
 ### 5.1 Free voices, cantus voices
 
@@ -873,7 +887,8 @@ consort, all error-clean. Four findings shaped what shipped:
   the operator's ear 2026-09-03/04, §11.3; the accompanied canon's harmonic travel — the applied
   dominants on the inferred grid, `canon_grid_applied` — was DROPPED, not parked, and deleted, §11.11.
   The grid stays in the home key, `src/canon/canon_grid_infer.py`. Kept below as the 2026-09-03 record
-  of why it looked like the next step.)* Every Stage-2/3
+  of why it looked like the next step. Since 2026-11-24 both accompanied variants run
+  `key_plan: journey` again, §11.14.)* Every Stage-2/3
   canon (octave, third, contrary) draws the SAME deep verdict from the operator's ear and Bob's: clean
   counterpoint, real vertical harmony, but "never leaves the room" — not one accidental, no tonicisation,
   no modulation, no leading-tone doing real work. The vertical harmony (the interval) is solved; the
@@ -1501,6 +1516,11 @@ Full record and the operator's open question: `canon_breathing_solution.md` § S
 
 ### 11.11 · RULED — scope (operator, 2026-09-05): the canon journey was too ambitious
 
+> **Superseded in part by §11.14 (2026-11-24).** The operator reopened canons: both accompanied
+> variants of `data/genres/canon.yaml` plan a `key_plan: journey` arch, and a journey canon sizes its
+> body from the key arch and the duration request rather than four lag-cycles. The cuts to
+> `canon_grid_applied`, the seventh/flat-side channel and the bass's register trajectory stand.
+
 After two days and four stops (§11.10, `canon_breathing_solution.md` § Stops) the operator ruled the
 scope down, and the ruling cut the ambition rather than the rows: the seven genres are data on one
 engine, and every hard part lived in the shared machinery. Landed with this ruling:
@@ -1589,6 +1609,9 @@ whose seats had split a whole octave.
 from the 2-bar subject and applied to the 8-bar solved dux).
 
 ### 11.13 · RULED — canons are closed (operator, 2026-09-14)
+
+> **Superseded by §11.14 (2026-11-24).** The operator reopened canons by asking for the journey and
+> duration work; `key_plan: journey` is live on `octave_accompanied` and `contrary_accompanied`.
 
 > "approved, reluctantly, we've gone as far as we can on canons."
 

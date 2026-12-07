@@ -1,5 +1,7 @@
 # Partimenti.org: Regole (Rules)
 
+> **Predecessor-project notes.** The rules and citations below stand as reference. The sections addressed to Andante (Serenda's predecessor) — implementation notes, priorities, module and file names such as the `bass_motions` YAML and `harmonise_bass_motion` — describe that project's own layout. Serenda's laws are `docs/Tier1_Normative/laws.md`; `composition_rule_synthesis.md` consolidates these rules for Serenda.
+
 **Sources:**  
 - Giacomo Insanguine, *Regole con moti di Basso* (c. 1785)
 - Fedele Fenaroli, *Regole Musicali* (Naples, 1775)

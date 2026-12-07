@@ -145,9 +145,9 @@ Strong beats in 4/4: beats 1 and 3. In 3/4: beat 1 only.
 
 ### 4.4 Skeleton beat offsets
 
-The `skeleton` field of `SubjectPair` lists `(beat_offset,
-vertical_interval)` pairs where `beat_offset` is measured from the
-start of the subject's first bar in whole-note units.
+A skeleton entry's `beat_offset` (as in a `(beat_offset, vertical_interval)`
+pair) is measured from the start of its material's first bar in whole-note
+units.
 
 ---
 
@@ -181,7 +181,7 @@ MIDI standard (Yamaha): middle C (MIDI 60) = C4.
 midi_pitch = (octave + 1) * 12 + pitch_class
 ```
 
-Valid range: octave -1 through 9 (`MIDI_OCTAVE_MIN`, `MIDI_OCTAVE_MAX`).
+Valid range: octave -1 through 9 (the octaves MIDI 0..127 spans).
 
 Octave must always be **explicit**. No function may infer an octave
 from proximity or register bounds (L025).
@@ -192,7 +192,7 @@ from proximity or register bounds (L025).
 
 All pitches are **concert-pitch MIDI integers** (0–127). Transposing
 instruments are handled at output time only. Valid range:
-`MIDI_PITCH_MIN = 0` through `MIDI_PITCH_MAX = 127`.
+`MIDI_DATA_MIN = 0` through `MIDI_DATA_MAX = 127` (`common/constants_piece.py`, the bounds of a 7-bit MIDI data byte; `FULL_MIDI_RANGE` is the pair).
 
 ---
 
@@ -275,7 +275,6 @@ appears as DAW track 3 — not a bug.
 | Location | Stored as | Example (4/4) |
 |---|---|---|
 | YAML subject files | `metre: [N, D]` | `metre: [4, 4]` |
-| `SubjectPair.bar_length` | `Fraction` whole-note | `Fraction(1)` |
 | `FormalPlan.bar_length` | `Fraction` whole-note | `Fraction(1)` |
 | Note durations | `Fraction` whole-note | `Fraction(1, 4)` |
 | Note onsets | `Fraction` whole-note | `Fraction(0)` |
@@ -311,7 +310,7 @@ correct in 4/4 only).
 
 ## 14. Imitation Offset Convention
 
-`EpisodeSpec.imitation_offset` and `EntrySpec.delay` are in
+`EntrySpec.delay`, `EntrySpec.start_offset` and `EpisodeSpec.start_offset` are in
 **whole-note units**. One bar in 4/4 = `Fraction(1)`.
 
 ---
@@ -365,7 +364,7 @@ see §10): bar 1 is the first bar, never bar 0.
 unit called a **span** — one contiguous bar range with a single type (`entry`,
 `episode`, `cadence`), a single key, and (entries only) a single treatment,
 tiling the piece with no gaps or overlaps — grouped under a "region". "Span" is
-the ratified name (operator, 2026-07-22; rename.md §B): it resolves the former
+the ratified name (operator, 2026-07-22): it resolves the former
 collision where the code called this tile "section" while `vocabulary.md` §1
 reserves **Section** for the *rhetorical division*. The code now uses
 `build_spans` / `span_boundary` (R016) / `PieceSpan` / `PlanSpans` throughout;
@@ -434,40 +433,54 @@ preset. The matrix is `data/taxonomy/legality.yaml`; the group set is
 `VALID_OCCASION_GROUPS` (`src/common/constants_taxonomy.py`): `free`,
 `imitative`, `dance`, `ground`, `song`, `assembly`.
 
-A value is **[live]** when its preset `data/genres/<occasion>.yaml` exists;
-reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
-§5.3, not duplicated here.
+A value is **[live]** when its preset `data/genres/<preset>.yaml` exists (the preset
+defaults to the occasion's name; `sonata_movement` names `sonata_grave`). An assembly is
+**[live]** when every movement its `data/taxonomy/suites.yaml` row names is a live preset, and
+**[parked]** otherwise (`assembly.assembly_presets` refuses it). Reachability of a given
+Occasion × Form *cell* is tracked in genre_taxonomy.md §5.3, not duplicated here.
 
-| Value | Group | Default Form | Status |
+| Value | Group | Default Form (other legal Forms) | Status |
 |---|---|---|---|
-| `prelude` | free | device_schedule | [live] |
+| `prelude` | free | device_schedule (prelude_arch, solo_line) | [live] |
+| `toccata` | free | manual_pedal | [live] (the organ toccata, `docs/Tier3_Design/toccata.md`) |
+| `capriccio` | free | sectional | [live] (the harpsichord's free opening, slow section and fugue; named `toccata` 2026-10-07 to 2026-10-09) |
+| `chromatic_fantasia` | free | sectional_itinerary | [live] |
+| `intrada` | free | phrase_exchange | [live] |
+| `voluntary` | free | phrase_exchange | [live] |
+| `sonata_movement` | free | phrase_exchange | [live] (preset `sonata_grave`; also the presets `sonata_adagio`, `sonata_vivace`) |
 | `essercizio` | free | periodic | [live] (the keyboard sonata in two halves, `scarlatti_genre.md`; `scarlatti` until 2026-10-11) |
-| `invention` | imitative | imitative | [live] |
+| `invention` | imitative | imitative (device_schedule) | [live] (also the occasion of the presets `fugue`, `fugue_a_due`, `sinfonia`, `trio`, `trio_sonata`) |
 | `duetto` | imitative | imitative | [live] |
-| `canon` | imitative | canon | [live] |
+| `canon` | imitative | canon (imitative, canon_engine) | [live] |
+| `partite` | imitative | cantus_variation | [live] |
 | `sinfonia` | imitative | imitative | [live] (`charter_blocked` in the matrix) |
 | `sarabande` | dance | periodic | [live] |
 | `minuet` | dance | periodic | [live] |
 | `bourree` | dance | periodic | [live] |
 | `hornpipe` | dance | periodic | [live] |
-| `chromatic_fantasia` | free | sectional_itinerary | [live] |
 | `passacaglia` | ground | ground_variation | [live] |
+| `chaconne` | ground | solo_line | [live] (the solo string chaconne) |
 | `suite` | assembly | assembly | [parked] |
 | `partita` | assembly | assembly | [parked] |
 | `florence` | assembly | assembly | [parked] |
+| `sonata_da_chiesa` | assembly | assembly | [live] |
 
-Retaken from `legality.yaml` `occasions:` (findings-drain 2026-08-25; retaken 2026-09-15).
+Retaken from `legality.yaml` `occasions:` (findings-drain 2026-08-25; retaken 2026-09-15 and
+2026-12-07).
 **Retired 2026-09-15 (operator ruling, #0375):** the fifteen occasions whose preset the M010
 roster cull deleted — `allemande`, `aria`, `canzona`, `capriccio`, `courante`, `fantaisie`,
 `fughetta`, `fugue`, `gavotte`, `gigue`, `loure`, `passepied`, `ricercar`, `rigaudon`,
 `sicilienne` — left the matrix; the `legality.yaml` header records their rows and how to
-restore one (its preset first). With `aria` gone the **`song` group is empty**.
-The assemblies are parked: their movement lists name culled presets, so `compose_suite` refuses
-them. The `ground` group regained `passacaglia` on the `ground_variation` Form in November 2026. The other former ground occasions remain retired. `toccata` is BACK (2026-10-07,
-group `free`) on the NEW `sectional` Form (`docs/Tier3_Design/toccata.md` S6d).
-An occasion's Default Form is now one the resolver accepts: `prelude` defaults to
-`device_schedule` (Form `prelude_arch` also legal), `canon` to
-its own `canon` Form (#0136).
+restore one (its preset first). With `aria` gone the **`song` group is empty**. Two of the
+names have since returned in new roles: `capriccio` as the free-group occasion above
+(2026-10-09), and `fugue` as a genre preset on the `invention` occasion.
+`suite`, `partita` and `florence` are parked: their movement lists name culled presets.
+The `ground` group regained `passacaglia` on the `ground_variation` Form in November 2026
+and `chaconne` on the `solo_line` Form; the other former ground occasions remain retired.
+`toccata` returned 2026-10-07 on the new `sectional` Form, which passed to `capriccio` on
+2026-10-09 when `toccata` became the organ genre on `manual_pedal`.
+Every occasion's Default Form is one the resolver accepts: `prelude` defaults to
+`device_schedule`, `canon` to its own `canon` Form (#0136).
 
 ## Form
 
@@ -489,21 +502,24 @@ set are data (`data/taxonomy/legality.yaml`).
 | `canon_engine` | The general canon engine: one generator composed by a cell search, its images minted (`canon_engine.md`) | [live] |
 | `cantus_variation` | A given tune stated whole once per variation, the setting changed each time (the partite, `partite_genre.md`) | [live] |
 | `solo_line` | One sounding voice carrying its own harmony, planned by a line engine (the violin and cello preludes) | [live] |
-| `sectional` | One plan owning a chain of contrasting sections, each rendered by its own span realizer (the toccata: a free line landing into a running line over a struck support, `toccata.md` S6d); admits no idiom | [live] |
+| `sectional` | One plan owning a chain of contrasting sections, each rendered by its own span realizer (the capriccio: a free line landing into a running line over a struck support, then its body, `toccata.md` S6d); its idiom names the body's process | [live] |
+| `manual_pedal` | The organ toccata: manual passagework, a pedal entry and chordal answers for one organist, on the sectional machinery (`composition_model/manual_pedal.py`); its idiom names the opening gesture | [live] |
+| `phrase_exchange` | Strains of a call answered and short figures traded between the parts, each strain closed by a held cadence (the intrada, the voluntary, the sonata movements; `docs/Tier3_Design/intrada/_readme.md`) | [live] |
 | `sectional_itinerary` | Contrasting sections with a seeded order, key itinerary and chromatic pivots | [live] |
 | `ground_variation` | Successive manual textures over an exact planned bass cycle, followed by one terminal cadence | [live] |
-| `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [planned] |
+| `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [live] |
 
-The live values resolve through the `composition_model` registry
+The values above `assembly` resolve through the `composition_model` registry
 (`src/composition_model/__init__.py`) verbatim; each equals a model's `name`, so
-each resolves. `assembly` is `[planned]`: it is placed in `legality.yaml`
-(`forms:` and the `suite` / `partita` / `florence` occasions) but has **no model
-class**, so `--form assembly` does not yet resolve.
+each resolves. `assembly` is the container Form: `tools/compose.py` hands an assembly
+occasion to the suite composer (`compose_run._run_assembly`, `assembly.suite_composer`),
+which composes each movement of its `data/taxonomy/suites.yaml` row as an ordinary piece,
+so it has no model class of its own.
 
 The Forms **excised** since the 2026-07 tally and no longer accepted by the
 resolver: `figuration` (dissolved at T10, its budget figure engine removed —
 `axes.md` §5), the OLD `sectional` (a seed-drawn running/chordal layout, removed with the
-fantasia occasions; the name was reused 2026-10-07 for the toccata's Form, above) and
+fantasia occasions; the name was reused 2026-10-07 for the Form the capriccio now runs, above) and
 `variation` (removed with the ground occasions), and `rondo_perpetuo` (excised
 with the `violin_rondo_perpetuo` genre, master `5fc1bbd9`). `fortspinnung` is **not** a
 Form either — it is an *Idiom* (surface vocabulary, below). It once named the
@@ -520,10 +536,11 @@ The surface manner — the Idiom axis. Closed vocabulary `VALID_IDIOMS`
 
 **A Form may admit no idiom at all, and then a piece on it has none.** Its
 `legal_idioms` list is empty, the resolver leaves `brief.idiom` unset, and the
-header states `-`. Two Forms are in that state and for two different reasons:
-`assembly` is a container, so the idiom belongs to each movement it holds; and
-`device_schedule` owns the surface *below* the axis — its device ISA stamps a
-figure family on every span — so no single manner describes the piece (#0306).
+header states `-`. Six Forms are in that state (`legality.yaml` `forms:`): `assembly`
+is a container, so the idiom belongs to each movement it holds; `device_schedule` and
+`prelude_arch` own the surface *below* the axis — the device ISA stamps a figure family
+on every span — so no single manner describes the piece (#0306); and `ground_variation`,
+`phrase_exchange` and `sectional_itinerary` plan their own textures section by section.
 Requesting an idiom on such a Form is an error, not a coercion; an occasion's
 `default_idiom` is inherited and Form-blind, so it drops there instead of
 throwing. An idiom that **no** live Form admits is not kept as vocabulary: it is
@@ -564,16 +581,20 @@ retired (below).
 | `harmonic_crescendo` | The organ toccata moves from a held tonic to successive harmonic changes and a full reply with a mid-bar change | [live] |
 | `arpeggiated_opening` | Subject-shaped broken chords expand across the organ manual register before the pedal enters | [live] |
 | `dissonant_attack` | The organ toccata opens with an accented fourth that resolves to the tonic third before the manual sweep | [live] |
-| `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
+| `arioso` | The sectional Form's body as ONE sigh through the chordal plan (toccata/toccata_implement.md S4f) | [live] |
+| `fast_arioso` | The sectional Form's body in Bach's order: a short fast section, then the arioso (toccata.md S6s) | [live] |
 
 **What makes an idiom live is a Form that admits it**, and the `forms:` rosters in
 `legality.yaml` are the only authority on that — `IDIOM_FIGURE_FAMILY`, which this
-paragraph used to name, was excised with the figuration Form at T10. No Form dispatches
-its render on an idiom name: where one is admitted it sets the `continuous_flow` default
-and prints in the header. Every value above is on a roster (`dialogue` on imitative /
-canon / canon_engine; `chordal` / `broken_chord` / `walking_bass` / `batterie` on
-periodic; `chordal` / `sequence` / `imitation` / `arioso` on sectional, where the idiom DOES name the body's process). **Retired 2026-09-15 (operator ruling, #0375):** `fortspinnung`, `chromatic`,
+paragraph used to name, was excised with the figuration Form at T10. Every value above
+is on a roster: `dialogue` on imitative / canon / canon_engine / cantus_variation;
+`chordal` / `broken_chord` / `walking_bass` / `batterie` on periodic; `broken_chord` on
+solo_line; `chordal` / `imitation` / `arioso` / `fast_arioso` on sectional; and the
+twenty-eight organ openings, from `call` to `dissonant_attack`, on manual_pedal. On
+the periodic, imitative and solo-line Forms an admitted idiom sets the `continuous_flow`
+default and prints in the header; on sectional it names the body's process, and on
+manual_pedal the opening gesture. **Retired 2026-09-15 (operator ruling, #0375):** `fortspinnung`, `chromatic`,
 `scalar`, `pedal`, `suspension_chain` and `bariolage`, which no live Form
 admitted, left `VALID_IDIOMS`. A brief, genre file or `--idiom` naming one is refused with
 the reason (`vector_resolver._RETIRED_IDIOMS`), never silently resolved. To restore one,
@@ -823,6 +844,7 @@ one by name; the brief can override.
 | `stretto_exposition` | Subject solo → answer enters at stretto_offset + CS | [live] |
 | `inverted_answer` | Subject solo → inverted subject + CS | [live] |
 | `three_part_exposition` | Subject (v0) → answer (v1) + CS → subject (v2) under CS + CS2; the sinfonia's, 3 voices | [live] |
+| `four_part_exposition` | Subject (v0) → answer (v1) + CS → subject (v2) + CS, CS2 → answer (v3) + CS, CS2, the free part filled by the weave; 4 voices | [live] |
 | `double_subject` | Subject + CS simultaneously → answer + CS | [planned] |
 | `canon_opening` | Subject → exact copy at short delay | [planned] |
 
@@ -886,7 +908,7 @@ drawn onto the foundation is not a migration: it still seats the figure there, a
 
 A preset's optional `co_run_causes` (A3b) lists the owner causes whose turn runs TWO parts at once
 (`CO_RUN_CAUSES`: `swell`): `runner_companions_2v` lists `[swell]` -- a realised swell panel holds its owner and its
-principal becomes the co-runner (`output/nvoice_parts/a3b/design.md`) -- and `arch_2v` lists none, so its swells
+principal becomes the co-runner (stage A3b, recorded in `workflow/completed/`) -- and `arch_2v` lists none, so its swells
 keep the legacy placement, unrealised.
 
 ### Tenure Laws
@@ -1047,6 +1069,9 @@ Closed set `OWNER_CAUSES` (`common/constants_texture.py`).
 | `spin` | A plain state spin, one carrier for the whole device | [live] |
 | `pedal` | A pedal device: the figure arpeggiates above the held degree | [live] |
 | `phase` | A `prelude_arch` phase (`even_split`) | [live] |
+| `entry` | The imitative and woven Forms' turn of the part stating the subject or answer at the latest entry (`planner.entry_rotation_turns`) | [live] |
+| `episode` | An episode's sequence leader (`EpisodeSpec.lead_voice`), on the same Forms | [live] |
+| `swell` | A realised swell panel: the owner held, its principal the co-runner (A3b; the one `CO_RUN_CAUSES` member) | [live] |
 
 `gather` and `opening` are **not** causes: the arch's GATHER and HEAD are phases, and the device walk
 has no opening device. A planner that needs a new cause adds it to `OWNER_CAUSES` with its producer.
@@ -1087,69 +1112,52 @@ not HOW.
 | `return` | Subject returns in tonic |
 | `coda` | Final closing passage |
 
-Defined in genre YAML → `passage_sequence[].function`.
+These are the musical roles a passage plays; they are a term set, carried by no data
+key. The imitative Form records a planned entry's role as `EntrySpec.cause`, from the
+closed set `ENTRY_CAUSES` (`common/domain_development.py`: `exposition`, `arrival`,
+`trade`, `pile`, `panel_start`, `panel_end`, `peroration`, `pair`, ...).
 
 ### Voice Expansion (Treatment)
 
 Technical configuration for how each voice's notes are derived.
 Defined in `data/treatments/treatments.yaml`.
 
-**Arity scope [2-voice].** This vocabulary — and its `soprano_*`/`bass_*` grammar
-(`grammar.md` § *treatment_def*) — is the current **two-voice** pair-preset library.
-Rows worded relative to a lead and its support (`statement`, `imitation`, `schema`,
-`repose`, `hold`) generalise cleanly to N voices; rows that name a specific voice
-(`bass_statement`, `imitation_cs`, `melody_accompaniment`, `pedal_*`, `dialogue`,
-`sequence`) or a pairwise operation (`voice_exchange` swap-at-midpoint,
-`parallel_sixths`/`parallel_tenths`) are **irreducibly 2-voice**. The N-voice
-treatment vocabulary is **R5.3 material** (gated on Gate R1b, after R3.5's
-inner-voice measurement) — it is *not* invented here, and no per-voice
-function-role label is added (a refuted mechanism, #0113).
+**Arity scope [2-voice].** The `treatments.yaml` rows and their `soprano_*`/`bass_*`
+grammar (`grammar.md` § *treatment_def*) are the **two-voice** pair-preset library;
+at N voices the entry planner seats the treatment's lead and companion parts itself.
+The N-voice treatment vocabulary is **R5.3 material** (gated on Gate R1b, after
+R3.5's inner-voice measurement), and a voice's role stays carried by its behaviour,
+never by a per-voice function-role label (a refuted mechanism, #0113).
 
-Live treatments (in `TREATMENT_VOCABULARY` and/or treatments.yaml):
+The entry treatments are the closed set `TREATMENT_VOCABULARY`
+(`common/domain_plan.py`); the entry planner
+assigns one to each entry from the development plan and the exhibition ledger
+(`planner/entry_planner_*`, `planner/exhibition_ledger.py`). The two pedal rows of
+`treatments.yaml` configure the episode renderer's pedal, never an entry.
 
-| Value | Description | Status |
-|---|---|---|
-| `statement` | Subject direct, CS in a supporting voice | [live] |
-| `imitation` | Lead direct, a supporting voice derives by imitation with delay | [live] |
-| `stretto` | Compressed imitation (short delay) | [live] |
-| `inversion` | Subject melodically inverted | [live] |
-| `augmentation` | Subject with doubled durations | [live] |
-| `diminution` | Subject with halved durations | [live] |
-| `fragmentation` | Subject head sequenced | [live] |
-| `dialogue_invert` | Inverted response with delay | [live] |
-| `dialogue` | Bass augmented with delay | [live] |
-| `head_sequence` | Head motif sequenced | [live] |
-| `tail_development` | Tail motif developed | [live] |
-| `schema` | All voices follow schema degrees | [live] |
-| `repose` | Lead augmented, supporting voice(s) sustained | [live] |
-| `hold` | All voices sustained | [live] |
-| `voice_exchange` | Voices swap material at midpoint | [live] |
-| `imitation_cs` | Counter-subject in soprano | [live] |
-| `bass_statement` | Bass presents theme, soprano holds | [live] |
-| `bass_sequence` | Bass head motif in sequence | [live] |
-| `bass_development` | Bass develops counter-subject | [live] |
-| `melody_accompaniment` | Soprano melody, bass accompaniment | [live] |
-| `retrograde` | Subject reversed | [live] |
-| `pedal_tonic` | Tonic pedal in bass | [live] |
-| `pedal_dominant` | Dominant pedal in bass | [live] |
-| `parallel_sixths` | Voices in parallel diatonic sixths | [planned] |
-| `parallel_tenths` | Voices in parallel diatonic tenths | [planned] |
-| `sequence` | Bass augmented, short delay | [live] |
+| Value | Description | Read by | Status |
+|---|---|---|---|
+| `statement` | Subject direct, CS in a supporting voice | entry planner and renderers | [live] |
+| `stretto` | Compressed imitation: the follower enters before the lead finishes | entry planner and renderers | [live] |
+| `inversion` | Subject melodically inverted, CS beneath | entry planner and renderers | [live] |
+| `fragmentation` | Subject head sequenced (the one row whose `treatments.yaml` values are read) | entry planner and renderers | [live] |
+| `mirror_stretto` | The lead states the subject, the follower its melodic inversion at a certified delay (`duetto_genre.md` Device C); no `treatments.yaml` row | entry planner, under a declared device schedule | [live] |
+| `pedal_tonic` | Tonic pedal in the bass | episode renderer | [live] |
+| `pedal_dominant` | Dominant pedal in the bass | episode renderer | [live] |
+
+**Pruned 2026-09-15 (operator ruling):** the POC-era rows no code read -- `imitation`,
+`augmentation`, `diminution`, `dialogue_invert`, `dialogue`, `head_sequence`,
+`tail_development`, `schema`, `repose`, `hold`, `voice_exchange`, `imitation_cs`, the
+`bass_*` rows, `melody_accompaniment`, `retrograde` and `sequence` -- left
+`treatments.yaml` (its header records them); `parallel_sixths` and `parallel_tenths`
+were planned and never built. To restore one, give it a consumer first.
 
 ### Function Map
 
-Default mapping from passage function to voice expansion, defined in
-genre YAML → `function_map:`.
-
-| Passage Function | Default Expansion |
-|---|---|
-| `subject` | `statement` |
-| `answer` | `imitation` |
-| `episode` | `schema` |
-| `development` | `fragmentation` |
-| `cadential` | `repose` |
-| `return` | `statement` |
-| `coda` | `hold` |
+The mapping from passage function to treatment is the entry planner's: an entry's
+cause (`ENTRY_CAUSES`) and the exhibition ledger decide its treatment. The genre key
+set is closed (`brief/brief_keys.py`), and the former `function_map:` and
+`passage_sequence:` genre keys are outside it.
 
 ### Expansion Parameters
 
@@ -1163,6 +1171,10 @@ genre YAML → `function_map:`.
 | `pedal_type` | `tonic`, `dominant` |
 | `swap_at` | Fraction |
 | `interdictions` | list of disabled features |
+
+These are the value sets of the counterpoint axes (`axes.md` §3). The live
+`treatments.yaml` rows use a subset: sources `subject`, `counter_subject`, `pedal`;
+transforms `none`, `invert`, `head`; and `pedal_type`, `interdictions`, `{voice}_delay`.
 
 ### Lead Voice
 
@@ -1184,7 +1196,9 @@ axis / treatment level, not a field value. On a two-hand keyboard this reads
 
 ## Surprises
 
-Planned deviations from expectation.
+Planned deviations from expectation: the departure families of law D022, named for
+the planner and the trace. They are **[planned]** values: the D022 planner that draws
+them is still to be built.
 
 | Value | Description |
 |---|---|
@@ -1255,13 +1269,19 @@ are subject archetypes, unrelated to the retired idioms of the same name.
 | `chromatic_passing` | Chromatic passing tones |
 | `augmented_sixth` | Augmented sixth chords |
 
+The contour and chromaticism values are term sets for the contour axis and for
+analysis. The affect keys that once carried them (`contour`,
+`interval_vocabulary.chromaticism`) were removed 2026-09-21 (#0440), since no generator
+read them; an affect file stating either is refused (grammar.md § *affects*).
+
 ## Stretto Expectations
+
+The closed set is `VALID_STRETTO` (`common/constants_figuration.py`).
 
 | Value | Description |
 |---|---|
 | `none` | Stretto not used |
 | `optional` | Stretto permitted |
-| `expected` | Stretto likely |
 | `required` | Stretto mandatory |
 
 ## Scope

@@ -19,7 +19,7 @@ dep-a (the cs2 source, design S8) produces.
 
 Authorities it is held to: `nvoice_perceptual_target.md` §1/§2 (make-or-break), the method spec
 `weave_solution_from_fable.md` (the problem it answers is `weave_problem_for_fable.md`), the
-mined targets in `nvoice_weave_grammar.md` (held in the sinfonia-weave worktree), and the R5
+mined targets in `nvoice_weave_grammar.md` (on master since @16964247, beside this document), and the R5
 contract in `nvoice_readiness.md`.
 
 ## 1 · The governing principle (from the solution doc)
@@ -122,6 +122,12 @@ crossings rare (~3.3%); each line a distinct late apex; ≥1 real modulation and
 arrives.
 
 ## 7 · Module map (`src/weave/`, each ≤80 stmts M008, technique-named, unique basenames)
+
+(Corrected 2026-12-07: this is the pre-build plan. As built, three of its names were never created or are gone:
+`weave_grammar` (the mined targets live as constants in their readers, e.g. `weave_rest_pass._TARGET_BEATS`);
+`weave_tables_*` (the tables sit in `weaver_tables` (orbit), `weave_entry` (transposition levels), `weave_displace`,
+`weave_stretto` and `weave_episode` (sequence models)); and `weave_cadence`, excised @3fc25b3f. The frame-driven
+planner adds `weave_frame` and `weave_example_{a,b,c}`; the live scheduler is `weaver`.)
 
 `weave_line` (abstract line + transposed/sliced/inverted) · `weave_place` (placement primitive +
 seat) · `weave_gate` (check_piece @ pair-gate + surface assembly) · `weave_complex` (WeaveComplex +

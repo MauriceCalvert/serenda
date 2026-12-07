@@ -111,6 +111,9 @@ Bach's equal bar, that the peer's seven-bar shape schedule is a floor around it 
 The line remains illegal under R014: a relaxation must try the softer constraints first and must be
 logged, and it did neither. A tiered fix was built and measured byte-identical, then discarded with
 the rest of that branch. The disposition stands at **open**.
+*(Corrected 2026-12-07: #0278 was resolved 2026-08-14 -- the peer's candidates widened to its register band
+and the illegal fallback deleted -- and closed `implemented`; the finding is archived at
+`workflow/findings/archive/0278-first-parallel-free-emits-a-known-parallel-instead-of-refusing-it.md`.)*
 
 ---
 
@@ -221,7 +224,8 @@ re-proposed needs new evidence, not a new argument.
   item 2 ("at a planned pedal's parallels nothing gives way", `prelude_voices.md` S9) freezes the pedal
   path, and figure memory (M1, `figure_memory.md` S4.4) keeps pedal notes out of the line plan's view.
   The spun renderers still read realised notes today (`prev_pos`, the window and span seams); M1, as
-  designed, removes those reads.
+  designed, removes those reads. *(2026-12-07: M1 landed 2026-10-01 (`figure_memory.md`); the spun line is
+  planned at plan time by `src/planner/spun_line_*`, which now carry `prev_pos`, and the render emits the plan.)*
   **The imitative episodes' seam reads** (#0008's verticals, the entry-seam law's openings) still read SOUNDED
   verticals, but since M3a (2026-10-01, `planner.episode_cascades`) they read them at PLAN time, from the stamps
   (rendered by the body's own renderers) and the earlier episodes' realised doors, as a later layer reads earlier

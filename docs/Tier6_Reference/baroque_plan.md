@@ -1,8 +1,16 @@
 # Baroque Implementation Plan
 
+> **Historical record (2026-01-16) of the predecessor project, Andante.** It is kept for its
+> rule summaries. Its module and data paths (`engine/`, `planner/phrase_structure.py`,
+> `data/cadences.yaml`, `data/affects.yaml`, ...) belong to Andante's layout.
+> Serenda's current homes: the laws in `docs/Tier1_Normative/laws.md`; voice-leading checks in
+> `src/checker/`; cadences in `data/cadences/policy.yaml` + `templates.yaml` (loaded by
+> `src/cadence/`); affects in `data/rhetoric/affects/*.yaml`; the consolidated rule reference in
+> `composition_rule_synthesis.md`. Treat the plan below as history, not as instructions.
+
 A numbered, logical implementation guide for Claude Code. Each section specifies WHAT to implement, WHY it matters, and HOW to validate.
 
-Reference: `baroque_literature.md` for full theory.
+Reference: `baroque_theory.md` for full theory (Andante's `baroque_literature.md`).
 
 ---
 
@@ -723,4 +731,4 @@ A piece is valid baroque if:
 ---
 
 *Implementation plan created: 2026-01-16*
-*Reference: baroque_literature.md*
+*Reference: baroque_theory.md (Andante's baroque_literature.md)*

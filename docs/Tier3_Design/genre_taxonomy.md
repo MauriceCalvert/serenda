@@ -23,7 +23,7 @@ bar subject; see `subject_gate_and_pick.md`), and no
 >
 > **The worked `compose.py` examples below are historical and will THROW as written**: any
 > `--form figuration` / `--genre fortspinnung` invocation is rejected at `vector_resolver.legal_forms`
-> (the prelude's live Forms are `device_schedule` (default) and `prelude_arch`). The
+> (the prelude's live Forms are `device_schedule` (default), `prelude_arch` and `solo_line`). The
 > resolving substitute for the prelude examples is `compose.py --genre prelude …` (or
 > `--occasion prelude --form device_schedule …`); the normative value lists are
 > `definitions.md` §Form/§Idiom, retaken 2026-08-25.
@@ -112,7 +112,7 @@ point**.
 this plan: *"Fortspinnung is a surface relation used inside imitative,
 figuration and ritornello — not a spine. **Do not give it a
 composition_model.**"* The shipped `FortspinnungModel`
-([src/composition_model/fortspinnung_model.py](../../src/composition_model/fortspinnung_model.py))
+(`src/composition_model/fortspinnung_model.py`, since deleted; see the status note above)
 violates that ruling; this plan retires it into an idiom.
 
 ## 1. Operator rulings (2026-07-06)
@@ -140,9 +140,9 @@ touched doc migrates to it (§10 doc-drift).
 
 | term | `genre_pluralism.md` §2 meaning | **canonical meaning (this plan)** |
 |---|---|---|
-| **Form** | `composition_model` (spine-grammar) | **same** — unchanged, the 5 models |
+| **Form** | `composition_model` (spine-grammar) | **same** — unchanged, the 5 models (13 in `MODELS` by 2026-12-07; §5.1) |
 | **Idiom** | national style (French/Italian/German) | **surface manner** (fortspinnung, brisé, walking, chromatic, …) |
-| **Texture** | voice count / contrapuntal strictness | *retired as an axis* — it is the existing `voice_count` scalar (Forces, fixed at 2) |
+| **Texture** | voice count / contrapuntal strictness | *retired as an axis* — it is the existing `voice_count` scalar (Forces; fixed at 2 in July 2026, per genre since: 1 to 4) |
 
 Migration of the two displaced meanings:
 
@@ -152,7 +152,10 @@ Migration of the two displaced meanings:
   one of the three first-class vectors. (Deferred — no build in this plan;
   reserved so the name is free.)
 - The old **Texture = voice count** is already the `voice_count` field, held at
-  2 by charter (Forces OOS). Not re-introduced as an axis.
+  2 by charter (Forces OOS) when this plan was written. Not re-introduced as an axis.
+  (2026-12-07: `voice_count` is now set per genre, from 1 (`cello_prelude`,
+  `violin_prelude`, `chaconne`) through 3 (`sinfonia`, `trio`, `trio_sonata`) to 4
+  (`fugue`, `intrada`, `voluntary`); it is still a scalar, not an axis.)
 
 The canonical word **Idiom = the surface relation** is exactly
 `genre_pluralism.md` §6's "cross-cutting technique / surface relation" — the
@@ -229,14 +232,20 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 
 ### 5.1 Forms (the 5 spine-grammars)
 
+> **Note (2026-12-07):** this table is the July 2026 plan, with later status edits. The live
+> Form set is the `MODELS` registry in `src/composition_model/__init__.py`, thirteen Forms:
+> `imitative`, `periodic`, `device_schedule`, `canon`, `cantus_variation`, `canon_engine`,
+> `prelude_arch`, `solo_line`, `sectional`, `manual_pedal`, `ground_variation`,
+> `sectional_itinerary` and `phrase_exchange`.
+
 | Form | spine / relation | status | where |
 |---|---|---|---|
 | imitative | subject / imitation | ✅ | `composition_model/imitative.py` |
-| figuration | progression / continuous figure | ✅ | `composition_model/figuration.py` (+ `figuration_*` families) |
+| figuration | progression / continuous figure | ⬜ | **deleted at T10** (2026-08-14, ea2e17f3a): the prelude composes on `device_schedule` and the VM |
 | periodic | metric gait / binary phrasing | ✅ | `composition_model/periodic.py` |
 | variation | fixed ground / fresh surface | ⬜ | **deleted at D3** (vm_migration.md S5.6a records its restore line) |
 | cantus_variation | a GIVEN tune stated whole / a fresh setting each time | ✅ | `composition_model/cantus_variation.py` -- the `partite` genre (partite_genre.md) |
-| sectional | block contrast & return | ⬜ | **deleted at T1**; the toccata redesigns it from measurement (toccata.md S5; the archived toccata_notes.md grammar is refuted there, S2.2) |
+| sectional | block contrast & return | ✅ | `composition_model/sectional.py`: deleted at T1, then rebuilt from measurement on 2026-10-07 (toccata.md S5, S6d; the archived toccata_notes.md grammar is refuted there, S2.2); the `capriccio` genre selects it |
 | ritornello | recurring frame / travelling episodes | ⬜ | **CUT 2026-09-02** (rename_hygiene.md Phase 3): no genre ever selected it and its `src/grammar/` engine had no other consumer, so the Form, its grammar engine and `data/grammars/ritornello/` were removed entire. Design survives in bwv1054_genre.md / bwv1054_grammar.md for a future rebuild |
 
 ### 5.2 Idioms (surface manners)
@@ -256,6 +265,10 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 
 ### 5.3 Occasions × Form × default idiom (everything, placed)
 
+> **Note (2026-12-07):** the rows below are the July 2026 placement. The live occasions, their
+> default and legal Forms are `data/taxonomy/legality.yaml` (`occasions:`); the shipped presets
+> are `data/genres/*.yaml`.
+
 | Occasion | group | default Form | legal Forms | typical / default Idiom | status | note |
 |---|---|---|---|---|---|---|
 | prelude | free | figuration | figuration, sectional | seed-draw (brisé / fortspinnung / walking / chromatic) | ✅ | the multi-idiom container |
@@ -268,7 +281,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | capriccio | imitative | imitative | imitative | dialogue | ⬜ | ≈ YAML |
 | canzona | imitative | imitative | imitative, sectional | dialogue | ⬜ | ≈ YAML (sectional variant later) |
 | canon | imitative | **canon** | canon, imitative | strict dialogue (fixed distance/interval) | ⬜ | SHIPPED (0136): its own Form -- the comes is DERIVED, not composed |
-| sinfonia | imitative | imitative | imitative | dialogue | 🔒 | 3-voice → Forces OOS; parks with the constraint named |
+| sinfonia | imitative | imitative | imitative | dialogue | ✅ | 3-voice; was 🔒 (Forces OOS) in July 2026; `data/genres/sinfonia.yaml` now composes at `voice_count: 3` (the matrix's `charter_blocked` flag only keeps it out of the genre survey) |
 | allemande | dance | periodic | periodic | brisé / walking | ⬜ | dance overlay designed (#0134) |
 | courante | dance | periodic | periodic | brisé, hemiola | ⬜ | overlay |
 | sarabande | dance | periodic | periodic | chordal / brisé, beat-2 accent | ⬜ | overlay (F0084 accent) |
@@ -436,7 +449,7 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
   word now avoids a second collision later.
 - **`voice_count`** stays 2 (charter). Sinfonia and any 3-voice occasion remain
   🔒 until/unless Forces reopens — do not let the taxonomy imply they are one
-  YAML away.
+  YAML away. *(2026-12-07: `voice_count` is now set per genre, from 1 to 4, and `sinfonia`, `trio`, `trio_sonata` and `fugue` compose.)*
 
 ## 8. Doc drift to fix in the same commits (CLAUDE.md)
 

@@ -82,7 +82,7 @@ The live dialects, each named by the mixes whose patches speak it:
 |---|---|---|---|
 | `vpo_ks.yaml` | `cc` (1), attack 74 | `keyswitch` | the 11 VPO `-KS` mixes |
 | `philharmonia.yaml` | `cc` (1), attack 74 (inert: amp_veltrack=0) | `keyswitch` | `cello` |
-| `vcsl.yaml` | `velocity` | `duration` | the 10 VCSL mixes (keyboards, harp, recorders) |
+| `vcsl.yaml` | `velocity` | `duration` | the 11 VCSL mixes (clavichord, harp, harpsichord, harpsichord_lute, organ, piano, five recorders) |
 
 The emitter's per-mode test fixtures, which no mix names:
 
@@ -104,8 +104,13 @@ _write_mid(events, metre, home_key, path, tempo_bpm,
            programs,                                     # required, every channel (S9.3)
            curves: dict[int, VoiceCurves] | None = None,
            mix: MixPlan | None = None,                   # the PHRASING (render_mix.md §5)
-           dialects: tuple[InstrumentMix, ...] | None = None)
+           dialects: tuple[InstrumentMix, ...] | None = None,
+           routing: SeatRouting | None = None)          # the duo trades' seat routing
 ```
+(`src/exordium/exordium_buildmid.py`; `_write_mid` builds the `MidiFile` with `_build_mid`
+and saves it.) `routing` (`mix.duo_trades.SeatRouting`) carries the trade route and each
+line's notes' seats, read on the score's sounding events, so a humanised performance routes
+every note exactly as its score note; `None` routes nothing.
 `VoiceCurves` = per-voice `{dynamic: ControlCurve|None, vibrato: ControlCurve|None,
 articulation: dict[note_onset_tick, NoteArticulation]}` — one record per performed note
 (since 2026-09-29): `label`, `shaping` (the player's gate over its reference, exact to the tick)

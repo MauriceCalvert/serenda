@@ -1,7 +1,9 @@
+> Historical record (G3d input study): it reads the code as it stood on 2026-10-09, before the grips landed. Its code facts are that day's; the built design is `../design.md`. Since then: a grip tone is marked by `Note.grip` (src/common/domain_note.py), and `theory.voice_line._line_note` (formerly `_chord_head`) reads a grip group's unmarked member as the line; the harpsichord hand span is 12 (operator ruling 2026-10-09, data/instruments/harpsichord.yaml); the toccata's two-part struck support (its chord members in `planner/support_plan.py` / `realizer/realize_support.py`) was deleted on 2026-10-09; and the genre `scarlatti` was renamed `essercizio` on 2026-10-11 (data/genres/essercizio.yaml). Names and paths below are corrected where a reader would follow them; the analysis is left as written.
+
 ===== summary
 I read every module in the slice and changed nothing. The slice is safe for chords on one condition: the .note writer must put each chord tone on its own row, with the same track, offset and duration as its line note, and add no new column. Most consumers below are classified under that row encoding (R). Where it matters I also say what a new column (C) or an in-process-only Note.chord field (F) would do.
 
-1. **The engine already writes hand-chords this way.** The duetto's Device D (src/episode/pseudo_third.py) and the toccata's struck support (src/realizer/realize_support.py:93-97) both emit chord members as sibling Notes in one voice, with equal onset and duration. These reach the .note as extra rows on the same track. So most re-readers already see such rows today: the E011/Q1 diff tools, check_piece_cli, repetition_cli, anticopy, the gesture floor, boredom, Bob.
+1. **The engine already writes hand-chords this way.** The duetto's Device D (src/episode/pseudo_third.py) and the toccata's struck support (src/realizer/realize_support.py:93-97, deleted 2026-10-09) both emitted chord members as sibling Notes in one voice, with equal onset and duration. These reach the .note as extra rows on the same track. So most re-readers already see such rows today: the E011/Q1 diff tools, check_piece_cli, repetition_cli, anticopy, the gesture floor, boredom, Bob.
 
 2. **R keeps every other genre byte-identical.** An empty chord writes nothing, so other genres' .note files do not change. A universal column (C) would move every .note, failing q1_diff and publish_folder. It would crash the 7-field readers (section_join, note_movement, toccata_seq_study). It would also hide chord tones from probe_notes_moved, note_bar_diff and nvoice_note_delta, because DictReader drops a column it does not ask for.
 
@@ -22,11 +24,11 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
 
 (1) **Device D, the duetto's pseudo-third** (src/episode/pseudo_third.py; gated in src/episode/episode_pseudo_third.py on the actuator's max_simultaneous >= 2). It doubles the line a third or tenth above, as a separate Note with the SAME voice, onset and duration.
 
-(2) **The toccata's struck support** (src/planner/support_plan.py, src/realizer/realize_support.py:93-97). It plans bass+triad strikes up to the hand's max_simultaneous and emits every member as a sibling raw entry in the bass's voice. Each member gets its OWN degree from degree_in_key(pitch, local_key), which bears on spelling. The toccata's sectional_chordal and sectional_arioso ('entry struck in octaves') also write same-voice simultaneities.
+(2) **The toccata's struck support** (deleted 2026-10-09; src/planner/support_plan.py, src/realizer/realize_support.py:93-97). It plans bass+triad strikes up to the hand's max_simultaneous and emits every member as a sibling raw entry in the bass's voice. Each member gets its OWN degree from degree_in_key(pitch, local_key), which bears on spelling. The toccata's sectional_chordal and sectional_arioso ('entry struck in octaves') also write same-voice simultaneities.
 
 **How a hand-chord flows today:**
 - Note list: N sibling Notes, one per pitch.
-- Checker line reading: theory/voice_line.py `_chord_head` takes the LOWEST member as the line and asserts equal duration, or else D008. It is used by piece_checker_timeline._split_by_voice, artefact_detect, repetition, piece_checker_final and cadence finals.
+- Checker line reading: theory/voice_line.py `_chord_head` (now `_line_note`) takes the LOWEST member as the line and asserts equal duration, or else D008. It is used by piece_checker_timeline._split_by_voice, artefact_detect, repetition, piece_checker_final and cadence finals.
 - Checker part kinds: part_slices._top_line reads the TOP.
 - Engraving: output/chord_group.group_chords also takes the lowest as head, carrying the stem and beam. It asserts equal durations and no duplicate MIDI.
 - Humaniser: humanisation/chords.snap_chord_onsets re-unites the members' onsets.
@@ -64,7 +66,7 @@ Hands already sound chords in generated pieces, and the WALL is not on the gener
   "path": "tools/check_piece_cli.py",
   "symbol": "load_note_csv",
   "line": 33,
-  "role": "Re-reads a composed .note as one Note per row (degree=1, local_key=None) and runs check_piece over it; capriccio_fugue.py:123 runs it on joined toccata+fugue works.",
+  "role": "Re-reads a composed .note as one Note per row (degree=1, local_key=None) and runs check_piece over it; tools/capriccio_fugue.py:123 runs it on joined toccata+fugue works.",
   "classification": "must_change",
   "chord_impact": "R: every chord tone becomes a sibling Note in the hand's voice. check_piece reads the line through voice_lines (head = LOWEST member) and the part kinds through _top_line (TOP). For a RH dyad with the melody on top, the CLI checks the lower third as the line, while the compose's in-process gate (F) reads Note.pitch as the line, so the off-line and in-process verdicts diverge. C: DictReader drops the column, so the chord tones vanish from the check.",
   "proposed_handling": "Rebuild Note(chord=...) from each co-onset, equal-duration same-track group. Name the line note by the shared convention, or by a `<stem>.chords` sidecar written only for pieces with chords. Keep refusing unequal-duration groups (D008). Add an accept fixture and a must-reject fixture in tests/check_piece_cli_test.py."

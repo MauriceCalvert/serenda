@@ -12,7 +12,10 @@ the live ones. `music_math`, cited for L005 in the body, was never built: L005 n
 Supersedes: the note-making role of `figuration/rhythm_budget.py` + the emergent-contour
 figure families, and the `figure_isa` delegation seam, for genres routed through the
 device-schedule VM. Owner engine stays: `device_schedule` VM (planner), `cadence` engine,
-subject generator, `HarmonicGrid`, `spell_and_emit`, `find_pair_parallels`.
+subject generator, `HarmonicGrid`, `spell_and_emit`, `find_pair_parallels`. (Corrected 2026-12-07: the
+subject generator's cell draw, `generate_subject_cell`, was deleted 2026-08-19 with the kopfmotiv engine,
+`128812bf7`; the spun cell is drawn from the mined vocabulary by
+`composition_model.device_schedule_cells.draw_cell`, §7.5.)
 
 Design lineage: synthesis of three proposals. CORE = the pure-function-per-primitive engine
 (Angle B). Grafted on: carry-alongside recipe plumbing, per-field determinism salts, the
@@ -515,11 +518,11 @@ def assert_run_realizes(*, figure: str, bar_notes: list[RawNote], slot: Harmonic
 | Realizer produces / reads | Existing contract | Where (confirmed) |
 |---|---|---|
 | `RawNote = (onset, dur, natural_midi, degree)` | figuration-family pre-spelling tuple | `emission.emit.RawVoices` element (was `figuration._emit`) |
-| `RawVoices = dict[int, list[RawNote]]` -> `list[Note]` | `spell_and_emit(raw, harmonic_grid)` (spells both voices together; **no per-note bypass flag**) | `emission/emit.py:27` (was `figuration/_emit.py`) |
+| `RawVoices = dict[int, list[RawNote]]` -> `list[Note]` | `spell_and_emit(raw, harmonic_grid)` (spells both voices together; **no per-note bypass flag**) | `emission/emit.py:57` (was `figuration/_emit.py`) |
 | chord content per onset | `HarmonicSlot.chord_pcs / root_pc / raised_natural_pcs` | `common/domain_harmony.py` |
-| span placement / carrier part | `FigurationSpec.{start_bar,bars,from_key,lead_part,progression,pedal_degree,spun_cell}` (`lead_part`: the owner part, a part index; `lead_role` until the parts core's K3) | `common/domain_plan_figuration.py:13` (was `domain_plan.py:134`; still re-exported there) (read-only) |
+| span placement / carrier part | `FigurationSpec.{start_bar,bars,from_key,lead_part,progression,pedal_degree,spun_cell}` (`lead_part`: the owner part, a part index; `lead_role` until the parts core's K3) | `common/domain_plan_figuration.py:19` (was `domain_plan.py:134`; still re-exported there) (read-only) |
 | pitch | `Note(pitch, onset, duration, voice, degree)` frozen | emitted only by `spell_and_emit` |
-| parallel veto | `find_pair_parallels(a_notes, b_notes, va, vb)` | `checker/piece_checker_parallels.py:74` |
+| parallel veto | `find_pair_parallels(a_notes, b_notes, va, vb)` | `checker/piece_checker_parallels.py:94` |
 | ladder / register | `key_pos_midi`, `voice_base_pos`, `pedal_midi` | `register/skeleton.py` (was `figuration/_skeleton.py`) |
 | whole subject span | `render_spun_span(*, spec, scoring, harmonic_grid, label, tracer)` (since the parts core's M1 it EMITS the span's planned windows from the line plan's door and returns a **`SpunEmit`**: the spelled Notes and the plan's trace lines, `figure_memory.md` S6) | `realizer/spun_gesture.py` (was `figuration/figuration_spun_gesture.py`) |
 | subject cell | `GestureCell(intervals, durations)` frozen | `common/domain_subject.py:10` |
@@ -800,6 +803,9 @@ No hand-rolled parallel check anywhere.
 - **Subject:** `subject_generator.spun_cell.generate_subject_cell(brief, rng) -> GestureCell` runs
   in the **planner** (the MANDATORY route — never `choose_head`); the cell rides on
   `FigurationSpec.spun_cell`. `realize_subject` delegates the whole span to `render_spun_span` (§5.6).
+  *(Corrected 2026-12-07: `generate_subject_cell` was deleted 2026-08-19, `128812bf7`; the planner now
+  draws the cell from the mined vocabulary, `composition_model.device_schedule_cells.draw_cell`, seated by
+  `device_schedule_seat.seat_spun_cell`.)*
 - **Cadence:** `D.close` never reaches the realizer (`device_isa.realise_device` asserts against a
   `cadence` policy). The close is a `CadenceSpec` from `planner.cadence_planner.plan_cadences`,
   rendered by `cadence.cadence_render_pipeline.render_cadence(spec, metre, templates_path,
@@ -1068,7 +1074,8 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
   `toks[i]==toks[i+2]` (confirmed `osc_mask`). *Mitigation:* `broken_chord` lays **monotonic** runs
   with octave reset; arch is a phrase-level register envelope; `assert_run_realizes` enforces
   `osc_mask` all-False (§5.1). *Residual:* literal per-run arch is not reproduced — an honest
-  divergence, ear-judged (§2.3).
+  divergence, ear-judged (§2.3). *(Superseded 2026-08-19: the turn-skipping arch now reproduces the
+  arch within the bar, osc-clean -- §2.3, §5.1.)*
 - **P3 — `condition_currency` picks the wrong grain / crashes the sum assert.** *Mitigation:* one
   named single-site transform with **largest-remainder** renormalisation to exactly 100 (§6.4); ear-
   gated at the seed-1000 audition (E007); per-subdivision-cohort re-mine is the fallback (OQ-1).
@@ -1179,7 +1186,7 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 (corrected 2026-09-15: paths that moved or died in the VM migration are repointed in place; other line
 numbers are the design-session reads and may have drifted.)
 
-- `emission/emit.py:27` (was `figuration/_emit.py`) — `spell_and_emit(raw: RawVoices, harmonic_grid) -> list[Note]`;
+- `emission/emit.py:57` (was `figuration/_emit.py`) — `spell_and_emit(raw: RawVoices, harmonic_grid) -> list[Note]`;
   `RawVoices = dict[int, list[tuple[Fraction, Fraction, int, int]]]`; spells all voices together,
   **no per-note bypass flag** (unconditional `spell_lines`).
 - `analysis/device/figure_run.py:14-18` — `STEP_SEMITONES = PIECE_STEP_MAX_SEMITONES` (imported);
@@ -1194,7 +1201,7 @@ numbers are the design-session reads and may have drifted.)
   `(root[b]-root[b+1])%12 == 7` fifth; fixed `track1=bass/track0=soprano`; `F.scale` in the last bar;
   soprano-self-referential `R.metricConsonance`. (The three false-fails the fork fixes — §10.3.)
 - `common/constants.py:40` — `PIECE_STEP_MAX_SEMITONES` (the step constant reused by `figure_run`).
-- `common/domain_plan_figuration.py:14` (was `common/domain_plan.py:134`, which still re-exports it) —
+- `common/domain_plan_figuration.py:19` (was `common/domain_plan.py:134`, which still re-exports it) —
   `FigurationSpec` (frozen; read-only for the realizer).
 - `common/domain_subject.py:10` — `GestureCell(intervals, durations)` frozen;
   `len(durations)==len(intervals)+1`.
@@ -1216,4 +1223,4 @@ numbers are the design-session reads and may have drifted.)
   `spin_bar_figure` `:280` (un-snapped
   `_cell_positions`), the `RawNote` tuple.
 - `figure_recipes.yaml` (WTC-prelude workset) — the nine confirmed mined recipes quoted in §5.
-- `checker/piece_checker_parallels.py:74` — `find_pair_parallels(a_notes, b_notes, va=0, vb=1)`.
+- `checker/piece_checker_parallels.py:94` — `find_pair_parallels(a_notes, b_notes, va=0, vb=1)`.

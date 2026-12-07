@@ -494,7 +494,10 @@ accepted at Gate R1b.
   obbligato entry**): a register-coupled decision the RegisterScript is exactly the input
   for; hooks exist (`body_can_hold`, the OD-2 schedule binding; the `vertical_veto` wrapper had no
   production caller and was deleted at K1, `body_reach` absorbing the rest at K8);
-  simultaneous hand-span exists nowhere in the tree and must (§6.8(iv)).
+  simultaneous hand-span exists nowhere in the tree and must (§6.8(iv)). *[2026-12-07: built since --
+  a formation body's ruled `hand_span` (`keyboard_3`, `keyboard_4_hands`), read by
+  `playability/playability_hand_reach.py` (the weave's veto, the close's seat and the checker's
+  `hand_reach` warning, 2026-10-03).]*
 - **R4.3 — The presence/TACET scheduler**: the plan-side owner that writes TACET into the
   script. The DP never invents rests; `apply_breaths` only shaves catch-breaths; the
   script's `{voice: … | TACET}` keying is already designed for it (§4.3). An owner must be
@@ -505,11 +508,19 @@ accepted at Gate R1b.
   YAML is `voice_count: 2` with no surface block. Wiring it into one genre is the cheapest
   live end-to-end test of the N-voice outer ring (engrave, MIDI, mix, checker fan-out)
   before any solver work — and doubles as R1.6's probe.
+  *[Corrected 2026-12-07: the three- and four-part keyboard bindings are layouts of
+  `data/consorts/harpsichord.yaml` (`three_fixed`, `four_fixed`, `four_hands`, `four_duo`) since
+  2026-11-22; ensembles bind a formation (`data/formations/`) through a consort (`data/consorts/`).
+  Several shipped genres compose three or four parts (`sinfonia`, `trio`, `trio_sonata` 3; `fugue`,
+  `intrada`, `voluntary` 4; `invention`, `capriccio` and `chromatic_fantasia` declare
+  `voice_counts: [2, 3, 4]`). No genre file names `continuo_realize`.]*
 - **R4.5 — Cadence renderer to N voices**: replace `assert len(spec.octaves) == 2` and
   the named soprano/bass template with indexed voices; add 3-voice cadence templates (the
   middle fills the triad / carries the suspension). (#0151 repro 1; T2 of the old plan.
   Repro 4 no longer reproduces: `harpsichord3.yaml` ships and the `consort_loader`
-  validation is already N-general.)
+  validation is already N-general.) *[2026-12-07: that binding is now `harpsichord.yaml`'s
+  `three_fixed` layout; the two-line assert stands at `cadence/cadence_render_pipeline.py:69`, a
+  template being a two-line formula, `nvoice_parts.md` §7 branch 7.]*
 - **R4.6 — The engraving ceiling** (keyboard entry only): `staff_assign.py` is N-capable
   to **2 native voices per staff** (#0064's register-based grand staff); 3+ voices native
   to one staff throw, with the S12 rung-4 escalation named in the assert. Accept the

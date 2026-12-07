@@ -1,3 +1,15 @@
+> **Status (2026-12): historical record, written in early 2026.** The
+> musical techniques below are reference. Its statements about "your
+> system" describe the engine of that time and are no longer true: the
+> Viterbi solver it names was removed; suspensions are live (the episode
+> solver's suspension license, `suspension_reward` in
+> `data/episode/solver_config.yaml`, the `spun_suspension` figure family
+> and the cadence suspension tells); the parallel-sixth episode texture is
+> live as the `spun_parallel` family; and the engine writes non-imitative
+> textures (dances, solo lines, sectional and ground forms). The
+> composer's guide (`composition_guide.html`, sections 12, 17 and 18)
+> describes what the engine does now.
+
 Three families, roughly in order of impact on what you're hearing now.
 
 ---

@@ -3,7 +3,12 @@
 **Responsibility:** Plan the entry sequence — bars, voice assignments,
 treatments, register targets, explicit octaves.
 
-**File:** `src/planner/entry_planner.py`
+**Files:** `src/planner/entry_planner.py` (the facade that re-exports the public names) and its
+family `entry_planner_{answer,build,crossing,lines,mirror,octaves,registers,seam,sequence,spans,treatment,veto}.py`:
+`plan_entries` is in `entry_planner_sequence.py`, `treatment_for` in `entry_planner_treatment.py`,
+`assign_octaves` and `register_fits` in `entry_planner_octaves.py`, `fit_register` and the S10/S11
+checks in `entry_planner_registers.py`, the span builders and `development_leads` in
+`entry_planner_spans.py`.
 
 As-built deltas from the original draft (code wins):
 - **Realisation-aware treatment gate (v1.1 item 2, #0009):**
@@ -127,11 +132,9 @@ Same `delay` assignment rule as development.
 Development lead voice: `LeadSchedule.lead_for(dev_index)`, except a far-point pile cell that opens a
 LATER wave (a `pile` cause not abutting the entry before it) -- it takes the next voice the schedule names
 that differs, so the second wave does not restate the first's cell (operator ruling 2026-10-02, duetto
-D/37 bar 22 = bar 18; `entry_planner_spans._development_lead`).
-Peroration lead voice: the alternation continues from development.
-Treat the peroration entry as index `len(development_entries)` in the
-combined development+peroration sequence: even index -> voice 0;
-odd index -> voice 1.
+D/37 bar 22 = bar 18; `entry_planner_spans.development_leads`).
+Peroration lead voice: the schedule continues from development, `LeadSchedule.lead_for(dev_index)`,
+the peroration taking the index after the last development entry.
 
 **entry_bars:** For every EntrySpec constructed, set
 `entry_bars = ceil(sum(pair.subject_durations) / pair.bar_length)`.
@@ -173,30 +176,37 @@ on `EntrySpec.register`.
   The renderer's `apply_treatment` for inversion reads these stored octaves
   directly; it does not recompute them.
 
+**Scope of S10 and S11 (`entry_planner_registers._registers_for_entry`):** both checks apply to
+each pair of voices adjacent top to bottom in the formation's vertical order
+(`common.imitative_parts.vertical_order`: part order under `Formation.partner_side`'s interim;
+nvoice_parts.md S10.6 item 121) whose two parts share ONE body
+(`formation.pair_class(a, b) == PAIR_SHARED`) and are not both home-seated (`PartSpec.apex_above`
+declared on both). A pair on two bodies, or of two home-seated parts, is the homes' to place
+(T1, `weave_place.home_seat`), so no order or proximity is planned for it here.
+
 **Register separation check (S10):** After deriving registers for all
-active voices in this entry, assert that for every pair of voices
-(voice i, voice j) adjacent top to bottom in the formation's vertical order
-(`common.imitative_parts.vertical_order`: part order under `Formation.partner_side`'s
-interim, across bodies as within one; nvoice_parts.md S10.6 item 121), voice i above,
+active voices in this entry, assert that for every such pair of voices
+(voice i, voice j), voice i above,
 the minimum MIDI pitch of voice i's
 register exceeds the minimum MIDI pitch of voice j's register by at
 least 3 semitones. If not, raise `ValueError` naming the two voices
 and their computed register bounds. Adjacent parts on one body whose targets overlap are seated jointly within their existing planning bands. The planner preserves each target's width and minimises squared distance from the arc targets. The separation check then verifies the resulting bounds.
 
-Then call `register_fits`. If `register_fits` returns False, attempt the
-following adjustments in order before raising:
-1. Try the other orientation (CS above subject instead of subject above CS).
-2. Widen the register by ± 3 semitones (keeping within instrument sounding range).
-3. Try the adjacent octave (shift the register centre up or down one octave).
+Each voice's line is then fitted by `fit_register(degrees, key, register, instrument_range,
+voice, bar)`, which returns the register unchanged when `register_fits` holds, and otherwise
+tries in order:
+1. Symmetric widening by 3, 6, 9, ... semitones, clamped to the instrument's range.
+2. An octave shift up, then down (kept only when at least `MIN_REGISTER_WIDTH`, 7, wide).
+3. The instrument's full range.
 
-If all three adjustments fail, raise `ValueError` naming the voice,
+If all three fail, raise `ValueError` naming the voice,
 the key, and the bar. This raise indicates an inconsistent plan — a
 subject that genuinely cannot be placed in any octave that fits the
 instrument and the arc register target. It is not a routine musical
 situation.
 
 **Register proximity check (S11):** After S10 passes, assert that for
-every pair of active voices (higher voice i, lower voice j), the gap
+every pair in S10's scope (higher voice i, lower voice j), the gap
 between the floor of the higher register and the ceiling of the lower
 register does not exceed 16 semitones:
 `register[i][0] - register[j][1] <= 16`.
@@ -251,15 +261,13 @@ episode not yet planned, is OPEN and no fault of the seat: the episode settles i
 seeds the anchor grid with that offset alone -- the sweep certified this combination, and a
 cleaner-sounding neighbour would be a different one.
 
-### `register_fits(pair: SubjectPair, spec: EntrySpec, scoring: Scoring) -> bool`
+### `register_fits(degrees: list[int], key: str, register: tuple[int, int]) -> bool`
 
-Returns True if there exists at least one octave transposition of the
-subject degrees and one of the CS degrees such that every note of each
-voice lies within:
-- `spec.register[voice]`, and
-- the sounding range of the assigned instrument.
-
-Checks both orientations (subject above CS and CS above subject).
+Returns True if `assign_octaves(degrees, key, register)` keeps every note of the one line inside
+`register`. It returns False at once for an empty or inverted register (`lo >= hi`) and when no
+octave places the first degree inside it. It judges one line at a time; the instrument's range
+reaches it through the register `fit_register` passes. Its callers are `fit_register`,
+`cadence_planner_octaves` and `register_final_clearance`.
 
 ### `assign_octaves(degrees, key, register, first_target=None, last_target=None) -> list[int]`
 
@@ -294,13 +302,6 @@ Algorithm:
 This is L025-compliant: every MIDI pitch is computed from an explicit
 (degree, octave) pair, not from proximity or bounds inference.
 
-### `octave_placement(degrees: list[int], key: str, register: tuple[int, int]) -> int`
-
-Returns the MIDI pitch of the first note. Delegates to `assign_octaves`:
-`return degree_and_octave_to_midi(degrees[0], assign_octaves(degrees, key, register)[0], key, (parse_key(key)[1] == "minor"))`.
-Raises `ValueError` if no octave keeps the first note within `register`.
-Retained for `register_fits` compatibility.
-
 ---
 
 ## Design Decisions
@@ -323,18 +324,10 @@ regression, before that ceiling was excised). This
 covers the ENTRY register only; the episode voice-exchange smear is a separate subsystem
 (workflow/findings/0169).
 
-**Peroration stretto is unreachable for the standard 22-bar invention.**
-The peroration tension is approximately 0.3, below the 0.6 stretto
-threshold. The row is intentionally retained — it is reachable for
-longer genres (fugue: 48 bars) where the final descent is a smaller
-fraction of the whole. For invention it silently produces "statement",
-which is correct: a plain final entry is the canonical invention
-peroration. No change required.
-
-**Inversion in development (tension 0.5–0.7) is a deliberate heuristic.**
-Inversion at this tension level produces a more relaxed character than
-the subject, which fits a mid-development passage. This is a musical
-judgement, not a derivation from rules. It is the intended behaviour.
+**Tension-band decisions (historical).** Two decisions recorded here belonged to the retired
+tension-band table: a peroration stretto gated by a 0.6 tension threshold, and inversion assigned
+to development entries at tension 0.5-0.7. Both went with the table (fingerprints W2); the device
+an entry enters under is now its station's, from the exhibition ledger (`treatment_for`, above).
 
 ---
 
@@ -344,14 +337,15 @@ The real `check_*` names, and what each holds the module to.
 
 | test | holds |
 |---|---|
-| `formal_planner_test::check_treatment_table` | the station table above, including that a placed combination is not placed twice |
-| `formal_planner_test::check_the_peroration_refuses_a_structural_arrival` | the peroration's assertion (no branch) |
-| `formal_planner_test::check_peroration_reserves_a_pre_cadential_bar` | #0035: the recap slot is free and the peroration never lands flush |
-| `formal_planner_test::check_a_blocked_recap_refuses_rather_than_sliding` | MUST REJECT: the retired one-bar-prep fallback |
+| `entry_treatment_test::check_treatment_table` | the station table above, including that a placed combination is not placed twice |
+| `entry_treatment_test::check_the_peroration_refuses_a_structural_arrival` | the peroration's assertion (no branch) |
+| `entry_treatment_test::check_peroration_reserves_a_pre_cadential_bar` | #0035: the recap slot is free and the peroration never lands flush |
+| `entry_treatment_test::check_a_blocked_recap_refuses_rather_than_sliding` | MUST REJECT: the retired one-bar-prep fallback |
 | `formal_planner_test::check_plan_*` | coverage, octaves, the appended final, the tonal answer's windows |
 | `stretto_delay_test::check_pile_entry_exhibits_the_next_mirror_stretto` | the pile takes the ledger's combinations in build order |
 | `stretto_delay_test::check_arrival_entry_never_takes_a_stretto` | the structural-arrival refusal |
-| `stretto_delay_test::check_peroration_takes_the_best_self_offset` | the reservation of the best offset |
+| `stretto_delay_test::check_peroration_takes_the_best_on_beat_self_offset` | the reservation of the best offset whose overhang lands on a beat |
+| `development_lead_test` | the pile's later wave opens on another voice than the wave before (`development_leads`) |
 | `exhibition_ledger_test` | build order, stations, and eight must-rejects |
 | `plan_invariants_exhibition_test` | each combination once, all placed, each on its station |
 | `plan_invariants_development_test` | every entry caused, every arrival stated, every arrival preceded by a joint |

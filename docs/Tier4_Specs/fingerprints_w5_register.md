@@ -76,8 +76,10 @@ S1.0 (the seats in `spun_*` and `register/skeleton` are that campaign's) and for
   transpose (D008, #0481's own sketch).
 - The `_search_anchor_grid` render-ahead search (on the register design's §5 deletion table: the
   repair moratorium, §9.1 rule 5, forbids patching it; its deletion trails the S4 ear by one stage).
-- The sinfonia: the frame family is 2-voice (`register_frame_draw._VOICES`), the DP asserts on the
-  trio's compasses (`sinfonia.yaml` records it); the design's §6.8 N-voice extension is its own work.
+- The sinfonia: the frame family was 2-voice at the time (2026-09, `register_frame_draw._VOICES`), the
+  DP asserted on the trio's compasses (`sinfonia.yaml` records it); the design's §6.8 N-voice
+  extension is its own work. [Since then `register_frame_draw` draws the frame by PART over the
+  formation (nvoice_parts.md S3.1), and `_VOICES` is gone.]
 - #0407 / #0417 (the close's approach and grounding): their own findings; the "body's last bass
   register" input they share is noted, not built.
 
@@ -153,14 +155,16 @@ stop and is written into #0466 before anything is changed.
 `_build_rep_slice` takes the octave `_pl_range_and_octave` chooses, and the store, the pedal-crossing
 test and the rep boundary read the same two octaves. `opening_for`, `opening_octave_swapped`,
 `render_repetition_octaves.py` and the swapped-map invariant were not built. The certified carriers
-still seat from `spec.opening_octave` (`render_certified_exchange.py:221-222`,
-`render_certified_arpeggio.py:209`) — open #0414's "term 1".]
+still seat from `spec.opening_octave` (`render_certified_exchange._certified_exchange_output`'s
+`lead_oct`/`foll_oct`, and `render_certified_arpeggio`'s leader octave) — open #0414's "term 1".
+Since then the discarding wrapper `_compute_pl_range` has been removed: every caller takes
+`_pl_range_and_octave` (`render_grids_register.py`) and anchors on the octave it returns.]
 
-**Root.** `EpisodeSpec.opening_octave: dict[int, int]` is per VOICE, computed by
+**Root (as of 2026-09).** `EpisodeSpec.opening_octave: dict[int, int]` is per VOICE, computed by
 `_compute_octaves` for the skeleton's upper line in the lead voice and lower line in the follower.
 When the rep frame swaps roles (`r >= exchange_at`, or the prep rep's pedal swap), each voice keeps
 its octave while carrying the OTHER line; `_pl_range_and_octave` re-anchors and `_compute_pl_range`
-discards the re-anchor; the certified carriers seat at the same field.
+discarded the re-anchor; the certified carriers seat at the same field.
 
 **Change (plan-side, D010 — the seat is decided once, in the planner).**
 - `EpisodeSpec` gains `opening_octave_swapped: dict[int, int] = field(default_factory=dict)`
@@ -274,9 +278,11 @@ drives walk-voice seam typing only, plus the non-register value `_search_anchor_
 figure's entry placement is VOIDED from S4 — it stays trajectory-owned"); the render-ahead loop is
 retired for its register half only, one stage later. Each stage re-approved individually (§9.1 rule
 1), each with its expected-fault table row in `data/register/expected_faults.yaml` and its operator
-evening. The duetto joins once ruling 2 gives it a slice. The DP's entry spans then carry BOTH voices (today
-`build_dp_spans` gives an entry only its lead voice) and material-aware reach (today
-`_DEFAULT_REACH = (2, 2)` and `root_degree = 1` — the Tier-4 §4.4 claim is not built); both are
+evening. The duetto joins once ruling 2 gives it a slice. The DP's entry spans then carry BOTH voices (as of
+2026-09, `build_dp_spans` gave an entry only its lead voice) and material-aware reach (as of 2026-09,
+`_DEFAULT_REACH = (2, 2)` and `root_degree = 1` — the Tier-4 §4.4 claim was not built; #0515 has
+since replaced `_DEFAULT_REACH` for episodes by the band width `episode_band_seats` carries,
+`register_script_costs.episode_span`); both are
 S3/S4's, named here so they are not rediscovered.
 
 ---

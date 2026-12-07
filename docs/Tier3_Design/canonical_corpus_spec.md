@@ -434,6 +434,13 @@ two grounds on which POP §5/§6 keep `gate_constant` out of the ranking.
 
 ## 8. The loader
 
+> **Note (2026-12-07):** the loader and phase table below describe the pre-ENT build. Phases 0,
+> 1 and 2 are now one per-file pass (ENT E17): `load_pass.py` loops `file_plan.py` (pure) and
+> `file_writer.py` (imperative), parsing through the `midi_load/` package and segmenting in
+> `segment_plan.py`; selection writes `tMovement.preferred` / `preference_reason`. The driver is
+> `tools/corpus/canonical_build.py`, run by `tools\corpus\build_canonical.cmd`. Current truth:
+> `canonical_entity_model.md` §3 and `src/corpus/tools/canonical/_readme.md`.
+
 `src/corpus/tools/canonical/midi_load.py`. Pure import: it writes GIVEN columns and junk
 marks, and nothing else. It performs no inference, applies no default, and repairs nothing.
 
@@ -1071,6 +1078,12 @@ instead of silently misjoining ids that overlap the old range.
 
 ## 13. Migration and compatibility
 
+> **Note (2026-12-07):** this section records the July 2026 migration. The `vMovement` column
+> list below predates ENT; the live view (no tick window, no tempo, with the authority
+> columns) is defined in `src/corpus/tools/canonical/canonical_views.py`. The provenance gate
+> lives in `src/analysis/io/corpus_provenance.py` (formerly `provenance.py`) beside
+> `membership.py`.
+
 - **`vMovement` covers header and membership reads only — it cannot cover the harness's
   note reads.** Headers go through the literal name `vPiece` (`worksets.py`,
   `device_bars.py`), but every note read bypasses views entirely: `tNote JOIN tTrack ON
@@ -1106,7 +1119,8 @@ instead of silently misjoining ids that overlap the old range.
   shared ids, 877 identical `sourceFile`) does **not** carry over, so the gate had to be
   re-founded before any repoint.
 
-  **Built 2026-07-30** — `analysis/io/provenance.py` + `analysis/io/membership.py`. The
+  **Built 2026-07-30** — `analysis/io/provenance.py` (now `corpus_provenance.py`) +
+  `analysis/io/membership.py`. The
   gate now checks **identity first, membership second**, because the second is meaningless
   without the first: a stale id is *present* in the new corpus, merely pointing at a
   different movement, so membership alone cannot see the fault. A corpus stamps itself as
@@ -1178,7 +1192,8 @@ instead of silently misjoining ids that overlap the old range.
 - **Movement boundaries have no authority** for the works that need splitting (§9). The
   population design must infer them from filenames and MIDI markers, which is exactly why
   `boundary_authority` and `boundary_confidence` are NOT NULL — without them the first run
-  launders guesses as facts.
+  launders guesses as facts. *(Under ENT the witness is `tMovement.ordinal_authority`, NOT
+  NULL, with `single` naming the one authority that attests nothing.)*
 
 ---
 

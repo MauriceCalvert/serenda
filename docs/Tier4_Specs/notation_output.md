@@ -13,19 +13,20 @@ ONLY -- no writer -- per its Resolution).
 **One input, one path.** The notation subsystem consumes exactly ONE input:
 `common.domain.Note` objects (each carrying `degree`) plus the
 `FormalPlan.harmonic_grid` and the `ResolvedBrief`, exactly as the main
-`compose()` pipeline and the existing `figuration` composition_model
-(`src/composition_model/figuration.py`, which already emits real `Note`s
-through the harmonic grid and reaches the `.note` writer normally) produce
-them. There is NO second input path and NO PlanStep/PeriodEvent adapter (see
-section 2.4).
+`compose()` pipeline produces them for every composition model (the
+`device_schedule` model, for instance, emits real `Note`s through the
+harmonic grid and reaches the `.note` writer like every other). Every genre
+arrives by this one path; a PlanStep/PeriodEvent adapter has no place in it
+(see section 2.4).
 
 **Blocked-by / build order:** the letter-spelling engine first (rung 0), then
 the resolver, then the MusicXML backend (interchange floor), then the LilyPond
 backend (the finish). See section 12.
 
 **Scope (packages):** `output/score_source` (new), `output/staff_layout`
-(new), `output/spelling` (new, letter layer over the existing
-`theory.grid_harmony.spell_line`), `output/musicxml_writer` (new file, moved
+(new), `output/spelling` (new, letter layer over the pitches the
+`theory.grid_harmony.spell_line` raise engine already decided at emission),
+`output/musicxml_writer` (new file, moved
 from the old top-level path -- section 13), `output/lilypond_writer` (new).
 
 ---
@@ -48,8 +49,9 @@ priority order:**
    -- applied-dominant leading tones sharp-side, raised degrees ascending /
    lowered descending, melodic-minor 6/7 raised only ascending, double
    accidentals where function demands them, deliberate cross-relations
-   preserved, courtesy accidentals present where a player could stumble and
-   absent otherwise. A modulating prelude dies here first. Section 4.
+   preserved, and an accidental printed exactly where the pitch requires one
+   (L027: no courtesy accidentals, section 4.3). A modulating prelude dies here
+   first. Section 4.
 2. **Beat-semantic beaming.** 4/4 continuous sixteenths beam in HALF-BAR
    groups (break only at the mid-bar), with the secondary sixteenth-beam
    subdivided at each beat while the primary eighth-beam runs unbroken; never
@@ -78,7 +80,7 @@ operator judges by ear and does not read notation.
 composed score (Note objects + FormalPlan.harmonic_grid + ResolvedBrief)
    |
    v
-score_source.build_score_source(...)      # unit conversion + spelling + rests
+score_source.build_score_source(...)      # unit validation + spelling + rests
    |   -> tuple[NotatedNote, ...] + ScoreHeader
    v
 staff_layout.resolve_layout(notes, header, config)   # pure, deterministic (A005/A008)
@@ -99,16 +101,19 @@ Everything in this spec lives in the imperative shell at the realisation edge.
 The functional core is `spelling`, `rhythm_split`, `resolve_layout` and its
 passes (pure, no IO, no RNG -- A005/A008); the two writers are the IO adapters.
 
-**Import direction (A009).** The output package MUST NOT import the planner or
-the composition core. It reads only the frozen `NotatedNote`/`ScoreHeader`
-records handed to it, PLUS three read-only theory helpers it is permitted to
-import DOWN the tree (theory is below output): `theory.grid_harmony.slot_at`,
-`theory.grid_harmony.spell_line`, `theory.harmony.degrees_to_midi_with_octave`.
-It MUST NOT import anything under the generation packages (`src/device_schedule/`,
-`src/realizer/`, `src/grammar/` — sideways/up, an A009 violation) nor anything under
-`src/planner/` or `src/composition_model/`. `build_score_source` receives
-already-frozen `Note` objects + grid; it does not reach into the generators
-that produced them.
+**Import direction (A009).** The output package imports only DOWN the tree
+and from read-only edge packages: `common.*` (domain records, constants),
+`theory.*` (read-only helpers such as `theory.grid_harmony.slot_at` /
+`natural_scale_pcs`, `theory.metre`, `theory.tempo_notation`,
+`theory.voice_line`, `theory.leading_tone`), and the analysis and demo
+consumers it serialises -- `annotation.*` (the analysis overlay),
+`scorer.evaluation_scorer` (the `PieceScores` the annotation reads) and
+`midi.*` (the subject-demo timeline). The generation packages
+(`src/planner/`, `src/composition_model/`, `src/device_schedule/`,
+`src/realizer/`) sit sideways/up and stay outside its imports: an import of
+any of them is an A009 violation. `build_score_source` receives
+already-frozen `Note` objects + grid and reads them as given, never reaching
+into the generators that produced them.
 
 Generators construct correct output; the writers emit it as-is and NEVER
 adjust, transpose, re-spell, re-quantise, or patch the sounding surface (D008;
@@ -123,47 +128,44 @@ New modules, each one cohesive job:
 
 | Module | Responsibility |
 |---|---|
-| `src/output/score_source.py` | `NotatedNote`, `ScoreHeader`, `build_score_source`: unit conversion (2.5) + call spelling + gap-fill rests + tie-split. |
-| `src/output/spelling.py` | `spell_notated`: letter layer over `theory.grid_harmony.spell_line` -> `(letter, alter, octave)` (section 4). |
+| `src/output/score_source.py` | `build_score_source`: unit validation (2.5) + call spelling + gap-fill rests + tie-split (`NotatedNote`, `ScoreHeader`, `KeyRegion` live in `score_types.py`). |
+| `src/output/spelling.py` | `spell_voice` (a voice's LINE) and `spell_member` (a chord member): the letter layer over the already-raised pitch -> `(letter, alter, octave)` (section 4). |
+| `src/output/score_spelling.py` | `spell_part`: one part spelled as its line (`spell_voice`) plus its chord members (`spell_member`). |
 | `src/output/rhythm_split.py` | notated-duration -> tied `(type, dots)` symbols, beat-revealing splits (shared, section 7). |
 | `src/output/rest_fill.py` | shared gap-fill: uncovered spans per bar/voice -> rest `NotatedNote`s (section 2.6, 3.9). |
 | `src/output/staff_layout.py` | `LayoutTag`, `LayoutConfig`, `resolve_layout` -> `ResolvedLayout` (tags + homes): the shared resolver orchestrator (a fold). |
 | `src/output/staff_assign.py` | A1 staff/hysteresis/min-dwell pass (pure). |
 | `src/output/staff_home_planned.py` | A1's planned HOME staves for a texture preset (S3.3 step 1; prelude_voices.md §4.10). |
 | `src/output/stem_assign.py` | A2 stem pass (pure). |
-| `src/output/beam_assign.py` | A3 half-bar beaming + secondary-beam subdivision + beamlet pass (pure). See M008 note below. |
+| `src/output/beam_assign.py` | `assign_beams`: A3 per-level beam roles, secondary-beam subdivision and beamlet hooks (pure). See M008 note below. |
+| `src/output/beam_units.py` | `build_groups`: metre beam-unit tables and the ONE beam-group construction authority (A2 and A3 both read it, section 14). |
 | `src/output/cross_staff.py` | A4 cross-staff flagging (pure). |
-| `src/output/accidental_state.py` | A5 accidental state machine (pure). See M008 note below. |
+| `src/output/accidental_state.py` | `assign_accidentals`: A5 accidental state machine (pure). See M008 note below. |
+| `src/output/courtesy.py` | `assign_courtesy`: A5's four cautionary triggers (section 4.3). |
 | `src/output/chord_group.py` | same-(onset,voice) grouping into chords (section 3.10). |
 | `src/output/layout_check.py` | `check_layout`: the falsifiable REJECT validator. |
 | `src/output/musicxml_writer.py` | MusicXML 4.0 backend. |
 | `src/output/lilypond_writer.py` | LilyPond backend. |
 
-**M008 feasibility (D014 flag where at risk).** Two passes plausibly exceed
-the 30-SLOC/function or 80-SLOC/module cap and are pre-decomposed:
+**M008 feasibility (as shipped).** Two passes exceed one 30-SLOC function
+and are decomposed across modules:
 
-- `accidental_state.py` (A5) carries: barline seeding from key regions,
-  per-`(letter,octave)`-per-voice state, natural cancellation, double
-  accidentals, four courtesy triggers, cross-relation exemption. This does NOT
-  fit one 30-SLOC function. Decompose into: `seed_measure_state` (from
-  `key_regions`), `glyph_for_note` (the print/suppress decision for one note),
-  `courtesy_for_note` (the four triggers), `A5_run` (the fold). If, after
-  decomposition, the MODULE still exceeds 80 SLOC, split the courtesy logic
-  into `courtesy.py`. This is flagged under D014: the decomposition is the
-  committed plan; the escalation is "split courtesy.py" and it is exercised if
-  the size test fails.
-- `beam_assign.py` (A3) carries: beat-cell partition, half-bar primary
-  grouping, per-beat secondary-beam subdivision, beamlet hook direction,
-  syncopation flag. Decompose into: `beat_cells` (metre -> cell boundaries),
-  `primary_groups` (half-bar/beat-unit maximal runs), `secondary_breaks`
-  (per-beat sixteenth-beam breaks within a primary run), `beamlets` (hook
-  direction), `A3_run` (the fold). Same D014 escalation: split `beamlets.py`
-  if the module fails the size test.
+- A5 carries barline seeding from key regions, per-`(letter,octave)`-per-voice
+  state, natural cancellation, double accidentals, four courtesy triggers and
+  the cross-relation exemption. It ships as `accidental_state.assign_accidentals`
+  (the glyph state machine) plus the pre-planned courtesy split:
+  `courtesy.assign_courtesy` with its helpers `courtesy_bar` (one bar's
+  trigger hits) and `courtesy_index` (bar index, key-region starts).
+- A3 carries the beat-cell partition, half-bar primary grouping, per-beat
+  secondary-beam subdivision, beamlet hook direction and the syncopation
+  flag. It ships as `beam_units.build_groups` (metre tables and group
+  construction, also read by A2) plus `beam_assign.assign_beams` (per-level
+  roles, the beat breaks and the beamlet hooks, `_hook`); the hooks stay in
+  `beam_assign.py`, so no separate `beamlets.py` was split out.
 
 The passes are separate modules precisely to hold the cap while keeping each
-pass pure and independently testable. Any pass that still overruns after the
-decompositions above is a D014 event with the escalation named here, NOT a
-silent M008 breach.
+pass pure and independently testable. A pass that overruns is a D014 event
+with a named split, never a silent M008 breach.
 
 ### 2.4 One input path -- no adapter, no prelude bypass
 
@@ -183,20 +185,9 @@ tower package, and the prelude composes on `device_schedule` + the VM. It arrive
 like every other genre, so the notation subsystem builds NO prelude-specific source path and never had
 to grow an adapter around `PlanStep`/`PeriodEvent`. (Had that scaffold survived, an adapter would have
 cemented deletable code and reached `output/` -> a generator package, an A009 import-direction
-violation — which is why none was built.)
-
-**Interim shim (explicitly interim, one paragraph -- NOT the architecture).**
-If, before Step-5 wiring exists, a prelude must be engraved from the interim
-`PeriodEvent`/`PlanStep` scaffold, a throwaway converter is written OUTSIDE
-`output/` (in the fortspinnung subtree, which may import both its own types and
-`theory`), producing frozen `Note`s + a `HarmonicGrid` for `build_score_source`
-to consume unchanged. That converter derives per-event `(degree, local_key,
-function)` by re-keying: the `_BEND` step is degree 5-with-seventh of the NEXT
-`PlanStep.key_pc` (`plan.py`), so its chromatic tone is spelled against the
-target key, not the previous one; every other step is diatonic in its own
-`(key_pc, mode)`. This shim exists only until Step-5 retires the scaffold; it
-never enters `output/`, is never tested as a permanent contract, and the
-resolver/backends never know it existed.
+violation — which is why none was built.) The interim shim the draft allowed
+for that scaffold (a throwaway `PlanStep` -> `Note` converter in the
+fortspinnung subtree) retired with it.
 
 ### 2.5 Units -- validation, not conversion (amended at build, 2026-07-03)
 
@@ -211,8 +202,9 @@ the first real piece). The `domain.py` comment is corrected in the same
 commit as this amendment.
 
 `build_score_source` therefore VALIDATES instead of converting: every onset
-and duration must be a whole multiple of the 1/`SLOTS_PER_WHOLE_NOTE`
-composition grid (`theory.sg_constants`), positive, and inside the piece
+and duration must be a whole multiple of the engraving grid `SCORE_GRID`
+(1/64 of a whole note, `common/constants_notation.py`, fine enough for
+written-out ornaments), the duration positive, and the note inside the piece
 span (R016). Membership of `VALID_DURATIONS` alone is NOT the invariant --
 the composed universe legitimately includes the cadential broadenings
 (`CADENCE_BROADENING_DURATIONS`, hoisted to `common/constants.py` so the
@@ -369,21 +361,21 @@ class BeamLevel:
 
 @dataclass(frozen=True)
 class LayoutConfig:
-    policy:        str    # "grand_staff" | "one_per_voice" (resolved by section 3.2, from scoring)
-    split_point:   int    # register divide MIDI; default MIDDLE_C (60), new constant, common/constants.py
+    policy:        str    # "grand_staff" | "one_per_voice" | "single_staff" (section 3.2)
+    split_point:   int    # register divide MIDI; default MIDDLE_C (60), common/constants_notation.py
     hysteresis:    int    # semitones of dead-band around split_point (section 3.3)
     min_dwell:     Fraction  # minimum sustained excursion (whole-notes) to commit a clef/staff migration
     ledger_limit:  int    # ledger-line count that forces a clef/cross-staff migration (section 3.7, 10.1)
-    courtesy_on:   bool   # emit cautionary accidentals across barlines / voices
+    courtesy_on:   bool   # cautionary accidentals; default False, never on in production (L027, section 4.3)
     slope_quantum: Fraction  # beam-slope quantisation unit in staff-spaces (section 3.6)
 ```
 
-**`MIDDLE_C` is a NEW constant.** It does NOT exist in `common/constants.py`
-today. Add `MIDDLE_C: int = 60` to `common/constants.py`
-(L002; shared across output modules).
+**`MIDDLE_C`** is `MIDDLE_C: int = 60` in `common/constants_notation.py`,
+re-exported by `common/constants.py` (L002; shared across output modules).
 
 `split_point`, `hysteresis`, `min_dwell`, `ledger_limit`, `slope_quantum` are
-named constants in `common/constants.py`; the eye-sized ones
+named constants in `common/constants_notation.py` (re-exported by
+`common/constants.py`); the eye-sized ones
 (`hysteresis`/`min_dwell`/`ledger_limit`/`slope_quantum`) are calibrated
 against rendered output (section 12 deferral), NOT derivable a priori.
 
@@ -411,6 +403,19 @@ private to the passes -- never surface to the writers.
   scoring's `Instrument` since K1); `BodySpec.staves` stays UNREAD (nvoice_parts.md
   S10.6 item 90: reading it would move obbligato_1's and CS flute_harpsichord's
   engraving).
+- **A solo melodic instrument** (the genre YAML sets `engrave_solo: true`,
+  carried as `ResolvedBrief.engrave_solo`; today `violin_prelude`,
+  `cello_prelude`, `chaconne`) => `single_staff`, whatever the instrument set:
+  `output.engrave.laid_score` overrides the scoring-derived policy with
+  `LayoutConfig(policy="single_staff")`. Every voice shares ONE unbraced staff
+  (`staff_clef.solo_assignment`: voice v takes engraving number v+1, one clef
+  read off the part's median register -- treble above the split, bass below --
+  and no clef change inside the part). A2 forces a stem only where two voices
+  SOUND in the same staff-bar cell (`staff_layout.sounding_shared_cells`);
+  everywhere else the stem is `"none"` so the engine auto-stems one melodic
+  line, and a voice tacet across a whole cell has its filler rests hidden
+  (`staff_layout.hidden_rest_indices`). Notation only: the stream and the audio
+  are the same as for any other policy.
 
 The orchestrator is a strict one-direction fold (no back-patching, D008):
 `chord_group` (A0) -> `staff_assign` (A1) -> `stem_assign` (A2) ->
@@ -481,7 +486,8 @@ oppose their stems and the MusicXML `<voice>`/`<backup>` arithmetic (section
 `clef_here` is set on the FIRST note of a committed migration and on the first
 note back, naming the destination clef (section 10.1). In `one_per_voice`
 policy A1 is trivial: every note `staff_index = 1`, `voice_number = voice + 1`,
-no migration.
+no migration. `single_staff` is the same assignment on one shared staff, with
+the one clef marked on the first sounding note (section 3.2).
 
 ### 3.4 A2 -- stem direction (physical-position, not voice identity; D011)
 
@@ -523,7 +529,9 @@ texture collapses (a named REJECT fixture, section 11).
 
 ### 3.6 A3 -- half-bar beaming, secondary-beam subdivision, beamlets (beat-semantic, A003)
 
-Beam-unit table is DATA keyed by metre (A003), in `constants.py`. The PRIMARY
+Beam-unit table is DATA keyed by metre (A003), in `output/beam_units.py`
+(`_PRIMARY_STARTS`, `_SECONDARY_STEP`; the table below shows the principal
+metres, and the module also carries 3/8, 9/8, 12/16, 3/2 and 6/4). The PRIMARY
 group (eighth-beam) spans the beam unit; within it the SECONDARY (sixteenth)
 beam is broken at each BEAT to reveal it:
 
@@ -616,16 +624,16 @@ both fixing draft bugs:
 
 - **Per-octave (fixes the missing-octave bug).** An accidental binds the
   specific line/space -- letter AND octave. A same-letter note a different
-  octave in the same bar is NOT auto-covered (and gets a courtesy, section
-  4.3). Keying on `letter` alone mis-handles the octave case.
+  octave in the same bar is NOT auto-covered: it prints its own required glyph
+  (a courtesy there is off under L027, section 4.3). Keying on `letter` alone mis-handles the octave case.
 - **Per-voice (fixes the cross-relation contradiction).** When two voices SHARE
   a staff during a crossing (section 3.3), a deliberate cross-relation (voice A
   has F-natural, voice B has F-sharp, section 4.1 rule 5) must be PRESERVED. A
   per-staff map would judge voice B's F-sharp against voice A's recorded
   F-natural and suppress or spuriously cancel it. Keying state per VOICE keeps
-  each voice's alteration history separate, so the cross-relation stands. A
-  courtesy natural/sharp is then added on the cross-relation (section 4.3) so
-  the clash reads as intended, not as an error.
+  each voice's alteration history separate, so the cross-relation stands, each
+  voice printing its own required glyph. (The draft added a courtesy on the
+  cross-relation; L027 retires it, section 4.3.)
 
 Seed the map at each barline from the key signature in force (from
 `header.key_regions` and `NotatedNote.bar`; the note carries `bar`, so A5 needs
@@ -641,8 +649,9 @@ no onset-to-bar re-derivation). Per sounding note (rests carry no accidental):
 - If it differs from the recorded state, print the new glyph (including an
   explicit `natural` to cancel), and update state.
 - Double accidentals (`double-sharp`, `flat-flat`) are first-class glyphs.
-- Courtesy accidentals (section 4.3) are emitted per `config.courtesy_on`,
-  INCLUDING the cross-relation courtesy above.
+- Courtesy accidentals (section 4.3) are emitted only under
+  `config.courtesy_on`, which production never sets (L027); the cross-relation
+  stands on the two voices' own required glyphs.
 
 Reset each voice's map at every barline to the key signature's implied alters.
 The spelling itself is decided upstream (section 4); A5 owns only the GLYPH and
@@ -674,9 +683,8 @@ per backend):
 
 ### 3.10 A0 -- same-voice chords
 
-Same-voice chords are composed today by four producers -- the duetto's Device D
-tenth (`episode/pseudo_third.py`), the capriccio's sequence stacks
-(`realizer/realize_sequence.py`), the arioso's struck octaves
+Same-voice chords are composed today by three producers -- the duetto's Device D
+tenth (`episode/pseudo_third.py`), the arioso's struck octaves
 (`planner/arioso_struck.py`) and the struck support (`realizer/realize_support.py`)
 -- and by the scarlatti GRIP (a part's line note struck with its grip tones,
 `Note.grip`; vocabulary.md S5; `docs/Tier3_Design/scarlatti_grips/design.md`).
@@ -788,11 +796,13 @@ it sharp. A voice without chords is all line, spelled as before.
 **Function source (main path, fixes "engine root gives the function").**
 Function comes from the GRID SLOT at the note's onset:
 `slot_at(grid, onset).function` (`HarmonicSlot.function` is `"T"|"PD"|"D"`). It
-is NEVER claimed to come from an engine root -- there is no engine on the one
-input path (section 2.4), and the interim shim (2.4) reconstructs function by
-re-keying, not from a root. `raised_natural_pcs` and `local_key` likewise come
-from the slot. This is the OD-1/B2 warrant (L007/L010) `spell_line` already
-reads.
+is NEVER claimed to come from an engine root -- the one input path (section
+2.4) carries the grid, and the grid slot is the function's single source.
+`raised_natural_pcs` likewise comes from the slot; this is the OD-1/B2 warrant
+(L007/L010) `spell_line` reads at emission. The `local_key` the letter layer
+spells in is the note's OWN `Note.local_key` -- the key its degree was minted
+in -- read off the note and never re-derived from the grid, which could have
+drifted from it on a tonicised statement (finding 0179, L017).
 
 Direction rules (the direction of the accidental is load-bearing; these are the
 outputs `spell_line` produces, restated for the letter layer):
@@ -816,7 +826,8 @@ outputs `spell_line` produces, restated for the letter layer):
 5. **Deliberate cross-relations are preserved.** When one voice has `F natural`
    and another `F#` close together (idiomatic Baroque two-voice writing, R014
    tier 4), each spelling stands by its own line's logic; A5 keeps them (per-
-   voice state, section 3.8) and adds a courtesy so the clash reads as intended.
+   voice state, section 3.8), each with its own required glyph (no courtesy,
+   L027).
 
 ### 4.1a Spelling tie-breaks (the holes the engraver flagged)
 
@@ -867,6 +878,14 @@ semitones above C), only the staff line and glyph move. In MusicXML the
 choice is unlosable in the emitted token (section 6).
 
 ### 4.3 Courtesy / cautionary accidentals
+
+**Law L027 (operator ruling 2026-07-10) governs the engraved output: it
+carries NO courtesy accidentals.** A note prints an accidental only where the
+pitch requires one (A5's required glyph). `LayoutConfig.courtesy_on` defaults
+False and the production path never sets it; `layout_check_rules.check_no_courtesy`
+rejects any tag carrying `courtesy=True`. The courtesy sub-pass
+(`output/courtesy.py`) is kept to produce that reject fixture. The rest of this
+section is the sub-pass's contract, which applies only under `courtesy_on`.
 
 Emitted by A5 when `config.courtesy_on`, and ONLY where a competent player
 could actually stumble (Henle/Baerenreiter sparingly, not carpet-bombed):
@@ -927,8 +946,11 @@ a `<part-group>brace`. Correct model:
   (`<part-name print-object="no">`) -- a printed "Piano" bracket screams
   template. First-system indent is left to the engine's default.
 - **Page front matter (operator ruling 2026-07-03).** Every engraved page
-  carries the title, the composer credit "AMC yy/mm/dd" right below it, and
-  the INSTRUMENT line. MusicXML: `<identification><creator type="composer">`
+  carries the title, the composer credit right below it, and the INSTRUMENT
+  line. The credit is `NOTATION_COMPOSER` ("Sérenda",
+  `common/constants_notation.py`) plus the date as `yy/mm/dd`; a caller may
+  override both (`engrave_score(composer=, composed_on=)`), and the publisher
+  passes "Serenda" with a Roman-month date. MusicXML: `<identification><creator type="composer">`
   plus typed `<credit>` elements (title / subtitle=instrument / composer) so
   MuseScore prints all three; LilyPond: `\header` title / `composer` /
   `instrument`, with air below the title block
@@ -936,6 +958,11 @@ a `<part-group>brace`. Correct model:
   edge (`engrave_score`), keeping the core pure (A008); the instrument line
   is the keyboard body's name, or a consort's distinct instrument names
   (`ScoreHeader.instrument_label`).
+
+For `single_staff` policy (section 3.2), emit ONE unbraced `<score-part
+id="P1">` with one staff and no `<staff>` element: every voice is written in
+turn with a `<backup>` between them, the part's one clef is the one A1 marked,
+and a tacet voice's filler rests are written invisible.
 
 For `one_per_voice` policy, emit one `<score-part>` per voice and no
 `<staves>`. Parts riding ONE body are wrapped in a braced `<part-group>`
@@ -953,8 +980,9 @@ Internal order `divisions -> key -> time -> staves -> clef`.
   (a 32nd-triplet needs 96/24 = 4, integral). This supersedes the old spec's
   16-divisions / reject-32nds rule and its `NotImplementedError` path. 96 is
   DERIVED from the duration set, not cargo-culted from MIDI PPQ (480 is
-  over-provisioned and trips old importers). Raise to 192 ONLY if a 64th appears
-  (it does not in this idiom). `<duration>` (in these units, the played length)
+  over-provisioned and trips old importers). 96 also holds the 64th (96/16 = 6)
+  that the 1/64 `SCORE_GRID` admits for written-out ornaments
+  (`output.mx_support.DIVISIONS_PER_QUARTER`). `<duration>` (in these units, the played length)
   and `<type>`+`<dot>` (the notated symbol) MUST agree.
 - `<key><fifths>N</fifths><mode>major|minor</mode></key>` -- `fifths` from
   `key_to_fifths(local_key)` (delivered helper, old spec); emit `<mode>`
@@ -962,11 +990,11 @@ Internal order `divisions -> key -> time -> staves -> clef`.
   only `<key>` at a printed key change (section 10.2). **Key cancellation:** on
   a change that REMOVES accidentals (sharps -> fewer, or sharps -> flats),
   urtext prints explicit cancelling naturals. MusicXML expresses the new
-  signature via `<fifths>`; the CANCELLING naturals are controlled by the
-  renderer's convention, so to keep MuseScore and LilyPond in agreement, A5
-  ALSO emits explicit courtesy `natural` glyphs on the first occurrence of each
-  cancelled pitch in the new region (section 3.8), rather than relying on either
-  renderer's auto-cancellation. Both backends then agree.
+  signature via `<fifths>`; the CANCELLING naturals of the signature change
+  follow the renderer's convention. The draft had A5 also emit courtesy
+  `natural` glyphs on the first occurrence of each cancelled pitch in the new
+  region (courtesy trigger T4); under L027 (section 4.3) that trigger stays
+  off, so a note in the new region prints only its required glyph.
 - `<time>` from `header.metre`; add `symbol="common"`/`"cut"` for C / cut-C to
   print the glyph instead of numerals.
 - Octave-transposing clefs use `<clef-octave-change>` -- NEVER alter `<octave>`
@@ -1112,14 +1140,22 @@ staff) a `<staff>` child so a between-staves dynamic lands correctly.
 - Dynamics (sparse, mostly editorial in Baroque): `<dynamics><p/></dynamics>` +
   `<sound dynamics="N"/>`; hairpins `<wedge type="crescendo"/>...stop`.
 
-### 5.11 `<lyric>` -- analytical labels only (extended mode)
+### 5.11 `<lyric>` and the analysis overlay
 
-`extended` toggles analytical `<lyric>` lines (default follows
-`utils.debugging()`), carried over from the old spec: line `"1"` scale degree
-(every sounding note), `"2"` phrase label (section start), `"3"` cadence label
-(one note per cadence bar). Never on rests. Chord labels use LETTER names (no
-roman numerals, per project law). `<harmony>` is NOT used -- musicxml2ly drops
-it silently; `<lyric>` round-trips.
+`write_musicxml(extended=)` (default `False`) opts in ONE analytical `<lyric>`
+line: line `"1"`, the scale degree of every sounding note, from
+`NotatedNote.degree` (`mx_note._lyrics`). Rests carry no lyric. That is the
+whole of the score's own lyric channel; the old spec's phrase-label (`"2"`)
+and cadence-label (`"3"`) lines are not written (section 14).
+
+The ANALYSIS (annotation.md) travels as `<direction>` marks, never as
+`<lyric>`: `write_musicxml(annotation=)` (off by default; `engrave_score`'s
+`annotate_musicxml`) places the tonal journey and boundary marks above the
+treble and the harmonic grid's per-bar roman numerals below the bass, all on
+one part (`output.annotation_mx`). The `<lyric>` analysis sink was retired on
+2026-07-09 because its import broke MuseScore; the `<direction>` overlay
+replaced it (operator ruling 2026-08-24), so an annotated `.mxl` still imports
+cleanly. With no annotation the `.mxl` is the clean urtext.
 
 ### 5.12 `<barline>` -- section 10.3.
 
@@ -1166,7 +1202,8 @@ the MusicXML file.
 `\score` wraps a `\new PianoStaff << \new Staff = "up" ... \new Staff = "down"
 ... >>` (grand staff) or one `\new Staff` per voice inside a `\new
 StaffGroup`, with each shared-body run wrapped in its own `\new PianoStaff`
-(one_per_voice, #0401). `\layout`
+(one_per_voice, #0401), or ONE `\new Staff = "solo"` carrying every voice in
+the clef A1 marked (single_staff). `\layout`
 and `\paper` carry the optical settings (sections 6.7, 6.8). The staff NAMES
 (`"up"`, `"down"`) are load-bearing anchors for `\change Staff`.
 
@@ -1442,12 +1479,13 @@ still never fabricated (#0065's anti-fabrication core stands; the number is
 playable fact either way). The planner helper `engraved_tempo_marking` keeps
 its word-or-None contract; only the page behaviour changed.
 
-**Compound-metre correction (fixes the inherited #0065 bug).** The delivered
+**Compound-metre correction (fixed the inherited #0065 bug; the draft's
+statement, kept as the record).** The delivered
 `engraved_tempo_marking(tempo_term, tempo_bpm, metronome=False)` in
-`src/planner/tempo.py` hard-codes the quarter-note glyph (`_QUARTER_GLYPH`, line
-73) in its metronome string, so for 6/8, 9/8, 12/8 it prints "quarter = N" when
-the beat is a DOTTED quarter. This is WRONG for every compound-metre piece
-(which section 3.6 supports). Two acceptable fixes, and this spec REQUIRES one:
+`src/planner/tempo.py` hard-coded the quarter-note glyph (`_QUARTER_GLYPH`) in
+its metronome string, so for 6/8, 9/8, 12/8 it printed "quarter = N" when
+the beat is a DOTTED quarter -- wrong for every compound-metre piece (which
+section 3.6 supports). The draft offered two fixes and required one:
 (a) extend `engraved_tempo_marking` to take the metre and select the beat-unit
 glyph (dotted-quarter for compound), correcting the helper at source (preferred,
 D008 fix-at-source); or (b) the writer wraps it -- calls it with `metronome=False`
@@ -1459,7 +1497,8 @@ staff, left-aligned to its beat, house font. Editorial additions bracketed or
 dashed.
 
 **Resolution (built 2026-07-03, option (a) plus one correction).** The
-helper takes a `metre` keyword (default `None` keeps every existing caller);
+helper (`src/planner/tempo.py`, `engraved_tempo_marking(tempo_term,
+tempo_bpm, metronome=False, metre=None)`) takes a `metre` keyword (default `None` keeps every existing caller);
 the beat-unit/rate arithmetic is `theory.tempo_notation` (`metronome_unit`,
 `metronome_per_minute`), ONE authority shared by the helper and both
 writers -- in theory because the planner and the output edge may each only
@@ -1569,8 +1608,10 @@ least one assertion).
 - Deliberate cross-relation (`F natural` vs `F#` across voices on one staff) ->
   both preserved by per-voice A5 state; a fixture that respells or suppresses
   one is REJECTED.
-- Courtesy present where a player stumbles (including the different-octave
-  same-letter case); absent otherwise -- both directions have a REJECT fixture.
+- Courtesy sub-pass (under `courtesy_on` only): present where a player
+  stumbles (including the different-octave same-letter case), absent
+  otherwise -- both directions have a REJECT fixture. On the production path
+  (L027) any courtesy tag is REJECTED by `check_no_courtesy`.
 
 ### 11.4 Tempo tests (from #0065, delivered)
 
@@ -1583,12 +1624,15 @@ least one assertion).
 - Unmarked piece -> `tempo_term is None` prints the metronome mark ALONE
   (operator ruling 2026-07-03); a fabricated term is REJECTED.
 
-### 11.5 Unit-conversion tests
+### 11.5 Unit-validation tests (section 2.5)
 
-- A `Note` with `onset`/`duration` in beats (4/4) -> `NotatedNote` in
-  whole-notes with the correct `* 1/denominator` conversion; a fixture that
-  passes beats through unconverted (off by the metre factor) is REJECTED.
-- Every converted duration lands in `VALID_DURATIONS`; a non-member asserts.
+- A `Note` whose onset or duration is off the 1/64 `SCORE_GRID` ASSERTS
+  (never quantised, D008).
+- A non-positive duration ASSERTS.
+- A note outside the piece span ASSERTS (R016).
+- A grid-aligned cadential broadening or suspension-merged sum outside
+  `VALID_DURATIONS` is ACCEPTED and split by `rhythm_split` into engravable
+  tied symbols (`VALID_DURATIONS` membership is not the invariant).
 
 ### 11.6 MusicXML round-trip tests (section 5.13)
 
@@ -1603,8 +1647,8 @@ the MusicXML 4.0 XSD, and `musicxml2ly` compiles it without error.
 
 The emitted `.ly` compiles under the pinned `\version` without error; a
 cross-staff beam produces one `Beam` grob (not fragments); a `gis` leading tone
-survives to the printed glyph (not respelled); `\accidentalStyle Score.none` +
-explicit `!`/`?` reproduces A5's glyph set EXACTLY (no LilyPond-added or
+survives to the printed glyph (not respelled); `\set Staff.autoAccidentals =
+#'()` + explicit `!`/`?` reproduces A5's glyph set EXACTLY (no LilyPond-added or
 -dropped accidental).
 
 ### 11.8 The by-eye expert gate -- a NAMED mechanism (E007, not a placeholder)
@@ -1639,19 +1683,19 @@ MusicXML floor (which is gated by the XSD + `musicxml2ly` oracle, section 11.6).
 
 Ordered as a prerequisite ladder (each rung shippable and falsifiable):
 
-0. **`spelling` (the letter engine) + `rhythm_split` + unit conversion in
+0. **`spelling` (the letter engine) + `rhythm_split` + unit validation in
    `score_source`.** This is its OWN rung, not one of three co-equal helpers
    (the draft under-scoped it): the letter-choice algorithm (section 4.1) over
    the REUSED `spell_line`, with the full section 11.3 spelling REJECT fixtures
    (letter arithmetic, applied-dominant, melodic-minor reuse-proof, double
    accidental, triple-assert, cross-relation, courtesy) and the section 11.5
-   unit-conversion fixtures. No resolver, no writer yet. The spelling engine is
+   unit-validation fixtures. No resolver, no writer yet. The spelling engine is
    the #1 tell and the largest new logic; it is verified alone first.
 1. **`score_source` complete + `rest_fill` + `chord_group`.** The normalised
-   `NotatedNote` stream: unit conversion (rung 0), spelling (rung 0), gap-fill
+   `NotatedNote` stream: unit validation (rung 0), spelling (rung 0), gap-fill
    rests, same-voice chord grouping, tie-splitting. Tested against the compose()
-   `Note`+grid input (section 2.4). NO PlanStep adapter is built or tested (the
-   disputed bypass is gone; the prelude arrives as `Note`s once Step-5 lands).
+   `Note`+grid input (section 2.4), the one path every genre, the prelude
+   included, arrives by.
 2. **`staff_layout` (+ passes A0-A5) + `layout_check`.** The resolver and its
    REJECT validator (sections 11.1, 11.2). MVP rung of #0064: grand-staff
    policy, home-staff assignment, hysteresis + min-dwell + ledger_limit, stems
@@ -1661,19 +1705,12 @@ Ordered as a prerequisite ladder (each rung shippable and falsifiable):
    resolver tag, validates against the XSD + `musicxml2ly` (section 11.6).
    Consumes the corrected `engraved_tempo_marking` (#0065, section 10.4).
 4. **`lilypond_writer`.** The finish: direct emission, cross-staff beams,
-   spelling-as-input, `\accidentalStyle Score.none`, optical spacing, Emmentaler
+   spelling-as-input, `\set Staff.autoAccidentals = #'()`, optical spacing, Emmentaler
    (sections 6, 9). Gated by the automated reference diff; expert human sign-off
    deferred (section 11.8, D014).
 
 **Deferred (D014 -- each carries an escalation reference):**
 
-- **Fortspinnung prelude output routing (Step-5).** The prelude engraves through
-  this subsystem once its own `compose()` wiring lands and it produces `Note`s +
-  grid like every genre (section 2.4). That wiring is separate work, NOT part of
-  this spec. Escalation: `src/figuration/fortspinnung/audition.py` header ("Step-5
-  wiring routes preludes through the real compose() writer and this scaffold
-  retires"). Until then the interim shim (section 2.4, outside `output/`) is the
-  only prelude path, and it is explicitly throwaway.
 - **Cross-staff BEAMING (as opposed to cross-staff note placement).** Rungs 2-3
   may clef-place or ledger-place a straddling figure; the single-beam-across-the
   -brace finish is rung 4. Escalation: #0064 section 4, this spec section 9.
@@ -1687,7 +1724,8 @@ Ordered as a prerequisite ladder (each rung shippable and falsifiable):
   Escalation: #0064 section 3.3.
 - **M008 pass-size escalations.** If `accidental_state.py` or `beam_assign.py`
   overrun the 80/30 caps after the section 2.3 decompositions, split
-  `courtesy.py` / `beamlets.py`. Escalation: section 2.3.
+  `courtesy.py` / `beamlets.py`. Escalation: section 2.3. (Resolved at build:
+`courtesy.py` was split out; the beamlet hooks stay in `beam_assign.py`.)
 - **Expert human sign-off of the LilyPond finish.** Section 11.8; a contracted
   engraver, not the operator.
 - **Syncopation/hemiola cross-beat beaming beyond the flag.** The source-flag
@@ -1721,6 +1759,9 @@ E002/CLAUDE.md Documentation):
    fallback and is NEVER the source of the SPELLING. The spelling comes from
    `NotatedNote.letter/alter` (section 4). This is a documented behaviour change
    to a documented function -- a drift entry, not a passing mention.
+   (Historical: the build went further and retired the function; the sounding
+   pitch is `NotatedNote.midi`, and the letter vocabulary lives in
+   `output/pitch_letters.py` and `output/ly_pitch.py`.)
 
 **Reactivated / consumed findings:**
 
@@ -1732,14 +1773,16 @@ E002/CLAUDE.md Documentation):
   and CORRECTS the compound-metre beat-unit bug in `engraved_tempo_marking`
   (section 10.4) in the same change or by wrapping.
 
-**Delivered helpers reused (A007):** `key_to_fifths`, `duration_to_divisions`
-(at the new 96 divisions), `pitch_to_step_octave_alter` (demoted per above),
-the analytical `<lyric>` contract (section 5.11), and the theory-tree helpers
-`theory.grid_harmony.spell_line`/`spell_lines` (the raise engine, extended by
-`spelling.py`'s letter layer -- NOT forked), `theory.grid_harmony.slot_at`
-(function/local_key/raised_natural_pcs source), and
-`theory.harmony.degrees_to_midi_with_octave` (there is NO `music_math` module).
-`VALID_DURATIONS` is imported from `theory.sg_constants` (NOT `common.constants`).
+**Delivered helpers reused (A007):** `key_to_fifths` (now
+`output/key_notation.py`), `duration_to_divisions` (at the new 96 divisions,
+`output/mx_support.py`), the analytical degree `<lyric>` line (section 5.11),
+and the theory-tree raise engine `theory.grid_harmony.spell_line`/`spell_lines`,
+applied upstream at emission; `spelling.py`'s letter layer reads its output
+and never re-invokes it (section 4). `theory.grid_harmony.slot_at` serves the
+output package where it needs the grid slot (`output/ornament_realise.py`).
+`pitch_to_step_octave_alter` was retired (item 5 above). The rhythm layer's
+composition-grid `VALID_DURATIONS` comes from `theory.sg_constants`, distinct
+from the wider composed set in `common/constants_duration.py`.
 
 ---
 
@@ -1760,10 +1803,13 @@ split), `layout_check_rules.py` (validator half), `bar_geometry.py`
 `staff_geometry.py` (letter, signature, staff-coordinate vocabulary),
 `mx_support/mx_note/mx_measure` + `musicxml_writer`, and
 `ly_pitch/ly_voice/ly_score_frame` + `lilypond_writer`. Entry point:
-`output/engrave.py::engrave_score`, wired into `driver.compose` behind the
-opt-in `SERENDA_NOTATION=1` knob (the SERENDA_* env convention; callers may
-pass `notation=True` explicitly) so the corpus paths and the byte-identity
-guard are untouched by default.
+`output/engrave.py::engrave_score`, wired into `driver.compose` by
+`driver_outputs._maybe_engrave`. It engraves when annotation is requested
+(the compose CLI's `--annotate`, ON by default for a plain compose and OFF
+for `--publish`, operator 2026-07-18), when `SERENDA_NOTATION=1` is set (the
+SERENDA_* env convention), or when a caller passes `notation=True`; the
+library default of `driver.compose` (`annotate=False`, no knob) leaves the
+corpus paths and the byte-identity guard untouched.
 
 **The A2-needs-A3 ordering knot.** A2's group-uniform stem rule needs the
 grouping A3 owns, but the fold forbids back-patching. Resolved by HOISTING
@@ -1775,12 +1821,12 @@ set by A4 on cross-staff groups only): the draft demanded quantised slopes
 (REJECT 13) but gave the tag no field to carry them. Everywhere else the
 slope is left to the engine's optical defaults, per 3.6.
 
-**Section 5.11 (analytical lyrics).** `utils.debugging` does not exist in
-this tree; `extended` defaults to False. Line 1 (degree) is implemented from
-`NotatedNote.degree`. Lines 2/3 (phrase/cadence labels) need plan-section
-data the frozen input deliberately omits -- deferred (D014) with the named
-escalation: extend `ScoreHeader` with label spans when analytical scores are
-requested; the old spec's label-assignment rules stand as the contract.
+**Section 5.11 (analytical lyrics).** `extended` defaults to False. Line 1
+(degree) is implemented from `NotatedNote.degree`. Lines 2/3 (phrase/cadence
+labels) were deferred at build because they need plan-section data the frozen
+input omits; the analysis they would have carried now reaches the score as
+the annotation overlay (`<direction>` marks in the `.mxl`, markup in the
+`.ly`; section 5.11, annotation.md).
 
 **Section 10.5 (anacrusis).** `ResolvedBrief.anacrusis` is an entrance
 breath INSIDE bar 1 (subject entries delayed), not a metric pickup -- it

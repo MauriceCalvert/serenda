@@ -51,7 +51,7 @@ that downstream consumers read:
   (`render_seams.prep_zone`); the pedal pitch is chosen once at the
   zone's opening, so every repetition inside one build-up sounds the
   same note, and the emit path joins them into the ONE note the
-  device is (`render_seams.hold_pedals`). It is not re-struck per
+  device is (`render_finalise.hold_pedals`). It is not re-struck per
   bar: that spelling relied on `tie_suspensions` to merge the
   attacks, and since #0037 that function tests what a suspension IS
   — a dissonance held and resolved down by step — which a consonant

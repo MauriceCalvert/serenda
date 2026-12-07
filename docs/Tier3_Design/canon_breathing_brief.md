@@ -8,7 +8,11 @@ subject that can hold and rest; the inferred harmonic grid at the beat with the 
 SPELLED against it; Fortspinnung as a cell family). §4's escape hatch — *decline a raise the pair
 contradicts at that instant* — was built as a rule of construction for the journey's applied
 dominants, measured to fire nowhere on a pair that sounds the whole key, and dropped with the journey
-by operator ruling 2026-09-05 (`canon_breathing_solution.md`, "Scope ruling").
+by operator ruling 2026-09-05 (`canon_breathing_solution.md`, "Scope ruling"). The journey itself
+returned on 2026-11-24: both accompanied variants of `data/genres/canon.yaml` plan a key arch, with
+the chord inferred on either side of each seam (`canon_engine.md` status header and §11.14). The
+genre names below predate the 2026-11-20 consolidation into `canon.yaml` (mapping in
+`canon_engine.md`).
 
 **Status when written: OPEN PROBLEM. Nothing here is built.** Written 2026-09-04 after an attempt that produced
 measurable improvement on paper and was thrown away, because it never cleared the ear and because

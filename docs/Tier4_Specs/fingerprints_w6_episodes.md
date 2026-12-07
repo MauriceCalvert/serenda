@@ -22,10 +22,12 @@ last, ear-gated on whole pieces before merge. The follower transform schedule st
 
 **What the extraction corrected (read before anything else):**
 1. The transform loop is `render_repetition_solve.py` (`_run_transform_loop`, `_transform_iteration`,
-   `_joint_solve`), not "lines 220–300 of `render_repetition.py`" (228 lines; `_render_repetition` is
-   AT the 30-statement function cap; the `_realised` wrapper exists because of it).
-2. `spun_suspension` has ONE importer, `realize_spun_delegate`; `spun_bar`, `spun_request`,
-   `spun_weave` do not reference it.
+   `_joint_solve`), not "lines 220–300 of `render_repetition.py`" (228 lines at the extraction, 303
+   today; `_render_repetition` is AT the 30-statement function cap; the `_realised` wrapper exists
+   because of it).
+2. `spun_suspension` had ONE importer at the extraction, `realize_spun_delegate`. Today its one
+   importer is `planner.spun_line_families` (`spin_bar_suspension`), the fixed suspension window step
+   of the spun second voices; `spun_bar`, `spun_request` and `spun_weave` do not reference it.
 3. `TransformSpec.scope` is validated and NEVER read by selection: `select_transform` rule 3 reads its
    own `scope` PARAMETER — the genre's `scope:` (`duetto.yaml` `extended`; invention/sinfonia `medium`).
    The YAML `scope: extended` on the two augment entries is inert data.
@@ -76,7 +78,8 @@ owed (`algorithmic_fingerprints.md` §5.1 item 10).]
 **Depends on:** `episode.episode_planner_skeleton`, `.episode_planner_zone`, `.episode_planner_build`,
 `.episode_planner_schedule`, `.episode_planner_transposition`, `.rhythm_transform_*`,
 `.render_repetition`, `.render_repetition_frame`, `.render_certified_exchange` (`_seat`, `_positions`,
-`_sig`, `_clears_seams`, `_voice_ranges`), `.render_refusal.CarrierDecline`, `.render_types`,
+`_sig`, `_voice_ranges`), `.render_certified_seams` (`seam_faults`: the rep seams, priced faults since
+2026-10-07; they were `render_certified_exchange._clears_seams`), `.render_refusal.CarrierDecline`, `.render_types`,
 `realizer.spun_suspension._suspension`, `register.skeleton.PosMidi`, `planner.progression_planner`,
 `common.constants_form`, `common.domain_plan`.
 
@@ -146,7 +149,7 @@ rule 2 names, and `cs_fortspinnung` is its natural CS-led member.
 
 ---
 
-## 3 · The `D.sequence` panel as a sequence — new `src/episode/episode_planner_sequence_draw.py`
+## 3 · The `D.sequence` panel as a sequence — built as `src/planner/sequence_progression.py` and `src/common/episode_transposition.py` (§3.1)
 
 **Root.** `transposition_for(from_key, to_key, bars)` returns 0 for a same-key gap, so a `D.sequence`
 panel inside one key has no per-rep drift; its "sequence" is only the moving-bass progression.
@@ -257,8 +260,9 @@ within-statement half-bar motion, and that coupling is settled into the campaign
   `transposition_interval * r`: the rep frame, the cross-rep boundary, the lines' and follower's
   tail aim (as the delta to the NEXT rep's transposition), and the checker's exchange recovery.
   Statements inside one unit share its transposition: the model is the unit, not the statement.
-- **`EpisodeSpec.sequence_step: int = 0`** is the one new field. `PairedSkeleton` moves to
-  `common/domain_skeleton.py` first, because `domain_plan.py` is at 80 of 80 statements.
+- **`EpisodeSpec.sequence_step: int = 0`** is the one new field. `PairedSkeleton` moved to
+  `common/domain_skeleton.py` first, because `domain_plan.py` was at 80 of 80 statements
+  (`domain_plan` re-exports it).
   `transposition_interval` keeps its meaning (per repetition, 0 on a same-key gap), so the drift
   cap on `_fill_schedule`'s count is untouched.
 - **The two ladder consequences.**
@@ -433,8 +437,9 @@ nothing named is lost.
   item 4), not rocked on one texture: invention C/1000 bars 8-12, *"five bars going round one spot"*.
 - **The join into the next entry.** Nothing costs an episode's LAST vertical against the next entry's
   FIRST. The episode solver's `direct_perfect` term lives inside the episode's own path
-  (`solver_path`), and `render_certified_exchange._clears_seams` checks only parallels at a rep
-  seam. So an episode can reach an entry's downbeat octave by leaps in both voices. Blind Bob named
+  (`solver_path`), and the rep-seam faults (`render_certified_seams.seam_faults`, priced since
+  2026-10-07; formerly `render_certified_exchange._clears_seams`) read only a rep's own seams: a
+  parallel perfect into either one, and the entry-seam law's hand-over. So an episode can reach an entry's downbeat octave by leaps in both voices. Blind Bob named
   it at invention C/1000 bar 7 on W3's landing read (*"the octave G4/G3 is reached by leaps in both
   voices in the same direction"*), and on `master` at duetto G/1 bar 29 (*"a hidden octave with a
   leap"*). `laws.md`'s relaxation ladder already ranks the hidden octave (item 6.5); the join is
@@ -563,9 +568,8 @@ legitimately.
 **The release** = the last episode before the peroration (W1's `DevelopmentPlan`: the gap whose end
 is the `peroration` cause). ONE field, declared here and referred to by §5.1: `EpisodeSpec.release:
 str = ""` with values `""` (not the release), `"plain"`, `"suspension_chain"`, stamped by the planner
-(`domain_plan.py` measured 74 today; expected 79 after W1 (+2) / W2 (+1) / W5 (+1) / W6 (+1) —
-re-measure at session start; a further field moves `PairedSkeleton` to `common/domain_skeleton.py`
-first).
+(`domain_plan.py` measured 74 when this was written, 2026-09-18; re-measure at session start.
+`PairedSkeleton` already lives in `common/domain_skeleton.py`, moved there by §3.1).
 
 ```python
 def select_transform(repetition_index, total_repetitions, base_durations, *, release: bool,
@@ -690,7 +694,8 @@ inside `[frame.rep_onset, frame.rep_end)`:
   unspellable=False, refusals=((f"chain broken at slot {k}: <cause>", 1),))` — the `(gate, count)`
   shape `render_refusal` renders (a bare string raises in `refusal_detail`): the ladder falls to the
   next carrier (L021: no forced dissonance).
-- The pair is then gated as the certified carriers are (`_clears_seams`, cross-rep, crossing, unison)
+- The pair is then gated as the certified carriers are (cross-rep, crossing, unison), its rep seams
+  priced as theirs are (`render_certified_seams.seam_faults`, never a gate since 2026-10-07),
   and ranked by W4's `find_pair_beat_octaves` count if more than one register seat is admissible.
 - Output: `_RepetitionOutput(result=_seat(subject=<upper SliceVoice>, cs=<bass SliceVoice>, frame=frame),
   leader_voice=frame.leader_voice, advance=ctx.statement_span, exchange_sig=None)`.
@@ -729,8 +734,10 @@ before the code.
   differs by one diatonic step in one direction) and its lead voice is `layout.top` (*as built
   2026-09-29, the parts core's K10: the upper member of the planned pair by `Formation.partner_side`,
   `first_in_order()` on every shipped formation*).
-- `SequencePanelDrifts`: a `D.sequence.*` episode has `transposition_interval != 0` and
-  `|interval| * (repetition_count - 1) <= EPISODE_DRIFT_CAP_DIATONIC`.
+- `SequencePanelDrifts` (restated on §3.1's settled design): a same-key `D.sequence.*` episode has
+  `sequence_step != 0`, and a step of |1| or |2| satisfies
+  `|sequence_step| * (units - 1) <= EPISODE_DRIFT_CAP_DIATONIC` (a folded fifth is always
+  admissible); `transposition_interval` stays 0 on a same-key gap.
 - `AugmentOnlyOnRelease`: no `augment` in a non-release episode's schedules; the fill's
   `total_planned <= available`.
 
@@ -762,8 +769,8 @@ before the code.
   path in order (`reject_infeasible_rep`).
 - `tests/episode_renderer_solo_test.py::check_underfilled_episode_is_rejected_loudly` re-run (the
   R016 assert must still fire on an authored underfill).
-- `tests/spun_second_voice_contract_test.py` unchanged; `tests/root_pin_test.py` unchanged (#0381's
-  scope untouched).
+- `tests/spun_request_contract_test.py` (the spun second voices' shared contract) unchanged;
+  `tests/root_pin_test.py` unchanged (#0381's scope untouched).
 
 ---
 

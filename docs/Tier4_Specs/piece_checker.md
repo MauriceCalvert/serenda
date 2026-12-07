@@ -43,16 +43,22 @@ class PieceFault:
     severity: str = "error"    # "error" | "warning" (D012 tiers), assigned by check_piece
 ```
 
-`PIECE_FAULT_KINDS` (`common/constants_piece.py`) — twenty-three kinds: `parallel_perfect`,
+`PIECE_FAULT_KINDS` (`common/constants_piece.py`, the authority) — thirty kinds: `parallel_perfect`,
 `beat_octaves`, `metric_parallels`, `unprepared_dissonance`, `masked_resolution`, `exposed_second_over_sustain`,
-`range`, `literal_repeat`, `span_boundary`, `unwarranted_chromatic`, `cross_relation`,
-`voice_crossing`, `voice_unison`, `exposed_second`, `chord_not_stated`, `unrooted_arrival`,
-`bar_shape_repeat`, `monotone_pitch_field`, `final_sonority`, `dead_repeat`, `unseated_repeat`,
-`part_fusion`, `part_collision`.
+`range`, `ground_mismatch`, `literal_repeat`, `source_copy`, `span_boundary`, `unwarranted_chromatic`,
+`cross_relation`, `voice_crossing`, `voice_unison`, `exposed_second`, `parallel_seconds`,
+`unresolved_struck_second`, `chord_not_stated`, `unrooted_arrival`, `bar_shape_repeat`,
+`monotone_pitch_field`, `final_sonority`, `dead_repeat`, `unseated_repeat`, `part_fusion`,
+`part_collision`, `unmarked_handoff`, `part_never_leads`, `hand_reach`.
 (`spacing` is no longer a kind — removed 2026-07-11, below.) [2026-09-23, W4: this list, the
 `PieceSpan` fields and the `check_piece` signature had drifted since the six-kind v1 list; brought
 to the code.] [2026-09-25: `metric_parallels` added, the twenty-first.] [2026-09-29, the parts
 core's K9d: `part_fusion` and `part_collision` added, the twenty-second and twenty-third.]
+[2026-12-07: brought to the code again — `ground_mismatch` (the planned ground), `source_copy` (a
+run copied from the genre's study source, `chaconne/_readme.md` S8.6), `parallel_seconds`
+(`toccata.md` S6cc), `unresolved_struck_second` (`checker.piece_checker_struck_second`),
+`unmarked_handoff` and `part_never_leads` (`checker.piece_checker_handoffs`, T1d.2g) and
+`hand_reach` (`checker.piece_checker_hand_reach`) make thirty.]
 
 ### Severity tiers (D012; v1_3_plan item 10, ruled 2026-06-11)
 
@@ -66,8 +72,8 @@ warnings stay on the dashboard/trace:
 
 | kind | severity |
 |---|---|
-| range, literal_repeat, ground_mismatch, span_boundary, unwarranted_chromatic, final_sonority (#0399, ruled 2026-09-21), dead_repeat (#0491) | error |
-| cross_relation, exposed_second, bar_shape_repeat, monotone_pitch_field, unseated_repeat, beat_octaves, metric_parallels, chord_not_stated, unrooted_arrival, parallel_perfect, voice_crossing, voice_unison, part_fusion, part_collision | warning (part_fusion / part_collision warnings from birth, nvoice_parts.md S5.4: no tier before the Bach calibration, promotion decided by Bob's read of the trio, T3; chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable"; parallel_perfect / voice_crossing / voice_unison demoted from error on the Bach calibration, operator ruling 2026-08-28, ruled to stand 2026-09-15, #0396 -- `docs/Tier3_Design/checker_bach_calibration.md`; beat_octaves a warning from birth, operator ruling 2026-09-18, W4 -- it informs and the seats price it, never gating; metric_parallels a warning from birth under that precedent, delegated ruling 2026-09-25, `metric_parallels.md`) |
+| range, literal_repeat, ground_mismatch, source_copy (chaconne/_readme.md S8.6: only a copy reaches it), span_boundary, unwarranted_chromatic, final_sonority (#0399, ruled 2026-09-21), dead_repeat (#0491), unresolved_struck_second (Bach 0 in the inventions' and sinfonias' 1,018 bars; also hard at the weave's gate, `weave_gate.WEAVE_HARD_KINDS`) | error |
+| cross_relation, exposed_second, parallel_seconds, bar_shape_repeat, monotone_pitch_field, unseated_repeat, beat_octaves, metric_parallels, chord_not_stated, unrooted_arrival, parallel_perfect, voice_crossing, voice_unison, part_fusion, part_collision, unmarked_handoff, part_never_leads, hand_reach | warning (parallel_seconds a cost that steers every search through `checker.fault_cost`, toccata.md S6cc; unmarked_handoff / part_never_leads warnings for good, nvoice_parts.md S5.4, the onset proxy being blind to long-note subjects; hand_reach a warning, lane C 2026-10-03, Bach exceeding the body's span in 12 of 19 WTC four-voice fugues; part_fusion / part_collision warnings from birth, nvoice_parts.md S5.4: no tier before the Bach calibration, promotion decided by Bob's read of the trio, T3; chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable"; parallel_perfect / voice_crossing / voice_unison demoted from error on the Bach calibration, operator ruling 2026-08-28, ruled to stand 2026-09-15, #0396 -- `docs/Tier3_Design/checker_bach_calibration.md`; beat_octaves a warning from birth, operator ruling 2026-09-18, W4 -- it informs and the seats price it, never gating; metric_parallels a warning from birth under that precedent, delegated ruling 2026-09-25, `metric_parallels.md`) |
 | unprepared_dissonance, masked_resolution, exposed_second_over_sustain | cadence-scoped (D012): error inside a cadence section (name starts with `cadence`). OFF a cadence they split (operator ruling 2026-08-24): the SILENT-off kinds (`PIECE_CADENCE_SILENT_OFF_KINDS` -- `masked_resolution`, `unprepared_dissonance`) are DROPPED on a span-carrying surface -- idiomatic two-voice writing Bach does regularly, not warned; `exposed_second_over_sustain` stays a warning off-cadence (#0313, a real ugliness). With NO sections given (partial fixtures, the entry gate, the context-free two-voice gates) nothing is dropped and every cadence-scoped flag is a warning, so a gate reading BY KIND still sees masked/unprepared. All three stay hard UNCONDITIONALLY at the two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` / `PAIR_GATE_HARD_KINDS`). masked_resolution and exposed_second_over_sustain were cadence-scoped by operator ruling 2026-08-23 (revising the 2026-08-19 uniform-error ruling) |
 
 The three tiers PARTITION `PIECE_FAULT_KINDS`: `constants_piece.py` asserts at import that
@@ -205,6 +211,10 @@ def check_piece(
     *,
     pairs: PairScope,                            # the REQUIRED pair input: crossing topology (#0103), names (no range),
                                                  # and the distinct-body pairs and veto bounds of the part kinds (K9d)
+    presence_rests: tuple[PresenceRest, ...] = (),   # the plan's entry marks (unmarked_handoff, T1d.2g)
+    rotation_owners: dict[int, int] | None = None,   # the plan's rotation owner per bar (part_never_leads)
+    ground: PlannedGround | None = None,         # the planned ground the window must sound exactly (ground_mismatch)
+    kinds: frozenset[str] | None = None,         # the kinds the caller reads; None = the whole check (Severity tiers)
 ) -> list[PieceFault]:
 ```
 
@@ -234,9 +244,14 @@ Additive -- every warrant above still applies -- and falsifiable
 (`tests/piece_checker_test.py`: the same leading tone outside a retrieved
 span, and a tone outside the contract inside one, are both reported).
 
-Faults come back sorted by (onset, kind, voices) and are logged at
-INFO (L016). The caller decides what zero-hard-faults means for its
-gate; the checker only reports.
+Faults come back sorted by (onset, kind, voices); `check_piece` only
+returns them, because it runs many times per compose as an internal
+oracle (seat ranking, cross-rep counting, the DCP certifier). The two
+display sites — the compose gate (`driver_pipeline._gate_and_score`) and
+`tools/check_piece_cli.py` — call `report_faults` once on the final
+surface, which logs each error at ERROR and each warning at WARNING
+(ruling 2026-08-24). The caller decides what zero-hard-faults means for
+its gate; the checker only reports.
 
 ### The report is in MUSIC, not in the checker's units (operator complaint 2026-08-15)
 
@@ -334,7 +349,7 @@ misses what happens there.
 The walk lives in one place: the `for_simultaneous_pairs` applicator
 selects which voice pairs and which common offsets every vertical rule
 sees, handing each rule that pair's `VerticalPair` sequence (Strasheela
-`ForSimultaneousPairs`; docs/Tier3_Design/strasheela.md §2.3).
+`ForSimultaneousPairs`; docs/archive/strasheela.md §2.3).
 `find_pair_parallels` — the at-source generator authority — shares the
 same `verticals_for_pair` offset walk, so checker and generator cannot
 drift to attack-only sampling independently.
@@ -423,9 +438,14 @@ audition. The seats price it and never veto it — the joint pair solve's
 `beat_octave_cost` (`episode/solver_costs_beat.py`) and the certified
 carriers' ranking (`counterpoint/episode_exchange.rank_seated`); it is
 in none of `TWO_VOICE_HARD_ERROR_KINDS`, `PAIR_GATE_HARD_KINDS` or
-`SUBJECT_CLASS_HARD_KINDS`. Only the subject solver's legal set forbids
-it outright (`counterpoint/law_beat_octaves.py`, the stricter subject
-standard). Its ceiling is Bach's own per-piece rate
+`SUBJECT_CLASS_HARD_KINDS`. Three seats forbid it outright, each through
+this module's predicates (L017): the subject solver's legal set
+(`counterpoint/law_beat_octaves.py`, the stricter subject standard), the
+canon's bass gate (`canon/canon_bass_pair_gate._bass_pair_clean`, which
+refuses a bass that makes beat octaves or metric parallels with a line),
+and the weave's octave-shadow veto (`weave/weave_veto.py`,
+`find_pair_beat_octaves`). The weave also prices it at an episode join
+(`weave/weave_ep_join.py`, `is_beat_octave_pair`). Its ceiling is Bach's own per-piece rate
 (`data/mined/<slice>/beat_verticals.yaml`), never a pooled mean.
 
 ### `metric_parallels` (D013's metric class; warning, delegated ruling 2026-09-25)
@@ -448,8 +468,7 @@ pair, ARRIVAL) — the two notes sounding at t2, the audible event; the
 earliest grid point that samples it names it, the beat on a tie.
 
 `find_pair_metric_parallels(a_notes, b_notes, *, metre, va=0, vb=1)` is
-the whole class, the single authority a pricing seat would read (the
-design's C2, analysed and not built): metre required, `[]` on an empty voice, an assert that every
+the whole class, the single authority its seats read: metre required, `[]` on an empty voice, an assert that every
 duration is positive, faults at the default severity.
 
 The KIND reports the class MINUS every arrival a sibling already reports,
@@ -460,18 +479,25 @@ when `beat_octaves` does (a beat pair into that arrival satisfies
 `is_beat_octave_pair`). The fault is `PieceFault(kind="metric_parallels",
 onset=<t2>, voices=(va, vb), detail="<fifths|octaves/unisons> on
 consecutive <beats|subdivisions> (<motion>): <pitches> -> <pitches>")`.
-Both the class and the kind read one internal walk (`_members`), so the
-partition is a filter on the class, never a second rule.
+Both the class and the kind read one walk (`metric_members`; the
+piece-wide `piece_metric_members`, which the subject library's class count
+`subject_dcp_class` reads too), so the partition is a filter on the
+class, never a second rule.
 
-The kind is a WARNING (D012) and in none of the gate sets. It reaches
-generation only where a caller counts every warning — the entry planner's
-candidate ranking (`planner/entry_planner_build.py`), which is the
-design's kept I/X reach (`metric_parallels.md` §2.4).
+The kind is a WARNING (D012) and in none of the gate sets. The class
+reaches generation at these seats: the canon's bass gate vetoes it
+(`canon/canon_bass_pair_gate.py`, `find_pair_metric_parallels`); the spun
+line's solve prices it (`planner/spun_line_memo.py`,
+`is_metric_parallel_pair`); the weave prices it at an episode join
+(`weave/weave_ep_join.py`); and a caller that counts every warning reads
+the kind — the entry planner's candidate ranking
+(`planner/entry_planner_build.py`), the design's kept I/X reach
+(`metric_parallels.md` §2.4).
 
 ### `unprepared_dissonance` (R015)
 
 At each common offset on a metrical strong beat
-(`subject_generator.metre.is_strong_beat_onset`): if the interval
+(`theory.metre.is_strong_beat_onset`): if the interval
 class is not in `PIECE_CONSONANT_SEMITONE_CLASSES` ({0,3,4,7,8,9} —
 the fourth is dissonant in two-voice texture, matching the
 generators' degree-class standard), the dissonance is assessed.

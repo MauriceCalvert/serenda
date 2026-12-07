@@ -244,7 +244,7 @@ Asked the two S6 questions. His answers:
 A subject is LONG when its stated `subject_length_bars` exceeds the longest length the genre's own mined
 subject population holds (`subject_length_source`, `data/mined/<slice>/subject_length.yaml` `bars:`). For
 the invention that population is {1, 2} bars, so 4 and 8 are long, and every subject the invention draws
-for itself is not. A genre naming no source (duetto, sinfonia, trio_continuo: none) has no long subject.
+for itself is not. A genre naming no source (duetto, sinfonia, and trio_continuo until its deletion on 2026-10-07) has no long subject.
 One predicate, `brief_resolver_subject_length.is_long_subject(merged=...)`, read by both rules below, so
 they cannot disagree. Reading `merged` (genre file + brief) is exact: a brief that pins a length states it
 there; a brief that does not carries the genre's declared length (1), and its later draw is 1 or 2.

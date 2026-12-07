@@ -47,7 +47,7 @@ and the realisation varies with the tells and a per-cadence seeded draw.
 
 **File:** `cadence_planner.py`
 **Data:** `data/cadences/templates.yaml` (stamps), `data/cadences/policy.yaml`
-(the slot/strength/type/tell tables). Design: `docs/Tier3_Design/cadence_notes.md`.
+(the slot/strength/type/tell tables). Design: `docs/Tier3_Design/cadence_redesign.md`.
 
 ---
 
@@ -231,7 +231,7 @@ still asserts the last cadence is PAC. PHRYGIAN is the minor iv6 -> V half
 close (one bar, ends on V); EVADED/ELIDED are realised as the budget's
 passing-modulation demotion, not as stamps; PLAGAL/coda and the HEMIOLA tell's
 metric reshape are carried but not yet placed/realised
-(`docs/Tier3_Design/cadence_notes.md`).
+(`docs/Tier3_Design/cadence_redesign.md`).
 
 ### Cadence budget (v1.3 item 2, OD-2 ruling)
 
@@ -260,8 +260,8 @@ never empty. The chosen name is stored on `CadenceSpec.template` and the cadence
 `_bars_for_type` is gone), so 1-bar (PHRYGIAN/HC), 2-bar and 3-bar cadences all
 flow through one path; the renderer asserts `template.bars == spec.bars`.
 
-**Decoration taper + final landing (catalogue build, `cadence_notes.md`
-P1.1/P1.2/P2.1/P3).** The tell gates taper by strength: `suspension-4-3` from
+**Decoration taper + final landing (catalogue build, `cadence_redesign.md`;
+plan items P1.1/P1.2/P2.1/P3).** The tell gates taper by strength: `suspension-4-3` from
 strength 3 (interiors keep the gentle suspension), but `cadential-trill` and
 `hemiola` only from strength **5** — so an interior authentic close is *not*
 trilled, only the final is. The PAC menu leads with **three** final closes, all
@@ -305,8 +305,11 @@ permitted.
 subject-less Forms — `periodic`, `device_schedule`, `prelude_arch`,
 `solo_line` — supply a literal `[7] * (voice_count - 1)` because they have no
 subject to invert, and every genre in `data/genres/` that states the knob also
-opens it with 7 (`invention`, `duetto` and the plain canons `[7]`, `sinfonia`
-`[7, 7]`, the accompanied canons and `canon_engine` `[7, 9]`). So **no genre
+opens it with 7: `[7]` in `duetto`, `fugue_a_due`, `partite`, the plain `canon`
+and the two-voice `invention`; `[7, 7]` in `sinfonia`, `trio`, `trio_sonata` and
+the three-voice `invention`; `[7, 7, 7]` in `fugue` and the four-voice
+`invention`; `[7, 9]` in the accompanied variants of `canon.yaml` (form
+`canon_engine`, presets under `data/canon/presets/`). So **no genre
 in the repo reaches the "4-3" column**: the table collapses to "7-6" above
 0.4 everywhere, and the subject-less Forms' literal selects exactly what the
 real knob selects. The column stays specified because a genre stating `[9]`
@@ -316,21 +319,16 @@ or `[11]` re-opens it.
 figure of its own: `build_cadence_spec` prefers `draw.suspension_figure`
 (`final_family.yaml` `figure`) and falls back to this table otherwise.
 
-Note: the 0.4 boundary is not aligned with the treatment boundaries in
-`entry_planner` (which are at 0.3, 0.5, 0.7). Consequently, in the
-tension range 0.3–0.4, `treatment_for` returns "fragmentation" but
-`suspension_for` returns None. This means fragmentation entries near
-the lower development boundary are followed by cadences with no
-suspension. This is musically acceptable — a fragmentation passage is
-a moment of dissolution and a bare cadence fits — but the asymmetry is
-deliberate and should not be "fixed" by aligning the boundary, which
-would produce a 7-6 suspension in an already sparse texture.
+The suspension's tension bands stand on their own: `entry_planner.treatment_for` chooses an
+entry's device by its station and the exhibition ledger, not by tension, so the two tables share
+no boundary to align.
 
-### `cadence_bar_range(spec: CadenceSpec) -> range`
+### The bars a cadence consumes
 
-Returns the bars consumed by this cadence.
-For a 2-bar cadence with resolution at bar `b`: `range(b - 1, b + 1)`.
-For a 1-bar HC/PHRYGIAN: `range(b, b + 1)`.
+A `CadenceSpec` resolving at bar `b` over `bars` bars owns `range(b - bars + 1, b + 1)`: two
+bars for a 2-bar cadence, one for a 1-bar HC/PHRYGIAN. Callers compute the span inline from
+`spec.bar` and `spec.bars` (e.g. `composition_model.device_schedule_model`); no helper function
+names it.
 
 ---
 
@@ -360,15 +358,9 @@ stamp render is covered by `tests/cadence_renderer_test.py`. The minuet
 end-to-end (medial = DOUBLE-BAR authentic close, final = PAC, fault-clean) is
 covered by `tests/periodic_test.py`.
 
-### `test_suspension_high`
-Assert `suspension_for(0.8, 9) == "4-3"` (4-3 permitted at Jv = -9).
-
-### `test_suspension_high_jv7_fallback`
-Assert `suspension_for(0.8, 7) == "7-6"` (4-3 forbidden at Jv = -7,
-falls back to 7-6 per PR-021).
-
-### `test_suspension_mid`
-Assert `suspension_for(0.5, 7) == "7-6"`.
-
-### `test_suspension_low`
-Assert `suspension_for(0.3, 7)` is None.
+### `formal_planner_test::check_suspension_table`
+Asserts, in one check:
+- `suspension_for(0.8, 9) == "4-3"` (4-3 permitted at Jv = -9);
+- `suspension_for(0.8, 7) == "7-6"` (4-3 forbidden at Jv = -7, falls back to 7-6 per PR-021);
+- `suspension_for(0.5, 7) == "7-6"`;
+- `suspension_for(0.3, 7)` is None.

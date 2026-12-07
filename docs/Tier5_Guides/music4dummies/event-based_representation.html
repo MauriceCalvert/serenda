@@ -8,7 +8,7 @@
 
 <h1>Event-Based Representation</h1>
 <h2>Definition</h2>
-<p>A method of encoding music as a sequence of discrete events (note-on, note-off, tempo change, etc.) with associated timestamps or durations. <a href="midi.html">MIDI</a> is the archetypal event-based format: each note is represented by its onset time, pitch, duration, and velocity. This contrasts with <a href="frame-based_representation.html">frame-based</a> approaches that sample musical state at fixed time intervals. Event representations are sparse, storing information only when changes occur.</p>
+<p>A method of encoding music as a sequence of discrete events (note-on, note-off, tempo change, etc.) with associated timestamps or durations. <a href="MIDI.html">MIDI</a> is the archetypal event-based format: each note is represented by its onset time, pitch, duration, and velocity. This contrasts with frame-based approaches that sample musical state at fixed time intervals. Event representations are sparse, storing information only when changes occur.</p>
 
 <h2>Why it matters</h2>
 <p>Event-based representation is efficient for symbolic music, capturing exactly what happens without redundant storage of unchanged state. It aligns naturally with musical notation and compositional thinking: composers think in notes, not in time slices. For machine learning, event-based models can capture long-range dependencies more effectively than frame-based models, since they don't waste capacity representing unchanging states.</p>
@@ -20,7 +20,7 @@
 <p>Event representations require handling variable-length sequences and irregular time spacing. Modern approaches include relative timing (time since last event), quantized timing (events aligned to grid), or absolute timing (milliseconds). For generation, autoregressive models predict the next event given previous events, while parallel models generate all events simultaneously. Sorting and merging events from multiple voices creates challenges.</p>
 
 <h2>Related</h2>
-<p><a href="midi.html">MIDI</a>, <a href="symbolic_representation.html">symbolic representation</a>, <a href="frame-based_representation.html">frame-based representation</a>, <a href="encoding_scheme.html">encoding scheme</a>, <a href="piano_roll.html">piano roll</a></p>
+<p><a href="MIDI.html">MIDI</a>, symbolic representation, frame-based representation, <a href="encoding_scheme.html">encoding scheme</a>, piano roll</p>
 
 </body>
 </html>

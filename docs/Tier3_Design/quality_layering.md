@@ -43,7 +43,7 @@ adjacent same-root tonic mode-flips in the whole prelude slice).
 Three facts, each measured in Appendix A.
 
 **2.1 — the draw is conditioned on the key's mode but not constrained by it.**
-`harmonic_planner_resolve._resolve` fixes the key and degree first; then, per diatonic slot,
+`harmonic_planner_resolve.resolve_protos` (named `_resolve` when this was written) fixes the key and degree first; then, per diatonic slot,
 `draw_quality` (`src/planner/quality_draw.py`) picks the chord's third/seventh from the mined
 row `rows.major."1"`. That row carries **5.19% `minor` mass** (§A.2). Nothing removes it: the
 only vetoes are `UNEMITTABLE_QUALITIES` (`dim7`), the dominant-only `DOMINANT_VETOED_QUALITIES`,
@@ -204,7 +204,7 @@ change is **not** local to bar 2.
 
 The applied-dominant colour §5.1 removed from the draw comes back here, now planned and
 resolved. The machinery exists: `_resolve_chord`'s `secondary_target` branch already builds
-`dominant_triad_pcs` and never draws. **Edit:** in the proto/degree layer that feeds `_resolve`,
+`dominant_triad_pcs` and never draws. **Edit:** in the proto/degree layer that feeds `resolve_protos`,
 when the ground-degree motion approaches a diatonic target that Bach commonly tonicises
 (default: the move *into* IV, V, vi, ii), optionally mark the preceding slot as a
 `secondary_target` of that degree, so it is realised as its applied dominant with the resolution
@@ -214,6 +214,9 @@ already committed. The **trigger policy is the one genuinely open parameter** �
 number. Prepared modal mixture uses the **already-wired, still-unused** `lowered_natural_pcs`
 channel on `HarmonicSlot` (`src/common/domain_harmony.py:41`, *"the channel modal mixture
 arrives through"*) — a planner-level, structurally-placed decision, never a draw output.
+(Corrected 2026-12-07: that channel was removed by finding #0360 (operator ruling 2026-09-14). A slot's
+only alteration channel is now `raised_natural_pcs` (`src/common/domain_harmony.py`); a flat reading is an
+engraving decision taken downstream. Prepared mixture in Phase B needs its own channel design.)
 
 ### 5.3 · Interpret pass stops minting the bad labels — *cleans the source*
 
@@ -245,7 +248,7 @@ do it last.
 
 | phase | change | effort | gate |
 |---|---|---|---|
-| **A** | §5.1 draw → LC (+ LC×Q3 yield) | low | ✅ LC-rejection fixtures green · ✅ `chord_not_stated` 18→17 seed 1000 (non-regression) · ✅ no dead-ends over 30-seed sweep · **Bob→Chaz + operator ear PENDING** |
+| **A** | §5.1 draw → LC (+ LC×Q3 yield) | low | ✅ LC-rejection fixtures green · ✅ `chord_not_stated` 18→17 seed 1000 (non-regression) · ✅ no dead-ends over 30-seed sweep · Bob→Chaz + operator ear: closed as overtaken (operator ruling 2026-09-15) |
 | **B** | §5.2 planner owns secondary dominants (+ prepared mixture channel) | medium | applied-dominant colour returns · Bob→Chaz · operator ear on the tonicisation rate |
 | **C** | §5.3 interpret-pass label fix + rebuild + re-mine | high | rebuilt `major."1"` row has ~0 `minor` mass · certify green · re-mine promoted |
 

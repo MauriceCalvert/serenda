@@ -4,10 +4,12 @@
 > Fortspinnung engine (`src/figuration/fortspinnung/`), which the VM migration (commit 2bf281de) deleted
 > outright — package, both `FortspinnungModel` classes, and `render_period`/the S1 repro. The prelude
 > now composes on `device_schedule` + the VM, not this parallel path. Kept as design record; all
-> `src/figuration/fortspinnung/` references below are to deleted code.
+> `src/figuration/fortspinnung/` references below are to deleted code. The file stays at this path
+> because other documents link to it; moving it to `docs/archive/` is left to the orchestrator.
 
 Status: interfaces frozen 2026-07-03. Implements
-[`../Tier3_Design/prelude_planner_design.md`](../Tier3_Design/prelude_planner_design.md)
+`Tier3_Design/prelude_planner_design.md` (removed from the tree; its last version is in git history
+at `6d27e2b82`)
 (§4 recipe, §8 build order, §10 head gate) as a planner layer above the built
 Fortspinnung engine (`src/figuration/fortspinnung/`). The engine's existing
 surface (`render_period`, the S1 repro golden, the production recipe) is

@@ -149,10 +149,10 @@ sets:
   G3D:
     why: >-
       Scarlatti's hand chords (docs/Tier3_Design/scarlatti_grips/design.md S8.1): every producer of a same-voice
-      chord and the genre that will grip. The four scarlatti pieces of G3c (C/1, G/2, Am/2, Dm/4); the duetto in
-      four keys, Device D on (its tenth-above double); the capriccio's three bodies in a major and a minor key --
-      the sequence (the genre's default idiom: its two-note stacks), the chordal body (the struck support) and the
-      arioso (the octave-double arrivals).
+      chord and the genre that will grip. The four essercizio pieces of G3c (C/1, G/2, Am/2, Dm/4); the duetto in
+      four keys, Device D on (its tenth-above double); the capriccio in a major and a minor key -- its idiom drawn
+      from the palette, then the chordal body (the struck support) and the arioso (the octave-double arrivals)
+      pinned. The sequence body and its two-note stacks are retired (toccata_implement.md S4i).
     composes:
       - {genre: essercizio, key: C, seeds: [1]}
       - {genre: essercizio, key: G, seeds: [2]}

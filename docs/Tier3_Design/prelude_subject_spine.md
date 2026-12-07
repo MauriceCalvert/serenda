@@ -1,6 +1,19 @@
 # Prelude Subject Spine — the design
 
-**Status: the live design for the motion prelude. Operator-ruled 2026-08-15.**
+**Status: SUPERSEDED -- a historical record of the 2026-08-15 subject-spine design. Operator-ruled
+2026-08-15; overtaken four days later.** (Banner added 2026-12-07.) The Phase 5 ruling of 2026-08-19
+returned the prelude's figure to the mined path: `data/genres/prelude.yaml` declares
+`cell_source: mined` (with `cell_kind: figure` kept for the seat gate), the figure is drawn from the
+slice's mined cell vocabulary by `composition_model/device_schedule_cells.draw_cell`, and the prelude
+opens on its figure and states no subject. The generator path this document builds on was deleted
+with the kopfmotiv engine (128812bf): `subject_generator/spun_cell.py` (`SubjectCellRequest`,
+`generate_subject_cell`, `figure_cell_request`) and `subject_generator/countersubject.py` are gone;
+the tiling now lives in `src/realizer/spun_cell.py` (`spin_bar_figure`), and the density-first draw
+(`_DENSITY_FLOOR_NPB`, `_dense_first`) was replaced by the draw's current ranking. The prelude's
+current design lives in `prelude_break_plan.md` (the two-voice contract, the half-bar clock, the
+promoted figure pool) and `prelude_voices.md` (the texture presets), with the live choices recorded
+in the comments of `data/genres/prelude.yaml`. The ear findings below (dense running cell; variety
+from development) still hold.
 
 ## The verdict
 

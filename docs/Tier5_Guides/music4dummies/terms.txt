@@ -1,8 +1,16 @@
-ABC notation
+# Music for Dummies glossary: one term per line, one line per page in this folder.
+# Reconciled with the pages on 2026-12-07 from index.html's link texts; index.html is the
+# browsable list and trace_terms.html holds the Serenda trace vocabulary. Add a term here
+# when its page is added.
+abandoned cadence
+abc notation
+accented passing tone
 acciatura
 accidental
 affection
+affektenlehre
 affetto
+agogic accent
 alberti bass
 algebraic combinatorics
 algebraic structure
@@ -10,22 +18,25 @@ alignment algorithm
 alla breve
 allemande
 alteration
+altizans
 altus
 ambitus
 anacrusis
+anapaest
 andamento
 anglaise
 answer
 antecedent
 anticipation
-antiphonal
 antiphon
+antiphonal
 applied dominant
 applied leading tone
 appogiatura
 approximate pattern matching
 arc representation
 aria
+arioso
 arpeggiated six-four
 arpeggio
 articulation
@@ -35,6 +46,7 @@ ascending sequence
 audio feature extraction
 augmentation
 augmented interval
+augmented second
 augmented sixth
 augmented sixth chords
 authentic cadence
@@ -46,63 +58,82 @@ background
 balanced binary
 bar
 bar form
+bariolage
 bass clef
+bassizans
 basso continuo
 bassus
 battaglia
+batterie
 beam
 beat
 beat spectrum
 beat tracking
 binary
+binary form
 borrowed chord
 boundary detection
 bourree
 breve
+broken chord
 burgundian cadence
 cadence
 cadence detection
 cadence types
 cadential formula
 cadential six-four
+cadential trill
 cadenza
+caesura
 cambiata
 canon
 canon types
 cantabile
 cantata
+cantizans
 cantus
 cantus firmus
+canzona
+capriccio
 category theory
 chaconne
 checkerboard kernel
+chorale
 chord
 chord progression analysis
 chord recognition
+chord tone
 chord types
-chorale
+chordal
 chroma features
 chromatic
 chromatic collection
+chromatic passing tone
 chromatic sequence
 chromaticism
 church modes
 circle of fifths
+circolo
+clausula
 clef
+climax
 closely related keys
 clustering
 coda
 codetta
+comes
 comma
 common chord modulation
 common time
 common tone diminished seventh
+compass
 complement relation
 compositional techniques
-compression-based analysis
 compound interval
+compound melody
 compound meter
 compression
+compression-based analysis
 computational counterpoint
 computational music analysis
 computational musicology
@@ -121,12 +152,14 @@ content-based retrieval
 context-free grammar
 context-free music grammar
 continuo
+contour
 contour analysis
-contrary motion
 contrapuntal
 contrapuntal devices
+contrary motion
+converging cadence
 corpus analysis
-COSIATEC
+cosiatec
 counterpoint
 counterpoint at the tenth
 counterpoint at the twelfth
@@ -134,10 +167,13 @@ countersubject
 courante
 cover song detection
 crab canon
-CREPE
+crepe
+cross relation
 crotchet
 cube dance
+cudworth cadence
 da capo
+dactyl
 dance forms
 deceptive cadence
 deceptive resolution
@@ -145,29 +181,40 @@ deep learning
 demisemiquaver
 descending fifths sequence
 descending sequence
+developing variation
 development
+dialogue
 diatonic
 diatonic collection
+diatonic degree
+diatonic interval
 diatonic sequence
 dihedral group
+dimensionality reduction
 diminished interval
 diminished seventh
 diminution
-dimensionality reduction
 direct modulation
 disjunct motion
 dissonance
 distance metric
 distantly related keys
+divisions
 dominant
 dominant function
+dominant pedal
 dominant seventh
 dorian
 dotted note
+dotted rhythm
 double counterpoint
 double fugue
+double stop
+doubling
+drone
 duplet
 duration
+dux
 dynamic time warping
 dynamics analysis
 edit distance
@@ -182,12 +229,15 @@ episode
 equal temperament
 evaded cadence
 event-based representation
+exordium
 expansion
 expectancy theory
 expectancy violation
 exposition
 expressive timing
 extension
+false relation
+fantaisie
 fantasia
 fauxbourdon
 feature extraction
@@ -200,11 +250,13 @@ fingerprinting
 first inversion
 first species
 folia
+fonte
 foreground
 form
 form detection
 Forte set theory
 fortspinnung
+fortspinnungstypus
 fourier transform
 fourth species
 fragmentation
@@ -213,11 +265,13 @@ french sixth
 french style
 fugal
 fugato
+fughetta
 fugue
 functional harmony analysis
 fundamental bass
 fundamental structure
 galant
+galant schema
 gavotte
 generative grammar
 generative theory of tonal music
@@ -242,57 +296,62 @@ harmonic function theory
 harmonic minor
 harmonic progression
 harmonic rhythm
+harmony
 hemidemisemiquaver
 hemiola
-heteophonic
 heterophonic
 hexachord
 hexatonic pole
+hidden fifth
 hidden fifths
-hidden Markov model
-hidden octaves
-homorhythmic
+hidden octave
 homophonic
-Humdrum
-hyper-hexatonic system
+homophony
+homorhythm
+hornpipe
+hypermeter
+hypermetric
+iamb
 imitation
-imperfect cadence
-imperfect consonance
-implicit learning
-implication-realization
-implied harmony
-information content
-information theory
-intabulation
+imitative counterpoint
+imperfect authentic cadence
+improvisation
+incomplete neighbor
+integer linear programming
+interleaved melodies
+interlocking voices
 interrupted cadence
-interval histogram
-interval succession
-interval types
+interval
+interval class
 interval vector
-intrada
-introduction
 invention
 inversion
+inverted dominant
+inverted mordent
 invertible counterpoint
 ionian
-irregular resolution
-italian overture
 italian sixth
 italian style
 just intonation
 kern format
 key
+key area
 key clarity
 key detection
-key-finding algorithm
 key signature
+key-finding algorithm
+klage
+kopfmotiv
 Krumhansl-Schmuckler algorithm
+L-system
 lament bass
 Landini cadence
 landler
+larghetto
 leading tone
 leading-tone transformation
 leap
+leap recovery
 ledger line
 legato
 Lilypond
@@ -300,14 +359,12 @@ Lindenmayer system
 liquidation
 locrian
 lombardic rhythm
-longest common subsequence
 loure
-LZMA
-LZ77
-LZ78
 lydian
 machine learning
+madrigal
 madrigalism
+majestaet
 major interval
 major scale
 Markov model
@@ -324,6 +381,7 @@ melodic devices
 melodic embellishment
 melodic expectation
 melodic minor
+melodic motion
 melodic sequence
 melodic sequence types
 melodic similarity
@@ -340,6 +398,7 @@ MIDI
 minim
 minor interval
 minor scale
+minuet
 mirror canon
 mixolydian
 modal mixture
@@ -349,12 +408,14 @@ modulation techniques
 modulation types
 monody
 monophonic
+monte
 mordent
 motet
 motif
 motif discovery
 motivic analysis
 motivic development
+moto perpetuo
 movement
 MuseData
 musette
@@ -362,17 +423,18 @@ music cognition
 music fingerprinting
 music information retrieval
 music recommendation
-MusicXML
 musica ficta
+MusicXML
+n-gram analysis
+n-gram model
 nachschlag
+neapolitan sixth
 Needleman-Wunsch
 neighbor tone
 neo-Riemannian theory
-neapolitan sixth
 neumatic
-n-gram analysis
-n-gram model
 NIFF
+non chord tones
 non-chord tones
 non-harmonic tones
 normal form
@@ -389,289 +451,114 @@ onset detection
 onset strength
 optical music recognition
 organ point
-ornamentation
 ornament
+ornamentation
 ostinato
+overture
 parallel fifths
 parallel major
 parallel minor
 parallel motion
 parallel octaves
+parallel thirds
 parallel transformation
-parsimony
-parsimonious voice leading
-parsons code
+part
+part-writing
+partial
 partimento
 partita
 passacaglia
-passamezzo
+passaggio
 passepied
-passing six-four
 passing tone
-pattern
-pattern discovery
-pattern matching
-PCA
+passus duriusculus
+pastiche
+pastoral
+pause
 pedal point
-pedal six-four
+pentachord
+pentatonic
 perfect authentic cadence
 perfect cadence
 perfect consonance
 perfect interval
-performance analysis
 performance variation
 period
-period structure
-perplexity
-permutation group
 phrase
-phrase structure
-phrygian
-phrygian cadence
-piano roll representation
-picardy third
-pitch
+phrasing
+Phrygian
+Phrygian cadence
+phrygian half cadence
+Picardy third
 pitch class
-pitch-class histogram
-pitch-class profile
-pitch-class set
-pitch-class set theory
-pitch detection
-pitch histogram
-pitch space
-pitch-time plot
-pivot chord
 plagal cadence
-plagal mode
-plagal range
-PLR transformation
-point-set representation
-polarity
 polyphonic
-polonaise
-port de voix
-pralltriller
-PCA
-predominant function
+ponte
+predominant
 prelude
-prima pratica
-prime form
-probabilistic grammar
-production rule
-prolongation
-prolongational structure
-proportional canon
-pythagorean tuning
-pYIN
-quadruple counterpoint
+prinner
 quaver
-query-by-example
-query-by-humming
-quintuplet
-quodlibet
-real answer
-real fugue
-real sequence
-recapitulation
-recitative
-reciting tone
-reduction
 register
-relative major
-relative minor
-relative transformation
-repeated pattern mining
 repetition
-resolution
-responsorial
-rest
-retardation
 retrograde
-retrograde inversion
-rewrite rule
-rhythm analysis
-rhythmic complexity
-rhythmic devices
 ricercar
-Riemannian transformation
+rigaudon
 ripieno
-ripieno concerto
 ritornello
-roman numeral analysis
 romanesca
 rondeau
-rondo
-rondo form
-root
-root position
 rosalia
-rounded binary
-rule-based system
 rule of the octave
-run-length encoding
 sarabande
 scale
 scale degree
-scale types
-scherzo
-schema theory
-Schenkerian analysis
-schleifer
-Schmuckler algorithm
-schneller
-scotch snap
-second inversion
-seconda pratica
+schema
 secondary dominant
-segmentation
-self-similarity matrix
-semibreve
-semiquaver
-sentence
-sentence structure
-septuplet
+sehnsucht
 sequence
-sequence types
-Sequitur
-set class
-seventh chord
-sextuplet
-shingle-based similarity
-SIA
-SIATEC
+seufzer
 siciliano
-similarity metric
 similar motion
-simple interval
-simple meter
 sinfonia
-skip
-slide
-slur
-Smith-Waterman
-solfeggio
-solmization
-solo concerto
-sonata
-sonata form
-sonata-rondo
-source separation
 species counterpoint
-spectral centroid
-spectral feature
-spectral flux
-staff
-staff detection
 staccato
-statistical learning
-statistical music analysis
-statistical style analysis
-step
-STFT
 stile antico
-stile concertato
-stile francese
-stile italiano
+stolz
 stretto
-stretto fugue
-strophic
-structural elements
-structural level
-structural segmentation
-style analysis
-stylometry
-subdominant
-submediant
+style brise
 subject
-subset relation
-suffix array
-suffix tree
 suite
-supervised learning
-supertonic
 suspension
-syllabic
-symbol recognition
-symbolic music representation
-symbolic time
-syncopation
-syncopation measure
-t-SNE
-tactus
+suspension chain
+temperament
 tempo
-tempo estimation
-tempo giusto
-tempo ordinario
-tenor
-ternary
+tempo marking
+tendency tone
+tenorizans
+tension curve
 tessitura
 tetrachord
-text underlay
 texture
-theme
-theme and variations
-theme discovery
-third inversion
-third species
-thorough bass
-through-composed
-tie
-timbre descriptor
-time representation
-time signature
-time-span reduction
+tirata
 toccata
-tonal answer
-tonal fugue
-tonal hierarchy
-tonal sequence
-tonal tension
-tonality
-Tonnetz
 tonic
-tonic function
+tonic pedal
 tonicization
-topology
 transformation
-transformational theory
-translational equivalence class
 transposition
-transposition group
-treble clef
+treatment
+tresillo
 triad
 trill
-trio
-trio sonata
-triple counterpoint
-triplet
 tritone
-tritone substitution
-t-SNE
+trochee
 turn
-turning figure
-unsupervised learning
-urlinie
-ursatz
-variable-order Markov model
-variation form
-version identification
-verse
-verse-refrain
-versets
-visualization
 voice
 voice crossing
 voice exchange
 voice leading
-voice-leading optimization
-voice-leading reduction
-voice-leading space
 voice overlap
-voice types
-voluntary
-wavelet
+walking bass
 well temperament
-word painting
-YIN
-Z-relation
-Zipf's law
+zaertlichkeit
+zorn

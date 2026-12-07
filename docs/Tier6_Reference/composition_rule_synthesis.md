@@ -101,14 +101,18 @@ it is how a constraint solver consumes the theory.
 | **C — Moderate penalty** | affects style, not grammar | medium cost |
 | **D — Reward (negative cost)** | improves quality | bonus |
 
-The **exact** per-rule costs live in the §2.4 weight tables, which are the single
-source of truth. The B and C bands overlap in practice (a cheap B can cost less
+The **exact** per-rule costs of this synthesis live in the §2.4 weight tables,
+which are its single source of truth. They are reference weights from the
+treatises; the engine's own costs are data in `data/` (for example the episode
+solver's `data/episode/solver_config.yaml`, where a direct perfect costs 60). The B and C bands overlap in practice (a cheap B can cost less
 than a dear C); the class names above are qualitative, not numeric ranges.
 
 Two refinements from law and from Fux:
-- **Guards detect, generators prevent** (law **D010**). Parallel perfect
-  consonances are *reported* as faults (logged, repaired by substitution;
-  generation continues) — they are not silently forbidden at generation time.
+- **Guards detect, generators prevent** (law **D010**). The generators refuse
+  parallel perfect consonances at source (the two-voice subject, seat and DCP
+  gates, `TWO_VOICE_HARD_ERROR_KINDS`); the piece checker *reports* any that
+  reach the surface as `parallel_perfect` warnings (logged and traced; generation
+  continues via substitution), because Bach writes them too (law D012).
 - **Parallels are checked at common offsets, not attacks** (law **D013**): when
   one voice sustains while another attacks, they share an offset that is not an
   attack of the sustaining voice. Checking only at attack points misses these.
@@ -878,9 +882,10 @@ harmony owns the figured-context reading (§3.1, §3.3); D004 keeps melodic appr
 and harmonic formula separate so neither overrides the other.
 
 ### 7.5 Superseded implementation references
-Several source docs (`lester_…`, `ijzerman_…`, `counterpoint_rules.md`) cite
-module paths — `voice_checks.py`, `harmonization.py`, `planner/schemata.py`,
-`figured_bass.py` — and an "Andante" project. These are **predecessor-project
+Several source docs (`lester_…`, `ijzerman_…`, `baroque_plan.md`, `motif_study.md`,
+the `partimenti_*` notes) cite module paths — `voice_checks.py`, `harmonization.py`,
+`planner/schemata.py`, `figured_bass.py` — and an "Andante" project, and
+`counterpoint_rules.md` carries Andante's "ComposerMind" profiles (Appendix A). These are **predecessor-project
 references and do not exist in current serenda `src/`**; they are retained in the
 source docs as historical pointers only. This synthesis cites serenda concepts by
 *concern* (and by law id), not by stale path. The live contrapuntal-function
@@ -908,7 +913,9 @@ form, not blend them. §3.5/§3.6 record both readings — collected here:
 
 The same rules, re-weighted, are a style. A profile value **overrides** the §2.4
 base for that composer (e.g. the hidden-fifth-inner base of 20 relaxes to 15 for
-Bach, 8 for galant Telemann). (From `counterpoint_rules.md`.)
+Bach, 8 for galant Telemann). (From `counterpoint_rules.md`; ComposerMind was the
+predecessor Andante project's profile mechanism, and Serenda expresses style through
+its genre and affect data instead, `data/genres/` and `data/rhetoric/affects/`.)
 
 | Knob | Bach | Handel | Telemann (galant) |
 |---|---|---|---|

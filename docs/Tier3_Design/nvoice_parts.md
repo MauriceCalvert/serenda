@@ -1,6 +1,18 @@
 # The parts-based N-voice core
 
-**Status: DESIGN, Phase B, 2026-09-28; nothing built.** Critiqued twice by five independent critics (Chaz,
+**Status: designed 2026-09-28 (Phase B); BUILT 2026-09-29 to 2026-10-07 (status corrected 2026-12-07).** The
+restatement K0-K12 landed 2026-09-29/30 (K12b, `cdb9fcb5a`, deleted `common/voice_layout.py`; its successors include
+`common/close_order.py`, `common/domain_owner_schedule.py` and `checker/pair_scope.py`), with W, WS and WS2; the
+ruled note-moves M1-S, M1h, M2, BR, M1w, M1c, A3b and M4 landed 2026-10-01/02; T1's stages (T1a to T1d.2j), T2, O
+and R4 landed dark; T3 stopped at Bob 2026-10-03, and after the plan-fidelity work his ear approved the woven trio
+sonata C/13, organ trio C/5 and fugue4 C/6 on 2026-10-07 (`a175b7f4a`,
+`docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md`); M1p and M3 closed 2026-10-06; KB3 and KB4 were ruled WONTFIX 2026-10-06 and KB3's dark
+code deleted 2026-10-07. Each stage's outcome is its §10.2 row and its card in `nvoice_parts_build.md`. In the
+body, "today" means master at `eb1b9396a` (2026-09-28) unless an "as built" note says otherwise. Two later moves
+postdate the body: the praeludium genre was deleted 2026-11-25 (`d762c8905`), and since 2026-11-22 (`220d8dae1`)
+the keyboard consorts are layouts of one file each -- `harpsichord3`, `harpsichord4` and `harpsichord4_hands` are
+`data/consorts/harpsichord.yaml`'s `three_fixed`, `four_fixed` and `four_hands`, and the organ trio's consort is
+`organ.yaml`'s `trio` (`--consort harpsichord --consort-layout three_fixed`). Critiqued twice by five independent critics (Chaz,
 lessons, preservation, Bach, Bob's rubric). Every fatal and major finding of both rounds is fixed in this text;
 the fixes are listed in the "Critique record" sections at the end (the older "Panel record" is history, and
 where it disagrees with the body, the body wins). The staged build plan is `nvoice_parts_build.md`.
@@ -475,7 +487,8 @@ formation, no code.
   C..c''' [36, 84] with the whole compass live to the top and a planning floor of 48 -- his trios reach 84 in 20 of
   22 strict movements and never pass it, and no manual line but 660's due-bassi second bass goes below 48 -- and the
   pedal above. Re-read (census scope): manual_1 position p10/p50/p90 .750/.792/.792, manual_2 .583/.667/.750, pedal
-  .500/.538/.615, outside-compass share 0.0 everywhere. The strict scope is data, `data/selection/mined_scope.yaml`;
+  .500/.538/.615, outside-compass share 0.0 everywhere. The pedal's ACTUATOR is named `pedalboard` since `50aea4f51`
+  (2026-10-02; M011 reads `pedal` as the pedal point), the part keeps the name `pedal`. The strict scope is data, `data/selection/mined_scope.yaml`;
   `tools/research/promote_part_homes.py` writes `data/mined/nvoice/part_homes/two_manual.yaml` (22 movements: per movement
   each part's home and position, every pair's gap, the tenure turns, the hand-offs and the palette marks' incidence),
   read by `planner/part_homes_load.py` for `part_home_draw`'s `mined` branch. Formation `organ_trio.yaml` lands
@@ -498,7 +511,9 @@ floor) as evidence -- the solo, `rh` and `lh` alike -- and `max_gap` is `bound` 
 the body data of both formations.
 
 **(8) The shipped consorts and their formations**, restating today's bodies exactly (checked against
-`data/consorts/`; `wind_trio` is master's name for `sinfonia_trio`). K0 writes one formation file per class:
+`data/consorts/`; `wind_trio` is master's name for `sinfonia_trio`). K0 writes one formation file per class
+*(the consort list as of 2026-09-28; `data/formations/_readme.md` holds today's table, and since 2026-11-22 the
+keyboard consorts are layouts, see the status line)*:
 
 | Formation | Bodies | Consorts |
 |---|---|---|

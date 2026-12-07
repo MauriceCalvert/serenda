@@ -34,10 +34,10 @@ sidecar (§8) was **REMOVED** (operator 2026-07-10: it served no purpose once th
 annotations engrave into the PDF). **Deferred, as the design stages them:** the
 Schematic layer (§5 step 5 — the planner exposes no schema instances yet);
 rhetorical section *names* (exordium…peroratio) and the Metric `hemiola` (no
-per-bar schedule in the plan); and the per-voice Thematic + Textural span text (§5
-spans) in the LilyPond PDF — the PDF stays the clean audition urtext. (Those span
-lyric lines were previously emitted only as MusicXML, and were retired with that
-sink.)
+per-bar schedule in the plan). **Also delivered (2026-12-07 note):** the per-voice
+Thematic + Textural span text (§5 spans) engraves under the staves in the `.ly`
+(`annotation_ly.span_lyric_lines`, since 2026-07-10) and rides in the `.mxl` as
+`<direction>` words at each span's start bar (`annotation_mx.measure_directions`).
 
 All vocabulary is defined in `docs/Tier1_Normative/definitions.md`; the layered
 model is `docs/Tier1_Normative/ontology.md`. This design added the `Occasion`,
@@ -87,14 +87,16 @@ The design keeps them separate:
    could never merge with the running channel that follows.
 
 2. **The running annotation** — text aligned *to the music*: per-note **lyric
-   lines** (`src/output/mx_note.py:105` already emits `<lyric number="1">`,
-   today carrying the scale degree) and **rehearsal marks** above the barline for
+   lines** (`src/output/mx_note.py`'s `_lyrics` emits `<lyric number="1">`,
+   carrying the scale degree under the `extended` opt-in) and **rehearsal marks** above the barline for
    structural boundaries. This is the channel that tracks the piece over time.
 
 The MIDI sink carries both as flat **lyric / marker meta-events** (a debugging
 and DAW-event-list view); it renders nothing graphically. State the sink when
 specifying an emitter: the engraved score gets header-markup + lyric-lines +
-marks; MIDI gets a flat text stream.
+marks; MIDI gets a flat text stream. (2026-12-07 note: the built sinks are the `.ly`
+and the `.mxl`, plus the `.artefacts` sheet of §5b; the MIDI sink remains a design, and
+the header-markup left with §4.)
 
 ### 2.1 Output formats and optionality
 
@@ -110,8 +112,8 @@ marks; MIDI gets a flat text stream.
   `--no-annotate` engraves the clean urtext baseline. `annotate` turns the `.ly`
   boundary marks on (the plan-header dashboard is no longer emitted; §4 removed).
   This is separate from the `extended` / `degree_lyric` opt-in (the analytical
-  scale-degree lyric, still a per-output flag on both backends), never a global
-  switch.
+  scale-degree lyric, a flag of the MusicXML writer, `write_musicxml(extended=...)`),
+  never a global switch.
 
 ---
 
@@ -139,9 +141,11 @@ marks; MIDI gets a flat text stream.
 (`L1 Plan`), the provenance (`L1 SeedForm` + the header line) and the score
 dashboard (`Scores:`), and a second copy engraved under the title was drift risk
 with no reader (its audience was the developer/Bob/Chaz, who read the `.trace`).
-The `PlanHeader` builder, the `header_lines` / `_row` / `_DASH` renderer
-(`render.py`), the `header_block` emission (`annotation_ly.py`, `lilypond_writer.py`)
-and the annotation-sink header test were excised. The standard LilyPond title block
+The `header_lines` / `_row` / `_DASH` renderer
+(`render.py`, now `annotation_render.py`), the `header_block` emission (`annotation_ly.py`,
+`lilypond_writer.py`) and the annotation-sink header test were excised. The `PlanHeader`
+IR itself is still built (`annotation/build_header.py`, held as `Annotation.header`): the
+§9 validator reads its key areas, and no sink engraves it. The standard LilyPond title block
 (title/composer/instrument, `ly_score_frame.py`) is unaffected. The original design
 is kept below for history.
 
@@ -173,7 +177,7 @@ Field rules:
 | Occasion / Form / Idiom | resolved triple | **lowercase tokens** from definitions.md §Occasion/§Form/§Idiom — `prelude`, `device_schedule`, `dialogue`, never Title Case. `walking_bass`, never "Walking bass". A Form that admits no idiom (`device_schedule`, `prelude_arch`, `assembly`) shows Idiom `-`. |
 | Affect | brief | **`Affect`**, not "Affekt"; value from §Affects (`Freude`, … `Zorn`). |
 | Key | plan home key | The **engraved** key uses the engraver's own spelling: **enharmonic, context-decided** — a flat key spells with flats (`E♭` major, not `D♯` major), shown with the Unicode ♯/♭ glyphs (§9, laws.md L026). The internal/stored key string is the engine's ASCII sharp-default form (`#`/`b`); the header shows the engraved spelling. |
-| Force / Instrument | brief | **two fields, split.** Force ∈ {keyboard, consort} (§Forces): `consort` when a `consort` binding is present, else `keyboard`. Instrument = the actual binding (`_instrument`): the `consort` name (e.g. `florence`), else the default binding's instrument for a bare keyboard (both read only `brief.consort` since the parts core's K12, nvoice_parts.md S10.6 item 158: the per-voice `forces` join, `recorder_alto + viol_bass`, was unreachable, a brief's instrumentation being set only with its consort) (`data/formations/_defaults.yaml`'s `no_consort.instrument`, `harpsichord` today; read from data since the parts core's K10, M011). Sourced from the binding so a consort is never mislabelled a harpsichord — the retired scalar `instrument_profile.name` did exactly that. |
+| Force / Instrument | brief | **two fields, split.** Force ∈ {keyboard, consort} (§Forces): `consort` when a `consort` binding is present, else `keyboard`. Instrument = the actual binding (`_instrument`): the `consort` name (e.g. `recorders_viol`, formerly `florence`), else the default binding's instrument for a bare keyboard (both read only `brief.consort` since the parts core's K12, nvoice_parts.md S10.6 item 158: the per-voice `forces` join, `recorder_alto + viol_bass`, was unreachable, a brief's instrumentation being set only with its consort) (`data/formations/_defaults.yaml`'s `no_consort.instrument`, `harpsichord` today; read from data since the parts core's K10, M011). Sourced from the binding so a consort is never mislabelled a harpsichord — the retired scalar `instrument_profile.name` did exactly that. |
 | Opening register | first note of the first sounding part in part order (the soprano) | explicit octave (§7), e.g. `C4`. |
 | Key areas | tonal plan | one home **Key** set once (ontology Layer 2), then the visited **key areas** confirmed by cadence, as `key@bar` (1-based bars). This is the single tonal statement; the inline `Mod` marks (§5) are generated from it. A relative degree path (I→V→…) is derivable and therefore omitted as redundant. |
 | Tension arc | plan tension curve | the "Arch": one sample **per region** (§17 Region level), 0.0–1.0; the peak marks climax placement (Layer 1 Rhetorical). State the region count; do not leave the sampling implicit. |
@@ -210,12 +214,12 @@ barline rightward, never centred/right-hung — operator 2026-07-08);
 → **lyric lines** or text spanners. Boundaries do not belong in a lyric slot
 because a boundary can land on a rest or a sustained note where the chosen voice
 has no onset to hang on (lyrics emit only on non-rest notes,
-`mx_note.py:105`).
+`mx_note._lyrics`).
 
 **Voice-specific labels** sit on the lyric line **under that voice's staff**, so
 the voice is identified by position and no `Bass`/`Sopr` prefix is needed. At the
 2-voice count: soprano = voice 0 (upper staff), bass = voice 1 (lower staff). The
-voice count is the genre-fixed `voice_count` scalar over {2, 3, 4}; labels follow
+voice count is the genre-fixed `voice_count` scalar over {1, 2, 3, 4}; labels follow
 from position and staff assignment at whatever count the genre sets, never a fixed
 `Tenr`/`Alto` register tag.
 
@@ -467,8 +471,8 @@ end, and a merged chord line.
 ## 10. Pipeline placement and build order
 
 The annotator is output-side (A006/A009): it reads the plan and the realised
-notes and writes header-markup + lyric-lines + marks into the score sinks and a
-timeline into the publish bundle. It is downstream of engraving and never
+notes and writes lyric-lines + marks into the score sinks (the header-markup and the
+publish-bundle timeline were removed, §4 and §8). It is downstream of engraving and never
 upstream of a note.
 
 Suggested build order (as originally staged; steps 1 and 2 were later removed):
@@ -479,6 +483,6 @@ Suggested build order (as originally staged; steps 1 and 2 were later removed):
 3. Tonal + Rhetorical rehearsal marks (§5 boundaries) — modulations, cadences,
    sections.
 4. Per-voice Thematic + Textural lyric lines (§5 spans), coexisting with or
-   replacing the existing degree lyric (`mx_note.py:105`).
+   replacing the existing degree lyric (`mx_note._lyrics`). Built: `annotation_ly.span_lyric_lines`.
 5. Schematic layer, once schema instances are exposed by the planner.
 6. The validator (§9) alongside each emitter, not after.

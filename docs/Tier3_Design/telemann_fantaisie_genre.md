@@ -8,8 +8,10 @@
 
 > **CULLED (status noted 2026-09-15).** No fantaisie genre ships: the four `fantaisie_*` presets
 > (`fantaisie_canon`, `fantaisie_cantabile`, `fantaisie_dacapo`, `fantaisie_moto`) were deleted in the
-> M010 roster cull (`ca21c0b0`, 2026-08-06), and the `fantaisie` occasion in `legality.yaml` now names no
-> preset (#0375). Kept as design history.
+> M010 roster cull (`ca21c0b0`, 2026-08-06), and the `fantaisie` occasion left `legality.yaml` on
+> 2026-09-15 (#0375; its former row is quoted in that file's header). The `figuration` Form and the
+> `scalar` and `bariolage` idioms this design builds on are retired too
+> (`src/common/constants_taxonomy.py`). Kept as design history.
 
 **Verdict first: the three distinct fantaisies are three archetypes from the TWV 33
 opening taxonomy, each realised on a DIFFERENT existing composition_model — so they

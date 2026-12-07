@@ -85,17 +85,17 @@ into larger units, and that organisation depends on boundaries.
 
 ## 5 · How Serenda applies it
 
-- **The co-run (A3b, 2026-10-02).** No breath falls strictly inside a co-run turn (two parts running at once): a phrase end there is no candidate (`planner.phrase_breath_ends`), and one on the turn's last bar is suitable only where its approach leaves two bars of the turn running (`planner.phrase_breath_suit`). A short swell panel ending on a V -> I or vii -> I close yields to the comma instead (the swell is unrealised; the comma wins). At a breath the co-runner holds or lands on the role's member at its own seat (`realizer.spun_corun_breath`).
-- **The spun genres** (prelude, praeludium; prelude_arch states none, below): stage BR of the N-voice parts lane
+- **The co-run (A3b, 2026-10-02).** No breath falls strictly inside a co-run turn (two parts running at once): a phrase end there is no candidate (`planner.phrase_breath_ends`), and one on the turn's last bar is suitable only where its approach leaves two bars of the turn running (`planner.phrase_breath_suit`). A short swell panel ending on a V -> I or vii -> I close yields to the comma instead (the swell is unrealised; the comma wins). At a breath the co-runner holds or lands on the role's member at its own seat (the co-run family's breath adapter, `planner.spun_line_corun.corun_adapter`, walked through `planner.phrase_breath_line`; `planner.spun_corun_fill`).
+- **The spun genres** (the prelude on the device walk, and `prelude_arch`; the praeludium genre this section first covered was deleted on 2026-11-25): stage BR of the N-voice parts lane
   (`docs/Tier3_Design/nvoice_parts.md` S10.6 item 205, his rulings R-1..R-8 there) plans breaths at phrase ends by
   S1's trigger and S2's placement, before the runner (fill 1) is planned; the runner lands and releases at source and
-  the second voice (fill 2) reads it. Design and its measured prediction: `output/nvoice_parts/br/` (working files).
+  the second voice (fill 2) reads it. Design and its measured prediction were working files under the uncommitted `output/nvoice_parts/br/`; the committed record is `nvoice_parts.md` S10.6.
   **Built: BR.0, the placement, planned and traced; BR.1, the notes** -- the gesture below, built at source by both
   fills; **BR.1b** the comma's approach on one seat, the arch one arc, and the review fixes (`nvoice_parts.md`
   items 219-221) -- its one seat and its one arc reversed by his answer 6 (2026-10-07,
   `workflow/survey_2026-10-07_constraints.md` S5), with the hand-over phrase end breathing plain.
-- **Where** (`planner/phrase_breath_ends.py`): the PHRASE ENDS the plan states. On the device walk (prelude,
-  praeludium) every interior phrase close, every device-block seam where the key or the runner changes, and every
+- **Where** (`planner/phrase_breath_ends.py`): the PHRASE ENDS the plan states. On the device walk (the prelude)
+  every interior phrase close, every device-block seam where the key or the runner changes, and every
   owner-turn hand-over (R-7, *"Yes, count them"*). **The arch** states its head's end, the circle's seams (where
   its progression reaches ii, read off the progression, never a bar index) and the spin's end. BR.1b made it one arc
   (2026-10-01: Bob heard 1022 | 1016 breathe the SAME breath, on ii mid vi -> ii -> V); his answer 6 (2026-10-07:
@@ -152,9 +152,9 @@ into larger units, and that organisation depends on boundaries.
   - **Plain**: the runner's slowed approach into its landing on the phrase end's chord; the second voice lands with it
     (a moving upper part by step, carrying the approach rhythm where its step would be a felt beat; a held family on
     its own last strike).
-  - **The second voice over the approach** (the N-voice parts core's M1w, `output/nvoice_parts/m1w/design_c3.md`
-    S5.4): a moving second voice that keeps its own onsets over P -- the moving peer (and the praeludium's drawn bass,
-    built but not enabled: the praeludium keeps BWV 850's every-beat bass) -- strikes nothing finer than the approach rhythm there, so the composite slows into the landing with the runner;
+  - **The second voice over the approach** (the N-voice parts core's M1w; its design was the uncommitted working
+    file `output/nvoice_parts/m1w/design_c3.md` S5.4): a moving second voice that keeps its own onsets over P -- the
+    moving peer -- strikes nothing finer than the approach rhythm there, so the composite slows into the landing with the runner;
     its strong-beat onsets stay, and where the approach keeps the cell's own rhythm nothing is removed
     (`realizer/spun_approach_grid.py`). Not "the skeleton only": that would make an upper peer's step note a felt beat
     and fire the carry at every upper breath -- more parallel rhythm, not less.

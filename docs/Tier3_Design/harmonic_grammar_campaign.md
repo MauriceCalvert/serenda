@@ -7,7 +7,8 @@
 > [planner_authority_measurements.md](planner_authority_measurements.md) for the numbers and
 > [planner_authority_rejected.md](planner_authority_rejected.md) for what died and why.
 >
-> **This file remains the MEASUREMENT LOG**, and it is kept whole on purpose. Sections 5.1–5.26
+> **This file remains the MEASUREMENT LOG**, and it is kept whole on purpose. Sections 5.1–5.25
+> (and §5.27, a 2026-08-23 invention key-journey record appended later; there is no §5.26)
 > carry the corpus passes with their populations, their confidence intervals and — the part worth
 > most — the reasoning behind each refutation. Section 8 is the durable defect list. A number cited
 > in the new documents traces back to a section here.
@@ -17,6 +18,13 @@
 > figure may have been overturned twenty sections later. And the build items it proposes were
 > written before the five rulings of 2026-08-05; where they conflict, the rulings govern. Check
 > `planner_authority_rejected.md` before acting on anything proposed here.
+>
+> **Note (2026-12-07):** the code paths quoted throughout are those of August 2026. The spun
+> engine's `figuration_spun_*` modules now live in `src/realizer/spun_*.py` (relocated
+> 2026-08-07), and the genres measured here (`prelude_fortspinnung`, `wtc_prelude`,
+> `prelude_figural`, `invention_schedule`) left the roster in the August 2026 cull; the
+> device-schedule prelude is now `data/genres/prelude.yaml` (variants `standard`, `arch`) and
+> `invention` is an imitative Form. The current status of each §8 defect is given at the head of §8.
 
 **Status:** **LAUNCHED 2026-08-03** on `s/harmgram`. Written 2026-08-02, to be launched when the
 corpus is settled and rebuilt (operator ruling, same day) — **that gate is now OPEN**: Stage 0's
@@ -3310,6 +3318,24 @@ whether a mechanism did what it claimed — never to decide whether the music is
 ---
 
 ## 8. Defects found while measuring, NOT fixed here
+
+> **Status note (2026-12-07), checked against the tree; the entries below keep their August
+> statuses as the record.** Table rows: **#4** stands — `_APPLIED_DOMINANT_SKIP_FAMILIES` still
+> holds pedal and dialogue (`src/planner/harmonic_planner_dominant.py`). **#5** stands for the
+> figure (`realizer.spun_cell.spin_bar_figure` still opens each bar at `s = 0`); the peer's
+> `bar_index % 4` clock was replaced 2026-08-14 by a per-bar stochastic draw
+> (`peer_rhythm_grammar.md`). **#6 FIXED 2026-08-05** (`054189a2d`): the peer ranks a `prev_dir`
+> line tie-break (`realizer.spun_peer_rank`). **#7**'s `invention_schedule` render path is gone;
+> mined cells now carry their source metre and are metre-gated at the draw (#0507). **#8** stands,
+> now `realizer.spun_parallel_seat.seam_shift`. **#9** stands. **#10**'s genres are gone, so the
+> strict re-take is moot as stated. **#11**'s test file is deleted. **#12**: the M008 block is
+> cleared (the sampler split into `planner/harmonic_grammar_sampler.py`), and the
+> `harmonic_grammar.py` docstring still quotes 1.39 and P(fifth|fifth) 0.239. Prose entries: the
+> stale `check_diminish_refuses_sub_grid` now reads its unit from `LEGAL_GRID`; `_first_parallel_free`
+> (**#0278**) is **implemented** (2026-08-14) and hard-stops instead of emitting the parallel, which
+> clears the blocker named under #7, #10 and §5.24; `spun_applied_dominant_test.py` (prose #9) and
+> `melody_head.choose_head` (prose #5) no longer exist; `FigurationSpec.elaborate` (prose #6) is
+> still one boolean.
 
 Turned up by the step-3b and §5.2 sweeps. Recorded so they are not re-discovered, and only the
 first was fixed, because it blocked this work's own gate.

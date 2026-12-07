@@ -1,5 +1,13 @@
 # G3d -- Scarlatti's hand chords (grips): the build-ready design
 
+**Current state (2026-12-07).** The genre is `essercizio` since 2026-10-11 (renamed from `scarlatti`; its YAML is
+`data/genres/essercizio.yaml`, where `grip: lockstep` stands); "scarlatti" below names the genre as it was called
+when this record was written. Grips are placed BY PHRASE since 2026-10-10 (`../scarlatti_phrase_design.md` S2.3, P3;
+`planner.grip_plan` step 8): S6.4's per-bar chain walk and the G3d.2a left-hand passage cap no longer run on the
+compose path (see the G3d.2 block and S6.4). The capriccio's sequence idiom, listed below as a same-voice chord
+producer, was deleted on 2026-10-09 (commit "capriccio: cleanups -- the sequence idiom deleted";
+`toccata/toccata_implement.md` S4i).
+
 2026-10-09. The G3d design for the `scarlatti` genre (`docs/Tier3_Design/scarlatti_genre.md`), from a judge panel
 of three competing designs (architecture, music and build-risk judges) and one synthesis. Every number is cited to
 its study, kept beside this file in `studies/`: `W1-NN` is `studies/W1-NN_agentK.md` (code readers 01, 03-06; corpus
@@ -71,7 +79,8 @@ yourself"*, on B9's stop and the build log's OUTSTANDING 10-14; applied in `buil
   re-stage first needs the frame ranks re-mined and every dependent artefact re-stamped -- a cross-lane re-stamp,
   not this change's. Left to the orchestrator (build log *B9-close*, OUTSTANDING).
 
-**Status (2026-10-09):** BUILT and AUDIBLE -- `grip: lockstep` in `data/genres/scarlatti.yaml`; B9 passed on ruling
+**Status (2026-10-09):** BUILT and AUDIBLE -- `grip: lockstep` in `data/genres/scarlatti.yaml` (now
+`data/genres/essercizio.yaml`); B9 passed on ruling
 R-a, Bob (R-b) found no BLOCKER, the four delivered to `d:\downloads\serenda\scarlatti_g3d\`. *As built:* S14.
 G3d.2 (B10) is the next change.
 
@@ -80,6 +89,9 @@ the LEFT hand only; **G-2** a row with no measured re-strike (`rows_restrike` `[
 nothing; **G-3** "price them first": `beat_bass` prices `beat_octaves` and `metric_parallels` (G3d.2p) before the
 re-strikes (G3d.2b). Build order C0 (mine, dark), C1 (loader and carriers, dark), C2 (G3d.2a), C3 (G3d.2p), C4
 (re-strike plumbing, dark), C5 (G3d.2b); S6.4 below carries the draws as each step builds them.
+*Closed after C3 (2026-10-10):* C0-C3 are built and stay; C4/C5 were never built (superseded by the phrase plan's P3,
+`../scarlatti_phrase_design.md` S2.3), and the G3d.2a passage cap is superseded by the phrase boundaries
+(`build_log.md` *G3d.2 CLOSED after C3*).
 
 **Base.** Design C (two of three judges' winner; highest total). Grafted from A: the explicit line marker's
 discipline, the fourth producer, the per-step Q1 table and dark census, per-cell-signature subsets, per-sonata chain
@@ -219,7 +231,7 @@ Module 21 -> ~34; `_line_note` ~8; `voice_members` ~6; `_groups` ~5.
 | **G3d LH** | grip tones ABOVE the bass, marked | the bass (lowest) | new |
 | Device D (`episode/pseudo_third.py:181`) | the tenth-above double, unmarked | lowest = the lower line | unchanged |
 | Struck support (`realizer/realize_support.py:94-97`) | members above the bass, unmarked | lowest = bass | unchanged |
-| Sequence stacks (`realizer/realize_sequence.py:27-32`) | the stack's upper notes, unmarked | lowest | unchanged |
+| Sequence stacks (`realizer/realize_sequence.py:27-32`; *deleted 2026-10-09 with the capriccio's sequence idiom*) | the stack's upper notes, unmarked | lowest | unchanged (no longer produced) |
 | Arioso struck arrivals (`planner/arioso_struck.py:50`, `realizer/realize_chordal.py:30-33`) | the planned bass, unmarked | lowest = the octave-below double | unchanged |
 
 **Why the arioso is left.** Its docstring says the double "moves no line" (`arioso_struck.py:12-13`); the checker
@@ -400,7 +412,7 @@ ascent), `leap_isolated` and `exposed_second(...)` (the whole weak-beat test at 
 | `voice_crossing` (WARNING) | `piece_checker_crossing.voice_crossing_faults` (2) -> 3; relation at :138 | `hands_cross(sounding(na), sounding(nb))`; `_persistent_relation_faults` (26/30) untouched (the relation is its parameter) |
 | `voice_unison` (WARNING) | `voice_unison_faults` (2) -> 3; relation at :170 | `shared_key(...)`. Its docstring's "a single voice's double-stop ... is never paired against itself" still holds |
 | `cross_relation` (WARNING) | `_check_cross_relations` (22) -> ~25 | members join both the raised and the natural candidates, across voices only |
-| `exposed_second` (WARNING) | `piece_checker_exposed_seconds._check_exposed_pair` (19); the per-pitch-pair test moves to a helper `_exposed_at` (~6) so the function stays ~21 | a literal weak-beat 2nd between any sounding pitches of the two voices; a member's leap isolation is its line note's |
+| `exposed_second` (WARNING) | `piece_checker_exposed_seconds._check_exposed_pair` (19); the per-pitch-pair test moves to a helper `_exposed_at` (~6) so the function stays ~21 (*as built after review R:* the test is `checker.piece_checker_sonority.exposed_second`) | a literal weak-beat 2nd between any sounding pitches of the two voices; a member's leap isolation is its line note's |
 | `hand_reach` (WARNING) | `piece_checker_hand_reach.hand_reach_faults` (2) -> ~4; new `playability/playability_part_reach.py` (S5.3) | per part of a body stating no `hand_span`: its sounding pitches must fit its own hand |
 
 **Legacy effect.** `voice_members` is physical: Device D's double, support members, stack members and arioso doubles
@@ -606,6 +618,12 @@ metres:
 
 Per hand, on its own `random.Random(seed + salt)`:
 
+*Superseded in part (2026-10-10):* the essercizio's plan names its phrases (`composition_model/periodic.py` passes
+`phrases=` to `figure_plan_for_piece`), so step 2's chain walk is replaced by the phrase walk
+`planner.grip_plan_phrases.phrase_walk` (`../scarlatti_phrase_design.md` S2.3, P3; `planner.grip_plan` step 8) and the
+G3d.2a passage cap retires; the row (step 1), restatement, onsets, RH class, LH targets and ruling D1's conditioning
+still apply as written. Step 6a's re-strike flags stay all False (C5 was never built).
+
 1. **Row.** `row = rng.choice(table.rows[hand])`: the piece's habit is one measured sonata's persistence and entry,
    hence its density and its passage lengths (the heterogeneity a pooled chain loses: 53% single-bar RH passages
    pooled with a 78% stay). The RH and LH rows are independent draws.
@@ -758,7 +776,7 @@ greedily past a budget: the state space is small (<= 5 RH x <= 8 LH choices) and
 - `common/domain_surface.py`: `SurfaceRecipe` gains `grip: str` (11 -> 12); `_FAMILIES` (:15) gains `"grip"`.
 - `surface/surface_recipe.py`: `_FAMILIES` follows `fields()` (:18); the constructor call (:46-49) gains
   `grip=block["grip"]` (11 statements, unchanged).
-- `data/genres/scarlatti.yaml:28-33` gains `grip: none` (step B7) then `grip: lockstep` (step B9). Only scarlatti declares
+- `data/genres/scarlatti.yaml:28-33` (now `data/genres/essercizio.yaml`) gains `grip: none` (step B7) then `grip: lockstep` (step B9). Only scarlatti declares
   `surface:` (grep).
 - `surface/surface_grip.py` (new, ~35): `GRIP = {"none": no_grips, "lockstep": lockstep_grips}`.
 - `render_surface` (`surface_render.py:67`, 20 -> 22): after the contracts (:99-100),
@@ -883,6 +901,8 @@ only ornament is the cadence stamp's trill, which carries no grip. With the Note
 - **New Q1 set `G3D`** in `data/selection/q1_sets.yaml` (data, M010): the four scarlatti pieces (C/1, G/2, Am/2, Dm/4);
   duetto C, G, Am, Dm x 1000-1001 (Device D is on: `duetto.yaml:97`); capriccio `idiom` sequence (default), chordal
   and arioso, keys C and Dm, seeds 1000-1001 (the struck support, the chordal body, the arioso arrivals, the stacks).
+  *Since 2026-10-09 the sequence idiom is deleted: the set's unpinned capriccio items draw their idiom from the
+  palette (chordal, arioso or fast_arioso, `data/genres/capriccio.yaml`), so no item composes a stack.*
   *B0a census (2026-10-09, `tools/research/grip_scan.py census` over the BEFORE root):* same-voice groups only in the capriccio
   (81 dyads: 80 sequence-stack thirds in the runner, 1 arioso octave; no span over 12) and the duetto (10 Device D
   tenths, spans 15 and 16, in sets SQ's and DA's duetto pieces -- G3D's own duetto seeds draw none); none elsewhere;
@@ -1111,6 +1131,9 @@ at the gate (E009). Docs per S10's table.
 
 ### B10 -- G3d.2: repeated LH chords (outline; its own design pass, prediction and compose after G3d's Bob pass)
 
+*Record:* the design pass is `design_g3d2.md`; its HOLD flag became RESTRIKE (`prefer_restrike`), which was never
+built (C4/C5 superseded, see the G3d.2 block at the top). `gait_bass.py` is `src/gait/gait_bass.py`.
+
 - **The fact:** LH chord to chord, the bottom note HOLDS 37.0% and the whole chord repeats 28.7% (W1-02 f); among
   three-chord bars, 36% repeat and 64% move (8.8% vs 15.4% of the 857 three-onset bars, W1-02:78). G3d's LH grips ride
   G3c's moving bass, so its chord passages hold ~0%.
@@ -1210,7 +1233,7 @@ The operator's goal is "spoof Scarlatti". G3d removes the gap he named; these re
 ## 14. As built (2026-10-09; the record is `build_log.md`, B0a-B9 and B9-close)
 
 - **Built as designed** through steps B0a-B9, with orchestrator rulings D1/D2 (B8b), review R's 13 fixes, and the
-  close's rulings R-a..R-f (top). `data/genres/scarlatti.yaml` says `grip: lockstep`; every other genre is
+  close's rulings R-a..R-f (top). `data/genres/scarlatti.yaml` (now `data/genres/essercizio.yaml`) says `grip: lockstep`; every other genre is
   byte-identical to before G3d except the duetto and capriccio moves R1 allowed (each attributed in its step's Q1).
 - **The four (C/1, G/2, Am/2, Dm/4; seeds as G3c), against S11:** every G3c line row unchanged; 0 checker errors; the
   warning lists equal G3c's (12 / 15 / 20 / 13); `grip_scan` clean; CLI parity on `.note` + `.lines`. Grip onsets

@@ -69,8 +69,10 @@ slice**, on the same argument `span_bars` won: a slice that has been figure-mine
 reads the shared `figure_recipes.yaml`, which is not an authored default but *another slice's* mine
 (the preludes workset). Mixing two slices' currency inside one piece — whether per file or per
 figure — is the deleted classifier's collision at a different grain, so the override is
-all-or-nothing rather than per-figure the way `span_bars` is per-device. `inventions` carries one;
-every prelude slice does not. Resolution: `device_schedule_vm_route._overlay_path`. Only the mined
+all-or-nothing rather than per-figure the way `span_bars` is per-device. `inventions` and
+`motion_preludes` (the prelude genre's `schedule_type`) carry one; the `preludes` slice reads the
+shared file. Resolution: `device_schedule_vm_route._overlay_path`, which delegates to
+`device_schedule_grammar_attribution.overlay_path`. Only the mined
 CURRENCY moves — `realize` and the authored shape stay single-sourced in `base_recipes.yaml`, and the
 loader asserts the two agree wherever both state `realize`.
 ```yaml

@@ -63,14 +63,20 @@ VALID_DURATIONS: frozenset[Fraction] = frozenset({
     Fraction(3, 16),   # dotted quaver
     Fraction(1, 8),    # quaver
     Fraction(1, 16),   # semiquaver
+    Fraction(1, 32),   # demisemiquaver
 })
 ```
 
 Triplet durations and the breve are intentionally excluded; baroque
-instrumental counterpoint does not use them in this system. So are the
-32nd values: the 1/16 floor is the composed grid, which
-`output.score_source` asserts, and 32nd-level speed is ornament-sign /
-humanisation territory past the engraving boundary.
+instrumental counterpoint does not use them in this system. The floor is
+the demisemiquaver, reinstated by operator ruling 2026-08-03 (Bach
+composes 1/32 runs: 7 of the 50 mined head gestures carry one). The legal
+grid `output.score_source` asserts is `LEGAL_GRID = min(VALID_DURATIONS)`
+(1/32), the note-carry floor; the generator itself composes on the coarser
+1/16 (`GENERATOR_DURATIONS`). The dotted semiquaver (3/32) is outside the
+set by decision. *(The 2026-07-27 reading this section carried, a 1/16 floor
+with 32nd values left to ornament signs and humanisation, is the ruling the
+2026-08-03 one reversed.)*
 
 The ceiling is the minim. Longer values reach the score only as the
 cadential broadening of a final tonic to a full bar, declared separately

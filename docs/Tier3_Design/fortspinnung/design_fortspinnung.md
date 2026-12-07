@@ -1,4 +1,4 @@
-# Fortspinnung for the woven genres (design, in progress)
+# Fortspinnung for the woven genres (design record, 2026-10-04 .. 2026-10-09)
 
 Session nvoice-remaining, 2026-10-04. The cure for NOODLING: "if i play the 2nd voice solo, there's no melody, no
 rhythm, it's just notes that aren't dissonant with the lead voice." His rulings: free material is ALLOWED ("counterpoint
@@ -6,10 +6,23 @@ without fortspinnung is like ice cream without chocolate"; the weave's old ban w
 counterpoint laws; 1-bar subjects kept; short sweeps while refining. Resume prompt:
 `serenda-wt\_prompts\continue_noodling_fortspinnung.md`.
 
-Status: REVISION C BUILT (S0 + S1, 2026-10-04/05) and REFUSED at Bob on faults the spun episode introduces (S7.4):
-recorded, NOT landed -- code, tests, the mined bound and `tools/fortspinnung/diagnose_spin.py` (it wraps the unlanded
-build) on `s/fortspinnung-s1-record` (do NOT ff); this doc and the other measurement tools on master. S7.5 lists what a
-next revision must answer.
+Status (2026-12-07): LANDED AND LIT as S8.14's construction -- the woven episodes of the four-voice fugue (genre
+`fugue`, `data/genres/fugue.yaml`: `episode_idiom: wtc4`) and the sinfonia (`data/genres/sinfonia.yaml`:
+`episode_idiom: sinfonias`; also the invention at three and four voices, `data/genres/invention.yaml`
+`voice_count_settings`, and the suites' fugue movements, `data/taxonomy/suites.yaml`) are two sequenced run parts
+over a walking bass, composed by the `src/weave/weave_ep_*` modules (pass 0-2 and verify, `weave_ep_episode`) and the
+kept `weave_walk_*` / `weave_run_*` laws, called from
+`weave_realise.realise_notes` through `weave_walk_record.walked_body`; the trio (`trio.yaml`, formation `organ_trio`) and
+the trio sonata name no `episode_idiom` and keep the march. A walked episode with no lawful filling is now an
+ASSERTION in `weave_realise` (plan_execute.md: the driver no longer substitutes subjects), so the "refuses the subject
+and the driver substitutes" wording of S8.5.9, S8.13.5, S8.13.15 and S8.14.3 is that date's mechanism. Genre names in
+this record are the names of their day: `fugue4` is now `fugue`, `organ_trio` (the genre) is now `trio`; the consorts
+`harpsichord3`, `harpsichord4_hands`, `harpsichord4_woven` were consolidated into the layouts of
+`data/consorts/harpsichord.yaml` (`three_fixed`, `four_fixed`, `four_hands`, `four_duo`; the fugue plays `four_duo`).
+Superseded and kept as history: revision C (S2-S7: built 2026-10-04/05, refused at Bob, S7.4; its code on
+`s/fortspinnung-s1-record`, never landed, so `tools/fortspinnung/diagnose_spin.py` is not on master), the FRAGEN port
+and its seat plan (S8.1-S8.11: walled, abandoned), the copied-bass blocks (S8.12) and the budgeted walk search (S8.13,
+deleted in S8.14.13).
 
 ## 0. Salvage inputs (step 0)
 
@@ -207,7 +220,7 @@ tHarmony roots are generous. Ours has no tHarmony (no harmony row).
 8. HARMONY moves every half bar about four times in five (held 16-21%), by step ~.37, third ~.25, fourth/fifth ~.38
    (the fugues; organ trios .48 fifths).
 
-9. BY REGISTER (`tools/episode_registers.py`, parts ordered by mean pitch in the episode): in the fugues the BASS
+9. BY REGISTER (`tools/fortspinnung/episode_registers.py`, parts ordered by mean pitch in the episode): in the fugues the BASS
    LEADS about half the episodes (WTC 3v 56 of 108, WTC 4v 30 of 73, sinfonias 16 of 40) -- a busy line (about 2
    attacks a beat), the part most in laps (WTC 3v median .46 of its time), leaping more than the upper parts (.17-.21
    of its intervals a fourth or wider); the SUSPENSIONS sit in the top and inner parts (.17-.31 per episode bar in the
@@ -3470,7 +3483,8 @@ walk 142 -> 50 s; fugue4 C 1's compose 111 -> 57 s.
 #### 8.14.15 LIT (2026-10-09, his word: "switch on both")
 
 His ear closed the delivered pieces (`walk_construction_s814`: "heard, fine" -- Bob's borderline bar-6 grade on
-sinfonia C 2 with it), and he lit the walk on these times. `data/genres/fugue4.yaml` names `episode_idiom: wtc4`,
+sinfonia C 2 with it), and he lit the walk on these times. `data/genres/fugue4.yaml` (now `data/genres/fugue.yaml`)
+names `episode_idiom: wtc4`,
 `sinfonia.yaml` `episode_idiom: sinfonias`. The capriccio's slow imitative section (`suites.yaml`
 `capriccio_imitation_fugue`, a fugue4 movement on the MARCH by design, toccata_implement.md S4e) now names
 `episode_idiom: ""` -- the brief overlays the file, so it marches exactly as before; the capriccio fugues already named

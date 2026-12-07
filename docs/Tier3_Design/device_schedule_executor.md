@@ -31,7 +31,7 @@ so that the trace tree at §8 has genuine content to show at each level. The two
 work — the tree can only show `device → figures → rules → realisation` if the executor actually
 expands the plan through those layers (A002 one engine, A003 rules-are-data, A008 pure core).
 
-**Hard invariant preserved:** the round-trip acceptance gate (`analysis/device_recover.py` —
+**Hard invariant preserved:** the round-trip acceptance gate (`analysis/device/device_recover.py` —
 recover the device chain from the notes alone) stays green. Every device keeps its recoverable
 signature (§7). Enriching a device's figures never touches the bass/harmony feature the recovery
 reads.
@@ -108,7 +108,7 @@ past the body by the shared close engine (`close.close_append`), not carved out 
 total. `MIN_BODY_BARS` (the shared body floor) is the only surviving constant and bites only when
 R → 0 yields a single station too short to cadence.
 
-**Prelude arc gather (#0207).** On the prelude family only, `_plan_devices` post-processes the
+**Prelude arc gather (#0207).** On the prelude family only, `plan_devices` (`device_schedule_geometry.py`) post-processes the
 walked chain: with a per-seed **~14%** draw it replaces the pre-cadence device with a `D.pedal` (the
 held-dominant gather), and `tiled_blocks` widens it to three bars (`device_schedule_gather`). Both
 run inside the SHARED derivation, so every seam re-derives the same chain. `build_spans` then
@@ -166,7 +166,8 @@ rules:
   R.picardy:          {enforce: raise_final_third, scope: {phase: close}}
 ```
 
-Loaded + validated by a new sibling `grammar_recipes.py` (defensive, house idiom: unknown figure
+Loaded + validated by a new sibling `grammar_recipes.py` (as built,
+`src/device_schedule/device_schedule_grammar_recipes.py`; defensive, house idiom: unknown figure
 primitive, unknown device policy, unknown rule checker, or a bad scope → fail loud, §9).
 
 ---
@@ -175,7 +176,8 @@ primitive, unknown device policy, unknown rule checker, or a bad scope → fail 
 
 The **primitive → realisation** binding is code (the fixed engine); the figure → primitive map is
 data (`figures`). The note-making is the **existing figuration engine** — a figure binds to a figure
-family, it does NOT introduce a new note maker (A007 reuse). Table (`figure_isa.py`):
+family, it does NOT introduce a new note maker (A007 reuse). Table (`figure_isa.py`; as built,
+`src/device_schedule/device_schedule_figure_isa.py`):
 
 | primitive (`realize:`) | binds to | notes made |
 |---|---|---|
@@ -193,7 +195,8 @@ new primitive is a logged `TODO(primitive)` (schema §4) — never silently drop
 
 ## 4. Device ISA — a device realises its span (policy + harmony op)
 
-Each device binds to ONE **policy** (authored, `device_isa.py`) that decides *how its figures tile
+Each device binds to ONE **policy** (authored, `device_isa.py`; as built,
+`src/device_schedule/device_schedule_device_isa.py`) that decides *how its figures tile
 its span*. `_realize` (currently a hardcoded if-ladder over device names) is replaced by a
 **policy table** (A001: declarative dispatch, no if-chain). Four policies cover the fortspinnung
 vocabulary:
@@ -229,7 +232,7 @@ single-figure device needs none.
 
 ### 4.1 Figure schedule (planner, A005)
 
-`figure_schedule.py` turns a device block + its recipe + the seeded RNG into the frozen per-bar/
+`figure_schedule.py` (as built, `src/device_schedule/device_schedule_figure_schedule.py`) turns a device block + its recipe + the seeded RNG into the frozen per-bar/
 per-sub-span **figure assignment** (which figure realises which bars; which part leads them is the
 owner schedule's, stamped as each span's `lead_part`). For a
 `spin` device the schedule is `[F.subject]×bars`; for `pedal`, `F.hold` (bass) + a drawn upper
@@ -257,7 +260,9 @@ honestly separated (§10):
    **inactive** in a major piece (the scope predicate is false), so the trace tells the truth
    about what fired.
 
-Rule scope is a **table** (`rule_scope.py` / part of `device_isa.py`), not an if-chain (A001).
+Rule scope is a **table**, not an if-chain (A001). As built it has no module of its own: the
+loader parses each rule's scope (`device_schedule_grammar_recipes.py`) and the rule ISA selects the
+rules in scope (`src/device_schedule/device_schedule_device_rules.py`).
 
 ---
 
@@ -274,7 +279,7 @@ Rule scope is a **table** (`rule_scope.py` / part of `device_isa.py`), not an if
 
 ## 7. Round-trip preservation — the signatures that must survive
 
-`analysis/device_recover.py` detects each section's device from the notes alone. The VM rework
+`analysis/device/device_recover.py` detects each section's device from the notes alone. The VM rework
 must preserve each signature; §4's enrichments touch only the material the recovery ignores:
 
 | device | signature the recovery reads | preserved because |
@@ -289,7 +294,9 @@ must preserve each signature; §4's enrichments touch only the material the reco
 The develop rosalia and the ascend mirror are **upper-voice** changes; the bass keeps its
 descending-fifths roots, so recovery still reads `sequence.*`. The existing round-trip test
 (`device_schedule_roundtrip_test.py`, seeds 1000/1001 + solo) is the falsifiable gate and must
-stay green after the rework.
+stay green after the rework. [Note, 2026-12-07: that test was deleted on 2026-08-06 (commit
+ca21c0b06, the M010 roster cull). The recovery itself remains in `src/analysis/device/device_recover.py`,
+driven by `tools/analysis/device_recover_cli.py`.]
 
 ---
 
@@ -583,7 +590,7 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
   `F.scale` and labelling a bar with it would lie about what the renderer did (D003). The mined
   richer distribution + per-bar scale figuration in the gather is deferred -> **finding 0165**
   (renumbered from 0162 at integration -- id collided with master's 0162-degree-pc-rehome).
-  The distributional draw MECHANISM (`figure_schedule.draw_figure`) still ships + is tested (S12); the
+  The distributional draw MECHANISM (`device_schedule_figure_schedule.draw_figure`) still ships + is tested (S12); the
   shipped policies use single-figure expands so the trace stays honest.
 
 - **`D.imitate` gets a placeholder SPIN recipe.** Real two-voice imitation is deferred (S11) and
@@ -636,7 +643,7 @@ fix the first ask surfaced. All within the frozen interfaces; the round-trip gat
   ruling 2026-08-13; planner_authority.md §12). It read "6 bars descending is too much" as a length
   cap and chopped a develop rosalia into ≤3-bar develop/state runs — but the real rule is narrower
   (Bach never writes three IDENTICAL bars, and a marching bar never repeats), so the cap forbade the
-  very fortspinnung it meant to serve. `device_isa._develop_specs` now emits ONE unbroken spec that
+  very fortspinnung it meant to serve. `device_schedule_device_isa._develop_specs` now emits ONE unbroken spec that
   marches the whole span. The no-three-identical guard moved to where it belongs — the DEVELOP
   SCHEDULE draw (`planner.develop_schedule`), which caps `state` runs at two. A carrier-swap GROUND
   (`D.trade`) now draws a per-bar develop schedule (`realise_device(develop_plan=…)`) so its figure

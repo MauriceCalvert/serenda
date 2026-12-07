@@ -304,4 +304,11 @@
     <text class="lgdb" x="40" y="876">n</text>
     <text class="lgd" x="60" y="876">rows in the corpus this model builds — measured over 1,884 sources, certified green. 1,322 movements are preferred readings; 94 files were refused, each with its rule named.</text>
   </g>
+
+  <!-- Note (2026-12-07): this diagram shows the seven-entity chain as first built. The live
+       schema (src/corpus/tools/canonical/canonical_schema.py) also has tGenre, tBuildInput,
+       tScoreMeasure, tScoreChord and tScoreMark, plus the columns tMovement.origin_tick,
+       tNote.rawOffset, tNote.quantise_stamp, tFileReject.stamp and tActuator.derivation.
+       canonical_entity_model.md section 2 lists the full current schema. -->
+  <text class="note" x="40" y="895">Note (2026-12-07): the live schema also holds tGenre, tBuildInput and the DCML tables tScoreMeasure / tScoreChord / tScoreMark, plus tMovement.origin_tick, tNote.rawOffset · quantise_stamp, tFileReject.stamp; canonical_entity_model.md §2 lists them.</text>
 </svg>

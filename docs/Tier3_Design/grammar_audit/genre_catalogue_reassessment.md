@@ -20,11 +20,13 @@ predictions and the frozen family map.
 | Work genre inherited by the canonical standalone rule, excluding BWV 582/1 | 161 | 50 (31.1%) | 63 (39.1%) |
 
 The catalogue header documents that BWV 582/1 encodes the passacaglia and fugue
-together. The measured span runs through bar 293. The work entry carries
-`genre: passacaglia` and has no nested movement record. The canonical standalone
-rule therefore supplies `passacaglia` to the whole encoding. The original test
+together. The measured span runs through bar 293. At the time of this reassessment
+the work entry carried `genre: passacaglia` and had no nested movement record, so the
+canonical standalone rule supplied `passacaglia` to the whole encoding. The original test
 scored the model's `toccata` as a miss. The composite span is separated from the
-single-form score here.
+single-form score here. The November catalogue review then added a title-only movement
+record for BWV 582/1, which leaves its movement genre blank; see the
+[movement genre review](movement_genre_coverage.md).
 
 The same catalogue header identifies four more composite spans among the rows
 with blank movement genres. All five drew the prediction `toccata`.
@@ -34,7 +36,7 @@ with blank movement genres. All five drew the prediction `toccata`.
 | 551/1 | Prelude and fugue | 1–89 | blank | toccata |
 | 561/1 | Fantasia and fugue | 1–159 | blank | toccata |
 | 565/1 | Toccata and fugue | 1–143 | blank | toccata |
-| 582/1 | Passacaglia and fugue | 1–293 | passacaglia | toccata |
+| 582/1 | Passacaglia and fugue | 1–293 | passacaglia (blank since the November review) | toccata |
 | 898/1 | Prelude and fugue | 1–106 | blank | toccata |
 
 BWV 565/1 is the whole combined encoding. Its `toccata` prediction names one

@@ -1,10 +1,15 @@
 # Spec: subject_generator (CP-SAT pipeline)
 
-> **SUPERSEDED (Stage F, 2026-09-03).** This spec describes the retired `subject_generator`
-> pipeline. The live authority for subject generation is
-> `docs/Tier3_Design/counterpoint_solver_legal_set.md` (the counterpoint solver = the
-> subject-legal set), with the committed DCP library documented under
-> `data/counterpoint/subjects/_readme.md`. Kept for history; scheduled for deletion after Stage G.
+> **SUPERSEDED (Stage F, 2026-09-03): a historical record of the CP-SAT subject pipeline, whose
+> code is deleted.** The pipeline's modules were removed from `src/subject_generator/` in the
+> retirement phases (the engine at `128812bf7`, 2026-08-19; the remaining infrastructure at Stage F,
+> `bfe5431fb`, 2026-09-03). That package now holds the subject checkers (`subject_checker_*`), the
+> DCP library pipeline (`subject_dcp_*`), the corpus import (`subject_import_*`), `subject_contour`,
+> `subject_faults` and `subject_tune_metadata` (see `src/subject_generator/_readme.md`). The live
+> authority for subject generation is `docs/Tier3_Design/counterpoint_solver_legal_set.md` (the
+> counterpoint solver = the subject-legal set), with the committed DCP library documented under
+> `data/counterpoint/subjects/_readme.md`. Every module, data file and test named below describes the
+> deleted pipeline, unless marked as current.
 
 **Responsibility:** Generate a baroque subject, countersubjects, and answer
 from a `ResolvedBrief` using OR-Tools CP-SAT constraint programming.
@@ -13,7 +18,7 @@ constraint solver, not by random sampling.
 
 > **Layout note (re-synced 2026-07-18).** This began as a rewrite of the old
 > layered generator; the tables that used to list `sg_*.py` new/deleted/moved
-> files are gone — that migration is history. The generator now lives in the
+> files are gone — that migration is history. As of 2026-07-18 the generator lived in the
 > package **`src/subject_generator/`** (no `sg_` prefix) with the rhythm, metre,
 > harmony and constants primitives hoisted to a shared **`src/theory/`** layer.
 > Each area below is a HOME module that fans out into `<area>_*.py` satellites
@@ -26,7 +31,8 @@ constraint solver, not by random sampling.
 > (`theory/sg_constants.py`) and on the **test** files
 > (`tests/sg_*_test.py`), whose names the "Tests" section still uses.
 
-**Current module map:**
+**Module map (historical, 2026-07-18; every `subject_generator/` module below is deleted, and of the
+shared `theory/` rows `rhythm_km_templates.py` is deleted too):**
 
 | Area (this spec's section) | Home module | Responsibility |
 |------|------|----------------|
@@ -201,7 +207,8 @@ def enumerate_km_rhythm_patterns(
 ```
 
 Returns Kopfmotiv rhythm patterns from curated templates only.
-Templates are loaded from `data/rhetoric/km_rhythm_templates.yaml`,
+Templates were loaded from `data/rhetoric/km_rhythm_templates.yaml`
+(retired with its selector, #0419, 2026-09-16; `data/rhetoric/_readme.md`),
 keyed by `rhythmic_archetype`. Enumeration is not used for the
 Kopfmotiv: it produces anonymous patterns that drown out distinctive
 ones in scoring.
@@ -1528,7 +1535,7 @@ capped at 5.
 Merged from `pair_rules.md` (2026-03-19). See pair_design.md for rationale
 and cross-references.
 
-The full pair rule set is maintained in `docs/Tier2_Design/pair_rules.md`
+The full pair rule set is maintained in `docs/Tier3_Design/pair_rules.md`
 and is incorporated here by reference. Key updates since the original
 rule set:
 

@@ -3,9 +3,11 @@
 > **SUPERSEDED (Stage F, 2026-09-03).** The `subject_checker` facade and its `_cells`/`_treatments`
 > satellites were removed in the Stage F dead-code sweep; only `subject_checker_voices` /
 > `subject_checker_pitch` survive as the stretto gate's parallel-fault probe, joined by
-> `subject_checker_lockstep` (the diatonic lockstep fault, #0509). The live authority
+> `subject_checker_lockstep` (the diatonic lockstep fault, #0509) and `subject_checker_suspension`
+> (the prepared suspension the stretto gate admits, #0511). The live authority
 > for the counterpoint checks is `docs/Tier3_Design/counterpoint_solver_legal_set.md`. Kept for
-> history; scheduled for deletion after Stage G.
+> history; its deletion, planned "after Stage G", is still owed (as of 2026-12-07 no later record
+> marks Stage G done, and the file remains here).
 
 **Responsibility:** Detect parallel perfect intervals (unisons, fifths,
 octaves) between the subject voice and the CS voice at subject-pair

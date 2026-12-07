@@ -10,9 +10,12 @@ by the exordium recipe machinery, not here.
 **Files:** `entry_renderer.py` is the facade (`rendered_strettos`,
 `entry_raw`, `render_entry`; it reads `common.imitative_parts.entry_parts`
 and `common.entry_window.entry_window`); the per-treatment
-emitters live in `entry_renderer_treatments.py` and
-`entry_renderer_mirror.py`, the compass seat and the spelling in
-`entry_renderer_register.py` (split under M008).
+emitters live in `entry_renderer_treatments.py`,
+`entry_renderer_mirror.py` and `entry_renderer_fragment.py`
+(`_emit_fragmentation`), the compass seat and the spelling in
+`entry_renderer_register.py`, and the stored-alteration rule in
+`entry_alteration.py` (`unaltered`, `in_mode_alteration`) -- all in
+`src/entry/`, split under M008.
 
 ---
 
@@ -65,21 +68,28 @@ Steps:
 1. Derive the lead and the CS voice as above (`entry_parts`).
 2. Emit each part's raw line, `(onset, duration, degree, natural MIDI)`
    tuples, with `_emit_treatment` (below). Onsets are derived from the
-   start of the entry's window (step 6),
+   start of the entry's window (step 7),
    `(spec.bar - 1) * bar_length + spec.start_offset`, as the entry
    onset: the claimed start, entered late where the entry before it
-   overhangs this bar (#0526).
-3. Seat each line into its part's compass (`seat_into_compass`). Steps
-   1-3 are `entry_raw`.
-4. Spell every part together into Notes (`spell_to_notes`).
-5. Tie suspensions (#0037, A007): `theory.harmony.tie_suspensions(notes,
+   overhangs this bar (#0526). A line that sounds the row's own steps
+   carries the row's stored per-note alterations, mapped to the local
+   key, where the local key has the row's mode (M3c.3, operator ruling
+   2026-10-02; see *Stored alterations* below).
+3. Where the window reaches past the bars the entry OWNS (the #0500
+   overhang), the notes past `owned_end = (spec.bar - 1 + spec.entry_bars) * bar_length`
+   are taken from a second, unaltered render (`_row_spelling_owned`), so
+   the bare degree sounds there and the grid spells it.
+4. Seat each line into its part's compass (`seat_into_compass`). Steps
+   1-4 are `entry_raw`.
+5. Spell every part together into Notes (`spell_to_notes`).
+6. Tie suspensions (#0037, A007): `theory.harmony.tie_suspensions(notes,
    metre=pair.metre)`, the one tie the statement realiser and the episode
    renderer share. It merges a re-struck note into the held note before
    it only where `theory.harmony_realise._is_suspension` finds a
    suspension -- dissonant against another part where it is held, and
    resolving down by step; an ordinary repeated note is left alone. Read
    `tie_suspensions` for the whole test.
-6. Apply the R016 time-window contract over the entry's SOUNDING window,
+7. Apply the R016 time-window contract over the entry's SOUNDING window,
    `[start, end) = common.entry_window.entry_window(spec, bar_length)`:
    `start = claimed + spec.start_offset` and
    `end = claimed + spec.entry_bars * bar_length + spec.overhang`, where
@@ -92,14 +102,14 @@ Steps:
    has its duration truncated to end - onset. `render_entry` then asserts
    every returned note has `start <= onset < end` and
    `onset + duration <= end`.
-7. Sort by `(onset, voice)` and stamp `local_key = spec.local_key` on
+8. Sort by `(onset, voice)` and stamp `local_key = spec.local_key` on
    every note: an entry is harmonised in its own key across its whole
    span, so the speller reads the frame off the note (#0179).
 
 ### The entry's window: `common.entry_window.entry_window(spec: EntrySpec, bar_length: Fraction) -> tuple[Fraction, Fraction]`
 
 `entry_raw` (an entry's unspelled sound, which `render_entry` spells and
-the harmonic planner reads, #0462) and `render_entry` (step 6's R016
+the harmonic planner reads, #0462) and `render_entry` (step 7's R016
 invariant) read the same window, stated once in `common/` (A007): the
 checker's span grid (`driver_spans.plan_spans`, the `entry@<bar>` span)
 and the mix's subject-statement exemption
@@ -144,13 +154,31 @@ parts in order, so every `.trace` is unchanged.
 What the entry SOUNDS before the grid spells it: `RawByVoice`, part ->
 `(onset, duration, degree, natural MIDI)` tuples. It reads the window
 (`entry_window`) and the parts (`entry_parts`), emits the lines
-(`_emit_treatment`) and seats them (`seat_into_compass`) -- steps 1-3 of
+(`_emit_treatment`) and seats them (`seat_into_compass`) -- steps 1-4 of
 `render_entry`. The one statement of an entry's sound: `render_entry`
 spells it, and the harmonic planner reads it
 (`composition_model.imitative_sounding`) to choose each entry window's
 chord (#0462). No key-straddle re-fit: an entry is harmonised in its own
 key across its whole span (`harmonic_planner._bar_protos`), so its
 modulation lands at the following span boundary.
+
+### Stored alterations (`entry_alteration`, M3c.3)
+
+A development or peroration entry sounds the row's stored per-note
+alterations, mapped to the local key (the same semitone offsets on the
+same steps of the local key's natural scale), ONLY when the local key is
+in the row's mode (`pair.home_key`'s); a mode change takes the local
+key's degrees (operator ruling 2026-10-02, Q-M3c-1).
+`in_mode_alteration(*, home_key, local_key, alteration)` returns the
+alteration or `None`; `_emit_line` adds it to each step's natural pitch.
+Only lines that sound the row's own steps carry it: the statement's
+subject and cs1, the stretto's two lines
+(`counterpoint.stretto_tail.lead_line_alteration` for the lead), and the
+fragmentation's first cell. The inversion, the mirror stretto's follower
+and a sequenced fragment cell keep the local key's degrees.
+`unaltered(pair)` is the pair without its alterations: the frame the
+entry planner's seat search and the register stamps read, and the bare
+render `entry_raw` takes past the owned bars.
 
 ### `_emit_treatment(spec, pair, *, lead, cs_voice, key, start, end) -> RawByVoice`
 
@@ -162,7 +190,7 @@ these, so augmentation, diminution and the rest are not rendered here.
 Each emitter builds the lead's line, then the companion's where
 `cs_voice` is not None; `_add` appends a line to its part.
 
-### `_emit_line(degrees, durations, octaves, key, start, end, pos_shift=0) -> list[tuple[Fraction, Fraction, int, int]]`
+### `_emit_line(degrees, durations, octaves, key, start, end, pos_shift=0, alteration=None) -> list[tuple[Fraction, Fraction, int, int]]`
 
 One part's line from `start`, onsets contiguous. Each note's diatonic
 position is `octave * 7 + (degree - 1) + pos_shift` and its MIDI is
@@ -171,7 +199,10 @@ position is `octave * 7 + (degree - 1) + pos_shift` and its MIDI is
 `(pos % 7) + 1`, so a shifted line carries its shifted degrees (L025: no
 MIDI arithmetic, no proximity). R016 at emission: a note whose
 onset >= `end` is dropped (its time still passes), one crossing `end` is
-truncated to `end - onset`. Asserts the three lists are the same length.
+truncated to `end - onset`. Asserts the three lists are the same length
+(and `alteration`, when given, the same length as the degrees). An
+`alteration` (the row's stored per-note semitones, from
+`in_mode_alteration`) is added to each step's natural MIDI.
 No raise: chromatic spelling is `spell_to_notes`', across all parts.
 
 ### `_emit_statement`
@@ -215,7 +246,7 @@ sweep certified, not `_emit_inversion`'s degree-only mirror.
 
 ### `_emit_fragmentation`
 
-The subject's head -- its first `FRAGMENT_NOTES`
+In `entry_renderer_fragment`. The subject's head -- its first `FRAGMENT_NOTES`
 (`common.treatment_table.fragment_head_size`, `treatments.yaml`) --
 repeated every `head_span` (the head's duration) from `start` while a
 repetition starts before `end`, each repetition one diatonic step lower
@@ -226,7 +257,8 @@ repetition's start, shifted with it. Both lines of a repetition are
 truncated to that repetition's window,
 `[rep_start, min(rep_start + head_span, end))`, not the entry's, so a
 companion head outrunning it cannot bleed into the next repetition
-(#0010). Asserts a non-empty head.
+(#0010). Asserts a non-empty head. Only the first cell carries the row's
+stored alterations; the sequenced cells keep the local key's degrees.
 
 ### `seat_into_compass(*, raw_by_voice: RawByVoice, scoring: Scoring | None) -> None`
 
@@ -239,12 +271,14 @@ kept and only the placement moves. In place, on the raw lines, so every
 reader of `entry_raw` sees the seated register. Without a scoring (the
 realisation gate) it does nothing.
 
-### `spell_to_notes(*, raw_by_voice: RawByVoice, harmonic_grid: HarmonicGrid | None) -> list[Note]`
+### `spell_to_notes(*, raw_by_voice: RawByVoice, harmonic_grid: HarmonicGrid | None, scoring: Scoring | None = None) -> list[Note]`
 
 In `entry_renderer_register`. Orders the parts ascending and each part's
 tuples by onset, then spells every part together: with a grid,
 `theory.grid_harmony.spell_lines` (one mode per slot, v1_3_plan item 4);
 without one (the pre-grid realisation gate) the natural pitches stand.
+The spelled lines are seated into the compass again
+(`seat_into_compass(..., scoring=scoring)`, a no-op without a scoring).
 Builds `Note(pitch, onset, duration, voice, degree)` in part order.
 
 ### `degrees_to_midi`, `apply_tonal_mutations`, `apply_treatment`, `verify_consonance` — REMOVED

@@ -6,6 +6,12 @@ It states, falsifiably, the four checker-rule changes the N-voice texture needs,
 **build-now / spec-only / operator-gated**, and records the must-reject/must-pass fixtures each
 owes on build. **None is built this session** — the reasoning is in §5.
 
+*(Status corrected 2026-12-07: (a) was built 2026-08-29 at R5.3 sub-stage 2 (`f312a75b0`, with the cs2
+triple certifier): `checker/piece_checker_consonance.chord_context_consonant`, read by
+`piece_checker_dissonance._check_pair_dissonance` with every other voice's sounding pitch, and the constants
+`PIECE_FOURTH_SEMITONE_CLASS` and its third classes in `common/constants_piece.py`. (b), (c) and (d) remain
+unbuilt: no `doubled_*`, adjacent-spacing or `hidden_perfect` kind exists.)*
+
 Authority: `nvoice_readiness.md` R2.6 (this doc's home) and the R2 EXIT; `laws.md` D012 (severity
 tiers), R014 (relaxation hierarchy, rank 6.5), R015 (dissonance treatment), E007 (falsifiable
 checkers), E010 (error gates the audition); `nvoice_perceptual_target.md` §1/§2 (the make-or-break
@@ -153,7 +159,7 @@ contrary motion into a perfect ⇒ clean; a hidden perfect off a cadence ⇒ war
 
 | Sub-item | Direction | Active arity | Gate on build |
 |---|---|---|---|
-| (a) chord-context fourth | relaxation (un-flags) | N≥3 only; byte-inert on 2-voice | **R5** — reconcile with the generator's fourth-handling; no exercise path before it |
+| (a) chord-context fourth | relaxation (un-flags) | N≥3 only; byte-inert on 2-voice | **R5** — reconcile with the generator's fourth-handling; no exercise path before it (BUILT 2026-08-29, R5.3) |
 | (b) doubling rules | new strictness | outer/only pair at 2v ⇒ scope N≥3 or warning | operator/recalibration ruling + Bach calibration |
 | (c) adjacent-pair spacing | new strictness | N≥3 only (interior pair) | **operator re-ruling** (decision #6) + R3.3/R3.5 ceiling |
 | (d) hidden perfects, outer pair | new strictness | active at 2 voices | recalibration un-pause + Bach-rate measurement |

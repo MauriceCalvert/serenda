@@ -1,5 +1,20 @@
 # Plan-fidelity checks for the woven genres (organ_trio, trio_sonata, sinfonia, fugue4): final spec
 
+> Status (2026-12-07). Sections Verdict to 15 are the spec as written on 2026-10-05, BEFORE the build: their "today"
+> is that date. Stage F and his rulings were built (S16-S38): the record and vocabulary
+> (`src/common/domain_realisation.py`, `src/common/domain_deviation.py`), the checks (`src/checker/woven_*_fidelity.py`,
+> `cadence_spec_fidelity.py`, `subject_statement_scan.py`, `src/weave/weave_fidelity_{spelling,register}.py`), the
+> plan contract (`src/planner/woven_plan_contract.py`, `woven_plan_fields.py`, `plan_pair_agreement.py`) and the
+> final-surface attestation (`src/driver_woven_attest.py`). Each deviation's status is the one in
+> `DEVIATION_STATUS` (`src/common/domain_deviation.py`), which the S3 table restates. The FRAGEN pass (S8.5) was
+> abandoned (design_fortspinnung.md S8.7, S8.10), so the F-family, C4, L1, L3 and Tier D's "with S8.5" checks were
+> never built; the woven episodes are filled by the walking-bass construction (design_fortspinnung.md S8.14). The
+> substitute walk, the node budget and the parallel walk of S22, S27, S28 and S33 were replaced by plan_execute phase 2
+> (`docs/Tier3_Design/plan_execute.md`): the woven piece takes the first subject that plans and is certified
+> (`driver_weave.plannable`), and a weave, a walked episode or an R16 home drift that cannot complete ASSERTS
+> (`src/driver_weave.py`, `src/weave/weave_realise.py`). Genre names are those of their day: `fugue4` is now
+> `fugue`, the `organ_trio` genre is now `trio` (`organ_trio` stays the formation's name).
+
 ## Verdict
 
 Nothing today confirms that a woven piece sounds its plan. The checks cannot come first, for two reasons:
@@ -109,23 +124,26 @@ Every record row asserts `isinstance(reason, Deviation)` at construction.
 | TONAL_ANSWER_FICTA (one note, ±1) | **unlawful** since 2026-10-10 (was lawful, R21) | removed: a level is feasible only clean as written (toccata_implement.md S4gg); nothing produces it |
 | PACE (companion/dwell/walk on a paced part) | lawful, R21 | `weave_complex.pace_for` (O.1b); same publication |
 | BREATH_SHORT | lawful, R21 | `playability/breath.py` (wind breath unit) |
-| DEVICE_SUBSTITUTED | **unlawful** (R1 CONFLICT put to him) | L021; operator 2026-08-24 (`duetto_genre.md` §4.1: the treatment fallback is retired for every entry); operator 2026-10-02 (`duetto_genre.md` top: N=3/4 display genres owe every certified device, "a requirement, not an option"); `weave_fragen_pass` docstring 2026-10-05 "fallbacks are illegal". Contrary records: `weaver_station.py:10` and `data/genres/fugue4.yaml:45`. Refused by `weaver_station.entry_candidates` (no statement substitute at a device station). |
+| DEVICE_SUBSTITUTED | **unlawful** (R1 CONFLICT put to him) | L021; operator 2026-08-24 (`duetto_genre.md` §4.1: the treatment fallback is retired for every entry); operator 2026-10-02 (`duetto_genre.md` top: N=3/4 display genres owe every certified device, "a requirement, not an option"); `weave_fragen_pass` docstring 2026-10-05 "fallbacks are illegal". Contrary records of that date: `weaver_station.py:10` and `data/genres/fugue4.yaml:45` (the genre file is now `data/genres/fugue.yaml`). Ruled R1 and built (S22): refused by `weaver_station.entry_candidates` (no statement substitute at a device station). |
 | LEVEL_SUBSTITUTED | **unlawful** (R4 CONFLICT) | L021. Contrary: `weaver_station._SUBSTITUTE_DELTAS` / `_levels`. Refused by `_levels` yielding `want` only. |
-| CLIP on S / stamp / FRAGEN | unlawful | `weave_rest_pass` docstring ("never clipped"); refused by the rest pass's role filter |
-| FRAGEN_CUT on a full subject or a stamp | unlawful | refused by `_cut` reading `is_full_subject` and `STAMP_ROLE` |
-| EPISODE_EMPTY | unlawful | S8.5.9; "fallbacks are illegal" (2026-10-05). Refused by `fragen_pass` asserting on an empty geometry |
-| DELAY_RECHOSEN | pending | R2 |
-| HEAD_STRETTO (kept k/N) | pending | R3 |
-| START_OFFSET_IGNORED | pending | R5 |
-| ABOVE_APEX_HOME | pending | R6 |
-| SUPPORT_REST, THIRDLESS_I | pending | R7 |
-| LIFT_THEMATIC | pending | R8 |
-| BREATH_DELETE (any planned material) | pending | R9 |
-| PLAN_PAIR_RESIDUE(field) | pending | R17 |
+| CLIP on S / stamp / FRAGEN (CLIP_THEMATIC) | unlawful | `weave_rest_pass` docstring ("never clipped"); refused by the rest pass's role filter, `weave_rest_pass._division_keys` (S17) |
+| FREE_REST (fugue4's free part resting a half bar) | lawful, R21 | fugue4 W-1 2026-10-02, `src/weave/weave_free.py` (S17) |
+| FRAGEN_CUT on a full subject or a stamp | unlawful | refused by `_cut` reading `is_full_subject` and `STAMP_ROLE` (the FRAGEN pass never landed: no producer) |
+| EPISODE_EMPTY | unlawful | S8.5.9; "fallbacks are illegal" (2026-10-05). Refused by `fragen_pass` asserting on an empty geometry (never landed; a walked episode with no filling asserts in `weave_realise`) |
+| DELAY_RECHOSEN | unlawful | his R2, built S25: `weaver_station_stretto.planned_stretto_candidates` |
+| HEAD_STRETTO (kept k/N) | unlawful | his R3, built S25: `weaver_station_stretto.planned_stretto_candidates` |
+| START_OFFSET_IGNORED | unlawful | his R5, built S26: `entry_planner_spans._append_development_entries` |
+| ABOVE_APEX_HOME | lawful | his R6, S11 |
+| SUPPORT_REST | pending | R7 |
+| THIRDLESS_I | unlawful | his R7, built S18: `weave_stamp.stamp_candidates` |
+| LIFT_THEMATIC | unlawful | his R8, built S18: `weaver._demud` |
+| BREATH_DELETE (any planned material) | unlawful | his R9, built S19: `breath._breath_at` |
+| PLAN_PAIR_RESIDUE(field) | unlawful | his R17 (S19.1): `driver_weave.plannable` (every subject planned on its own) |
 | UNREAD_EPISODE_PAIR | pending | R18 |
-| STRETTO_PARTS_FIXED | pending | R19 |
+| STRETTO_PARTS_FIXED | unlawful | his R19, built S25: `weaver_station_stretto.planned_stretto_candidates` |
 | FRAGEN_CUT on CS/dwell | pending | R20 |
-| INVERSION_UNCERTIFIED | pending | R22 |
+| INVERSION_UNCERTIFIED | lawful | his R22, S11 |
+| HOME_MEDIAN_OUTSIDE (a drawn part's body median outside its home window) | unlawful | his R16, built S27: `weave_realise.realise_notes` (`weave_home_median`) |
 | SLOT_RAISE_DROPPED (every raise but a minor dominant's leading tone) | pending | R15 (was R23; S23) |
 | LEADING_TONE_DROPPED (a minor D slot's leading tone, S23) | unlawful | his R23; refused at the weave's window gate |
 | HALF_BAR_FLOOR, ROOT_PIN_SUPERSEDED (S8.5) | pending | R13, R14 |
@@ -308,7 +326,7 @@ Mode codes:
 | `weave/weave_fidelity_spelling` | H2 | ~40 |
 | `weave/weave_fidelity_register` | P1, P3; reuses `weave_place.min_apex_excursion` / `home_seat` (L017) | ~45 |
 
-**FRAGEN (S8.5).** `weave/weave_fragen_fidelity_{laps,seats,roles,memory}.py` (~50-70 each) run inside `weave_fragen_pass` after VERIFY, and again from `attest_woven`.
+**FRAGEN (S8.5).** `weave/weave_fragen_fidelity_{laps,seats,roles,memory}.py` (~50-70 each) run inside `weave_fragen_pass` after VERIFY, and again from `attest_woven`. (Never built: the FRAGEN pass was abandoned, design_fortspinnung.md S8.7/S8.10; the walking-bass construction verifies its own episodes, `weave_ep_episode`.)
 
 ## 8. Producer cures
 
@@ -1298,6 +1316,9 @@ episode (`weave_walk_frame.episode_window`) where the plan's episodes walk. A ma
 
 ## 28. The weave's node budget, measured (2026-10-06, night; the three-minute rule)
 
+> Superseded by plan_execute phase 2 (`docs/Tier3_Design/plan_execute.md`): the weave is an executor that keeps no
+> budget and never backtracks (`src/weave/weaver_search.py` docstring); `_NODE_CAP` and `SearchBudget` are gone.
+
 **Measured** (`output/fragen/nodes`, a scratch `sitecustomize` counting `SearchBudget.spent` per `weave_itinerary`
 call, no source change; organ_trio C 1-16, trio_sonata C 1-16, fugue4 C 1-10, each killed past 7 minutes): 473 weaves.
 The 37 SUCCESSFUL assemblies spend a median of 47 nodes; the largest are 911 (trio_sonata C 8), 379, then 109 and
@@ -1514,6 +1535,10 @@ chord counts as "none" here -- the 62% is an upper bound on the unprepared share
 
 ## 33. The baseline on the re-swept library, and the substitute walk on the machine's workers (2026-10-07)
 
+> Superseded by plan_execute phase 2 (`docs/Tier3_Design/plan_execute.md`): the substitute walk is deleted -- the
+> woven piece takes the first subject that plans and is certified (`driver_weave.plannable`) and weaves it once
+> (`src/driver_weave.py` docstring); `driver_weave_walk`, `first_woven` and `compose.py --walk-workers` are gone.
+
 **Baseline (`output/fragen/base_cs`, master `6ced6e124`: his countersubject re-sweep promoted; 62 single-worker
 composes, 16 at a time, under the machine lock).** 57 composed; the 5 refusals are the pre-existing ones (organ_trio
 and trio_sonata C 12 and C 20, invention C 3). The draw offset that PLAYS is distributed as on the old library
@@ -1616,7 +1641,7 @@ checker holds the cadence-scoped kinds to ERROR -- a breath on a dissonance that
 seventh) leaves a rest between it and its resolution; the checker's justification needs the two contiguous
 (`piece_checker_dissonance._justified_index`), so it reads the dissonance unprepared: an error the weave never wrote.
 
-**S35 design.** `driver._breath_exempt_spans`: the retrieved gestures AND every span the checker holds to the cadence
+**S35 design.** `driver._breath_exempt_spans` (now defined in `src/driver_breath_admit.py`, imported by `driver`): the retrieved gestures AND every span the checker holds to the cadence
 standard (a plan span named `PIECE_CADENCE_SPAN_PREFIX`, template or retrieved). The breath then waits for the next
 carrier outside the cadence (his R9: never a deleted note, never a halved sixteenth). Only breathing consorts are read
 (trio sonata, sinfonia, the parked trio_continuo, a dropped canon).

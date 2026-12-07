@@ -9,19 +9,19 @@
 <h1>Chord Recognition</h1>
 
 <h2>Definition</h2>
-<p>Computational process of automatically identifying <a href="chord.html">chords</a> from audio recordings or symbolic notation. Algorithms extract <a href="pitch.html">pitch</a> information, identify simultaneous <a href="pitch.html">pitches</a>, classify <a href="chord.html">chord</a> types (<a href="major.html">major</a>, <a href="minor.html">minor</a>, <a href="diminished.html">diminished</a>, etc.), and label <a href="root.html">roots</a> and qualities.</p>
+<p>Computational process of automatically identifying <a href="chord.html">chords</a> from audio recordings or symbolic notation. Algorithms extract pitch information, identify simultaneous pitches, classify <a href="chord.html">chord</a> types (major, minor, diminished, etc.), and label roots and qualities.</p>
 
 <h2>Why it matters</h2>
-<p><a href="chord.html">Chord</a> recognition enables automatic transcription, harmonic analysis, and music understanding without manual annotation. It supports applications from music education to content-based retrieval. Successful recognition requires solving multiple problems: polyphonic <a href="pitch_detection.html">pitch detection</a>, <a href="inversion.html">inversion</a> identification, handling <a href="non-harmonic_tones.html">non-harmonic tones</a>, and tracking modulations.</p>
+<p><a href="chord.html">Chord</a> recognition enables automatic transcription, harmonic analysis, and music understanding without manual annotation. It supports applications from music education to content-based retrieval. Successful recognition requires solving multiple problems: polyphonic pitch detection, <a href="inversion.html">inversion</a> identification, handling <a href="non-harmonic_tones.html">non-harmonic tones</a>, and tracking modulations.</p>
 
 <h2>Example</h2>
-<p>A recognition system analyzing Bach's Prelude in C <a href="major.html">major</a> (WTC Book I) would identify the underlying <a href="chord.html">chord</a> sequence despite continuous arpeggiation: I-ii⁶-V⁶₅/V-V-I⁶-V⁴₃/vi-vi, etc. For a Mozart piano sonata recording, it would extract <a href="chord.html">chords</a> from complex <a href="texture.html">texture</a> including melody, accompaniment, and passing <a href="note.html">notes</a>.</p>
+<p>A recognition system analyzing Bach's Prelude in C major (WTC Book I) would identify the underlying <a href="chord.html">chord</a> sequence despite continuous arpeggiation: I-ii⁶-V⁶₅/V-V-I⁶-V⁴₃/vi-vi, etc. For a Mozart piano sonata recording, it would extract <a href="chord.html">chords</a> from complex <a href="texture.html">texture</a> including melody, accompaniment, and passing <a href="note.html">notes</a>.</p>
 
 <h2>Technical note</h2>
-<p>Audio-based: Extract <a href="chroma_features.html">chroma features</a> (pitch-class energy), apply template matching or <a href="machine_learning.html">machine learning</a> classifiers (<a href="hidden_markov_model.html">HMMs</a>, neural networks). Symbolic: Parse <a href="note.html">notes</a>, group temporally coincident <a href="pitch.html">pitches</a>, classify by <a href="interval.html">interval</a> structure. Challenges: <a href="inversion.html">inversions</a>, <a href="voicing.html">voicings</a>, <a href="non-harmonic_tones.html">non-chord tones</a>, polyphonic <a href="texture.html">textures</a>, timbre effects, expressive timing. Evaluation uses datasets with ground-truth <a href="chord.html">chord</a> labels.</p>
+<p>Audio-based: Extract <a href="chroma_features.html">chroma features</a> (pitch-class energy), apply template matching or <a href="machine_learning.html">machine learning</a> classifiers (HMMs, neural networks). Symbolic: Parse <a href="note.html">notes</a>, group temporally coincident pitches, classify by <a href="interval.html">interval</a> structure. Challenges: <a href="inversion.html">inversions</a>, voicings, <a href="non-harmonic_tones.html">non-chord tones</a>, polyphonic <a href="texture.html">textures</a>, timbre effects, expressive timing. Evaluation uses datasets with ground-truth <a href="chord.html">chord</a> labels.</p>
 
 <h2>Related</h2>
-<p><a href="chord.html">chord</a>, <a href="chroma_features.html">chroma features</a>, <a href="music_information_retrieval.html">music information retrieval</a>, <a href="automatic_transcription.html">automatic transcription</a>, <a href="pitch_detection.html">pitch detection</a>, <a href="harmonic_analysis.html">harmonic analysis</a></p>
+<p><a href="chord.html">chord</a>, <a href="chroma_features.html">chroma features</a>, <a href="music_information_retrieval.html">music information retrieval</a>, automatic transcription, pitch detection, <a href="harmonic_analysis.html">harmonic analysis</a></p>
 
 </body>
 </html>

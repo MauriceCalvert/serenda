@@ -28,7 +28,15 @@ ranker's safety keys) and is not built as written here.]
 
 **Ruling (2026-09-18, approved):** a new checker kind `beat_octaves` at WARNING tier (the tier list
 is ruled; #0396: "the checker tiers win"); at the seats the class is PRICED, never vetoed at zero;
-the ceiling is Bach's per-piece distribution (S0's T3), never one mean.
+the ceiling is Bach's per-piece distribution (S0's T3), never one mean. [2026-12, the seats today:
+the class is priced by `episode_exchange`, `surface.surface_beat_bass_price`,
+`realizer/support_cost.py` and every search through `checker.fault_cost`. One seat VETOES it: the
+accompanied canon's free bass (`canon/canon_bass_pair_gate._bass_pair_clean`, since 2026-11-24)
+refuses a candidate bass on any `find_pair_beat_octaves` member against a strict voice, outside the
+gate tuples. No ruling retires this ruling for the canon, so the ruling stands and that veto is a
+code defect (§10's first hard stop). The woven path's octave-shadow veto (`weave/weave_veto.py`)
+refuses a different, derived class -- three consecutive W4 links in one pair, which Bach's trio
+sonatas never write -- and leaves single members to the price.]
 
 **Responsibility:** Add the metric arm the D013 note-to-note rule cannot see — two beat verticals
 on consecutive beats both a perfect octave/unison class while at least one voice moved (similar,
@@ -109,7 +117,9 @@ so it refuses until `mine_cello_prelude_chains.py` and `mine_cello_prelude_arc.p
 - `is_parallel_perfect_pair` and `find_pair_parallels` (D013): unchanged in body and contract.
 - `TWO_VOICE_HARD_ERROR_KINDS` (the local generation literal, ruling 2026-08-28) and
   `PAIR_GATE_HARD_KINDS` (the weave/canon gate): unchanged — a warning kind does not enter them.
-  The woven body is W8's (#0411).
+  The woven body is W8's (#0411). [2026-12: the tuples are still unchanged, but the canon's free
+  bass reads `find_pair_beat_octaves` directly as a veto (`canon/canon_bass_pair_gate.py`); see the
+  Ruling's bracket.]
 - Beat-level FIFTHS: not in the kind. T3 measures both classes; extending the kind to fifths is a
   ruling on those numbers, not this session's. [2026-09-25: ruled under the operator's delegation
   as the SEPARATE kind `metric_parallels`, not an extension of this one — fifths (and octaves) in
@@ -118,7 +128,7 @@ so it refuses until `mine_cello_prelude_chains.py` and `mine_cello_prelude_arc.p
 - The nine four-pitch seam callers in eight modules that hold no onset (`render_free_tail_seam`,
   `render_knots_decouple_rules`, `render_repetition_lines`, `render_seams` ×2, `solver_pair._seam_ok`
   — the joint solve's boundary the charter names, unpriced here because §4.1/§8 forbid growth in
-  that file — `gait_walk_line`, `spun_suspension`, `surface_companion`) and the note-list backstops that only log
+  that file; no longer present in `episode/solver_pair.py` (2026-12) — `gait_walk_line`, `spun_suspension`, `surface_companion`) and the note-list backstops that only log
   (`realize_dialogue` (deleted at the parts core's K3, address-or-delete), `realize_emit`, `seam_carry.seam_faults` (`realize_seam` until `prelude_voices.md`
   §10 S1.5b R0), `surface_contract`) and the hard filters that
   cannot price (`realize_parallel_filter.clean_own_side`, `pseudo_third._drop_parallels`,
@@ -198,7 +208,10 @@ renamed `_grid_verticals_for_pair(..., step)` (public, `grid_verticals_for_pair`
 W4 passes the beat, so its verticals are identical. The same module now also holds the metric class
 (`is_metric_parallel_pair`, `find_pair_metric_parallels`, `_check_metric_parallels`), which walks the
 beat grid and its first subdivision; `check_piece`'s one D013/W4 statement gains it as a third term.
-`docs/Tier4_Specs/metric_parallels.md`.]
+`docs/Tier4_Specs/metric_parallels.md`.] [2026-12: the walk reads each voice through
+`piece_checker_timeline._walk_ticks`, and `check_piece` now dispatches through check groups
+(`checker.piece_checker.run_groups`); `parallel_perfects`, `beat_octaves` and `metric_parallels` are
+three groups of `checker/piece_checker_groups.py`, so the folded statement below is history.]
 
 `check_piece` (grandfathered, 32) adds one call, beside the parallels walk, passing `metre`. The
 fault's severity comes from `_assign_severities` as for every kind. [2026-09-23, S4 settle (R4): 32
@@ -284,7 +297,8 @@ threaded into it; `solver_path.py` is untouched. Pricing it is deferred and need
 word: it would move notes in the closed canon campaign and in the dances' development bass.]
 
 [2026-09-29, the N-voice parts core's K11: `gait/gait_dev_span.py` had had no caller since D3 and is deleted, so
-`canon_bass` is `_find_path`'s one production pairwise caller; pricing it would move canon notes only.]
+`canon_bass` is `_find_path`'s one production pairwise caller; pricing it would move canon notes only.
+[2026-12: that call is now `canon/canon_free_line.py:117`, the accompanied canon's free line.]]
 
 [2026-09-23, S4 settle (R6): the rewrite as written fails three ways. (a) Left inside the existing
 `if bs == "strong"`, the term fires only on `classify_beat` strong beats. (b) The motion test compares
@@ -626,7 +640,8 @@ counts against T3.
 `check_piece` 30 → 30 (R4); `render_certified_exchange.py` / `render_certified_arpeggio.py` at 80
 take modified lines only. The gate run adds `counterpoint/conformance_{set_equality,soundness,
 completeness,illegality}_test.py`, `export_roundtrip_test.py`, `solve_complex_test.py`,
-`analysis/beat_verticals_test.py`, `metre_seed_test.py`, `spun_leapbass_test.py`,
+`analysis/beat_verticals_test.py`, `metre_seed_test.py`, `spun_leapbass_test.py` (deleted since,
+with its module; this list is the 2026-09-23 gate record),
 `episode_noncross_veto_test.py`, and `cadence_renderer_test.py`'s seven unfiltered `faults == []`
 stamps, whose consecutive moving octaves are predicted from their degrees before the run. Chaz
 judges the backpointer read of §4.1 specifically.]
@@ -695,6 +710,8 @@ the `metre.py` count in the charter's §9 and `fingerprints_s0_measure.md`; the
 ## 10 · Hard stops
 
 - A seat that VETOES the class (a candidate refused at zero because of it): the ruling is priced.
+  [2026-12: the accompanied canon's free bass does so (`canon/canon_bass_pair_gate.py`), recorded as
+  a code defect against this ruling; see the Ruling's bracket.]
 - A file over cap growing by one statement (`solver_path.py`, `solver_pair.py` — the rewrite in
   place of §4.1 is the only admissible form there — `surface_companion.py` at 79,
   `render_repetition_frame.py` / `render_certified_*` at 80).

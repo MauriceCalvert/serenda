@@ -58,9 +58,11 @@ For your system, the practical question is which of these are tractable to gener
 ## Implementation
 
 The imitative opening techniques above are implemented as YAML
-recipe files in `data/exordia/`. See `docs/archive/exordium_design.md` §11 for
+recipe files in `data/exordia/` (standard, inverted-answer, stretto,
+three-part and four-part expositions). See `data/exordia/_readme.md` for
 the recipe schema, symbolic onset vocabulary, material vocabulary,
-and the genre reference mechanism. Non-imitative openings
-(homophonic, pattern-based, free) require a different
-`composition_model` and are out of scope for the imitative pipeline.
+and the genre reference mechanism (the live schema reference; the old design in `docs/archive/exordium_design.md` is historical). The non-imitative openings are the
+business of other Forms: the prelude's device schedule (pattern-based),
+the capriccio's free sweep on the `sectional` Form, the organ toccata's
+openings on `manual_pedal`, and the ground on `ground_variation`.
 

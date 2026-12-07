@@ -6,6 +6,10 @@ summary scored **14/27** and the richer packet scored **20/27**. The richer pack
 corrected six predictions, introduced no new misses among the previously correct
 cases, and recovered **7/12** on the original movements.
 
+The four-choice figure is this experiment's own run of the summary packet. The earlier
+[four-genre holdout](genre_holdout.md) run scored 7/12 on the same cases; the two runs
+differ on BWV 851/1 alone (toccata there, prelude here).
+
 ## Matched comparison
 
 The four original genres were invention, fugue, prelude, and toccata. Sinfonia, canon

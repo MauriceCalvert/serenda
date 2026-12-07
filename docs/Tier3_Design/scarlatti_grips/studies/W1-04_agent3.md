@@ -1,5 +1,7 @@
+> Historical record (G3d input study): it reads the code as it stood on 2026-10-09, before the grips landed. Its code facts are that day's; the built design is `../design.md`. Since then: a grip tone is marked by `Note.grip` (src/common/domain_note.py), and `theory.voice_line._line_note` (formerly `_chord_head`) reads a grip group's unmarked member as the line; the harpsichord hand span is 12 (operator ruling 2026-10-09, data/instruments/harpsichord.yaml); the toccata's two-part struck support (its chord members in `planner/support_plan.py` / `realizer/realize_support.py`) was deleted on 2026-10-09; and the genre `scarlatti` was renamed `essercizio` on 2026-10-11 (data/genres/essercizio.yaml). Names and paths below are corrected where a reader would follow them; the analysis is left as written.
+
 ===== summary
-VERDICT: the proposed `Note.chord: tuple[int, ...]` field is not needed, and it is the more invasive of the two routes. The generation path already has a canonical one-hand chord: extra `Note`s in the SAME voice, at the SAME onset, with the SAME duration (the "equal-duration double-stop path"). The duetto's Device D uses it (`src/episode/pseudo_third.py`), and so does the toccata's chord technique (`src/realizer/realize_support.py`, `realize_chordal.py`, `planner/arioso_struck.py`, via `composition_model/sectional.py:130-133`). The toccata route goes through the same `emission.emit.spell_and_emit` the scarlatti surface uses.
+VERDICT: the proposed `Note.chord: tuple[int, ...]` field is not needed, and it is the more invasive of the two routes. The generation path already has a canonical one-hand chord: extra `Note`s in the SAME voice, at the SAME onset, with the SAME duration (the "equal-duration double-stop path"). The duetto's Device D uses it (`src/episode/pseudo_third.py`), and so did the toccata's chord technique (`src/realizer/realize_support.py`, whose members were deleted 2026-10-09; `realize_chordal.py`, `planner/arioso_struck.py`, via `composition_model/sectional.py:130-133`). The toccata route goes through the same `emission.emit.spell_and_emit` the scarlatti surface uses.
 
 The operator's rule is met: the members share the voice id, so a chord is one gesture, not N voices. The cited monophonic assert (`src/analysis/proof/corpus_check.py:122 _assert_voices_monophonic`) is analysis-only and refuses corpus movements. The generation line reader, `src/theory/voice_line.py:3-7`, explicitly admits "an equal-duration double-stop".
 
@@ -34,7 +36,7 @@ WHERE THE CHORD PLAN IS DECIDED. Two stages.
   - `slot_at(grid, onset)`: local_key, function, numeral, root_pc, chord_pcs, raised_natural_pcs, is_dominant_prep. There is one whole-bar slot per figuration bar on this path; cadence bars follow the template;
   - `spec.figure_plan`;
   - `scoring.voice_capability(v).max_simultaneous`: 3 per harpsichord hand;
-  - the instrument reach: span 10.
+  - the instrument reach: span 10 (now 12).
 - Member choice: from `arioso_voicing.chord_tone_degrees(slot, local_key)` or position arithmetic in `frame.local_keys[i]`, e.g. RH member pos = line pos − 2 or − 5; degree = (pos % 7) + 1; natural midi = `key_pos_midi(key)(pos)`.
 - Members are certified against both lines, as `realize_support.certify` does. Playability and checker ERROR kinds are vetoes; the WARNING kinds (parallels, crossing) are costs.
 
@@ -55,7 +57,7 @@ The cadence stamp puts ONE pitch per voice per onset: soprano and bass only, the
 ===== consumers
 [
  {
-  "path": "data/genres/scarlatti.yaml",
+  "path": "data/genres/essercizio.yaml",
   "symbol": "surface: block / plan_models",
   "line": 28,
   "role": "Declares the five surface primitives (two_voice / figure_cells / sequence_head / beat_bass / voice_led_veto) and the slice the figure plan is drawn from (scarlatti_binary, line 12). `idiom: chordal` (line 10) is a taxonomy label and produces no chords.",
@@ -411,8 +413,8 @@ The cadence stamp puts ONE pitch per voice per onset: soprano and bass only, the
   "line": 21,
   "role": "pitch, onset, duration, voice, degree, local_key, ornament.",
   "classification": "must_audit",
-  "chord_impact": "No field is needed for the tones themselves on the double-stop route. The open question is the HEAD: theory.voice_line._chord_head (line 23) takes the LOWEST co-onset member as the line. That is right for the LH (bass at the bottom) but WRONG for Scarlatti's RH, whose line is the TOP of its thirds and sixths. Every head-reading check (vertical pairs, dissonance, crossing, artefact detector) would read the RH member as the RH line.",
-  "proposed_handling": "Prefer a minimal explicit marker (e.g. a defaulted `chord_member: bool = False`, byte-identical) that voice_line._chord_head honours before falling back to the lowest. Device D and the toccata are then unchanged. This is smaller and safer than `chord: tuple[int, ...]`, which needs per-tone degrees and teaching every writer and checker. The checker/writer slices must confirm."
+  "chord_impact": "No field is needed for the tones themselves on the double-stop route. The open question is the HEAD: theory.voice_line._chord_head (line 23; now `_line_note`, line 35) takes the LOWEST co-onset member as the line. That is right for the LH (bass at the bottom) but WRONG for Scarlatti's RH, whose line is the TOP of its thirds and sixths. Every head-reading check (vertical pairs, dissonance, crossing, artefact detector) would read the RH member as the RH line.",
+  "proposed_handling": "Prefer a minimal explicit marker (e.g. a defaulted `chord_member: bool = False`, byte-identical) that voice_line._chord_head (now `_line_note`) honours before falling back to the lowest. Device D and the toccata are then unchanged. This is smaller and safer than `chord: tuple[int, ...]`, which needs per-tone degrees and teaching every writer and checker. The checker/writer slices must confirm."
  },
  {
   "path": "src/common/domain_scoring.py",
@@ -427,7 +429,7 @@ The cadence stamp puts ONE pitch per voice per onset: soprano and bass only, the
   "path": "src/playability/playability_reach_model.py",
   "symbol": "ActuatorReach.can_hold",
   "line": 33,
-  "role": "One hand holds `pitches` iff count <= max_simultaneous, inside compass, and the spread is <= span (harpsichord span 10).",
+  "role": "One hand holds `pitches` iff count <= max_simultaneous, inside compass, and the spread is <= span (harpsichord span 10; now 12).",
   "classification": "must_audit",
   "chord_impact": "Span 10 REFUSES a one-hand octave (12). Octaves are 26% of Scarlatti's LH chords. keyboard_2's body states `hand_span: null`, so reach_bodies() is empty and the checker's hand_reach (driver_pipeline.py:336) never runs on scarlatti. The producer is the only guard.",
   "proposed_handling": "Certify every chord with can_hold in the producer. LH octaves need an operator ruling (e.g. keyboard_2 hand_span 12, R8's ruled span, which today lives only on keyboard_3). That also switches the checker's hand_reach on for every keyboard_2 genre, so measure it first."
@@ -454,13 +456,13 @@ One mechanism exists on the generation path, and it is fully wired: the EQUAL-DU
    - It is appended AFTER the episode's suspension ties (render_finalise.py:190), so no tie splits a chord.
 
 2. THE TOCCATA CHORD TECHNIQUE (sectional Form, toccata.md S4/S6c).
-   - planner/support_plan.py member_options/chord_members (58/70): triad tones only, never a seventh or a raised natural, capped at max_simultaneous.
-   - realizer/realize_support.py certify (44): each member at least a whole tone below the runner, inside the compass, no parallel perfect from the previous strike. Members are appended to the SUPPORT voice's RawVoices at the bass's onset and duration (lines ~95-99).
+   - planner/support_plan.py member_options/chord_members (58/70; deleted 2026-10-09): triad tones only, never a seventh or a raised natural, capped at max_simultaneous.
+   - realizer/realize_support.py certify (44; deleted 2026-10-09): each member at least a whole tone below the runner, inside the compass, no parallel perfect from the previous strike. Members are appended to the SUPPORT voice's RawVoices at the bass's onset and duration (lines ~95-99).
    - planner/arioso_struck.py struck_arrivals with realizer/realize_chordal.py:31-33: the bass doubled an OCTAVE BELOW at arrivals, in the same voice, gated by body_can_hold. Here the added note becomes the head.
    - composition_model/sectional.py:130-133 sends these co-onset tuples through the SAME emission.emit.spell_and_emit the scarlatti surface uses. This is the closest template for scarlatti.
 
 How it flows downstream:
-- theory/voice_line.voice_lines (57) and _chord_head (23): LOWEST member = the line; unequal co-onset durations are refused (D008).
+- theory/voice_line.voice_lines (57) and _chord_head (23; now `_line_note`): LOWEST member = the line; unequal co-onset durations are refused (D008).
 - checker/piece_checker_timeline._split_by_voice (28): the vertical and line checks read heads, so members are deliberately invisible to them.
 - piece_checker_crossing: a voice is never paired with itself.
 - part_slices._top_line: the part kinds read the TOP.
@@ -479,7 +481,7 @@ What does NOT sound more than one pitch per voice:
 - Ornaments are linear: the Note.ornament trill SIGN is expanded into successive 1/32s by output/ornament_realise.py, and the arioso's 32nds are written out by planner/ornament_devices.py.
 
 ===== risks
-1. HEAD CONVENTION (the main design wall). The line readers take the LOWEST co-onset member as the voice's line (theory/voice_line.py:23-35). Scarlatti's RH line is the TOP of its dyads (the miner reads the top note, analysis/keyboard_texture.py:4), and 92% of RH chords are thirds or sixths, so a member most likely sits below the line. Every head-reading check (parallels and spacing vs the LH, dissonance treatment, crossing, the artefact detector) would then judge the member as the RH line, and the real melody goes unchecked. Putting members above the line changes the audible tune. An explicit head marker on Note (defaulted, honoured by _chord_head) fixes this without touching Device D or the toccata, but it is a cross-slice change to checker and theory.
+1. HEAD CONVENTION (the main design wall). The line readers take the LOWEST co-onset member as the voice's line (theory/voice_line.py:23-35). Scarlatti's RH line is the TOP of its dyads (the miner reads the top note, analysis/keyboard_texture.py:4), and 92% of RH chords are thirds or sixths, so a member most likely sits below the line. Every head-reading check (parallels and spacing vs the LH, dissonance treatment, crossing, the artefact detector) would then judge the member as the RH line, and the real melody goes unchecked. Putting members above the line changes the audible tune. An explicit head marker on Note (defaulted, honoured by _chord_head, now `_line_note`) fixes this without touching Device D or the toccata, but it is a cross-slice change to checker and theory.
 
 2. SPELLING. spell_and_emit / spell_lines spell a voice's co-onset members as melodic neighbours (grid_harmony_spelling.py:88-113, 241-261). This corrupts both member and line raises in minor (the leading tone and the raised sixth). The shared tail serves the gait, the VM and the sectional renderers, so a fix must be byte-identical when no co-onset group exists. The toccata's chord bodies already hit this latently and avoid it only because their members are never raised naturals.
 

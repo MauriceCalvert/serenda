@@ -1,10 +1,26 @@
 # Closing #0136 — the imitative 6/8 gigue
 
+> **HISTORICAL RECORD (banner 2026-12-07).** This document records how finding #0136 was closed in
+> July 2026; its subject is retired. The `gigue` genre left the roster in the cull of 2026-08-06
+> (`ca21c0b06`, law M010: the roster culled to 7), and no `data/genres/gigue.yaml` exists; the
+> current roster is `data/genres/` (`data/genres/_readme.md`). The other genres named below
+> (canzona, fantaisie_canon, fughetta, ricercar, fortspinnung_form, siciliano, arioso, gavotte)
+> left with it. Many code paths cited below are gone too (`theory/rhythm_km_templates.py`,
+> `subject_generator/cell_tables_tick_geometry.py`, `generate_statement_gate.py`,
+> `kopfmotiv_search_select.py`, `kopfmotiv.py`, `continuation_replay.py`, the `gesture_pool_bias`
+> tunable); the line numbers are July 2026's, the surviving modules included. Compound metres reach the
+> engine today through the subject library's 6/8 and 12/8 frames
+> (`data/counterpoint/subjects/_readme.md`). Read everything below as history.
+>
 > **Change 1 RETIRED 2026-09-16 (#0419):** the metre-relative km selector
 > (`theory.rhythm_km_templates`, `theory.rhythm_km_ratio`) and `km_rhythm_templates.yaml` are
 > deleted — no caller survived the joint subject path. The Change 1 sections below are history.
+>
+> **Change 2 closed WONTFIX 2026-07-19:** finding #0167 was closed by operator ruling when its
+> repro went stale (`workflow/findings/archive/0167-imitative-development-sustain-straddle-parallel.md`,
+> § WONTFIX); the follow-up named below was never run under that finding.
 
-Status: **Change 1 + Change 3 IMPLEMENTED** on `s/metre-relative-heads` (2026-07-17),
+Status (as of 2026-07-17): **Change 1 + Change 3 IMPLEMENTED** on `s/metre-relative-heads` (2026-07-17),
 together with the register fix
 [#0160](../../workflow/findings/archive/0160-ricercar-voice0-register-overflow.md) that
 the gigue's dominant fault turned out to be. The imitative 6/8 gigue now ships and is

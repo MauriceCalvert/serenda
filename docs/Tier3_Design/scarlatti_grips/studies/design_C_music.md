@@ -1,5 +1,12 @@
 # G3d design C -- grips: Scarlatti's hand chords, music first, minimum blast radius
 
+*Record (2026-12-07):* one of three competing G3d proposals, the base of the built design `../design.md` (which
+differs in places: e.g. grips spelled by window mode, not inside `spell_lines`; `prefer_hold` moved out). Its
+citation keys point at session scratch that was not kept; the studies are kept beside this file: `wf1/NN` (or
+`NN_agentK`) is `W1-NN_agentK.md` (K = NN - 1), `wf2/01` / `wf2/02` are `W2-01_release.md` / `W2-02_release_verify.md`,
+`wf3/01` is `W3-01_layer_UNVERIFIED.md`; the `c0*.py` scratch scripts were not kept. The genre is `essercizio` since
+2026-10-11.
+
 Designer C, 2026-10-09. Read-only design. No file under `src/`, `tests/`, `data/`, `docs/` or `workflow/` was
 edited. Four scratch measurements (all read-only on `scarlatti.db` or the G3c `.note` files) are in
 `output/chords_study/design_scratch/`: `c01_lockstep_plan_facts.py`, `c02_g3c_eligible.py`, `c03_m008.py` and

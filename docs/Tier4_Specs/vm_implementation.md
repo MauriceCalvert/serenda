@@ -1,5 +1,17 @@
 # Spec: vm_implementation — replacing `src/figuration/` with the VM
 
+> **Status: EXECUTED 2026-08-14 — a historical record of the migration plan, not the current
+> architecture.** T1–T13 landed (T10–T13 on 2026-08-14; T13 marked the migration COMPLETE);
+> P1a was built and measured, P3 stays parked. Several of the plan's end-state premises were
+> later reversed: the invention returned to `form: imitative` on 2026-08-16 (`ba246faf7`); the
+> ritornello Form and `src/grammar/` were cut on 2026-09-02 (`76c3e7117`); and the
+> Form registry has since grown well beyond the four models of §2.1, `prelude_arch` and a new
+> `sectional` among them. The current truth lives in `src/composition_model/__init__.py`
+> (`MODELS`, the closed Form set), `data/taxonomy/legality.yaml` and `data/genres/*.yaml`
+> (which Form each genre composes on), `src/realizer/_readme.md` (the VM), and
+> `docs/Tier3_Design/vm_migration.md` (the architecture). Counts, paths and test states below
+> are as of the plan's run (2026-08) unless a later note says otherwise.
+
 **Tier 4, executable.** The task list for the operator ruling *"build vm and excise figuration"*
 (2026-08-07), scoped by the same day's *"the dances are deferred until later"*.
 
@@ -34,7 +46,8 @@ Stated so they are visible, not buried. Any of them may be overturned; none is l
   there isn't an honest one.
 - **`src/grammar/` (the ritornello engine) is out of scope.** It is genre-less like the others, but
   it is a *separate engine*, not figuration, and deleting it is a larger act than this ruling
-  covers. Flagged in §8 for its own decision.
+  covers. Flagged in §6 for its own decision. *(Decided later: the ritornello Form and
+  `src/grammar/` were cut entire on 2026-09-02, `76c3e7117`; no genre selected them.)*
 
 ---
 
@@ -52,6 +65,12 @@ Stated so they are visible, not buried. Any of them may be overturned; none is l
 
 `src/figuration/` **does not exist**. `src/composition_model/` holds four models: `imitative`,
 `canon`, `periodic`, `device_schedule`.
+
+*(This is the plan's 2026-08 end state. Later work re-introduced Forms the plan had deleted —
+`prelude_arch` (the WTC 846 phase bank, rendering through the VM) and a new `sectional` (the
+toccata's section chain) — and added `cantus_variation`, `canon_engine`, `solo_line`,
+`manual_pedal`, `ground_variation`, `sectional_itinerary` and `phrase_exchange`. The live set is
+`MODELS` in `src/composition_model/__init__.py`.)*
 
 ### 2.2 D3's exclusion — stated because it contradicts the ruling as worded
 
@@ -84,11 +103,13 @@ A task is not complete until all six hold. They are the definition of "green" be
 1. **`workflow/tools/validate.py` exits 0.**
 2. **The pre-commit hook passes** (lawcheck over new/changed modules).
 3. **No module under `src/` imports `figuration.*`** — after T2, from the packages that replaced it.
-4. **Every genre in `data/genres/` composes.** `tools/compose.cmd --genre <g> --seed 1` exits 0 for
-   all seven. This is the regression net for the deferred dances, which no task below auditions.
+4. **Every genre in `data/genres/` composes.** `compose.cmd --genre <g> --seed 1` (repo root) exits 0
+   for all seven (the genre count at the plan's run; `data/genres/` has since grown to 29 YAMLs). This is the regression net for the deferred dances, which no task below auditions.
 5. **A005 holds**: the same seed renders byte-identically twice within the run.
 6. **The test suite is green in THREE parts, and the invariant names all three** -- because P1a
-   found a whole category the old wording could not see.
+   found a whole category the old wording could not see. *(The counts and file names in 6a/6b are
+   the P1a measurement of 2026-08-07; `tests/figuration_test.py` has since been deleted, and the
+   suite's size has moved on.)*
 
    a. **FAILING: exactly seven, all pre-existing** -- **five** in `tests/figuration_test.py`,
       **one** in `tests/figuration_trading_test.py` (`check_trading_prelude_is_parallel_clean`;
@@ -445,7 +466,7 @@ note-making, so they belong in `register/` and the coupling dissolves. This clos
 | from | symbols |
 |---|---|
 | `figuration/_emit.py` | `RawVoices`, `spell_and_emit` |
-| `figuration/figuration_chromatic.py` | **`_spell_chord_tone` only** — `src/grammar/emit.py:18` and `ritornello/suspension.py:26` import it, so it cannot die with the chromatic family |
+| `figuration/figuration_chromatic.py` | **`_spell_chord_tone` only** — `src/grammar/emit.py:18` and `ritornello/suspension.py:26` import it, so it cannot die with the chromatic family *(both importers were cut with the ritornello Form, 2026-09-02)* |
 | `figuration/figuration_checker.py` | `figuration_bass_rhythm_faults` |
 
 **Rename on move (M006, M009):** drop every `figuration_` prefix and every leading underscore that
@@ -1020,6 +1041,11 @@ nothing else depends on it.
 
 **Gate:** invariants 1–6; A/B against the imitative render; operator ear.
 
+*(Superseded 2026-08-16: the invention returned to `form: imitative` (`ba246faf7`, "invention→imitative
++ gate-and-pick head selection") and composes there today (`data/genres/invention.yaml`); it keeps
+`device_grammar: inventions` for its development walk. The run below is the record of T11 as
+landed.)*
+
 #### T11 · RUN 2026-08-14 — Bob FIT, but HELD on invariant 4 (pre-existing #0296)
 
 Three edits the spec line did not name were required, all found from the tree, not guessed:
@@ -1106,7 +1132,10 @@ status line and source anchors.
 **Fix the cheap causes, then re-audition. T10-T13 wait.** Bob called the surface NOT FIT and Chaz
 attributed the causes (`vm_migration.md` S6a). **None is the spun engine's note-making**, so the
 S5.1 fork is not the answer; these three are. Written by the session that found them, so a fresh
-session executes without re-deriving. **None is started.**
+session executes without re-deriving. **None is started.** *(Status as written 2026-08-07. P1a was
+built and measured the same day — see P1a's RESULT below; the relief schedule lives on as
+`FigurationSpec.relief_bars` and `planner.relief_schedule`. P2 proved not to be a defect; P3 stays
+parked.)*
 
 ### RULING 2026-08-07 (second, after P2 was corrected) -- do P1 and the CHROMATIC CEILING
 
@@ -1361,7 +1390,9 @@ That belongs to the analysis side.
   inside Bach on *every* measure and Bob called it NOT FIT. Passing this line is not a musical
   verdict and must never be reported as one; the ear remains the oracle and this makes its verdict
   attributable, nothing more.
-- The prelude and the invention render entirely through `src/realizer/`, ear-approved.
+- The prelude and the invention render entirely through `src/realizer/`, ear-approved. *(Met at
+  T11; the invention later returned to the imitative Form, 2026-08-16, so today the prelude alone
+  of the two renders through the VM.)*
 - `src/figuration/` does not exist.
 - `chord_not_stated` on the prelude has fallen and its residual is inside the measured drop set.
 - Every checker ships a fixture it rejects (E007).
@@ -1399,3 +1430,4 @@ Named so their absence is deliberate and no gate is read as covering them.
   claim for this plan is *one engine, and the surface becomes data* — **not** *the surface becomes
   measured*. That second claim is #0293's to earn.
 - **`src/grammar/` (ritornello)** — genre-less, but a separate engine; its own decision (§1.1).
+  *(Decided 2026-09-02: cut entire with the ritornello Form, `76c3e7117`.)*

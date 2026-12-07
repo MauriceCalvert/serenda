@@ -6,10 +6,11 @@ strength/placement hierarchy of late-Baroque / galant cadential practice.
 
 **Status:** Reference. This document is the *theory*; it does not by itself
 change behaviour. The live engine is `data/cadences/policy.yaml` +
-`data/cadences/templates.yaml` (loaded by `src/cadence/`), and currently
-realises a strict subset (see §9). The design notes that turn this into the
-shipping policy are `docs/Tier3_Design/cadence_notes.md`; the renderer/planner
-contracts are `docs/Tier4_Specs/cadence_renderer.md` and
+`data/cadences/templates.yaml` together with `final_family.yaml` and
+`weight.yaml` (loaded by `src/cadence/`; overview in `data/cadences/_readme.md`),
+and it realises a subset of this catalogue (see §9). The design of record that
+turns this into the shipping engine is `docs/Tier3_Design/cadence_redesign.md`;
+the renderer/planner contracts are `docs/Tier4_Specs/cadence_renderer.md` and
 `cadence_planner.md`.
 
 **Companion references:** `clausulae.md` (the voice-clausula table, not
@@ -19,15 +20,18 @@ duplicated here), `partimenti_schemas.md` (the galant phrase schemata that
 **Notation.** Scale degrees are 1–7 in the local key. Soprano (upper) motion is
 written `S: 2→1`; bass `B: 5→1`. A "clausula" is one voice's stereotyped
 cadential motion (§3). Strength is a 1–5 scale, 5 = full final stop (§2),
-matching `CADENCE_STRENGTH_*` in `common/constants.py`.
+matching `CADENCE_STRENGTH_*` in `common/constants_cadence.py` (re-exported by
+`common/constants.py`). The engine now grades realisation breadth by a
+four-step **weight** (`comma < light < full < grand`, `data/cadences/weight.yaml`)
+alongside that scale.
 
 ---
 
 ## 0. Orientation: what a catalogue is *for*
 
 A cadence is not one object. It is the intersection of three independent
-choices, and the reason the current engine sounds same-y is that the three are
-collapsed:
+choices, and the reason the engine sounded same-y before the cadence redesign
+(2026-06) was that the three were collapsed:
 
 1. **Function** — *what the cadence does to the phrase* (closes it, half-opens
    it, evades it). This is the Roman-numeral / Caplin layer (§4).
@@ -88,8 +92,9 @@ The factors that **raise** closure (and so strength), cumulative:
 2. **Both outer chords in root position** (bass 5→1, root-position I).
 3. **The 3–2–1 (or 7–1) soprano descent** into the goal (Riepel: progressions
    through 3–2–1 are "more conclusive").
-4. **Goal on a metric downbeat** (not beat 2 — see the live bug in
-   `cadence_notes.md`'s analysis: weak finals land off the downbeat).
+4. **Goal on a metric downbeat** (not beat 2 — the pre-redesign engine landed
+   weak finals off the downbeat; `weight.yaml` now sets `downbeat_landing` for
+   the `full` and `grand` gestures).
 5. **Length / breadth** of the tonic arrival (a held dotted-minim vs. a passing
    crotchet).
 6. **A preceding dissonance** resolved onto the goal (suspension, 6-4) — adds
@@ -157,8 +162,8 @@ abandoned.
 ### 4.2 Imperfect Authentic Cadence (IAC) — *semicolon*
 Same V–I, *weakened*. Three historically distinct sub-kinds — the catalogue
 should carry all three, not just the first:
-- **(a) Soprano-imperfect:** S closes on **3** (mediant). The current engine's
-  only IAC. `S: …→3`, `B: 5→1`.
+- **(a) Soprano-imperfect:** S closes on **3** (mediant). The engine's IAC
+  (the `tenth` final, `final_tenth`; the interior `arrivo_terza`). `S: …→3`, `B: 5→1`.
 - **(b) Soprano-on-5:** S closes on **5**. Lighter still; common mid-phrase.
 - **(c) Contrapuntal / inverted:** one outer chord inverted — **V6–I** or
   **V–I6** (bass not 5→1). The "running" cadence that does not stop the bass;
@@ -221,8 +226,10 @@ should carry all three, not just the first:
 - **Function:** the lightest punctuation: a brief melodic/harmonic pause that
   articulates a *sub-phrase* without stopping. Often a weak I–V–I or a 7→1 over
   a quick 5→1 that does not feel like a cadence.
-- **Strength:** 1. **Position:** within phrases, between motifs — the rung the
-  current engine is missing entirely (every interior joint is currently ≥4).
+- **Strength:** 1. **Position:** within phrases, between motifs. Since the
+  cadence redesign every interior joint draws this rung: `weight.yaml` offers
+  interior slots only `comma`/`light`, realised by the one-bar `comma` template
+  or a member of its carried family (`src/cadence/cadence_interior_draw.py`).
 
 ---
 
@@ -238,25 +245,25 @@ weight.
 - The bare cadence: bass **5→1** (or 2–5–1), one harmony per goal, **no 6-4, no
   suspension**. Soprano 2→1 or 7→1.
 - One bar. The **light authentic close** — the realisation appropriate to an
-  interior joint or a comma-weight close. (Template exists in the repo but is
-  unwired — §9.)
+  interior joint or a comma-weight close. (Template `cadenza_semplice` exists in
+  the repo; the engine's light interior close is the `comma` family instead — §9.)
 
 ### 5.2 Cadenza composta (*compound*)
 - The dominant is "compounded" with the **cadential six-four**: over a held bass
   5, the upper voices sound **6-4 then 5-3** — i.e. the 6→5 and the **4→3
   appoggiatura/suspension** resolve onto the dominant proper before I.
 - Soprano typically carries the **4–3** (or **3–2–1** with the suspension).
-- The standard *expressive* cadence; two bars in slow-ish triple. The repo's
-  default for PAC/IAC/DC.
+- The standard *expressive* cadence; two bars in slow-ish triple. The default
+  realisation in `policy.yaml`'s retained `realisation` table.
 
 ### 5.3 Cadenza doppia (*double*)
 - The strongest, most ceremonial. The dominant is **doubled** and bears **two
   successive dissonances** — classically **7–6 then 4–3** (or 9–8 … 4–3) — over
   a prolonged (often two-bar) dominant, the bass typically **4–5–5–1** or a held
   5. Soprano descends through the suspensions (4–3–2 …) to 7→1.
-- Reserved for **final** and **important medial** closes. (This is the heavy
-  shape the current engine over-uses everywhere — correct *for the final*,
-  wrong for every interior joint.)
+- Reserved for **final** and **important medial** closes. (The pre-redesign
+  engine used this heavy shape at every joint; the weight table now keeps it
+  off the interior slots.)
 
 ### 5.4 Cadenza con trillo / *trillata*
 - A cadenza (usually doppia or composta) crowned by the **cadential trill** on
@@ -280,7 +287,7 @@ weight.
 ### 5.7 Cadenza grande (grand stepwise descent)
 - A long final flourish: the soprano **stepwise 6–5–4–3–2–1** descent over the
   cadential bass, landing the tonic on a full bar. A maximal final close;
-  carried in the repo (`cadenza_grande`, unwired) for breadth.
+  carried in the repo as `cadenza_grande`, the `grand` final (3 bars, major only).
 
 ### 5.8 Final-cadence clichés (carry as variants)
 - **Cudworth cadence:** a galant final formula with the characteristic soprano
@@ -309,9 +316,11 @@ by the cadence's strength and metre (the more final, the more dressing).
 
 Grading principle: a *comma* takes none; a *semplice* maybe an appoggiatura; a
 *composta* takes the 6-4 and the 4-3; a *doppia/trillata* final takes 6-4 +
-7-6 + 4-3 + trill (+ hemiola in triple). The current bug is that the engine
-attaches the full stack to *every* authentic cadence ≥ strength 4 with no
-grading — see `cadence_notes.md`.
+7-6 + 4-3 + trill (+ hemiola in triple). The engine grades by weight: the
+`comma`/`light` interior gestures carry no suspension, trill or hemiola, and
+only the `full`/`grand` finals may (`weight.yaml` `gesture`;
+`cadence_planner._tells_for`). Before the redesign every authentic cadence of
+strength 4 or more wore the full stack.
 
 ---
 
@@ -324,19 +333,20 @@ realisation per metre, not assume one.
 - **3/4 (triple):** the cadenza re-bars so the tonic lands on a downbeat dotted
   minim; the **hemiola** is *native* here (the 2-bar cadential hemiola).
 - **3/8 (simple triple — #0476), 6/8, 9/8, 12/8 (compound):** the dance/fast
-  genres. Each needs its own re-barring of the cadenza — currently **absent**
-  (only 3/4 and 4/4 exist).
-- **2/4:** light dances. Also absent.
+  genres. Each needs its own re-barring of the cadenza.
+- **2/4:** light dances.
 
-A cadence template is therefore a `(schema, metre)` pair, as the repo already
-keys them — the gap is coverage, not structure.
+A cadence template is therefore a `(schema, metre)` pair, as the repo keys them.
+`templates.yaml` now carries ten metres — 2/2, 2/4, 3/2, 3/4, 3/8, 4/4, 6/4,
+6/8, 9/8, 12/8 — with per-template coverage varying (4/4 the fullest, 12/8 the
+sparest; #0136 re-timed the 3/4 clausulae to the compound metres).
 
 ---
 
 ## 8. Consolidated catalogue grid (the target)
 
-Function × realisation × strength × position. ✅ = live in the repo today,
-⚠️ = template present but unwired, ❌ = absent (see §9 for the audit).
+Function × realisation × strength × position (see §9 for what the engine
+realises).
 
 | Function (§4) | Clausula bundle | Galant realisation(s) (§5) | Strength | Primary position | Metres needed |
 |---|---|---|---|---|---|
@@ -356,43 +366,55 @@ Function × realisation × strength × position. ✅ = live in the repo today,
 Decoration (§6) is an orthogonal column: each cell selects a *graded* subset of
 {appoggiatura, 6-4, 4-3, 7-6, 9-8, trill, hemiola} by strength + metre.
 
-This grid is the **target spec**. Turning it into `policy.yaml` +
-`templates.yaml` (which cells to ship, in which order, with which checkers) is
-the job of the design doc, not this reference.
+This grid is the **target spec**. Turning it into the `data/cadences/` tables
+(which cells to ship, in which order, with which checkers) is the job of the
+design doc (`cadence_redesign.md`), not this reference.
 
 ---
 
 ## 9. Gap analysis — research vs. the live engine
 
-What `data/cadences/` ships today, measured against §8:
+What `data/cadences/` realises, measured against §8 (state of 2026-12; the
+cadence redesign, `docs/Tier3_Design/cadence_redesign.md`, is the design of
+record and `data/cadences/_readme.md` the current overview):
 
-**Live (wired & reachable):** PAC, IAC (soprano-3 only), HC, Phrygian HC,
-Deceptive — via 5 templates: `cadenza_composta`, `cadenza_doppia`,
-`cadenza_trillata`, `half_cadence`, `phrygian_cadence`. Tells: 4-3 (rendered),
-trill (selects trillata), hemiola (traced but inert).
+**Cadence types:** `CADENCE_TYPES` = PAC, IAC, DC, HC, PHRYGIAN
+(`src/common/constants_cadence.py`). Slots come from `policy.yaml` `by_position`
+(final, double-bar, span-end, phrase-extension, phrase-antecedent).
 
-**Present but dead (templates in the file, referenced by nothing):**
-`cadenza_semplice` (§5.1 — the missing light close), `comma` (§4.9/§5.6 — the
-missing light breath), `cadenza_grande` (§5.7).
+**Finals** (`final_family.yaml`, drawn by `cadence_select.draw_final` /
+`planner/cadence_final_draw.py`): the perfect closes `final_neighbour` (1-7-1),
+`cadenza_finale` (the turn), `cadenza_piana` (3-2-1 descent, major only) and
+`cadenza_grande` (§5.7, major only); the imperfect `final_tenth` and the 9-8
+`final_ninth`; half and Phrygian finals through the `attacca_half` /
+`attacca_phrygian` profiles. A running piece may instead close on a final
+retrieved from the Bach corpus (`cadence/cadence_retrieval.py`, operator ruling
+2026-08-21).
 
-**Declared but unrenderable:** `PLAGAL` is named in `policy.yaml` (the `coda`
-slot) but is **not** in `CADENCE_TYPES`, has no template, and no
-`CADENCE_TEMPLATE_FOR_TYPE` entry — it would assert if a model ever placed the
-`coda` slot. A comment, not a cadence.
+**Interiors** (`weight.yaml` `by_slot`, drawn by
+`cadence/cadence_interior_draw.py`): every interior slot is `comma`/`light`.
+The authentic breath is `comma` (§4.9/§5.6), or, for a genre that opts into
+`carry_interior_cadence`, a member of the carried family (`comma_corrente`,
+`comma_cantizans`, `comma_puntata`, `arrivo_salto`, `arrivo_tenuto`); a planner
+may name an imperfect (`arrivo_terza`) or deceptive (`arrivo_inganno`) interior;
+the antecedent rests on `half_cadence` or the `arrivo_mezzo` half arrivals.
 
-**Absent entirely:** IAC soprano-5 and contrapuntal/inverted IAC (4.2b/c);
-evaded (§4.6) and abandoned (§4.7) as realisations; the converging cadence
-(§5.5); the Cudworth/final clichés (§5.8); all compound and duple metres (§7);
-real differentiation of the 7-6/9-8/2-3 suspensions (the renderer collapses all
-suspension types to a single +1-step preparation); a working hemiola.
+**Tells:** graded by weight (§6). The 4-3 suspension attaches wherever one is
+drawn; the trill only on a perfect `full`/`grand` final; the hemiola is recorded
+on the spec for triple-metre authentic finals and does not reshape the stamp.
+The renderer inserts every suspension type (4-3/7-6/9-8) as the same +1-step
+preparation; the type is metadata (`cadence_voice_geometry._insert_suspension`).
 
-**Stubs:** suspension-type differentiation and hemiola realisation are both
-deferred to the post-v1 harmonic grid.
+**Retained from the pre-redesign policy:** `policy.yaml`'s `realisation` table
+(`cadenza_composta`, `cadenza_doppia`, ...) and the `cadenza_semplice` and
+`cadenza_trillata` templates remain in the data; the family draw above decides
+the realisation.
 
-The two highest-value, lowest-cost additions the research surfaces: the
-**light realisations already sitting unwired** (`cadenza_semplice`, `comma`) —
-which need *policy wiring*, not authoring — and a **graded tell selection** so
-not every cadence wears the full ceremonial stack.
+**Not realised:** PLAGAL (named in a `policy.yaml` comment as a coda item;
+outside `CADENCE_TYPES`, with no template); IAC soprano-on-5 and the
+contrapuntal/inverted IAC (4.2b/c); evaded (§4.6) and abandoned (§4.7) as
+realisations; the converging cadence (§5.5); the Cudworth cliché (§5.8);
+suspension-type differentiation; the metric reshape of the hemiola.
 
 ---
 

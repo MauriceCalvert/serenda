@@ -15,8 +15,9 @@ C 1 bar 19, found porting it, S8.13.15).
 
 Each episode is composed by CONSTRUCTION (``weave_ep_episode``, S8.14: the walk and the uppers by two exact dynamic
 programs, no budget; S8.13's budgeted search is deleted). An episode with no lawful walk and
-uppers is PLAN-EMPTY: the whole fill refuses (None) and the weave refuses the subject, which the driver answers by
-substituting the next pool subject (S8.13.5, S8.5.9). No episode keeps the march (fallbacks are illegal, operator
+uppers is PLAN-EMPTY: the whole fill refuses (None), and ``weave_realise.realise_notes`` asserts it as a defect of
+the facts the executor read -- the subject was certified before the weave (``driver_weave.plannable``), so no other
+subject is substituted (plan_execute.md S7.3.1). No episode keeps the march (fallbacks are illegal, operator
 2026-10-05).
 """
 import logging

@@ -1,8 +1,18 @@
 # Subject Gate-and-Pick — design + knob diet
 
-Status: HEAD SIDE IMPLEMENTED 2026-08-16 (worktree `s/subject-gate-pick`); continuation gate-and-pick
+> **Historical record (bannered 2026-12-07).** This is the design record of the kopfmotiv
+> subject generator's gate-and-pick head selection. That generator was deleted @`128812bf`
+> (2026-08-19, `subject_generator_retirement.md`), and with it `_select_rhythm_pool`,
+> `KOPFMOTIV_MIN_POOL` and every knob of §6 but one: `subject_long_note_fraction_max`
+> (`data/rules/sg_tunables.yaml`), which the corpus subject extractor reads
+> (`corpus.tools.subject_extract.reject`). Subjects are now composed and certified by the DCP
+> pipeline; the live authority is `counterpoint_solver_legal_set.md`, and the committed library
+> is described in `data/counterpoint/subjects/_readme.md`. The status below is as of 2026-08-16.
+
+Status (2026-08-16): HEAD SIDE IMPLEMENTED 2026-08-16 (worktree `s/subject-gate-pick`); continuation gate-and-pick
 + the full knob diet DEFERRED; the tail-minim/CS strand SUPERSEDED (see § *Implementation status*).
-Supersedes the argmax core of `subject_scorer.md`. Load-bearing across every imitative genre.
+Supersedes the argmax core of `docs/Tier4_Specs/subject_scorer.md`. Was load-bearing across every
+imitative genre until the generator's deletion.
 
 ## Implementation status (2026-08-16)
 

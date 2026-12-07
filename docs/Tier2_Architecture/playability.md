@@ -28,7 +28,7 @@ an instrument assumption (design.md §9).
 
 ```
 data/instruments/<name>.yaml      one file per instrument (range, leap, breath)
-src/common/domain.py              the Instrument / VoiceCapability model
+src/common/domain_instrument.py   the Instrument / VoiceCapability model
 src/driver_scoring.py             scores a formation binding (scoring_from_formation)
 src/exordium/exordium_writer.py   reads the tessitura ceiling
 src/checker/piece_checker.py      enforces the range fault
@@ -40,18 +40,20 @@ Current inventory — the Baroque collection, grouped by family:
 |---|---|---|---|---|---|
 | `harpsichord.yaml` | `harpsichord` | `right_hand`, `left_hand` | `span` | 53–89 / 29–65 | 3 |
 | `piano.yaml` | `piano` | `right_hand`, `left_hand` | `span` | 48–96 / 36–72 | 3 |
-| `organ.yaml` | `organ` | `right_hand`, `left_hand` | `span` | 53–84 / 36–67 | 3 |
+| `organ.yaml` | `organ` | `right_hand`, `left_hand` | `span` | 53–96 / 36–67 | 3 |
+| `organ_two_manual.yaml` | `organ_two_manual` | `manual_1`, `manual_2`, `pedalboard` | `span` / `span` / `monophonic` | 36–84 / 36–84 / 36–62 | 3 / 3 / 1 |
 | `clavichord.yaml` | `clavichord` | `right_hand`, `left_hand` | `span` | 48–84 / 36–64 | 3 |
 | `recorder_soprano.yaml` | `recorder_soprano` | `breath` | `monophonic` | 72–95 | 1 |
-| `recorder_alto.yaml` | `recorder_alto` | `breath` | `monophonic` | 65–88 | 1 |
+| `recorder_alto.yaml` | `recorder_alto` | `breath` | `monophonic` | 65–91 | 1 |
 | `recorder_tenor.yaml` | `recorder_tenor` | `breath` | `monophonic` | 60–83 | 1 |
 | `recorder_bass.yaml` | `recorder_bass` | `breath` | `monophonic` | 53–76 | 1 |
+| `recorder_great_bass.yaml` | `recorder_great_bass` | `breath` | `monophonic` | 48–71 | 1 |
 | `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 60–91 | 1 |
 | `oboe.yaml` | `oboe` | `breath` | `monophonic` | 60–84 | 1 |
 | `bassoon.yaml` | `bassoon` | `breath` | `monophonic` | 34–69 | 1 |
-| `trumpet.yaml` | `trumpet` | `breath` | `monophonic` | 62–86 † | 1 |
-| `horn_natural.yaml` | `horn_natural` | `breath` | `monophonic` | 50–86 † | 1 |
-| `violin.yaml` | `violin` | `bow` | `strings` | 55–84 | 2 |
+| `trumpet.yaml` | `trumpet` | `breath` | `monophonic` | 57–84 † | 1 |
+| `horn_natural.yaml` | `horn_natural` | `breath` | `monophonic` | 50–77 † | 1 |
+| `violin.yaml` | `violin` | `bow` | `strings` | 55–96 | 2 |
 | `viola.yaml` | `viola` | `bow` | `strings` | 48–81 | 2 |
 | `cello.yaml` | `cello` | `bow` | `strings` | 36–74 | 2 |
 | `viol_treble.yaml` | `viol_treble` | `bow` | `strings` | 50–84 | 3 |
@@ -230,13 +232,16 @@ low (wide-spaced partials) and dense high (crowded partials); a lower
 fundamental (a longer tube) crowds it, which is why the horn is nearly
 chromatic in its top octave where the trumpet is still gapped.
 
-Consumers: `harmonic_veto(pitch, actuator)` is the per-note guard (the
-analogue of the range fault), and `can_hold` rejects an off-series pitch so
-`body_can_hold` enforces it too. Like the reach / leap vetoes, the guard is
-built but **inert** in the live engine — no genre scores brass yet — and a
-brass-scoring generator must PREVENT off-series pitches at source (D008). The
-field is absent on every chromatic instrument (the common case), where the
-lock does not apply and `harmonic_veto` is vacuous.
+Consumers: `Instrument.playable_pitches()` hands the series to the
+generators as the part's allowed pitch set (`VoiceCapability.playable_pitches`),
+and the phrase-exchange Form composes inside it
+(`composition_model/phrase_exchange_score.py`): the voluntary's natural trumpet
+(`trumpet_organ` consort) is the live case, so the series is PREVENTED at source
+(D008). `harmonic_veto(pitch, actuator)` is the per-note guard (the analogue of
+the range fault), and `can_hold` rejects an off-series pitch so `body_can_hold`
+enforces it too. The field is absent on every chromatic instrument (the common
+case), where `playable_pitches()` is None, the lock does not apply and
+`harmonic_veto` is vacuous.
 
 ---
 
@@ -262,7 +267,7 @@ no tessitura — its range already is the idiomatic band.
 `tessitura_high` must satisfy `sounding_low < tessitura_high ≤
 sounding_high`; `tessitura_low` must satisfy `sounding_low ≤
 tessitura_low < planning_high()`. Both are asserted in
-`Instrument.__post_init__` (`domain.py`). The harpsichord declares both
+`Instrument.__post_init__` (`domain_instrument.py`). The harpsichord declares both
 (right hand `tessitura_high: 84` = C6 per OD-4; left hand
 `tessitura_low: 41` = F2 per OD-C); the exordium reads the right hand's
 ceiling as the single source of truth for its register budget
@@ -272,7 +277,8 @@ ceiling as the single source of truth for its register budget
 
 ## 6. From YAML to the domain model
 
-`src/common/domain.py` defines the concrete instrument:
+`src/common/domain_instrument.py` defines the concrete instrument (`common.domain`
+re-exports it):
 
 ```python
 @dataclass(frozen=True)
@@ -308,7 +314,7 @@ transposition interval from the YAML — see §9. The musical logic works
 entirely in concert pitch; transposition is applied only at MIDI output
 time (design.md §9).
 
-A `Scoring` (`domain.py`) maps voice index → `Instrument` and carries the
+A `Scoring` (`domain_scoring.py`) maps voice index → `Instrument` and carries the
 formation it was scored from (the register preference, `high` / `mid` / `low`,
 it once carried was deleted at the parts core's K12). One builder makes it:
 `driver_scoring.scoring_from_formation` scores a FORMATION BINDING (the
@@ -342,18 +348,15 @@ formation binding, or over the default binding (the harpsichord duet — one
 body, both hands) when a genre names no consort. The `instrumentation:` key
 is a retired knob since K12, refused even null. So a consort's per-voice ranges are live data
 the moment a genre names the consort, and the range of each scored instrument
-is then enforced per voice (§8, #0074). The rest of the
-collection — the violin family (`viola`, `cello`), the viol consort
-(`viol_treble` / `viol_tenor` / `viol_bass` / `violone`), the plucked `harp`,
-the unscored winds (the recorder family, `oboe`), the natural brass (`trumpet`,
-`horn_natural`), and the other keyboards (`piano`, `clavichord`) — is a
-documented library no genre scores yet: each one's `range` would be live the
-moment a consort named it; everything past `range` (reach,
-polyphony, the harmonic lock) is still inert (below). The natural trumpet and horn now carry their
-harmonic-series pitch lock as data (`harmonics_fundamental`, §4.4, #0106),
-enforced by `harmonic_veto` — so the model expresses *which* pitches they can
-sound; a brass-scoring generator must still prevent off-series pitches at
-source (D008) before one is wired.
+is then enforced per voice (§8, #0074). The genres score, through their consorts
+(`data/consorts/`), the harpsichord, the organ and the two-manual organ, the violin
+and cello, the recorders with the bass viol, the concert flute, the bassoon and the
+natural trumpet (the voluntary's `trumpet_organ`). `harp`, `oboe`, `violone`, `piano`,
+`clavichord` and the great bass recorder sit in consorts a brief may name; the
+`viola`, the treble and tenor viols and `horn_natural` are a library no consort binds
+yet. Each one's `range` is live the moment a consort carrying it is named. The natural
+trumpet and horn carry their harmonic-series pitch lock as data
+(`harmonics_fundamental`, §4.4, #0106), read as the part's allowed pitch set.
 
 ### Consumed by the playability seam (v1.7 Phase 2b, #0075)
 
@@ -471,10 +474,11 @@ severity: "error"
 detail:   "pitch <n> outside [<low>, <high>]"
 ```
 
-Emitted per offending note by `_check_ranges`. It is the only fault in
-`PIECE_FAULT_KINDS` that derives from the instrument model; the others
-(`parallel_perfect`, `spacing`, `voice_crossing`, …) are counterpoint
-and texture rules independent of the instrument.
+Emitted per offending note by `_check_ranges`. It is the one ERROR in
+`PIECE_FAULT_KINDS` that derives from the instrument model, beside the
+`hand_reach` WARNING (§7); the others (`parallel_perfect`, `voice_crossing`,
+`part_fusion`, …) are counterpoint and texture rules independent of the
+instrument.
 
 ---
 
@@ -548,11 +552,10 @@ file through `load_instrument_data`, so the compose path validates it too.
   valveless trumpet / horn sound only the harmonic series of their
   fundamental, not a chromatic compass. `actuators[].harmonics_fundamental`
   declares it; `playability.playability_natural_brass.natural_harmonics` computes the playable
-  partials within `range`; `harmonic_veto` (per-note) and `can_hold` (vertical)
-  enforce it (§4.4). Inert in the live engine like the reach vetoes (no
-  genre scores brass), so it ships with its rejecting fixtures
-  (`tests/instrumentation_playability_test.py`); a brass-scoring generator must prevent
-  off-series pitches at source (D008) when one is built.
+  partials within `range`; the phrase-exchange Form composes inside that set
+  (the voluntary's trumpet, §4.4), and `harmonic_veto` (per-note) and `can_hold`
+  (vertical) enforce it, with their rejecting fixtures in
+  `tests/instrumentation_playability_test.py`.
 - **Schema validator — landed (Phase 2b; closed key set #0380).**
   `playability.validate_instrument_data` enumerates and validates
   `data/instruments/` in `tests/instrumentation_playability_test.py`, rejecting
@@ -563,13 +566,15 @@ file through `load_instrument_data`, so the compose path validates it too.
   file stem, and a tessitura bound outside the range. The library is now
   answerable for its own shape. (`piano.yaml`'s former `name: keyboard` was
   fixed to `piano` at K1.)
-- **Eleven `gm_program`s are data debt.** The twelve files that named no program
-  were given `gm_program: 6` (the harpsichord) verbatim when the fallback was
-  deleted, so no render changed; each file flags it. Their true General MIDI
-  programs are a separate, declared render change. `piano` has had its change
-  (2026-11-16: program 0, Acoustic Grand Piano), which moves only the
-  program_change byte of a piano `.mid`/`.human.mid`: the REAPER FLAC's timbre is
-  the consort's fx_source (VCSL Steinway B) and never read the program.
+- **Nine `gm_program`s are data debt.** The files that named no program were
+  given `gm_program: 6` (the harpsichord) verbatim when the fallback was deleted,
+  so no render changed; each file flags it. Nine still carry it: `clavichord`,
+  `harp`, `horn_natural`, `oboe`, `organ`, `viol_tenor`, `viol_treble`, `viola`
+  and `violone`. Their true General MIDI programs are a separate, declared render
+  change, already made for the piano (2026-11-16: program 0, Acoustic Grand Piano),
+  the bassoon, cello, flute, recorders, trumpet, violin and bass viol. A program
+  change moves only the program_change byte of the `.mid`/`.human.mid`: the REAPER
+  FLAC's timbre is the consort's fx_source and never reads the program.
 - **Transposition is modelled but unused.** `Instrument` carries
   `written_*` and `transposition`, but the loader hard-codes the
   non-transposing case (§6). Baroque transposing conventions (trumpet in
@@ -584,8 +589,8 @@ file through `load_instrument_data`, so the compose path validates it too.
   `Instrument.physical_max_leap` DTO fields, the checker's `physical_leap`
   fault (`piece_checker_geometry`), and the generator-side
   `playability.playability_leap_veto` / `effective_leap_ceiling` seam are all
-  gone. Leaps are now bounded only stylistically, at generation; there is
-  no physical leap fault at checking.
+  gone. A leap is judged by the counterpoint rules alone (R014's ugly-interval
+  and leap-recovery classes) and by the ear.
 - **Breath enforcement — landed (2026-07-10).** A wind actuator declares
   `requires_rest: true` + a fraction-string `breath_unit` (the longest
   gapless span before a breath, whole-note units). These flow
@@ -594,7 +599,7 @@ file through `load_instrument_data`, so the compose path validates it too.
   a note early to open a breath wherever a breathing voice would overrun
   its `breath_unit`. A keyboard/string voice declares no breath and is
   returned byte-identical. The schema validator answers for the fields
-  (`_validate_breath`, with rejecting fixtures). A breath adds no checker
+  (`playability_schema_fields.validate_breath`, with rejecting fixtures). A breath adds no checker
   ERROR (2026-11-15, plan_execute.md S7.3.4): the driver passes an *admits*
   predicate (`driver_breath_admit`, the clip's window read by the checker),
   and the best-ranked carrier it admits breathes, voices in turn against

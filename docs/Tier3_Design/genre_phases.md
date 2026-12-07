@@ -20,7 +20,17 @@ Within every phase the established sub-order still holds: identity first, then l
 
 ## The phases
 
-1. **Two-part invention (current).**
+> **Status (2026-12-07):** phases 1, 2, 4 and 6 compose: `invention`, `sinfonia`
+> (three voices), `fugue` (four voices) and `partite` (the `cantus_variation` Form),
+> each a preset in `data/genres/`. The phase-3 dances `minuet`, `bourree` and
+> `hornpipe` and the phase-5 `sarabande` are presets on the `periodic` Form, held
+> out of the Composer's list (`disabled: True`). Phase 7's assembly lives in
+> `src/assembly/` (`suite_plan.py`, `suite_composer.py`), driven by
+> `data/taxonomy/suites.yaml`; its dance suites are parked until their movements
+> are rebuilt on live presets, and its multi-movement works (`sonata_da_chiesa`,
+> the capriccio works) compose.
+
+1. **Two-part invention.**
    The laboratory. Two voices, one continuous movement, neutral idiom. This is
    where character (subject identity), life (suspensions) and implied harmony are
    solved in the simplest possible setting. Everything later builds on what is

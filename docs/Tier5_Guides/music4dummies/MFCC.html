@@ -21,7 +21,7 @@
 <p>Computation pipeline: (1) Frame audio into overlapping windows (e.g., 25ms frames, 10ms hop). (2) Compute FFT producing frequency spectrum. (3) Apply mel-scale filterbank (triangular filters spaced logarithmically, ~40 filters). (4) Take logarithm of filter outputs. (5) Apply discrete cosine transform (DCT), keeping first 12-20 coefficients. Output: 12-20 dimensional vector per frame capturing spectral envelope. The mel scale approximates human frequency perception: linear below 1kHz, logarithmic above. Lower coefficients capture broad spectral shape (timbre), higher coefficients capture finer detail. Delta and delta-delta MFCCs (first and second derivatives) capture temporal dynamics. Applications: instrument recognition, genre classification, audio similarity, automatic tagging.</p>
 
 <h2>Related</h2>
-<p><a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="timbre.html">timbre</a>, <a href="fourier_transform.html">Fourier transform</a>, <a href="music_information_retrieval.html">music information retrieval</a>, <a href="genre_classification.html">genre classification</a></p>
+<p><a href="audio_feature_extraction.html">audio feature extraction</a>, timbre, <a href="fourier_transform.html">Fourier transform</a>, <a href="music_information_retrieval.html">music information retrieval</a>, genre classification</p>
 
 </body>
 </html>

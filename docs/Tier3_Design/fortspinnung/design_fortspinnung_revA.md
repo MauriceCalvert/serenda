@@ -1,4 +1,8 @@
-# Fortspinnung for the woven genres (design, in progress)
+# Fortspinnung for the woven genres -- revision A (S2, drafted 2026-10-04 before critique round 1)
+
+> Historical record, superseded on 2026-10-04 by `design_fortspinnung.md` (its S5/S6 fold this revision;
+> its Status line states what landed). The status, tool paths and outstanding list below are this
+> revision's own, as of 2026-10-04. The measurement tools now live in `tools/fortspinnung/`.
 
 Session nvoice-remaining, 2026-10-04. The cure for NOODLING: "if i play the 2nd voice solo, there's no melody, no
 rhythm, it's just notes that aren't dissonant with the lead voice." His rulings: free material is ALLOWED ("counterpoint
@@ -126,7 +130,7 @@ carrier (~90% of invention reps vs Bach 17-20%), is the "harmony filled in, not 
 
 ## 1. Bach's episodes, measured (step 2, 2026-10-04)
 
-Tools (this folder, `tools/`): `bach_episodes.py` (canonical.db), `our_episodes.py` (our `.note`, the same reads),
+Tools (then in this folder, `tools/`; now `tools/fortspinnung/`): `bach_episodes.py` (canonical.db), `our_episodes.py` (our `.note`, the same reads),
 `bach_episodes_report.py` (aggregates); data `bach_episodes.json`, `our_episodes_ours_organ_trio.json`; reports
 `bach_episodes_middle.md`, `our_episodes_ours_organ_trio_middle.md`.
 
@@ -201,7 +205,7 @@ tHarmony roots are generous. Ours has no tHarmony (no harmony row).
 8. HARMONY moves every half bar about four times in five (held 16-21%), by step ~.37, third ~.25, fourth/fifth ~.38
    (the fugues; organ trios .48 fifths).
 
-9. BY REGISTER (`tools/episode_registers.py`, parts ordered by mean pitch in the episode): in the fugues the BASS
+9. BY REGISTER (`tools/fortspinnung/episode_registers.py`, parts ordered by mean pitch in the episode): in the fugues the BASS
    LEADS about half the episodes (WTC 3v 56 of 108, WTC 4v 30 of 73, sinfonias 16 of 40) -- a busy line (about 2
    attacks a beat), the part most in laps (WTC 3v median .46 of its time), leaping more than the upper parts (.17-.21
    of its intervals a fourth or wider); the SUSPENSIONS sit in the top and inner parts (.17-.31 per episode bar in the

@@ -1,6 +1,14 @@
 # The voice / instrument model — Form × Texture × Instrumentation × Idiom
 
-Status: NORMATIVE for the v1.7 cycle. Authored 2026-06-23 (Phase 1
+> **Status (2026-12-07): a historical record of the v1.7 voice/instrument
+> factoring, superseded.** The genre model is now `Tier1_Normative/axes.md`
+> (about 20 axes in five dimensions: rhetoric, metre, tonality, counterpoint,
+> surface); the voice -> instrument binding is the formation and consort data
+> (`data/formations/`, `data/consorts/`; design in `nvoice_parts.md`). The
+> `instrumentation:` genre key was deleted at parts-core K12. The four-axis
+> formula below is kept as the v1.7 record.
+
+Status (v1.7, historical): NORMATIVE for the v1.7 cycle. Authored 2026-06-23 (Phase 1
 deliverable, written when its absence was found in Phase 2). This is the
 canonical decomposition the genre-pluralism charter named; every texture
 and instrumentation decision in v1.7 is expressed in these terms.
@@ -41,7 +49,8 @@ where primacy hands off. The lead schedule is the *only* part of "taking
 turns" that is compositional — it is drawn in the planner (A005) and
 replayed in the executor, `phrase_index`-driven (D009). Today it is
 implicit in `entry_planner`'s alternation; v1.7 Phase 4 lifts it to a
-first-class `LeadSchedule`.
+first-class `LeadSchedule`. *(Corrected 2026-12-07: `LeadSchedule` now exists,
+`src/common/domain_lead.py`.)*
 
 ### Texture — the temporal alignment of lines
 
@@ -58,7 +67,8 @@ expressed on the merged attack grid (#0057):
   constraint: even chordal texture keeps one voice off the shared
   attack so the grid never reads as a block. Enforced at generation
   (D010 *prevent*) with a checker common-offset guard (D013) as the
-  falsifiable detector.
+  falsifiable detector. *(Corrected 2026-12-07: retired for keyboard
+  textures, R11; `prelude_voices.md` §4.11.)*
 
 Texture also sets **the bass's role** — and this is the load-bearing
 distinction:
@@ -159,7 +169,7 @@ The joint dimension **K is the co-equal count**, which a continuo bass
 and any fixed entry both reduce below `voice_count`. The `domainᴷ`
 blow-up needs four *simultaneously-free co-equal* voices — which continuo
 and subject entries prevent — so this exception is exactly what keeps A
-tractable. The measured cost model lives in `v1_7_plan.md` Phase 5 (the
+tractable. The measured cost model lives in `v1_7_plan.md` (now `workflow/archive/plans/v1_7_plan.md`) Phase 5 (the
 joint-3 tractability spike, 2026-06-23): the production solver is already
 a beam search, so joint-K is a coverage/quality question, not a compute
 one.
@@ -237,7 +247,8 @@ voices a third-to-a-sixth below their floor. Now:
   chooses its chord-snapped targets inside it, and asserts both knots lie
   there -- a whole-octave seat would move the sounded start (a keyboard tail
   once seated -1 when its snap overshot F6). The keyboard-era per-seed octave
-  correctors (`_octave_shift_if_needed`, `_uncrossed_opening_knots`) are retained
+  correctors (`_octave_shift_if_needed`, `_uncrossed_opening_knots`, since #0144
+`_uncrossed_span_knots`) are retained
   for the single-body keyboard (where they are byte-identity-load-bearing and the
   wide compass absorbs them) and skipped for a consort (where the seat authority
   owns register). On the wide single-body keyboard the seat is always zero, so
@@ -262,7 +273,7 @@ counterpoint solver, `counterpoint_solver_legal_set.md`.)*
 Past the bare `range`, the instrument schema declares `reach` (string/
 fret/span geometry, `combinable` double-stops, `max_position`,
 `max_gap`) and `max_simultaneous` (polyphony per actuator). Every one of these now has a **consumer** in
-`playability` (the field-by-field map is `playability.md` §7): the
+`playability` (the field-by-field map is `Tier2_Architecture/playability.md` §7): the
 keyboard two-hands / span check `body_can_hold` (Phase 2b) and the string-reach geometry
 (`multistop_reachable` — `combinable` / `max_position` / `finger_reach` /
 `max_gap` decide double-stop reachability). (The per-actuator physical

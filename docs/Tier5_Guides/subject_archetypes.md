@@ -7,10 +7,19 @@ Op. 5 & 6 sonata da chiesa fugal movements, Vivaldi concerto fugues
 fantasias, and D. Scarlatti fugal sonatas.
 
 Each archetype defines a **contour template**, a **rhythmic profile**,
-a **harmonic implication**, and an **affect affinity**. The generator
-instantiates an archetype by choosing specific pitches within the
-contour constraints, binding rhythm to contour, and checking answer
-and fragmentation viability.
+a **harmonic implication**, and an **affect affinity**.
+
+> **Status (2026-12).** The catalogue is musical reference. The
+> archetype-driven subject generator that the "Generation Parameters" and
+> "What the Generator Does" sections describe was deleted (commit
+> 128812bf); those sections are a design record. Subjects now come from
+> the committed DCP counterpoint library (`src/subject_source_dcp*.py`)
+> or are composed on demand by the DCP composer
+> (`src/subject_generator/subject_dcp_compose_pool.py`), which reads the
+> brief's `archetype`: a seed draw from the genre's `archetype_bias` over
+> `VALID_ARCHETYPES` (`src/common/constants_figuration.py`: scalar,
+> triadic, chromatic, compound, sequence). Rhythmic and Dance below are
+> catalogue types only; they are not archetype values.
 
 The three-part subject structure (from Open Music Theory) governs all
 archetypes:
@@ -47,7 +56,7 @@ into the next entry.
 Each step implies a passing chord.
 
 **Affect affinity:** Majestaet (slow scalar = solemn weight),
-Entschlossenheit (fast scalar = driving momentum), Sehnsucht
+Stolz (fast scalar = driving momentum), Sehnsucht
 (minor scalar = brooding intensity).
 
 **Fragmentation:** Scalar subjects fragment beautifully — any contiguous
@@ -80,8 +89,8 @@ harmony is explicit, not implied. The subject outlines I then pivots
 toward V. Handel's subjects are particularly triadic and harmonically
 direct.
 
-**Affect affinity:** Zaertlichkeit/Zierlich (gentle broken chord),
-Majestaet (wide arpeggio = grandeur), Verwunderung (fast arpeggio
+**Affect affinity:** Zaertlichkeit (gentle broken chord),
+Majestaet (wide arpeggio = grandeur), Stolz (fast arpeggio
 = virtuosic display).
 
 **Fragmentation:** The arpeggio head is a strong episode cell. The
@@ -119,7 +128,7 @@ secondary dominants, diminished chords, Neapolitan approaches. The
 cross-relation risk is highest here. The answer must handle the
 chromatic alterations carefully.
 
-**Affect affinity:** Klage/Dolore (descending chromatic = grief),
+**Affect affinity:** Klage/Seufzer (descending chromatic = grief),
 Sehnsucht (chromatic tension = gravity), Zorn (expressive
 chromaticism = anguish). This is the affect-richest archetype.
 
@@ -156,8 +165,8 @@ harmonic implication is ambiguous — the subject sits on one harmony
 for several beats before moving. This makes the subject harmonically
 flexible (can fit over different bass harmonies in different entries).
 
-**Affect affinity:** Entschlossenheit (driving repeated notes),
-Freudigkeit (playful dotted rhythms), Majestaet (French overture
+**Affect affinity:** Stolz (driving repeated notes),
+Freude (playful dotted rhythms), Majestaet (French overture
 dots = ceremonial), Zorn (martial repeated notes).
 
 **Fragmentation:** The rhythmic cell is the episode unit, not the pitch
@@ -193,7 +202,7 @@ moving from I toward V. The tonic–dominant journey is stretched across
 the subject's two halves.
 
 **Affect affinity:** Majestaet (solemn held note → dramatic run),
-Dolore (sustained tension → release), Verwunderung (static →
+Seufzer (sustained tension → release), Stolz (static →
 virtuosic).
 
 **Fragmentation:** The head and tail are natural independent episode
@@ -229,8 +238,8 @@ rhythm is non-negotiable — it defines the genre.
 and periodic — 2-bar or 4-bar phrase units with clear half-cadence at
 midpoint. The harmonic rhythm matches the dance's phrase structure.
 
-**Affect affinity:** Freudigkeit (gigue = playful energy), Zierlich
-(minuet = elegant grace), Entschlossenheit (bourrée = vigorous
+**Affect affinity:** Freude (gigue = playful energy), Zaertlichkeit
+(minuet = elegant grace), Stolz (bourrée = vigorous
 drive).
 
 **Fragmentation:** Dance subjects fragment into their constituent
@@ -245,20 +254,19 @@ and rarely cross the tonic–dominant boundary dramatically.
 ## Mapping: Affect → Archetype
 
 Not all affects suit all archetypes. This table shows primary (P) and
-secondary (S) affinities. Affect names match `data/rhetoric/affects.yaml`.
+secondary (S) affinities. Affect names are the eight affect files in
+`data/rhetoric/affects/` (one `<affect>.yaml` each).
 
 ```
                    Scalar  Triadic  Chromatic  Rhythmic  Compound  Dance
 Majestaet            P                           S         P
 Klage                                 P
-Dolore                                S                    P
+Seufzer                               S                    P
 Sehnsucht            S                P
 Zorn                                  S          P
-Entschlossenheit     P                           P                   S
-Zaertlichkeit                 P                                      S
-Zierlich                      S                                      P
-Freudigkeit                                      S                   P
-Verwunderung                  S                            S
+Stolz                P        S                  P         S         S
+Zaertlichkeit                 P                                      P
+Freude                                           S                   P
 ```
 
 ## Mapping: Genre → Archetype
@@ -295,6 +303,8 @@ Minor:   Chromatic, Compound, Scalar preferred
 ---
 
 ## Generation Parameters per Archetype
+
+*Design record: the generator these parameters fed was deleted (see the status note at the top).*
 
 ### Scalar
 - head_length: 4–8 notes
@@ -352,6 +362,8 @@ Minor:   Chromatic, Compound, Scalar preferred
 ---
 
 ## What the Generator Does
+
+*Design record: the deleted archetype generator's procedure. The live subject sources are named in the status note at the top.*
 
 ```
 1. Input: affect, genre, mode, metre, seed

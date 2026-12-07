@@ -9,7 +9,7 @@
 <h1>Normal Form</h1>
 
 <h2>Definition</h2>
-<p>In <a href="pitch-class_set_theory.html">pitch-class set theory</a>, a standardized representation of a set reducing it to its most compact ascending arrangement starting from pitch class 0. Normal form enables comparison of sets by eliminating differences of transposition, inversion, and octave displacement. The procedure identifies the most closely-spaced ordering of pitch classes within an octave, facilitating set classification and relationship identification. Normal form is the first step toward finding a set's <a href="prime_form.html">prime form</a>.</p>
+<p>In pitch-class set theory, a standardized representation of a set reducing it to its most compact ascending arrangement starting from pitch class 0. Normal form enables comparison of sets by eliminating differences of transposition, inversion, and octave displacement. The procedure identifies the most closely-spaced ordering of pitch classes within an octave, facilitating set classification and relationship identification. Normal form is the first step toward finding a set's prime form.</p>
 
 <h2>Why it matters</h2>
 <p>Normal form provides objective, comparable representation of pitch collections. Without it, the same set appears in multiple guises—{C, E, G} and {E, G, C} and {G, C, E} all represent the same triad but look different. Normal form standardizes representation, enabling: set identification (is this collection a major triad?), relationship detection (are these two passages related by transposition?), and catalog construction (Forte's set class catalog requires standardized forms). For computational analysis, normal form enables efficient set comparison and pattern detection.</p>
@@ -21,7 +21,7 @@
 <p>Algorithm: (1) Convert to pitch classes (0-11). (2) Try all rotations (starting points). (3) For each rotation, compute span (highest - lowest pitch class). (4) Choose rotation with smallest span. (5) If tie, compare interval from first to second note (choose smallest), then first to third, etc. (6) Result is normal form. Notation: pitch-class integers in square brackets: [0,4,7] for major triad. Purpose: normal form enables comparison within transposition level but not across set classes—{0,4,7} and {0,3,7} are both in normal form but different sets. Prime form further reduces by considering inversion, creating single representative for each set class. For computational set analysis: normalize all sets, store in hash table for fast lookup and comparison.</p>
 
 <h2>Related</h2>
-<p><a href="prime_form.html">prime form</a>, <a href="pitch-class_set_theory.html">pitch-class set theory</a>, <a href="set_class.html">set class</a>, <a href="transposition.html">transposition</a>, <a href="Forte_set_theory.html">Forte set theory</a></p>
+<p>prime form, pitch-class set theory, set class, <a href="transposition.html">transposition</a>, <a href="Forte_set_theory.html">Forte set theory</a></p>
 
 </body>
 </html>

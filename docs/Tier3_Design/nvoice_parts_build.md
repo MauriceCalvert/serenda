@@ -1,6 +1,11 @@
 # The parts-based N-voice core: the staged build plan
 
-**Status: PLAN, Phase C, 2026-09-28. Stage 0 only is built.** The companion of `nvoice_parts.md` ("the design",
+**Status: planned 2026-09-28 (Phase C); BUILT 2026-09-28 to 2026-10-07 (status corrected 2026-12-07).** Stage 0,
+K0-K12 (K12c included), W, WS, WS2, M1-S, M1h, M2, BR, M1w, M1c, A3b and M4 are built, each card below recording its
+"as built"; T1, T2, O and R4 landed dark; T3 stopped at Bob 2026-10-03; M1p and M3 closed 2026-10-06; KB3 and KB4 were
+ruled WONTFIX 2026-10-06, KB3's dark code deleted 2026-10-07 (`882635460`). The design's status line and §10.2 rows
+carry the per-stage outcome and the later moves (the praeludium deleted 2026-11-25; the keyboard consorts layouts
+since 2026-11-22). The companion of `nvoice_parts.md` ("the design",
 cited §n). The design says WHAT the core is and in which ORDER it lands (its §10: the rules, the stage table, the
 coordination, the decisions); this document says, stage by stage, what each commit touches, how its gate is run,
 which tests and documents it carries, and who owns every loose end. Where the two disagree, the design wins and
@@ -639,7 +644,9 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   2026-10-01: a bar-by-bar patchwork of three models' rhythms; contours re-fitted into see-saws), so under the
   pre-registered separability rule `device_schedule_stamps` does not stamp it and EVERY praeludium keeps BWV 850's
   every-beat bass; it stays in the tree, tested, for its own redesign (one model per span with its consecutive
-  bars; a population and fit that cannot turn octaves into see-saws). Gate: `design_c3.md` S14 on BR.1's AFTER (BEFORE = BR.1's AFTER; Bob spot-checks 8 risk pieces + 2 Bach
+  bars; a population and fit that cannot turn octaves into see-saws). *(That redesign, design C, went live
+  2026-10-02 (design §10.2's M1w row); the drawn bass and its `leapbass_*` modules and data were deleted with the
+  praeludium genre 2026-11-25, `d762c8905`.)* Gate: `design_c3.md` S14 on BR.1's AFTER (BEFORE = BR.1's AFTER; Bob spot-checks 8 risk pieces + 2 Bach
   calibration reads; the praeludium's bass separable).
 - **M1c -- figure memory, the carried statement** (item 197), its own stage after M1w. **LANDED 2026-10-02 as LINE
   only** (FM S3.0): LINE on the prelude and the praeludium, a0 deleted, the breath pins read b0; CHORALE built with
@@ -720,14 +727,19 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   writes the voice-count ruling into `axes.md` §6/§8 and `vocabulary.md` §4, and moves `R8_HAND_SPAN` into
   `keyboard_3.yaml` -- **KB3.0 DONE (lane B, 2026-10-02, dark, Q1 byte-identical): `keyboard_3.yaml` lands unbound
   with `hand_span: 12`; `R8_HAND_SPAN` deleted, the census tools read `playability_body_reach.ruled_hand_span`.**
-  The rest of KB3 waits on T1 (rotation law, hard every-part turns, secondaries by part; NP §11 order). **O** runs in
+  The rest of KB3 waits on T1 (rotation law, hard every-part turns, secondaries by part; NP §11 order). *(KB3.1-KB3.8b
+  then landed dark 2026-10-02; KB3 was ruled WONTFIX 2026-10-06 and its dark code deleted 2026-10-07, `882635460`;
+  `keyboard_3.yaml` stays, unbound, for its ruled hand span. Design §10.2's KB3 row.)* **O** runs in
   two parts (`output/nvoice_parts/o/design.md`, lane D): **O.0 DONE (2026-10-02, dark, Q1 byte-identical)** -- the
   instrument `organ_two_manual` (manual_1, manual_2, pedal), the two_manual census re-read against it, the strict
   scope as data (`data/selection/mined_scope.yaml`), `tools/research/promote_part_homes.py` and
   `data/mined/nvoice/part_homes/two_manual.yaml`, `planner/part_homes_load.py`, the `mined` branch of
   `part_home_draw` (homes and gap, lane C's module, handed over), `organ_trio.yaml` loaded by name only. **O.1** (the
-  consort, the woven organ trio composed, tenure and marks from the artefact, the ruler, Bob, the render) waits on T2. **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
-  at its strict 79, preregistration and topic) before promoting `keyboard_4v`.
+  consort, the woven organ trio composed, tenure and marks from the artefact, the ruler, Bob, the render) waits on T2.
+  *(O.1 landed dark 2026-10-02 after T2 -- O.1d, `16d45a72a`: the organ trio composes, Bob FIT on seed 3. The pedal's
+  actuator is named `pedalboard` since `50aea4f51`; the part keeps the name `pedal`.)* **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
+  at its strict 79, preregistration and topic) before promoting `keyboard_4v`. *(KB4 was ruled WONTFIX 2026-10-06:
+  four voices on the keyboard are the woven `fugue4`'s; nothing of it was built.)*
 
 ---
 
@@ -784,7 +796,8 @@ voice count admits (invertible counterpoint among every pair, stretto, mirror st
 that builds one carries it as a requirement (`duetto_genre.md`, top).
 
 The design's §10.6 lists every owed question with its disposition under the operator's 2026-09-28 delegation.
-Left for him: the recorder bass floor (R4, with Bob's read). The three texts adopted under the delegation -- M011's
+Left for him: the recorder bass floor (R4, with Bob's read) *(decided at R4, 2026-10-02, under his delegation: a
+great bass recorder in C, design §10.6 item 6)*. The three texts adopted under the delegation -- M011's
 wording (with its `src/` lint scope and the swap test's scope, the keyboards exempted by name), the perceptual
 target's 2026-09-28 readings, and `bob.md`'s multi-voice rewrite -- he RATIFIED on 2026-09-29. Kept under his
 own ruling, with the conflict stated: fig13 (Q4) holds two doubtful or arranged movements. Everything he may overrule is marked "decided" there, with its

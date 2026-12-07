@@ -25,8 +25,9 @@ a primary · modifier · texture-state (not a per-voice role).
 
 ## I. The seven primary generative paths (the engine functions)
 
-These are the `FUNCTIONS` the schedule assigns and the realisers generate — one
-distinct line-type each.
+These were the `FUNCTIONS` the schedule assigned and the realisers generated until
+the function model was excised at `86f059ca` — one distinct line-type each. The
+"*Engine:*" notes below record that model.
 
 | # | Role | Is (literature) | Rhythmic identity | Register | M/H/S | B/G |
 |---|---|---|---|---|---|---|

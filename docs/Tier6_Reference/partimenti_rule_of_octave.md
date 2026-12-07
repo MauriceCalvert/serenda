@@ -1,5 +1,7 @@
 # Partimenti.org: Rule of the Octave
 
+> **Predecessor-project notes.** The rules and citations below stand as reference. The sections addressed to Andante (Serenda's predecessor) — implementation notes, priorities, module and file names such as `figures.yaml` and the `rule_of_octave` YAML — describe that project's own layout. Serenda's laws are `docs/Tier1_Normative/laws.md`; `composition_rule_synthesis.md` consolidates these rules for Serenda.
+
 The rule of the octave is a way of hearing harmony through an ascending or descending bass. The table below records one teaching account. Its context and permitted choices belong to that source.
 
 **Source:** https://partimenti.org/partimenti/about_parti/rule_of_the_octave.pdf  

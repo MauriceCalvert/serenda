@@ -2,7 +2,21 @@
 
 ## Status
 
-Normative. Last updated: 2026-06-10.
+**Superseded; kept as a historical record (bannered 2026-12-07).** This guide was the design
+basis of the retired kopfmotiv/CP-SAT subject generator (deleted @`128812bf`, 2026-08-19;
+`subject_generator_retirement.md`), and its rule list is `pair_rules.md`, superseded with it.
+The live authority for subjects and countersubjects is
+`docs/Tier3_Design/counterpoint_solver_legal_set.md` (legality = the subject-hard set;
+preference is the objective); subjects are composed, then frozen
+(`sg_engaging_subjects_solution.md`, `subject_quality_first.md`), and the committed library is
+described in `data/counterpoint/subjects/_readme.md`. The music theory below (Taneyev's Jv
+index, suspension compatibility, the failure modes of §13) remains a sound reference; the
+implementation names it cites (the cell catalogue, `CellTables`, `score_pair_sequenceability`,
+`count_clean_stretto_offsets`) belong to the retired generator. Episodes are planned as
+transposed repetitions of a paired skeleton (`src/episode/_readme.md`,
+`viterbi_design.md`).
+
+As first written: Normative. Last updated: 2026-06-10.
 
 Scope note (operator ruling 2026-06-10): section 12's cell
 compatibility tables are **superseded for episode generation** —
@@ -285,7 +299,7 @@ that maps to a dissonance in the derivative.
 When the pair must work at multiple shift distances simultaneously
 (e.g., at the octave AND at the tenth), the allowed intervals are
 the intersection of the interval tables for all required Jv values.
-The existing `combined_safe_intervals` in sg_harmony.py computes
+The existing `combined_safe_intervals` (now `theory/harmony_intervals.py`) computes
 exactly this. Taneyev's algebra formalises what we already do.
 
 ### 6.5 Variable Intervals

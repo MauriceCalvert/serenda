@@ -5,6 +5,13 @@ branch. Classes as section 3: **P** becomes a plan decision, **E** stays a local
 its backtracking/budget/fallback removed), **X** scaffolding deleted. Paths under `src/` unless noted. Re-check the line
 numbers before use: the code moves.
 
+(Corrected 2026-12-07: rows 4-6, 8 and 9 were since deleted with the substitution walk (`plan_execute.md` S7.3.1):
+`_weave_body_substituting` is now `driver_weave.weave_body`, `driver_weave_walk` and `driver_weave_attempt.attempt` /
+`Substitute` are gone, `_NODE_CAP` went and `weave_search_budget` became `weave_varied_tally`, and `Unplaceable`
+became the certificate's plan-time read (`weave_certificate`). The tests `driver_weave_walk_test.py` and
+`weave_search_budget_test.py` went with them. The call graph below is the one of 2026-10-11; the remaining rows are
+S7.3.2 step 5's list.)
+
 **Beyond section 4.2's list:** the shorter-route recompose (`driver_route.shorter_route`, row 3), the stretto hold's
 whole-hold fallback (row 23), and the supports' rests where no tone is lawful (`dwell_pair(clear=True)`, `free_support`,
 `chord_support`: rows 21, 22, 24).

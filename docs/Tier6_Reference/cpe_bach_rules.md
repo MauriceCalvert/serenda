@@ -1,5 +1,7 @@
 # C.P.E. Bach: Andante Generation Rules
 
+> **Predecessor-project notes.** The rules and citations below stand as reference. The sections addressed to Andante (Serenda's predecessor) — implementation notes, priorities, module and file names such as the "Andante Generation Rules" title — describe that project's own layout. Serenda's laws are `docs/Tier1_Normative/laws.md`; `composition_rule_synthesis.md` consolidates these rules for Serenda.
+
 *Versuch über die wahre Art das Clavier zu spielen* (1753/1762)
 
 ---
@@ -229,7 +231,7 @@
 
 ## Summary
 
-**Total rules extracted**: 176
+**Total rules extracted**: 176 (a selection of them is quoted above)
 
 | Category | Count |
 |----------|-------|

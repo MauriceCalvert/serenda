@@ -12,7 +12,7 @@ accepts today (reconciled — finding 0180).
 A **[status]** tag marks how far the code realises a term:
 **[canonical]** = the settled meaning, used consistently ·
 **[target]** = the agreed meaning the unified engine will realise, only partly true today ·
-**[fixing]** = a rename/audit in flight (see `rename.md`).
+**[fixing]** = a rename/audit in flight.
 
 ---
 
@@ -26,8 +26,8 @@ the voice axis (§4) are **not** containers.
 |---|---|---|---|
 | 1 | **Piece** | One movement — the unit `compose.py` emits. Never called a "composition" (§8). | [canonical] |
 | 2 | **Section** | A rhetorical division of the piece. Currently exactly ONE per piece; multi-section (fantasia, toccata) is the target. | [target] |
-| 3 | **Phase** | One of a section's three parts: **exordium** · **body** · **conclusion** (§2). | [target] — real in imitative, absent in figuration |
-| 4 | **Device** | A **multi-bar** generative action inside a phase (a few bars). | [target] — figuration today uses coarse key-area spans |
+| 3 | **Phase** | One of a section's three parts: **exordium** · **body** · **conclusion** (§2). | [target] — real in the imitative Form; the spun Forms plan their own phases (the arch's HEAD, SPIN, GATHER, PEDAL) |
+| 4 | **Device** | A **multi-bar** generative action inside a phase (a few bars). | [target] — real in the device-schedule Form's device walk (`D.trade`, `D.pedal`, ...) |
 | 5 | **Bar** | The metrical unit; a device spans N bars. | [canonical] |
 | 6 | **Note** | The atom: pitch + duration + onset, at a beat position. | [canonical] |
 
@@ -308,8 +308,9 @@ on the praeludium, deleted 2026-11-25); CHORALE was built, refused by Bob on the
 a **figure** (from harmony) or a **transform** (on material). A **treatment** is a
 recipe that assigns a transform (a family of transforms). The code's mined / device-ISA
 verb tokens have been renamed to **figures**: the opcode namespace is now `F.` (`F.arpeggio`,
-`F.scale`, `F.subject`…), the grammar package is `src/grammar/figures/`, and the mined
-recipe file is `figure_recipes.yaml` (rename landed 2026-07-22). A **treatment** is a **preset** over the five counterpoint axes (material-source ·
+`F.scale`, `F.subject`…), the promoted recipes are `data/grammars/device_schedule/figure_recipes.yaml`,
+and the mined ones `data/mined/<slice>/figure_recipes.yaml`, written by
+`src/analysis/device/figure_recipes.py` (rename landed 2026-07-22). A **treatment** is a **preset** over the five counterpoint axes (material-source ·
 time-offset · pitch-offset · follower-transform · lead — axes.md §5/§6). Under A002 it
 does **not** *rename* to `transform`; it **decomposes** (finding 0188): the
 material-altering part is the `follower-transform` axis, which uses the §7 `transform`
@@ -339,8 +340,8 @@ are follower-transform values; the rest are voice-configuration presets.
   `plan_models: manualiter_toccata` (`data/mined/manualiter_toccata/`): renamed from `toccata` 2026-10-09 (his
   *"rename both"*), so the organ genre takes `toccata` whole. The corpus side keeps his title: the corpus form
   label, the labels the miners write inside the mined files (`toccata_openings`, `toccata_adagios`, `toccata_fugues`,
-  the last also the fugue's `restatement_variation`), the studies and miners (`tools/toccata_*_study.py`,
-  `tools/mine_toccata_*.py`). The design records (`docs/Tier3_Design/toccata.md`, `toccata/`) keep their names and text
+  the last also the fugue's `restatement_variation`), the studies and miners (`tools/research/toccata_*_study.py`,
+  `tools/research/mine_toccata_*.py`). The design records (`docs/Tier3_Design/toccata.md`, `toccata/`) keep their names and text
   as written.
 
 ## 9 · Build states — dark · audible  [canonical]

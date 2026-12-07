@@ -5,7 +5,10 @@
 > the devices, the synthesised plan -- was deleted with the weave (that design's §5.5). **R10 still binds**:
 > study -> rules -> compose, and composing never reads a named Bach piece; its valve is
 > `tests/analysis/solo_line_rules_piece_free_test.py`, over every solo-line slice. The study half and its
-> measurements (S12.7 among them) stay the record the rewrite cites.
+> measurements (S12.7 among them) stay the record the rewrite cites. *(2026-12-07: the study miners this
+> document names as `tools/mine_cello_prelude_*.py` now live in `tools/research/`; the form, surface,
+> archetype and device miners, their mined and promoted files, and `tools/probe_figure_hold.py` went with the
+> island.)*
 
 Operator ruling, 2026-09-20, given as three steps:
 

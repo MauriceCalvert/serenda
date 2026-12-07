@@ -1,10 +1,12 @@
+> Historical record (G3d input study): it reads the code as it stood on 2026-10-09, before the grips landed. Its code facts are that day's; the built design is `../design.md`. Since then: a grip tone is marked by `Note.grip` (src/common/domain_note.py), and `theory.voice_line._line_note` (formerly `_chord_head`) reads a grip group's unmarked member as the line; the harpsichord hand span is 12 (operator ruling 2026-10-09, data/instruments/harpsichord.yaml); the toccata's two-part struck support (its chord members in `planner/support_plan.py` / `realizer/realize_support.py`) was deleted on 2026-10-09; and the genre `scarlatti` was renamed `essercizio` on 2026-10-11 (data/genres/essercizio.yaml). Names and paths below are corrected where a reader would follow them; the analysis is left as written.
+
 ===== missed
 [
  {
   "path": "src/driver_capability.py",
   "symbol": "part_instrument (Instrument.monophonic=True)",
   "line": 113,
-  "role": "The one builder of a part's Instrument. It hard-codes monophonic=True for every part, harpsichord hands included. The field has no reader (playability.md §7 lists it under 'Declared but inert').",
+  "role": "The one builder of a part's Instrument. It hard-coded monophonic=True for every part (since derived from max_simultaneous, G3d), harpsichord hands included. The field has no reader (playability.md §7 lists it under 'Declared but inert').",
   "classification": "must_audit",
   "chord_impact": "Once a hand sounds chords, the Instrument says the hand is monophonic, which is false. Any future gate that reads the flag would refuse every chord, and the domain object contradicts the design today.",
   "proposed_handling": "Either derive the flag from the actuator (max_simultaneous > 1 means not monophonic) or delete the inert field, in the same commit as the chord change. Update playability.md §7 to match."
@@ -119,7 +121,7 @@
  },
  {
   "path": "src/realizer/realize_support.py",
-  "symbol": "realize_support (members appended at line 97, degree from degree_in_key; certify drops members)",
+  "symbol": "realize_support (two-part support deleted 2026-10-09; members appended at line 97, degree from degree_in_key; certify drops members)",
   "line": 76,
   "role": "The toccata's struck-support producer: same-voice co-onset chord members in the bass's voice, through spell_and_emit (sectional.py:130-133).",
   "classification": "must_audit",
@@ -150,7 +152,7 @@
   "line": 57,
   "role": "Refuses any top-level genre YAML key no reader reads.",
   "classification": "must_audit",
-  "chord_impact": "If the chord opt-in is a top-level scarlatti.yaml key rather than a surface: family, the genre load refuses it.",
+  "chord_impact": "If the chord opt-in is a top-level scarlatti.yaml (now essercizio.yaml) key rather than a surface: family, the genre load refuses it.",
   "proposed_handling": "Prefer the surface: block (surface_recipe), the only per-genre surface switch. Otherwise register the key here, with a must-reject fixture in tests/genre_block_keys_test.py."
  },
  {
@@ -247,7 +249,7 @@
 ===== design_questions
 [
  "REPRESENTATION (L017): which single form carries a hand chord? Options: a Note field; the existing co-onset sibling Notes plus an explicit line marker; or the field with Device D (pseudo_third), toccata support (realize_support) and arioso struck octaves (realize_chordal / arioso_struck) migrated onto it. Three live producers already use co-onset Notes, so a field without migration means two representations.",
- "HEAD / LINE CONVENTION: voice_line._chord_head, chord_group and snap_chord_onsets all take the LOWEST member as the line. The miner reads the upper staff's TOP and the lower staff's BOTTOM. Should the head be read from the part's formation `function` (line -> top, foundation -> bottom)? What happens to arioso_struck, whose added octave-below member is the head today? Can a right-hand chord tone ever sit ABOVE the line, or a left-hand one below it, and if so which is the 'real bass' for unrooted_arrival and final_sonority?",
+ "HEAD / LINE CONVENTION: voice_line._chord_head (now _line_note), chord_group and snap_chord_onsets all take the LOWEST member as the line. The miner reads the upper staff's TOP and the lower staff's BOTTOM. Should the head be read from the part's formation `function` (line -> top, foundation -> bottom)? What happens to arioso_struck, whose added octave-below member is the head today? Can a right-hand chord tone ever sit ABOVE the line, or a left-hand one below it, and if so which is the 'real bass' for unrooted_arrival and final_sonority?",
  "NAMING: 'chord tone' and 'chord member' already mean slot-chord members in code and in vocabulary.md. What is the new term (vocabulary.md wins), and what is the field called?",
  "DEGREE: must each chord tone carry its own degree? Every engraving path needs one (spell_voice and NotatedNote assert 1..7). Is it minted from the slot's chord degrees (chord_tone_degrees) or from degree_in_key? degree_in_key is the producer precedent, but it spells a lowered tone such as bII sharp-side. Must it share the line note's local_key, given that render_surface stamps spec.from_key after minting degrees in frame.local_keys[i] (the dominant-prep re-key)?",
  "SPELLING: chord tones must be spelled in the SAME spell_lines call as the lines (cross-voice natural suppression) but never as line neighbours. spell_and_emit already mis-spells co-onset members (the toccata survives only because no member is a raised natural). Is the fix shared, with toccata and duetto bytes allowed to move? grid_harmony_spelling.py is at 79/80 SLOC under M008, so where does the code go?",

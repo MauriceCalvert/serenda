@@ -10,13 +10,13 @@ Prepare the PDF, score MIDI, note stream and compatibility trace with:
 .venv\Scripts\python.exe tools\standard_prelude.py
 ```
 
-The original publication is No. 16 on harpsichord. Rebuild it into an empty local publish directory with:
+The original publication was No. 16 on harpsichord; it has since been withdrawn from the canonical collection, and slot 16 is free. Rebuild it into an empty local publish directory with:
 
 ```powershell
 .venv\Scripts\python.exe tools\standard_prelude.py --publish --publish-dir output\standard-prelude-publication
 ```
 
-Omit `--publish-dir` for the canonical collection. The command refuses an occupied No. 16. For instrument comparisons, humanise the same score MIDI for the selected consort and render its performance MIDI through the production REAPER path. Follow the [runbook](../../../workflow/runbook.md) and [loudness calibration](../loudness_calibration.md).
+Omitting `--publish-dir` writes No. 16 into the live canonical collection. The command refuses a publish directory whose slot 16 is already taken. For instrument comparisons, humanise the same score MIDI for the selected consort and render its performance MIDI through the production REAPER path. Follow the [runbook](../../../workflow/runbook.md) and [loudness calibration](../loudness_calibration.md).
 
 ## First turn audition
 

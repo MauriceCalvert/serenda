@@ -8,19 +8,19 @@
 
 <h1>Encoding Scheme</h1>
 <h2>Definition</h2>
-<p>A systematic method for representing musical information in computational form, defining how pitches, durations, dynamics, and other musical attributes map to data structures. Common schemes include <a href="midi.html">MIDI</a> (event-based with discrete pitches and velocities), <a href="musicxml.html">MusicXML</a> (notation-centric XML), <a href="kern_format.html">**kern</a> (ASCII text for symbolic music), and <a href="piano_roll.html">piano roll</a> (time-pitch matrix). Each scheme prioritizes different aspects of musical representation.</p>
+<p>A systematic method for representing musical information in computational form, defining how pitches, durations, dynamics, and other musical attributes map to data structures. Common schemes include <a href="MIDI.html">MIDI</a> (event-based with discrete pitches and velocities), <a href="MusicXML.html">MusicXML</a> (notation-centric XML), <a href="kern_format.html">**kern</a> (ASCII text for symbolic music), and piano roll (time-pitch matrix). Each scheme prioritizes different aspects of musical representation.</p>
 
 <h2>Why it matters</h2>
 <p>The choice of encoding determines what musical properties are preserved, how easily the data can be analyzed, and which computational approaches are feasible. MIDI captures performance timing but not notation details; MusicXML preserves visual layout but is verbose; **kern balances human readability with computational parsability. For the Barok project, encoding decisions affect pattern detection, generation algorithms, and output quality.</p>
 
 <h2>Example</h2>
-<p>The <a href="humdrum.html">Humdrum</a> toolkit's **kern format represents Bach's Well-Tempered Clavier with explicit duration, pitch, and articulation markers in plain text. The Haydn corpus in the Barok database uses a custom encoding that captures harmonic function alongside melodic content. Different encodings of the same piece enable different analytical questions: MIDI for rhythm analysis, **kern for voice-leading studies.</p>
+<p>The Humdrum toolkit's **kern format represents Bach's Well-Tempered Clavier with explicit duration, pitch, and articulation markers in plain text. The Haydn corpus in the Barok database uses a custom encoding that captures harmonic function alongside melodic content. Different encodings of the same piece enable different analytical questions: MIDI for rhythm analysis, **kern for voice-leading studies.</p>
 
 <h2>Technical note</h2>
 <p>Encoding schemes differ in dimensions: symbolic vs. audio, event-based vs. frame-based, relative vs. absolute pitch, and lossless vs. lossy representation. Conversion between schemes often loses information (e.g., MusicXML to MIDI loses notation, MIDI to audio loses symbolic structure). Modern systems often use multiple parallel encodings or hierarchical representations.</p>
 
 <h2>Related</h2>
-<p><a href="midi.html">MIDI</a>, <a href="musicxml.html">MusicXML</a>, <a href="kern_format.html">**kern</a>, <a href="symbolic_representation.html">symbolic representation</a>, <a href="piano_roll.html">piano roll</a></p>
+<p><a href="MIDI.html">MIDI</a>, <a href="MusicXML.html">MusicXML</a>, <a href="kern_format.html">**kern</a>, symbolic representation, piano roll</p>
 
 </body>
 </html>

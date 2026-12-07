@@ -6,6 +6,9 @@ here** (non-goal, prompt §Non-goals). This is analysis-first per `workflow/way_
 the design IS the deliverable; one confirming compose comes only after the operator rules and
 the engine is built.
 
+**Status (2026-12-07):** built. The genre composes from `data/genres/duetto.yaml`; §8 and §9 record
+the build and where it departs from §1-§7, and §0 records the code as it stood before the build.
+
 **Operator rulings 2026-10-02:**
 - *"duetto is a counterpoint showcase, with every possible trick"*: the duetto keeps every owed
   device (invertible at the 8th, 10th and 12th, self-stretto, mirror stretto, the pseudo-third voice)
@@ -55,6 +58,9 @@ the subject frame, and the exact bar-proportions — all ear-gated (§2.3, §7).
 ---
 
 ## 0 · What the code actually does today (established, not assumed)
+
+> **Note (2026-12-07):** this section is the 2026-08-23 baseline, before the build; its `file:line`
+> references are of that date. Current: §8-§9 and the modules they name.
 
 Verified by direct read (`s/bicinium-design`, off `master`). Every claim carries a `file:line`.
 
@@ -359,6 +365,8 @@ fault (§4). The exhibition is exhaustive in *coverage*, never in *dissonance*.
   `prize_C_31_01`, … — the operator's named pool): a 2-bar spun subject fills ~100 bars the way BWV
   803's own long subject does, where a 1-bar subject would need padding. Measured spans for the read:
   inventions 21–62 bars (median ≈ 32); Duetti 39–149; AoF canons 81–179.
+  *(Since 2026-08-24, commit dd30f1c2e: `duetto.yaml` sets `subject_length_bars: 1`, so the duetto
+  draws its grail from the 1-bar frame; its length is the authored body range of §9.1.)*
 - The 2-bar frame carries **16 grail subjects** (`prize_count: 16` in `subject_prizes.yaml`) — a small
   but sufficient library for a display genre; the `grail` intricacy rung draws only from these.
 - **Close ≈ 2 bars** (`planner_authority_rejected.md` §1: median 2, 42% one bar, p99 = 10). The
@@ -827,7 +835,9 @@ real voices (the devices are all two-line techniques; sinfonia stays charter-blo
 `genre_taxonomy.md` §5.3). The galant invention is untouched (additive proof §1.5) — **no longer
 true since 2026-09-22**: the operator re-opened exchange and mirror stretto for the invention
 (#0496 axis 1, reversing 2026-08-16), so `invention.yaml` declares the `duetto:` block with
-`deploy_exchange: [8]` and `deploy_mirror_stretto: true`. The additive proof still holds for every
+`deploy_exchange: [8]` and `deploy_mirror_stretto: true` *(since 2026-11-24, commit 3bf51f8ae, its
+two-voice setting declares `deploy_exchange: [8, 10, 12]`, and its three- and four-voice settings the
+mirror stretto alone)*. The additive proof still holds for every
 genre that declares no block. No "2-voice
 ricercar corpus" is mined — the form is grounded in the invention corpus's *grammar* plus the seven
 existing display movements plus theory, and the dramaturgy is honestly labelled **authored** (§2.4).
@@ -940,13 +950,16 @@ double-stop; `voice_count` stays 2). The tenth — not a bare third — is the c
 interval itself (Fux §8: invertible-at-the-10th makes the tenth-transposition consonant by
 construction) AND lifts the double clear of the bass into audible register. Realised as a **fauxbourdon
 burst capped to ≤3 beats** (Kirnberger II.6: parallel thirds >3 beats is a fault; the figure is the
-"sweetness" fauxbourdon, `rhetoric/figurae.yaml`), then recedes. Certified clean AT GENERATION
+"sweetness" fauxbourdon of the Andante figurae catalogue, retired with that reference tree on
+2026-08-29), then recedes. Certified clean AT GENERATION
 (parallels dropped via `find_pair_parallels`; the piece checker's line kinds read the chord HEAD via a
 chord-tolerant `_split_by_voice`, so the real two voices stay byte-identical -- its sonority kinds and the per-part
 reach read the double too since G3d, §3.3a). That head reading is one shared primitive,
 `theory.voice_line.voice_lines`, which the dissonance-artefact detector reads too: a double-stop carries at
 most ONE artefact label, its head's, named by the head's real neighbours (#0378). The humaniser gains a chord-onset
-alignment pass (`humanisation/chords.py`) so a double-stop performs as one struck gesture. **§4.1
+alignment pass (`humanisation/chords.py`) so a double-stop performs as one struck gesture *(since G3d,
+2026-10-09, `humanisation.grip_perform` gives each chord member its line note's performance on the compose
+path, and `chords.py` serves `tools/humanise_midi.py`'s bare `.mid`)*. **§4.1
 deploy-or-throw stays GRACEFUL** (recedes to the plain surface, not a throw) pending #0314 — §8
 divergence 2 stands, as ruled.
 

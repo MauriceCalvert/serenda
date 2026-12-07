@@ -4,7 +4,16 @@
 day — see "Scope ruling" at the end: harmonic travel and the bass register trajectory are dropped,
 every preset runs the default four lag-cycles, the audition set is the octave and the three
 accompanied genres. §§4–10 below are the design as written on 2026-09-04; § Stops is the build
-record.** This answers
+record.**
+
+> **Note (2026-12-07):** the canon genre files became variants of `data/genres/canon.yaml` on
+> 2026-11-20 (`83cb7a2d9`): `canon_engine` is the `octave_accompanied` variant and
+> `canon_contrary_accompanied` the `contrary_accompanied` variant; the third and fifth canons survive
+> as presets in `data/canon/presets/` only. Since 2026-11-24 both variants plan a key journey
+> (`key_plan: journey`) and size their bodies from it, so the scope ruling's one-key, 8-bar product
+> describes 2026-09-05; current: `canon_engine.md` status header and §11.14.
+
+This answers
 `canon_breathing_brief.md` (the open problem, its arithmetic and its ten failed approaches). It is
 written for an implementing session and is deliberately explicit: every stage names the modules, the
 prediction, the falsifiers, the one confirming compose and the gate. The Tier 4 contracts for every
@@ -836,6 +845,12 @@ at it.
 ---
 
 ## Scope ruling (operator, 2026-09-05)
+
+> **Note (2026-12-07):** superseded in part. The genres below were consolidated into
+> `data/genres/canon.yaml` on 2026-11-20, leaving `octave_accompanied` and `contrary_accompanied`;
+> canons were reopened on 2026-11-24 and both variants now plan a key journey and size their bodies
+> from it (`canon_engine.md` §11.14). The cut to `canon_grid_applied` and to the bass's register
+> trajectory stands.
 
 *"We've been on this for 2 days now, the canon journey was too ambitious. How about discarding the
 hard parts and supplying less varieties of canon?"* Ruled on the recommendation below, and landed.

@@ -15,7 +15,7 @@ re-proposed (the specs' §1 rule). The campaign doc's §9 carries the same list 
 | This spec said | Built as | Why |
 |---|---|---|
 | preludes phase 2: 97 selected, 96 barrable (§2.2) | **102 / 102** | the cello-suite split put BWV 1007–1012 into the slice; nothing was dropped [2026-09-22: 96 again since #0523 (`924f55268`) excluded solo strings at the slice descriptor] |
-| every tool-written file in a regenerated folder is re-run so the folder carries one stamp (§2.3) | `break_grammar.yaml`, `prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` LEFT on 2026-08-03 | `tools/research/mine_cello_prelude_arc.py` pins the first three as its KEYBOARD reference; re-mining them would put the six cello preludes inside their own comparator. Visibly stale beats silently contaminated. Owed: an operator ruling on the slice [2026-09-22: RULED 2026-09-21, #0523: solo strings are excluded; `break_grammar.yaml` and `prelude_journey.yaml` re-mined in `924f55268`. `register_frame.yaml` HARD-STOPPED there, as did `inventions/register_frame.yaml` and `sinfonias/weave_grammar.yaml`, which S1 also left on 2026-08-03; all three are ruled regenerated (charter §5.1 item 9), not yet done] |
+| every tool-written file in a regenerated folder is re-run so the folder carries one stamp (§2.3) | `break_grammar.yaml`, `prelude_journey.yaml`, `register_frame.yaml` and `prelude_interior_cadence.yaml` LEFT on 2026-08-03 | `tools/research/mine_cello_prelude_arc.py` pins the first three as its KEYBOARD reference; re-mining them would put the six cello preludes inside their own comparator. Visibly stale beats silently contaminated. Owed: an operator ruling on the slice [2026-09-22: RULED 2026-09-21, #0523: solo strings are excluded; `break_grammar.yaml` and `prelude_journey.yaml` re-mined in `924f55268`. `register_frame.yaml` HARD-STOPPED there, as did `inventions/register_frame.yaml` and `sinfonias/weave_grammar.yaml`, which S1 also left on 2026-08-03; all three are ruled regenerated (charter §5.1 item 9), not yet done] [2026-12: both `register_frame.yaml` files now carry the 2026-10-08 corpus stamp; `sinfonias/weave_grammar.yaml` is still on 2026-08-03] |
 | `prelude_interior_cadence.yaml` is deleted and its consumers updated (§4.4) | the file KEPT as a frozen record, its TOOL deleted, its one runtime reader annotated | same reason; repointing it is the ruling, not a rename [2026-09-22: the ruling is made (#0523); the file is still on 2026-08-03 and `_KEYBOARD_CADENCE` in `tools/research/mine_cello_prelude_arc.py` still reads it: the repoint is not done] |
 | T1 measures the duetti and sinfonias by the onset method (§4.1) | a SECOND instrument added: the corpus's head-to-answer distance, with an `overlaps_head` guard | the onset method measures 3 of 4 duetti and 0 of 15 sinfonias. The two agree exactly on all six inventions the first can measure |
 | a work T1 skipped is measured with the `head` row's span (§4.2) | that fallback REMOVED; the theme distance is used, else the work is refused by name | `interpret_theme.HEAD` is five intervals, so a head row is six notes by construction and never a subject length |
@@ -167,10 +167,11 @@ The four mining templates each hand-roll `_flag(argv, name)` (`mine_prelude_cade
 `mine_prelude_journey.py`, `mine_invention_journey.py`, `mine_prelude_break.py`). One home (A007):
 
 ```python
-def required_flag(argv: list[str], name: str) -> str
+def required_flag(argv: list[str], name: str, *, usage: str) -> str
     """The value after `name`; asserts the flag is present and followed by a value, naming the flag
     and the usage in the message (L021)."""
-def optional_flag(argv: list[str], name: str, default: str) -> str
+def optional_flag(argv: list[str], name: str, *, default: str, usage: str) -> str
+    """`default` when the flag is absent; a flag that is present still needs a value."""
 def flag_present(argv: list[str], name: str) -> bool
 ```
 
@@ -273,7 +274,7 @@ subject law and solver term read.]
 
 ## 4 · The measurement tools
 
-Every tool: `tools/mine_<name>.py`, argv via `tool_args` (`--db` and `--slice` REQUIRED; a tool
+Every tool: `tools/research/mine_<name>.py`, argv via `tool_args` (`--db` and `--slice` REQUIRED; a tool
 never names a genre or a slice, M010), selection by the staged slice
 (`slice_movements(conn=, db=, slice_name=)` → `{movement_id: "BWV n"}`) after
 `require_current_interpret(conn, db)`, movement metre from `tMovement.time_num/time_den` with an
@@ -445,14 +446,17 @@ says so). Voices = the two actuators; the beat grid per §3.3.
 @dataclass(frozen=True)
 class BeatVertical:
     t: Fraction; hi: int | None; lo: int | None
+    polyphonic: bool                            # either voice sounded more than one note here
+    @property
+    def open(self) -> bool                      # a voice is silent
     @property
     def interval_class(self) -> int | None      # (hi - lo) % 12, None when a voice is open
 @dataclass(frozen=True)
 class BeatCensus:
-    beats: int; open_beats: int; octave_beats: int; fifth_beats: int; downbeats: int; downbeat_octaves: int
+    beats: int; open_beats: int; polyphonic_beats: int; octave_beats: int; fifth_beats: int
+    downbeats: int; downbeat_octaves: int
     consecutive_pairs: int              # successive grid pairs with BOTH beats non-open -- the share's denominator
-    consecutive_octaves_similar: int; consecutive_octaves_contrary: int; consecutive_octaves_oblique: int
-    consecutive_octaves_held: int
+    consecutive_octaves: dict[str, int] # keyed by checker MOTIONS: held, oblique, similar, contrary
 def verticals(*, upper: list[tuple[Fraction, Fraction, int]], lower: list[tuple[Fraction, Fraction, int]],
               grid: tuple[Fraction, ...]) -> tuple[BeatVertical, ...]
 def census(*, verts: tuple[BeatVertical, ...], downbeats: frozenset[Fraction]) -> BeatCensus
@@ -460,6 +464,9 @@ def census(*, verts: tuple[BeatVertical, ...], downbeats: frozenset[Fraction]) -
     'held' when neither voice changed pitch; else 'oblique' when exactly one changed, 'similar' when
     both moved the same way, 'contrary' otherwise. Downbeats = the bar-line beats of the grid."""
 ```
+
+AS BUILT the motion is classified by the checker's `piece_checker_beat_octaves.motion_name`, the
+rule's one home (W4), and `shares(census_row)` computes the three shares below.
 
 The upper voice is the actuator with the higher mean midi (the `deco_context` convention).
 
@@ -601,10 +608,12 @@ what "free" means: no exact window match of any of the three.
 **Feeds:** item 7 — W1's prediction of panels per piece.
 
 A property of the PROMOTED grammar and the walk, not of the corpus: for `--slice <s>` the tool loads
-`data/grammars/device_schedule/<s>.yaml` through `device_schedule_geometry.grammar_for(schedule_type=s)`,
-takes `--target-bars N` (one or more, e.g. `30 40 45 50`) and `--seeds A-B`, and for each seed runs
-`walk_schedule(grammar, rng=random.Random(seed + _SCHEDULE_RNG_SALT), target_bars=N, bars_of=lambda d: grammar.bars_of(d, base=recipes().span_bars(d)))`
-— the salt imported from `device_schedule_geometry` so `--seeds` name COMPOSE seeds (the same stream
+`data/grammars/device_schedule/<s>.yaml` through `grammar_for(schedule_type=s)` (its home is
+`src/device_schedule/device_schedule_grammars.py`; `composition_model.device_schedule_geometry`
+re-exports it, and the tool imports it from there), takes `--target-bars N` (one or more, e.g.
+`30 40 45 50`) and `--seeds A-B`, and for each seed runs
+`walk_schedule(grammar, rng=random.Random(seed + SCHEDULE_RNG_SALT), target_bars=N, bars_of=lambda d: grammar.bars_of(d, base=recipes().span_bars(d)))`
+— the salt imported from `composition_model.device_schedule_geometry` so `--seeds` name COMPOSE seeds (the same stream
 `plan_devices` draws), without `forbid_start` and without the gather pass. It reports per target: the
 device path distribution, panels per walk (devices other than `D.trade` and `D.close`), panel spans,
 and the ground residual `N − Σ panel spans`. The grammar's `meta.corpus` stamp is the artefact's

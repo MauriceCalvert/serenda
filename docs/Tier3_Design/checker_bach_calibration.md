@@ -189,7 +189,8 @@ These are the committed counts; the census figures are commentary. The kind repo
 the inventions, so a warning (never an error) is the tier the numbers allow.
 
 **[2026-10-01, `metric_parallels` — M3.0, the duetti and the sinfonias.]** M3.0's miner
-(`tools/research/mine_metric_regions.py`, `data/mined/nvoice/metric_regions/`, `output/nvoice_parts/m3/design.md` S2) reads
+(`tools/research/mine_metric_regions.py`, `data/mined/nvoice/metric_regions/`; its design note S2 sat in the untracked
+`output/` tree, and commit `1870f06cc` records it) reads
 the class (`metric_members`) and the kind (`check_movement`) on all three imitative slices, through the same
 `movement_notes` reading, and reproduces both per work as a registered STOP: the inventions' kind is P1's 11 above
 (class 20); the **duetti** BWV 802-805 carry kind **8** (all in BWV 802, every one a barline fifth) and class 11; the

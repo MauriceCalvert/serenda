@@ -14,7 +14,7 @@ Response: find which layer produced the error. If the FormalPlan contains the er
 
 No parallels. Voices in range. Cadences land correctly. But listening to it: mechanical, no surprise, no character. This is the failure Andante had.
 
-Response: this is not a bug. It is a gap in the design — something musically necessary was not specified. The correct response is to go back to `thoughts.md`, identify what is missing (probably one of the items G through N that the design acknowledged as missing), and add it to the design, then the specs, then the code. Do not patch the Realisation. Do not add heuristic costs. Add a *decision* to the Specification that was not there before.
+Response: this is not a bug. It is a gap in the design — something musically necessary was not specified. The correct response is to go back to the design ([`docs/Tier2_Architecture/design.md`](../Tier2_Architecture/design.md) and the Tier 3 design records), identify what is missing, and add it to the design, then the specs, then the code. Do not patch the Realisation. Do not add heuristic costs. Add a *decision* to the Specification that was not there before.
 
 The discipline here matters: the temptation is to add a cost function or a random nudge to the Realisation to make it "less mechanical." That is how Andante's builder grew to 9,700 lines. Every nudge is a deferred design decision accumulating as anonymous logic.
 
@@ -24,7 +24,7 @@ The discipline here matters: the temptation is to add a cost function or a rando
 
 It sounds like competent baroque counterpoint written by a capable student — correct, shaped, directed — but missing the *quality* that makes Bach's music inevitable.
 
-Response: this is the hardest case and it may not be solvable by the system as designed. The honest answer is: that quality in Bach comes partly from the subject. A mediocre subject produces competent music regardless of the system. This is why design point N says subject selection is prerequisite. The first response to "not Bach enough" is: try a better subject. If a genuinely good subject still produces merely competent music, then there is a deeper architectural gap — probably in character differentiation (item J) or motivic saturation (item H) — and the response is the same as failure mode 2: back to design.
+Response: this is the hardest case and it may not be solvable by the system as designed. The honest answer is: that quality in Bach comes partly from the subject. A mediocre subject produces competent music regardless of the system. This is why subject selection is a prerequisite. The first response to "not Bach enough" is: try a better subject. If a genuinely good subject still produces merely competent music, then there is a deeper architectural gap — probably in character differentiation or motivic saturation — and the response is the same as failure mode 2: back to design.
 
 ---
 
@@ -36,4 +36,4 @@ Competent but not Bach → try a better subject first; if that fails, back to de
 
 The loop is always: listen → diagnose → identify the missing *decision* → add it to design → add it to specs → implement it. Never: listen → add a heuristic to the Realisation.
 
-That loop is what `thoughts.md` and `design.md` exist to support. They are not frozen after the first build — they are the living record of what the system knows how to decide. Every improvement pass adds a decision to the Specification layer, not noise to the Realisation.
+That loop is what the design documents (`docs/Tier2_Architecture/design.md` and the Tier 3 records) exist to support. They are not frozen after the first build — they are the living record of what the system knows how to decide. Every improvement pass adds a decision to the Specification layer, not noise to the Realisation.

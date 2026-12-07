@@ -11,7 +11,10 @@ the hands' chords, S2.8, 2026-10-09); R7 decided
 surface algebra) BUILT 2026-10-09; G3d (the hands' chords, §4) BUILT and AUDIBLE 2026-10-09 (`grip: lockstep`, the
 four delivered); G3d.2 (the left hand's chords) CLOSED after C3 2026-10-10 (C4/C5 superseded by the phrase plan's
 P3); G2 ABSORBED by the phrase plan (`scarlatti_phrase_design.md`), whose P1-P4 (phrases and cadences, material,
-texture per phrase, the line) are BUILT 2026-10-10/11; G4 waits on his ear. Programme:
+texture per phrase, the line) are BUILT 2026-10-10/11; G4 waits on his ear (still unbuilt 2026-12-07: A004 stands,
+`docs/Tier1_Normative/laws.md`). The right hand's two-tune figure followed in `scarlatti_two_tunes.md`. Where S4
+names `data/genres/scarlatti.yaml`, the file is now `data/genres/essercizio.yaml` (3/8, `body_bars_range: [75, 116]`,
+`grip: lockstep`). Programme:
 `docs/Tier3_Design/dcml/dcml_programme.md` S8. The operator's words (2026-10-08): *"the idea is to create a sonata
 genre using scarlatti data"*, *"let's call the genre scarlatti"*.
 

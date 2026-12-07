@@ -26,7 +26,7 @@ The gap (-) indicates deletion, producing optimal alignment score. For melody co
 <p>Algorithm: build matrix M where M[i,j] = best alignment score for first i notes of sequence 1 and first j notes of sequence 2. Recurrence: M[i,j] = max(M[i-1,j-1] + match_score, M[i-1,j] + gap_penalty, M[i,j-1] + gap_penalty). Traceback from M[n,m] reconstructs optimal alignment. Complexity: O(n×m) time and space. Parameters: match score (+1 for identical pitches), mismatch penalty (-1 for different pitches), gap penalty (-0.5 for insertions/deletions). Adaptations for music: pitch-interval representation (transposition-invariant), rhythm weighting, contour-based scoring. Smith-Waterman variant finds local alignments (best matching subsequences) rather than global alignment. Applications: variant detection in folk music, plagiarism detection, theme identification, melodic similarity ranking.</p>
 
 <h2>Related</h2>
-<p><a href="edit_distance.html">edit distance</a>, <a href="dynamic_programming.html">dynamic programming</a>, <a href="melodic_similarity.html">melodic similarity</a>, <a href="sequence_alignment.html">sequence alignment</a>, <a href="approximate_matching.html">approximate matching</a></p>
+<p><a href="edit_distance.html">edit distance</a>, dynamic programming, <a href="melodic_similarity.html">melodic similarity</a>, sequence alignment, approximate matching</p>
 
 </body>
 </html>

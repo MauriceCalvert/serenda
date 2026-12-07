@@ -132,6 +132,13 @@ unnumbered, 7 Wq/H, 8 movement-only BWVs, 2 range-only collections).
 
 ## 2. Phase 2 — `movement_segment.py`: tMovement + tEncoding windows
 
+> **Note (2026-12-07):** segmentation now runs inside the merged load pass (ENT E17):
+> `file_plan.py` plans each file's movements with `segment_plan.py` (marker windows) and
+> `source_names.py` (filename ordinals), still driven by `movement_rules.yaml`. The evidence
+> class is recorded as `tMovement.ordinal_authority` (`filename`, `track_name`, `midi_marker`,
+> `catalogue`, `single`); `boundary_authority`, `boundary_confidence` and the tick windows
+> below are the pre-ENT design.
+
 ### 2a. Movement evidence, in authority order
 
 The rules live in `src/corpus/tools/canonical/movement_rules.yaml` (A003). Evidence
@@ -422,6 +429,12 @@ Per encoding, stamped `quality_stamp`:
 | `nonbinary_durations` | COUNT of recovered Durations outside `{2^-k}` — report only, never ranked (SPEC §6) |
 
 ## 6. Phase 6 — `canonical_select.py` + `selection_rules.yaml`
+
+> **Note (2026-12-07):** the live roster, in rule order, is `operator`, `score_source`,
+> `only_file`, `stated_ordinal`, `substantial`, `quantise_quality`, `named_source`,
+> `path_order` (`selection_rules.yaml`; `canonical_constants.PREFERENCE_REASONS`). It writes
+> `tMovement.preferred` / `preference_reason` over the `(work, ordinal)` set (ENT E14/E18);
+> the list below is the July design.
 
 The rule table is data (A003), ordered, first-match-wins per movement; every rule
 names the `canonical_reason` it writes. **The roster below is the only one** — SPEC inv 3

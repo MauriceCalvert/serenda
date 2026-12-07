@@ -85,21 +85,32 @@ tCatalog           (catalog PK, composer → tComposer)
 tComposer          (ID, name)
 
 tFile              (ID, path UNIQUE, work → tWork, source, sha256, ppq, midi_format, imported)
-tMovement          (ID, file → tFile, ordinal, title, genre,
-                    time_num, time_den, key_sig, metre_authority,
+tFileReject        (path PK, sha256, kind, detail, stamp → tDerivation)
+tMovement          (ID, file → tFile, ordinal, ordinal_authority, title, title_authority, genre,
+                    time_num, time_den, metre_authority, origin_tick, key_sig,
                     key, key_authority,
                     preferred, preference_reason)           UNIQUE (file, ordinal)
+tMovementMetre     (movement → tMovement, at_tick, num, den) PK (movement, at_tick)
 tActuator          (ID, movement → tMovement, ordinal)     UNIQUE (movement, ordinal)
 tNote              (ID, actuator → tActuator, midiNote, velocity,
-                    onset_tick, release_tick, Offset, Duration, bar, beat, durationDoubt)
+                    onset_tick, release_tick, rawOffset, Offset, Duration, bar, beat,
+                    durationDoubt, quantise_stamp → tDerivation)
+tNoteJunk          (note PK → tNote, reason)
+tNoteReleaseDoubt  (note PK → tNote, doubt)
 
 tInstrument        (ID, name)
 tActuatorInstrument(actuator PK → tActuator, instrument → tInstrument)
 
 tGenre             (genre PK, container)                   reference table, not on the chain
+tDerivation        (ID, pass, version, ran_at)             UNIQUE (pass, version)
 tBuildInput        (name PK, sha256, derivation → tDerivation)
                                                             what the build READ (#0473)
 ```
+
+`tFile`, `tMovement`, `tActuator` and `tNote` each also carry `derivation → tDerivation`, the
+stamp of the pass that wrote the row. The DDL itself, with every CHECK and the authority
+rosters, lives in `src/corpus/tools/canonical/canonical_schema.py` (rosters in
+`canonical_constants.py`); this listing follows it as of 2026-12-07.
 
 `tBuildInput` is the corpus's record of what the build READ, as `tDerivation` is its record
 of what CODE read it. One row per catalogue, rule YAML or committed manifest the chain
@@ -380,7 +391,9 @@ All operator, 2026-07-30, unless noted.
 
   `tMovement` carries `time_num`, `time_den`, `key_sig` — the values in force at its start —
   plus **`metre_authority`** ∈ {`catalogue`, `midi`}, in the idiom of the existing
-  `boundary_authority`, so no consumer has to guess which it is reading.
+  `boundary_authority`, so no consumer has to guess which it is reading. (The roster now also
+  holds `none`, for a movement where neither source speaks; `boundary_authority` has become
+  `tMovement.ordinal_authority`.)
 
   **The key got only half of this until 2026-08-01 (finding 0241).** The rule above named
   metre AND key, but the build implemented it for the metre alone: `plan_metre` ranked the
@@ -466,7 +479,9 @@ All operator, 2026-07-30, unless noted.
   deferred to `named_source` on 9.
 
   `tMovement` therefore carries: `ordinal`, `title`, `time_num`, `time_den`, `key_sig`,
-  `metre_authority`, `key`, `key_authority`, `preferred`, `preference_reason`.
+  `metre_authority`, `key`, `key_authority`, `preferred`, `preference_reason`. (It has since
+  gained `ordinal_authority`, `title_authority`, `genre` and `origin_tick`; §2 lists the
+  current columns.)
 
   *What this costs, restated honestly (2026-07-31, finding 0222):* re-running selection means
   re-reading the files rather than re-sorting a table — and **there is now no tool that does

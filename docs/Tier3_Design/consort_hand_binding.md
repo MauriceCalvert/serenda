@@ -72,7 +72,7 @@ on the body `keyboard` -- and ONE builder, `scoring_from_formation`, scores it l
   melodic lead, motor, notes inegales -- stay per voice. Measured: `flute_concert` and `harpsichord` agree under
   both shipped styles (baroque: accel 1.10, decel 0.74, peak 0.4, cadence 0.85, final 0.75 over 4.0;
   cantabile: 1.10, 0.80, 0.4, 0.84, 0.75 over 4.0).
-- **No RNG exists in the pass.** The drift and touch models are unbuilt (`humanisation/_readme.md`), so there
+- **No RNG exists in the pass.** The drift and touch models are unbuilt (`humanisation/__init__.py`), so there
   is no random stream to preserve. A single-profile consort is one group holding every voice: the stages run
   with the same arguments in the same order as before, so its `.human.mid` is byte-identical.
 
@@ -89,10 +89,15 @@ its left hand; each voice's profile and mix its own instrument's; `balance.duck.
    Whether a statically bound hand plans in its own tessitura was a register-authority decision (§6.8), not a
    scoring one; see the prediction in §6 and the result in §9.
 2. **Engraving.** Two bodies select one staff per voice: flute, right hand and left hand on three unbraced
-   staves, not a flute staff over a braced harpsichord.
+   staves, not a flute staff over a braced harpsichord. *(Built 2026-09-20, #0401: the writers brace each
+   run of voices on one body (`output.staff_layout.body_runs`), so the harpsichord's two staves are braced
+   under the flute's.)*
 3. **Canon.** `canon_compass` reads the binding's `single_line_stems` (`FormationBinding.single_line_stems`,
    since the parts core's K12, nvoice_parts.md S10.6 item 158) through `voice_compasses`, which refuses a
    keyboard stem, so a canon through a hand-bound consort refuses loudly. Canon code was out of scope.
+   *(Since 2026-11-23, commit b63d36b1f: `canon_compass.notional_compass` scores the consort's own binding
+   through `driver_scoring.scoring_from_formation`, so a hand-bound consort gates in its scored per-hand
+   compass, and `voice_compasses` no longer sits on the canon path.)*
 4. **A `body:` override** for two copies of one instrument (register_authority.md §6.8) is not built.
    *(K1: the formation states every part's body, so two copies of one instrument are two bodies, `player_1`
    and `player_2`; `Instrument.body` is the formation's body id, never the instrument stem.)*

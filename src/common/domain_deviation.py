@@ -112,8 +112,11 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
                                            "nothing: his R1, 2026-10-05)"),
     Deviation.LEVEL_SUBSTITUTED: Unlawful("weaver_station._levels (R4 CONFLICT: L021 against _SUBSTITUTE_DELTAS)"),
     Deviation.CLIP_THEMATIC: Unlawful("weave_rest_pass._division_keys (never a subject, stamp or FRAGEN note)"),
-    Deviation.FRAGEN_CUT_THEMATIC: Unlawful("weave_fragen_pass._cut (never a full subject or a stamp)"),
-    Deviation.EPISODE_EMPTY: Unlawful("weave_fragen_pass.fragen_pass (fallbacks are illegal, 2026-10-05)"),
+    Deviation.FRAGEN_CUT_THEMATIC: Unlawful("no producer cuts a FRAGEN note any more (the FRAGEN pass is deleted, "
+                                            "design_fortspinnung.md S8.14); the fidelity checkers still read the kind "
+                                            "and a full subject or a stamp is never cut"),
+    Deviation.EPISODE_EMPTY: Unlawful("weave_realise.realise_notes (a PLAN-EMPTY walked episode is asserted, never "
+                                      "answered by a substitute: fallbacks are illegal, 2026-10-05)"),
     Deviation.DELAY_RECHOSEN: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R2, 2026-10-05)"),
     Deviation.HEAD_STRETTO: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R3, 2026-10-05)"),
     Deviation.START_OFFSET_IGNORED: Unlawful("entry_planner_spans._append_development_entries (a woven plan carries no "
@@ -134,7 +137,7 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.SLOT_RAISE_DROPPED: Pending("R15"),   # every dropped raise but a minor dominant's leading tone
     Deviation.HOME_MEDIAN_OUTSIDE: Unlawful("weave_realise.realise_notes (a drawn part's body median stays inside its "
                                             "home window: his R16, 2026-10-05; weave_home_median)"),
-    Deviation.LEADING_TONE_DROPPED: Unlawful("weaver_search._window_faults (a minor D slot sounds its leading tone: "
+    Deviation.LEADING_TONE_DROPPED: Unlawful("weave_window_faults.added_faults (a minor D slot sounds its leading tone: "
                                              "his R23, 2026-10-05; weave_leading_tone)"),
     Deviation.HALF_BAR_FLOOR: Pending("R13"),
     Deviation.ROOT_PIN_SUPERSEDED: Pending("R14"),

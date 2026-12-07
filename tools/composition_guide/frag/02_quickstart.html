@@ -1,13 +1,13 @@
 <section id="quickstart">
 <h2>2&nbsp;· Quick start</h2>
 
-<p>Everything is driven from one command-line tool, <code>tools/compose.py</code>. The simplest possible piece is a genre name and a key:</p>
+<p>Everything is driven from one command-line tool, <code>tools/compose.py</code>, run through the repo-root wrapper <code>compose.cmd</code>: the wrapper runs it with the checkout's own <code>.venv</code> interpreter (a bare <code>python</code> does not see the <code>src/</code> package) and caps the BLAS thread pools. The simplest possible piece is a genre name and a key:</p>
 
 <pre><code># A minuet in G major, seed 42
-python tools/compose.py --genre minuet --home-key G --seed 42
+compose.cmd --genre minuet --home-key G --seed 42
 
 # A prelude in E-flat minor, published as a full bundle (FLAC + PDF + MIDI)
-python tools/compose.py --genre prelude --home-key Ebm --publish</code></pre>
+compose.cmd --genre prelude --home-key Ebm --publish</code></pre>
 
 <p>A <strong>brief</strong> is the piece's specification. It is <em>either</em> a positional YAML file <em>or</em> an inline set of flags — never both. A YAML brief is a small mapping:</p>
 
@@ -18,11 +18,11 @@ home_key: C
 tension_curve: arch
 seed: 42</code></pre>
 
-<pre><code>python tools/compose.py briefs/v1_freude_c.yaml --seed 42 --out output/v1</code></pre>
+<pre><code>compose.cmd briefs/v1_freude_c.yaml --seed 42 --out output/v1</code></pre>
 
 <h3>The flags you will reach for most</h3>
 <ul>
-<li><code>--genre NAME</code> — a named preset (e.g. <code>minuet</code>). A genre is shorthand for one <a href="#axes">Occasion × Form × Idiom</a> point.</li>
+<li><code>--genre NAME</code> — a named preset (e.g. <code>minuet</code>). A genre is shorthand for one <a href="#axes">Occasion × Form × Idiom</a> point. <code>--variant NAME</code> picks one of a preset's named variants (<code>--list-variants</code> prints them).</li>
 <li><code>--home-key KEY</code> — <code>C</code>/<code>Eb</code>/<code>F#</code> for major, append <code>m</code> for minor (<code>Am</code>); <code>auto</code> lets the seed draw a key from the affect.</li>
 <li><code>--seed N</code> — the integer that makes composition reproducible. Repeat it (<code>--seed 1 --seed 2</code>) to batch several pieces.</li>
 <li><code>--publish</code> — bundle the piece into <code>publish/NNN_Title_Key_Mode_Consort/</code>: score, MIDI, a Werckmeister-III / A4=415 FLAC, and a branded LilyPond PDF.</li>

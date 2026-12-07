@@ -1,7 +1,9 @@
 # The scarlatti PHRASE PLAN -- phrases, material, texture and line decided per phrase
 
 2026-10-10. Status: **P1-P4 BUILT and AUDIBLE (2026-10-10/11, S8-S9); H1, several heads per piece, BUILT and
-delivered (2026-10-11, S11).** The operator approved the scope and
+delivered (2026-10-11, S11); #528 closed by the seed sweep (2026-12-06, S12).** The genre is `essercizio`
+(`data/genres/essercizio.yaml`, `--genre essercizio`), renamed from `scarlatti` on 2026-10-11; "the scarlatti genre"
+below means it. The operator approved the scope and
 the order P1 -> P2 -> P3 -> P4 and asked for the interior-cadence probe first (S5 risk 1: no wall). S2.2's numbers are
 RE-MEASURED (S5 risk 4, `tools/research/scarlatti_phrase_returns.py`) and corrected below. Grounded in the W4 studies
 (`scarlatti_grips/studies/W4-01..W4-03`), the scarlatti genre's G1-G3d.2 design (`scarlatti_genre.md` S4), and the
@@ -186,7 +188,7 @@ bass one degree (the tonic; the sixth of a deceptive close; the dominant of a ha
 held two quavers, the soprano landing on a tone of that chord and moving once within it, both hands releasing on the
 last quaver; its approach is the span's last bar, which closes on the dominant (`periodic._arrival_close`), its bass
 the dominant's root (`surface_beat_bass`: an authentic close's definition) and its last melody note a step from the
-arrival (`melody_fill._clausula`). The grid plans the arrival's one harmony; the members are drawn without repeating
+arrival (`melody_fill._clausula`, now `surface/melody_landing._clausula`). The grid plans the arrival's one harmony; the members are drawn without repeating
 one while another is fresh, and once spent, never the most recent. The double bar keeps its comma; the final its
 family.
 

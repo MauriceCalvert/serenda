@@ -8,7 +8,7 @@ REM and a suite assembly compose; uncapped, OpenBLAS emits garbage pieces SILENT
 REM them scoped to this invocation; the exit code is compose.py's own status (0 all produced,
 REM 1 at least one not -- finding #0287).
 REM   compose.cmd --genre invention --home-key C --seed 1000 --out output\lab
-REM   compose.cmd --genre invention --seed 1000 --consort baroque_recorder_duo --out output\lab
+REM   compose.cmd --genre invention --seed 1000 --consort recorder_duo --out output\lab
 REM (--consort auto-derives the humanise instrument from the consort; --humanise, if given,
 REM  only picks the STYLE.)
 setlocal

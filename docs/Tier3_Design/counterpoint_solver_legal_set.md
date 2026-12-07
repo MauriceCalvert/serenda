@@ -59,6 +59,10 @@ stretto.
 
 ## 1. The fault this fixes
 
+> **Note (2026-12-07):** §1 describes the old `subject_generator` CP-SAT solver as it stood on 2026-08-17. Its
+> modules (`countersubject_solve.py`, `solver_spine.py`, `solver_*`, `cs_contributions_*`, `kopfmotiv_evaluate.py`)
+> were deleted on 2026-08-19 (commit 128812bf7); current: `src/counterpoint/` (§10 onward).
+
 The solver is today **neither sound nor complete**. It is simultaneously over- and
 under-constrained, and both directions are wrong for different reasons.
 
@@ -186,8 +190,8 @@ Otherwise a fixed `longest=1/4` is a deliberate, corpus-informed exclusion of th
 
 **Metre is an explicit input.** The vertical laws are metre-anchored (strong beat, weak beat, half
 a bar), so the legal set is defined per `(longest, ratiospan, metre)` — the same degree/contour
-counterpoint is clean at one window and not at another, because thresholds like the ≤`1/8`
-figuration weight (`PIECE_VERTICAL_MIN_DURATION`) are absolute. Scale is *not* free of character;
+counterpoint is clean at one window and not at another, because thresholds like the ≤`1/16`
+figuration weight (`PIECE_VERTICAL_MIN_DURATION`; `1/8` until §16.3) are absolute. Scale is *not* free of character;
 the window is part of the frame.
 
 **Both voices draw from the same set with no further restriction.** Rhythm is a relation: the two
@@ -210,7 +214,7 @@ vertical, not the abstract degree.
 |---|---|---|
 | `parallel_perfect` | H | on the fixed grid, no two consecutive common-offset verticals both a perfect class {0,7} reached in similar motion — realised pcs + sustain, matching `find_pair_parallels`, not the mod-7 approximation. |
 | `beat_octaves` | H | (W4, `law_beat_octaves`, added 2026-09-23) no two CONSECUTIVE beat cells (`CellGeometry.beat`, the `theory.metre_beats` beat model the checker walks) both an octave-class vertical with either voice's realised midi differing between them -- similar, contrary and oblique alike, whatever cells lie between; a held or re-struck octave is exempt. Compares realised midi at the two beats, as `find_pair_beat_octaves` does, never the adjacent-cell `moved` flags. A WARNING in `check_piece`, hard in the subject (the stricter subject standard, `laws.py`); NOT in `SUBJECT_CLASS_HARD_KINDS` or `PAIR_GATE_HARD_KINDS`, which gate seats and statements that price the class. Home arrangement only, as `parallel_perfect`: the octave mode maps the class to itself; the tenth/twelfth modes' derived beat octaves are unmodelled. Registered in `build_legal_model` and per new pair in `solve_layered`; it reaches only the invertible frames the sweep solves -- a constructed line countersubject (`cs_build_*`) never meets it, and the committed libraries were swept without it. |
-| `unprepared_dissonance` | H | every strong-beat vertical class ∉ {0,3,4,7,8,9} is treated (suspension resolving down a step BEFORE the next strong beat -- W7, 2026-09-23, `law_dissonance._resolves_in_time` / accented passing / appoggiatura down-step) or absent, with the `≥1/8`-weight and pedal/arpeggiated-tritone exemptions verbatim. **Hard everywhere in the subject** — not cadence-scoped: the whole-piece cadence-only-error tiering does not apply, a subject is clean throughout. |
+| `unprepared_dissonance` | H | every strong-beat vertical class ∉ {0,3,4,7,8,9} is treated (suspension resolving down a step BEFORE the next strong beat -- W7, 2026-09-23, `law_dissonance._resolves_in_time` / accented passing / appoggiatura down-step) or absent, with the `≥1/16`-weight (`1/8` until §16.3) and pedal/arpeggiated-tritone exemptions verbatim. **Hard everywhere in the subject** — not cadence-scoped: the whole-piece cadence-only-error tiering does not apply, a subject is clean throughout. |
 | `exposed_second` | H | no literal weak-beat vertical 2nd where a voice is leap-isolated. |
 | `voice_crossing` | H | the lower-index voice not below the higher (a subject's invertible CS never crosses; the whole-piece "warning" tiering does not apply). |
 | `range` | H | every realised note within its voice register (concert MIDI). Requires register in the model. *(Superseded 2026-09-17, §20: a subject pair is register-free, so the solve's domain is register-neutral -- one derived range for every voice, only the voices' order decided -- and `range` is no subject law.)* |
@@ -264,7 +268,9 @@ transition reified constraint.
   (degree 7 is already the leading tone) carries no alteration and is untouched.
 - **Register.** `pl` gives the octave; absolute MIDI = anchor + realised diatonic position,
   threaded from the actuator (`range` compass) — plumbing (§7), not an open question. It is
-  what makes `range` and voice-order (crossing) expressible.
+  what makes `range` and voice-order (crossing) expressible. *(Superseded 2026-09-17, §20: no instrument
+  enters the solve; the domain is register-neutral (`counterpoint.solve_register`) and only the voices' order is
+  decided.)*
 - **No chord coverage.** With `chord_not_stated`/`unrooted_arrival` out of scope, the harmonic
   frame enters *only* to spell the realised pc (key + warrant per slot); it is **not** a coverage
   constraint. This drops the heaviest element-constraint burden and removes the 2-voice
@@ -399,7 +405,8 @@ not coexist incrementally, so the new solver is a **fresh package**.
   `chord_not_stated`. But the model indexes voices `0..V-1` (§5), and the answer-vs-CS rule already
   generalises to "every pair that sounds together is clean", so when a ≥3-voice genre lands `CS2`
   is a third line constrained against `S`/`A` and `CS1` by the same machinery — added then, not
-  built now (implement the ruling, not its generalisation).
+  built now (implement the ruling, not its generalisation). *(Since built: `solve_layered`, the 3-voice CS2
+  sweep, §11.12 and §20.)*
 - **M009/M008.** `counterpoint` names a technique, not a genre (M009-clean); the package is split
   into ≤80-SLOC modules from the start (M008).
 
@@ -870,7 +877,7 @@ same subject-hard legal set as the joint fill.
 - **The SOLO rung (Session 2)** — `INTRICACY_SOLO` is the loosest ladder rung (below `ordinary`). A
   solo brief is served ON DEMAND, no committed library (operator ruling 2026-09-03):
   `DcpSubjectSource.generate_subject(brief)` composes one product-A subject per seed;
-  `.generate()` short-circuits a solo brief to a subject-only pair (`_pair_from_subject`,
+  `.generate()` short-circuits a solo brief to a subject-only pair (`pair_from_subject`,
   `cs1_transform="solo"`) so the canon family draws a fresh gesture subject with `--intricacy solo`
   and no sweep. Byte-identical off (default `ordinary` reads the manifest exactly as before).
 
@@ -998,7 +1005,9 @@ already existed; this relabels and re-queries.
    the valuable, voice-generating invertibilities. **The prize is `{tenth ∧ twelfth} ∧ (≥1
    stretto)`.** Octave is a measured capability, never a requirement; a pair that also
    inverts at the octave is not disqualified. `is_prize` (subject_dcp_search) is now
-   `9 ∈ certified ∧ 11 ∈ certified ∧ stretto`.
+   `9 ∈ certified ∧ 11 ∈ certified ∧ stretto`. *(Since 2026-08-21 `is_prize` is the GRAIL: it also requires a
+   mirror stretto, and the ladder below gained a `grail` rung above `tour_de_force` and a `solo` rung below
+   `ordinary`, `common.constants_figuration.INTRICACY_LEVELS`.)*
 
 3. **Stretto is a separate GATE.** Temporal self-overlap and vertical invertibility are
    independent; stretto is not derivable from the profile. `≥1 viable stretto` is a hard
@@ -1046,9 +1055,9 @@ to whole statements.
 > and the `render_free_tail_voices` free-tail organum are gone; the whole `hard_constraints=False` relax
 > mode is removed from the solver (`solver_path`, `counterpoint_solver`, `solver_constraints_transition`).
 > When no rhythm transform admits a clean joint solve the rep is now **REJECTED (thrown)** at source
-> (`_reject_infeasible_rep`, the L021 assert idiom) — the no-candidate case is the surfaced infeasibility
+> (now `render_refusal.reject_infeasible_rep`, the L021 assert idiom) — the no-candidate case is the surfaced infeasibility
 > the S18/S19 design below anticipated, now the ONLY outcome. A degrade-and-continue is forbidden by law;
-> the residual defect is the counterpoint-blind register re-seat (`episode_planner_build._compute_octaves`,
+> the residual defect is the counterpoint-blind register re-seat (now `episode_planner_octaves._compute_octaves`,
 > #0054), fixed at draw / seat in a separate build. The narrative below is kept as the measurement log.
 
 Operator ruling 2026-08-19: findings **#0312** (organum fallback renders locked/parallel rhythm)
@@ -1177,7 +1186,7 @@ ways (#0312/#0313). So D3 adds one capability and changes one strategy.
 **(A) The capability — `certify_slice`, an exact realised fragment check.** Given two concrete
 realised lines over a window (the fragment as it will SOUND: per voice `degrees / durations /
 pitch_levels / octave-anchor`) plus the slice's local harmonic frame, realise them through the
-same seam the pair gate uses (`theory.harmony.realise_statement_voices`) and judge with the same
+same seam the pair gate uses (`theory.harmony_realise.realise_statement_voices`) and judge with the same
 authority (`checker.piece_checker.check_piece`), keeping the hard kinds (`parallel_perfect`,
 `unprepared_dissonance`) plus the two-voice-strict `exposed_second` INCLUDING the #0313
 step-in/leap-out-over-sustain class (§13). Clean iff no such fault. This is
@@ -1282,7 +1291,8 @@ segments into runs while leaving segments already at the `1/16` grid unit untouc
 an RNG because it is the *offline* library fill (A005 "RNG in the planner"). This is the EXECUTOR
 (the renderer); render-time RNG is sanctioned only for humanisation (S001). So the draw is driven
 by the stable-hash idiom already used for render-path figure selection
-(`figure_select_geometry._unit_interval`, "Not RNG (A005)"), promoted to `common` and shared. The
+(`figure_select_geometry._unit_interval`, "Not RNG (A005)"), promoted to `common` and shared
+(`common.hashdraw.unit_interval`). The
 token is built from the fragment's own seed-varying coordinates (degrees/pitch-levels/rep onset),
 so the figuration is byte-reproducible per seed and varies across seeds (the spec varies) — a
 selection over a stable-hash-sampled candidate set, never an RNG through the engraved music.
@@ -1295,7 +1305,8 @@ variant plus stable-hash-sampled diminutions), run the whole product through the
 25/25/0, run 40; contrary 30 / suspension 40 / imperfect 15, no dovetail) — the ear-tuned scale
 that *rewards flowing profiled runs, contrary motion and the sounded third and prices the subject's
 repeats*, so it selects the flowing exchange without a new knob. Seat the global best; keep both
-seam gates (`_clears_seams`). Empty ⇒ fall through to the existing cascade (additive; §15 step 3's
+seam gates (`_clears_seams`; since 2026-10-07 `render_certified_seams.seam_faults`, which prices the seams in
+the candidate's rank instead of gating them). Empty ⇒ fall through to the existing cascade (additive; §15 step 3's
 organum retirement is a later step, not this one).
 
 **What this does NOT settle (flagged).** (1) The slice's local spelling frame stays the §15(A)/§10
@@ -2037,7 +2048,8 @@ octave law's), the octave mode refuses them, and the octave mode admits the same
 landing on the subject's own note: "the countersubject hits the subject's 4th and 8th notes at the octave or unison";
 "every full entry of the subject with countersubject 2 lands on a hollow octave". Four other routes failed that night
 (the countersubject pair held apart, the octave class forbidden on every pair, forbidden on struck beats, the
-countersubjects seated an octave clear: lane C's `design_companions_frame.md` S1-S12): forbidding the octave class
+countersubjects seated an octave clear: lane C's `output/nvoice_parts/t2/design_companions_frame.md` S1-S12, an
+output-tree record outside the checkout): forbidding the octave class
 empties the grail rung, seating it away breaks the lines.
 
 **The price.** A SHADOW is a cell where either voice of a subject/countersubject pair attacks while the pair sounds the

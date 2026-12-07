@@ -30,14 +30,17 @@ curve.
 **Register apices:** `register_apex` is a per-voice `dict[int, int]` -- for
 EACH voice, the pitch at the 80th percentile of THAT voice's own instrument
 planning band:
-`planning_low() + round(0.8 * (planning_high() - planning_low()))`.
+`planning_low() + round(0.8 * (planning_high() - planning_low()))`
+(`voice_register_apex(inst)`, `REGISTER_APEX_FRACTION = 0.8`; shared with the
+subject-draw register gate).
 For a 2-voice scoring this is byte-identical to the former upper/lower pair
 (voice 0 = the upper instrument, the lowest voice = the lower); for a stepped
 N-voice consort every distinct instrument seats its own voice, so the voices
 separate by their own compasses with no shared-body collapse
-(register_authority.md 6.8, three_voice_texture.md TV-3).
+(`docs/Tier3_Design/register_authority.md` 6.8; the three-voice texture design's TV-3).
 
-Asserts `total_bars >= 8` and a well-formed curve template
+Asserts `total_bars >= MIN_ARC_BARS` (7: the toccata's shortest drawn opening, a 3-bar free line
+and a 4-bar Adagio opening; every Form's own floor keeps it above this) and a well-formed curve template
 (positions strictly ascending over 0.0..1.0, tensions in [0, 1]).
 
 ### `tension_at(arc: DramaturgicArc, bar: int) -> float`
@@ -54,9 +57,12 @@ interpolated between:
 - Climax bar: apex pitch (± 3 semitones).
 - Bar total_bars: lower mid-register (centre − range/8 ± range/8).
 
-Result is always within the instrument's sounding range and at least
-7 semitones wide. Clamped if the interpolation would violate either
-constraint.
+The interpolation reads the instrument's sounding range (centre and
+span). The result is clamped into the instrument's PLANNING band
+(`planning_low()` .. `planning_high()`: the tessitura floor and ceiling,
+#0018 / v1_5 OD-C, when declared) and widened to at least
+`MIN_REGISTER_WIDTH` (7) semitones, then asserted to be at least that
+wide and inside the sounding range.
 
 ---
 

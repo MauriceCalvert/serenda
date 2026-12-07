@@ -3,12 +3,13 @@
 A reference to read before starting any corpus study on the Scarlatti database. All paths are relative to the worktree
 root unless absolute. Every line number below was checked against the source on 2026-10-10 (worktree
 `serenda-wt\scarlatti-g3d2`, commit `980181399`), and every database count was queried read-only from the live DB on
-the same day. Line numbers drift: re-check before citing.
+the same day; the line numbers of `tools/research/mine_keyboard_texture.py` and `tools/research/grip_scan.py`
+were re-checked on 2026-12-07, and S7's gaps 2-3 restated then. Line numbers drift: re-check before citing.
 
 ## 0. Running a study
 
 - **Where the database is.** `D:/projects/serenda/corpus/scarlatti.db`. A worktree's own `corpus/` does **not** hold
-  it; tools defaulting to `_REPO/corpus/scarlatti.db` (e.g. `tools/research/mine_keyboard_texture.py:156`) need `--db`.
+  it; tools defaulting to `_REPO/corpus/scarlatti.db` (e.g. `tools/research/mine_keyboard_texture.py:158`) need `--db`.
 - **Opening it.** Read-only, as every existing study does: `sqlite3.connect("file:<path>?mode=ro", uri=True)`.
 - **Interpreter.** `.venv\Scripts\python.exe` (editable install: `import analysis...`, `corpus...`, `common...` work
   without `PYTHONPATH`; `pyproject.toml:1-15`).
@@ -41,7 +42,7 @@ the same day. Line numbers drift: re-check before citing.
   all `overlap_truncated`.
 - **Hygiene.** `tNoteJunk` is empty (readers still left-join it). 215 notes have `release_tick <= onset_tick`: exactly
   the same-pitch duplicates at one onset on one staff; readers drop them with `release_tick > onset_tick`
-  (`tools/research/mine_keyboard_texture.py:83`). No ornaments or grace notes (dropped at load).
+  (`tools/research/mine_keyboard_texture.py:85`). No ornaments or grace notes (dropped at load).
 
 ### 1.2 Expert DCML facts (given at load, not derived; hand-verified by the annotators)
 
@@ -98,13 +99,13 @@ Schema `src/corpus/tools/canonical/decorate_schema.py:58-110`.
 
 | Function | Returns / caveats |
 |---|---|
-| `_staff(conn, movement, upper) -> int` :55 | The actuator ID of the higher (or lower) mean-pitch staff. |
-| `_staff_bars(conn, movement, den, *, upper) -> dict[int, Figure]` :63 | `{bar: ((offset_in_bar, midi), ...)}`, the **top** note per onset (bottom for the lower staff); offset `(beat-1)/den`: one metre assumed. |
-| `_staff_onsets(conn, movement, den, *, upper) -> StaffOnsets` :76 | `{onset_tick: (bar, offset_in_bar, {midi: release_tick})}` with **every pitch**; drops zero-gate rows; single-metre `den`; reads the release, not `durationDoubt`. |
-| `_sounding(onsets) -> Callable[[int], bool]` :90 | Whether the staff sounds at a tick (linear scan per call). |
-| `_single_metre(conn, where) -> list[(movement, num, den)]` :96 | Movements whose metre never changes. |
-| `_movements(conn, where)` :105 | Figure and lower-part facts per single-metre movement, grouped by metre. |
-| `_grip_movements(conn)` :117 | `HandGrips` for both staves, **restricted to `_GRIP_METRES = {(3, 8)}`** (:52); loads `tScoreChord` into `Label`s (:123-126). |
+| `_staff(conn, movement, upper) -> int` :57 | The actuator ID of the higher (or lower) mean-pitch staff. |
+| `_staff_bars(conn, movement, den, *, upper) -> dict[int, Figure]` :65 | `{bar: ((offset_in_bar, midi), ...)}`, the **top** note per onset (bottom for the lower staff); offset `(beat-1)/den`: one metre assumed. |
+| `_staff_onsets(conn, movement, den, *, upper) -> StaffOnsets` :78 | `{onset_tick: (bar, offset_in_bar, {midi: release_tick})}` with **every pitch**; drops zero-gate rows; single-metre `den`; reads the release, not `durationDoubt`. |
+| `_sounding(onsets) -> Callable[[int], bool]` :92 | Whether the staff sounds at a tick (linear scan per call). |
+| `_single_metre(conn, where) -> list[(movement, num, den)]` :98 | Movements whose metre never changes. |
+| `_movements(conn, where)` :107 | Figure and lower-part facts per single-metre movement, grouped by metre. |
+| `_grip_movements(conn)` :119 | `HandGrips` for both staves, **restricted to `_GRIP_METRES = {(3, 8)}`** (:52); loads `tScoreChord` into `Label`s (:125-128). |
 
 ### 2.2 Library readers (`src/analysis/io`, `src/corpus/tools/canonical`)
 
@@ -189,8 +190,8 @@ No shared library reader; each tool inlines its SQL.
 - **`analysis.keyboard_grips_chain`**: `rate` (:32), `chord_using` (:37), `chain` (:42), `passages` (:47), `longest`
   (:58), `restrikes` (:63), `passage_class` (:70), `row` (:76).
 - **`analysis.keyboard_grips_table`**: `grip_table(movements, *, grid, shortest)` (:98), `assert_covers` (:107).
-- **Other simultaneity code.** `tools/research/grip_scan.py`: `groups_of(notes)` (:60), `census(root)` (:94), `scan_piece`
-  (:131) -- reads composed `.note` files, not the DB. `analysis.harmony.beat_verticals.verticals(*, upper, lower,
+- **Other simultaneity code.** `tools/research/grip_scan.py`: `groups_of(notes)` (:63), `census(root)` (:97), `scan_piece`
+  (:134) -- reads composed `.note` files, not the DB. `analysis.harmony.beat_verticals.verticals(*, upper, lower,
   grid) -> tuple[BeatVertical, ...]` (:74): two voices sampled on the beat, one pitch each. `tSlice`, `tVertical`
   (S1.5) work across both staves, not within one.
 
@@ -244,6 +245,9 @@ No shared library reader; each tool inlines its SQL.
   W3-01 (unverified) layer models.
 - **Verification passes:** W1-10 to W1-13, W2-02.
 - **Design proposals:** `design_A_siblings`, `design_B_field`, `design_C_music`.
+- **Chord placement (W4, after this toolkit):** W4-01 placement design, W4-02 placement findings, W4-03 style and
+  line; code `src/analysis/pattern/`, tools `tools/research/scarlatti_chord_placement.py`,
+  `scarlatti_chord_context.py`, `scarlatti_chord_predict.py`.
 
 **Prior results to address.** W1-07 (e): phrase position barely moves the RH chord rate in 3/8 (bar before a cadence
 16.8%, arrival 14.4%, first bar of a phrase 16.4%, elsewhere 15.4%); a restated figure keeps its chords (75.4% same
@@ -270,11 +274,15 @@ how_measured}`, then an independent verification pass.
 
 1. **No parser for `tScoreChord.label`** (numeral, inversion figures, applied `/X`, changes, key prefix). Use
    `root_pc` / `bass_pc` / `chord_type` + `key_pc`, or port `rhc_common.parse_changes`.
-2. **No library reader of phrase marks** (`tScoreMark` kind `phrase`), no phrase segmentation, no "distance to next
-   cadence" or "position in phrase".
-3. **No all-metre, per-onset chord census over the DB.** `staff_grips` is limited by eligibility, lockstep and
-   hand-safety and runs only in 3/8; a plain ">= 2 distinct pitches at one onset on one staff" extractor exists only
-   as the private, single-metre `_staff_onsets` and in the scratch scripts.
+2. **Phrase marks are read since W4 and the phrase design** (formerly a gap): `analysis.phrase_returns.phrases_of`
+   (`src/analysis/phrase_returns.py:39`) segments phrases from the `tScoreMark` phrase marks;
+   `analysis.phrase_cadences.halves_of` (`src/analysis/phrase_cadences.py:45`) places the cadence marks in each half;
+   `analysis.pattern.pattern_context.features` (:118) gives every onset `cad_next` (bars to the next cadence mark)
+   and `phrase_in` / `phrase_out` (position in phrase).
+3. **The all-metre, per-onset chord census is `analysis.pattern.pattern_points.onsets`**
+   (`src/analysis/pattern/pattern_points.py:66`; formerly a gap): every staff onset with every distinct pitch,
+   CHORD (>= 2 distinct pitches) and LOCKSTEP flagged, read by `tools/research/scarlatti_chord_placement.py` over
+   every sonata and metre. `staff_grips` stays the eligibility-, lockstep- and hand-safety-limited 3/8 reader.
 4. **No per-bar metre handling in the texture readers** (one `den` per movement): use `quantise_rebar.segment_at` /
    `MovementGrid.bar_beat` for the three changing movements.
 5. **No "other hand running vs held" classifier** (only `_sounding`).
