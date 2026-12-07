@@ -22,6 +22,8 @@ The consorts, also readily extendable, cover most of the period ensembles.
 
 ## Try it
 
+**Requirements.** Sérenda runs on 64-bit Windows 10 or 11, with 64-bit Python 3.12, 3.13 or 3.14 (setup installs Python 3.13 when none is present). Setup needs an internet connection, and so does the first play of each instrument: Composer then downloads that instrument's samples, usually 15 to 75 MB each (the piano 1.3 GB), about 1.8 GB for all of them. The engine itself is plain Python, so composing from the command line to MIDI and MusicXML may work on macOS or Linux, but only Windows is supported and tested; scores need LilyPond, and audio needs REAPER and sforzando.
+
 On Windows, open PowerShell in the cloned or extracted folder:
 
 ```powershell
@@ -74,7 +76,7 @@ The musical material comes from **subjects**: a line plus the countersubject bui
 
 ## What is not here
 
-- **The corpus databases.** The analysis databases (the Bach corpus in SQLite, 1.4 GB, and others) are too large for the repository. [`data/mined/`](data/mined/) holds the measurements the engine reads from them, so composing does not need them; re-running the analysis does.
+- **The corpus databases.** The analysis databases (the Bach corpus in SQLite, 1.4 GB, and others) cannot be distributed. [`data/mined/`](data/mined/) holds the measurements the engine reads from them, so composing does not need them; re-running the analysis does.
 - Local **FLAC masters** and the Bach source MIDI the corpus is built from.
 - Tooling folders that begin with a dot, which are local configuration.
 
