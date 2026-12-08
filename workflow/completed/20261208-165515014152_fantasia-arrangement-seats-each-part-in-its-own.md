@@ -1,0 +1,3 @@
+## 2026-12-08 (16:55) — Fantasia arrangement seats each part in its own compass (organ pedal)
+
+The Fantasia's arrangement (sectional_arrangement._seat_line) seated each line in its body's union compass (Scoring.voice_compass); on organ_two_manual the pedalboard shares the manuals' body, so the pedal took 36-84 and the Fantasia in C (seed 9211) put MIDI 64 on the pedal, refused by the range guard. Each line now seats in its own actuator's range. C seed 9211: 27 bars, 0 errors, pedal 36-62. Cm 020 reproduces its published .note. New test tests/sectional_arrangement_compass_test.py fails on the old code.

@@ -37,10 +37,13 @@ def sectional_reference_scoring() -> Scoring:
 
 
 def _seat_line(*, notes: list[Note], voice: int, scoring: Scoring) -> list[Note]:
-    """Keep the pitch classes and rhythms, using octave transport for compass."""
+    """Keep the pitch classes and rhythms, using octave transport for compass. The compass is the part's OWN
+    actuator range, never its body's union (`Scoring.voice_compass`): an organ's pedalboard shares one body with
+    the manuals, and seating its line in the manuals' union put it above the pedalboard (born-in-compass, L003)."""
     if not notes:
         return []
-    lo, hi = scoring.voice_compass()[voice]
+    inst = scoring.assignments[voice]
+    lo, hi = inst.sounding_low, inst.sounding_high
     low = max((lo - note.pitch + _OCTAVE - 1) // _OCTAVE for note in notes)
     high = min((hi - note.pitch) // _OCTAVE for note in notes)
     if low <= high:
