@@ -8,7 +8,7 @@ Example:
 
 https://github.com/user-attachments/assets/503f6437-3e60-41df-af19-f841a220610a
 
-<a href="https://mauricecalvert.github.io/serenda/publish/index.html">More examples...</a>
+<a href="[https://mauricecalvert.github.io/serenda/publish/index.html](https://mauricecalvert.github.io/serenda/publish/)">More examples...</a>
 
 **TLDR**: I want to try composing with it now <a href="#try-it">Try it</a>.
 
