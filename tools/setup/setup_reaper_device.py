@@ -26,6 +26,7 @@ def prepare_reaper_device() -> None:
     if device_configured(config):
         return
     logging.info("REAPER will open visibly. Choose an audio device, then close REAPER to continue setup.")
-    run_setup_command("Opening REAPER for first-run audio setup", [str(executable), "-newinst"])
+    run_setup_command("Opening REAPER for first-run audio setup", [str(executable), "-newinst"],
+                      waiting_for="waiting for you to close REAPER")
     if not device_configured(config):
         raise SetupError("REAPER did not save an audio device. Choose one when you rerun setup.cmd, then close REAPER.")

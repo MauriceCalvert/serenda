@@ -1,4 +1,6 @@
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'setup_console.ps1')
+Disable-QuickEdit
 $ProgressPreference = 'SilentlyContinue'
 $family = 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe'
 $release = 'https://github.com/microsoft/winget-cli/releases/download/v1.29.380'
@@ -11,6 +13,22 @@ function Find-WinGetDirectory {
             & $exe --version | Out-Null
             if ($LASTEXITCODE -eq 0) { return $package.InstallLocation }
         }
+    }
+}
+
+# Run an App Installer registration in a job, so a stuck deployment cannot hold setup forever.
+function Invoke-Bounded([string]$Label, [int]$Seconds, [scriptblock]$Block, [object[]]$Arguments) {
+    $job = Start-Job -ScriptBlock $Block -ArgumentList $Arguments
+    try {
+        $started = Get-Date
+        while (-not (Wait-Job -Job $job -Timeout 30)) {
+            $elapsed = [int]((Get-Date) - $started).TotalSeconds
+            if ($elapsed -ge $Seconds) { throw "$Label did not finish within $([int]($Seconds / 60)) minutes." }
+            [Console]::Error.WriteLine("  still working: $Label ($elapsed s of $Seconds s allowed)")
+        }
+        Receive-Job -Job $job | Out-Null
+    } finally {
+        Remove-Job -Job $job -Force
     }
 }
 
@@ -29,7 +47,9 @@ try {
     $path = Find-WinGetDirectory
     if ($path) { Write-Output $path; exit 0 }
     if ((Get-Command Add-AppxPackage).Parameters.ContainsKey('RegisterByFamilyName')) {
-        Add-AppxPackage -RegisterByFamilyName -MainPackage $family -ErrorAction SilentlyContinue | Out-Null
+        Invoke-Bounded 'Registering App Installer' 300 {
+            param($Family) Add-AppxPackage -RegisterByFamilyName -MainPackage $Family -ErrorAction SilentlyContinue
+        } @($family)
         $path = Find-WinGetDirectory
         if ($path) { Write-Output $path; exit 0 }
     }
@@ -51,7 +71,9 @@ try {
             Where-Object Extension -in '.appx','.msix' | Select-Object -ExpandProperty FullName)
         if (!$packages.Count) { throw "Microsoft did not supply App Installer dependencies for $architecture." }
         [Console]::Error.WriteLine('Installing Microsoft App Installer (WinGet).')
-        Add-AppxPackage -Path $bundle -DependencyPath $packages | Out-Null
+        Invoke-Bounded 'Installing App Installer' 600 {
+            param($Bundle, $Packages) Add-AppxPackage -Path $Bundle -DependencyPath $Packages
+        } @($bundle, $packages)
     } finally {
         $resolved = Get-Item -LiteralPath $staging
         if ($resolved.Parent.FullName -eq $tempRoot -and $resolved.Name -match '^serenda-winget-[a-f0-9]{32}$') {

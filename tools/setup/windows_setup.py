@@ -66,10 +66,10 @@ def main() -> int:
     args = parser.parse_args()
     if not (3, 12) <= sys.version_info[:2] <= (3, 14) or struct.calcsize("P") != 8:
         raise SetupError("Run setup.cmd with 64-bit Python 3.12, 3.13, or 3.14.")
-    if args.check:
-        logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-        return _check()
     with quick_edit_disabled():
+        if args.check:
+            logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+            return _check()
         _setup(no_launch=args.no_launch, python_only=args.python_only)
     return 0
 

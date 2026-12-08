@@ -33,6 +33,8 @@ Setup uses 64-bit Python 3.12 through 3.14. On a fresh machine it can install Ap
 
 ## If setup stops
 
+Setup never waits without saying so. A step that takes longer than 30 seconds prints a "still working" line, or "still waiting for you to close REAPER", every 30 seconds. Each installer has a time limit: when it runs out, setup stops that installer and everything it started, and reports the step. Installers run silently and cannot wait on console input. A click inside the setup window does not pause it, because setup turns the console's QuickEdit selection off while it runs and restores it afterwards.
+
 - Read the terminal output or the report it names under `output\setup`. Fix that step and rerun setup.
 - If WinGet needs attention, repair [Microsoft App Installer](https://learn.microsoft.com/windows/package-manager/winget/) and open a fresh PowerShell window.
 - For a portable or custom REAPER install, point `executable` in [reaper.yaml](../../reaper.yaml) at the installed executable.

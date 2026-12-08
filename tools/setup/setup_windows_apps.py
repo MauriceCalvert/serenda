@@ -67,8 +67,8 @@ def _install_app(app: WindowsApp) -> None:
         raise SetupError("WinGet is unavailable. Install or register Microsoft App Installer, "
                          f"or install {app.title} from {app.website}, then rerun setup.cmd.")
     run_setup_command(f"Installing {app.title}", [winget, "install", "--id", app.package, "--exact",
-                      "--source", "winget", "--architecture", "x64", "--accept-source-agreements",
-                      "--accept-package-agreements"])
+                      "--source", "winget", "--architecture", "x64", "--silent", "--disable-interactivity",
+                      "--accept-source-agreements", "--accept-package-agreements"])
 
 
 def _prepare_app(app: WindowsApp, *, check: bool) -> None:

@@ -102,7 +102,7 @@ def check_first_run_opens_reaper_only_until_audio_is_configured(monkeypatch, tmp
     config.parent.mkdir()
     calls = []
 
-    def open_reaper(label: str, command: list[str]) -> None:
+    def open_reaper(label: str, command: list[str], **_: object) -> None:
         calls.append(command)
         config.write_text("[REAPER]\nmode=0\n[audioconfig]\nmode=0\n", encoding="utf-8")
 
