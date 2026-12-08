@@ -1,0 +1,122 @@
+=== capriccio / Zorn / Cm / 64 bpm ===
+L1 SeedForm: bars=25 close=2 journey=Cm jitter=on
+L2h Phrase (virtual bars 1-7): Cm close authentic (5, 1)
+L2h Phrase (virtual bars 8-12): Eb close authentic (5, 1)
+L2h Phrase (virtual bars 13-20): Cm close half_tonic (1, 5)
+L2h Phrase (virtual bars 21-25): Cm close terminal ()
+L2h Harmony: bar 6 is V/V, the applied dominant of Gm
+L2h Harmony: no episode bar before PAC at bar 27 (or an authored arc owns it, #0527) -- dominant prep skipped
+L2h Harmony: seam bar 7 Cm -> Eb left un-voiced (not a fifth-up modulation, a family that cannot spin the leading tone, or an authored arrival)
+L2h Harmony: seam bar 12 Eb -> Cm left un-voiced (not a fifth-up modulation, a family that cannot spin the leading tone, or an authored arrival)
+L2s sections: sweep bars 1-3 (BWV 913/1, held (1, 1, 1)), opening (BWV 911/1), arioso body (BWV 916/2: Ebx5 Cmx13), approach in 1/8
+L2s inner part v1 (BWV 911/1, home 68): 63 62 63 66 67
+L2s inner part v2 (BWV 911/1, home 61): 60 58 56 55 53 55 56 58 55 56 58 56 55 56 58 60 62 60 58 60 62 60 58 57 55
+L2s arioso stretches: b8+1 top sixteenth plain; b9+2 top (drawn bass) quarter plain ornamented; b11+1 inner sixteenth plain; b12+1 top quarter plain; b13+2 bass eighth plain ornamented; b15+1 inner sixteenth plain ornamented; b16+1 top eighth dotted ornamented; b17+1 top (drawn bass) quarter plain ornamented; b18+2 inner sixteenth plain ornamented; b20+2 top quarter plain; b22+1 bass eighth lombard ornamented; b23+1 inner sixteenth plain
+L2s idea bars 8-8: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 9-10: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 11-11: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 12-12: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 13-14: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 15-15: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 16-16: ARIOSO at 1/8, dotted; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 17-17: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 18-19: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 20-21: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 22-22: ARIOSO at 1/8, lombard; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 23-23: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s half bars: c c c c c c i i c c a a y a i i c c c c i i i i c c c c a a i i; the bass held its line at 0
+L2s arioso entry struck in octaves: no; 7: the hands cannot hold 36 with what sounds
+L2s held half bars, why: none held
+L2s chordal body bars 8-23 (BWV 916/2): 32 strikes of 1/2, 10 suspensions (v1@17/2, v0@13, v0@14, v2@14, v2@31/2, v1@17, v0@35/2, v0@43/2, v2@43/2, v0@22), cost 62, half bars held at strikes [], yielded at [], 192 choices priced; the top's arch home at each strike (S6dd) 67 68 69 70 71 72 73 74 75 76 77 78 79 80 80 79 79 79 78 78 78 77 77 76 76 76 75 75 75 74 74 73
+L2s inner part v1 (BWV 916/2 approach, home 68): 62 63
+L2s inner part v2 (BWV 916/2 approach, home 61): 50 60
+L2s approach bars 24-25: the runner in 1/8 from 69 over held inner parts
+L2s the sweep lands bass on 48 (BWV 911/1)
+L2v sweep BWV 913/1: compass 41 placed with its nadir at 41 (wanted 33) to keep it inside the tessitura 41-84 under the landing 47
+L2v sweep bars 1-3 (BWV 913/1, broken_chord in 1/32): compass 39-79, 12 runs, 2 hand changes, lands 47 -> 48 (bass via BWV 911/1)
+L2v support bars 4-7 (BWV 911/1): runner v0 in 1/16 over inner parts (1, 2) (value 1/8) and bass v3; runner 65-80
+L2v chordal bars 8-12 in Eb (BWV 916/2): 88 notes, suspensions v1 60->58@17/2
+L2v chordal bars 13-23 in Cm (BWV 916/2): 207 notes, suspensions v0 75->74@13, v0 75->74@14, v2 67->65@14, v2 60->58@31/2, v1 70->68@17, v0 72->71@35/2, v0 70->68@43/2, v2 63->62@43/2, v0 68->67@22
+L2v support bars 24-25 (BWV 916/2 approach): runner v0 in 1/8 over inner parts (1, 2) (value 1) and bass v3; runner 65-75
+L1 KeyJourney: Cm@1 Eb@8 Cm@13
+L2h Harmony bar 1 Cm i T
+L2h Harmony bar 2 Cm ii PD
+L2h Harmony bar 3 Cm V D
+L2h Harmony bar 4 Cm i T
+L2h Harmony bar 4+1/2 Cm VII D
+L2h Harmony bar 5 Cm III T
+L2h Harmony bar 5+1/2 Cm i T
+L2h Harmony bar 6 Cm V/V D
+L2h Harmony bar 7 Cm V D
+L2h Harmony bar 8 Eb vi T
+L2h Harmony bar 9 Eb ii PD
+L2h Harmony bar 9+1/2 Eb V D
+L2h Harmony bar 10 Eb I T
+L2h Harmony bar 10+1/2 Eb ii PD
+L2h Harmony bar 11 Eb V D
+L2h Harmony bar 12 Eb I T
+L2h Harmony bar 12+1/2 Eb vi T
+L2h Harmony bar 13 Cm ii PD
+L2h Harmony bar 13+1/2 Cm VI T
+L2h Harmony bar 14 Cm VII D
+L2h Harmony bar 14+1/2 Cm III T
+L2h Harmony bar 15 Cm ii PD
+L2h Harmony bar 15+1/2 Cm V D
+L2h Harmony bar 16 Cm i T
+L2h Harmony bar 16+1/2 Cm III T
+L2h Harmony bar 17 Cm VI T
+L2h Harmony bar 17+1/2 Cm VII D
+L2h Harmony bar 18 Cm iv PD
+L2h Harmony bar 18+1/2 Cm V D
+L2h Harmony bar 19 Cm i T
+L2h Harmony bar 19+1/2 Cm VI T
+L2h Harmony bar 20 Cm V D
+L2h Harmony bar 20+1/2 Cm i T
+L2h Harmony bar 21 Cm iv PD
+L2h Harmony bar 21+1/2 Cm VII D
+L2h Harmony bar 22 Cm III T
+L2h Harmony bar 22+1/2 Cm ii PD
+L2h Harmony bar 23 Cm i T
+L2h Harmony bar 23+1/2 Cm VI T
+L2h Harmony bar 24 Cm V D
+L2h Harmony bar 25 Cm i T
+L2h Harmony bar 26 Cm iv PD
+L2h Harmony bar 26+1/2 Cm V D
+L2h Harmony bar 27 Cm V D
+L2h Harmony bar 27+1/2 Cm i T
+L1 Plan: 27 bars (25 body + 2 close) | 0 entries | 0 episodes | 1 cadences | 4/4 | tempo=64
+L2 Cadence bar 27 Cm PAC [final s5 None tells=-]
+L3 Cadence bar 27 -> 4 notes v0 | 5 notes v1 | 5 notes v2 | 11 notes v3
+L3 Total: 538 notes
+Devices: 0 placed
+Faults: 0 error(s), 18 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 4 beat 3: [warning] parallel_perfect -- left hand lower and pedal: parallel fifths: G3/C3 -> F3/A#2
+  bar 5 beat 3: [warning] metric_parallels -- left hand lower and pedal: fifths on consecutive beats (similar): A#3/D#3 -> G3/C3
+  bar 5 beat 4.5: [warning] parallel_seconds -- right hand and left hand lower: C5/A#3 -> D5/C4: two voices move together a second (or seventh) apart into another
+  bar 6: [warning] parallel_perfect -- right hand and left hand upper: parallel octaves/unisons: D#5/D#4 -> F#5/F#4
+  bar 6: [warning] parallel_perfect -- left hand lower and pedal: parallel octaves/unisons: C4/C3 -> D4/D3
+  bar 9 beat 3: [warning] parallel_seconds -- right hand and left hand lower: G4/G#3 -> D#4/F3: two voices move together a second (or seventh) apart into another
+  bar 10 beat 3: [warning] parallel_perfect -- left hand upper and pedal: parallel fifths: A#3/D#3 -> C4/F3
+  bar 10 beat 3: [warning] parallel_seconds -- right hand and left hand lower: F4/G3 -> G4/G#3: two voices move together a second (or seventh) apart into another
+  bar 10 beat 3: [warning] parallel_seconds -- right hand and pedal: F4/D#3 -> G4/F3: two voices move together a second (or seventh) apart into another
+  bar 13: [warning] chord_not_stated -- every voice: the ii of C minor plans D F G#, but G# never sounds in bar 13 beats 1-2 -- the planned chord is not the chord heard
+  bar 15 beat 1.75: [warning] exposed_second_over_sustain -- right hand and left hand upper: D#5 against D5: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 15 beat 2.25: [warning] exposed_second_over_sustain -- right hand and left hand upper: D5 against C5: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 18: [warning] exposed_second_over_sustain -- right hand and left hand upper: C5 against A#4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 18 beat 3.5: [warning] exposed_second_over_sustain -- right hand and left hand upper: exposed_second: exposed vertical 2nd (C5 against B4) on a weak beat: a voice is leap-isolated (leapt in and out), so the clash is unprepared and unresolved (#0062) / exposed_second_over_sustain: C5 against B4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 21: [warning] parallel_seconds -- right hand and left hand lower: D5/D#4 -> A#4/C4: two voices move together a second (or seventh) apart into another
+  bar 22 beat 3: [warning] exposed_second_over_sustain -- left hand upper and left hand lower: F4 against D#4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 22 beat 4: [warning] parallel_seconds -- left hand lower and pedal: D#4/F3 -> D4/D#3: two voices move together a second (or seventh) apart into another
+  bar 26: [warning] metric_parallels -- right hand and pedal: octaves/unisons on consecutive subdivisions (contrary): C5/C3 -> F5/F2
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.6026
+  mean_interval_st: 2.5669
+  harmonic_quality: 0.6289
+  key_correlation: 0.8642
+  tension_dtw: 3.1107
+  smoothness_v0: 0.6419
+  smoothness_v1: 0.6709
+  smoothness_v2: 0.7579
+  smoothness_v3: 0.4014
+Breath report (report, never gating): q=130; 15 stretches; longest 11.5 s = 6.2 bars = 25.0 crotchets, b20.2-b26.3; past 30 s: none; planned breaths 0, missed none
