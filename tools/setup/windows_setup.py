@@ -9,6 +9,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from setup_console import quick_edit_disabled
 from setup_process import REPORTS, SetupError
 from setup_python import prepare_python, verify_python
 from setup_reaper_device import prepare_reaper_device
@@ -68,7 +69,8 @@ def main() -> int:
     if args.check:
         logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
         return _check()
-    _setup(no_launch=args.no_launch, python_only=args.python_only)
+    with quick_edit_disabled():
+        _setup(no_launch=args.no_launch, python_only=args.python_only)
     return 0
 
 
