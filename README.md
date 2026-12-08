@@ -6,13 +6,15 @@ Sérenda composes Baroque music. You choose a genre and a consort, click compose
 
 [▶ Listen to an example, Toccata in D minor (organ)](publish/001_Toccata_D_Minor_Organ/001_Toccata_D_Minor_Organ.mp4?raw=true)
 
+<a href="publish/index.html">More examples...</a>
+
 **TLDR**: I want to try composing with it now <a href="#try-it">Try it</a>.
 
 ## What it is
 
 Baroque music follows strict conventions. Sérenda uses some 600 musical rules and preferences, drawing on historical treatises by Johann Joseph Fux, Jean-Philippe Rameau, Johann Mattheson, C. P. E. Bach and Heinrich Christoph Koch, as well as modern scholarship by Joel Lester, Job IJzerman and Robert O. Gjerdingen.
 
-The engine composes up to 4 voices in major or minor, with a choice of tempo and time signatures supported by the genre.
+The engine composes up to 4 voices in either mode, with a choice of tempo and time signatures supported by the genre.
 
 It has a precomputed library with thousands of subjects, with their countersubjects. Many support invertible counterpoint at the octave, tenth and twelfth, as well as direct and mirror strettos. With this material, Sérenda can weave augmentation, diminution, melodic inversion, and exchanges of subject and countersubjects into florid counterpoint.
 
