@@ -6,6 +6,7 @@ a folder without an index skipped, a work's MusicXML one link per movement, spac
 """
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -138,3 +139,29 @@ def check_downloads_link_raw_midi_and_skip_performance_midi(tmp_path: Path) -> N
                              (".pdf", ".mxl", ".mid", ".mp3", ".mp4", ".brief", ".note", ".trace"), strict=True):
         assert f'{bundle.name}/{bundle.name}{suffix}" download>{label}</a>' in cell
     assert ".human.mid" not in page
+
+
+def check_both_pages_and_their_logo_are_written(tmp_path: Path) -> None:
+    """The shipped templates show the logo, and a run writes it beside both pages."""
+    publish: Path = tmp_path / "publish"
+    publish.mkdir()
+    _bundle(publish, "001_Prelude_C_Major")
+    tool.write_pages(publish)
+    assert (publish / tool.LOGO_NAME).read_bytes() == tool.LOGO_SOURCE.read_bytes()
+    for page in ("index.html", "indexfr.html"):
+        assert f'<img src="{tool.LOGO_NAME}"' in (publish / page).read_text(encoding="utf-8")
+
+
+def check_a_template_without_the_logo_or_a_missing_logo_is_refused(tmp_path: Path) -> None:
+    pages: Path = tmp_path / "pages"
+    shutil.copytree(tool.PAGE_DIR, pages)
+    publish: Path = tmp_path / "publish"
+    publish.mkdir()
+    _bundle(publish, "001_Prelude_C_Major")
+    with pytest.raises(AssertionError, match="page logo"):
+        tool.write_pages(publish, page_dir=pages, logo=tmp_path / "absent.png")
+    fr: Path = pages / "indexfr.html"
+    fr.write_text(fr.read_text(encoding="utf-8").replace(f'src="{tool.LOGO_NAME}"', 'src="other.png"'),
+                  encoding="utf-8")
+    with pytest.raises(AssertionError, match="does not show the logo"):
+        tool.write_pages(publish, page_dir=pages)

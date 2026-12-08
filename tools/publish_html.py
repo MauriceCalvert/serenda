@@ -17,11 +17,15 @@ The French page translates each title from its vocabulary, ``tools/publish_page/
 ``NNN_<name>_<key>_<mode>[_<consort>]`` and the title reads ``<name> en <key> <mode>[, <consort>]`` ("Prelude arch C
 Major Harpsichord" is "Prelude en arche en do majeur, clavecin"). A phrase missing from the vocabulary STOPS the run,
 naming it -- never a title left half in English.
+
+Each run also copies the logo the titles show (``docs/assets/logo-readme.png``, the README's) beside the pages as
+``serenda_logo.png``, so the folder served or exported carries it; a template that does not show it stops the run.
 """
 from __future__ import annotations
 
 import html
 import re
+import shutil
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -31,6 +35,10 @@ import yaml
 from publisher._paths import PUBLISH_DIR
 
 PAGE_DIR: Path = Path(__file__).resolve().parent / "publish_page"
+# The logo beside each page's title: one source (the README's), copied beside the pages on every run so a served or
+# exported publish folder carries it. Each template names it by LOGO_NAME.
+LOGO_SOURCE: Path = Path(__file__).resolve().parent.parent / "docs" / "assets" / "logo-readme.png"
+LOGO_NAME: str = "serenda_logo.png"
 TEMPLATE: Path = PAGE_DIR / "template.html"
 # (template, the page it writes in publish/, its vocabulary or None for the titles as the folders spell them)
 PAGES: tuple[tuple[str, str, str | None], ...] = (
@@ -136,14 +144,20 @@ def build_page(*, publish_dir: Path, template: str, vocabulary: dict | None = No
             .replace(TUNES_MARKER, "\n".join(_row(b, vocabulary) for b in tunes)))
 
 
-def write_pages(publish_dir: Path = PUBLISH_DIR) -> None:
+def write_pages(publish_dir: Path = PUBLISH_DIR, *, page_dir: Path = PAGE_DIR, logo: Path = LOGO_SOURCE) -> None:
+    """Both pages into *publish_dir* from the templates in *page_dir*, and the logo they show beside them."""
+    assert logo.is_file(), f"the page logo {logo} is missing; restore it or point LOGO_SOURCE at the logo"
     for template, page, words in PAGES:
-        vocabulary: object = None if words is None else yaml.safe_load((PAGE_DIR / words).read_text(encoding="utf-8"))
-        assert vocabulary is None or isinstance(vocabulary, dict), f"{PAGE_DIR / str(words)} is not a YAML mapping"
+        vocabulary: object = None if words is None else yaml.safe_load((page_dir / words).read_text(encoding="utf-8"))
+        assert vocabulary is None or isinstance(vocabulary, dict), f"{page_dir / str(words)} is not a YAML mapping"
+        text: str = (page_dir / template).read_text(encoding="utf-8")
+        assert f'src="{LOGO_NAME}"' in text, (
+            f"{page_dir / template} does not show the logo; its <h1> needs <img src=\"{LOGO_NAME}\" ...>")
         out: Path = publish_dir / page
-        out.write_text(build_page(publish_dir=publish_dir, template=(PAGE_DIR / template).read_text(encoding="utf-8"),
-                                  vocabulary=vocabulary), encoding="utf-8")
+        out.write_text(build_page(publish_dir=publish_dir, template=text, vocabulary=vocabulary), encoding="utf-8")
         print(f"wrote {out}")
+    shutil.copyfile(logo, publish_dir / LOGO_NAME)
+    print(f"wrote {publish_dir / LOGO_NAME}")
 
 
 def main() -> int:

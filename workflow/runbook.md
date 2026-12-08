@@ -722,7 +722,9 @@ and FLAC are re-humanised at the publish condition (0.4).
   SERVED (`python -m http.server` in `publish/`) or published, since a browser may refuse a `file://` audio source.
   Re-run it after every publish. It writes the French twin `publish/indexfr.html` in the same run, from
   `tools/publish_page/indexfr.html`, its titles translated by `tools/publish_page/florence.yaml` ("<name> en <key>
-  <mode>, <consort>"); a phrase missing there stops the run, naming it -- add it to the vocabulary.
+  <mode>, <consort>"); a phrase missing there stops the run, naming it -- add it to the vocabulary. Each run also
+  copies the logo beside the titles, `docs/assets/logo-readme.png` (the README's), to `publish/serenda_logo.png`; a
+  template whose `<h1>` does not show it stops the run.
 
 ---
 
