@@ -4,8 +4,7 @@
 -->
 Sérenda composes Baroque music. You choose a genre and a consort, click compose and then play to listen to it.
 
-Listen to an example, Toccata in D minor (organ)
-
+Example:
 https://github.com/user-attachments/assets/503f6437-3e60-41df-af19-f841a220610a
 
 <a href="publish/index.html">More examples...</a>
