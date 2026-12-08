@@ -1,0 +1,138 @@
+=== capriccio / Zorn / C / 64 bpm ===
+L1 SeedForm: bars=25 close=2 journey=C jitter=on
+L2h Phrase (virtual bars 1-7): C close authentic (5, 1)
+L2h Phrase (virtual bars 8-12): Am close authentic (5, 1)
+L2h Phrase (virtual bars 13-20): C close half_tonic (1, 5)
+L2h Phrase (virtual bars 21-25): C close terminal ()
+L2h Harmony: bar 6 is V/V, the applied dominant of G
+L2h Harmony: no episode bar before PAC at bar 27 (or an authored arc owns it, #0527) -- dominant prep skipped
+L2h Harmony: seam bar 7 C -> Am left un-voiced (not a fifth-up modulation, a family that cannot spin the leading tone, or an authored arrival)
+L2h Harmony: seam bar 12 Am -> C left un-voiced (not a fifth-up modulation, a family that cannot spin the leading tone, or an authored arrival)
+L2s sections: sweep bars 1-3 (BWV 913/1, held (1, 1, 1)), opening (BWV 911/1), arioso body (BWV 916/2: Amx5 Cx13), approach in 1/8
+L2s inner part v1 (BWV 911/1, home 68): 64 69 67 72 74 71
+L2s inner part v2 (BWV 911/1, home 61): 60 59 57 59 60 59 60 62 64 62 60 59 57 55 53 55 57 59 60 62 60 59 57 54 55
+L2s arioso stretches: b8+1 top sixteenth plain; b9+2 top (drawn bass) quarter plain ornamented; b11+1 inner sixteenth plain; b12+1 top quarter plain; b13+2 bass eighth plain ornamented; b15+1 inner sixteenth plain ornamented; b16+1 top eighth dotted ornamented; b17+1 top (drawn bass) quarter plain ornamented; b18+2 inner sixteenth plain ornamented; b20+2 top quarter plain; b22+1 bass eighth lombard ornamented; b23+1 inner sixteenth plain
+L2s idea bars 8-8: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 9-10: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 11-11: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 12-12: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 13-14: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 15-15: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 16-16: ARIOSO at 1/8, dotted; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 17-17: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 18-19: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 20-21: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 22-22: ARIOSO at 1/8, lombard; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s idea bars 23-23: ARIOSO at 1/8, plain; top ['0', '1/8', '1/4', '3/8'], bass ['0'], inner ['1/4'] (BWV 916/2)
+L2s half bars: c c c c c c i i c c a a a a i i c c c c i i i i c c c c a a i i; the bass held its line at 0
+L2s arioso entry struck in octaves: no; 7: the hands cannot hold 36 with what sounds
+L2s held half bars, why: none held
+L2s chordal body bars 8-23 (BWV 916/2): 32 strikes of 1/2, 7 suspensions (v2@17/2, v1@19/2, v0@10, v1@27/2, v0@29/2, v2@17, v1@22), cost 60, half bars held at strikes [], yielded at [], 192 choices priced; the top's arch home at each strike (S6dd) 67 68 69 70 71 72 73 74 75 76 77 78 79 80 80 79 79 79 78 78 78 77 77 76 76 76 75 75 75 74 74 73
+L2s inner part v1 (BWV 916/2 approach, home 68): 67 69 72
+L2s inner part v2 (BWV 916/2 approach, home 61): 64 65 52
+L2s approach bars 24-25: the runner in 1/8 from 74 over held inner parts
+L2s the sweep lands bass on 48 (BWV 911/1)
+L2v sweep BWV 913/1: compass 41 placed with its nadir at 41 (wanted 33) to keep it inside the tessitura 41-84 under the landing 47
+L2v sweep bars 1-3 (BWV 913/1, broken_chord in 1/32): compass 40-79, 12 runs, 2 hand changes, lands 47 -> 48 (bass via BWV 911/1)
+L2v support bars 4-7 (BWV 911/1): runner v0 in 1/16 over inner parts (1, 2) (value 1/8) and bass v3; runner 67-86
+L2v chordal bars 8-12 in Am (BWV 916/2): 83 notes, suspensions v2 57->55@17/2, v1 71->69@19/2, v0 72->71@10
+L2v chordal bars 13-23 in C (BWV 916/2): 210 notes, suspensions v1 74->72@27/2, v0 76->74@29/2, v2 55->53@17, v1 67->65@22
+L2v support bars 24-25 (BWV 916/2 approach): runner v0 in 1/8 over inner parts (1, 2) (value 1) and bass v3; runner 74-84
+L1 KeyJourney: C@1 Am@8 C@13
+L2h Harmony bar 1 C I T
+L2h Harmony bar 2 C vii D
+L2h Harmony bar 3 C V D
+L2h Harmony bar 4 C I T
+L2h Harmony bar 4+1/2 C IV PD
+L2h Harmony bar 5 C iii T
+L2h Harmony bar 5+1/2 C vi T
+L2h Harmony bar 6 C V/V D
+L2h Harmony bar 7 C V D
+L2h Harmony bar 8 Am III T
+L2h Harmony bar 9 Am VI T
+L2h Harmony bar 9+1/2 Am III T
+L2h Harmony bar 10 Am VII D
+L2h Harmony bar 10+1/2 Am VI T
+L2h Harmony bar 11 Am V D
+L2h Harmony bar 12 Am i T
+L2h Harmony bar 12+1/2 Am VI T
+L2h Harmony bar 13 C V D
+L2h Harmony bar 13+1/2 C ii PD
+L2h Harmony bar 14 C vii D
+L2h Harmony bar 14+1/2 C IV PD
+L2h Harmony bar 15 C I T
+L2h Harmony bar 15+1/2 C ii PD
+L2h Harmony bar 16 C vii D
+L2h Harmony bar 16+1/2 C vi T
+L2h Harmony bar 17 C V D
+L2h Harmony bar 17+1/2 C iii T
+L2h Harmony bar 18 C vii D
+L2h Harmony bar 18+1/2 C V D
+L2h Harmony bar 19 C I T
+L2h Harmony bar 19+1/2 C ii PD
+L2h Harmony bar 20 C V D
+L2h Harmony bar 20+1/2 C I T
+L2h Harmony bar 21 C vii D
+L2h Harmony bar 22 C iii T
+L2h Harmony bar 22+1/2 C I T
+L2h Harmony bar 23 C IV PD
+L2h Harmony bar 23+1/2 C vii D
+L2h Harmony bar 24 C iii T
+L2h Harmony bar 24+1/2 C ii PD
+L2h Harmony bar 25 C I T
+L2h Harmony bar 26 C IV PD
+L2h Harmony bar 26+1/2 C V D
+L2h Harmony bar 27 C V D
+L2h Harmony bar 27+1/2 C I T
+L1 Plan: 27 bars (25 body + 2 close) | 0 entries | 0 episodes | 1 cadences | 4/4 | tempo=64
+L2 Cadence bar 27 C PAC [final s5 None tells=-]
+L3 Cadence bar 27 -> 19 notes v0 | 10 notes v1 | 12 notes v2 | 2 notes v3
+L3 Total: 558 notes
+Devices: 0 placed
+Faults: 0 error(s), 34 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 4: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 4 to bar 4 beat 2.75 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 4: [warning] voice_crossing -- right hand and left hand lower: the right hand sounds below the left hand lower from bar 4 to bar 4 beat 1.5 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 4 beat 1.5: [warning] voice_unison -- right hand and left hand lower: the right hand and the left hand lower sound the same pitch from bar 4 beat 1.5 to bar 4 beat 1.75 (unison collapse of the pair, #0325; L004 boundary)
+  bar 4 beat 2.25: [warning] exposed_second_over_sustain -- right hand and left hand lower: B3 against A3: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 4 beat 2.75: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 4 beat 2.75 to bar 4 beat 3 (unison collapse of the pair, #0325; L004 boundary)
+  bar 4 beat 3: [warning] beat_octaves -- right hand and pedal: beat octaves (similar): C4/C3 -> F4/F3
+  bar 4 beat 3: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 4 beat 3 to bar 4 beat 4 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 4 beat 4: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 4 beat 4 to bar 4 beat 4.25 (unison collapse of the pair, #0325; L004 boundary)
+  bar 4 beat 4.25: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 4 beat 4.25 to bar 5 beat 2 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 4 beat 4.75: [warning] voice_unison -- right hand and left hand lower: the right hand and the left hand lower sound the same pitch from bar 4 beat 4.75 to bar 5 (unison collapse of the pair, #0325; L004 boundary)
+  bar 5: [warning] voice_crossing -- right hand and left hand lower: the right hand sounds below the left hand lower from bar 5 to bar 5 beat 1.5 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 5 beat 2: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 5 beat 2 to bar 5 beat 2.25 (unison collapse of the pair, #0325; L004 boundary)
+  bar 5 beat 2.25: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 5 beat 2.25 to bar 5 beat 2.75 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 5 beat 2.75: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 5 beat 2.75 to bar 5 beat 3 (unison collapse of the pair, #0325; L004 boundary)
+  bar 5 beat 3: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 5 beat 3 to bar 5 beat 4 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 5 beat 4: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 5 beat 4 to bar 5 beat 4.25 (unison collapse of the pair, #0325; L004 boundary)
+  bar 5 beat 4.25: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 5 beat 4.25 to bar 6 beat 3 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 6 beat 3: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 6 beat 3 to bar 6 beat 3.25 (unison collapse of the pair, #0325; L004 boundary)
+  bar 6 beat 3.25: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 6 beat 3.25 to bar 7 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 6 beat 3.5: [warning] parallel_seconds -- right hand and left hand lower: D5/C4 -> A4/B3: two voices move together a second (or seventh) apart into another
+  bar 7: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 7 to bar 7 beat 1.25 (unison collapse of the pair, #0325; L004 boundary)
+  bar 7 beat 1.25: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 7 beat 1.25 to bar 7 beat 4 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 7 beat 2.25: [warning] exposed_second_over_sustain -- right hand and left hand upper: A4 against B4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 7 beat 4: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 7 beat 4 to bar 7 beat 4.25 (unison collapse of the pair, #0325; L004 boundary)
+  bar 7 beat 4.25: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 7 beat 4.25 to bar 7 beat 4.75 (unplanned crossing, L004; hand identity lost, #0015)
+  bar 7 beat 4.75: [warning] voice_unison -- right hand and left hand upper: the right hand and the left hand upper sound the same pitch from bar 7 beat 4.75 to bar 8 (unison collapse of the pair, #0325; L004 boundary)
+  bar 13 beat 3: [warning] parallel_perfect -- left hand upper and pedal: parallel fifths: D4/G2 -> A4/D3
+  bar 21: [warning] parallel_seconds -- right hand and left hand upper: D5/E4 -> E5/F4: two voices move together a second (or seventh) apart into another
+  bar 23 beat 1.75: [warning] exposed_second_over_sustain -- left hand upper and left hand lower: G4 against F4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 23 beat 2.25: [warning] exposed_second_over_sustain -- left hand upper and left hand lower: F4 against E4: a voice attacks a held 2nd and does not resolve by step -- it leaps away, rests, or holds (exposed unresolved 2nd over a sustain, finding 0313)
+  bar 24: [warning] parallel_perfect -- right hand and left hand lower: beat_octaves: beat octaves (similar): D5/D4 -> E5/E4 / parallel_perfect: parallel octaves/unisons: D5/D4 -> E5/E4
+  bar 25: [warning] parallel_perfect -- right hand and left hand upper: parallel fifths: E5/A4 -> G5/C5
+  bar 26: [warning] parallel_perfect -- right hand and pedal: parallel fifths: G5/C3 -> D5/G2
+  bar 26 beat 3.25: [warning] voice_crossing -- right hand and left hand upper: the right hand sounds below the left hand upper from bar 26 beat 3.25 to bar 26 beat 3.5 (unplanned crossing, L004; hand identity lost, #0015)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.6069
+  mean_interval_st: 2.6196
+  harmonic_quality: 0.6464
+  key_correlation: 0.8491
+  tension_dtw: 4.2419
+  smoothness_v0: 0.6623
+  smoothness_v1: 0.6707
+  smoothness_v2: 0.7238
+  smoothness_v3: 0.3869
+Breath report (report, never gating): q=130; 15 stretches; longest 9.2 s = 5.0 bars = 20.0 crotchets, b12.2-b17.2; past 30 s: none; planned breaths 0, missed none

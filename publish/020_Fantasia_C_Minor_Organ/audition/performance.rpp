@@ -1,0 +1,1516 @@
+<REAPER_PROJECT 0.1 "7.77/win64" 1783852568 0
+  MASTER_VOLUME 1 0 -1 -1 1
+  <NOTES 0 2
+  >
+  RIPPLE 0 0
+  GROUPOVERRIDE 0 0 0 0
+  AUTOXFADE 129
+  ENVATTACH 3
+  POOLEDENVATTACH 0
+  TCPUIFLAGS 0
+  MIXERUIFLAGS 11 48 0
+  ENVFADESZ10 40
+  PEAKGAIN 1
+  FEEDBACK 0
+  PANLAW 1
+  PROJOFFS 0 0 0
+  MAXPROJLEN 0 0
+  GRID 3199 8 1 8 1 0 0 0
+  TIMEMODE 1 5 -1 30 0 0 -1 0
+  VIDEO_CONFIG 0 0 65792
+  PANMODE 3
+  PANLAWFLAGS 3
+  CURSOR 0
+  ZOOM 100 0 0
+  VZOOMEX 6 0
+  USE_REC_CFG 0
+  RECMODE 1
+  SMPTESYNC 0 30 100 40 1000 300 0 0 1 0 0
+  LOOP 0
+  LOOPGRAN 0 4
+  RECORD_PATH "Media" ""
+  <RECORD_CFG
+    ZXZhdxgAAQ==
+  >
+  <APPLYFX_CFG
+  >
+  RENDER_FILE "D:\projects\serenda\output\composer\fantasia_002\audition\performance.flac"
+  RENDER_PATTERN ""
+  RENDER_FMT 0 2 44100
+  RENDER_1X 0
+  RENDER_RANGE 1 0 0 0 1000
+  RENDER_RESAMPLE 3 0 1
+  RENDER_ADDTOPROJ 0
+  RENDER_STEMS 0
+  RENDER_DITHER 0
+  RENDER_TRIM 0.000001 0.000001 0 0
+  TIMELOCKMODE 1
+  TEMPOENVLOCKMODE 1
+  ITEMMIX 1
+  DEFPITCHMODE 589824 0
+  TAKELANE 1
+  SAMPLERATE 44100 0 0
+  <RENDER_CFG
+    Y2FsZhgAAAAFAAAA
+  >
+  LOCK 1
+  <METRONOME 6 2
+    VOL 0.25 0.125
+    BEATLEN 4
+    FREQ 1760 880 1
+    SAMPLES "" "" "" ""
+    SPLIGNORE 0 0
+    SPLDEF 2 660 "" 0 ""
+    SPLDEF 3 440 "" 0 ""
+    PATTERN 0 169
+    PATTERNSTR ABBB
+    MULT 1
+  >
+  GLOBAL_AUTO -1
+  TEMPO 64 4 4 0
+  PLAYRATE 1 0 0.25 4
+  SELECTION 0 0
+  SELECTION2 0 0
+  MASTERAUTOMODE 0
+  MASTERTRACKHEIGHT 0 0
+  MASTERPEAKCOL 16576
+  MASTERMUTESOLO 0
+  MASTERTRACKVIEW 0 0.6667 0.5 0.5 0 0 0 0 0 0 0 0 0 0 1
+  MASTERHWOUT 0 0 1 0 0 0 0 -1
+  MASTER_NCH 2 2
+  MASTER_PANMODE 3
+  MASTER_PANLAWFLAGS 3
+  MASTER_FX 1
+  MASTER_SEL 0
+  <MASTERPLAYSPEEDENV
+    EGUID {CFA32EB2-B780-4479-B0A1-C89E032E40C1}
+    ACT 0 -1
+    VIS 0 1 1
+    LANEHEIGHT 0 0
+    ARM 0
+    DEFSHAPE 0 -1 -1
+  >
+  <TEMPOENVEX
+    EGUID {99898754-7EA9-431B-8859-4189FB7DD901}
+    ACT 0 -1
+    VIS 1 0 1
+    LANEHEIGHT 0 0
+    ARM 0
+    DEFSHAPE 1 -1 -1
+  >
+  RULERHEIGHT 86 86
+  RULERLANE 1 4 "" 0 -1 0
+  RULERLANE 2 8 "" 0 -1 0
+  <PROJBAY
+  >
+<TRACK
+    NAME "Voice 1"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1.0000 0.3500 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 1
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {7AF09ADB-18E6-497A-B3E5-941DCC404851}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 3861 49 981 624
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <VST "VST3i: sforzando (Plogue Art et Technologie, Inc)" sforzando.vst3 0 "" 395535903{5C5CA79682FC437AB6539BA204BAB349} ""
+        H2aTF+5e7f4AAAAAAgAAAAEAAAAAAAAAAgAAAAAAAAA9AgAAAQAAAP//AAA=
+        LQIAAAEAAAAAAAAAJQIAAENFR1BNBQAAeNqNVEtv2zAMvhfofxB0ag+J7MTNY0hapE02+BAUWLpzQctM4kWWPElOH79+tPMc0MHxQRbJT9LHTyJHD++5Ylu0LjN6zMN2
+        wNnD/fXVaGIzWMAWz2LDQYezwpq0lD6ekiMII05YRt9ogd5neuXYnxJU5j8ozJnzFiEn95h3aW0O74vaM1HKyPnjmHeCaMDZPJ7Gz6WfmxTrZVB6k4OnUxfK+DEnTirb
+        4i5OhpMEG1R/UDDm02+CWP1G6Z14BGs2IqlHZ0orUTi0qFMQRZmozK3Rije0ctNtO6n2ezyh9mjHvCKzUiYB9VLqmnaLkmx3+mEQdPudbhhFd5yJY87EjmVpzUlDjv9S
+        OZxbjWhfHeSFQie20ikxQWuKtdFkz9IVthJl3jQ78/5EDZlzoCWyZ7sCzVrse6kUuykL5g3b4Acb9m7ZjcVVqcBjSvNdXsxo9nTbdstPzhLQmzit0uCniyS2cg1ao9oF
+        CqPounoRZ36fNSGK5NWCXuEe4slwdSA/mxrp6Ymc7oTEyUtfO/Ya1TrNIdMHnbagyt0tiy8h4RES/A/SaYZ0myFRM+SuGdJrhvSbIYNmyLAZEgYXYC7QN7xA4PAChcML
+        JA6/1HgkqtI6GLPlkgrqvNgODWBXdJM8yZAK5fTc68503rmiYd255LGFHE/68Ss+7ArSU5eJjz1nZ8+OtkNFPDB9gaR+YdUeI3FolPfXV38BYj5zqAAAAAAAAAAA
+        AAAAAAAA
+      >
+      FLOATPOS 0 0 0 0
+      WAK 0 0
+    >
+  <ITEM
+    POSITION 0
+    LENGTH 105.330078
+    LOOP 0
+    NAME "Voice 1"
+    <SOURCE MIDI
+      HASDATA 1 480 QN
+      E 0 c0 13
+      E 3352 90 39 44
+      E 27 80 39 00
+      E 40 90 3b 43
+      E 22 80 3b 00
+      E 34 90 3e 43
+      E 23 80 3e 00
+      E 37 90 41 44
+      E 23 80 41 00
+      E 37 90 45 44
+      E 25 80 45 00
+      E 39 90 47 44
+      E 22 80 47 00
+      E 35 90 4a 44
+      E 23 80 4a 00
+      E 37 90 4d 44
+      E 62 80 4d 00
+      E 0 90 4a 47
+      E 26 80 4a 00
+      E 33 90 47 43
+      E 23 80 47 00
+      E 37 90 43 43
+      E 23 80 43 00
+      E 38 90 3e 43
+      E 23 80 3e 00
+      E 37 90 3b 43
+      E 23 80 3b 00
+      E 37 90 3e 43
+      E 23 80 3e 00
+      E 38 90 43 43
+      E 23 80 43 00
+      E 37 90 4a 43
+      E 59 80 4a 00
+      E 0 90 47 44
+      E 25 80 47 00
+      E 37 90 43 43
+      E 23 80 43 00
+      E 38 90 3e 42
+      E 23 80 3e 00
+      E 37 90 3b 42
+      E 23 80 3b 00
+      E 38 90 37 42
+      E 26 80 37 00
+      E 40 90 3b 42
+      E 23 80 3b 00
+      E 37 90 3e 42
+      E 23 80 3e 00
+      E 38 90 43 42
+      E 22 80 43 00
+      E 37 90 4a 45
+      E 26 80 4a 00
+      E 36 90 4f 43
+      E 60 80 4f 00
+      E 0 90 4a 43
+      E 23 80 4a 00
+      E 38 90 47 42
+      E 23 80 47 00
+      E 38 90 43 42
+      E 23 80 43 00
+      E 37 90 3e 42
+      E 21 80 3e 00
+      E 35 90 3b 42
+      E 23 80 3b 00
+      E 37 90 37 41
+      E 23 80 37 00
+      E 37 90 3b 43
+      E 25 80 3b 00
+      E 37 90 3e 42
+      E 23 80 3e 00
+      E 37 90 43 42
+      E 61 80 43 00
+      E 0 90 3e 42
+      E 23 80 3e 00
+      E 38 90 3b 42
+      E 23 80 3b 00
+      E 37 90 37 41
+      E 49 80 37 00
+      E 118 90 37 45
+      E 53 80 37 00
+      E 66 90 39 42
+      E 50 80 39 00
+      E 80 90 3b 43
+      E 43 80 3b 00
+      E 68 90 3e 43
+      E 117 80 3e 00
+      E 0 90 3c 44
+      E 53 80 3c 00
+      E 78 90 3b 43
+      E 43 80 3b 00
+      E 69 90 3e 44
+      E 46 80 3e 00
+      E 73 90 40 44
+      E 46 80 40 00
+      E 74 90 41 46
+      E 120 80 41 00
+      E 0 90 40 44
+      E 46 80 40 00
+      E 74 90 41 48
+      E 47 80 41 00
+      E 72 90 43 42
+      E 120 80 43 00
+      E 0 90 45 46
+      E 120 80 45 00
+      E 0 90 43 45
+      E 50 80 43 00
+      E 79 90 41 45
+      E 44 80 41 00
+      E 68 90 3e 45
+      E 46 80 3e 00
+      E 75 90 3b 47
+      E 51 80 3b 00
+      E 67 90 3e 45
+      E 45 80 3e 00
+      E 74 90 40 48
+      E 47 80 40 00
+      E 73 90 41 43
+      E 129 80 41 00
+      E 0 90 43 46
+      E 111 80 43 00
+      E 0 90 40 45
+      E 45 80 40 00
+      E 74 90 41 48
+      E 47 80 41 00
+      E 73 90 43 43
+      E 119 80 43 00
+      E 0 90 45 47
+      E 120 80 45 00
+      E 0 90 43 45
+      E 46 80 43 00
+      E 74 90 45 48
+      E 47 80 45 00
+      E 73 90 47 43
+      E 119 80 47 00
+      E 0 90 48 46
+      E 120 80 48 00
+      E 0 90 47 45
+      E 46 80 47 00
+      E 74 90 45 48
+      E 47 80 45 00
+      E 73 90 43 42
+      E 122 80 43 00
+      E 0 90 42 48
+      E 52 80 42 00
+      E 66 90 43 44
+      E 46 80 43 00
+      E 74 90 45 47
+      E 47 80 45 00
+      E 74 90 47 42
+      E 118 80 47 00
+      E 0 90 45 45
+      E 56 80 45 00
+      E 81 90 43 44
+      E 43 80 43 00
+      E 68 90 47 44
+      E 46 80 47 00
+      E 73 90 48 44
+      E 50 80 48 00
+      E 80 90 4a 48
+      E 112 80 4a 00
+      E 0 90 47 41
+      E 120 80 47 00
+      E 0 90 45 45
+      E 47 80 45 00
+      E 73 90 43 41
+      E 114 80 43 00
+      E 0 90 42 44
+      E 49 80 42 00
+      E 73 90 43 43
+      E 50 80 43 00
+      E 80 90 45 43
+      E 44 80 45 00
+      E 68 90 48 43
+      E 122 80 48 00
+      E 0 90 47 46
+      E 52 80 47 00
+      E 66 90 45 43
+      E 47 80 45 00
+      E 74 90 43 43
+      E 47 80 43 00
+      E 74 90 41 42
+      E 46 80 41 00
+      E 73 90 43 44
+      E 54 80 43 00
+      E 79 90 45 42
+      E 112 80 45 00
+      E 0 90 41 43
+      E 46 80 41 00
+      E 74 90 40 42
+      E 50 80 40 00
+      E 79 90 3e 44
+      E 49 80 3e 00
+      E 65 90 41 42
+      E 45 80 41 00
+      E 74 90 43 42
+      E 47 80 43 00
+      E 74 90 45 42
+      E 51 80 45 00
+      E 80 90 47 43
+      E 113 80 47 00
+      E 0 90 43 42
+      E 46 80 43 00
+      E 74 90 45 42
+      E 51 80 45 00
+      E 79 90 47 42
+      E 36 80 47 00
+      E 62 90 4c 46
+      E 51 80 4c 00
+      E 67 90 4d 44
+      E 46 80 4d 00
+      E 74 90 4f 44
+      E 51 80 4f 00
+      E 80 90 51 44
+      E 108 80 51 00
+      E 0 90 4d 45
+      E 53 80 4d 00
+      E 79 90 4f 44
+      E 110 80 4f 00
+      E 0 90 4c 44
+      E 150 80 4c 00
+      E 94 90 4f 46
+      E 50 80 4f 00
+      E 70 90 51 45
+      E 46 80 51 00
+      E 74 90 53 45
+      E 51 80 53 00
+      E 80 90 54 45
+      E 109 80 54 00
+      E 0 90 51 46
+      E 52 80 51 00
+      E 79 90 53 45
+      E 110 80 53 00
+      E 0 90 4f 45
+      E 157 80 4f 00
+      E 97 90 4f 4a
+      E 156 80 4f 00
+      E 64 90 51 44
+      E 59 80 51 00
+      E 0 90 4f 45
+      E 23 80 4f 00
+      E 38 90 51 46
+      E 63 80 51 00
+      E 0 90 4f 45
+      E 19 80 4f 00
+      E 31 90 4d 47
+      E 372 80 4d 00
+      E 111 90 4d 48
+      E 164 80 4d 00
+      E 78 90 4f 46
+      E 59 80 4f 00
+      E 0 90 4d 46
+      E 23 80 4d 00
+      E 38 90 4f 46
+      E 64 80 4f 00
+      E 0 90 4d 46
+      E 19 80 4d 00
+      E 30 90 4c 47
+      E 375 80 4c 00
+      E 112 90 4c 4b
+      E 170 80 4c 00
+      E 69 90 4d 44
+      E 58 80 4d 00
+      E 0 90 4c 46
+      E 23 80 4c 00
+      E 38 90 4d 46
+      E 64 80 4d 00
+      E 0 90 4c 46
+      E 19 80 4c 00
+      E 31 90 4a 46
+      E 373 80 4a 00
+      E 111 90 4a 47
+      E 164 80 4a 00
+      E 78 90 4c 45
+      E 59 80 4c 00
+      E 0 90 4a 45
+      E 23 80 4a 00
+      E 38 90 4c 45
+      E 64 80 4c 00
+      E 0 90 4a 44
+      E 19 80 4a 00
+      E 31 90 48 47
+      E 769 80 48 00
+      E 193 90 47 47
+      E 1164 80 47 00
+      E 291 90 4a 47
+      E 474 80 4a 00
+      E 0 90 48 41
+      E 487 80 48 00
+      E 0 90 47 46
+      E 387 80 47 00
+      E 92 90 45 41
+      E 474 80 45 00
+      E 0 90 47 46
+      E 636 80 47 00
+      E 322 90 4a 46
+      E 601 80 4a 00
+      E 362 90 4d 4a
+      E 1919 80 4d 00
+      E 0 90 4c 46
+      E 473 80 4c 00
+      E 0 90 4c 46
+      E 623 80 4c 00
+      E 336 90 4a 46
+      E 376 80 4a 00
+      E 112 90 4d 4b
+      E 254 80 4d 00
+      E 104 90 51 44
+      E 127 80 51 00
+      E 0 90 4f 47
+      E 46 80 4f 00
+      E 67 90 51 46
+      E 59 80 51 00
+      E 0 90 4f 46
+      E 23 80 4f 00
+      E 38 90 51 46
+      E 63 80 51 00
+      E 0 90 4f 46
+      E 21 80 4f 00
+      E 34 90 4d 46
+      E 46 80 4d 00
+      E 73 90 4c 48
+      E 315 80 4c 00
+      E 52 90 4f 46
+      E 127 80 4f 00
+      E 0 90 4d 47
+      E 46 80 4d 00
+      E 67 90 4f 46
+      E 59 80 4f 00
+      E 0 90 4d 46
+      E 23 80 4d 00
+      E 38 90 4f 46
+      E 64 80 4f 00
+      E 0 90 4d 46
+      E 21 80 4d 00
+      E 34 90 4c 46
+      E 47 80 4c 00
+      E 76 90 51 4c
+      E 166 80 51 00
+      E 72 90 53 44
+      E 59 80 53 00
+      E 0 90 51 46
+      E 23 80 51 00
+      E 38 90 53 46
+      E 63 80 53 00
+      E 0 90 51 46
+      E 19 80 51 00
+      E 31 90 4f 47
+      E 373 80 4f 00
+      E 111 90 4d 4a
+      E 202 80 4d 00
+      E 40 90 4f 44
+      E 59 80 4f 00
+      E 0 90 4d 46
+      E 22 80 4d 00
+      E 34 90 4f 46
+      E 63 80 4f 00
+      E 0 90 4d 46
+      E 19 80 4d 00
+      E 31 90 4c 47
+      E 375 80 4c 00
+      E 112 90 4a 48
+      E 783 80 4a 00
+      E 175 90 47 47
+      E 601 80 47 00
+      E 362 90 48 47
+      E 957 80 48 00
+      E 0 90 45 46
+      E 602 80 45 00
+      E 363 90 48 48
+      E 472 80 48 00
+      E 0 90 47 42
+      E 486 80 47 00
+      E 0 90 4a 48
+      E 475 80 4a 00
+      E 0 90 48 42
+      E 490 80 48 00
+      E 0 90 4c 48
+      E 472 80 4c 00
+      E 0 90 4a 42
+      E 485 80 4a 00
+      E 0 90 48 47
+      E 386 80 48 00
+      E 91 90 47 47
+      E 377 80 47 00
+      E 112 90 47 43
+      E 960 80 47 00
+      E 0 90 48 44
+      E 967 80 48 00
+      E 0 90 45 45
+      E 625 80 45 00
+      E 334 90 4a 44
+      E 592 80 4a 00
+      E 357 90 4c 46
+      E 171 80 4c 00
+      E 69 90 4d 44
+      E 186 80 4d 00
+      E 56 90 4f 46
+      E 262 80 4f 00
+      E 0 90 4d 45
+      E 173 80 4d 00
+      E 52 90 4a 47
+      E 163 80 4a 00
+      E 82 90 4c 46
+      E 189 80 4c 00
+      E 57 90 4d 47
+      E 268 80 4d 00
+      E 0 90 4c 46
+      E 180 80 4c 00
+      E 54 90 4f 48
+      E 174 80 4f 00
+      E 76 90 53 45
+      E 171 80 53 00
+      E 106 90 54 45
+      E 234 80 54 00
+      E 0 90 4f 44
+      E 158 80 4f 00
+      E 98 90 4c 45
+      E 174 80 4c 00
+      E 87 90 4d 43
+      E 200 80 4d 00
+      E 60 90 4f 44
+      E 225 80 4f 00
+      E 58 90 4f 43
+      E 142 80 4f 00
+      E 95 90 4a 48
+      E 56 80 4a 00
+      E 73 90 48 41
+      E 125 80 48 00
+      E 0 90 47 44
+      E 55 80 47 00
+      E 86 90 45 44
+      E 45 80 45 00
+      E 71 90 43 45
+      E 547 80 43 00
+      E 119 90 3c 45
+      E 51 80 3c 00
+      E 82 90 40 48
+      E 51 80 40 00
+      E 82 90 43 43
+      E 127 80 43 00
+      E 0 90 48 47
+      E 675 80 48 00
+      E 0 90 47 45
+      E 52 80 47 00
+      E 83 90 48 45
+      E 57 80 48 00
+      E 89 90 4a 44
+      E 120 80 4a 00
+      E 0 90 48 45
+      E 344 80 48 00
+      E 71 90 47 43
+      E 53 80 47 00
+      E 84 90 48 45
+      E 137 80 48 00
+      E 0 90 47 43
+      E 54 80 47 00
+      E 85 90 48 43
+      E 146 80 48 00
+      E 0 90 47 43
+      E 48 80 47 00
+      E 76 90 48 44
+      E 470 80 48 00
+      E 0 b0 7b 00
+      E 0 ff 2f 00
+    >
+  >
+  >
+<TRACK
+    NAME "Voice 2"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1.0000 0.1167 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 1
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {7AF09ADB-18E6-497A-B3E5-941DCC404851}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 3861 49 981 624
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <VST "VST3i: sforzando (Plogue Art et Technologie, Inc)" sforzando.vst3 0 "" 395535903{5C5CA79682FC437AB6539BA204BAB349} ""
+        H2aTF+5e7f4AAAAAAgAAAAEAAAAAAAAAAgAAAAAAAAA9AgAAAQAAAP//AAA=
+        LQIAAAEAAAAAAAAAJQIAAENFR1BNBQAAeNqNVEtv2zAMvhfofxB0ag+J7MTNY0hapE02+BAUWLpzQctM4kWWPElOH79+tPMc0MHxQRbJT9LHTyJHD++5Ylu0LjN6zMN2
+        wNnD/fXVaGIzWMAWz2LDQYezwpq0lD6ekiMII05YRt9ogd5neuXYnxJU5j8ozJnzFiEn95h3aW0O74vaM1HKyPnjmHeCaMDZPJ7Gz6WfmxTrZVB6k4OnUxfK+DEnTirb
+        4i5OhpMEG1R/UDDm02+CWP1G6Z14BGs2IqlHZ0orUTi0qFMQRZmozK3Rije0ctNtO6n2ezyh9mjHvCKzUiYB9VLqmnaLkmx3+mEQdPudbhhFd5yJY87EjmVpzUlDjv9S
+        OZxbjWhfHeSFQie20ikxQWuKtdFkz9IVthJl3jQ78/5EDZlzoCWyZ7sCzVrse6kUuykL5g3b4Acb9m7ZjcVVqcBjSvNdXsxo9nTbdstPzhLQmzit0uCniyS2cg1ao9oF
+        CqPounoRZ36fNSGK5NWCXuEe4slwdSA/mxrp6Ymc7oTEyUtfO/Ya1TrNIdMHnbagyt0tiy8h4RES/A/SaYZ0myFRM+SuGdJrhvSbIYNmyLAZEgYXYC7QN7xA4PAChcML
+        JA6/1HgkqtI6GLPlkgrqvNgODWBXdJM8yZAK5fTc68503rmiYd255LGFHE/68Ss+7ArSU5eJjz1nZ8+OtkNFPDB9gaR+YdUeI3FolPfXV38BYj5zqAAAAAAAAAAA
+        AAAAAAAA
+      >
+      FLOATPOS 0 0 0 0
+      WAK 0 0
+    >
+  <ITEM
+    POSITION 0
+    LENGTH 105.189453
+    LOOP 0
+    NAME "Voice 2"
+    <SOURCE MIDI
+      HASDATA 1 480 QN
+      E 0 c1 13
+      E 5763 91 40 44
+      E 634 81 40 00
+      E 323 91 45 44
+      E 961 81 45 00
+      E 0 91 43 46
+      E 633 81 43 00
+      E 323 91 48 46
+      E 604 81 48 00
+      E 358 91 4a 46
+      E 1925 81 4a 00
+      E 0 91 47 44
+      E 1227 81 47 00
+      E 692 91 48 44
+      E 322 81 48 00
+      E 151 91 48 43
+      E 939 81 48 00
+      E 507 91 48 46
+      E 321 81 48 00
+      E 151 91 48 44
+      E 939 81 48 00
+      E 506 91 47 47
+      E 321 81 47 00
+      E 151 91 47 44
+      E 624 81 47 00
+      E 336 91 45 43
+      E 308 81 45 00
+      E 181 91 40 45
+      E 163 81 40 00
+      E 74 91 44 42
+      E 241 81 44 00
+      E 0 91 41 44
+      E 151 81 41 00
+      E 85 91 40 3f
+      E 1212 81 40 00
+      E 0 91 40 45
+      E 324 81 40 00
+      E 152 91 40 3f
+      E 488 81 40 00
+      E 0 91 41 44
+      E 954 81 41 00
+      E 0 91 3e 41
+      E 472 81 3e 00
+      E 0 91 3e 42
+      E 305 81 3e 00
+      E 180 91 45 43
+      E 605 81 45 00
+      E 358 91 4a 45
+      E 316 81 4a 00
+      E 155 91 4a 46
+      E 624 81 4a 00
+      E 336 91 48 42
+      E 488 81 48 00
+      E 0 91 43 46
+      E 50 81 43 00
+      E 66 91 45 43
+      E 46 81 45 00
+      E 74 91 47 43
+      E 51 81 47 00
+      E 79 91 48 43
+      E 111 81 48 00
+      E 0 91 45 44
+      E 51 81 45 00
+      E 78 91 47 43
+      E 110 81 47 00
+      E 0 91 43 43
+      E 149 81 43 00
+      E 90 91 41 45
+      E 614 81 41 00
+      E 350 91 4a 46
+      E 316 81 4a 00
+      E 155 91 4a 45
+      E 305 81 4a 00
+      E 179 91 48 46
+      E 617 81 48 00
+      E 351 91 47 48
+      E 321 81 47 00
+      E 151 91 47 43
+      E 1442 81 47 00
+      E 0 91 3e 46
+      E 50 81 3e 00
+      E 66 91 40 43
+      E 46 81 40 00
+      E 74 91 41 43
+      E 51 81 41 00
+      E 79 91 43 43
+      E 111 81 43 00
+      E 0 91 40 45
+      E 51 81 40 00
+      E 78 91 41 41
+      E 106 81 41 00
+      E 0 91 3e 43
+      E 775 81 3e 00
+      E 432 91 3c 45
+      E 51 81 3c 00
+      E 66 91 3e 42
+      E 46 81 3e 00
+      E 74 91 40 42
+      E 51 81 40 00
+      E 79 91 41 42
+      E 111 81 41 00
+      E 0 91 3e 43
+      E 52 81 3e 00
+      E 78 91 40 42
+      E 110 81 40 00
+      E 0 91 3c 42
+      E 149 81 3c 00
+      E 91 91 41 44
+      E 964 81 41 00
+      E 0 91 3e 46
+      E 317 81 3e 00
+      E 156 91 3e 40
+      E 484 81 3e 00
+      E 0 91 40 44
+      E 615 81 40 00
+      E 350 91 41 46
+      E 323 81 41 00
+      E 151 91 41 40
+      E 486 81 41 00
+      E 0 91 3e 45
+      E 607 81 3e 00
+      E 359 91 43 41
+      E 473 81 43 00
+      E 0 91 43 44
+      E 625 81 43 00
+      E 338 91 43 3f
+      E 962 81 43 00
+      E 0 91 41 41
+      E 402 81 41 00
+      E 204 91 43 40
+      E 47 81 43 00
+      E 74 91 45 40
+      E 51 81 45 00
+      E 80 91 47 40
+      E 111 81 47 00
+      E 0 91 43 41
+      E 52 81 43 00
+      E 78 91 45 40
+      E 110 81 45 00
+      E 0 91 41 40
+      E 137 81 41 00
+      E 91 91 43 44
+      E 640 81 43 00
+      E 327 91 45 45
+      E 633 81 45 00
+      E 361 91 48 46
+      E 2059 81 48 00
+      E 0 91 40 45
+      E 450 81 40 00
+      E 197 91 41 40
+      E 130 81 41 00
+      E 0 91 40 45
+      E 56 81 40 00
+      E 86 91 3e 40
+      E 122 81 3e 00
+      E 0 91 40 45
+      E 455 81 40 00
+      E 210 91 41 43
+      E 52 81 41 00
+      E 81 91 43 43
+      E 57 81 43 00
+      E 88 91 45 43
+      E 128 81 45 00
+      E 0 91 3e 45
+      E 707 81 3e 00
+      E 378 91 40 42
+      E 941 81 40 00
+      E 0 b0 7b 00
+      E 0 ff 2f 00
+    >
+  >
+  >
+<TRACK
+    NAME "Voice 3"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1.0000 -0.1167 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 1
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {7AF09ADB-18E6-497A-B3E5-941DCC404851}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 3861 49 981 624
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <VST "VST3i: sforzando (Plogue Art et Technologie, Inc)" sforzando.vst3 0 "" 395535903{5C5CA79682FC437AB6539BA204BAB349} ""
+        H2aTF+5e7f4AAAAAAgAAAAEAAAAAAAAAAgAAAAAAAAA9AgAAAQAAAP//AAA=
+        LQIAAAEAAAAAAAAAJQIAAENFR1BNBQAAeNqNVEtv2zAMvhfofxB0ag+J7MTNY0hapE02+BAUWLpzQctM4kWWPElOH79+tPMc0MHxQRbJT9LHTyJHD++5Ylu0LjN6zMN2
+        wNnD/fXVaGIzWMAWz2LDQYezwpq0lD6ekiMII05YRt9ogd5neuXYnxJU5j8ozJnzFiEn95h3aW0O74vaM1HKyPnjmHeCaMDZPJ7Gz6WfmxTrZVB6k4OnUxfK+DEnTirb
+        4i5OhpMEG1R/UDDm02+CWP1G6Z14BGs2IqlHZ0orUTi0qFMQRZmozK3Rije0ctNtO6n2ezyh9mjHvCKzUiYB9VLqmnaLkmx3+mEQdPudbhhFd5yJY87EjmVpzUlDjv9S
+        OZxbjWhfHeSFQie20ikxQWuKtdFkz9IVthJl3jQ78/5EDZlzoCWyZ7sCzVrse6kUuykL5g3b4Acb9m7ZjcVVqcBjSvNdXsxo9nTbdstPzhLQmzit0uCniyS2cg1ao9oF
+        CqPounoRZ36fNSGK5NWCXuEe4slwdSA/mxrp6Ymc7oTEyUtfO/Ya1TrNIdMHnbagyt0tiy8h4RES/A/SaYZ0myFRM+SuGdJrhvSbIYNmyLAZEgYXYC7QN7xA4PAChcML
+        JA6/1HgkqtI6GLPlkgrqvNgODWBXdJM8yZAK5fTc68503rmiYd255LGFHE/68Ss+7ArSU5eJjz1nZ8+OtkNFPDB9gaR+YdUeI3FolPfXV38BYj5zqAAAAAAAAAAA
+        AAAAAAAA
+      >
+      FLOATPOS 0 0 0 0
+      WAK 0 0
+    >
+  <ITEM
+    POSITION 0
+    LENGTH 105.187500
+    LOOP 0
+    NAME "Voice 3"
+    <SOURCE MIDI
+      HASDATA 1 480 QN
+      E 0 c2 13
+      E 5763 92 3c 44
+      E 166 82 3c 00
+      E 71 92 3b 42
+      E 151 82 3b 00
+      E 89 92 39 43
+      E 155 82 39 00
+      E 85 92 3b 42
+      E 151 82 3b 00
+      E 89 92 3c 44
+      E 239 82 3c 00
+      E 0 92 3b 46
+      E 151 82 3b 00
+      E 89 92 3c 42
+      E 239 82 3c 00
+      E 0 92 3e 43
+      E 154 82 3e 00
+      E 90 92 40 46
+      E 235 82 40 00
+      E 0 92 3e 47
+      E 151 82 3e 00
+      E 89 92 3c 43
+      E 239 82 3c 00
+      E 0 92 3b 47
+      E 151 82 3b 00
+      E 89 92 39 43
+      E 239 82 39 00
+      E 0 92 37 46
+      E 151 82 37 00
+      E 89 92 35 42
+      E 240 82 35 00
+      E 0 92 37 46
+      E 153 82 37 00
+      E 90 92 39 43
+      E 237 82 39 00
+      E 0 92 3b 45
+      E 151 82 3b 00
+      E 89 92 3c 41
+      E 247 82 3c 00
+      E 0 92 3e 42
+      E 239 82 3e 00
+      E 0 92 3c 47
+      E 162 82 3c 00
+      E 79 92 3b 44
+      E 161 82 3b 00
+      E 94 92 39 40
+      E 223 82 39 00
+      E 0 92 36 41
+      E 151 82 36 00
+      E 92 92 37 44
+      E 1248 82 37 00
+      E 672 92 37 44
+      E 638 82 37 00
+      E 325 92 34 44
+      E 306 82 34 00
+      E 168 92 34 43
+      E 304 82 34 00
+      E 179 92 39 49
+      E 316 82 39 00
+      E 155 92 39 42
+      E 958 82 39 00
+      E 0 92 37 45
+      E 307 82 37 00
+      E 181 92 32 48
+      E 623 82 32 00
+      E 333 92 36 42
+      E 475 82 36 00
+      E 0 92 36 46
+      E 307 82 36 00
+      E 181 92 38 43
+      E 1202 82 38 00
+      E 0 92 3b 41
+      E 240 82 3b 00
+      E 0 92 39 42
+      E 168 82 39 00
+      E 92 92 38 41
+      E 142 82 38 00
+      E 83 92 39 44
+      E 638 82 39 00
+      E 326 92 3c 45
+      E 309 82 3c 00
+      E 169 92 3c 3f
+      E 476 82 3c 00
+      E 0 92 37 44
+      E 623 82 37 00
+      E 334 92 41 44
+      E 307 82 41 00
+      E 168 92 41 46
+      E 307 82 41 00
+      E 180 92 41 48
+      E 634 82 41 00
+      E 323 92 45 43
+      E 475 82 45 00
+      E 0 92 45 47
+      E 307 82 45 00
+      E 181 92 40 44
+      E 956 82 40 00
+      E 0 92 39 45
+      E 49 82 39 00
+      E 70 92 3b 43
+      E 46 82 3b 00
+      E 74 92 3c 44
+      E 51 82 3c 00
+      E 80 92 3e 43
+      E 110 82 3e 00
+      E 0 92 3b 44
+      E 51 82 3b 00
+      E 78 92 3c 43
+      E 111 82 3c 00
+      E 0 92 39 43
+      E 151 82 39 00
+      E 92 92 35 48
+      E 623 82 35 00
+      E 333 92 39 43
+      E 480 82 39 00
+      E 0 92 39 45
+      E 307 82 39 00
+      E 181 92 32 46
+      E 623 82 32 00
+      E 333 92 37 48
+      E 303 82 37 00
+      E 166 92 37 42
+      E 959 82 37 00
+      E 0 92 35 46
+      E 306 82 35 00
+      E 180 92 32 42
+      E 119 82 32 00
+      E 0 92 34 42
+      E 46 82 34 00
+      E 74 92 35 43
+      E 51 82 35 00
+      E 79 92 37 42
+      E 111 82 37 00
+      E 0 92 34 43
+      E 51 82 34 00
+      E 78 92 35 42
+      E 111 82 35 00
+      E 0 92 32 42
+      E 150 82 32 00
+      E 92 92 34 45
+      E 634 82 34 00
+      E 323 92 35 44
+      E 50 82 35 00
+      E 70 92 37 42
+      E 46 82 37 00
+      E 74 92 39 42
+      E 51 82 39 00
+      E 80 92 3b 42
+      E 111 82 3b 00
+      E 0 92 37 43
+      E 51 82 37 00
+      E 78 92 39 42
+      E 111 82 39 00
+      E 0 92 35 42
+      E 150 82 35 00
+      E 92 92 37 45
+      E 969 82 37 00
+      E 466 92 37 42
+      E 307 82 37 00
+      E 181 92 35 46
+      E 969 82 35 00
+      E 467 92 35 43
+      E 309 82 35 00
+      E 181 92 40 42
+      E 1436 82 40 00
+      E 0 92 40 44
+      E 308 82 40 00
+      E 181 92 3c 41
+      E 116 82 3c 00
+      E 0 92 3e 40
+      E 47 82 3e 00
+      E 74 92 40 41
+      E 51 82 40 00
+      E 80 92 41 41
+      E 111 82 41 00
+      E 0 92 3e 42
+      E 52 82 3e 00
+      E 78 92 40 40
+      E 110 82 40 00
+      E 0 92 3c 41
+      E 149 82 3c 00
+      E 91 92 3e 42
+      E 606 82 3e 00
+      E 345 92 40 44
+      E 641 82 40 00
+      E 327 92 41 46
+      E 995 82 41 00
+      E 0 92 34 45
+      E 1316 82 34 00
+      E 741 92 30 45
+      E 174 82 30 00
+      E 78 92 32 3f
+      E 262 82 32 00
+      E 0 92 34 43
+      E 171 82 34 00
+      E 93 92 35 45
+      E 263 82 35 00
+      E 0 92 34 43
+      E 285 82 34 00
+      E 0 92 32 46
+      E 155 82 32 00
+      E 91 92 30 42
+      E 134 82 30 00
+      E 0 92 32 43
+      E 52 82 32 00
+      E 81 92 34 43
+      E 57 82 34 00
+      E 87 92 35 43
+      E 50 82 35 00
+      E 78 92 37 46
+      E 718 82 37 00
+      E 367 92 37 43
+      E 806 82 37 00
+      E 135 b0 7b 00
+      E 0 ff 2f 00
+    >
+  >
+  >
+<TRACK
+    NAME "Voice 4"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1.0000 -0.3500 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 1
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {7AF09ADB-18E6-497A-B3E5-941DCC404851}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 3861 49 981 624
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <VST "VST3i: sforzando (Plogue Art et Technologie, Inc)" sforzando.vst3 0 "" 395535903{5C5CA79682FC437AB6539BA204BAB349} ""
+        H2aTF+5e7f4AAAAAAgAAAAEAAAAAAAAAAgAAAAAAAAA9AgAAAQAAAP//AAA=
+        LQIAAAEAAAAAAAAAJQIAAENFR1BNBQAAeNqNVEtv2zAMvhfofxB0ag+J7MTNY0hapE02+BAUWLpzQctM4kWWPElOH79+tPMc0MHxQRbJT9LHTyJHD++5Ylu0LjN6zMN2
+        wNnD/fXVaGIzWMAWz2LDQYezwpq0lD6ekiMII05YRt9ogd5neuXYnxJU5j8ozJnzFiEn95h3aW0O74vaM1HKyPnjmHeCaMDZPJ7Gz6WfmxTrZVB6k4OnUxfK+DEnTirb
+        4i5OhpMEG1R/UDDm02+CWP1G6Z14BGs2IqlHZ0orUTi0qFMQRZmozK3Rije0ctNtO6n2ezyh9mjHvCKzUiYB9VLqmnaLkmx3+mEQdPudbhhFd5yJY87EjmVpzUlDjv9S
+        OZxbjWhfHeSFQie20ikxQWuKtdFkz9IVthJl3jQ78/5EDZlzoCWyZ7sCzVrse6kUuykL5g3b4Acb9m7ZjcVVqcBjSvNdXsxo9nTbdstPzhLQmzit0uCniyS2cg1ao9oF
+        CqPounoRZ36fNSGK5NWCXuEe4slwdSA/mxrp6Ymc7oTEyUtfO/Ya1TrNIdMHnbagyt0tiy8h4RES/A/SaYZ0myFRM+SuGdJrhvSbIYNmyLAZEgYXYC7QN7xA4PAChcML
+        JA6/1HgkqtI6GLPlkgrqvNgODWBXdJM8yZAK5fTc68503rmiYd255LGFHE/68Ss+7ArSU5eJjz1nZ8+OtkNFPDB9gaR+YdUeI3FolPfXV38BYj5zqAAAAAAAAAAA
+        AAAAAAAA
+      >
+      FLOATPOS 0 0 0 0
+      WAK 0 0
+    >
+  <ITEM
+    POSITION 0
+    LENGTH 105.189453
+    LOOP 0
+    NAME "Voice 4"
+    <SOURCE MIDI
+      HASDATA 1 480 QN
+      E 0 c3 13
+      E 3 93 30 44
+      E 25 83 30 00
+      E 33 93 34 41
+      E 23 83 34 00
+      E 37 93 37 41
+      E 23 83 37 00
+      E 37 93 3c 42
+      E 60 83 3c 00
+      E 0 93 37 42
+      E 23 83 37 00
+      E 37 93 34 42
+      E 23 83 34 00
+      E 37 93 30 42
+      E 23 83 30 00
+      E 37 93 2b 41
+      E 23 83 2b 00
+      E 37 93 28 42
+      E 24 83 28 00
+      E 36 93 2b 42
+      E 23 83 2b 00
+      E 37 93 30 42
+      E 60 83 30 00
+      E 0 93 2b 42
+      E 23 83 2b 00
+      E 36 93 28 42
+      E 23 83 28 00
+      E 37 93 24 42
+      E 23 83 24 00
+      E 37 93 2b 42
+      E 60 83 2b 00
+      E 0 93 28 42
+      E 23 83 28 00
+      E 37 93 2b 44
+      E 25 83 2b 00
+      E 35 93 30 43
+      E 23 83 30 00
+      E 37 93 34 43
+      E 23 83 34 00
+      E 37 93 37 43
+      E 23 83 37 00
+      E 36 93 3c 44
+      E 60 83 3c 00
+      E 0 93 37 43
+      E 23 83 37 00
+      E 37 93 34 43
+      E 23 83 34 00
+      E 37 93 30 43
+      E 23 83 30 00
+      E 37 93 2b 44
+      E 24 83 2b 00
+      E 36 93 30 43
+      E 23 83 30 00
+      E 37 93 34 43
+      E 59 83 34 00
+      E 0 93 30 43
+      E 23 83 30 00
+      E 37 93 2b 43
+      E 23 83 2b 00
+      E 37 93 28 43
+      E 23 83 28 00
+      E 37 93 24 43
+      E 23 83 24 00
+      E 37 93 2b 43
+      E 24 83 2b 00
+      E 38 93 2d 46
+      E 27 83 2d 00
+      E 34 93 2f 43
+      E 22 83 2f 00
+      E 34 93 32 43
+      E 23 83 32 00
+      E 37 93 35 44
+      E 23 83 35 00
+      E 37 93 39 44
+      E 60 83 39 00
+      E 0 93 35 44
+      E 23 83 35 00
+      E 36 93 32 43
+      E 23 83 32 00
+      E 37 93 2d 43
+      E 24 83 2d 00
+      E 40 93 2f 44
+      E 23 83 2f 00
+      E 33 93 32 43
+      E 23 83 32 00
+      E 37 93 35 43
+      E 23 83 35 00
+      E 37 93 39 44
+      E 23 83 39 00
+      E 37 93 3b 44
+      E 63 83 3b 00
+      E 0 93 39 43
+      E 22 83 39 00
+      E 35 93 35 43
+      E 23 83 35 00
+      E 37 93 32 43
+      E 23 83 32 00
+      E 37 93 2f 45
+      E 25 83 2f 00
+      E 34 93 2d 42
+      E 25 83 2d 00
+      E 39 93 2f 42
+      E 22 83 2f 00
+      E 35 93 32 42
+      E 23 83 32 00
+      E 37 93 35 43
+      E 23 83 35 00
+      E 37 93 39 43
+      E 24 83 39 00
+      E 40 93 3b 43
+      E 22 83 3b 00
+      E 34 93 3e 43
+      E 46 83 3e 00
+      E 2311 93 3e 41
+      E 24 83 3e 00
+      E 38 93 3b 41
+      E 18 83 3b 00
+      E 31 93 30 44
+      E 623 83 30 00
+      E 333 93 35 44
+      E 961 83 35 00
+      E 0 93 34 46
+      E 633 83 34 00
+      E 323 93 2d 45
+      E 604 83 2d 00
+      E 358 93 32 46
+      E 1925 83 32 00
+      E 0 93 2b 44
+      E 1228 83 2b 00
+      E 692 93 30 44
+      E 626 83 30 00
+      E 335 93 30 44
+      E 610 83 30 00
+      E 348 93 35 48
+      E 955 83 35 00
+      E 0 93 30 43
+      E 962 83 30 00
+      E 0 93 2c 48
+      E 622 83 2c 00
+      E 333 93 2a 42
+      E 965 83 2a 00
+      E 0 93 34 45
+      E 625 83 34 00
+      E 334 93 34 43
+      E 617 83 34 00
+      E 351 93 2d 43
+      E 627 83 2d 00
+      E 336 93 29 44
+      E 599 83 29 00
+      E 354 93 2b 41
+      E 238 83 2b 00
+      E 0 93 30 41
+      E 59 83 30 00
+      E 0 93 2f 41
+      E 24 83 2f 00
+      E 37 93 30 41
+      E 64 83 30 00
+      E 0 93 2f 41
+      E 21 83 2f 00
+      E 34 93 2d 42
+      E 168 83 2d 00
+      E 91 93 2b 41
+      E 140 83 2b 00
+      E 82 93 32 43
+      E 159 83 32 00
+      E 81 93 37 42
+      E 59 83 37 00
+      E 0 93 35 42
+      E 24 83 35 00
+      E 37 93 37 42
+      E 64 83 37 00
+      E 0 93 35 42
+      E 21 83 35 00
+      E 34 93 34 45
+      E 168 83 34 00
+      E 91 93 32 40
+      E 225 83 32 00
+      E 0 93 2f 47
+      E 163 83 2f 00
+      E 74 93 34 40
+      E 59 83 34 00
+      E 0 93 32 42
+      E 24 83 32 00
+      E 37 93 34 42
+      E 63 83 34 00
+      E 0 93 32 42
+      E 21 83 32 00
+      E 34 93 30 45
+      E 168 83 30 00
+      E 92 93 2f 40
+      E 221 83 2f 00
+      E 0 93 29 44
+      E 159 83 29 00
+      E 81 93 2f 43
+      E 59 83 2f 00
+      E 0 93 2d 42
+      E 24 83 2d 00
+      E 37 93 2f 42
+      E 64 83 2f 00
+      E 0 93 2d 42
+      E 21 83 2d 00
+      E 34 93 2b 45
+      E 168 83 2b 00
+      E 91 93 29 40
+      E 225 83 29 00
+      E 0 93 30 46
+      E 623 83 30 00
+      E 333 93 32 45
+      E 963 83 32 00
+      E 0 93 2f 49
+      E 622 83 2f 00
+      E 333 93 2d 43
+      E 968 83 2d 00
+      E 0 93 2b 49
+      E 634 83 2b 00
+      E 323 93 34 48
+      E 957 83 34 00
+      E 0 93 2f 44
+      E 957 83 2f 00
+      E 0 93 2b 44
+      E 605 83 2b 00
+      E 358 93 30 45
+      E 623 83 30 00
+      E 334 93 32 44
+      E 964 83 32 00
+      E 0 93 2b 44
+      E 624 83 2b 00
+      E 334 93 30 45
+      E 964 83 30 00
+      E 0 93 2f 46
+      E 635 83 2f 00
+      E 324 93 2f 45
+      E 616 83 2f 00
+      E 351 93 34 42
+      E 117 83 34 00
+      E 0 93 37 41
+      E 46 83 37 00
+      E 74 93 39 41
+      E 59 83 39 00
+      E 0 93 37 41
+      E 24 83 37 00
+      E 38 93 39 41
+      E 64 83 39 00
+      E 0 93 37 41
+      E 21 83 37 00
+      E 34 93 35 43
+      E 47 83 35 00
+      E 69 93 34 3e
+      E 366 83 34 00
+      E 0 93 30 42
+      E 50 83 30 00
+      E 71 93 34 41
+      E 46 83 34 00
+      E 74 93 35 41
+      E 59 83 35 00
+      E 0 93 34 41
+      E 24 83 34 00
+      E 37 93 35 41
+      E 64 83 35 00
+      E 0 93 34 41
+      E 22 83 34 00
+      E 34 93 32 43
+      E 47 83 32 00
+      E 69 93 30 3e
+      E 369 83 30 00
+      E 0 93 35 43
+      E 960 83 35 00
+      E 0 93 2f 42
+      E 597 83 2f 00
+      E 354 93 34 44
+      E 966 83 34 00
+      E 0 93 32 45
+      E 633 83 32 00
+      E 360 93 30 46
+      E 1339 83 30 00
+      E 721 93 2b 44
+      E 2045 83 2b 00
+      E 1152 93 30 43
+      E 941 83 30 00
+      E 0 b0 7b 00
+      E 0 ff 2f 00
+    >
+  >
+  >
+<TRACK
+    NAME "Reverb Bus"
+    AUXRECV 0 0 0.250000 0 0 0 0 0 0 -1:U 0 -1 ''
+    AUXRECV 1 0 0.250000 0 0 0 0 0 0 -1:U 0 -1 ''
+    AUXRECV 2 0 0.250000 0 0 0 0 0 0 -1:U 0 -1 ''
+    AUXRECV 3 0 0.250000 0 0 0 0 0 0 -1:U 0 -1 ''
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 1
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {6BB0D427-3907-47C8-94F3-1B9A5E3207D9}
+    PERF 0
+    MIDIOUT -1 -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 3861 49 1203 831
+      SHOW 0
+      LASTSEL 1
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS delay/time_adjustment ""
+        30 0 -120 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      FLOATPOS 0 0 0 0
+      WAK 0 0
+      BYPASS 0 0 0
+      <VST "VST: ReaVerb (Cockos)" reaverb.dll 0 "" 1919252066<56535472657662726561766572620000> ""
+        YnZlcu5e7f4CAAAAAQAAAAAAAAACAAAAAAAAAAIAAAABAAAAAAAAAAIAAAAAAAAAiQAAAAEAAAAAABAA
+        AAAQwQAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAPwAAgD8AAIA/AAAAQEZJTEVMRFIAVQAAADwAAABEOlxwcm9qZWN0c1xzZXJlbmRhXHNyY1xwdWJsaXNoZXJcZnhfc291
+        cmNlc1xpclxsYWR5X2NoYXBlbF9zdGFsYmFuc19hX3dfd2V0LndhdgA=
+        AAAQAAAA
+      >
+      FLOATPOS 0 0 0 0
+      WAK 0 0
+      BYPASS 0 0 0
+      <VST "VST: ReaEQ (Cockos)" reaeq.dll 0 "" 1919247729<56535472656571726561657100000000> ""
+        cWVlcu5e7f4CAAAAAQAAAAAAAAACAAAAAAAAAAIAAAABAAAAAAAAAAIAAAAAAAAAzQAAAAEAAAAAABAA
+        IQAAAAUAAAAEAAAAAQAAAAAAAAAAgGZAAAAAAAAA8D+amZmZmZnpPwEIAAAAAQAAAAAAAAAAwHJAAAAAAAAA8D8AAAAAAAAAQAEIAAAAAQAAAAAAAAAAQI9AAAAAAAAA
+        8D8AAAAAAAAAQAEBAAAAAQAAAAAAAAAAiLNAAAAAAAAA8D+amZmZmZnpPwEBAAAAAAAAAAAAAAAAlMFAeNT2dM0w5D8AAAAAAAAAQAEBAAAAAQAAAAAAAAAAAPA/AAAA
+        APsCAAD8AQAAAgABAA==
+        AAAQAAAA
+      >
+      FLOATPOS 0 0 0 0
+      WAK 0 0
+    >
+  >
+>

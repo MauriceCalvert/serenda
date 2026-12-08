@@ -1,0 +1,14 @@
+affect: Zorn
+consort: organ
+consort_layout: toccata
+genre: fantasia
+home_key: C
+metre:
+- 4
+- 4
+ornamentation: plain
+playback_tempo_bpm: 64
+seed: 9211
+title: Fantasia
+variant: standard
+voice_count: 4
