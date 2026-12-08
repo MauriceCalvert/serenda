@@ -16,7 +16,7 @@ If REAPER needs an audio device, setup opens it and waits there.
 2. Pick the output for the speakers or headphones. In Windows Sandbox, use **WaveOut** with **Microsoft Sound Mapper** for both input and output.
 3. Click **OK**. If REAPER shows the evaluation notice, bring it forward and click **Still Evaluating** when it becomes available.
 4. Close the main REAPER window. Setup resumes and opens Composer.
-5. Click **Compose**, then **Play**. The first play can take a little longer while Composer prepares samples and checks the tuning. REAPER opens on the desktop for tuning and rendering. Its window is the place to look if it asks for attention.
+5. Click **Compose**, then **Play**. The first play can take a little longer while Composer prepares samples and checks the tuning. Until REAPER is licensed, it opens on the desktop for tuning and rendering, and its window is the place to look if it asks for attention. Once a license is installed, REAPER renders out of sight.
 
 On later runs, open REAPER's **Audio > Device** panel to change the output.
 

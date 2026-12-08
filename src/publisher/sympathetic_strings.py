@@ -22,6 +22,7 @@ from pathlib import Path
 from common.constants import SYMPATHETIC_STRING_SLOTS
 from mix.mix_open_strings import SympatheticResonance
 from publisher.patch_intonation_reading import declared_hz
+from publisher.reaper_resource import reaper_resource_dir
 from publisher.temperament import Temperament
 
 JSFX_SOURCE: Path = Path(__file__).resolve().parent / "fx_sources" / "jsfx" / "sympathetic_strings.jsfx"
@@ -31,7 +32,6 @@ JSFX_NAME: str = "serenda/sympathetic_strings.jsfx"
 _REAPER_SLIDERS: int = 64
 _UNUSED: str = "-"
 _DIGITS: int = 6
-_REAPER_INI: str = "reaper.ini"   # beside reaper.exe exactly when the install is portable
 # The key hashes the effect in the LF form .gitattributes pins every checkout to (`*.jsfx`), so a
 # tool rewriting it with CRLF cannot certify a form no checkout holds (the organ.rpp lesson, #0412).
 _CRLF: bytes = b"\r\n"
@@ -67,11 +67,7 @@ def resonance_key(sliders: Sequence[float]) -> dict:
 def reaper_effects_dir(executable: Path, appdata: str | None) -> Path:
     """REAPER's Effects folder: beside reaper.exe for a portable install (a reaper.ini there),
     else under the user's application data -- REAPER's own rule. Refused when absent."""
-    portable: bool = (executable.parent / _REAPER_INI).is_file()
-    assert portable or appdata, (
-        f"{executable} is not a portable install and APPDATA is not set, so REAPER's Effects "
-        f"folder cannot be found to install the resonator bank into")
-    effects: Path = (executable.parent if portable else Path(str(appdata)) / "REAPER") / "Effects"
+    effects: Path = reaper_resource_dir(executable, appdata) / "Effects"
     assert effects.is_dir(), f"REAPER's Effects folder {effects} does not exist; run REAPER once"
     return effects
 

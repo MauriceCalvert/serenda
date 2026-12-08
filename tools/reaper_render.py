@@ -65,7 +65,8 @@ import mido
 from common.constants import RENDER_TARGET_LUFS as _TARGET_LUFS
 from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
-from publisher.reaper_interactive_desktop import run_on_interactive_desktop
+from publisher.reaper_desktop import run_on_desktop
+from publisher.reaper_resource import reaper_licensed
 from publisher.render_dialect import assert_patch_speaks, assert_voice_speaks
 from publisher.render_progress import RenderStage, render_progress_line
 from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
@@ -973,19 +974,23 @@ def run_reaper(
 
 
 def _invoke_reaper(host: "ReaperHost", rpp_path: Path, *, report_progress: bool) -> None:
-    """Invoke REAPER on its own desktop on Windows."""
+    """Invoke REAPER; on Windows a licensed REAPER renders on a hidden desktop of its own, an
+    unlicensed one on the screen, where its evaluation notice can be answered (operator 2026-12-08)."""
     reaper_exe: Path = Path(host.executable)
     assert reaper_exe.exists(), (
         f"REAPER not found at {reaper_exe}; fix reaper.yaml executable / install path")
     cmd: list[str] = [str(reaper_exe), *host.launch_flags, host.render_verb, str(rpp_path)]
     logger.info("rendering: %s", " ".join(cmd))
+    if sys.platform != "win32":
+        code: int = subprocess.run(cmd, check=False).returncode
+        assert code == 0, f"REAPER exited {code}; the render may have failed"
+        return
     report: Callable[[int], None] | None = None
     if report_progress:
         _report_render_progress("rendering")
         report = partial(_report_render_progress, "rendering")
-    returncode: int = (
-        run_on_interactive_desktop(cmd=cmd, timeout_s=_RENDER_TIMEOUT_S, report=report)
-        if sys.platform == "win32" else subprocess.run(cmd, check=False).returncode)
+    hidden: bool = reaper_licensed(reaper_exe, os.environ.get("APPDATA"))
+    returncode: int = run_on_desktop(cmd=cmd, timeout_s=_RENDER_TIMEOUT_S, hidden=hidden, report=report)
     assert returncode == 0, f"REAPER exited {returncode}; the render may have failed"
 
 

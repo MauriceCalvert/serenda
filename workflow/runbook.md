@@ -461,8 +461,11 @@ consort-less fallback: the `--template` clone-one route was deleted (operator ru
 - **Reverb defaults ON** (shared convolution room, St Margaret's IR); `--no-reverb`
   for a dry render.
 - REAPER exe defaults to `C:/Program Files/REAPER (x64)/reaper.exe`
-  (config: `reaper.yaml` `executable:`). REAPER opens on the Windows desktop during tuning checks and renders (`-renderproject`).
-  Attend to any prompts it shows. It exits when the render completes. Sérenda stops a render
+  (config: `reaper.yaml` `executable:`). Tuning checks and renders run `-renderproject`. A licensed REAPER
+  (`reaper-license.rk` in its resource folder) runs on a hidden desktop of its own, so no window reaches the
+  screen; an unlicensed one opens on the Windows desktop, where its evaluation notice and any other prompt
+  must be answered (`publisher.reaper_desktop`, operator 2026-12-08). A hidden render stopped at 30 minutes is a
+  modal dialog no one can see: open the `.rpp` in REAPER by hand to see it. REAPER exits when the render completes. Sérenda stops a render
   that runs for 30 minutes. The FLAC is written at 24 bits (`reaper.yaml` `render_format`, operator 2026-09-16 --
   a render leaves REAPER quiet, peaks near −19 dBFS, so the meter reading about −25 dB is expected); a
   LUFS-I loudness normalise to −23 LUFS is applied post-render

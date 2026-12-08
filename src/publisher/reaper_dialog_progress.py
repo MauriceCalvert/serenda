@@ -1,4 +1,4 @@
-"""Read REAPER's native progress control on the Windows desktop."""
+"""Read REAPER's native progress control on the desktop its render runs on."""
 from __future__ import annotations
 
 import ctypes
