@@ -2,7 +2,7 @@
 <!--
 <a href="#how-it-works">How it works</a> · <a href="#try-it">Try it</a> · <a href="#how-it-works">How it works</a> · <a href="#the-repository">Repository</a> · <a href="#status">Status</a>
 -->
-Sérenda composes Baroque music. You choose a genre and a consort, click compose and then play to listen to it.
+Sérenda composes Baroque music.
 
 Example:
 
@@ -24,28 +24,10 @@ There is a large selection of Baroque genres (canon, capriccio, fugue, invention
 
 The consorts, also readily extendable, cover most of the period ensembles.
 
-## Try it
-
-**Requirements.** Sérenda runs on 64-bit Windows 10 or 11, with 64-bit Python 3.12, 3.13 or 3.14 (setup installs Python 3.13 when none is present). Setup needs an internet connection, and so does the first play of each instrument: Composer then downloads that instrument's samples, usually 15 to 75 MB each (the piano 1.3 GB), about 1.8 GB for all of them. The engine itself is plain Python, so composing from the command line to MIDI and MusicXML may work on macOS or Linux, but only Windows is supported and tested; scores need LilyPond, and audio needs REAPER and sforzando.
-
-On Windows, open PowerShell in the cloned or extracted folder:
-
-```powershell
-.\setup.cmd
-```
-Setup creates the Python environment, installs LilyPond, REAPER and sforzando with the Plogue installer, and opens the Composer in your browser. `.\setup.cmd --check` shows what it would do without installing anything; the [setup guide](tools/setup/windows_setup.md) has the details.
-
-Setup will take some 8 minutes. When asked if you want to set up REAPER audio, reply Yes, choose an audio output and click OK, then close REAPER so setup can continue.
-
-Compose can also run from the command line:
-
-```powershell
-.venv\Scripts\python.exe tools\compose.py --help
-.venv\Scripts\python.exe tools\compose.py --genre toccata --list-variants
-.venv\Scripts\python.exe tools\compose.py --genre toccata --home-key Dm --seed 1002 --out output\try
-```
-
 ## The user interface
+
+Select a genre and a consort, click compose. When it's done, click Play.
+Then, in Tweaks, you can refine the generation. Once you're happy, change the seed to get a new piece in the same style.
 
 ![UI](docs/assets/composer_screenshot.jpg)
 
@@ -69,6 +51,27 @@ A piece is built in layers that are kept apart:
 4. **The trace.** Every decision is logged, so any bar can be explained without reading source.
 
 The musical material comes from **subjects**: a line plus the countersubject built with it, so that they invert, sit in stretto, and break into episode cells. A subject has no metre of its own; each metre in which it can be used is certified separately ([`docs/Tier3_Design/subject_search_meterless.md`](docs/Tier3_Design/subject_search_meterless.md)). Rules and choices live in YAML under [`data/`](data/); Python implements the operations that apply them.
+
+## Try it
+
+**Requirements.** Sérenda runs on 64-bit Windows 10 or 11, with 64-bit Python 3.12, 3.13 or 3.14 (setup installs Python 3.13 when none is present). Setup needs an internet connection, and so does the first play of each instrument: Composer then downloads that instrument's samples, usually 15 to 75 MB each (the piano 1.3 GB), about 1.8 GB for all of them. The engine itself is plain Python, so composing from the command line to MIDI and MusicXML may work on macOS or Linux, but only Windows is supported and tested; scores need LilyPond, and audio needs REAPER and sforzando.
+
+On Windows, open PowerShell in the cloned or extracted folder:
+
+```powershell
+.\setup.cmd
+```
+Setup creates the Python environment, installs LilyPond, REAPER and sforzando with the Plogue installer, and opens the Composer in your browser. `.\setup.cmd --check` shows what it would do without installing anything; the [setup guide](tools/setup/windows_setup.md) has the details.
+
+Setup will take some 8 minutes. When asked if you want to set up REAPER audio, reply Yes, choose an audio output and click OK, then close REAPER so setup can continue.
+
+Compose can also run from the command line:
+
+```powershell
+.venv\Scripts\python.exe tools\compose.py --help
+.venv\Scripts\python.exe tools\compose.py --genre toccata --list-variants
+.venv\Scripts\python.exe tools\compose.py --genre toccata --home-key Dm --seed 1002 --out output\try
+```
 
 ## The repository
 
