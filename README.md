@@ -56,6 +56,8 @@ The musical material comes from **subjects**: a line plus the countersubject bui
 
 **Requirements.** Sérenda runs on 64-bit Windows 10 or 11, with 64-bit Python 3.12, 3.13 or 3.14 (setup installs Python 3.13 when none is present). Setup needs an internet connection, and so does the first play of each instrument: Composer then downloads that instrument's samples, usually 15 to 75 MB each (the piano 1.3 GB), about 1.8 GB for all of them. The engine itself is plain Python, so composing from the command line to MIDI and MusicXML may work on macOS or Linux, but only Windows is supported and tested; scores need LilyPond, and audio needs REAPER and sforzando.
 
+### Windows
+
 On Windows, open PowerShell in the cloned or extracted folder:
 
 ```powershell
@@ -72,6 +74,25 @@ Compose can also run from the command line:
 .venv\Scripts\python.exe tools\compose.py --genre toccata --list-variants
 .venv\Scripts\python.exe tools\compose.py --genre toccata --home-key Dm --seed 1002 --out output\try
 ```
+
+### Linux
+
+Linux support is best-effort. Limited success has been achieved with the following commands:
+
+```sh
+# From the project root, create a virtualenv and install required packages.
+python3 -m venv .venv
+.venv/bin/pip install mido ortools pyyaml soundfile psutil filelock wheel
+.venv/bin/pip install --no-build-isolation --no-deps -e .
+
+# Optional: install LilyPond to support generation of PDF scores (Score tickbox)
+sudo apt install lilypond
+
+# Run the composer web server on localhost port 12345 (http://127.0.0.1:12345)
+.venv/bin/python3 tools/composer/serve.py --port 12345
+```
+
+Currently audio generation does not work: the `src/publisher/reaper_desktop.py` file uses Win32 APIs to run the Reaper GUI on a hidden desktop. Reaper does exist for Linux so it may be possible to rework this at some point.
 
 ## The repository
 
