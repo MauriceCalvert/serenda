@@ -64,6 +64,10 @@ def imitative_journey_bounds(
     # `allocate_key_bars` places.
     far: int | None = far_point_index(keys=merged_keys(keys=brief.subject_key_path))
     extras, sequence_room = _panel_room(brief=brief, pair=pair, entry_bars=entry_bars)
+    # A home-only journey (every canon) has no arrival, so no rigid run to bound and no
+    # device_grammar slice to read it from: the ruler is consulted only where a development exists.
+    rigid_run_gaps: int = (
+        bach_bound(slice_name=brief.device_grammar) + 1 if arrival_count(keys=brief.subject_key_path) else 0)
     if far is not None:
         extras[far] = extras.get(far, 0) + _pile_extra(brief=brief, pair=pair, entry_bars=entry_bars)
     return JourneyBounds(
@@ -83,7 +87,7 @@ def imitative_journey_bounds(
         any_area_extra_bars=sequence_room,
         # Fixed equal gaps across tight areas are the W1 ruler's run, bound + 1 of them.
         rigid_gap_bars=entry_bars + MIN_EPISODE_BARS,
-        rigid_run_gaps=bach_bound(slice_name=brief.device_grammar) + 1,
+        rigid_run_gaps=rigid_run_gaps,
     )
 
 

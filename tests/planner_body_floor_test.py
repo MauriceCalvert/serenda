@@ -327,3 +327,13 @@ def check_the_floored_journey_is_drawable() -> None:
         cadence_bars=frozenset())
     assert draw.pile_size >= ledger.pile_floor()
     assert any(start == far for start, _bars, _device in draw.blocks)
+
+
+def check_a_home_only_journey_reserves_no_rigid_run_and_reads_no_slice() -> None:
+    """A canon names no device_grammar slice and has no arrival: the floor is the exposition and
+    the tonic return, with no ruler consulted -- the failure was an assert on the missing
+    `data/mined/entry_spacing.yaml` for the '' slice."""
+    brief = make_brief(subject_length_bars=2, subject_key_path=["C"], voice_count=2, device_grammar="")
+    bounds = ImitativeModel().journey_bounds(brief=brief, pair=_NO_PILE)
+    assert bounds["rigid_run_gaps"] == 0
+    assert ImitativeModel().minimum_body_bars(brief=brief, pair=_NO_PILE) > 0
