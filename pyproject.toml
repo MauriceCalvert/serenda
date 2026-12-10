@@ -23,7 +23,7 @@ name = "serenda"
 version = "0.1.0"
 description = "Baroque composition engine, corpus analysis harness, and operator tooling."
 requires-python = ">=3.12,<3.15"  # the range setup.cmd and tools/setup/windows_setup.py accept
-license = "GPL-3.0-or-later"  # the vendored src/vendor/ly2video is GPL-3; see LICENSE
+license = {text = "GPL-3.0-or-later"}  # the vendored src/vendor/ly2video is GPL-3; see LICENSE
 
 # Pinned to the verified versions: this is an application, not a library others resolve
 # against, so an exact pin is the honest constraint.
