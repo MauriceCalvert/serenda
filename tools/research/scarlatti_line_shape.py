@@ -4,7 +4,7 @@ peak sits against the phrase's cadence. Read-only on scarlatti.db; all 69 sonata
 note per onset (`analysis.pattern.pattern_points`); phrases are the experts' (`tScoreMark` `{` / `}` / `}{`), halves
 split at the double bar (`analysis.binary_journey._double_bar_tick` on `tScoreMeasure`).
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_line_shape.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_line_shape.py --db corpus\\scarlatti.db
 
 Printed: per half, where its highest note first sounds (0 = the half's start, 1 = its end) and its range; per phrase,
 its length, range, the peak's position, and the bars from the peak to the phrase's last cadence mark; the share of

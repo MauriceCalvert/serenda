@@ -81,7 +81,7 @@
       "seconds": 0.15,
       "report": {
         "rows": 15,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\features.json"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\inventions\\features.json"
       }
     },
     {
@@ -106,7 +106,7 @@
       "seconds": 0.698,
       "report": {
         "pieces": 15,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\detected_raw.json"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\inventions\\detected_raw.json"
       }
     },
     {
@@ -118,7 +118,7 @@
         "dimensions": 29,
         "scaled": 15,
         "grammar_pieces": 15,
-        "grammar": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\gesture_grammar.yaml",
+        "grammar": "<worktrees>\\dcml-validate\\data\\mined\\inventions\\gesture_grammar.yaml",
         "mined_from": 15
       }
     },
@@ -128,7 +128,7 @@
       "seconds": 1.297,
       "report": {
         "pieces": 15,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\args.json",
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\inventions\\args.json",
         "sampled": 15,
         "note_lines": 20
       }
@@ -139,7 +139,7 @@
       "seconds": 0.522,
       "report": {
         "pieces": 15,
-        "dir": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\decorated"
+        "dir": "<worktrees>\\dcml-validate\\data\\mined\\inventions\\decorated"
       }
     },
     {
@@ -148,8 +148,8 @@
       "seconds": 2.448,
       "report": {
         "pieces": 15,
-        "relations": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\grammars",
+        "relations": "<worktrees>\\dcml-validate\\data\\mined\\inventions\\grammar.json",
+        "grammars": "<worktrees>\\dcml-validate\\data\\mined\\inventions\\grammars",
         "types": [
           "  inventions             15 pieces -> data\\mined\\inventions\\grammars\\inventions.yaml",
           "D.modulate          2   median of  3 episode runs (2..4 bars)",
@@ -185,7 +185,7 @@
         "excluded": {
           "no invariant cell (through-composed)": 12
         },
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\cell_vocabulary.yaml"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\inventions\\cell_vocabulary.yaml"
       }
     }
   ]

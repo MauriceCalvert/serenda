@@ -21,7 +21,7 @@ from figure_memory_f4_surface import Surface, per_100_bars, surfaces
 from figure_memory_item import Corpus, ItemCheck, ItemResult
 
 NAME = "f4_weak_attacks"
-_ARCHIVE = "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach"    # dies at M1.2: harvested here
+_ARCHIVE = "../serenda-wt/_archive/beat-parallels/c2b_bach"    # dies at M1.2: harvested here
 DEFINITIONS: dict[str, str] = {
     "upper and lower voice (higher mean midi), top-note convention": f"{_ARCHIVE}/bach_run.py:72, gcore.py:101-111",
     "slower voice per bar (fewer distinct onsets; a tie names none)": f"{_ARCHIVE}/gcore.py:220-234",

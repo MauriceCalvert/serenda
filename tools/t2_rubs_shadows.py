@@ -26,7 +26,7 @@ from common.domain import Note
 from theory.metre_beats import subdivision_length
 from weave.weave_veto import octave_shadows
 
-DB = Path("D:/projects/serenda/corpus/canonical.db")
+DB = Path("corpus/canonical.db")
 PART_MAP = Path(__file__).resolve().parent.parent / "data" / "selection" / "part_map.yaml"
 ROLES = {"treble_1": 0, "treble_2": 1, "bass": 2}
 TICKS = 960          # the limit_denominator a corpus float onset is read back to

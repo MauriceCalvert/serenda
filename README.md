@@ -96,3 +96,7 @@ Results vary by genre, key and seed. A piece can finish with checker warnings, a
 Listening decides what is good; the checker is a floor.
 
 Issues and observations are welcome, most of all a description of what sounds wrong, and where.
+
+## Licence
+
+Serenda is released under the GNU General Public License, version 3 or later (see `LICENSE`). The vendored `src/vendor/ly2video` is GPL-3 and keeps its own `COPYING`.

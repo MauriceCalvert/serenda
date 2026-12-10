@@ -3,7 +3,7 @@
 to the earlier phrases' -- does a NEW phrase bring a new head, or derive one from an earlier head? Read-only on
 scarlatti.db; all 69 sonatas; the reading is `analysis.phrase_heads` over `analysis.phrase_returns`' phrases.
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_phrase_heads.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_phrase_heads.py --db corpus\\scarlatti.db
 
 Printed, per head length k (3, 4, 5 notes): for NEW and RETURN phrases (P2's 0.4 threshold), the share whose head
 relates to an earlier phrase's head as `same` / `intervals` / `inverted` / `rhythm` / `contour` / `new`, the same

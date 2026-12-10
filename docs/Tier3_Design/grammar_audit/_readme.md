@@ -33,7 +33,7 @@ From the main checkout in PowerShell:
 
 Omit `--automatic` to reproduce the earlier fixed-metre audit. Add `--attributed` to include
 the separately attributed movements. From an external worktree,
-pass `--corpus D:\projects\serenda\corpus\canonical.db`. `--numbers 772 847` narrows the
+pass `--corpus corpus\canonical.db`. `--numbers 772 847` narrows the
 catalogue selection. `--witnesses-only` selects the exact ordinal in the manifest, excluding
 the BWV 847 prelude. `--manifest` accepts another version-1 witness file. Add `--no-witnesses` to fit without
 using declared material or claims. With `--witnesses-only` it still selects the manifest's

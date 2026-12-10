@@ -17,7 +17,7 @@ overrules nothing. The authority chain it answers to, in precedence order:
   predict-before-run, one confirming compose, stop on surprise)
 
 Some citations below have no repo hit and live only in the session-memory directory
-(`C:\Users\Momo\.claude\projects\D--projects-Barok-barok-source-serenda\memory\`): the
+(`<home>\.claude\projects\D--projects-Barok-barok-source-serenda\memory\`): the
 whole-24 baseline verdict (`register-owed-ears-whole24-verdict.md`), the tenth-doubling
 memo (`tenth-doubling-3voice-onramp.md`), the acceptance-instrument turning point
 (`serenda-acceptance-instrument-turning-point.md`), and `task_803900f8`. Grep that

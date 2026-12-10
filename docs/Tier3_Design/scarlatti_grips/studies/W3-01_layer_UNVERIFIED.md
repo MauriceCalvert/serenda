@@ -138,7 +138,7 @@ CAVEATS
 - Chord membership ignores the label's bracketed changes, such as (64), (+9) and (4). The rate on labels without them is given alongside.
 - The 2/2, 12/8 and 6/8 sonatas (10 in all) enter only the pooled figures.
 
-FILES (scratchpad; the repo was not touched): C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\layer\
+FILES (scratchpad; the repo was not touched): <home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\layer\
 - layer_models.py: line rule, segments, model checks.
 - analyse.py: tables, residue, layer facts.
 - probe6.py to probe10.py: speed split, residue listing, co-attack model, gain concentration, held-only and moving-only coverage.

@@ -26,7 +26,7 @@ tracked and the failure is master's: it arrived with `8f7b1d15`, the cello-prelu
 `tools/probe_cello_prelude_voices.py:32-37`:
 
 ```python
-ROOT = Path(r"D:\projects\serenda-wt\cello-clock")
+ROOT = Path(r"<worktrees>\cello-clock")
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "src"))
 

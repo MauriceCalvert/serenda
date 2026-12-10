@@ -110,7 +110,7 @@ the next build. The triples are resolved against the corpus in front of them, at
 re-derivation from the **main checkout** (the corpus DBs are gitignored and live only there):
 
 ```
-.venv\Scripts\python.exe tools\research\nvoice_corpus.py --db D:\projects\serenda\corpus\canonical.db
+.venv\Scripts\python.exe tools\research\nvoice_corpus.py --db corpus\canonical.db
 ```
 
 It prints one line per population and exits non-zero if any fails to reproduce, and it stages the

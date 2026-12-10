@@ -81,7 +81,7 @@
       "seconds": 1.18,
       "report": {
         "rows": 91,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\preludes\\features.json",
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\preludes\\features.json",
         "single_stream": "slice 'preludes' measures features on 91 of 95 movements: 4 expose ONE stream in their first 128 notes, so they have no treble/bass pair and the feature leg refuses them rather than emitting a 0.0/0.0/0.0 bass profile (1663, 1713, 1714, 1715)"
       }
     },
@@ -107,7 +107,7 @@
       "seconds": 8.603,
       "report": {
         "pieces": 95,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\preludes\\detected_raw.json"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\preludes\\detected_raw.json"
       }
     },
     {
@@ -119,7 +119,7 @@
         "dimensions": 29,
         "scaled": 35,
         "grammar_pieces": 35,
-        "grammar": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\preludes\\gesture_grammar.yaml",
+        "grammar": "<worktrees>\\dcml-validate\\data\\mined\\preludes\\gesture_grammar.yaml",
         "mined_from": 95
       }
     },
@@ -129,7 +129,7 @@
       "seconds": 4.445,
       "report": {
         "pieces": 91,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\preludes\\args.json",
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\preludes\\args.json",
         "sampled": 15,
         "note_lines": 20
       }
@@ -140,7 +140,7 @@
       "seconds": 7.975,
       "report": {
         "pieces": 95,
-        "dir": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\preludes\\decorated"
+        "dir": "<worktrees>\\dcml-validate\\data\\mined\\preludes\\decorated"
       }
     },
     {
@@ -149,8 +149,8 @@
       "seconds": 2.334,
       "report": {
         "pieces": 95,
-        "relations": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\preludes\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\preludes\\grammars",
+        "relations": "<worktrees>\\dcml-validate\\data\\mined\\preludes\\grammar.json",
+        "grammars": "<worktrees>\\dcml-validate\\data\\mined\\preludes\\grammars",
         "types": [
           "  preludes               95 pieces -> data\\mined\\preludes\\grammars\\preludes.yaml",
           "D.modulate          2   median of 52 episode runs (2..4 bars)",
@@ -187,7 +187,7 @@
           "no admissible figure bars": 6,
           "no invariant cell (through-composed)": 69
         },
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\preludes\\cell_vocabulary.yaml"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\preludes\\cell_vocabulary.yaml"
       }
     }
   ]

@@ -250,7 +250,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
     bar-copying surface; stasis in the 4/4 pin bars; too short, nothing pulls; the floor rising into M2.
   - **The anti-copy gate** (`docs/Tier3_Design/cello_prelude_passage.md` §7.8), on every registered piece after
     the checker and before any read:
-    `.venv\Scripts\python.exe tools\analysis\anticopy_cli.py --slice <slice> --db D:\projects\serenda\corpus\canonical.db --note <piece>.note --trace <piece>.trace`.
+    `.venv\Scripts\python.exe tools\analysis\anticopy_cli.py --slice <slice> --db corpus\canonical.db --note <piece>.note --trace <piece>.trace`.
     Exit 1 = a HARD hit (four or more bars equal in contour AND root motion to a source's, or equal in contour
     where the source has no roots): a design fault, never a redraw. It REPORTS the longest exact interval run per
     source (flagged above 13) and the LANDMARK hits (a source's pedal, pin or departure bass, same pitch, same
@@ -274,7 +274,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
     bars, or *"the outline is borrowed"* is RESEMBLANCE: recorded with its bars, never a stop.
   - **The DB-backed gate tests** (`tests/analysis/anticopy_test.py`, `tests/analysis/checker_bowed_preludes_test.py`,
     Bach's twelve bowed preludes through the checker) need `canonical.db`, which a worktree lacks: run them with
-    `SERENDA_CORPUS` set to the main checkout's corpus (PowerShell: `$env:SERENDA_CORPUS = 'D:\projects\serenda\corpus'`;
+    `SERENDA_CORPUS` set to the main checkout's corpus (PowerShell: `$env:SERENDA_CORPUS = 'corpus'`;
     `tests/analysis/conftest.py`) and record that they RAN. A skip at a gate is not a green.
 - **Consort** (`--consort <name>`): override the genre's `consort:` — audition a genre
   on a different instrument body (`organ`, `recorder_duo`, …). It is the retired
@@ -855,7 +855,7 @@ two-voice pieces, so compose them into ONE `--out` directory first (§1; every `
 needs its `.brief`), then, reading the corpus DBs in the MAIN checkout:
 
 ```bash
-.venv/Scripts/python.exe tools/analysis/gesture_floor_cli.py --corpus D:/projects/serenda/corpus --composed <dir> --against telemann,handel,pachelbel,vivaldi,rameau
+.venv/Scripts/python.exe tools/analysis/gesture_floor_cli.py --corpus corpus --composed <dir> --against telemann,handel,pachelbel,vivaldi,rameau
 ```
 
 Exit 0 = PASS, 1 = FAIL. The report leads with the verdict, then NEAREST (every region's centre
@@ -865,7 +865,7 @@ DB with at least ten two-voice pieces; a smaller region is refused, never judged
 the floor's measurements (the ruler battery on canonical.db, and all four rules on known sets):
 
 ```bash
-.venv/Scripts/python.exe tools/analysis/gesture_floor_measure.py --corpus D:/projects/serenda/corpus --against telemann,handel,pachelbel,vivaldi,rameau
+.venv/Scripts/python.exe tools/analysis/gesture_floor_measure.py --corpus corpus --against telemann,handel,pachelbel,vivaldi,rameau
 ```
 
 ---
@@ -898,7 +898,7 @@ bounds come from the named shipped formation. From the worktree, reading the mai
 seconds:
 
 ```bash
-.venv/Scripts/python.exe tools/research/nvoice_part_kinds_calibration.py --corpus D:/projects/serenda/corpus --bounds-from trio_3 --listed trio_sonata,obbligato
+.venv/Scripts/python.exe tools/research/nvoice_part_kinds_calibration.py --corpus corpus --bounds-from trio_3 --listed trio_sonata,obbligato
 ```
 
 It writes `data/mined/nvoice/part_kinds_calibration/calibration.yaml`: the per-class rows with every hit by movement
@@ -915,7 +915,7 @@ opening heads voice-faithfully and his spin census, writing BOTH `data\mined\_co
 against the main checkout's corpus, which it opens read-only; about 32-38 s:
 
 ```
-.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db
+.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db corpus\canonical.db
 ```
 
 `--out-dir` defaults to `data\mined\_corpus`. It reads both tables back through the library's own loaders
@@ -999,7 +999,7 @@ sign -- written to `data\mined\motion_preludes\swell_corun.yaml` (keys: `data\mi
 main checkout's corpus, a few seconds:
 
 ```
-.venv\Scripts\python.exe tools\research\mine_swell_corun.py --db D:\projects\serenda\corpus\canonical.db
+.venv\Scripts\python.exe tools\research\mine_swell_corun.py --db corpus\canonical.db
 ```
 
 Its rules are its docstring, stated before the first run. Two runs are byte-identical.

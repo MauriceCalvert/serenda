@@ -102,7 +102,7 @@
       "seconds": 0.2,
       "report": {
         "rows": 20,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\features.json"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\motion_preludes\\features.json"
       }
     },
     {
@@ -127,7 +127,7 @@
       "seconds": 0.829,
       "report": {
         "pieces": 20,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\detected_raw.json"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\motion_preludes\\detected_raw.json"
       }
     },
     {
@@ -139,7 +139,7 @@
         "dimensions": 29,
         "scaled": 7,
         "grammar_pieces": 7,
-        "grammar": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\gesture_grammar.yaml",
+        "grammar": "<worktrees>\\dcml-validate\\data\\mined\\motion_preludes\\gesture_grammar.yaml",
         "mined_from": 20
       }
     },
@@ -149,7 +149,7 @@
       "seconds": 1.311,
       "report": {
         "pieces": 20,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\args.json",
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\motion_preludes\\args.json",
         "sampled": 15,
         "note_lines": 20
       }
@@ -160,7 +160,7 @@
       "seconds": 0.65,
       "report": {
         "pieces": 20,
-        "dir": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\decorated"
+        "dir": "<worktrees>\\dcml-validate\\data\\mined\\motion_preludes\\decorated"
       }
     },
     {
@@ -169,8 +169,8 @@
       "seconds": 2.4,
       "report": {
         "pieces": 20,
-        "relations": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\grammars",
+        "relations": "<worktrees>\\dcml-validate\\data\\mined\\motion_preludes\\grammar.json",
+        "grammars": "<worktrees>\\dcml-validate\\data\\mined\\motion_preludes\\grammars",
         "types": [
           "  motion_preludes        20 pieces -> data\\mined\\motion_preludes\\grammars\\motion_preludes.yaml",
           "D.modulate          2   median of  7 episode runs (2..2 bars)",
@@ -207,7 +207,7 @@
           "no admissible figure bars": 1,
           "no invariant cell (through-composed)": 15
         },
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\cell_vocabulary.yaml"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\motion_preludes\\cell_vocabulary.yaml"
       }
     }
   ]

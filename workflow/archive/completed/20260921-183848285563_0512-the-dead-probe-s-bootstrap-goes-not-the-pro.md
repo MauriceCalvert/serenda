@@ -1,7 +1,7 @@
 ## 2026-09-21 (18:38) — #0512: the dead probe's bootstrap goes, not the probe
 
 `tests/import_root_test.py::check_only_the_sanctioned_bootstraps_survive` was RED on master.
-`tools/probe_cello_prelude_voices.py` hard-coded `ROOT = Path(r"D:\projects\serenda-wt\cello-clock")`
+`tools/probe_cello_prelude_voices.py` hard-coded `ROOT = Path(r"<worktrees>\cello-clock")`
 -- a pruned worktree -- and bootstrapped sys.path from it.
 
 The finding argued the file could only be deleted or re-pointed at another live worktree, because

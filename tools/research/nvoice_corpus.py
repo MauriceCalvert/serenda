@@ -42,7 +42,7 @@ CAVEAT #0471: the source MIDI stores a unison once, so a pitch two voices share 
 one of them. Every quote-class or checker-calibration result read through this module names it.
 
 Run it to re-derive every pinned population against the live corpus and stage the result:
-  .venv\\Scripts\\python.exe tools\\research\\nvoice_corpus.py --db D:\\projects\\serenda\\corpus\\canonical.db
+  .venv\\Scripts\\python.exe tools\\research\\nvoice_corpus.py --db corpus\\canonical.db
 """
 from __future__ import annotations
 

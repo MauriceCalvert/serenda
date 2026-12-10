@@ -17,7 +17,7 @@ summary): what landed, what Bob said, what remains, and any task you HELD for hi
 
 WORKSPACE — create it FIRST, before any exploration (a PreToolUse hook refuses edits in the main
 checkout):
-    cd D:\projects\Barok\barok\source\serenda            (main checkout; default cwd)
+    cd <repo>            (main checkout; default cwd)
     wt.cmd vmfinish            → builds worktree s/vmfinish at serenda-wt\vmfinish off master
     work there; python = serenda-wt\vmfinish\.venv\Scripts\python.exe   (never a bare python)
 

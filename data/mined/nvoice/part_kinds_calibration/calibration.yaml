@@ -37,7 +37,7 @@ provenance:
       data/mined/nvoice/texture_3v/negative_results.yaml, data/mined/nvoice/texture_3v/provenance.json, data/mined/nvoice/weave_support_4v/provenance.json,
       data/mined/nvoice/weave_support_4v/weave_support_4v.yaml, data/mined/preludes_3v/register_frame.yaml, data/selection/part_map.yaml,
       data/selection/populations.yaml]
-  corpus: D:\projects\serenda\corpus
+  corpus: corpus
   dbs:
     canonical:
       schema: canonical

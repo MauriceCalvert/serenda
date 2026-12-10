@@ -3,7 +3,7 @@ r"""M5 THE INSTRUMENT: register, open strings, multi-stops and the second MIDI t
 six cello-suite preludes (BWV 1007-1012, movement 1), with the BWV 1006/1 violin Preludio as a
 comparator.
 
-    .venv\Scripts\python.exe tools\research\mine_cello_prelude_register.py --db D:\projects\serenda\corpus\canonical.db
+    .venv\Scripts\python.exe tools\research\mine_cello_prelude_register.py --db corpus\canonical.db
 
 Writes data/mined/cello_preludes/register.yaml. A measurement, never a gate: exit code 0.
 
@@ -1200,7 +1200,7 @@ _HEADER: str = (
     "# M5 THE INSTRUMENT -- register, open strings, multi-stops and the second MIDI track of the\n"
     "# six cello-suite preludes (BWV 1007-1012 movement 1) + BWV 1006/1 violin comparator.\n"
     "# Regenerate: .venv\\Scripts\\python.exe tools\\research\\mine_cello_prelude_register.py "
-    "--db D:\\projects\\serenda\\corpus\\canonical.db\n"
+    "--db corpus\\canonical.db\n"
     "# Method and every definition: that tool's docstring. Units: MIDI numbers, 1-based bars,\n"
     "# corpus denominator-unit beats, frac = start of bar/onset over the part's length (bar 1 = 0).\n"
     "# A part is one METRE SEGMENT: BWV 1011 has two (bars 1-26 4/4 introduction, 27-223 3/8 fugue).\n"

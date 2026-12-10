@@ -1,6 +1,6 @@
 version: 2
 sources:
-- D:\projects\serenda\output\test8\run-y2t15m28
+- <repo>\output\test8\run-y2t15m28
 - manifest:3-4_1bar_bar_3v
 - manifest:3-4_2bar_bar_3v
 - manifest:4-4_1bar_bar_3v

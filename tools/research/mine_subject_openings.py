@@ -142,7 +142,7 @@ def main(argv: list[str]) -> int:
     db = Path(argv[argv.index("--db") + 1]) if "--db" in argv else None
     assert db is not None and db.is_file(), (
         f"corpus DB not found: {db}. The canonical corpus is gitignored and lives in the main checkout only "
-        f"(CLAUDE.md): pass --db D:/projects/serenda/corpus/canonical.db, the main checkout's DB, opened read-only.")
+        f"(CLAUDE.md): pass --db corpus/canonical.db, the main checkout's DB, opened read-only.")
     out_dir = Path(argv[argv.index("--out-dir") + 1] if "--out-dir" in argv else _DEFAULT_OUT_DIR)
     out = out_dir / _TABLE_NAME
     conn = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)

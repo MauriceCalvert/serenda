@@ -2,7 +2,7 @@
 """W4-01 Part A: does Scarlatti's chording follow his material? (docs/Tier3_Design/scarlatti_grips/studies/
 W4-01_placement_design.md.) Read-only on scarlatti.db; every sonata, every metre, every note.
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_chord_placement.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_chord_placement.py --db corpus\\scarlatti.db
         [--min-size 6] [--gap 2880] [--cover-min 0.02] [--theta 0.6] [--workers 16] [--control] [--only K]
         [--out output\\w4_placement]
 

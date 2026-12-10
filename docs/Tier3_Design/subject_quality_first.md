@@ -237,7 +237,7 @@ New modules:
 - tools/research/mine_subject_openings.py: A010, following mine_countersubject_figures.py. --db opens mode=ro and asserts with the main checkout named; --out-dir defaults to data/mined/_corpus. P4 extends it.
 
 Run from the worktree against main's DB (about 25 s):
-.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db
+.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db corpus\canonical.db
 
 UNTOUCHED: subject_geometry.yaml, analyse_subject_geometry.py and build_subject_geometry.py. The canons' head_source and the timing/bass shares behind every countersubject rhythm are therefore byte-identical by construction.
 
@@ -1117,7 +1117,7 @@ WHY NOT A WEIGHTED INTEREST SCORE: subject_interest was retired for scoring the 
 
 ## Build order
 
-- S0. Work in the existing worktree D:\projects\serenda-wt\subject-repeats (branch s/subject-repeats, clean at 7a374ab19), always with its own .venv\Scripts\python.exe.
+- S0. Work in the existing worktree <worktrees>\subject-repeats (branch s/subject-repeats, clean at 7a374ab19), always with its own .venv\Scripts\python.exe.
 - Before any code, write the design and every prediction below into sg_engaging_subjects_solution.md §4.8 (draft), so each run confirms rather than discovers.
 - Send the operator Q1-Q3; they gate S2's load filter, S5's bound and S9, not the early steps.
 - Tests are written with each step and RUN only at the step's gate, targeted, never the full suite (E009).
@@ -1127,7 +1127,7 @@ WHY NOT A WEIGHTED INTEREST SCORE: subject_interest was retired for scoring the 
 - No composed note moves.
 - S2 (P2 + P3). The heads mine.
 - extract_subject_openings(.py, _io.py), subject_heads_table.py, tools/research/mine_subject_openings.py.
-- Run it once against D:\projects\serenda\corpus\canonical.db (read-only) to get data/mined/_corpus/subject_heads.yaml.
+- Run it once against corpus\canonical.db (read-only) to get data/mined/_corpus/subject_heads.yaml.
 - subject_heads_library.py, then the gesture_class cores + library_schedule, the gesture_head core + draw_library_head, and the CLASS_FIGURE move.
 - Targeted tests: extract_subject_openings, subject_heads_library, gesture_class, gesture_head.
 - Confirm against the P2/P3 predictions: 948 heads, the spot rows, the exact 12-slot schedule. A surprise is a stop.
@@ -1451,7 +1451,7 @@ data/mined/_readme.md: composition now reads three live mined files, not one.
 - tools/corpus/analyse_subject_geometry.py: head_source is now the canons' frozen table.
 - src/common/constants_figuration.py: the D018/E007 records at LIBRARY_LINE_RESTRIKE_MAX (operator ruling 2026-09-29, R1; scope and exemptions) and at SEQUENCE_STATEMENTS_MAX (the operator on prize_C_82_00; a bound, not a draw).
 - workflow/runbook.md:
-- tools\research\mine_subject_openings.py, run from a worktree with --db D:\projects\serenda\corpus\canonical.db;
+- tools\research\mine_subject_openings.py, run from a worktree with --db corpus\canonical.db;
 - tools\subject_library_census.py;
 - tools\bob_subject_sheet.py (calibration and gate reads).
 - Log entry via workflow\tools\log.py, with the calibration verbatim, the census numbers, the sweep table and Bob's gate verdict. Outside the repo: the memory's LIVE DIRECTION line collapses to a catalog pointer when this lands.

@@ -4,7 +4,7 @@
 docs/Tier3_Design/scarlatti_two_tunes.md T1). Read-only on scarlatti.db; our pieces from their `.note` (and `.trace` for the
 per-bar key).
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_style_scorecard.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_style_scorecard.py --db corpus\\scarlatti.db
         --ours output\\g3d2p [--ours <another folder> ...] [--workers 16]
 
 Printed per measure: Scarlatti's 3/8 sonatas (median [P10, P90]), all 69, our pieces (median [P10, P90]) and a FLAG

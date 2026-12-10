@@ -17,7 +17,7 @@ amendments:
     fall' corrected to 'expected to fall' (an R1 runner bar need not be an onset-role runner bar). No test,
     window, gram, population or outcome choice changed.
 git:
-  worktree: D:\projects\serenda-wt\prelude-voices
+  worktree: <worktrees>\prelude-voices
   branch: s/prelude-voices
   head: 7f1345ebebab3eef584ac0358df0d51cbc4b409d
   status_short_at_writing:
@@ -54,7 +54,7 @@ held_out: >-
   sec 3.5 are ALREADY SEEN: they are used here only as a port check of the implementation and as a labelled
   reference, never as evidence for or against a quote class.
 corpus:
-  db: D:\projects\serenda\corpus\canonical.db
+  db: corpus\canonical.db
   schema: canonical
   db_label: canonical.db
   derivations:

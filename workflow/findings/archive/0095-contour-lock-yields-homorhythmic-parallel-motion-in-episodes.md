@@ -12,7 +12,7 @@ blocked_by: []
 
 ## Example
 
-`D:\projects\Barok\barok\source\serenda\output\lab\run-0011\invention_C_3331.note`
+`<repo>\output\lab\run-0011\invention_C_3331.note`
 (also `.trace`, `.i0.35.Harpsichord_Zell.wav` in the same dir)
 
 Brief: `invention / Full / C / seed 3331 / arch / 30 bars / 130bpm`

@@ -2,7 +2,7 @@
 """mine_weave_support_4v -- WHICH TWO parts support while two weave, over Bach's 4-part keyboard lines (the N=4
 episode fold, `weave_support`).
 
-    .venv\\Scripts\\python.exe tools\\research\\mine_weave_support_4v.py --db D:\\projects\\serenda\\corpus\\canonical.db
+    .venv\\Scripts\\python.exe tools\\research\\mine_weave_support_4v.py --db corpus\\canonical.db
 
 The 3-part grammar (`data/mined/sinfonias/weave_grammar.yaml`, `support_role_identity`) counts, over the quarter
 beats where exactly two of three voices attack, which voice does NOT attack. At four parts the same read names a

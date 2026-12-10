@@ -3,7 +3,7 @@
 re-measurement of the design's scratch texture numbers. Read-only on scarlatti.db; all 69 sonatas; the reading is
 `analysis.phrase_texture` over `analysis.phrase_returns`' phrases and sources.
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_phrase_texture.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_phrase_texture.py --db corpus\\scarlatti.db
 
 Printed per hand: the share of NEW phrases that chord; of RETURNS, the share that chord when their source chorded and
 when it did not; for chorded new phrases, where the first chord falls (opening / middle / approach) and the share of

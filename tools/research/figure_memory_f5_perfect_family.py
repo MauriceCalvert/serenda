@@ -31,7 +31,7 @@ NAME = "f5_perfect_family"
 BANDS = ("at_most_1_beat", "over_1_to_2_beats")    # t2 - t1 in (0, 1] and (1, 2] beats
 _REACH = 2              # beats: the family's widest span
 _WALK_DEGREE = 1        # `Note.degree` placeholder: no corpus fact, and the walk reads onset and duration only
-_ARCHIVE = "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach"    # dies at M1.2: harvested here
+_ARCHIVE = "../serenda-wt/_archive/beat-parallels/c2b_bach"    # dies at M1.2: harvested here
 DEFINITIONS: dict[str, str] = {
     "the surface (upper, lower, top-note convention, bars)": "tools/research/figure_memory_f4_surface.py (F4's reader)",
     "the common-offset walk": "src/checker/piece_checker_timeline.py:120-133 (_sounding_walk); "

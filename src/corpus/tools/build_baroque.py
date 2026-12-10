@@ -14,7 +14,7 @@ dedicated bach/scarlatti DBs -- so whole-piece analysis (form, development) is
 available on demand, not just the opening. Pass --notes N to keep only the first
 N notes per piece (a shallow opening-only baseline); omit it for full pieces.
 
-    PYTHONPATH=. <barok-venv>/python tools/build_baroque.py D:/projects/Barok/barok/db/all.db
+    PYTHONPATH=. <barok-venv>/python tools/build_baroque.py <barok>/db/all.db
     PYTHONPATH=. <barok-venv>/python tools/build_baroque.py all.db --notes 128 --corpus DIR
 """
 import logging

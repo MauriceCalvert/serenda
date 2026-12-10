@@ -68,7 +68,7 @@ mean what it said.
 
 ### The loader loses data
 
-`D:\projects\Barok\BarokV4\source\main\midireader.py`:
+`<barok>\BarokV4\source\main\midireader.py`:
 
 | defect | site |
 |---|---|

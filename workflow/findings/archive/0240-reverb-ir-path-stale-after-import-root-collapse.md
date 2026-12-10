@@ -35,7 +35,7 @@ base64 inside the `<VST "VST: ReaVerb (Cockos)" …>` chunk and so invisible to 
 for the filename:
 
 ```
-D:\projects\Barok\barok\source\serenda\publisher\fx_sources\ir\st_margarets_ncem_r17_w.wav
+<repo>\publisher\fx_sources\ir\st_margarets_ncem_r17_w.wav
 ```
 
 The file is now at `src\publisher\fx_sources\ir\st_margarets_ncem_r17_w.wav`. The stale path is
@@ -163,7 +163,7 @@ again -- the difference is that it now breaks LOUDLY, at the first render, namin
 
 ## Superseded (2026-09-17, #0470): the render points the bus at the repo's IR
 
-It broke again when the checkout moved to `D:\projects\serenda`, exactly as "What this does not do" above
+It broke again when the checkout moved to `<repo>`, exactly as "What this does not do" above
 predicted. The operator then ruled for fix direction 3 ("make it absolutely robust"), superseding the
 2026-08-01 read-only ruling: `publisher.reverb_ir.render_bus_text` takes the IR's file name from the chunk,
 finds it in `fx_sources/ir/` beside the bus, and rewrites only the path and its length fields in the

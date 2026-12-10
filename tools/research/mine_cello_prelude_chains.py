@@ -1,7 +1,7 @@
 # lawcheck: M008 measurement tool, one function per statistic
 r"""Measure HARMONIC CHAINS, TWO-CHORD BARS and the CHORD-TO-CHORD GRAMMAR of Bach's cello preludes (S2).
 
-    .venv\Scripts\python.exe tools\research\mine_cello_prelude_chains.py --db D:\projects\serenda\corpus\canonical.db
+    .venv\Scripts\python.exe tools\research\mine_cello_prelude_chains.py --db corpus\canonical.db
 
 Writes data/mined/cello_preludes/chains.yaml. A measurement, never a gate: exit code 0.
 Design gaps served: G2 (harmonic chains as a layer) and G4 (where the two-chord bars fall) of

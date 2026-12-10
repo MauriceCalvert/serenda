@@ -65,7 +65,7 @@
 ]
 
 ===== method_flaws
-VERDICT: 8 of 10 claims reproduce in substance. Claim 1 fails on its wording: 60.8% one-release means MOST RH groups ARE one-duration chords. Claim 8 fails on one sub-number: the RH interval-keep share is 69.8%, not 61.9%. Most counts match to the unit. Scripts are in C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\xver9\ (common.py = loader, tsv.py = independent DCML reader, v00-v17).
+VERDICT: 8 of 10 claims reproduce in substance. Claim 1 fails on its wording: 60.8% one-release means MOST RH groups ARE one-duration chords. Claim 8 fails on one sub-number: the RH interval-keep share is 69.8%, not 61.9%. Most counts match to the unit. Scripts are in <home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\xver9\ (common.py = loader, tsv.py = independent DCML reader, v00-v17).
 
 FLAWS FOUND
 1. UNISON DUPLICATES COUNTED AS CHORDS (the main flaw). There are 210 notes in the 66 kept movements (215 in all) with release_tick == onset_tick, all flagged tNoteReleaseDoubt 'overlap_truncated'. Every one is a second score voice on the SAME key at the same onset: the MIDI overlap truncates it to a zero gate. The ">=2 notes at one onset" definition counts them as chords: 157 RH and 49 LH pseudo-chord groups (3/4 RH: 42/429 = 10%). Effects:

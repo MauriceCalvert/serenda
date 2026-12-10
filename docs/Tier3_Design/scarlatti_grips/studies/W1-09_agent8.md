@@ -162,7 +162,7 @@ Strict count (2+ distinct pitches):
 - Held-bar shares: RH 6.2% vs 6.0%.
 
 ## Scripts and outputs
-All are in `C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\sc_texture\`:
+All are in `<home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\sc_texture\`:
 
 | Script | What it measures |
 |---|---|

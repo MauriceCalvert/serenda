@@ -18,7 +18,7 @@ From the main checkout in PowerShell:
 The first command uses the manifest only to select BWV 772/1 and BWV 847/2. It fits both
 movements without declared material or claims. Omit `--no-witnesses` to test those claims
 alongside the automatic derivation. Add `--attributed` to include BWV Anh in the corpus run.
-An external worktree needs `--corpus D:\projects\serenda\corpus\canonical.db`.
+An external worktree needs `--corpus corpus\canonical.db`.
 
 ## Executable profile
 

@@ -1,4 +1,4 @@
 setup, from administrative command prompt:
 
 assoc .note=NoteFile
-ftype NoteFile="%SystemRoot%\System32\wscript.exe" "D:\projects\Barok\barok\source\utility\playnotes.vbs" "%1"
+ftype NoteFile="%SystemRoot%\System32\wscript.exe" "<barok>\source\utility\playnotes.vbs" "%1"

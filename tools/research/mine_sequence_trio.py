@@ -18,7 +18,7 @@ expectations pre-registered in `data/mined/nvoice/sequence_trio_3v/preregistrati
 (#0524: a prediction is data, not code -- the operator's 2026-09-18 ruling). The design states no band for R15, so
 those expectations are this tool's INFERENCE, not design predictions; a miss is reported, never tuned away.
 
-  .venv\\Scripts\\python.exe tools\\research\\mine_sequence_trio.py --db D:\\projects\\serenda\\corpus\\canonical.db
+  .venv\\Scripts\\python.exe tools\\research\\mine_sequence_trio.py --db corpus\\canonical.db
 """
 from __future__ import annotations
 

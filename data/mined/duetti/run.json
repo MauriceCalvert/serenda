@@ -81,7 +81,7 @@
       "seconds": 0.083,
       "report": {
         "rows": 4,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\duetti\\features.json"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\duetti\\features.json"
       }
     },
     {
@@ -106,7 +106,7 @@
       "seconds": 0.596,
       "report": {
         "pieces": 4,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\duetti\\detected_raw.json"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\duetti\\detected_raw.json"
       }
     },
     {
@@ -118,7 +118,7 @@
         "dimensions": 29,
         "scaled": 4,
         "grammar_pieces": 4,
-        "grammar": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\duetti\\gesture_grammar.yaml",
+        "grammar": "<worktrees>\\dcml-validate\\data\\mined\\duetti\\gesture_grammar.yaml",
         "mined_from": 4
       }
     },
@@ -128,7 +128,7 @@
       "seconds": 0.923,
       "report": {
         "pieces": 4,
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\duetti\\args.json",
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\duetti\\args.json",
         "sampled": 4,
         "note_lines": 20
       }
@@ -139,7 +139,7 @@
       "seconds": 0.448,
       "report": {
         "pieces": 4,
-        "dir": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\duetti\\decorated"
+        "dir": "<worktrees>\\dcml-validate\\data\\mined\\duetti\\decorated"
       }
     },
     {
@@ -148,8 +148,8 @@
       "seconds": 2.339,
       "report": {
         "pieces": 4,
-        "relations": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\duetti\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\duetti\\grammars",
+        "relations": "<worktrees>\\dcml-validate\\data\\mined\\duetti\\grammar.json",
+        "grammars": "<worktrees>\\dcml-validate\\data\\mined\\duetti\\grammars",
         "types": [
           "  duetti                  4 pieces -> data\\mined\\duetti\\grammars\\duetti.yaml",
           "D.modulate          2   median of  2 episode runs (2..2 bars)",
@@ -184,7 +184,7 @@
         "excluded": {
           "no invariant cell (through-composed)": 1
         },
-        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\duetti\\cell_vocabulary.yaml"
+        "path": "<worktrees>\\dcml-validate\\data\\mined\\duetti\\cell_vocabulary.yaml"
       }
     }
   ]

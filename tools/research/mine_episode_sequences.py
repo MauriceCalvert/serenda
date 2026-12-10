@@ -13,7 +13,7 @@ SLICES (canonical.db, preferred movements): the organ trio sonatas BWV 525-530 (
 sonatas BWV 1039 and the Musical Offering's trio (BWV 1079 movements 995-998), the four-voice WTC fugues (BWV 846-893
 on four actuators, titled fugue).
 
-  .venv\\Scripts\\python.exe tools\\research\\mine_episode_sequences.py --db D:\\projects\\serenda\\corpus\\canonical.db
+  .venv\\Scripts\\python.exe tools\\research\\mine_episode_sequences.py --db corpus\\canonical.db
 """
 from __future__ import annotations
 

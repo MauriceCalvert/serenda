@@ -1,8 +1,8 @@
 # lawcheck: M008 analysis tool -- the S0 texture-grammar miner's CLI: loads the pinned populations with their staged device labels and chord windows, runs every table module per population, stages the tables and the predicted-band comparison
 """mine_texture_grammar -- S0's texture grammar at N=2 and N=3, staged under data/mined/nvoice/texture_<N>v/.
 
-    .venv\\Scripts\\python.exe tools\\research\\mine_texture_grammar.py --db D:\\projects\\serenda\\corpus\\canonical.db --voices 2
-    .venv\\Scripts\\python.exe tools\\research\\mine_texture_grammar.py --db D:\\projects\\serenda\\corpus\\canonical.db --voices 3
+    .venv\\Scripts\\python.exe tools\\research\\mine_texture_grammar.py --db corpus\\canonical.db --voices 2
+    .venv\\Scripts\\python.exe tools\\research\\mine_texture_grammar.py --db corpus\\canonical.db --voices 3
 
 Design: `docs/Tier3_Design/prelude_voices.md` revision 4, sec 10 S0 (the lists and the Predictions), sec 3.2,
 sec 3.5, sec 4.3-4.8. Populations are `nvoice_corpus`'s pinned triples (never movement ids, #0484):

@@ -109,7 +109,7 @@ rounding. On one keyboard the player lets the alto go a 16th early.
 The scratch script's call (it reads `canonical.db` read-only and writes the six sheets, their prompts and the key):
 
 ```
-.venv\Scripts\python.exe <scratchpad>\bach_toccata_sheets.py D:\projects\serenda\corpus\canonical.db <repo> output\toccata\bob_bach\read output\toccata\bob_bach\key.csv
+.venv\Scripts\python.exe <scratchpad>\bach_toccata_sheets.py corpus\canonical.db <repo> output\toccata\bob_bach\read output\toccata\bob_bach\key.csv
 ```
 
 If these reads are wanted again (another population, or the same after a corpus rebuild), the script belongs in

@@ -18,7 +18,7 @@
 # python literal to change.
 #
 # Re-derive and re-stage:
-#   .venv\Scripts\python.exe tools\research\nvoice_corpus.py --db D:\projects\serenda\corpus\canonical.db
+#   .venv\Scripts\python.exe tools\research\nvoice_corpus.py --db corpus\canonical.db
 schema: nvoice_populations/1
 
 # --- named movement-number sets -------------------------------------------------------

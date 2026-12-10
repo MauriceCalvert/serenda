@@ -3,7 +3,7 @@
 them the ear hears as two interleaved tunes, the rules they are built by and their parameters, and where they go.
 Read-only on scarlatti.db; every sonata, both staves.
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_two_tunes.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_two_tunes.py --db corpus\\scarlatti.db
         [--workers 16] [--csv output\\two_tunes.csv]
 
 Per sonata (one process each): its onsets (`analysis.pattern.pattern_points`), each staff's zigzag runs

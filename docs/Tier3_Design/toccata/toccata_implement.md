@@ -19,7 +19,7 @@ piece, and as Bach's where it names BWV 910-916.
 `weave/weave_search_budget.py` of S4-S4gg) was deleted on 2026-10-11 (`plan_execute.md`): a woven piece now takes the
 first subject whose certificate covers its own plan, and the weave never substitutes after it (`src/driver_weave.py`).
 
-`../toccata.md` S6r points here. The prompt: `D:\projects\serenda-wt\_prompts\toccata_implement.md` (his *"write a
+`../toccata.md` S6r points here. The prompt: `<worktrees>\_prompts\toccata_implement.md` (his *"write a
 prompt to continue the toccata work, starting by analysing how we can implement what we've discovered"*). Branch
 `s/toccata-implement`. **No engine code in this stage**: the only code is a `.note` reader for the study tools, with
 tests. The plan (S4) waits for his word; the decisions are listed in S6.

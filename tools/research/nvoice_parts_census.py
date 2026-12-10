@@ -16,8 +16,8 @@ Every class is reported per composer (Bach is `canonical.db`; each legacy DB is 
 never pooled alone: pooling across composers for MINED values needs the operator's ruling
 (`nvoice_readiness.md`, the R3.6 note). Lead is onset density only, and the report says so.
 
-  .venv\\Scripts\\python.exe tools\\research\\nvoice_parts_census.py propose --corpus D:\\projects\\serenda\\corpus
-  .venv\\Scripts\\python.exe tools\\research\\nvoice_parts_census.py census --corpus D:\\projects\\serenda\\corpus
+  .venv\\Scripts\\python.exe tools\\research\\nvoice_parts_census.py propose --corpus corpus
+  .venv\\Scripts\\python.exe tools\\research\\nvoice_parts_census.py census --corpus corpus
 """
 from __future__ import annotations
 

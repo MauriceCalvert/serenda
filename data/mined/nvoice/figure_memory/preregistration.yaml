@@ -391,7 +391,7 @@ items:
     populations: {read: prel2fig, sensitivity: accepted_2v_preludes}
     prior:
       source: >-
-        D:\projects\serenda-wt\_archive\beat-parallels\c2b_bach\report.txt ("(a) SLOWER-VOICE WEAK ATTACKS --
+        <worktrees>\_archive\beat-parallels\c2b_bach\report.txt ("(a) SLOWER-VOICE WEAK ATTACKS --
         primary: conv=top, slower per bar", prel2fig) and report2.txt (the consonance-rank row, prel2fig)
       population: prel2fig
       bars: 716
@@ -411,7 +411,7 @@ items:
     populations: {read: prel2fig, sensitivity: accepted_2v_preludes}
     prior:
       source: >-
-        D:\projects\serenda-wt\_archive\beat-parallels\c2b_plan.md:112, a scratch figure (report.txt:131, the
+        <worktrees>\_archive\beat-parallels\c2b_plan.md:112, a scratch figure (report.txt:131, the
         broad family OFF-grid minus D013: 298 over 716 bars)
       population: prel2fig
       family: at most one beat apart

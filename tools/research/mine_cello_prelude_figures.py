@@ -1,7 +1,7 @@
 # lawcheck: M008 measurement tool, one function per statistic
 """Measure the solo-cello preludes' FIGURES, SEQUENCES and RETURNS (cello-prelude measurement M4).
 
-    .venv\\Scripts\\python.exe tools\\research\\mine_cello_prelude_figures.py --db D:\\projects\\serenda\\corpus\\canonical.db
+    .venv\\Scripts\\python.exe tools\\research\\mine_cello_prelude_figures.py --db corpus\\canonical.db
 
 Writes data/mined/cello_preludes/figures.yaml (`--out` overrides) and prints one summary row per section.
 

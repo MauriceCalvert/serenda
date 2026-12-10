@@ -625,7 +625,7 @@ Tight: `grip_plan_load.py` 79/80 and `surface_grip_search.py` 76/80 untouched; `
 
 ## 7. The mined table, the re-mine, and the two loaders
 
-One run of `tools\research\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db` writes both files.
+One run of `tools\research\mine_keyboard_texture.py --db corpus\scarlatti.db` writes both files.
 **`figure_plan.yaml` byte-identical; `grip_plan.yaml` byte-identical except four keys appended at the end of
 `metres.3/8.lower`** (`shape_by_role_band`, `class_keep`, `rows_longest`, `rows_restrike`, after `shape_by_band`,
 which is the file's last key today; `yaml.safe_dump(sort_keys=False)` keeps insertion order, so no earlier line moves;

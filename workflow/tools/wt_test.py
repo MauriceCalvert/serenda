@@ -8,6 +8,7 @@ is REJECTED, since each would corrupt the branch ref or the worktree path.
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import wt  # noqa: E402
 
-REPO: Path = Path("D:/projects/serenda")
+REPO: Path = Path(tempfile.gettempdir()) / "serenda"
 
 
 def check_branch_name_is_flat_s_prefixed() -> None:

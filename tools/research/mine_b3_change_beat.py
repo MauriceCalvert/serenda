@@ -1,7 +1,7 @@
 # lawcheck: M008 analysis tool -- the owed B3 change-beat measurement: one bar reading (mine_half_bar_clock's) and one flat function per statistic of the half-bar chord change, read as one report
 """mine_b3_change_beat -- the B3 CHANGE BEAT, both voices at once, in Bach's two-voice preludes.
 
-    .venv\\Scripts\\python.exe tools\\research\\mine_b3_change_beat.py --db D:\\projects\\serenda\\corpus\\canonical.db
+    .venv\\Scripts\\python.exe tools\\research\\mine_b3_change_beat.py --db corpus\\canonical.db
 
 Owed by `output\\pruned_worktrees\\prelude-b3-refit\\continue_prelude_b3_beat.md` (main checkout) task 1 and
 `docs/Tier3_Design/prelude_voices.md` sec 10 S0 ("measurement only; S1 does not act on the change beat").

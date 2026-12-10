@@ -4,7 +4,7 @@ operator 2026-10-11: "they all have unusual cadences"). Read-only on scarlatti.d
 the experts' marks (`tScoreMark` kind `cadence`, every one but each half's last), the onsets
 `analysis.pattern.pattern_points` (a line pitch's scale level in the local key: degree = level mod 7 + 1).
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_cadence_bars.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_cadence_bars.py --db corpus\\scarlatti.db
 
 Printed per type (PAC / IAC / HC): where in the bar the mark falls; the commonest ARRIVAL bars -- each hand's onsets
 as (offset in 16ths, degree), a held bar, and whether the hand is silent after its last onset; and the bass of the bar

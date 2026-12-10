@@ -5,7 +5,7 @@
 ## Implementation-Relevant Rules Extracted
 
 Source: Joel Lester, *Compositional Theory in the Eighteenth Century* (Harvard, 1992)
-OCR: D:/projects/Barok/barok/source/andante/docs/Tier4_Reference/compositional-theory-in-the-eighteenth-century.txt
+OCR: <barok>/source/andante/docs/Tier4_Reference/compositional-theory-in-the-eighteenth-century.txt
 
 ---
 

@@ -106,4 +106,4 @@ H7 LH silent under RH chords 820/1750 = 46.9% pooled, but per-sonata median 16.1
 H8 G3c LH moves by a 3rd 43.8% vs corpus 15.8% (max 29.3); repeats 0.1% vs 10.1%. Am_2 and G_2 are one surface. (v05_texture.py, v06_extra.py)
 H9 G3c RH octave-or-more moves 0.6% vs 6.5%; longest step run 5 vs median 9. (v05_texture.py)
 
-All scripts are in C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\verifier\ (vlib.py, v00–v08). The DB was opened read-only, no repo file was edited, and nothing was committed.
+All scripts are in <home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\verifier\ (vlib.py, v00–v08). The DB was opened read-only, no repo file was edited, and nothing was committed.

@@ -12,7 +12,7 @@ PowerShell also supports direct commands.
 .\tools.cmd search French
 .\tools.cmd publish preview
 .\tools.cmd publish rebuild --list
-.\tools.cmd publish run 'D:\projects\serenda\output\composer\duetto_037'
+.\tools.cmd publish run '<repo>\output\composer\duetto_037'
 ```
 
 Direct commands pass options and paths through to the underlying tool. Relative paths work from your current directory, just as when you call the tool yourself. Tools that accept options provide their own `--help`. The launcher uses the checkout's Python environment and reports the tool's exit status.

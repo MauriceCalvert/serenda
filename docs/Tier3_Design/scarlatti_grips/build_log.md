@@ -268,7 +268,7 @@ is on the compose path; the miner re-ran with `figure_plan.yaml` byte-identical 
 - **Result: 60 passed** (`pytest tests/domain_note_test.py tests/voice_line_test.py tests/grip_marker_test.py
   tests/duetto_devices_test.py`). S9's line-rule row also names the committed corpus-chord tests as "unchanged", so
   they were run too (not edited): `tests/piece_checker_parts_test.py`, `tests/piece_checker_repeat_runs_test.py`,
-  `tests/analysis/checker_bowed_preludes_test.py` with `SERENDA_CORPUS=D:\projects\serenda\corpus` -- **50 passed, no
+  `tests/analysis/checker_bowed_preludes_test.py` with `SERENDA_CORPUS=corpus` -- **50 passed, no
   skip**. Lawcheck (`lawcheck_run.py` over every edited and new module and test): clean.
 
 ### Q1 (S8.2 row B1: everything identical)
@@ -1156,7 +1156,7 @@ asserts every role is a mined `ROLES` name), with the one-home `PITCH_CLASSES`. 
 `surface_grip_candidates.line_role` (**7**) calls it with the slot chord's members, each member's role its stacked-third
 LETTER step above the root letter (`theory.chord_letters.member_letters`: 0/2/4/6 -> root/third/fifth/seventh, an odd
 step no role). `_ROLE_BY_INTERVAL` deleted. The letter steps equal the deleted table on every interval, so no candidate
-moves. **Re-mined into scratch** (`tools\research\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db --out
+moves. **Re-mined into scratch** (`tools\research\mine_keyboard_texture.py --db corpus\scarlatti.db --out
 output\build_scratch\r_figure_plan.yaml --grips-out output\build_scratch\r_grip_plan.yaml`): `grip_plan.yaml` byte-
 identical (`cmp`), `figure_plan.yaml` identical modulo line endings. `src/common/_readme.md`.
 
@@ -1552,7 +1552,7 @@ false relation is a single onset (a FLAW on one seed: logged, left, per *Out of 
 Prediction (R's analysis): seat census -- only `inputs.hand_span_source`'s text moves (plus the re-stage note);
 finals census -- the `instrument_file_span` column becomes equal to `r8_span12`, plus `hands.span_source` / models
 text. Run: `.venv\Scripts\python.exe tools\machine_lock.py run --label "G3d B9-close: seat census re-stage" --
-.venv\Scripts\python.exe tools\research\census_nvoice_seats.py --db D:\projects\serenda\corpus\canonical.db` (waited ~6 min
+.venv\Scripts\python.exe tools\research\census_nvoice_seats.py --db corpus\canonical.db` (waited ~6 min
 on another worktree's chordal-yield sweep). **It refused before writing anything:**
 
     AssertionError: preludes_3v/register_frame.yaml: mined from corpus {... 'derivations': ['decorate@2.0.0@2026-09-29T22:20:21',
@@ -1660,7 +1660,7 @@ reads it. (2) `grip_plan_load.py` is **80/80** (M008, within the limit), not 79:
 (`LOWER_TEXTURE_KEYS`, 1 statement) so that C1's `grip_plan_lower_load` imports the one list rather than re-listing
 it (L017); no later step edits this module.
 
-**Re-mine** (`tools\research\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db`): `figure_plan.yaml`
+**Re-mine** (`tools\research\mine_keyboard_texture.py --db corpus\scarlatti.db`): `figure_plan.yaml`
 unchanged; `grip_plan.yaml` +52 lines, **additions only**, after `shape_by_band`. Every value equals the design's
 (S1.1 table cell by cell, summed over roles == `shape_by_band`, triads 140; `class_keep` n / kept 210/203, 255/237,
 45/31, 41/34, 106/78 and into 204/263/49/43/98 -- the S1.5 p_c exactly; `rows_longest` and `rows_restrike` as S1.2 /

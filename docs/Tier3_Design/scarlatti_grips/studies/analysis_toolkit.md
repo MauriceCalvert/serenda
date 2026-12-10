@@ -8,7 +8,7 @@ were re-checked on 2026-12-07, and S7's gaps 2-3 restated then. Line numbers dri
 
 ## 0. Running a study
 
-- **Where the database is.** `D:/projects/serenda/corpus/scarlatti.db`. A worktree's own `corpus/` does **not** hold
+- **Where the database is.** `corpus/scarlatti.db`. A worktree's own `corpus/` does **not** hold
   it; tools defaulting to `_REPO/corpus/scarlatti.db` (e.g. `tools/research/mine_keyboard_texture.py:158`) need `--db`.
 - **Opening it.** Read-only, as every existing study does: `sqlite3.connect("file:<path>?mode=ro", uri=True)`.
 - **Interpreter.** `.venv\Scripts\python.exe` (editable install: `import analysis...`, `corpus...`, `common...` work
@@ -264,7 +264,7 @@ movements, W1-13). Report format: `===== summary` / `VERDICT:` / a `headline_cla
 how_measured}`, then an independent verification pass.
 
 **Where the earlier study scripts live.** Not in the repo: another session's temp scratchpad
-(`C:/Users/Momo/AppData/Local/Temp/claude/D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9/f8a10977-010e-4be9-a5bd-b9e7e24c0934/scratchpad/`):
+(`<home>/AppData/Local/Temp/claude/D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9/f8a10977-010e-4be9-a5bd-b9e7e24c0934/scratchpad/`):
 `rh_chords/` (`rhc_common.py`: `load`, `_groups`, `parse_changes`, `members`, `position`, `half_final_bars`; `s00`-
 `s71`, incl. `s50_phrase.py`), `hands_play/` (`hp_lib.py`: `load`, `onsets`, `timeline`, `role_of`;
 `s10_both_chord`, `s11_cadence_final`, `s20_struck_where_what`), `lh_chords/`, `layer/`, `release/`, `sc_texture/`,

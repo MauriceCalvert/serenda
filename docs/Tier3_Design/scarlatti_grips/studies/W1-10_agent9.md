@@ -73,7 +73,7 @@
 ===== method_flaws
 VERDICT: 10 of the 11 claims reproduce exactly in their numbers. Claim 6 fails in its conclusion ('C.....' is concentrated in 3 sonatas, not spread). The design-relevant flaws are: the near-tautological top==bass test (claim 5), the LH-only scope of the shared-duration claim (claim 10; the RH fits about 2 in 3), and an unsupported RH 'line = top' convention.
 
-CORPUS FACTS (my scripts: C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\adv_chords_x7\, v_common.py plus v01..v99. My first copies sat in scratchpad\verifier\, where another agent overwrote v00_schema.py. Use adv_chords_x7.)
+CORPUS FACTS (my scripts: <home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\adv_chords_x7\, v_common.py plus v01..v99. My first copies sat in scratchpad\verifier\, where another agent overwrote v00_schema.py. Use adv_chords_x7.)
 (1) tNoteJunk has 0 rows, so junk exclusion does nothing here.
 (2) tNoteDeco is NOT grace notes. It holds melodic decoration for all 63,979 notes. Grace notes are dropped and tie chains merged at transcription (tools/corpus/dcml_note_read.onset_notes), so grace notes and ties cannot contaminate chords. The shortest chord tone in 3/8 is a 16th (106 chords); none is shorter.
 (3) Duplicates: 215 zero-length same-pitch duplicates exist (two voices of one staff striking one pitch, cut at the later onset). Counting note rows instead of distinct pitches would invent 10 LH chords in 3/8, 49 pooled and 157 RH. The analyst's distinct-midiNote definition is correct. 317 notes carry overlap_truncated release doubts; they touch 1/1202 LH chords in 3/8.

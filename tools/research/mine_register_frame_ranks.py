@@ -78,7 +78,7 @@ Each is the M1/M4/M5 convention `data/mined/preludes/register_frame.yaml` was bu
 of them here would fork the convention -- the defect worse than the private read. Promote them in their own
 modules (one rename each, plus their existing callers) when a commit may touch them.
 
-  .venv\\Scripts\\python.exe tools\\research\\mine_register_frame_ranks.py --db D:\\projects\\serenda\\corpus\\canonical.db --voices 3
+  .venv\\Scripts\\python.exe tools\\research\\mine_register_frame_ranks.py --db corpus\\canonical.db --voices 3
 """
 from __future__ import annotations
 

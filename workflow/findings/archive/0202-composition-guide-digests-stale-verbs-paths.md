@@ -154,5 +154,5 @@ a fabricated blob:
   `tools/corpus/run_extract_vocab.py`'s own docstring still shows a `PYTHONPATH=.` invocation
   (#0214 covers the tools/ scripts). Both outside this file set.
 - `build.py` was not touched: its docstring is itself stale (it claims fragments live in
-  `scratchpad/frag/` and that it emits to `D:/projects/Barok/music4dummies/`), but the module is
+  `scratchpad/frag/` and that it emits to `<barok>/music4dummies/`), but the module is
   117 statements and any edit would have to bring it under the M008 cap.

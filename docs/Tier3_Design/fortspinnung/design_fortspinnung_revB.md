@@ -14,7 +14,7 @@ Status: step 0 (salvage audit) in progress; step 2 (Bach's episodes measured) ne
 
 ## 0. Salvage inputs (step 0)
 
-### 0.1 D:\projects\Barok\barok\source\andante -- port ALGORITHMS, never code (all 2-voice, single-key, own consonance
+### 0.1 <barok>\source\andante -- port ALGORITHMS, never code (all 2-voice, single-key, own consonance
 repair; in Serenda the weave's gate certifies instead -- a repair function is illegal here)
 
 His rulings 2026-10-04: "the 3 pieces in andante look worth study/salvaging"; "fold fragen into the design too".

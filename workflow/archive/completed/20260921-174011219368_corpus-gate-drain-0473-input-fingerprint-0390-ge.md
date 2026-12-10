@@ -1,7 +1,7 @@
 ## 2026-09-21 (17:40) — Corpus gate drain: #0473 input fingerprint, #0390 genre re-derivation, #0471 refuted
 
 Branch `s/f0473-corpus2`, three commits, `aad6c260` / `bd52c5c6` / `5065bb46`. Worktree
-`D:\projects\serenda-wt\f0473-corpus2`. Not integrated; awaiting approval.
+`<worktrees>\f0473-corpus2`. Not integrated; awaiting approval.
 
 **#0473 IMPLEMENTED.** The smart build now records what it READ, beside `tDerivation`'s record
 of what code read it. Measured the hashing cost FIRST, as the finding required: the whole Bach

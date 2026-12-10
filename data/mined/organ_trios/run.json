@@ -89,7 +89,7 @@
       "seconds": 0.226,
       "report": {
         "rows": 6,
-        "path": "D:\\projects\\serenda-wt\\nvoice-parts\\data\\mined\\organ_trios\\features.json"
+        "path": "<worktrees>\\nvoice-parts\\data\\mined\\organ_trios\\features.json"
       }
     },
     {
@@ -114,7 +114,7 @@
       "seconds": 1.683,
       "report": {
         "pieces": 6,
-        "path": "D:\\projects\\serenda-wt\\nvoice-parts\\data\\mined\\organ_trios\\detected_raw.json"
+        "path": "<worktrees>\\nvoice-parts\\data\\mined\\organ_trios\\detected_raw.json"
       }
     },
     {
@@ -126,7 +126,7 @@
         "dimensions": 0,
         "scaled": 0,
         "grammar_pieces": 0,
-        "grammar": "D:\\projects\\serenda-wt\\nvoice-parts\\data\\mined\\organ_trios\\gesture_grammar.yaml",
+        "grammar": "<worktrees>\\nvoice-parts\\data\\mined\\organ_trios\\gesture_grammar.yaml",
         "mined_from": 6
       }
     },
@@ -136,7 +136,7 @@
       "seconds": 1.291,
       "report": {
         "pieces": 6,
-        "path": "D:\\projects\\serenda-wt\\nvoice-parts\\data\\mined\\organ_trios\\args.json",
+        "path": "<worktrees>\\nvoice-parts\\data\\mined\\organ_trios\\args.json",
         "sampled": 6,
         "note_lines": 20
       }
@@ -147,7 +147,7 @@
       "seconds": 1.455,
       "report": {
         "pieces": 6,
-        "dir": "D:\\projects\\serenda-wt\\nvoice-parts\\data\\mined\\organ_trios\\decorated"
+        "dir": "<worktrees>\\nvoice-parts\\data\\mined\\organ_trios\\decorated"
       }
     },
     {
@@ -156,8 +156,8 @@
       "seconds": 1.664,
       "report": {
         "pieces": 6,
-        "relations": "D:\\projects\\serenda-wt\\nvoice-parts\\data\\mined\\organ_trios\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\nvoice-parts\\data\\mined\\organ_trios\\grammars",
+        "relations": "<worktrees>\\nvoice-parts\\data\\mined\\organ_trios\\grammar.json",
+        "grammars": "<worktrees>\\nvoice-parts\\data\\mined\\organ_trios\\grammars",
         "types": [
           "  organ_trios             6 pieces -> data\\mined\\organ_trios\\grammars\\organ_trios.yaml",
           "D.modulate          2   median of  8 episode runs (2..3 bars)",
@@ -192,7 +192,7 @@
         "excluded": {
           "no invariant cell (through-composed)": 3
         },
-        "path": "D:\\projects\\serenda-wt\\nvoice-parts\\data\\mined\\organ_trios\\cell_vocabulary.yaml"
+        "path": "<worktrees>\\nvoice-parts\\data\\mined\\organ_trios\\cell_vocabulary.yaml"
       }
     }
   ]

@@ -1,7 +1,7 @@
 # lawcheck: M008 analysis tool -- M3.0's CLI: reads the registration whole, measures F1-F4 over three slices, stops on a failed reproduction, stages one artefact per item and the provenance last
 """mine_metric_regions -- M3.0, Bach by region (output/nvoice_parts/m3/design.md S2).
 
-    .venv\\Scripts\\python.exe tools\\research\\mine_metric_regions.py --db D:\\projects\\serenda\\corpus\\canonical.db
+    .venv\\Scripts\\python.exe tools\\research\\mine_metric_regions.py --db corpus\\canonical.db
 
   1. The registration (`data/mined/nvoice/metric_regions/preregistration.yaml`) is read FIRST and WHOLE: a key, a
      type, a population or a refusal reason the code does not implement stops the run before the corpus opens.

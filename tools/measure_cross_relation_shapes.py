@@ -25,7 +25,7 @@ from pathlib import Path
 from analysis.io.mined_slice import slice_movements
 from corpus.tools.canonical.decorate_music import name_to_pc
 
-DEFAULT_DB = Path("D:/projects/serenda/corpus/canonical.db")
+DEFAULT_DB = Path("corpus/canonical.db")
 SLICES = ("inventions", "duetti")
 RAISED = {9: 6, 11: 7}       # semitones above the minor tonic -> the degree it raises
 NATURAL = {8: 6, 10: 7}

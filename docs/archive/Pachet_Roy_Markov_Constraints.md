@@ -4,7 +4,7 @@
 
 **Status: FEASIBLE — reinstated (operator, 2026-06-20).** An earlier
 ruling marked this RULED OUT on the assumption that no usable corpus could
-exist. That assumption was wrong. `D:\projects\Barok\barok\db\bach.db` is
+exist. That assumption was wrong. `<barok>\db\bach.db` is
 a machine-readable corpus of **1,883 Bach pieces / 3.83M notes** with per-
 piece key already inferred (`tMeta.inferpitch` / `infermode`). The corpus
 wall does not hold. This remains a *design note*, deferred until the
@@ -14,7 +14,7 @@ lever that could move the **music**, not just the hygiene.
 ## 0. Corpus: what exists, and the real (narrower) boundary
 
 **The corpus exists and is rich.** `bach.db` (SQLite; schema in
-`D:\projects\Barok\barok\db\barok.sql`): `tNote` (midiNote, Offset,
+`<barok>\db\barok.sql`): `tNote` (midiNote, Offset,
 Duration, bar, beat) per `tTrack` (voice) per `tPiece`, with `tMeta`
 carrying inferred key (`inferpitch` / `infermode`) and `tTimeSignature`.
 1,883 pieces, 3.83M notes, including the 2-part Inventions (BWV772–786),
@@ -61,7 +61,7 @@ question — see §0.5.**
 Feasibility (§0) is settled: the corpus exists, it is local-scoped, and a
 local realiser is explicitly part of the target architecture. The honest
 question is **value**, and Maurice's own ~7-year record (≈12 learned
-architectures; `D:\projects\Barok\Design`, esp. `whyGPTFailsAtMusic.md`
+architectures; `<barok>\Design`, esp. `whyGPTFailsAtMusic.md`
 and `GlobalPlan.txt`) argues the value is **low**:
 
 - **It targets the layer that already works.** Every learned attempt that

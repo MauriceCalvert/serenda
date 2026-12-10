@@ -597,7 +597,7 @@ Changes since revision 3:
 - 4,200 lines through the real `check_piece` (real grid, P1): 0 errors, 0 loops.
 - All 24 tonics place (72/72), with 0 failures and 0 errors in 2,880 lines.
 
-**Evidence** (code at worktree HEAD `00dd0d069`): the scripts in `C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda\aa989e37-8321-4eb9-9968-7de7c8c1ba08\scratchpad\v1\final\`, cited by name below.
+**Evidence** (code at worktree HEAD `00dd0d069`): the scripts in `<home>\AppData\Local\Temp\claude\D--projects-serenda\aa989e37-8321-4eb9-9968-7de7c8c1ba08\scratchpad\v1\final\`, cited by name below.
 - `v1f.py` is the model: the real `solo_line_walk.step` over the real `walk_free.yaml`, with `grid_harmony` chords, applied dominants, the surface and an exact census.
 - `realcheck.py` runs the real `check_piece` on the real grid, with P1.
 - Also re-run: `designer_r1\fixtures_v3.py`, `bach_p1.py`, `dead_p.py`, `leapshare.py`, and Study C's `stmt.py`, `basic.py`, `close.py`, `dump2.py`, `heldruns.py`, `appr.py`.

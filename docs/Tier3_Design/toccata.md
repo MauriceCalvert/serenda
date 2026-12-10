@@ -60,7 +60,7 @@ episodes that sequence one two-line bar in the running value, a fixed key order 
 chords are struck. Companion studies `toccata/toccata_keys.md`, `toccata_chords.md`, `toccata_filler.md`; a first
 composer for the subject + countersubject (911's case) and a variation operator in `src/paired_ideas/`
 (`toccata/toccata_subject.md`). The next step, implementing it in the build, started from the prompt
-`D:\projects\serenda-wt\_prompts\toccata_implement.md`: **S6r** (`toccata/toccata_implement.md`) measures our fugue with
+`<worktrees>\_prompts\toccata_implement.md`: **S6r** (`toccata/toccata_implement.md`) measures our fugue with
 Bach's rulers, maps each finding to the engine and stages five changes, for his word.
 
 Opened on the operator's word on 2026-10-06 (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
@@ -116,7 +116,7 @@ toccata's -- no sections, no free passagework, no fugue"*. The toccata is exactl
 **Everything is read off the decorated corpus; nothing is re-derived.**
 
 - Texture per 4-bar window (notes per bar, treble:bass, `homo`, register):
-  `.venv\Scripts\python.exe tools\analysis\form_digest_cli.py --corpus D:\projects\serenda\corpus --catalog BWV --numbers 910,911,912,913,914,915,916 --out <dir>`
+  `.venv\Scripts\python.exe tools\analysis\form_digest_cli.py --corpus corpus --catalog BWV --numbers 910,911,912,913,914,915,916 --out <dir>`
 - Tier 2 per movement (key areas, cadences, themes): `tools\analysis\run_cli.py`, same slice
   arguments, `--sample 0`, read `payload\tier2\`.
 - Per section (S2.2's cuts): `.venv\Scripts\python.exe tools\research\toccata_measure.py`. It reads

@@ -35,7 +35,7 @@ metre R10(a) ruled ({4/4}) and is a POINTER to that block -- pool, unit, ruling 
 a second copy; at any other metre nothing was ruled, so nothing is staged as ruled. It records the ruling; it
 does not re-decide it, and the registered `verdict` beside it is untouched.
 
-  .venv\\Scripts\\python.exe tools\\research\\mine_companion_profile.py --db D:\\projects\\serenda\\corpus\\canonical.db
+  .venv\\Scripts\\python.exe tools\\research\\mine_companion_profile.py --db corpus\\canonical.db
 """
 from __future__ import annotations
 

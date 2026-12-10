@@ -16,7 +16,7 @@ Refuses: a class with no scope entry; a member the reviewed map no longer matche
 part with no compass figure (a mined home is a POSITION); a scope under the census's floor. No module here names an
 instrument, a class or a composer (M010, M011): all three are data.
 
-  .venv\\Scripts\\python.exe tools\\research\\promote_part_homes.py two_manual --corpus D:\\projects\\serenda\\corpus
+  .venv\\Scripts\\python.exe tools\\research\\promote_part_homes.py two_manual --corpus corpus
 """
 from __future__ import annotations
 

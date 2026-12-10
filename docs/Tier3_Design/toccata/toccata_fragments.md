@@ -478,7 +478,7 @@ each fugue read in its own key), never a Bach piece (R10).
   countersubject cell (911's). The countersubject follows the subject in one voice and is not certified against an
   answer.
 
-## 10. The operator's earlier work, reviewed (`D:\projects\Barok\BarokV4\source\fragments`)
+## 10. The operator's earlier work, reviewed (`<barok>\BarokV4\source\fragments`)
 
 He pointed to it on 2026-10-08. What it is, and what of it serves here:
 
@@ -550,7 +550,7 @@ He pointed to it on 2026-10-08. What it is, and what of it serves here:
 
 ## 14. Tools: every number above is one of these
 
-All run with the checkout's `.venv\Scripts\python.exe` and read `D:\projects\serenda\corpus\canonical.db` read-only.
+All run with the checkout's `.venv\Scripts\python.exe` and read `corpus\canonical.db` read-only.
 All but `toccata_subject_ends` and the two writers also read one of OUR 4/4 `.note` files with the same eyes
 (`--note`, or `ours` in `toccata_keys` and `toccata_chords`; `tools/research/note_movement.py`, `tools/research/note_plan.py`;
 `toccata_implement.md` S1).

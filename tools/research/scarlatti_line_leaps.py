@@ -4,7 +4,7 @@ arpeggiation draws from. Read-only on scarlatti.db; all 69 sonatas; the onset co
 (`tools/research/scarlatti_chord_context.py`'s `_one`, `analysis.pattern.pattern_context`), a leap the line pitch reached by more
 than a major third (`analysis.pattern.pattern_outcome`).
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_line_leaps.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_line_leaps.py --db corpus\\scarlatti.db
 
 Printed: the upper line's leap rate overall; on DOMINANT harmony (the chord on V or VII, or an applied chord) with the
 line on a chord tone; on other harmony with the line on a chord tone; onto a non-chord tone; and on dominant harmony

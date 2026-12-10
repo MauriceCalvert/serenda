@@ -2,7 +2,7 @@
 """M0 of the violin prelude's V2 (`docs/Tier3_Design/violin_prelude.md` S13.4): the PASSAGE TABLES of Bach's
 solo preludes, and the seed pools they witness.
 
-    .venv\\Scripts\\python.exe tools\\research\\mine_prelude_passages.py --db D:\\projects\\serenda\\corpus\\canonical.db
+    .venv\\Scripts\\python.exe tools\\research\\mine_prelude_passages.py --db corpus\\canonical.db
 
 Writes data/mined/prelude_passages.yaml (`--out` overrides) and prints each prelude's passages.
 

@@ -483,7 +483,7 @@ arpeggio, never drawn.
 
 Regenerable, from a WORKTREE against the main checkout's corpus (opened read-only; about 32-38 s; the
 same run writes `subject_spin.yaml` below and reads both back through their loaders):
-`.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db D:\projects\serenda\corpus\canonical.db`.
+`.venv\Scripts\python.exe tools\research\mine_subject_openings.py --db corpus\canonical.db`.
 Two runs are byte-identical.
 
 ## subject_spin.yaml

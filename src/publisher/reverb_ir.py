@@ -6,7 +6,7 @@ so moving the checkout silently breaks every committed bus. REAPER answers a mis
 modal "Replace missing file" dialog, which a headless `-renderproject` cannot answer: the
 render BLOCKS FOREVER, or runs on past it with the convolution offline, reports success and
 writes a DRY file (#0240). It broke once on 2026-08-01 (import-root collapse) and again on
-2026-09-17, when the repo moved from `D:\\projects\\Barok\\barok\\source\\serenda` (#0470).
+2026-09-17, when the repo moved from the Barok tree (#0470).
 
 So a render never trusts the committed path (operator ruling 2026-09-17, "make it absolutely
 robust", superseding the 2026-08-01 read-only ruling). The IR lives in the repo, in `ir/`

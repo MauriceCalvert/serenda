@@ -3,7 +3,7 @@
 ===== report
 ## Hands, playability and ornaments in scarlatti.db (66 single-metre sonatas)
 
-I read the database read-only from D:/projects/serenda/corpus/scarlatti.db (mode=ro). The scripts are in `C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\hands_play\`. `hp_lib.py` is the shared reader; each `sNN_*.py` produces one block of numbers.
+I read the database read-only from corpus/scarlatti.db (mode=ro). The scripts are in `<home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\hands_play\`. `hp_lib.py` is the shared reader; each `sNN_*.py` produces one block of numbers.
 
 **Scope**
 - 69 sonatas. K31, K33 and K51 change metre and are skipped, as `mine_keyboard_texture` does. That leaves 66: 22 in 3/8, 9 in 3/4, 35 in other metres.

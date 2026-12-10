@@ -1,7 +1,7 @@
 # lawcheck: M008 measurement tool, one function per statistic
 r"""Measure the PLAN LAYERS of Bach's solo-cello preludes (round 2, S3; doc gaps G5, G6, G9).
 
-    .venv\Scripts\python.exe tools\research\mine_cello_prelude_plan.py --db D:\projects\serenda\corpus\canonical.db
+    .venv\Scripts\python.exe tools\research\mine_cello_prelude_plan.py --db corpus\canonical.db
 
 Writes data/mined/cello_preludes/plan.yaml. A measurement, never a gate: exit code 0.
 

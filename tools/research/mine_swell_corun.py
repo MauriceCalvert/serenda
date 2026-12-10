@@ -1,6 +1,6 @@
 """mine_swell_corun -- what each mined SWELL is made of, for A3b's co-runner (A3b.0, the measurement commit).
 
-    .venv\\Scripts\\python.exe tools\\research\\mine_swell_corun.py --db D:\\projects\\serenda\\corpus\\canonical.db
+    .venv\\Scripts\\python.exe tools\\research\\mine_swell_corun.py --db corpus\\canonical.db
 
 Design: `output/nvoice_parts/a3b/design.md` revision 3 (s/nvoice-parts), S0.2 and S6.1. Stages
 `data/mined/motion_preludes/swell_corun.yaml`: per member of `data/mined/motion_preludes/break_grammar.yaml` that draws

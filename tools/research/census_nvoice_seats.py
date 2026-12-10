@@ -75,7 +75,7 @@ D.modulate share this seat geometry) with develop 'state', under R7(a) + R6(a) a
 set, "needs k=2" HOLDS iff the pool-weighted median outer seat span (runner seat minus the first admissible
 principal candidate in R9(a) order) is >= 24.
 
-  .venv\\Scripts\\python.exe tools\\research\\census_nvoice_seats.py --db D:\\projects\\serenda\\corpus\\canonical.db
+  .venv\\Scripts\\python.exe tools\\research\\census_nvoice_seats.py --db corpus\\canonical.db
 """
 from __future__ import annotations
 

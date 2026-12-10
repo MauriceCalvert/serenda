@@ -52,7 +52,7 @@ Music is unusual: literal large-scale repetition is the norm. Language doesn't w
 
 ### 2.1 What Was Built
 
-The `D:\projects\Barok\barok\source\composer\` codebase tried sophisticated solutions:
+The `<barok>\source\composer\` codebase tried sophisticated solutions:
 
 **Infrastructure:**
 - Multi-field embeddings (pitch, duration, clock separate)

@@ -8,13 +8,13 @@ Each step below is one chat. Tick the checkbox when done.
 ## Context for every chat
 
 You are addressing findings from the musical edge-case matrix in
-`D:\projects\serenda\validation\problem_scenarios.md`.
+`<repo>\validation\problem_scenarios.md`.
 The scenarios and their verdicts are documented there. Each step below
 names the scenario codes being addressed, the spec file to rewrite, and
 exactly what must change. Rewrite the full file; no diffs.
 
 The specs live in:
-`D:\projects\serenda\docs\Tier3_Specs\`
+`<repo>\docs\Tier3_Specs\`
 
 ---
 

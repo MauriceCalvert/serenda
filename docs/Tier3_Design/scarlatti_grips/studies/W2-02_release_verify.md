@@ -63,7 +63,7 @@
 ]
 
 ===== method_flaws
-I re-measured every claim with my own scripts before reading the analyst's (C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\release\verify\: vload.py, vev.py, v_gates.py, v_main.py, v_phys.py, v_bc.py, v_bars.py, v_base.py). All ten value sets match exactly. The flaws are in method and framing.
+I re-measured every claim with my own scripts before reading the analyst's (<home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\release\verify\: vload.py, vev.py, v_gates.py, v_main.py, v_phys.py, v_bc.py, v_bars.py, v_base.py). All ten value sets match exactly. The flaws are in method and framing.
 
 (1) Release pairing loses held notes. The canonical loader (src/corpus/tools/canonical/midi_load/note_pairing.py) closes a re-struck key at the FIRST note-off. When two voices on one staff double a pitch, or one voice re-strikes a pitch another voice holds, the surviving note keeps the SHORTER written length. That affects 213 notes (167 upper, 46 lower), short by 1/4 to 3 quarters. They are NOT in tNoteReleaseDoubt: only the truncated or zero-gate partners are flagged. Example: K2 lower staff, tick 72000, pitch 45; the MIDI has note-offs at 72360 and 73440, and the DB stores a 16th. The grid and 85-95% gate tests cannot see this. Lockstep (claim 2) changes by only 1 event. The held-note measures change:
 - upper held-over attacks: 4104 -> 4468 (+8.9%)

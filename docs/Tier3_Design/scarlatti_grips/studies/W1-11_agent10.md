@@ -71,7 +71,7 @@
 ]
 
 ===== method_flaws
-All 11 claims reproduce numerically, 10 of them exactly. The only difference is 'elsewhere' in claim 10: 1177/7643 against the claimed 1174/7636, which is immaterial. Scripts are in C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\advver_chords\. The shared reader is vc.py and the label parser is dcml.py; c01-c14 are per claim, a01-a07 are data probes. The flaws are in what the numbers mean:
+All 11 claims reproduce numerically, 10 of them exactly. The only difference is 'elsewhere' in claim 10: 1177/7643 against the claimed 1174/7636, which is immaterial. Scripts are in <home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\advver_chords\. The shared reader is vc.py and the label parser is dcml.py; c01-c14 are per claim, a01-a07 are data probes. The flaws are in what the numbers mean:
 
 1. STAFF IS NOT HAND (major). Each actuator is a notated staff. Mean pitch picks the upper staff correctly (ordinal 1 in all 69 movements), but no reader can pick the hand from it. In 3/8, 538/1743 = 30.9% of upper-staff 'chords' sit inside lower-staff silences of 4+ bars. There 42% of upper-staff onsets are chords (538/1280), against 12.1% elsewhere. Concrete passages:
    - K6 bar 13: an 8th voice leaps across a triplet figure (65, 77, 67, 79). That is a crossing hand.

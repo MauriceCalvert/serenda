@@ -17,7 +17,7 @@ Order of work (the registration's own order):
   5. declared sensitivities and the 3-voice reference (labelled already-seen), none of which decides.
 
 Run:
-  .venv\\Scripts\\python.exe tools\\research\\mine_quote_class.py --db D:\\projects\\serenda\\corpus\\canonical.db
+  .venv\\Scripts\\python.exe tools\\research\\mine_quote_class.py --db corpus\\canonical.db
 """
 from __future__ import annotations
 

@@ -16,10 +16,10 @@ The two reverb bus projects hold ReaVerb's impulse response as an absolute path 
 state. They still name the checkout's former location:
 
 ```
-D:\projects\Barok\barok\source\serenda\src\publisher\fx_sources\ir\st_margarets_ncem_r17_w.wav
+<repo>\src\publisher\fx_sources\ir\st_margarets_ncem_r17_w.wav
 ```
 
-The repo now lives at `D:\projects\serenda`, where the same files are committed
+The repo now lives at `<repo>`, where the same files are committed
 (`src/publisher/fx_sources/ir/st_margarets_ncem_r17_w.wav`, `lady_chapel_stalbans_a_w.wav`). So
 `publisher.reverb_ir.assert_impulse_response_present` refuses every render that uses reverb, before REAPER
 runs. That is the default: `compose --render` and `reaper_render.py` without `--no-reverb`. The refusal is
@@ -38,7 +38,7 @@ been checked.
 ```
 
 The command stops with "the reverb bus ...\reverb_bus.rpp names an impulse response that is not there:
-D:\projects\Barok\barok\source\serenda\...\st_margarets_ncem_r17_w.wav". With `--no-reverb` the same render
+<repo>\...\st_margarets_ncem_r17_w.wav". With `--no-reverb` the same render
 completes.
 
 ## Why its own session
@@ -75,7 +75,7 @@ ruling (#0240), which had predicted exactly this breakage on the next move.
 - Every refusal above has a must-reject fixture.
 - A rewrite to a shorter and a longer path keeps every other byte and every line outside the block.
 - A rewrite to the same path is the identity.
-- A bus naming a vanished `D:\projects\Barok\...` path resolves to the `ir/` beside it, and the committed
+- A bus naming a vanished `<barok>\...` path resolves to the `ir/` beside it, and the committed
   bus is left untouched.
 - Both committed buses resolve to this checkout's IRs: a machine-independent check the suite could not
   make before.

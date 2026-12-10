@@ -1,7 +1,7 @@
 # lawcheck: M008 measurement tool, one function per statistic
 r"""Measure the IMPLIED STRANDS inside the single line of Bach's solo-cello preludes (M3).
 
-    .venv\Scripts\python.exe tools\research\mine_cello_prelude_strands.py --db D:\projects\serenda\corpus\canonical.db
+    .venv\Scripts\python.exe tools\research\mine_cello_prelude_strands.py --db corpus\canonical.db
 
 How one line carries a bass, a top and inner notes. Population: the preferred movement 1 of BWV
 1007-1012 (catalogue query, never a hard-coded id), per METRE SEGMENT, so BWV 1011 splits into its 4/4

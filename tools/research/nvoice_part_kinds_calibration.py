@@ -22,7 +22,7 @@ census clock's, 1-based (index + 1), never `at()` or `tNote.bar`. Also: every at
 same-language check of the checker's fused bars against the census's own classification, and the HARD CHECK on
 BWV 1039/2 bars 6-15, which the tool asserts.
 
-  .venv\\Scripts\\python.exe tools\\research\\nvoice_part_kinds_calibration.py --corpus D:\\projects\\serenda\\corpus --bounds-from trio_3
+  .venv\\Scripts\\python.exe tools\\research\\nvoice_part_kinds_calibration.py --corpus corpus --bounds-from trio_3
 """
 from __future__ import annotations
 

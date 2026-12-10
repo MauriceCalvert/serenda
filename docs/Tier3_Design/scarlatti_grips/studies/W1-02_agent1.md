@@ -5,7 +5,7 @@
 
 **Scope.** 69 DCML sonatas, all files at ppq 1440, 2 actuators each. The LH is the actuator with the lower mean pitch (the miner's rule). I skipped the 3 movements whose metre changes (K31, K33, K51), as the miner does, leaving 66: **3/8 = 22, 3/4 = 9, pooled = 66**. A **chord** is ≥2 DISTINCT pitches at one onset_tick. Under the literal row-count definition the numbers move by ≤0.3pp: only 51/18124 LH onsets carry a same-pitch duplicate row. `tNoteJunk` is empty (0 rows); the join is kept. The gates are notated lengths: 22098/22107 = 100.0% of LH gates fall on the 64th/triplet grid (`w_gate_values.py`).
 
-Scripts are in `C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\lh_chords\`. The shared loader is `lh_common.py`; each number below names the script that printed it.
+Scripts are in `<home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\lh_chords\`. The shared loader is `lh_common.py`; each number below names the script that printed it.
 
 ### Baseline rates (`a_size_content.py`, `z_all69.py`)
 | | 3/8 | 3/4 | pooled |

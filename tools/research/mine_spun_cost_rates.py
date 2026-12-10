@@ -1,6 +1,6 @@
 r"""mine_spun_cost_rates -- the Bach RATES the spun solve's soft terms are priced from (out of the rut, 2026-10-07).
 
-    .venv\Scripts\python.exe tools\research\mine_spun_cost_rates.py [--db D:\projects\serenda\corpus\canonical.db]
+    .venv\Scripts\python.exe tools\research\mine_spun_cost_rates.py [--db corpus\canonical.db]
 
 The spun second voice's solve (`planner.spun_line_tiers`) prices every soft term in ONE unit, "one checker warning"
 (workflow/todo.md, "Gather the generators' COST terms"; its guard: a weight is the unit or a corpus measurement, never

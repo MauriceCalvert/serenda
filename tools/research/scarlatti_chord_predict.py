@@ -3,7 +3,7 @@
 Read-only on scarlatti.db; every sonata, every onset (upper-staff onsets with the lower staff silent excluded, as in
 Part B: not one hand's chord).
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_chord_predict.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_chord_predict.py --db corpus\\scarlatti.db
         [--folds 5] [--ridge 1.0] [--workers 16]
 
 Per onset: its context (`tools/research/scarlatti_chord_context.py`'s `_one`: Part A's partner and the 26 features). Nested

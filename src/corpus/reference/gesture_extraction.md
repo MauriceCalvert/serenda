@@ -81,8 +81,8 @@ State these before coding (the project's design discipline):
 
 ## 2. The data
 
-**Corpus:** `D:\projects\Barok\barok\db\bach.db` (SQLite, 1,883 pieces,
-3.83M notes). Schema in `D:\projects\Barok\barok\db\barok.sql`:
+**Corpus:** `<barok>\db\bach.db` (SQLite, 1,883 pieces,
+3.83M notes). Schema in `<barok>\db\barok.sql`:
 `tNote(midiNote, Offset, Duration, bar, beat, rawOffset, rawDuration)` →
 `tTrack(piece, number=voice)` → `tPiece(composer, sourceFile)`;
 `tMeta(piece, type, value)`; `tTimeSignature`.

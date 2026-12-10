@@ -2858,7 +2858,7 @@ is run from each tree with that tree's `src` and `tools` on the path. Per plan o
 ### 8.2 The Q1 read, run by him
 
 **His run.** At the gate the session hands him this command, to run in PowerShell from the checkout root
-`D:\projects\serenda-wt\nvoice-parts`:
+`<worktrees>\nvoice-parts`:
 
 ```
 .venv\Scripts\python.exe tools\q1.py compose D:\q1\m1 N2,B,P,A,AA,I,X,CN,CS,C,V,S,P13,R,L,T,T5,K,SD --performed
@@ -2868,10 +2868,10 @@ is run from each tree with that tree's `src` and `tools` on the path. Per plan o
 - It is `D:\q1\k12c` while M1's base is `5234e80e6`.
 - If the branch has been rebased, the BEFORE is his Q1 of the new base.
 - If no such Q1 exists, he composes it with `--tree` on a checkout of that commit that has its own `.venv`. The main
-  checkout serves only while its HEAD is the base (`git -C D:\projects\serenda rev-parse HEAD`):
+  checkout serves only while its HEAD is the base (`git -C <repo> rev-parse HEAD`):
 
   ```
-  .venv\Scripts\python.exe tools\q1.py compose D:\q1\m1_before N2,B,P,A,AA,I,X,CN,CS,C,V,S,P13,R,L,T,T5,K,SD --tree D:\projects\serenda --performed
+  .venv\Scripts\python.exe tools\q1.py compose D:\q1\m1_before N2,B,P,A,AA,I,X,CN,CS,C,V,S,P13,R,L,T,T5,K,SD --tree <repo> --performed
   ```
 
 **The session's reads:**
@@ -3226,7 +3226,7 @@ refused attempt 1. It decides four rules (A.0 R34-R37) and moves the class into 
 shows that the fourth cause lies outside the ruled layering (R39), and stops at his question Q1 (S12.11). Nothing is
 built or composed before his answer.
 
-The tree in `D:\projects\serenda-wt\nvoice-parts` was then attempt 1: layer (c), converted, uncommitted, with no layer
+The tree in `<worktrees>\nvoice-parts` was then attempt 1: layer (c), converted, uncommitted, with no layer
 switch (since M1-S, the tree is a3l; attempt 1 is the snapshot ref above). Its compose path was the M1 path; the old
 path is `output/nvoice_parts/m1/runtime/base2`.
 

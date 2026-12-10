@@ -156,7 +156,7 @@ What the remainder needs:
   - 3/8 upper: 61% comes from K 57, K 65 and K 96;
   - 3/8 upper R2 is also concentrated: 59% comes from K 21, K 7 and K 6.
 
-Nothing in the repo was edited. Scripts and output are under C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\release\:
+Nothing in the repo was edited. Scripts and output are under <home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\release\:
 - `gates.py` — the gate check;
 - `probe.py` — duplicates, repeats, origins;
 - `events.py` — the per-event records, written to `events.pkl`;

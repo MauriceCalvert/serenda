@@ -2,7 +2,7 @@
 
 **Rule (load-bearing).** Everything this prototype needs is copied *into*
 this folder. **Nothing here points outside
-`D:\projects\serenda`.** All code, corpus, schemas, and
+`<repo>`.** All code, corpus, schemas, and
 rationale that originally lived in sibling trees (`barok/source/*`,
 `BarokV4/source/diatonic`, `barok/db`, `Barok/Design`) has been vendored
 below. If you add a dependency, copy it in — do not reference an external
@@ -64,16 +64,16 @@ downstream (D008).
 copied — the four per-composer baseline DBs already supply the
 distinctiveness denominator (and per-composer is finer; see spec §8). If
 the pooled baseline is wanted later, copy `all.db` from
-`D:\projects\Barok\barok\db`.
+`<barok>\db`.
 
 ## Source of each vendored item
 
 | Here | Copied from |
 |---|---|
-| `source/datalayer`, `source/utility` | `D:\projects\Barok\barok\source\{datalayer,utility}` |
-| `../src/vendor/barok/diatonic` | `D:\projects\Barok\BarokV4\source\diatonic` (minus `cache/`; same divergence) |
-| `corpus/*.db`, `corpus/barok.sql` | `D:\projects\Barok\barok\db` |
+| `source/datalayer`, `source/utility` | `<barok>\source\{datalayer,utility}` |
+| `../src/vendor/barok/diatonic` | `<barok>\BarokV4\source\diatonic` (minus `cache/`; same divergence) |
+| `corpus/*.db`, `corpus/barok.sql` | `<barok>\db` |
 | `vocab/{bach,handel,telemann,shared}_gestures.yaml` | mined here 2026-06-29 (build_baroque.py + the head miner) |
 | `reference/gesture_extraction.md` | `serenda/docs/archive` (archived 2026-08-13) |
 | `reference/subject_gestures.md` | `serenda/docs/Tier3_Design` |
-| `reference/diatonic_design.md`, `whyGPTFailsAtMusic.md` | `D:\projects\Barok\Design` |
+| `reference/diatonic_design.md`, `whyGPTFailsAtMusic.md` | `<barok>\Design` |

@@ -112,7 +112,7 @@ every tie, and this run leaves `unresolved_vocabulary_entries` empty, so no entr
 evidence, stated, not assumed.
 
 Run (from the checkout; the corpus DB is read for provenance and content resolution only):
-  .venv\\Scripts\\python.exe tools\\research\\nvoice_finals_census.py --db D:\\projects\\serenda\\corpus\\canonical.db
+  .venv\\Scripts\\python.exe tools\\research\\nvoice_finals_census.py --db corpus\\canonical.db
       --genre prelude --expect-palette "2/2 2/4 3/4 3/8 4/4 6/8 9/8"
 """
 from __future__ import annotations

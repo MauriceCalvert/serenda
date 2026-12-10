@@ -20,7 +20,7 @@ from pathlib import Path
 
 import yaml
 
-DB = Path("D:/projects/serenda/corpus/canonical.db")
+DB = Path("corpus/canonical.db")
 PART_MAP = Path(__file__).resolve().parent.parent / "data" / "selection" / "part_map.yaml"
 PARK_SEMITONES = 4
 Note = tuple[float, float, int, int, int, float]     # onset, end, midi, voice (0/1 trebles), bar, beat

@@ -122,7 +122,7 @@ The only genuinely new component is **cross-composer distinctiveness**
 
 ## Data
 
-- **Corpus:** `D:\projects\Barok\barok\db\bach.db` (1,883 pieces, 3.83M
+- **Corpus:** `<barok>\db\bach.db` (1,883 pieces, 3.83M
   notes). Schema `barok.sql`: `tNote(midiNote, Offset, Duration, bar,
   beat, …)` → `tTrack(piece, number=voice)` → `tPiece(composer,
   sourceFile)`; `tMeta(piece, type, value)`.

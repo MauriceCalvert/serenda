@@ -734,63 +734,63 @@
    "module": "tools/research/figure_memory_f4_weak_attacks.py",
    "artefact": "weak_attacks.yaml",
    "definitions": {
-    "upper and lower voice (higher mean midi), top-note convention": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/bach_run.py:72, gcore.py:101-111",
-    "slower voice per bar (fewer distinct onsets; a tie names none)": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:220-234",
-    "weak attack (slower onset, faster sounding, not is_strong_beat_onset)": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:159-177, 236-244",
-    "rank imperfect / perfect / dissonant": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:152-156, report2.py:23-31",
-    "held (dissonant, outlasts the faster voice's next onset)": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:178-190, report.py:46",
-    "held and not resolved by the faster voice's step into a consonance": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:188-192, report.py:57-59",
-    "at a weak beat (on the beat grid)": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:174",
-    "bars (last note end / bar length), per 100 bars": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:216-217, report.py:23-24"
+    "upper and lower voice (higher mean midi), top-note convention": "<worktrees>/_archive/beat-parallels/c2b_bach/bach_run.py:72, gcore.py:101-111",
+    "slower voice per bar (fewer distinct onsets; a tie names none)": "<worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:220-234",
+    "weak attack (slower onset, faster sounding, not is_strong_beat_onset)": "<worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:159-177, 236-244",
+    "rank imperfect / perfect / dissonant": "<worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:152-156, report2.py:23-31",
+    "held (dissonant, outlasts the faster voice's next onset)": "<worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:178-190, report.py:46",
+    "held and not resolved by the faster voice's step into a consonance": "<worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:188-192, report.py:57-59",
+    "at a weak beat (on the beat grid)": "<worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:174",
+    "bars (last note end / bar length), per 100 bars": "<worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:216-217, report.py:23-24"
    },
    "checks": [
     {
      "label": "F4 prel2fig reproduces the archive's bars",
      "ok": true,
      "stop": true,
-     "detail": "measured 716.0833333333334 (at 0 places 716.0) against the prior 716 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+     "detail": "measured 716.0833333333334 (at 0 places 716.0) against the prior 716 (<worktrees>\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
     },
     {
      "label": "F4 prel2fig reproduces the archive's weak_attacks",
      "ok": true,
      "stop": true,
-     "detail": "measured 2599.0 (at 0 places 2599.0) against the prior 2599 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+     "detail": "measured 2599.0 (at 0 places 2599.0) against the prior 2599 (<worktrees>\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
     },
     {
      "label": "F4 prel2fig reproduces the archive's dissonant",
      "ok": true,
      "stop": true,
-     "detail": "measured 640.0 (at 0 places 640.0) against the prior 640 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+     "detail": "measured 640.0 (at 0 places 640.0) against the prior 640 (<worktrees>\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
     },
     {
      "label": "F4 prel2fig reproduces the archive's dissonant_share",
      "ok": true,
      "stop": true,
-     "detail": "measured 0.24624855713736052 (at 3 places 0.246) against the prior 0.246 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+     "detail": "measured 0.24624855713736052 (at 3 places 0.246) against the prior 0.246 (<worktrees>\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
     },
     {
      "label": "F4 prel2fig reproduces the archive's perfect_share",
      "ok": true,
      "stop": true,
-     "detail": "measured 0.1612158522508657 (at 3 places 0.161) against the prior 0.161 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+     "detail": "measured 0.1612158522508657 (at 3 places 0.161) against the prior 0.161 (<worktrees>\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
     },
     {
      "label": "F4 prel2fig reproduces the archive's held",
      "ok": true,
      "stop": true,
-     "detail": "measured 384.0 (at 0 places 384.0) against the prior 384 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+     "detail": "measured 384.0 (at 0 places 384.0) against the prior 384 (<worktrees>\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
     },
     {
      "label": "F4 prel2fig reproduces the archive's held_unresolved",
      "ok": true,
      "stop": true,
-     "detail": "measured 130.0 (at 0 places 130.0) against the prior 130 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+     "detail": "measured 130.0 (at 0 places 130.0) against the prior 130 (<worktrees>\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
     },
     {
      "label": "F4 prel2fig reproduces the archive's held_unresolved_per_100_bars",
      "ok": true,
      "stop": true,
-     "detail": "measured 18.15431164901664 (at 2 places 18.15) against the prior 18.15 (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
+     "detail": "measured 18.15431164901664 (at 2 places 18.15) against the prior 18.15 (<worktrees>\\_archive\\beat-parallels\\c2b_bach\\report.txt (\"(a) SLOWER-VOICE WEAK ATTACKS -- primary: conv=top, slower per bar\", prel2fig) and report2.txt (the consonance-rank row, prel2fig))"
     }
    ]
   },
@@ -799,9 +799,9 @@
    "artefact": "perfect_family.yaml",
    "definitions": {
     "the surface (upper, lower, top-note convention, bars)": "tools/research/figure_memory_f4_surface.py (F4's reader)",
-    "the common-offset walk": "src/checker/piece_checker_timeline.py:120-133 (_sounding_walk); D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:247-254",
+    "the common-offset walk": "src/checker/piece_checker_timeline.py:120-133 (_sounding_walk); <worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:247-254",
     "family pair": "src/checker/piece_checker_beat_octaves.py:76-85 (is_metric_parallel_pair)",
-    "bands (<= 1 beat, (1, 2] beats), per 100 bars": "D:/projects/serenda-wt/_archive/beat-parallels/c2b_bach/gcore.py:276-283 (the <= 1-beat reach), theory.metre",
+    "bands (<= 1 beat, (1, 2] beats), per 100 bars": "<worktrees>/_archive/beat-parallels/c2b_bach/gcore.py:276-283 (the <= 1-beat reach), theory.metre",
     "adjacent similar (D013's walk pair)": "src/checker/piece_checker_parallels.py:32-58 (is_parallel_perfect_pair)"
    },
    "checks": [
@@ -809,7 +809,7 @@
      "label": "F5 prel2fig at most one beat apart family beside the 41.6 prior",
      "ok": true,
      "stop": false,
-     "detail": "pairs 385 (53.76/100 bars), arrivals 320 (44.69), adjacent similar 18 (2.51); the prior 41.6 counted arrivals minus adjacent similar minus the on-grid metric class (D:\\projects\\serenda-wt\\_archive\\beat-parallels\\c2b_plan.md:112, a scratch figure (report.txt:131, the broad family OFF-grid minus D013: 298 over 716 bars))"
+     "detail": "pairs 385 (53.76/100 bars), arrivals 320 (44.69), adjacent similar 18 (2.51); the prior 41.6 counted arrivals minus adjacent similar minus the on-grid metric class (<worktrees>\\_archive\\beat-parallels\\c2b_plan.md:112, a scratch figure (report.txt:131, the broad family OFF-grid minus D013: 298 over 716 bars))"
     }
    ]
   },

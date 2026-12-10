@@ -1,7 +1,7 @@
 # lawcheck: M008 measurement tool, one function per statistic
 r"""Measure the CHORD CENSUS on the HAND-READ ROOTS of Bach's solo-cello preludes (M-A).
 
-    .venv\Scripts\python.exe tools\research\mine_cello_prelude_census.py --db D:\projects\serenda\corpus\canonical.db
+    .venv\Scripts\python.exe tools\research\mine_cello_prelude_census.py --db corpus\canonical.db
 
 WHAT IS MEASURED. For every HAND-READ chord span of BWV 1007, 1008 and 1009 -- the span running from one
 hand root change to the next -- which chord MEMBERS actually sound against that root, which note is

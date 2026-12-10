@@ -48,7 +48,7 @@ his verdict (§7.14).
 > chaconne's engine, beside `passage` (2026-11-25; `src/composition_model/solo_line_engines.py`).
 
 Evidence (every `scratchpad\` path below is under
-`C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda\202e3315-ca95-42d7-9e21-6a49be954f3d\scratchpad\`; bare
+`<home>\AppData\Local\Temp\claude\D--projects-serenda\202e3315-ca95-42d7-9e21-6a49be954f3d\scratchpad\`; bare
 `design\`, `S\`, `M\`, `L\`, `chaz\`, `preserve\`, `reviser\`, `verify\` paths are under its `design\`): five study
 slices (`scratchpad\study\A_violin_anatomy.md` … `E_gates_coordination.md`: why the violin
 worked, the six cello preludes through the violin frame, the cello ear record, the code map, the gates), two designs
@@ -58,7 +58,7 @@ three critiques with their own measurements (`L\`, `chaz\`, `preserve\`), and th
 `scratchpad\design\reviser\` (prototype `reviser\tree` = `S\tree` plus three DORMANT switches used only to measure
 the alternatives §5.4 refuses; `reviser\run.sh` asserts that `common.constants.__file__` lies under the export
 before any run, and passes the path as a Windows path). `canonical.db` read only, `mode=ro`. Nothing in
-`D:\projects\serenda-wt\cello-v` or `D:\projects\serenda` was edited.
+`<worktrees>\cello-v` or `<repo>` was edited.
 
 ---
 
@@ -1075,7 +1075,7 @@ corrected in commit 4's docs**: `docs/Tier1_Normative/laws.md` D019 (its residue
 `docs/Tier4_Specs/piece_checker.md:380-383`, and `violin_prelude.md` lines 16, 1067 and 1104 (§0, §11.8).
 
 **Running it from the worktree** (Chaz fix 3): the worktree has no `canonical.db`. The gate runs the test with
-`SERENDA_CORPUS=D:\projects\serenda\corpus` and records that it RAN (a skip at a gate is hard stop 15, never a
+`SERENDA_CORPUS=corpus` and records that it RAN (a skip at a gate is hard stop 15, never a
 green); the same holds for `tests/analysis/anticopy_test.py`.
 
 **What C1 can fire:** `literal_repeat` no (stopped one-beat cycles refused by the loader; falls repeat at most twice;
@@ -1266,7 +1266,7 @@ frame draws.
 
 ### 7.11 Build order, commits and screens
 
-Worktree `W = D:\projects\serenda-wt\cello-v` (branch `s/cello-v`), `PY = W\.venv\Scripts\python.exe`. Before each
+Worktree `W = <worktrees>\cello-v` (branch `s/cello-v`), `PY = W\.venv\Scripts\python.exe`. Before each
 commit `PY workflow/tools/validate.py`; after it `PY workflow/tools/log.py "<title>"` (body on stdin).
 
 **The screen** (git_sop §*Before/after baseline*; never `git stash`): export HEAD with `git archive HEAD | tar -x`,
@@ -1304,8 +1304,8 @@ for the violin alone).
 ```
 for p in Fm:1006 F#m:1002 E:1002 Eb:1012; do k=${p%:*}; n=${p#*:}
   $PY tools/compose.py --genre cello_prelude --home-key $k --seed $n --out $C > $C/log_$k.txt 2>&1
-  SERENDA_CORPUS=D:/projects/serenda/corpus $PY tools/analysis/anticopy_cli.py --slice cello_prelude \
-      --db D:/projects/serenda/corpus/canonical.db --note $C/cello_prelude_${k}_$n.note \
+  SERENDA_CORPUS=corpus $PY tools/analysis/anticopy_cli.py --slice cello_prelude \
+      --db corpus/canonical.db --note $C/cello_prelude_${k}_$n.note \
       --trace $C/cello_prelude_${k}_$n.trace >> $C/anticopy.txt
 done
 # Bob: each .note copied, body identical, to <scratch>/bob_c1/piece_A..D.note; the key in bob_c1_key_PRIVATE.txt

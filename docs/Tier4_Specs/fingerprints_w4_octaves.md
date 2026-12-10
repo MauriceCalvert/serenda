@@ -107,7 +107,7 @@ done as written.] [2026-09-23, gate follow-up: the tool now passes the engine ce
 strings (`data/instruments/cello.yaml`'s `reach.strings`, read through the reach model it already
 loads, and recorded under `meta.inputs.cello.open_strings`), so `dead_repeat` / `unseated_repeat`
 run on Bach's lines as on a composed cello line. The regeneration is STILL owed, and the reason is
-not the corpus's location -- `--db D:\projects\serenda\corpus\canonical.db` reaches it from a
+not the corpus's location -- `--db corpus\canonical.db` reaches it from a
 worktree -- but its GENERATION: the tool asserts `chains.yaml` and `arc.yaml` share the DB's
 corpus stamp, both were mined on the 2026-09-17 build and `canonical.db` is the 2026-09-21 rebuild,
 so it refuses until `mine_cello_prelude_chains.py` and `mine_cello_prelude_arc.py` are re-run on it.]

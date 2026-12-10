@@ -1,8 +1,8 @@
 # lawcheck: M008 analysis tool -- figure memory M1.0's CLI: reads the registration whole, runs each item module's measure over the corpus, stops on a failed reproduction, stages one artefact per item and the provenance last
 """mine_figure_memory -- figure memory M1.0, one miner run over the corpus (docs/Tier3_Design/figure_memory.md sec 2.1).
 
-    .venv\\Scripts\\python.exe tools\\research\\mine_figure_memory.py --db D:\\projects\\serenda\\corpus\\canonical.db
-    .venv\\Scripts\\python.exe tools\\research\\mine_figure_memory.py --db D:\\projects\\serenda\\corpus\\canonical.db
+    .venv\\Scripts\\python.exe tools\\research\\mine_figure_memory.py --db corpus\\canonical.db
+    .venv\\Scripts\\python.exe tools\\research\\mine_figure_memory.py --db corpus\\canonical.db
         --items f1_carry --out output\\nvoice_parts\\m1\\m1_0\\trial
 
   1. The registration (`data/mined/nvoice/figure_memory/preregistration.yaml`) is read FIRST and WHOLE

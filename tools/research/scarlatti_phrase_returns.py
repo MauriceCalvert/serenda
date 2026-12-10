@@ -3,7 +3,7 @@
 position in the piece -- the committed re-measurement of the design's scratch numbers. Read-only on scarlatti.db; all
 69 sonatas; the reading is `analysis.phrase_returns`.
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_phrase_returns.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_phrase_returns.py --db corpus\\scarlatti.db
 
 Printed, at each similarity threshold: the share of phrases NEW / returning the PREVIOUS phrase / returning an EARLIER
 one, by third of the piece; for returns, the similarity and kept-points spread, whether the return keeps its source's

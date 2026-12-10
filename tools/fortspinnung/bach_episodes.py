@@ -40,7 +40,7 @@ from analysis.device.extract_subject_openings_io import _notes, _one_key
 from analysis.io.canonical_grid import movement_grid
 from common.constants import HEAD_IMITATED
 
-DB = "file:D:/projects/serenda/corpus/canonical.db?mode=ro"
+DB = "file:corpus/canonical.db?mode=ro"
 OUT = Path(__file__).resolve().parents[2] / "output" / "fortspinnung"
 _ACT = "(select count(*) from tActuator a where a.movement = m.ID)"
 POPS: dict[str, str] = {

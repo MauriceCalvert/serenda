@@ -34,7 +34,7 @@ articulation (`gate_ioi_median` per movement).
 CAVEAT #0471 (named in every output): the source MIDI stores a unison once, and some notes sit on another voice's
 actuator, so `voice_unison` is a lower bound and a vertical fault can stand where a voice's note is missing.
 
-  .venv\\Scripts\\python.exe tools\\research\\nvoice_checker_calibration.py --db D:\\projects\\serenda\\corpus\\canonical.db
+  .venv\\Scripts\\python.exe tools\\research\\nvoice_checker_calibration.py --db corpus\\canonical.db
 """
 from __future__ import annotations
 

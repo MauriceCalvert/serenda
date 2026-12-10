@@ -1,7 +1,7 @@
 # lawcheck: M008 measurement tool, one function per statistic
 r"""Measure the FORM AND TONAL ARC of Bach's solo-cello preludes (cello-prelude measurement M1).
 
-    .venv\Scripts\python.exe tools\research\mine_cello_prelude_arc.py --db D:\projects\serenda\corpus\canonical.db
+    .venv\Scripts\python.exe tools\research\mine_cello_prelude_arc.py --db corpus\canonical.db
 
 Writes data/mined/cello_preludes/arc.yaml. A measurement, never a gate: exit code 0.
 
@@ -1789,7 +1789,7 @@ _HEADER: str = """\
 # BWV 1006/1 (violin) is a comparator (family: false). n = 6 preludes: per-part values beside any summary.
 # Keys use the corpus's sharp spelling (D# major = E-flat major). Negative results are data: null / [] /
 # none_found mean measured and absent.
-# Regenerate: .venv\\Scripts\\python.exe tools\\research\\mine_cello_prelude_arc.py --db D:\\projects\\serenda\\corpus\\canonical.db
+# Regenerate: .venv\\Scripts\\python.exe tools\\research\\mine_cello_prelude_arc.py --db corpus\\canonical.db
 """
 
 

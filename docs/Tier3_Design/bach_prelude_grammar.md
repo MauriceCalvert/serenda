@@ -358,7 +358,7 @@ the three winners + the repro golden stay byte-identical):
 
 ## Provenance
 
-`D:\projects\Barok\barok\db\bach.db`, tNote(midiNote, Offset/Duration in whole
+`<barok>\db\bach.db`, tNote(midiNote, Offset/Duration in whole
 notes), track==voice for the 2-part pieces. Pieces (id): 846=1744, 847=1777,
 999=1495, 926=1497, 942=45, 784=8, 785=9, 775=13, 779=17. Analysis: 9 per-piece
 grammar reductions + a synthesis + an adversarial completeness critic, each claim

@@ -40,6 +40,6 @@ movement labels: the merged sweep found them on FOUR meta channels (marker, cue_
 lyrics, text), where this branch reads `marker` only and therefore under-segments.
 
 Nothing was integrated and nothing was committed. The branch is staged and intact; the
-built corpus is staged at C:\Users\Momo\AppData\Local\Temp\canon_final\canonical.db
+built corpus is staged at <home>\AppData\Local\Temp\canon_final\canonical.db
 because DB Browser for SQLite held the live path open (the live file is the PRE-review
 build and is stale).

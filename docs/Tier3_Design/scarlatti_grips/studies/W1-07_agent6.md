@@ -9,7 +9,7 @@
 - **Two-voice onsets (36%).** The notes start together but release at different ticks. Most of them sit in the upper staff while the lower staff is silent. These are two notated voices on one staff, not chords, and the field cannot represent them. Note that the DB records the staff, not the hand.
 - **Where chords go is a texture choice per passage and per piece.** Position in the phrase makes no difference, and density varies a lot between sonatas.
 
-Scripts are in `C:\Users\Momo\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\rh_chords\`. The shared reader is `rhc_common.py`. Each number below names the script that produced it.
+Scripts are in `<home>\AppData\Local\Temp\claude\D--projects-serenda-wt-serenda-vigilant-fermat-f35fa9\f8a10977-010e-4be9-a5bd-b9e7e24c0934\scratchpad\rh_chords\`. The shared reader is `rhc_common.py`. Each number below names the script that produced it.
 
 ### Method
 - **Corpus:** 69 preferred movements; the 3 with a metre change (K31, K33, K51; movement IDs 24, 26, 39) are skipped, as the miner does. That leaves 66: 3/8 has 22, 3/4 has 9.

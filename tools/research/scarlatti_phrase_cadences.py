@@ -3,7 +3,7 @@
 key -- the numbers the phrase plan draws its interior closes from. Read-only on scarlatti.db; all 69 sonatas; the
 reading is `analysis.phrase_cadences.halves_of` (the miner's own, `tools/research/mine_binary_phrases.py`).
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_phrase_cadences.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_phrase_cadences.py --db corpus\\scarlatti.db
 
 Printed: cadences per half; the GAP between successive cadences (the half's start counts as the first boundary);
 interior (every cadence but the half's last) types overall, by the half's third, by key (the home tonic / the medial

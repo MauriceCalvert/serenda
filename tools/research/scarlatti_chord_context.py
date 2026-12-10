@@ -2,7 +2,7 @@
 """W4-01 Part B: what in the music decides where Scarlatti strikes a chord? (docs/Tier3_Design/scarlatti_grips/
 studies/W4-01_placement_design.md.) Read-only on scarlatti.db; every sonata, every metre, every onset.
 
-    .venv\\Scripts\\python.exe tools\\research\\scarlatti_chord_context.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
+    .venv\\Scripts\\python.exe tools\\research\\scarlatti_chord_context.py --db corpus\\scarlatti.db
         [--new-only] [--min-support 40] [--min-sonatas 8] [--beam 200] [--margin 0.1] [--nulls 10] [--workers 16]
 
 Per sonata (one process each): its onsets and Part A's partner for each (`tools/research/scarlatti_chord_placement.py`'s

@@ -8,7 +8,7 @@ copy, so the main checkout gets it when maurice is rebased onto master after the
 **Identity, not name.** `workflow/tools/guard_worktree_edit.py` decided "the main checkout" by a
 path component spelled 'serenda' (and none 'serenda-wt'). It refused
 `D:\downloads\serenda\...` (no checkout at all; the todo.md entry of 2026-09-28, now removed) and
-let `d:\PROJECTS\Serenda\...`, `D:\projects\serenda-wt\..\serenda\...` and relative paths into the
+let `<repo>\...`, `<worktrees>\..\serenda\...` and relative paths into the
 real main checkout through. Now `main_root` finds the main checkout from the guard's OWN checkout:
 `.git` a directory -> that checkout; else the gitfile's admin dir (absolute or relative gitdir)
 and its `commondir` -> the common `.git`, whose parent is the main checkout -- what
