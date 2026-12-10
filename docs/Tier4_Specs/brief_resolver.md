@@ -2,7 +2,7 @@
 
 **Responsibility:** Load a genre YAML file and an affect YAML file, overlay
 the caller's brief dict, run the nine-step dependency chain from
-subject_architecture.md §9, and return a fully-resolved `ResolvedBrief`.
+subject_architecture.md §9 (superseded as an implementation reference; see its banner), and return a fully-resolved `ResolvedBrief`.
 This is the entry point for every subject generation run.
 
 **File:** `src/brief/brief_resolver.py` (the `resolve` entry point), with its
@@ -44,7 +44,7 @@ def resolve(
 ) -> ResolvedBrief:
 ```
 
-Executes the dependency chain (subject_architecture.md §9) and returns a
+Executes the dependency chain (subject_architecture.md §9 (superseded as an implementation reference; see its banner)) and returns a
 `ResolvedBrief`. The `brief` dict is a sparse overlay: any field present
 in `brief` overrides the genre file value for that field. Fields absent
 from `brief` take their genre file defaults.
@@ -55,7 +55,7 @@ Locate `genres_dir / f"{brief['genre']}.yaml"`. Raises `FileNotFoundError`
 if absent. Load as dict. Overlay field by field with `brief` values.
 If `brief` does not contain `"genre"`, raise `ValueError("brief must contain genre")`.
 Validate all genre-level fields against their type and constraint (see
-domain.md `ResolvedBrief` and the genre schema in subject_architecture.md §7).
+domain.md `ResolvedBrief` and the genre schema in subject_architecture.md §7 (superseded as an implementation reference; see its banner)).
 Raise `ValueError` naming the offending field on the first failure.
 
 The key sets are closed. A top-level genre or brief key no reader reads is refused at load
@@ -197,7 +197,7 @@ the kopfmotiv engine at `128812bf`.)
 
 This is not stored in `ResolvedBrief`; it is determined during generation
 by the degree sequence. `opening_degree` is stored and passed to the
-generator, which uses it to locate the mutation zone (subject_architecture.md §10).
+generator, which uses it to locate the mutation zone (subject_architecture.md §10 (superseded as an implementation reference; see its banner)).
 
 **Step 6 — subject_modulates consequences.**
 
@@ -213,7 +213,7 @@ candidate: `stretto_offset = sum(km.durations)`, computed by the
 subject generator when the candidate is scored. Downstream consumers
 derive it from the zone boundary
 (`sum(pair.subject_durations[:pair.zones.kopfmotiv_end])`;
-subject_architecture.md §15).
+subject_architecture.md §15 (superseded as an implementation reference; see its banner)).
 
 **Step 8 — Derive strong beat positions from metre.**
 

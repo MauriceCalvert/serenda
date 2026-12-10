@@ -1,6 +1,6 @@
 # chromatic — the chromatic harmonic planner
 
-An implementation of `docs/Tier3_Design/chromatic_planner.md`: the four-layer,
+An implementation of `docs/archive/chromatic_planner.md`: the four-layer,
 top-down chromatic planner for the M4 fantasia model. The deliverable is a set
 of listenable `.mid` files in `src/chromatic/out/`.
 

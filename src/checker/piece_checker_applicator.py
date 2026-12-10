@@ -1,5 +1,5 @@
 """The simultaneous-pair applicator (Strasheela ForSimultaneousPairs,
-docs/Tier3_Design/strasheela.md S2.3): one place that selects which
+docs/archive/strasheela.md S2.3): one place that selects which
 voice pairs and which common offsets a vertical rule sees. Split out of
 piece_checker (M008); re-exported from checker.piece_checker.
 """
@@ -52,7 +52,7 @@ def for_simultaneous_pairs(
     pair_selector: Callable[[list[int]], list[tuple[int, int]]] = _all_voice_pairs,
 ) -> list[PieceFault]:
     """Apply `rule` once per voice pair, handing it that pair's sequence
-    of common-offset verticals (docs/Tier3_Design/strasheela.md S2.3).
+    of common-offset verticals (docs/archive/strasheela.md S2.3).
 
     The Strasheela `ForSimultaneousPairs` interface (context-selector,
     rule): the context selection -- which voice pairs (`pair_selector`),

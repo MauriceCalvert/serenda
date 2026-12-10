@@ -36,7 +36,7 @@ corpus (canonical.db) ──ANALYSER──▶ grammar.yaml ──EXECUTOR──�
 - **Round-trip** = the objective acceptance gate: `executor(grammar) → notes → analyser →
   grammar′`, and `grammar ≈ grammar′`. Proven end-to-end in `proof/` (no ear needed).
 
-Specs: `docs/Tier3_Design/device_analyser.md` (the 3-category method + naming scheme) and
+Specs: `docs/archive/device_analyser.md` (the 3-category method + naming scheme) and
 `docs/Tier3_Design/grammar_yaml_schema.md` (the generative `grammar.yaml` contract).
 
 ## The three categories
@@ -55,7 +55,7 @@ piece ids), the worked `decorated_samples/`, the whole `discovery/` tree (`disco
 DELETED with the corpus rebuild — see the banner above.
 
 - `../proof/` — the two-sided proof: `grammar_min.yaml` (a tiny hand-written grammar),
-  `tools/analysis/grammar_executor.py` (minimal VM), `tools/analysis/roundtrip.py` (recovers the
+  `tools/analysis/grammar_executor.py` (minimal VM), `tools/analysis/roundtrip_cli.py` (recovers the
   grammar from the notes), `out.note`. It is corpus-independent — a hand-written grammar
   executed and recovered — which is why it survived the rebuild.
 
@@ -118,4 +118,4 @@ this document is a live number until it does.
 - Decorate one piece: `python tools/analysis/device_probe_cli.py <id> auto`.
 - Relations: `python tools/analysis/device_relations_cli.py --discovery data/mined/<label>/detected_raw.json`
   (`--discovery` is required — there is no committed discovery left to default to).
-- Proof round-trip: `python tools/analysis/roundtrip.py`.
+- Proof round-trip: `python tools/analysis/roundtrip_cli.py`.

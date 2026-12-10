@@ -52,7 +52,7 @@ instead of the composta default (finding #0071). The renderer is unchanged by
 this: it stamps whatever `spec.template` names.
 
 **`cadenza_finale` / `cadenza_piana` / `cadenza_grande` (catalogue build,
-`cadence_notes.md` P1.2/P2.1/P3).** Three PAC templates the policy selects only at
+`docs/archive/` cadence notes (the file no longer exists) P1.2/P2.1/P3).** Three PAC templates the policy selects only at
 the final (all gated `requires_final: true, min_strength: 5`; piana and grande
 additionally `requires_major: true`). The seeded variant picks among them so the
 final varies across seeds: `cadenza_finale` is the do-ti-do trill-turn (2-7-1

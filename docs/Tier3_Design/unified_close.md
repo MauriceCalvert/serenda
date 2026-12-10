@@ -356,10 +356,10 @@ not a close-engine branch on the count.
 
 ## Regression anchors
 
-The three weaver anchors under `weaver_design/composes/` are composed with
+RETIRED: the three weaver anchors formerly under `weaver_design/composes/` (that directory no longer exists, so no anchor is runnable today) were composed with
 `compose --genre sinfonia --home-key <Am|C> --seed 1000 --subject <prize> --no-pdf` (the home key
 is part of the recipe — without it the key is seed-drawn and the pinned subject may refuse); on an
-untouched tree the `.note` is byte-identical.
+untouched tree the `.note` was byte-identical.
 
 ## Docs updated as behaviour landed
 

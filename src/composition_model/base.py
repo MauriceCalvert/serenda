@@ -474,7 +474,7 @@ class CompositionModel(ABC):
 
         This was once THE ONE DISPATCH POINT for a `data/genres/` -> `data/grammars/`
         deep-grammar bridge (E2), but that bridge only ever served the ritornello Form,
-        which was cut entire (rename_hygiene.md Phase 3, 2026-09-02). No genre names a
+        which was cut entire (the retired rename_hygiene plan, Phase 3, 2026-09-02). No genre names a
         grammar, so the seam now delegates unconditionally; it is kept as the public
         body-render entry point the driver calls.
         """

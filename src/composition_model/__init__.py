@@ -27,7 +27,7 @@ from composition_model.solo_line import SoloLineModel
 # and the `form:` values a genre YAML may declare. Genre-less Form families were deleted
 # under vm_implementation.md D3 -- prelude_arch, prelude_derivation, sectional, variation,
 # fortspinnung, line_engine (T1) and figuration (T10, once the prelude and the invention
-# were on the VM) -- and the ritornello Form was cut entire (rename_hygiene.md Phase 3,
+# were on the VM) -- and the ritornello Form was cut entire (the retired rename_hygiene plan, Phase 3,
 # 2026-09-02: no genre ever selected it and its grammar engine had no other consumer).
 # vm_migration.md S5.6 records the genre line that restores each.
 MODELS: dict[str, CompositionModel] = {

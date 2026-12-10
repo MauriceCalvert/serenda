@@ -273,7 +273,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 |---|---|---|---|---|---|---|
 | prelude | free | figuration | figuration, sectional | seed-draw (brisé / fortspinnung / walking / chromatic) | ✅ | the multi-idiom container |
 | toccata | free | sectional | sectional, figuration | passaggi + chordal + fortspinnung | ⬜ | DESIGN 2026-10-06: toccata.md (measured section grammar; T1 = the opening, a passaggio with struck chords) |
-| fantasia | free | sectional | sectional | **mixed per-section** (fortspinnung *pops up*) | ⬜ | the operator's per-section case; fantasia_notes.md |
+| fantasia | free | sectional | sectional | **mixed per-section** (fortspinnung *pops up*) | ⬜ | the operator's per-section case; docs/archive/fantasia_notes.md |
 | invention | imitative | imitative | imitative | dialogue/motivic | ✅ | answer at the octave (`answer_interval: 8`) |
 | fugue | imitative | imitative | imitative | dialogue + episode-fortspinnung | ✅ | preset `fugue`; answer at the fifth |
 | fughetta | imitative | imitative | imitative | dialogue | ⬜ | short fugue ≈ YAML |

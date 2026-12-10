@@ -79,7 +79,7 @@ class VerticalPair:
     walks consecutive items; a rule with run state (crossing) folds over
     the sequence. The context selection that produces these -- which voice
     pairs, which offsets, what is sounding -- lives in the applicator and
-    nowhere else (docs/Tier3_Design/strasheela.md S2.3)."""
+    nowhere else (docs/archive/strasheela.md S2.3)."""
     va: int
     vb: int
     t:  Fraction

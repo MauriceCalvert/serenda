@@ -200,7 +200,7 @@ def check_accepts_oblique_motion_into_fifth() -> None:
 
 # ---------------------------------------------------------------------------
 # The simultaneous-pair applicator (Strasheela ForSimultaneousPairs,
-# docs/Tier3_Design/strasheela.md S2.3). The context selection -- which
+# docs/archive/strasheela.md S2.3). The context selection -- which
 # pairs, which common offsets -- lives here for every vertical rule.
 # ---------------------------------------------------------------------------
 

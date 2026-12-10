@@ -172,7 +172,7 @@ occasions:
   # with the measured binary key plan its preset names (`binary_plan:`).
   essercizio: {group: free, default_form: periodic, legal_forms: [periodic], default_idiom: chordal}
   # The `concerto` occasion (default_form: ritornello, preset: bwv1054) was removed with the
-  # ritornello Form (rename_hygiene.md Phase 3, 2026-09-02). Its design survives in
+  # ritornello Form (the retired rename_hygiene plan, Phase 3, 2026-09-02). Its design survives in
   # bwv1054_genre.md / bwv1054_grammar.md; re-add it when that genre is rebuilt on a live Form.
 
   # --- imitative ------------------------------------------------------------

@@ -1,7 +1,7 @@
 # Gesture Extraction — build design
 
 Working design for the `src/corpus/` prototype. Derived from
-`docs/Tier3_Design/gesture_extraction.md` (the cold-start spec). This file
+`docs/archive/gesture_extraction.md` (the cold-start spec). This file
 records the concrete build decisions, the reuse plan, and the gaps the
 chosen approach does not yet close. It is the workspace design, not a
 re-statement of the spec — read the spec for full rationale.
@@ -278,7 +278,7 @@ file and promotes by hand. **Never auto-write the live vocabulary.**
 
 ## Source
 
-`docs/Tier3_Design/gesture_extraction.md` (full rationale, path appendix
+`docs/archive/gesture_extraction.md` (full rationale, path appendix
 verified 2026-06-20). Related memories: `figure-mining-machinery-inventory`,
 `bach-corpus-available`, `corpus-learning-postmortem`,
 `strasheela-applicability-recon`.
