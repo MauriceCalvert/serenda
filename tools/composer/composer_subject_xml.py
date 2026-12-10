@@ -1,6 +1,6 @@
 """Write a Subject-tab subject's annotated MusicXML to \\output and open it in its associated app."""
 
-import os
+import os, sys, subprocess
 from collections.abc import Callable
 from pathlib import Path
 
@@ -16,10 +16,16 @@ from subject_generator.subject_dcp_render import pair_from_survivor
 OUTPUT_DIRECTORY = Path(__file__).resolve().parents[2] / "output"
 _FORBIDDEN_IN_NAME = ("/", "\\", "..")
 
+def open_file(filename):
+    if sys.platform == "win32":
+        os.startfile(filename)
+    else:
+        opener = "open" if sys.platform == "darwin" else "xdg-open"
+        subprocess.call([opener, filename])
 
 def write_subject_musicxml(
     *, frame: dict, row: dict, directory: Path = OUTPUT_DIRECTORY,
-    opener: Callable[[Path], None] = os.startfile,
+    opener: Callable[[Path], None] = open_file,
 ) -> dict:
     """Render *row* (a manifest row of *frame*) to `<directory>/<stem>.musicxml`, hand the file to
     *opener* (the OS's associated application) and return its path."""

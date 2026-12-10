@@ -36,6 +36,7 @@ dependencies = [
     "pyloudnorm==0.2.0",    # ITU-R BS.1770-4 integrated loudness (LUFS-I) for the post-render normalise (pulls scipy)
     "pillow==12.1.0",       # score images for the vendored ly2video (publish --video)
     "imageio-ffmpeg==0.6.0",  # the ffmpeg binary behind publish --video (crop detect, mp4 mux)
+    "filelock==4.4.1",      # cross-platform file locking
 ]
 
 [project.optional-dependencies]
