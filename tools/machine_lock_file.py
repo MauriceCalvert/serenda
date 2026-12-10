@@ -10,10 +10,10 @@ beside a free lock is a holder that died holding it.
 from __future__ import annotations
 
 import errno
-import msvcrt
 import os
 import subprocess
 from pathlib import Path
+from filelock import FileLock, Timeout
 
 REPO: Path = Path(__file__).resolve().parents[1]
 LOCK_NAME: str = "serenda_heavy.lock"
@@ -28,28 +28,24 @@ def common_git_dir() -> Path:
     return (REPO / out).resolve()
 
 
-def open_lock(lock_dir: Path) -> int:
+def open_lock(lock_dir: Path) -> FileLock:
     """A new handle on the lock file (non-inheritable, so no child process keeps the lock alive)."""
     assert lock_dir.is_dir(), f"the machine lock's directory {lock_dir} does not exist"
-    return os.open(lock_dir / LOCK_NAME, os.O_RDWR | os.O_CREAT)
+    return FileLock(lock_dir / LOCK_NAME)
 
 
-def take(fd: int) -> bool:
-    """Lock byte 0 through *fd* without waiting: True when this handle now holds it, False when another handle does."""
-    os.lseek(fd, 0, os.SEEK_SET)
-    try:  # lawcheck: L001 msvcrt.locking reports a lock another handle holds only by raising OSError; that refusal is the answer
-        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-    except OSError as exc:
-        assert exc.errno in (errno.EACCES, errno.EDEADLOCK), f"the machine lock failed, not held elsewhere: {exc}"
+def take(lock: FileLock) -> bool:
+    """Attempt to acquire the lock, return False if it wasn't acquired."""
+    try:
+        lock.acquire(timeout=0)
+    except Timeout:
         return False
     return True
 
 
-def release(fd: int) -> None:
-    """Unlock the byte *fd* holds and close the handle."""
-    os.lseek(fd, 0, os.SEEK_SET)
-    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
-    os.close(fd)
+def release(lock: FileLock) -> None:
+    """Release *lock*."""
+    lock.release()
 
 
 def holder(lock_dir: Path) -> str:
@@ -65,9 +61,9 @@ def name_holder(lock_dir: Path, record: str) -> None:
 
 def status(lock_dir: Path) -> str:
     """'held by <record>', or 'free' (with the record of a holder that died holding it, if one did)."""
-    fd: int = open_lock(lock_dir)
-    free: bool = take(fd)
-    (release if free else os.close)(fd)
+    lock: FileLock = open_lock(lock_dir)
+    free: bool = take(lock)
+    if free: release(lock)
     record: str = holder(lock_dir)
     if not free:
         return f"held by {record or '<a holder that has not named itself yet>'}"
