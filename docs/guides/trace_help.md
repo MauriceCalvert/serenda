@@ -480,7 +480,7 @@ From `publish/011_Trio Sonata_D_Minor_Flute_pair_cello/011_Trio Sonata_D_Minor_F
 L2a Fidelity REPORT: Q3 bar 0 part -: answer_interval 8 with an exposition answer out of the home key: pending R12
 ```
 
-Check Q3 reports that the octave answer (`answer_interval 8`) is assigned outside the home key in the exposition. `pending R12` identifies the open ruling under which this is reported. Bar 0 and part `-` indicate a plan-level report.
+Check Q3 reports that the octave answer (`answer_interval 8`) is assigned outside the home key in the exposition. `pending R12` identified the open ruling under which this was reported. Bar 0 and part `-` indicate a plan-level report. Since 2026-12-15 the octave answer is bound (the subject source plays it), so this line no longer appears: Q3 now traces as `L2a Fidelity BREACH UNRECORDED` with the detail `the octave answer is bound`, and a plan that raises it is a bug.
 
 From the 2026-11-30 snapshot of `publish/001_Invention_F#_Minor_Harpsichord/001_Invention_F#_Minor_Harpsichord.trace:139`; the bundle is now `publish/025_Invention_F#_Minor_Harpsichord/025_Invention_F#_Minor_Harpsichord.trace`, and its trace no longer carries this exact line.
 

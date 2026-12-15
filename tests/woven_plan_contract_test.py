@@ -221,9 +221,10 @@ def check_q2_excepts_the_dominant_prep() -> None:
 
 # --- Q3 -----------------------------------------------------------------------------------------------------------
 
-def check_q3_reports_an_octave_answer_interval_over_a_dominant_answer() -> None:
+def check_q3_refuses_an_octave_answer_interval_over_a_dominant_answer() -> None:
+    """Bound 2026-12-15: an octave exposition planned out of the home key is a breach, no longer a pending ruling."""
     found = _of("Q3", _check(brief=_brief(answer_interval=8)))   # the hand plan answers in G at bar 2
-    assert len(found) == 1 and "pending R12" in found[0].detail and found[0].status == BreachStatus.REPORT
+    assert len(found) == 1 and "bound" in found[0].detail and found[0].status == BreachStatus.UNRECORDED
 
 
 def check_q3_admits_a_fifth_answer_interval() -> None:
@@ -281,7 +282,7 @@ def check_real_woven_plan_holds_the_contract(genre: str, seed: int) -> None:
     if found is None:
         pytest.skip(f"{genre} seed {seed} is not woven")
     breaches = woven_plan_breaches(found.spun.plan, found.spun.brief, scoring=found.spun.scoring)
-    unexpected = [b.line for b in breaches if not _PENDING_R4.match(b.detail) and b.fact != "Q3"]
+    unexpected = [b.line for b in breaches if not _PENDING_R4.match(b.detail)]
     assert unexpected == []
 
 
@@ -305,7 +306,8 @@ def check_no_woven_plan_populates_a_pending_field(ruling: str) -> None:
 
 
 def check_no_woven_plan_answers_out_of_key_under_an_octave_interval() -> None:
-    # his R12 (2026-10-05): no woven genre names answer_interval 8, so Q3 never fires.
+    # his R12 (2026-10-05) removed answer_interval 8 from the fugal woven genres; the invention keeps it, BOUND
+    # (2026-12-15): its pair answers at the octave, so its exposition plans no entry out of the home key.
     assert [(g, s) for g, s, f in all_woven(_SEEDS)
             if _of("Q3", woven_plan_breaches(f.spun.plan, f.spun.brief, scoring=f.spun.scoring))] == []
 

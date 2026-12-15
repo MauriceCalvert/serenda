@@ -183,7 +183,9 @@ VALID_STRETTO: frozenset[str] = frozenset({NO_STRETTO, "optional", "required"})
 VALID_ARCHETYPES: frozenset[str] = frozenset(
     {"scalar", "triadic", "chromatic", "compound", "sequence"})
 VALID_INVERSION_STEPS: frozenset[int] = frozenset({7, 9, 11})
-VALID_ANSWER_INTERVALS: frozenset[int] = frozenset({5, 8})
+# The answer at the octave: the second entry states the subject itself, in the home key (counterpoint.answer_interval).
+ANSWER_INTERVAL_OCTAVE: int = 8
+VALID_ANSWER_INTERVALS: frozenset[int] = frozenset({5, ANSWER_INTERVAL_OCTAVE})
 
 # L021 advisory warning the imitative model emits at brief-resolution time
 # when the requested subject/stretto geometry is known to over-constrain. The

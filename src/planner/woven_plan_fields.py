@@ -87,7 +87,8 @@ WOVEN_READERS: dict[str, str] = {
     "ResolvedBrief.episode_sequences": "composition_model.imitative", "ResolvedBrief.woven_idioms": "composition_model.imitative",
     "ResolvedBrief.device_grammar": "planner.exhibition_ledger",
     "ResolvedBrief.body_bars_range": "planner.formal_planner",
-    # his R12 (2026-10-05): the woven genres name no answer_interval (the default 5); the planner reads the genre's
+    # his R12 (2026-10-05): the four fugal woven genres name no answer_interval (the default 5); the invention names
+    # 8, bound 2026-12-15 (the subject source answers at it, `subject_source_answer`). The planner reads the genre's
     # own key for the exposition labels, and the brief's echo is read by the contract's Q3.
     "ResolvedBrief.answer_interval": "planner.woven_plan_contract",
     "ResolvedBrief.cadence_vocabulary": "composition_model.imitative", "ResolvedBrief.intricacy": "subject_source_dcp",

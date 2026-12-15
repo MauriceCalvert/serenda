@@ -17,8 +17,9 @@ land on a row the piece cannot use; each one refuses with the fix named rather t
 pool (L021). A pin names its row directly and skips the pool filters -- EXCEPT answer-cleanliness.
 The others narrow a blind draw (a pinned subject still deploys, warned), but a pair that is not
 answer-clean cannot sound the exposition at all, so a pin on one is refused here, cause named,
-rather than deep in the exordium recipe mid-compose. The two `pair_from_survivor` / `load_recipe` imports stay lazy for the reason the
-parent module's docstring gives: they pull the DCP bridge and would reintroduce the import cycle
+rather than deep in the exordium recipe mid-compose. Both gates judge the pair the piece will PLAY, answering at
+the brief's interval (`subject_source_answer.played_pair`). The `pair_from_survivor` (inside `played_pair`) and
+`load_recipe` imports stay lazy for the reason the parent module's docstring gives: they pull the DCP bridge and would reintroduce the import cycle
 the subject-source seam exists to break.
 """
 from collections.abc import Callable
@@ -38,8 +39,8 @@ from subject_draw_exhaustion import exhausted
 from common.domain_formation_binding import FormationBinding
 from common.subject_stem import stem_names
 from mix.consort import load_consort_binding
-from planner.key_planner import dominant
 from subject_source_admits import consort_admits
+from subject_source_answer import answer_key, played_pair
 from subject_source_exposition_seats import exposition_seats
 from subject_source_register_admits import register_admits
 from subject_head_rank import ranked_walk
@@ -85,16 +86,15 @@ def _recipe_needs_answer_clean(exordium: str) -> bool:
     return any(spec.material == "counter_subject_with_answer" for spec in recipe.events)
 
 
-def _row_answer_clean(row: dict, frame: dict) -> bool:
-    """Whether a committed row's reconstructed pair is answer-clean, always RECOMPUTED from the
-    row's own pitches (`pair_from_survivor` -> `answer_profile`); the row's `answer_clean` stamp is
+def _row_answer_clean(row: dict, frame: dict, brief: ResolvedBrief) -> bool:
+    """Whether a committed row's pair, answering at the brief's interval (`subject_source_answer.played_pair`), is
+    answer-clean, always RECOMPUTED from the row's own pitches (`answer_profile`); the row's `answer_clean` stamp is
     a sweep-time cache and is not read, because it goes stale whenever the answer transform moves.
     The seam that filters a non-answer-clean row out of an answer-recipe draw and refuses a pin on
     one -- the DCP sweep refuses such pairs (subject_dcp_search), but a frame swept before stage D
     (2026-09-02) can hold non-clean rows (287 of 982 on the pre-stage-D 1-bar frame), and so can any
     frame swept before a change to `counterpoint.answer` (8 rows, 2026-09-21, #0510)."""
-    from subject_generator.subject_dcp_render import pair_from_survivor
-    return pair_from_survivor(row, frame)[0].answer_clean
+    return played_pair(row, frame, brief=brief).answer_clean
 
 
 def _states_its_tonic(row: dict) -> bool:
@@ -159,19 +159,19 @@ def _frame_lines(frame: dict, manifest_path: Path) -> int:
 
 def _seat_check(*, brief: ResolvedBrief, frame: dict, manifest_path: Path) -> Callable[[dict], bool]:
     """Whether a row SEATS on the brief's consort: on an imitative two-line frame with two single-line players,
-    every line on both players in the home key and its dominant (`subject_source_exposition_seats`; the span gate is
+    every line on both players in the home key and the key its answer sounds in (`subject_source_answer.answer_key`,
+    `subject_source_exposition_seats`; the span gate is
     octave-invariant and admitted subjects whose answer has no seat on a player -- the duetto recorder_duo G/1000's
     `range` errors); every row elsewhere. The seed walk SUBSTITUTES a row that does not seat, so a draw whose row
     seats is untouched (a filter would re-index every draw of the consort)."""
-    from subject_generator.subject_dcp_render import pair_from_survivor
     stems: tuple[str, ...] | None = (None if brief.consort is None else
                                      load_consort_binding(brief.consort, voice_count=brief.voice_count, layout=brief.consort_layout).thematic_line_stems)
     if (stems is None or brief.composition_model != "imitative"
             or len(stems) != (lines := _frame_lines(frame, manifest_path)) or lines >= WEAVE_LINE_COUNT):
         return lambda row: True
-    answer_key: str = dominant(brief.home_key)
-    return lambda row: not exposition_seats(pair=pair_from_survivor(row, frame)[0], instruments=stems,
-                                            key=brief.home_key, answer_key=answer_key)
+    key: str = answer_key(brief)
+    return lambda row: not exposition_seats(pair=played_pair(row, frame, brief=brief), instruments=stems,
+                                            key=brief.home_key, answer_key=key)
 
 
 def _consort_pool(*, pool: list[dict], brief: ResolvedBrief, frame: dict, frame_dir: str,
@@ -256,7 +256,7 @@ def _select_row(
         )
         # The one pool gate a pin still obeys (module docstring): answer-cleanliness is not a
         # narrowing of a blind draw but a property the exposition cannot sound without.
-        assert not require_answer_clean or _row_answer_clean(named[0], frame), (
+        assert not require_answer_clean or _row_answer_clean(named[0], frame, brief), (
             f"pinned subject_stem {brief.subject_stem!r} is not answer_clean: the "
             f"{brief.exordium!r} exposition sounds the countersubject against the ANSWER, and "
             f"the countersubject transported over this subject's answer carries a hard fault "
@@ -293,7 +293,7 @@ def _select_row(
     seats: Callable[[dict], bool] = _seat_check(brief=brief, frame=frame, manifest_path=manifest_path)
     rows = (pool[(start + k) % len(pool)] for k in range(len(pool)))  # lawcheck: L028 deterministic circular walk over library ranks
     eligible = (row for row in rows if
-                _states_its_tonic(row) and (not require_answer_clean or _row_answer_clean(row, frame)) and seats(row))
+                _states_its_tonic(row) and (not require_answer_clean or _row_answer_clean(row, frame, brief)) and seats(row))
     if (selected := next(islice(eligible, brief.draw_offset, None), None)) is not None:
         return selected
     if brief.draw_offset:
@@ -301,7 +301,7 @@ def _select_row(
     assert False, (
         f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy {brief.intricacy!r} "
         f"states its tonic and is answer_clean (needed when the {brief.exordium!r} exposition sounds the "
-        f"countersubject against the answer) and seats on consort {brief.consort!r} in {brief.home_key} and its dominant. Re-sweep the frame "
+        f"countersubject against the answer) and seats on consort {brief.consort!r} in {brief.home_key} and its answer's key. Re-sweep the frame "
         f"(the sweep refuses non-answer-clean pairs; within the consort's compasses), choose another exposition, "
         f"or bind a wider consort (L030)."
     )

@@ -67,6 +67,10 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
 - `solve_layered.py` — the third invertible line: S and CS1 frozen, CS2 solved against both, each
   new sounding pair carrying the subject-hard laws (`beat_octaves` among them) and invertibility.
 - `solve_complex.py` — a countersubject grown against a frozen COMPOSED subject.
+- `answer_interval.py` — `answered_at`: a pair answering at the brief's `answer_interval` (bound 2026-12-15).
+  At the fifth it is the derived tonal or real answer, unchanged; at the octave the answer IS the subject (kind
+  "octave", the home key), its second entry re-judged by `certify.answer_profile`. Applied to the pair a piece
+  plays and to the draw's gates by `subject_source_answer` (src root).
 - `solve_class.py`, `law_metric_class.py`, `law_shadow.py` — the metric class and then SHADOWING PRICED in that fill
   (M3c.2; shadowing lane C 2026-10-03, design doc §20.3): `solve_lexicographic` runs the plain solve, then minimises
   each priced family in turn under the bounds already set, then the preference objective under them all

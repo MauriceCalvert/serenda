@@ -13,8 +13,9 @@ compass) and, on the apex-seating weave path, to the register ARCH
 sounds the countersubject against the answer, to ANSWER-CLEAN rows; picks one by seed (or
 exactly the row a `brief.subject_stem` pins, which bypasses the pool filters but is still
 refused when that exposition needs an answer-clean pair and the row is not one), and
-realises it to the brief's key, stamping the row's `stem` on the pair (`source_stem`) so the
-piece can name the subject it played -- an unnamed row is refused.
+realises it to the brief's key, answering at the brief's `answer_interval` (`subject_source_answer`: the
+octave answer is the subject itself, in the home key; ruling 2026-12-15), stamping the row's `stem` on the pair
+(`source_stem`) so the piece can name the subject it played -- an unnamed row is refused.
 A DCP subject carries a MODE, not a key -- the contour lives in the committed pitch
 levels, keyless, so the row records `home_mode` (major/minor) and the draw matches it
 to the brief's mode; "realise to key" then stamps the brief's key on the pair, nothing
@@ -29,7 +30,7 @@ with no sweep. A pinned `subject_stem` always names a committed row, so it bypas
 solo route.
 
 `pair_from_survivor` (the row->pair reconstruction) is lazy-imported inside
-`.generate()`: it pulls the DCP bridge (and, until the severing phase, the old
+`subject_source_answer.played_pair`: it pulls the DCP bridge (and, until the severing phase, the old
 generator), so a module-level edge would reintroduce the composition_model <->
 subject_generator import cycle the subject-source seam exists to break. The
 frame-directory naming is a LEAF import (no engine), safe at module scope.
@@ -49,6 +50,7 @@ from subject_generator.subject_dcp_frame import (
 from subject_generator.subject_dcp_flat_library import flat_subject
 from subject_source_dcp_pinned import pinned_rows
 from subject_source_dcp_prizes import prize_rows
+from subject_source_answer import played_pair
 from subject_source_dcp_select import _select_row
 
 # On-demand SOLO (product-A) composition: one subject drawn per seed, no committed library
@@ -86,12 +88,11 @@ def pair_from_subject(subject: Subject) -> GeneratedSubjectPair:
 
 def _flat_pair(flat: tuple[str, dict, dict], *, brief: ResolvedBrief,
                frame_dir: str) -> GeneratedSubjectPair:
-    from subject_generator.subject_dcp_render import pair_from_survivor
     name, frame, row = flat
     assert name == frame_dir and row["home_mode"] == brief.mode, "The pinned subject needs its own frame and mode."
     selected = _select_row(manifest={"frame": frame, "subjects": [row]}, brief=brief, frame_dir=frame_dir,
                            manifest_path=library_root("committed").with_suffix(".yaml"), pinned=[])
-    pair, _ = pair_from_survivor(selected, frame)
+    pair = played_pair(selected, frame, brief=brief)
     return dataclasses.replace(pair, home_key=brief.home_key, source_stem=row["stem"])
 
 
@@ -201,8 +202,7 @@ class DcpSubjectSource:
             f"which subject it played. Name the frame's rows with "
             f"tools/dcp/dcp_finalize_manifest.py {root / frame_dir}, then compose again."
         )
-        from subject_generator.subject_dcp_render import pair_from_survivor
-        pair, _ = pair_from_survivor(row, manifest["frame"])
+        pair = played_pair(row, manifest["frame"], brief=brief)
         assert tuple(pair.metre) == tuple(brief.metre), (
             f"library row metre {pair.metre} != brief metre {brief.metre} "
             f"for frame {frame_dir!r}"

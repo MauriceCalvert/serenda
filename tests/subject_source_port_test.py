@@ -83,8 +83,13 @@ def check_default_source_has_no_static_subject_generator_import() -> None:
         "(cycle-break; A009 layer-safety) -- keep the import lazy in .generate()"
     )
 
+    # Since 2026-12-15 .generate() builds the played pair through subject_source_answer.played_pair (the pair
+    # answering at the brief's interval), which holds the lazy import in its stead.
+    import subject_source_answer
     gen_src: str = inspect.getsource(DEFAULT_SUBJECT_SOURCE.generate)
-    assert "from subject_generator.subject_dcp_render import pair_from_survivor" in gen_src, (
-        "the default DCP source must lazy-import pair_from_survivor inside "
-        ".generate() (cycle-break), not statically"
-    )
+    assert "played_pair(" in gen_src, "the default DCP source builds its pair through played_pair"
+    answer_tree: ast.Module = ast.parse(inspect.getsource(subject_source_answer))
+    assert not any("subject_generator" in (node.module or "") for node in answer_tree.body
+                   if isinstance(node, ast.ImportFrom)), "subject_source_answer must not statically import it either"
+    assert "from subject_generator.subject_dcp_render import pair_from_survivor" in inspect.getsource(
+        subject_source_answer.played_pair), "played_pair must lazy-import pair_from_survivor (cycle-break)"

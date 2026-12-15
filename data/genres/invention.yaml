@@ -97,6 +97,10 @@ confirm_key_seams:   true
 # carried cadence (above) is drawn but not stamped: the cadence is the joint.
 cadence_vocabulary:  inventions
 opening_octave:      4
+# The second entry answers at the OCTAVE: the subject itself, in the home key. BOUND 2026-12-15 (operator: "octave,
+# bind it"): the subject source plays every library pair's answer at this interval (subject_source_answer), where
+# before the row's derived answer at the fifth was played and this line was read by the plan alone -- publish 025's
+# bar 2 answered in the dominant and sounded its raised fourth before the home key's fourth was heard.
 answer_interval:     8
 
 # The development key journey is NO LONGER a hardcoded list. It is a dwell-weighted draw from

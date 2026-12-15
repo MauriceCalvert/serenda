@@ -616,7 +616,8 @@ BREATH_DELETE: none -- the two wind consorts' breath pass edited no note on thes
   re-measured: bar 2 gone. Bar 4 stays, REAL: the trade entry's bar is planned one I of C and sounds a dominant (B D F A
   E, no C) -- the grid's fit was built on the draw-0 subject (S14 item 10), unrecorded.
 - **sinfonia C 1 bar 16, P1:** REAL (S14 item 21): a statement seated 5 above its planned apex, nothing recorded.
-- **Q3 on every plan:** a known pending ruling with no member: now a REPORT naming R12.
+- **Q3 on every plan:** a known pending ruling with no member: now a REPORT naming R12 (a BREACH since 2026-12-15, when
+  the octave answer was bound: below, after "R12 BUILT").
 - **R2 on fugue4's free part (found on the development reads, before the screen):** the free part's lawful rest
   (`weave_free`) had no member. FREE_REST added to the vocabulary, LAWFUL (fugue4 W-1 2026-10-02,
   `src/weave/weave_free.py`; R21 owed to confirm it), recorded per entry by the producer, read by R2.
@@ -715,6 +716,16 @@ correcting both earlier statements ("the weave ignores it", then "it redraws eve
 changes only its exposition label (organ_trio C 1: C-C-G-Am-Em-C -> C-G-G-Am-Em-C), the development route is the same,
 and all seven screen pieces are byte-identical -- plan and sound now agree (the weave already answered at the
 dominant), Q3 never fires (its strict xfail is now a plain test). Nothing moved, so there is nothing new to audition.
+
+**R12 FOR THE INVENTION: BIND IT (2026-12-15).** The invention, outside R12's four genres, still named
+`answer_interval: 8` and still answered at the dominant: the library pair carried the answer its sweep derived, and
+the interval reached only the plan's labels. A listener faulted the result (publish 025 bar 2, B natural in F before
+any B flat); his ruling, offered the octave or the dominant: "octave, bind it". The subject source now plays every
+pair answering at the brief's interval (`counterpoint.answer_interval.answered_at`, read through
+`subject_source_answer` by the source, the answer-clean gate and the consort seat gate): at the octave the answer is
+the subject itself in the home key. Q3 is no longer pending: an octave exposition planned out of the home key is a
+breach (UNRECORDED), and the Tier-C sweep no longer exempts it. 025 recomposed: bar 2 states the subject in F in the
+bass, the countersubject above it sounds B flat, 0 errors.
 
 ## 19. His third round (2026-10-06)
 

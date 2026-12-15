@@ -8,7 +8,8 @@ must hold before the weave lays a note, read off the plan and the brief alone, i
   Q1  ``bar_length`` is the brief's metre (``theory.metre.bar_length``);
   Q2  two adjacent drawn sequence steps repeat only when ``draw_episode_steps``' lawful set held nothing else
       (dominant_prep and an undrawn step 0 excepted; a genre with no ``episode_sequences`` is skipped);
-  Q3  ``answer_interval`` 8 with an exposition answering out of the home key (pending R12);
+  Q3  ``answer_interval`` 8 with an exposition answering out of the home key -- a breach since the octave answer
+      was bound (operator 2026-12-15; ``counterpoint.answer_interval``): the octave answer sounds in the home key;
   Q4  under a rotation lead law every planned stretto is led by the formation's foundation;
   E13 a woven plan claims no exchange (``deploy_exchange``, ``EpisodeSpec.exchange_interval``);
   E15 the planner's own ``_dedup_entries`` drops nothing from the plan's entries.
@@ -22,7 +23,7 @@ from fractions import Fraction
 from common.ticks import Ticks
 
 from checker.woven_fidelity_types import BreachStatus, FidelityBreach, classify, report
-from common.constants import ROTATION_LEAD_STRATEGIES
+from common.constants import ANSWER_INTERVAL_OCTAVE, ROTATION_LEAD_STRATEGIES
 from common.domain import EpisodeSpec, FormalPlan, ResolvedBrief, Scoring
 from common.domain_development import ENTRY_CAUSES, PREP_DEVICE
 from planner.entry_planner_sequence import _dedup_entries
@@ -35,7 +36,6 @@ from theory.metre import bar_length
 
 _EXPOSITION: str = "exposition"
 assert _EXPOSITION in ENTRY_CAUSES
-_OCTAVE_ANSWER: int = 8
 
 
 def woven_plan_breaches(plan: FormalPlan, brief: ResolvedBrief, *, scoring: Scoring) -> list[FidelityBreach]:
@@ -46,9 +46,9 @@ def woven_plan_breaches(plan: FormalPlan, brief: ResolvedBrief, *, scoring: Scor
                    f"{e.bar}: it overlaps the entry before it", member=None) for e in dedup_dropped(plan)),
         None if plan.bar_length == bar_length(metre=brief.metre) else classify(
             fact="Q1", bar=0, part=None, detail=f"bar_length {plan.bar_length} under metre {brief.metre}", member=None),
-        None if not _answers_away(plan, brief) else report(   # a known pending ruling with no member: R12
-            fact="Q3", bar=0, part=None,
-            detail="answer_interval 8 with an exposition answer out of the home key: pending R12"),
+        None if not _answers_away(plan, brief) else classify(
+            fact="Q3", bar=0, part=None, member=None,
+            detail="answer_interval 8 with an exposition answer out of the home key: the octave answer is bound"),
     ]
     return [b for b in found if b is not None]
 
@@ -170,5 +170,5 @@ def dedup_dropped(plan: FormalPlan) -> list:
 
 def _answers_away(plan: FormalPlan, brief: ResolvedBrief) -> bool:
     """Q3: answer_interval 8 (the octave) and yet an exposition entry answering out of the home key."""
-    return brief.answer_interval == _OCTAVE_ANSWER and any(
+    return brief.answer_interval == ANSWER_INTERVAL_OCTAVE and any(
         e.cause == _EXPOSITION and (e.local_key != brief.home_key or e.key_windows) for e in plan.entries)
