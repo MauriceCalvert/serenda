@@ -1,0 +1,208 @@
+=== invention / Freude / F / 100 bpm ===
+L1 Subject: library row CD25WB6L (pinned by --subject), sounding in F
+L2 Cadence bar 9 F span-end demoted: passing modulation (budget 2, tension 0.47)
+L1 SeedForm: bars=39 close=2 journey=F-F-Dm-Bb-F jitter=on
+L1 Development: walk=[D.trade] attempts=2 rejected={'no ground block': 1} spans=[] quota=[0, 0, 0, 0] links=[BWV 775 0.31, BWV 777 0.42, BWV 779 0.27] pile=3@bar 11 waves=[2, 1] travel=[] ruler=W1 1/2 journey 1
+L1 Development blocks=[D.trade:5@5, D.trade:7@10, D.trade:9@18, D.trade:9@28]
+L2 Cause bar 5 trade block=0 D.trade station=middle
+L2 Cause bar 10 arrival block=1 D.trade station=far_point
+L2 Cause bar 11 pile block=1 D.trade station=far_point
+L2 Cause bar 14 pile block=1 D.trade station=far_point
+L2 Cause bar 18 arrival block=2 D.trade station=middle
+L2 Cause bar 28 arrival block=3 D.trade station=return
+L1 Exhibition: [inversion@None bar 10, mirror_stretto@1/2 bar 11, mirror_stretto@1/4 bar 14, stretto@7/16 bar 37]
+L1 SeamTable inventions: exposition=floor middle=approach:7 far_point=approach:1 return=approach:1,deceptive:1
+L1 SeamGrades inventions: Dm@10 approach (far_point), Bb@18 approach (middle), F@28 deceptive (return) [woven: every seam stamps light until W8 S5]
+L2h Harmony: imitative seam bar 9 elides a pivot into Dm (V/vi -> I at bar 10, grade=approach->light, station=far_point, carried by the episode figure, no cadence)
+L2h Harmony: imitative seam bar 17 into Bb at bar 18: the comma_cantizans cadence in Dm on the bar before is the joint; drawn approach (middle), not stamped
+L2h Harmony: imitative seam bar 27 into F at bar 28: the comma_puntata cadence in Bb on the bar before is the joint; drawn deceptive (return), not stamped
+L1 KeyJourney: F@1 Dm@10 Bb@18 F@28
+L2h Harmony bar 1 F I T
+L2h Harmony bar 2 F I T
+L2h Harmony bar 3 F I T
+L2h Harmony bar 4 F I T
+L2h Harmony bar 5 F I T
+L2h Harmony bar 6 F I T
+L2h Harmony bar 6+1/2 F vii D
+L2h Harmony bar 7 F V D
+L2h Harmony bar 7+1/2 F IV PD
+L2h Harmony bar 8 F ii PD
+L2h Harmony bar 8+1/2 F I T
+L2h Harmony bar 9 F vi T
+L2h Harmony bar 9+1/2 F V/vi D seam=light
+L2h Harmony bar 10 Dm i T
+L2h Harmony bar 11 Dm i T
+L2h Harmony bar 12 Dm i T
+L2h Harmony bar 12+1/2 Dm VI T
+L2h Harmony bar 13 Dm VII D
+L2h Harmony bar 13+1/2 Dm V D
+L2h Harmony bar 14 Dm i T
+L2h Harmony bar 15 Dm i T
+L2h Harmony bar 15+1/2 Dm iv PD
+L2h Harmony bar 16 Dm V D
+L2h Harmony bar 16+1/2 Dm V D
+L2h Harmony bar 17 Dm V D
+L2h Harmony bar 17+1/2 Dm i T
+L2h Harmony bar 18 Bb I T
+L2h Harmony bar 19 Bb I T
+L2h Harmony bar 19+1/2 Bb ii PD
+L2h Harmony bar 20 Bb IV PD
+L2h Harmony bar 20+1/2 Bb V D
+L2h Harmony bar 21 Bb vii D
+L2h Harmony bar 21+1/2 Bb I T
+L2h Harmony bar 22 Bb iii T
+L2h Harmony bar 22+1/2 Bb IV PD
+L2h Harmony bar 23 Bb vi T
+L2h Harmony bar 23+1/2 Bb vii D
+L2h Harmony bar 24 Bb ii PD
+L2h Harmony bar 24+1/2 Bb iii T
+L2h Harmony bar 25 Bb V D
+L2h Harmony bar 25+1/2 Bb vi T
+L2h Harmony bar 26 Bb I T
+L2h Harmony bar 26+1/2 Bb V D
+L2h Harmony bar 27 Bb V D
+L2h Harmony bar 27+1/2 Bb I T
+L2h Harmony bar 28 F I T
+L2h Harmony bar 29 F I T
+L2h Harmony bar 29+1/2 F iii T
+L2h Harmony bar 30 F V D
+L2h Harmony bar 30+1/2 F vii D
+L2h Harmony bar 31 F ii PD
+L2h Harmony bar 31+1/2 F IV PD
+L2h Harmony bar 32 F vi T
+L2h Harmony bar 32+1/2 F I T
+L2h Harmony bar 33 F iii T
+L2h Harmony bar 33+1/2 F V D
+L2h Harmony bar 34 F vii D
+L2h Harmony bar 34+1/2 F ii PD
+L2h Harmony bar 35 F IV PD
+L2h Harmony bar 35+1/2 F vi T
+L2h Harmony bar 36 F I T
+L2h Harmony bar 36+1/2 F V D
+L2h Harmony bar 37 F I T
+L2h Harmony bar 38 F V/V D prep
+L2h Harmony bar 38+1/2 F V/V D prep
+L2h Harmony bar 39 F V D prep
+L2h Harmony bar 39+1/2 F V D prep
+L2h Harmony bar 40 F IV PD
+L2h Harmony bar 40+1/2 F V D
+L2h Harmony bar 41 F V D
+L2h Harmony bar 41+1/2 F I T
+L1 Plan: 41 bars (39 body + 2 close) | 11 entries | 6 episodes | 3 cadences | 4/4 | tempo=100
+L2 Entry   bar 1 F statement voice=0 cause=exposition
+L2 Entry   bar 2 F statement voice=1 cause=exposition
+L2 Entry   bar 3 F statement voice=2 cause=exposition
+L2 Entry   bar 4 F statement voice=3 cause=exposition
+L2 Entry   bar 5 F statement voice=0 cause=trade
+L2 Episode bars 6-9 F -> F device=link band v0=(61,75) v1=(53,71) v2=(53,71) v3=(48,58) sequence step=-3 roots=17542165
+L2 Entry   bar 10 Dm inversion voice=1 cause=arrival
+L2 Entry   bar 11 Dm mirror_stretto voice=2 cause=pile
+L2 Episode bars 12-13 Dm -> Dm device=link band v0=(61,75) v1=(51,73) v2=(51,73) v3=(47,59) sequence step=-1 roots=1675
+L2 Entry   bar 14 Dm mirror_stretto voice=3 cause=pile
+L2 Episode bars 15-16 Dm -> Dm device=link band v0=(60,76) v1=(51,73) v2=(51,73) v3=(47,59) sequence step=-3 roots=1455
+L2 Cadence bar 17 Dm PAC [span-end s3 comma_cantizans tells=-]
+L2 Entry   bar 18 Bb statement voice=0 cause=arrival
+L2 Episode bars 19-26 Bb -> Bb device=link band v0=(60,76) v1=(50,74) v2=(50,74) v3=(47,59) sequence step=+3 roots=1245713467235615
+L2 Cadence bar 27 Bb PAC [phrase-extension s3 comma_puntata tells=-]
+L2 Entry   bar 28 F statement voice=1 cause=arrival
+L2 Episode bars 29-36 F -> F device=link band v0=(58,78) v1=(48,76) v2=(48,76) v3=(46,60) sequence step=-3 roots=1357246135724615
+L2 Entry   bar 37 F stretto voice=2 cause=peroration
+L2 Episode bars 38-39 F -> F device=dominant_prep band v0=(61,75) v1=(52,72) v2=(52,72) v3=(48,58) sequence step=+3 roots=1245
+L2 Cadence bar 41 F PAC [final s5 None tells=-]
+L2w Home part 0: centre 72, window (67, 77) (drawn)
+L2w Home part 1: centre 56, window (51, 61) (drawn)
+L2w Home part 2: centre 67, window (62, 72) (drawn)
+L2w Home part 3: centre 51, window (46, 56) (drawn)
+L2w Stretto bar 11: the subject sounded in v2 and, 1/2 later, in v3
+L2w Stretto bar 14: the subject sounded in v3 and, 1/4 later, in v0
+L2w Stretto bar 37: the subject sounded in v2 and, 7/16 later, in v1
+L3 Cadence bar 41 -> 6 notes v0 | 8 notes v1 | 1 notes v2 | 1 notes v3
+L3 Total: 850 notes
+L2a Fidelity BREACH SUPPORT_REST pending R7: C2 bar 27 part 1: part 1 recorded resting; it rests under the stamp
+L2a Fidelity BREACH UNRECORDED unrecorded: C5 bar 41 part -: PAC in F arriving bar 40 +0: penultimate bass pc None, not 5
+L2a Fidelity BREACH UNRECORDED unrecorded: C5 bar 41 part -: PAC in F arriving bar 40 +0: soprano pc 9 is not 1
+L2a Fidelity BREACH UNRECORDED unrecorded: R3 bar 39 part -: the last body bar sounds parts [2, 3], fewer than 3 of 4
+L2a Fidelity REPORT: H3 bar 9 part -: (R15) chord_not_stated [warning]: the vi of F major plans D F A, but D never sounds in bar 9 beats 1-2 -- the planned chord is not the chord heard
+L2a Fidelity REPORT: H3 bar 16 part -: (R15) chord_not_stated [warning]: the V of D minor plans C# E A, but A never sounds in bar 16 beats 1-2 -- the planned chord is not the chord heard
+L2a Fidelity REPORT: H3 bar 23 part -: (R15) chord_not_stated [warning]: the vii of Bb major plans C D# A, but D# never sounds in bar 23 beats 3-4 -- the planned chord is not the chord heard
+L2a Fidelity REPORT: R4 bar 0 part -: FormalPlan.coverage_validated populated at the plan: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12))
+L2a Fidelity REPORT: R4 bar 0 part -: DramaturgicArc.climax_bar populated at the plan: pending R11 (arc.climax_bar has no consumer)
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 0 part -: ResolvedBrief.ornamentation populated at the plan: no woven reader, not empty, not pending
+L2a Fidelity BREACH UNRECORDED unrecorded: R4 bar 0 part -: ResolvedBrief.playback_tempo_bpm populated at the plan: no woven reader, not empty, not pending
+L2a Fidelity REPORT: R4 bar 0 part -: ResolvedBrief.opening_octave populated at the plan: pending S7 (the block exposition's octave; the weave seats homes)
+L2a Fidelity REPORT: R4 bar 1 part -: EntrySpec.register populated at bars [1, 2, 3, 4, 5, 10, 11, 14, 18, 28, 37]: pending S7 (the weave seats by part homes, never the entry's register)
+L2a Fidelity BREACH UNREAD_EPISODE_PAIR pending R18: R4 bar 6 part -: EpisodeSpec.lead_voice populated at bars [6, 12, 15, 19, 29, 38]: pending R18 (FRAGEN draws its own roles)
+L2a Fidelity BREACH UNREAD_EPISODE_PAIR pending R18: R4 bar 6 part -: EpisodeSpec.follower_voice populated at bars [6, 12, 15, 19, 29, 38]: pending R18 (FRAGEN draws its own roles)
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.skeleton populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.transposition_interval populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.repetition_count populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.fragmentation_schedule populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.transform_schedule populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.follower_transform_schedule populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.register populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.opening_octave populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.target_pitch_level populated at bars [6, 12, 15, 19, 29, 38]: pending S7 (a block-path EpisodeSpec field the weave never reads (spec S7))
+L2a Fidelity REPORT: R4 bar 6 part -: EpisodeSpec.device populated at bars [6, 12, 15, 19, 29]: pending S7 (no woven module reads it (D.modulate contradicts H7))
+L2a Fidelity BREACH ROOT_PIN_SUPERSEDED pending R14: R4 bar 6 part -: EpisodeSpec.root_pin populated at bars [6, 12, 15, 19, 29, 38]: pending R14 (root_pin against W1's third seat)
+L2a Fidelity REPORT: R4 bar 17 part -: CadenceSpec.slot populated at bars [17, 27, 41]: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12); read only by the plan invariants and the trace)
+L2a Fidelity REPORT: R4 bar 17 part -: CadenceSpec.strength populated at bars [17, 27, 41]: pending S12 (a dead plan field: deleted from the woven plan or given a reader (spec S12); legacy, superseded by weight, read by the trace)
+Optional ornaments: ornate, 12 placed
+Optional ornament: Springer, part 3, onset 25/4
+Optional ornament: long upper appoggiatura, part 0, onset 35/4
+Optional ornament: Springer, part 3, onset 47/4
+Optional ornament: appoggiatura with mordent, part 2, onset 51/4
+Optional ornament: Springer, part 3, onset 57/4
+Optional ornament: terminated trill, part 0, onset 63/4
+Optional ornament: long upper appoggiatura, part 2, onset 97/4
+Optional ornament: Springer, part 1, onset 201/8
+Optional ornament: long lower appoggiatura, part 0, onset 245/8
+Optional ornament: Springer, part 3, onset 283/8
+Optional ornament: Springer, part 3, onset 75/2
+Optional ornament: long lower appoggiatura, part 2, onset 153/4
+Devices: 23 placed
+Device: link, episode, parts 3+0, bars 6-9
+Device: diminish_one, episode, parts 0+3, bars 6-9, repetitions 3,5,7
+Device: diminish_two, episode, parts 0+3, bars 6-9, repetitions 2,4,6,8
+Device: inversion, entry, part 1, bar 10
+Device: mirror_stretto, entry, part 2, bar 11, delay 1/2
+Device: link, episode, parts 3+0, bars 12-13
+Device: diminish_one, episode, parts 0+3, bars 12-13, repetitions 3
+Device: diminish_two, episode, parts 0+3, bars 12-13, repetitions 2,4
+Device: mirror_stretto, entry, part 3, bar 14, delay 1/4
+Device: link, episode, parts 0+3, bars 15-16
+Device: diminish_one, episode, parts 0+3, bars 15-16, repetitions 2
+Device: diminish_two, episode, parts 0+3, bars 15-16, repetitions 3,4
+Device: link, episode, parts 3+0, bars 19-26
+Device: diminish_one, episode, parts 0+3, bars 19-26, repetitions 2,3,4,5,6,7,8,9,10,11,12,13,14,15
+Device: diminish_two, episode, parts 0+3, bars 19-26, repetitions 16
+Device: link, episode, parts 3+0, bars 29-36
+Device: diminish_aggressive, episode, parts 0+3, bars 29-36, repetitions 5,9,13,16
+Device: diminish_dotted, episode, parts 0+3, bars 29-36, repetitions 4,8,12
+Device: diminish_one, episode, parts 0+3, bars 29-36, repetitions 2,6,10,14
+Device: diminish_two, episode, parts 0+3, bars 29-36, repetitions 3,7,11,15
+Device: stretto, entry, part 2, bar 37, delay 7/16
+Device: dominant_prep, episode, parts 3+0, bars 38-39
+Device: diminish_two, episode, parts 0+3, bars 38-39, repetitions 2
+Faults: 0 error(s), 10 warning(s) (criterion 2 counts errors; D012 tiers)
+  bar 7 beat 2.25: [warning] parallel_perfect -- alto and bass: parallel fifths: E4/A2 -> F4/A#2
+  bar 12 beat 3: [warning] beat_octaves -- alto and bass: beat octaves (contrary): F5/F2 -> D5/D3
+  bar 15 beat 2: [warning] beat_octaves -- soprano and alto: beat octaves (contrary): F3/F4 -> D5/D4
+  bar 15 beat 2.25: [warning] parallel_perfect -- soprano and bass: parallel fifths: D5/G2 -> E5/A2
+  bar 19 beat 3: [warning] metric_parallels -- alto and bass: octaves/unisons on consecutive subdivisions (similar): G4/G2 -> D#5/D#3
+  bar 29 beat 2.5: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (contrary): A#5/A#4 -> D6/D4
+  bar 31 beat 3.5: [warning] metric_parallels -- soprano and bass: octaves/unisons on consecutive subdivisions (similar): D5/D3 -> C5/C3
+  bar 38 beat 3.25: [warning] parallel_perfect -- alto and bass: parallel octaves/unisons: G5/G2 -> A5/A2
+  bar 39 beat 2.5: [warning] parallel_perfect -- alto and bass: parallel octaves/unisons: E4/E2 -> F4/F2
+  bar 40: [warning] parallel_perfect -- soprano and bass: parallel fifths: A4/D3 -> C5/F3
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.6261
+  mean_interval_st: 3.1435
+  harmonic_quality: 0.6687
+  key_correlation: 0.9077
+  tension_dtw: 4.2169
+  smoothness_v0: 0.6497
+  smoothness_v1: 0.7273
+  smoothness_v2: 0.6534
+  smoothness_v3: 0.5020
+Breath report (report, never gating): q=93; 14 stretches; longest 23.2 s = 9.0 bars = 36.0 crotchets, b28.1-b37.1; past 30 s: none; planned breaths 0, missed none
