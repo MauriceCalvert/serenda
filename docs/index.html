@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sérenda — how it was made</title>
+<style>
+  :root { --ink: #1f1d1a; --muted: #6b655c; --rule: #ddd6ca; --paper: #fbf8f2; --accent: #7a3e12; --card: #f4efe5; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 17px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width: 54rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+  header { display: flex; align-items: center; gap: 1rem; }
+  header img { width: 4.2rem; height: 4.2rem; flex: none; }
+  h1 { font-weight: normal; font-size: 2.3rem; margin: 0; }
+  .lede { color: var(--muted); font-size: 1.1rem; margin: .4rem 0 0; }
+  nav { margin: 2rem 0 1rem; padding: .8rem 1rem; background: var(--card); border-radius: 6px; font-size: .95rem; }
+  nav a { margin-right: 1rem; white-space: nowrap; }
+  h2 { font-weight: normal; font-size: 1.5rem; margin: 3rem 0 .4rem; padding-bottom: .3rem; border-bottom: 1px solid var(--rule); }
+  h3 { font-weight: normal; font-size: 1.15rem; margin: 1.6rem 0 .3rem; color: var(--accent); }
+  p { margin: .6rem 0; }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid #d9c3ad; }
+  a:hover { border-bottom-color: var(--accent); }
+  dl { margin: .5rem 0 0; }
+  dt { margin-top: .7rem; }
+  dd { margin: .1rem 0 0 1.4rem; color: var(--muted); }
+  ol.flow { counter-reset: s; list-style: none; padding: 0; margin: 1rem 0; }
+  ol.flow > li { counter-increment: s; position: relative; padding: .55rem 0 .55rem 2.6rem; border-bottom: 1px dotted var(--rule); }
+  ol.flow > li::before { content: counter(s); position: absolute; left: 0; top: .5rem; width: 1.8rem; height: 1.8rem;
+         border-radius: 50%; background: var(--accent); color: var(--paper); text-align: center; line-height: 1.8rem; font-size: .9rem; }
+  ol.flow b { font-weight: normal; color: var(--accent); }
+  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; margin: 1rem 0; }
+  .figures div { background: var(--card); border-radius: 6px; padding: .7rem .9rem; }
+  .figures strong { display: block; font-weight: normal; font-size: 1.6rem; color: var(--accent); }
+  .figures span { font-size: .9rem; color: var(--muted); }
+  blockquote { margin: 1rem 0; padding: .2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); font-style: italic; }
+  footer { margin-top: 4rem; font-size: .85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <img src="assets/logo.png" alt="">
+  <div>
+    <h1>How Sérenda was made</h1>
+    <p class="lede">A reading map for the curious: the method, the design and the record of its making.</p>
+  </div>
+</header>
+
+<p>Sérenda composes Baroque music. Its documentation is extensive, written as the work went along, and kept in the open. This page offers routes through it. Each route starts with the short version and descends into the detail for readers who wish to follow.</p>
+
+<p>To hear the results first, the <a href="../publish/index.html">published pieces</a> come with score, audio and the bar-by-bar trace.</p>
+
+<nav>
+  <a href="#process">The process</a>
+  <a href="#rules">The rules</a>
+  <a href="#material">The material</a>
+  <a href="#bach">Learning from Bach</a>
+  <a href="#genres">Genre studies</a>
+  <a href="#sound">Sound</a>
+  <a href="#reading">Reading a piece</a>
+  <a href="#method">The way of working</a>
+  <a href="#record">The record</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="process">1 · How a piece is made</h2>
+
+<p>A brief names a genre, a consort and an affect. Everything else follows from rules held as data and from one integer seed.</p>
+
+<ol class="flow">
+  <li><b>Inputs.</b> Consort, genre, affect and seed, with the genre's rules in YAML, distilled from study of the corpus.</li>
+  <li><b>Plan.</b> Key, mode, metre and length; the genre's material (for a fugue: subject, countersubjects, answer, inversions, strettos); voices bound to instruments; key journey and dramatic arc; sections, entries, episodes and cadences; the harmony of each slot; placement of devices; pitch targets for each bar.</li>
+  <li><b>Plausibility check.</b> The plan is tested for realisability before a single note is written.</li>
+  <li><b>Execute.</b> Left to right, taking the best local option at each step. Checker errors and playability are hard limits; every lesser fault is a cost.</li>
+  <li><b>Ornament.</b> Trills, mordents and their kin, by rule.</li>
+  <li><b>Check, once.</b> A checker error marks a bug, mended at its source. Warnings go to the trace for post-mortem.</li>
+  <li><b>Perform and write.</b> Humanisation (the one sanctioned use of randomness), enharmonic spelling, the LilyPond score, MIDI, MusicXML and audio.</li>
+</ol>
+
+<dl>
+  <dt><a href="Tier2_Architecture/compose_pipeline.html">The compose pipeline</a> · <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier2_Architecture/compose_pipeline.md">as Markdown</a></dt>
+  <dd>Stage by stage, from brief to score, with the module that owns each step.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier2_Architecture/design.md">The founding design</a></dt>
+  <dd>Written in March 2026 for musicians rather than programmers, and brought up to date since: the goal, the subject pair, the formal plan, the two layers of decision and realisation.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/plan_execute.md">Plan, then execute</a></dt>
+  <dd>The operator's ruling of October 2026 that replaced search with planning, and the record of converting each genre to it.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/planner_authority.md">Planner authority</a></dt>
+  <dd>Which layer decides what. Its companions hold <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/planner_authority_measurements.md">the measurements</a> and <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/planner_authority_rejected.md">the routes set aside</a>.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier2_Architecture/playability.md">Playability</a></dt>
+  <dd>Compass, reach and stops: how one note can lie under the hand in one scoring and out of reach in another.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/tier_structure.md">The tier structure</a></dt>
+  <dd>How the documentation itself is layered, from laws down to reference, each tier constraining the one below.</dd>
+</dl>
+
+<!-- ============================================================ -->
+<h2 id="rules">2 · The rules</h2>
+
+<p>Tier 1 holds what is always true. Code, data and every other document defer to it; where they disagree, the other party is corrected.</p>
+
+<dl>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier1_Normative/laws.md">Laws</a></dt>
+  <dd>Stable, citable rules for architecture, code and music, each with a check that can fail or a named review gate.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier1_Normative/vocabulary.md">Vocabulary</a></dt>
+  <dd>What each term means, from the work down to the note. It settles every terminological dispute.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier1_Normative/ontology.md">Ontology</a></dt>
+  <dd>The six causal layers of a composition, read top-down.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier1_Normative/axes.md">Axes</a></dt>
+  <dd>The genre model: some twenty parameters in five dimensions (rhetoric, metre, tonality, counterpoint, surface), and which named things are presets.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier1_Normative/definitions.md">Definitions</a> and <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier1_Normative/grammar.md">grammar</a></dt>
+  <dd>Encodings, accepted values, and the formal grammar of the YAML files and domain types.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/tree/master/data">The data</a></dt>
+  <dd>The rules themselves: genres, consorts, affects, cadences, figuration and the subject library. Python applies them; the music is authored here.</dd>
+</dl>
+
+<!-- ============================================================ -->
+<h2 id="material">3 · The material</h2>
+
+<p>Imitative pieces grow from a subject and the countersubjects composed with it, certified in advance for inversion and stretto and then frozen into a library.</p>
+
+<dl>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/counterpoint_solver_legal_set.md">The counterpoint solver</a></dt>
+  <dd>Legality as a hard set, preference as the objective: how subjects and countersubjects are composed and certified.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/subject_search_meterless.md">Meter-agnostic subject search</a></dt>
+  <dd>A line is written once, then certified in each metre that can carry it. A short read.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/countersubject/design_cs_character.md">Countersubject character</a> and <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/countersubject_close.md">its close</a></dt>
+  <dd>Giving the countersubject a personality of its own, and closing it cleanly with the subject.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier5_Guides/subject_archetypes.md">Subject archetypes</a></dt>
+  <dd>A catalogue of subject types drawn from Bach, Handel, Corelli, Vivaldi, Telemann and Scarlatti.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/tree/master/docs/Tier3_Design/fortspinnung">Fortspinnung</a></dt>
+  <dd>How episodes spin out from the subject's cells, with Bach's episodes measured beside ours.</dd>
+</dl>
+
+<!-- ============================================================ -->
+<h2 id="bach">4 · Learning from Bach</h2>
+
+<p>The rules come from two places: the treatises and modern scholarship, and measurement of the music itself. The corpus databases stay local; the measurements the engine reads from them are committed under <a href="https://github.com/MauriceCalvert/serenda/tree/master/data/mined">data/mined</a>.</p>
+
+<h3>The literature</h3>
+<dl>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier6_Reference/SOURCES.md">Sources</a> and <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier6_Reference/bibliography.md">bibliography</a></dt>
+  <dd>Fux, Quantz, C. P. E. Bach, Koch, Mattheson and Rameau; Lester, IJzerman and Gjerdingen among the moderns.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier6_Reference/composition_rule_synthesis.md">Composition rule synthesis</a></dt>
+  <dd>Ten source documents reconciled into one rule reference, with each disagreement recorded and resolved.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier6_Reference/baroque_theory.md">Baroque theory reference</a></dt>
+  <dd>Voice leading, harmony, form and rhetoric, consolidated from fourteen theorists.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/tree/master/docs/Tier6_Reference">Tier 6 in full</a></dt>
+  <dd>Per-author rule extracts (Fux, Koch, Lester, IJzerman, C. P. E. Bach), partimento rules and schemas, tessiture, clausulae.</dd>
+</dl>
+
+<h3>The corpus</h3>
+<dl>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/canonical_entity_model.md">The canonical corpus entity model</a></dt>
+  <dd>Bach's works as a relational chain from composer to note, every rule grounded in a measurement.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/analysis_harness.md">The analysis harness</a></dt>
+  <dd>Extracting structure, grammar and vocabulary from a slice of the corpus.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/dcml/dcml_programme.md">The DCML programme</a></dt>
+  <dd>Scarlatti's sonatas, with expert harmonic annotation transcribed rather than inferred.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/checker_bach_calibration.md">Calibrating the checker to Bach</a></dt>
+  <dd>Bach writes the occasional parallel; the checker learned his tolerance.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/algorithmic_fingerprints.md">Algorithmic fingerprints</a></dt>
+  <dd>A campaign to find what made our pieces sound machine-made, and to remove it.</dd>
+</dl>
+
+<!-- ============================================================ -->
+<h2 id="genres">5 · Genre studies</h2>
+
+<p>Each genre arrives through the same sequence: study the repertoire, write the rules, compose. Composing reads the rules, never a named Bach piece. These records show the sequence in full, with the operator's verdicts by ear along the way.</p>
+
+<dl>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/chaconne/_readme.md">The solo string chaconne</a></dt>
+  <dd>From a study of the Ciaccona of BWV 1004 to a sixteen-statement arc and a ground-line engine.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/toccata.md">The capriccio</a> and <a href="https://github.com/MauriceCalvert/serenda/tree/master/docs/Tier3_Design/toccata">its working set</a></dt>
+  <dd>The longest campaign on record: BWV 910–916 measured, our first attempts judged by ear, and the redesign that followed.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/cello_prelude_passage.md">The solo cello prelude</a></dt>
+  <dd>What the violin prelude taught, applied to BWV 1007–1012.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/canon_engine.md">The canon engine</a></dt>
+  <dd>One data-driven derivation for every type of canon.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/scarlatti_phrase_design.md">The essercizio</a> and <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/scarlatti_two_tunes.md">its two tunes</a></dt>
+  <dd>Scarlatti's phrase plan and his habit of setting two tunes against each other.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/nvoice_parts.md">N-voice parts</a></dt>
+  <dd>From two voices to four, with the consort binding each part to a player.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/organ_toccata_pilot.md">The organ toccata</a> and <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/passacaglia/_readme.md">the passacaglia</a></dt>
+  <dd>Manual and pedal, and the variations over a ground.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/tree/master/docs/Tier3_Design">Tier 3 in full</a></dt>
+  <dd>Every design record, live and historical.</dd>
+</dl>
+
+<!-- ============================================================ -->
+<h2 id="sound">6 · Sound</h2>
+
+<p>The written notes are fixed by the seed. Their performance is a separate layer: timing, dynamics, articulation, and a shared room for the consort.</p>
+
+<dl>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier5_Guides/humanisation.md">Humanisation</a></dt>
+  <dd>Timing and dynamics shaped by style, kept apart from the engraved music.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/performance_render_model.md">The performance render model</a> and <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/render_mix_model.md">the mix</a></dt>
+  <dd>From performance MIDI to audio in REAPER, with tuned patches and programme level.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier5_Guides/bowed_string_dynamics.md">Bowed-string dynamics</a></dt>
+  <dd>Persuading a sampled violin that it has a bow.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier5_Guides/reverb_setup.md">The shared room</a></dt>
+  <dd>One convolution space, so the consort plays together.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier5_Guides/breath_and_attention.md">Breath and attention</a></dt>
+  <dd>Why continuous motion needs places to breathe, from listening and measurement.</dd>
+</dl>
+
+<!-- ============================================================ -->
+<h2 id="reading">7 · Reading a piece</h2>
+
+<p>Every decision is traced, so any bar can be explained without reading code.</p>
+
+<dl>
+  <dt><a href="Tier5_Guides/composition_guide.html">The composer's guide</a></dt>
+  <dd>Using the Composer interface and its controls.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/guides/trace_help.md">The trace, message by message</a></dt>
+  <dd>One real example of each of the trace's message types, with where it comes from.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier5_Guides/seeds.md">Seeds</a></dt>
+  <dd>What the seed governs, and why the same seed and brief yield a byte-identical piece.</dd>
+  <dt><a href="Tier5_Guides/music4dummies/index.html">Music for dummies</a></dt>
+  <dd>A glossary of several hundred terms, from <i>acciaccatura</i> to <i>Zärtlichkeit</i>, for readers who come from software rather than the conservatoire.</dd>
+</dl>
+
+<!-- ============================================================ -->
+<h2 id="method">8 · The way of working</h2>
+
+<p>Sérenda was built by one operator and Claude Code. The operator listens and rules; Claude analyses, designs and writes the code. The standing instructions are published deliberately, since the method is as much a product of the project as the music.</p>
+
+<blockquote>Do not run the composer to find out what a change does. Run it once to confirm what you already predicted.</blockquote>
+
+<dl>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/workflow/way_of_working.md">The way of working</a></dt>
+  <dd>Analysis first, predict before running, one confirming compose, stop on surprise. Written after three sessions were lost to tweak-and-recompose.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/CLAUDE.md">CLAUDE.md</a></dt>
+  <dd>The binding instructions the AI works under, from git discipline to the treatment of accidentals.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/workflow/bob.md">Bob</a> and <a href="https://github.com/MauriceCalvert/serenda/blob/master/workflow/chaz.md">Chaz</a></dt>
+  <dd>Two review roles: Bob describes only what he hears and grades it; Chaz traces each fault to its cause in the architecture.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/workflow/survey_2026-10-07_constraints.md">Out of the rut</a></dt>
+  <dd>The survey that turned hard vetoes into costs, after a week in which each fix produced the next fault.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/workflow/git_sop.md">The git procedure</a></dt>
+  <dd>Worktrees, fast-forward integration, and parallel sessions sharing one machine.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier5_Guides/project_cost.md">What Sérenda cost to build</a></dt>
+  <dd>Operator hours, subscription and a by-hand comparison, measured from the git history. The tooling came to about two per cent of the bill.</dd>
+</dl>
+
+<!-- ============================================================ -->
+<h2 id="record">9 · The record</h2>
+
+<p>Every change, defect and ruling was written down at the time. The figures below are from December 2026.</p>
+
+<div class="figures">
+  <div><strong>3,600</strong><span>commits since 15 March 2026</span></div>
+  <div><strong>1,046</strong><span>entries in the change log</span></div>
+  <div><strong>493</strong><span>findings closed and archived</span></div>
+  <div><strong>≈ 600</strong><span>musical rules and preferences</span></div>
+</div>
+
+<dl>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/tree/master/workflow/completed">The change log</a></dt>
+  <dd>One dated entry per change, saying what changed and why.</dd>
+  <dt><a href="https://github.com/MauriceCalvert/serenda/tree/master/workflow/findings/archive">Closed findings</a></dt>
+  <dd>Each defect that needed a design of its own, with its resolution.</dd>
+  <dt>Superseded designs</dt>
+  <dd>Ideas that were built, measured and retired stay on record as history: the <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier2_Architecture/subject_architecture.md">original subject architecture</a>, the <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/harmonic_grammar_campaign.md">harmonic grammar campaign</a>, the <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier3_Design/key_plan.md">key plan</a>, the <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/Tier5_Guides/spike_findings.md">first vertical spike</a> of March 2026, and the <a href="https://github.com/MauriceCalvert/serenda/tree/master/docs/archive">archive</a>.</dd>
+</dl>
+
+<p>Commit hashes quoted in the documents refer to the private history this repository grew from.</p>
+
+<footer>
+  Sérenda · GPL-3 · <a href="https://github.com/MauriceCalvert/serenda">github.com/MauriceCalvert/serenda</a> · <a href="https://github.com/MauriceCalvert/serenda/blob/master/README.md">README</a> · <a href="https://github.com/MauriceCalvert/serenda/blob/master/docs/serenda_readme.md">project guide</a>
+</footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,3 @@
+## 2026-12-15 (12:57) — docs/index.html: a reading map of how Serenda was made
+
+Added docs/index.html: a reading map for outside readers on how Serenda was made. Nine routes: the compose process (plan, plausibility check, execute, check once, perform), Tier 1 rules, the subject material, learning from Bach (literature and corpus), genre studies, sound, reading a piece, the way of working, and the record (change log, closed findings, superseded designs). Markdown targets link to their rendered view on GitHub; HTML targets (compose_pipeline.html, composition_guide.html, music4dummies, publish) link relatively so the page works on GitHub Pages and from a checkout. Every link checked against the tree.
