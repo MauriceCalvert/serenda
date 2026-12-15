@@ -138188,318 +138188,6 @@ subjects:
     quality: 0.75
   strong_beat_bare_fifths: 0
   strong_beat_preferred_intervals: 23
-- stem: candidate_C_d1_dfc23e183793d7d8316c61631b30b977267e9f94f7126b900b7b6f215b649244_40d62b79585c4fa69e31d77b49c3cd3792a6d52ce042bc40ae5a43e70473d74f
-  seed: 1468
-  home_mode: major
-  invertible_at:
-  - 8
-  - 10
-  - 12
-  inversion_shifts:
-  - distance: 8
-    diatonic_shift: 14
-  - distance: 10
-    diatonic_shift: 9
-  - distance: 12
-    diatonic_shift: 11
-  subject_degrees:
-  - 1
-  - 1
-  - 7
-  - 1
-  - 2
-  - 1
-  - 5
-  - 6
-  subject_durations:
-  - 1/4
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/8
-  - 1/8
-  - 1/4
-  subject_pitch_levels:
-  - 0
-  - 0
-  - -1
-  - 0
-  - 1
-  - 0
-  - 4
-  - 5
-  cs_degrees:
-  - 6
-  - 7
-  - 6
-  - 5
-  - 6
-  - 1
-  cs_durations:
-  - 1/8
-  - 1/8
-  - 1/8
-  - 1/8
-  - 1/4
-  - 1/4
-  cs_pitch_levels:
-  - 0
-  - 1
-  - 0
-  - -1
-  - 0
-  - 2
-  cs2_degrees:
-  - 6
-  - 5
-  - 4
-  - 3
-  - 4
-  - 6
-  - 7
-  - 6
-  - 5
-  - 4
-  - 3
-  - 4
-  cs2_durations:
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/8
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/4
-  cs2_pitch_levels:
-  - 0
-  - -1
-  - -2
-  - -3
-  - -2
-  - 0
-  - 1
-  - 0
-  - -1
-  - -2
-  - -3
-  - -2
-  cs2_dovetail: 6
-  cs2_rhythm_changes: 3
-  triple_invertible_at:
-  - pair: S x CS1
-    intervals:
-    - 8
-    - 10
-    - 12
-    shifts:
-      8: 14
-      10: 9
-      12: 11
-  - pair: S x CS2
-    intervals:
-    - 8
-    - 12
-    shifts:
-      8: 14
-      12: 11
-  - pair: CS1 x CS2
-    intervals:
-    - 8
-    - 10
-    - 12
-    shifts:
-      8: 14
-      10: 16
-      12: 18
-  answer_clean: true
-  kopfmotiv_notes: 2
-  fortspinnung_notes: 6
-  faults:
-  - one_pitch_half
-  harmonic_skeleton:
-  - I
-  cs_dovetail: 4
-  cs_rhythm_changes: 1
-  stretto_richness: 0.4
-  inversion_richness: 0.68
-  stretto_offsets:
-  - offset: 7/16
-    overlap: 0.56
-    quality: 0.73
-  inversion_stretto_offsets:
-  - offset: 1/4
-    overlap: 0.75
-    quality: 0.73
-  - offset: 5/16
-    overlap: 0.69
-    quality: 0.75
-  - offset: 3/8
-    overlap: 0.62
-    quality: 0.8
-  - offset: 1/2
-    overlap: 0.5
-    quality: 0.89
-  strong_beat_bare_fifths: 0
-  strong_beat_preferred_intervals: 34
-- stem: candidate_C_d1_dfc23e183793d7d8316c61631b30b977267e9f94f7126b900b7b6f215b649244_489923a1a2f9f52e91925c60e004924b47a14d60ff2a2d3a13c5ba997b4381e6
-  seed: 1468
-  home_mode: major
-  invertible_at:
-  - 8
-  - 10
-  - 12
-  inversion_shifts:
-  - distance: 8
-    diatonic_shift: 14
-  - distance: 10
-    diatonic_shift: 9
-  - distance: 12
-    diatonic_shift: 11
-  subject_degrees:
-  - 1
-  - 1
-  - 7
-  - 1
-  - 2
-  - 1
-  - 5
-  - 6
-  subject_durations:
-  - 1/4
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/8
-  - 1/8
-  - 1/4
-  subject_pitch_levels:
-  - 0
-  - 0
-  - -1
-  - 0
-  - 1
-  - 0
-  - 4
-  - 5
-  cs_degrees:
-  - 6
-  - 7
-  - 6
-  - 5
-  - 6
-  - 1
-  cs_durations:
-  - 1/8
-  - 1/8
-  - 1/8
-  - 1/8
-  - 1/4
-  - 1/4
-  cs_pitch_levels:
-  - 0
-  - 1
-  - 0
-  - -1
-  - 0
-  - 2
-  cs2_degrees:
-  - 5
-  - 4
-  - 3
-  - 2
-  - 3
-  - 6
-  - 5
-  - 4
-  - 3
-  - 4
-  cs2_durations:
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/4
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/16
-  - 1/4
-  cs2_pitch_levels:
-  - 0
-  - -1
-  - -2
-  - -3
-  - -2
-  - 1
-  - 0
-  - -1
-  - -2
-  - -1
-  cs2_dovetail: 6
-  cs2_rhythm_changes: 3
-  triple_invertible_at:
-  - pair: S x CS1
-    intervals:
-    - 8
-    - 10
-    - 12
-    shifts:
-      8: 14
-      10: 9
-      12: 11
-  - pair: S x CS2
-    intervals:
-    - 8
-    - 12
-    shifts:
-      8: 14
-      12: 18
-  - pair: CS1 x CS2
-    intervals:
-    - 8
-    - 10
-    - 12
-    shifts:
-      8: 14
-      10: 16
-      12: 18
-  answer_clean: true
-  kopfmotiv_notes: 2
-  fortspinnung_notes: 6
-  faults:
-  - one_pitch_half
-  harmonic_skeleton:
-  - I
-  cs_dovetail: 4
-  cs_rhythm_changes: 1
-  stretto_richness: 0.4
-  inversion_richness: 0.68
-  stretto_offsets:
-  - offset: 7/16
-    overlap: 0.56
-    quality: 0.73
-  inversion_stretto_offsets:
-  - offset: 1/4
-    overlap: 0.75
-    quality: 0.73
-  - offset: 5/16
-    overlap: 0.69
-    quality: 0.75
-  - offset: 3/8
-    overlap: 0.62
-    quality: 0.8
-  - offset: 1/2
-    overlap: 0.5
-    quality: 0.89
-  strong_beat_bare_fifths: 2
-  strong_beat_preferred_intervals: 22
 - stem: candidate_C_d1_dff6febc2c35daa0ab32d81a660a238316b0809ab5c9c0757af57fbefc4267e5_f8458843e8993823df134d34dac3a8f7b0d093c9eb9f0a6f29c6c5c90ec3fca2
   seed: 1635
   home_mode: major
@@ -148905,6 +148593,284 @@ subjects:
     quality: 0.6
   strong_beat_bare_fifths: 0
   strong_beat_preferred_intervals: 12
+- stem: candidate_C_d1_f4ef01a86bbea8c89038d4e420a68bd849c1f27cef9a9647527c6d2a69f2bd9d_7413437c70f68b4eba0604be5058cff057d297e11a870c2ed55a19b9e72381e2
+  seed: 1468
+  home_mode: major
+  invertible_at:
+  - 8
+  - 10
+  inversion_shifts:
+  - distance: 8
+    diatonic_shift: 14
+  - distance: 10
+    diatonic_shift: 16
+  subject_degrees:
+  - 1
+  - 1
+  - 7
+  - 1
+  - 2
+  - 1
+  - 5
+  - 6
+  subject_durations:
+  - 1/4
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/8
+  - 1/4
+  subject_pitch_levels:
+  - 0
+  - 0
+  - -1
+  - 0
+  - 1
+  - 0
+  - 4
+  - 5
+  cs_degrees:
+  - 3
+  - 4
+  - 3
+  - 7
+  - 3
+  - 4
+  - 3
+  - 1
+  cs_durations:
+  - 1/16
+  - 1/16
+  - 1/4
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/4
+  cs_pitch_levels:
+  - 0
+  - 1
+  - 0
+  - -3
+  - 0
+  - 1
+  - 0
+  - -2
+  cs2_degrees:
+  - 3
+  - 4
+  - 5
+  - 3
+  - 2
+  - 1
+  - 3
+  - 4
+  cs2_durations:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 3/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/4
+  cs2_pitch_levels:
+  - 0
+  - 1
+  - 2
+  - 0
+  - -1
+  - -2
+  - 0
+  - 1
+  cs2_dovetail: 5
+  cs2_rhythm_changes: 3
+  triple_invertible_at:
+  - pair: S x CS1
+    intervals:
+    - 8
+    - 10
+    shifts:
+      8: 14
+      10: 16
+  - pair: S x CS2
+    intervals:
+    - 8
+    shifts:
+      8: 14
+  - pair: CS1 x CS2
+    intervals:
+    - 8
+    - 12
+    shifts:
+      8: 14
+      12: 11
+  answer_clean: true
+  kopfmotiv_notes: 2
+  fortspinnung_notes: 6
+  faults:
+  - one_pitch_half
+  harmonic_skeleton:
+  - I
+  cs_dovetail: 5
+  cs_rhythm_changes: 5
+  stretto_richness: 0.4
+  inversion_richness: 0.51
+  stretto_offsets:
+  - offset: 7/16
+    overlap: 0.56
+    quality: 0.73
+  inversion_stretto_offsets:
+  - offset: 1/4
+    overlap: 0.75
+    quality: 0.73
+  - offset: 1/2
+    overlap: 0.5
+    quality: 0.8
+  strong_beat_bare_fifths: 0
+  strong_beat_preferred_intervals: 36
+- stem: candidate_C_d1_f4ef01a86bbea8c89038d4e420a68bd849c1f27cef9a9647527c6d2a69f2bd9d_27505ed51d6b403c90c17e3c34b4aea6713ba4c988a6a082ace58f8916c2150a
+  seed: 1468
+  home_mode: major
+  invertible_at:
+  - 8
+  - 10
+  inversion_shifts:
+  - distance: 8
+    diatonic_shift: 14
+  - distance: 10
+    diatonic_shift: 16
+  subject_degrees:
+  - 1
+  - 1
+  - 7
+  - 1
+  - 2
+  - 1
+  - 5
+  - 6
+  subject_durations:
+  - 1/4
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/8
+  - 1/4
+  subject_pitch_levels:
+  - 0
+  - 0
+  - -1
+  - 0
+  - 1
+  - 0
+  - 4
+  - 5
+  cs_degrees:
+  - 3
+  - 4
+  - 3
+  - 7
+  - 3
+  - 4
+  - 3
+  - 1
+  cs_durations:
+  - 1/16
+  - 1/16
+  - 1/4
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/4
+  cs_pitch_levels:
+  - 0
+  - 1
+  - 0
+  - -3
+  - 0
+  - 1
+  - 0
+  - -2
+  cs2_degrees:
+  - 3
+  - 4
+  - 5
+  - 3
+  - 2
+  - 1
+  - 7
+  - 4
+  cs2_durations:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 3/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/4
+  cs2_pitch_levels:
+  - 0
+  - 1
+  - 2
+  - 0
+  - -1
+  - -2
+  - -3
+  - 1
+  cs2_dovetail: 5
+  cs2_rhythm_changes: 3
+  triple_invertible_at:
+  - pair: S x CS1
+    intervals:
+    - 8
+    - 10
+    shifts:
+      8: 14
+      10: 16
+  - pair: S x CS2
+    intervals:
+    - 8
+    - 10
+    shifts:
+      8: 14
+      10: 16
+  - pair: CS1 x CS2
+    intervals:
+    - 8
+    - 12
+    shifts:
+      8: 14
+      12: 18
+  answer_clean: true
+  kopfmotiv_notes: 2
+  fortspinnung_notes: 6
+  faults:
+  - one_pitch_half
+  harmonic_skeleton:
+  - I
+  cs_dovetail: 5
+  cs_rhythm_changes: 5
+  stretto_richness: 0.4
+  inversion_richness: 0.51
+  stretto_offsets:
+  - offset: 7/16
+    overlap: 0.56
+    quality: 0.73
+  inversion_stretto_offsets:
+  - offset: 1/4
+    overlap: 0.75
+    quality: 0.73
+  - offset: 1/2
+    overlap: 0.5
+    quality: 0.8
+  strong_beat_bare_fifths: 0
+  strong_beat_preferred_intervals: 36
 - stem: candidate_C_d1_f5fdd509b4334ffda4f1daefc54ea2337d50cd24f36fe199c5eec0059335e3ca_5baf566d84d0e4e2ab822a644295e87e5343cef2fb01fccf1ce6d81395460f76
   seed: 1567
   home_mode: major

@@ -2075,4 +2075,32 @@ error-free; Bob's blind reads of C 1 and Dm 3 name no shadowing (their faults ar
 Must-reject: `tests/counterpoint/law_shadow_test.py` -- the reader counts an attack on the octave class and nothing
 else; on the same rhythm draws in major the priced solve never shadows more and shadows less in total; in minor every
 unpriced candidate survives. `tests/counterpoint/law_metric_class_test.py` keeps the class's byte-identity claim for
-countersubjects free of both class members and shadows.
+countersubjects free of class members, shadows and off-chord beats.
+
+### 20.4 Harmony first: off-chord beats priced and ranked first (`law_off_chord`, operator 2026-12-15)
+
+**The fault, as the listener named it** (publish 025, Invention in F, bar 2): the bar should be dominant harmony and
+sounds an implied 6/4, the C-A dyad "pounded out for three beats", with an unmotivated leap to a dissonant G. The
+frozen row (CCOCNDXG, `4-4_1bar_bar_3v`, skeleton `I`) held the subject's tonic under countersubjects on degree 6 on
+every beat: sixths the duet objective rewards, IV6/4 against the planned I. Nothing in the solve or the library's
+choices read the skeleton's chord.
+
+**The price.** An OFF-CHORD BEAT is a beat on which a countersubject sounds, struck there or held into it, a pitch
+class outside the slot's chord; a note held, not struck, across a chord change that was a tone of the chord it came
+from is a suspension and is excused for that beat. A first cut counted struck notes only, and the re-solve then held
+the same 6 across beats 2 and 3 from a weak sixteenth. The price is lexicographic after the shadow
+(`solve_class.LIBRARY_FAMILIES`; layered on S x CS2), never a veto.
+
+**The choice (his word: "harmony first").** Among one subject's solved countersubjects the library keeps the fewest
+off-chord beats FIRST, capability (the rung, grail quality, 12th/10th) only among those
+(`subject_dcp_result_rank`, read off stored lines by `subject_dcp_off_chord`); the receipt's kept combinations and
+the audition (the combination the composer plays) lead with the same count. A grail therefore yields to a harmonic
+ordinary countersubject: CCOCNDXG's only grail sounded 2 off-chord beats while 7 of its 10 rivals sounded none.
+
+**Applied so far:** CCOCNDXG alone, re-solved by `tools/dcp/dcp_resolve_subject.py` into CD25WB6L (CS1 E-F-E, B,
+E-F-E, C: every beat a C-major tone; inverts at 8 and 10, rung ordinary). The rest of the library was solved and
+chosen before this rule: a full re-sweep is owed.
+
+Must-reject: `tests/counterpoint/law_off_chord_test.py` (publish 025's line, the held 6, a suspension held past its
+beat; the priced solve sounds fewer on the same draws), `tests/subject_generator/subject_dcp_off_chord_test.py`, and
+`tests/subject_dcp_search_test.py::check_harmony_leads_the_countersubject_choice`.

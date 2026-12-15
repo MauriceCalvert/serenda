@@ -58,7 +58,7 @@ from counterpoint.objective_attack_duet import duet_attack_terms
 from counterpoint.rhythm_answer import countersubject_durations
 from counterpoint.objective_cs_motif import motif_terms
 from counterpoint.rhythm_draw import close_cap_cells
-from counterpoint.solve_class import shadow_family, solve_with_alternatives
+from counterpoint.solve_class import off_chord_family, shadow_family, solve_with_alternatives
 from counterpoint.solve_register import shared_domain, stack_ranges
 from counterpoint.span_windows import SpanWindow, draw_span_windows, line_onsets
 from counterpoint.vertical import Verticals, build_verticals
@@ -159,7 +159,8 @@ def solve_layered(
     """*limit* draws of the layered CS2 fill. Returns the feasible SolvedPairs (voices
     0=S, 1=CS1, 2=CS2); an infeasible draw is simply skipped. CS2 re-strikes at most
     *restrike_max* notes (law_restrike); None caps nothing. *price_shadow* (the library sweep) solves each draw
-    lexicographically, CS2 landing on the subject's note priced (law_shadow); False for an imported pair."""
+    lexicographically, CS2 landing on the subject's note priced (law_shadow), then CS2's notes struck on a beat
+    outside the frame's chord (law_off_chord); False for an imported pair."""
     assert frame.n_voices == 3, "the layered CS2 solve needs a 3-voice frame"
     assert cs1.durations[-1] == subject.durations[-1], (
         f"CS1 does not close with its subject (last values {cs1.durations[-1]} and {subject.durations[-1]}): "
@@ -194,7 +195,8 @@ def solve_layered(
         # reason): the frame's capability-first choice keeps the minor grail rung. The plain solve is the priced
         # solve's own first stage, so it is worked once.
         solved, plains = solve_with_alternatives(
-            build=build, families=(shadow_family(hi=0, lo=VOICE_CS2),) if price_shadow else (),
+            build=build,
+            families=(shadow_family(hi=0, lo=VOICE_CS2), off_chord_family(v=VOICE_CS2)) if price_shadow else (),
             alternatives=(0,) if price_shadow and minor else ())
         if solved is not None:
             out.append(solved)

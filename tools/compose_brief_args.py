@@ -36,12 +36,15 @@ from driver_scoring import AFFECTS_DIR
 # `seed`/`tempo`/`bars`/`humanise`/`out` are absent for the opposite reason -- they are RUN
 # parameters injected per seed by `compose_run`, never brief fields, and are legal with either
 # brief source. A guard that reached them would break the ordinary brief-file-plus-seed-sweep.
-INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
-    ("variant", "--variant"), ("form", "--form"), ("idiom", "--idiom"), ("home_key", "--home-key"),
-    ("affect", "--affect"), ("realizer", "--realizer"), ("borrow_mine", "--borrow-mine"),
-    ("subject", "--subject"), ("subject_library", "--subject-library"),
-    ("intricacy", "--intricacy"), ("title", "--title"),
-    ("consort", "--consort"), ("consort_layout", "--consort-layout"), ("voices", "--voices"),
+# (argparse attribute, flag, the brief key that states it in a YAML file).
+INLINE_ONLY_FLAGS: tuple[tuple[str, str, str], ...] = (
+    ("variant", "--variant", "variant"), ("form", "--form", "form"), ("idiom", "--idiom", "idiom"),
+    ("home_key", "--home-key", "home_key"), ("affect", "--affect", "affect"),
+    ("realizer", "--realizer", "realizer"), ("borrow_mine", "--borrow-mine", "borrow_mine"),
+    ("subject", "--subject", "subject_stem"), ("subject_library", "--subject-library", "subject_library"),
+    ("intricacy", "--intricacy", "intricacy"), ("title", "--title", "title"),
+    ("consort", "--consort", "consort"), ("consort_layout", "--consort-layout", "consort_layout"),
+    ("voices", "--voices", "voice_count"),
 )
 
 
@@ -95,13 +98,13 @@ def _assert_no_inline_only_flags(args: argparse.Namespace, brief_path: Path) -> 
     Reports ALL of them at once rather than the first: an operator who passed three gets one
     correction, not three runs."""
     supplied: list[str] = [
-        flag for attr, flag in INLINE_ONLY_FLAGS if getattr(args, attr, None) is not None
+        flag for attr, flag, _key in INLINE_ONLY_FLAGS if getattr(args, attr, None) is not None
     ]
     assert not supplied, (
         f"{', '.join(supplied)} cannot be combined with the brief file {brief_path}: the "
         f"YAML is the complete statement of the piece, so these flags would be ignored. "
         f"Either set the corresponding key(s) in {brief_path.name} "
-        f"({', '.join(attr for attr, flag in INLINE_ONLY_FLAGS if flag in supplied)}), "
+        f"({', '.join(key for _attr, flag, key in INLINE_ONLY_FLAGS if flag in supplied)}), "
         f"or drop the file and compose inline with --genre/--occasion."
     )
 

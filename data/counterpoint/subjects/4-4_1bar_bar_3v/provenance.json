@@ -32,5 +32,13 @@
     "with_stretto": null,
     "prize_count": null,
     "listed_in_manifest": 1647
-  }
+  },
+  "resolved_lines": [
+    {
+      "old": "candidate_C_d1_dfc23e183793d7d8316c61631b30b977267e9f94f7126b900b7b6f215b649244",
+      "new": "candidate_C_d1_f4ef01a86bbea8c89038d4e420a68bd849c1f27cef9a9647527c6d2a69f2bd9d",
+      "by": "tools/dcp/dcp_resolve_subject.py",
+      "why": "countersubject re-solved under the off-chord price (counterpoint.law_off_chord, 2026-12-15)"
+    }
+  ]
 }

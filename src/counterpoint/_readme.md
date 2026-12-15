@@ -73,7 +73,10 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
   (lexicographic, never a weight, never a veto); `solve_priced` is the library fill's entry, and a MINOR draw also
   keeps its class-only countersubject so the minor grail rung keeps its capacity. `law_shadow` is the shadow (an
   attack of either voice on the octave class) as CP-SAT terms, its solved-value mirror and the row reader
-  `pair_shadows`; `solve_layered` prices it on (S, CS2) when the library sweep asks (`price_shadow`). `law_metric_class` is the class for a frozen subject over its
+  `pair_shadows`; `solve_layered` prices it on (S, CS2) when the library sweep asks (`price_shadow`).
+  `law_off_chord.py` is the third family (2026-12-15, design doc §20.4): a countersubject SOUNDING off the
+  skeleton's chord on a beat, struck or held, a one-beat suspension across a chord change excused; priced after
+  the shadow on S x CS1 and, layered, on S x CS2. `law_metric_class` is the class for a frozen subject over its
   countersubject on the beat and first-subdivision grids (home and octave-inverted), as a CP-SAT lower-bound term
   and its exact Python mirror.
 - `rhythm_draw.py` — the corpus-mix rhythm draws for the countersubject fills off the crotchet beat.

@@ -77,6 +77,7 @@ def _result(
         richness=richness, inversion_stretto_offsets=inversion_offsets,
         inversion_richness=inversion_richness, cs_dovetail=cs_dovetail,
         cs_rhythm_changes=cs_rhythm_changes, unit=unit, ordinal=ordinal, class_count=class_count,
+        skeleton=("I",) * len(degrees),  # one bar-long I per note: every fixture onset lies inside its skeleton
     )
 
 
@@ -192,6 +193,24 @@ def check_the_grail_pair_is_the_subjects_kept_countersubject() -> None:
     non_grail = _result(degrees=[1, 2, 3], seed=2, richness=0.99, certified=(7, 9, 11), offsets=_OFF)
     assert _kept(non_grail, grail_lopsided, grail_balanced) == 0
     assert _kept(non_grail, grail_lopsided) == 1
+
+
+def _off_chord(result: DcpSubjectResult, struck: int) -> DcpSubjectResult:
+    """*result* with its countersubject striking degree 6 (off the I chord) on its first *struck* beats."""
+    cs: list[int] = [6] * struck + [3] * (len(result.pair.cs1_degrees) - struck)
+    return dataclasses.replace(result, pair=dataclasses.replace(result.pair, cs1_degrees=cs))
+
+
+def check_harmony_leads_the_countersubject_choice() -> None:
+    """HARMONY FIRST (operator 2026-12-15, publish 025): a subject keeps the countersubject striking the fewest beats
+    off the skeleton's chord, over a grail that strikes more; capability decides only among equals."""
+    grail = _off_chord(_result(degrees=[1, 2, 3], seed=0, richness=0.8, inversion_richness=0.7, certified=(9, 11),
+                               offsets=_OFF, inversion_offsets=_OFF), struck=2)
+    octave_only = _off_chord(_result(degrees=[1, 2, 3], seed=1, richness=0.0, certified=(7,)), struck=0)
+    tenth = _off_chord(_result(degrees=[1, 2, 3], seed=2, richness=0.0, certified=(7, 9)), struck=0)
+    assert _kept(grail, octave_only) == 1, "the grail struck two beats off the chord and was kept"
+    assert _kept(grail, octave_only, tenth) == 2, "among equally harmonic pairs capability decides"
+    assert _kept(_off_chord(grail, struck=1), _off_chord(tenth, struck=2)) == 0, "fewer off-chord strikes win"
 
 
 def check_dedup_keeps_the_best_ranked_pair() -> None:

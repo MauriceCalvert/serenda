@@ -145,22 +145,29 @@ def layer_one(
     return len(pairs), accept(pairs, start=0)
 
 
-def _checkpoint_layer(
-    *, row: dict, brief: ResolvedBrief, paths: Path, tempo: int, draw: PairDraw,
-    accept: Callable[..., list[DcpSubjectResult]],
-) -> UnitResult:
+def row_subject(*, row: dict, brief: ResolvedBrief) -> Subject:
+    """A committed manifest row's subject line as the frozen `Subject` the sweep solves against, in *brief*'s key and
+    metre: its degrees, contour, rhythm, colour and head length, with no gesture recipe (a layered row carries none)."""
     from fractions import Fraction
     from counterpoint.pair_export import subject_zones
     from counterpoint.subject_search_meterless import UNMETERED_GESTURE
-    from subject_generator.subject_dcp_subject_progress import run_subject_draws
 
     levels = tuple(row["subject_pitch_levels"])
-    subject = Subject(
+    return Subject(
         degrees=tuple(row["subject_degrees"]), pitch_levels=levels,
         durations=tuple(Fraction(d) for d in row["subject_durations"]),
         alteration=tuple(row["subject_alteration"]) if row.get("subject_alteration") else None,
         zones=subject_zones(len(levels), head_notes=row["kopfmotiv_notes"]),
         gesture=UNMETERED_GESTURE, home_key=brief.home_key, metre=brief.metre)
+
+
+def _checkpoint_layer(
+    *, row: dict, brief: ResolvedBrief, paths: Path, tempo: int, draw: PairDraw,
+    accept: Callable[..., list[DcpSubjectResult]],
+) -> UnitResult:
+    from subject_generator.subject_dcp_subject_progress import run_subject_draws
+
+    subject = row_subject(row=row, brief=brief)
     context = repr((row["cs_degrees"], row["cs_pitch_levels"], row["cs_durations"], row.get("cs_alteration"),
                     row["harmonic_skeleton"]))
     count, _ = run_subject_draws(draws=iter(((subject, draw),)), path=paths, brief=brief, seed=brief.seed,

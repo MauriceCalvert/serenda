@@ -77,6 +77,16 @@ def check_intricacy_beside_a_brief_file_is_refused(tmp_path: Path) -> None:
     assert "--intricacy" in str(excinfo.value), excinfo.value
 
 
+def check_the_refusal_names_the_brief_key_not_the_flag_attribute(tmp_path: Path) -> None:
+    """--subject's brief key is `subject_stem`: the refusal once told the operator to set `subject`, a key no reader
+    reads, which the brief then refused in turn (2026-12-15)."""
+    brief_path: Path = tmp_path / "b.yaml"
+    brief_path.write_text(f"genre: {_roster_genre()}\n", encoding="utf-8")
+    with pytest.raises(AssertionError) as excinfo:
+        _brief([str(brief_path), "--subject", "CD25WB6L"])
+    assert "(subject_stem)" in str(excinfo.value), excinfo.value
+
+
 def check_brief_file_without_the_flag_still_loads(tmp_path: Path) -> None:
     """The hold: the refusal is scoped to the flag, not to brief files that set `intricacy:`."""
     genre: str = _roster_genre()

@@ -15,6 +15,7 @@ from common.constants import LIBRARY_LINE_RESTRIKE_MAX
 from counterpoint.frame import MODE_OCTAVE
 from counterpoint.geometry import cell_geometry
 from counterpoint.law_metric_class import class_count, grid_pairs, is_member
+from counterpoint.law_off_chord import pair_off_chord
 from counterpoint.solve_complex import solve_frozen_subject
 from tests.counterpoint.solve_complex_test import _frame, _frozen_subject
 
@@ -76,7 +77,8 @@ def check_the_priced_solve_is_decline_only_and_removes_members() -> None:
     for plain, priced in zip(runs[False], runs[True]):
         before, after = _count(plain), _count(priced)
         assert after <= before, f"the priced solve ADDED members: {before} -> {after}"
-        if before == 0 and _shadows(plain) == 0:   # shadowing is priced after the class (law_shadow, 2026-10-03)
-            assert priced.voices[1].midis == plain.voices[1].midis, "a member- and shadow-free countersubject moved"
+        # Shadowing (law_shadow, 2026-10-03) and off-chord strikes (law_off_chord, 2026-12-15) are priced after the class.
+        if before == 0 and _shadows(plain) == 0 and pair_off_chord(plain, 1) == 0:
+            assert priced.voices[1].midis == plain.voices[1].midis, "a countersubject no family prices moved"
         removed += before - after
     assert removed > 0, "no draw carried a member the price removed: the fixture proves nothing -- pick another seed"

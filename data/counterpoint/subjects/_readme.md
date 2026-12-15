@@ -641,6 +641,19 @@ fresh ID, so it never matches -- and so a change to the engraving ALONE
 .venv\Scripts\python.exe tools\dcp\dcp_render_entry.py data\counterpoint\subjects\4-4_1bar_bar_2v\subject_prizes.yaml --committed
 ```
 
+### Re-solve one subject — `tools\dcp\dcp_resolve_subject.py`
+
+Re-solves ONE committed subject line of a 3-voice frame under the CURRENT solve and choice rules, keeping the
+subject: the sweep's 2-voice search freezes the line and solves its countersubjects, the library keeps one
+(harmony first, then capability), and `layer_one` adds CS2. The line's rows in the frame manifest are swapped
+for the new ones in the packer's order, `_readme.csv` is regenerated, `provenance.json` records the swap under
+`resolved_lines`, and the catalogue entry moves to the new id (a new CS1 makes a new line stem, so a new id).
+`--dry-run` prints the new rows and writes nothing. First used 2026-12-15 on CCOCNDXG -> CD25WB6L (publish 025's
+bar 2, `counterpoint_solver_legal_set.md` §20.4).
+```
+.venv\Scripts\python.exe tools\dcp\dcp_resolve_subject.py --frame 4-4_1bar_bar_3v --subject CCOCNDXG --dry-run
+```
+
 ### Re-rank a committed frame — `tools\dcp\dcp_rerank_manifest.py`
 
 Read-then-report: re-gate and re-rank a committed frame's rows through the CURRENT rules

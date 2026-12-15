@@ -69,8 +69,16 @@ The separate `tools/dcp/dcp_pack_subjects.py` pass exports a flat library manife
   R5/Q2). `_one_row_per_subject` keeps, in an invertible or 3v frame, each subject's most capable
   countersubject by `_capability_key` (the renamed `_rank_key`: rung, grail joint quality, ... — the
   countersubject choice ONLY), and in a LINE frame (`invertible: false`) its first-drawn one; it also
-  asserts one frame kind. `rank_results = quality_order(_one_row_per_subject(results),
+  asserts one frame kind. HARMONY leads that choice (2026-12-15): the fewest off-chord beats (`off_chord_of`)
+  first, then capability or sweep order. `rank_results = quality_order(_one_row_per_subject(results),
   prior=library_prior())`. `rank_countersubjects` (the `.mid` import) is unchanged; `rung_of` stays.
+- `subject_dcp_off_chord.py` — off-chord beats read from stored lines (a pair or a committed row): the
+  diatonic reading of `counterpoint.law_off_chord`, ranked first by the per-subject choice, the receipt's kept
+  combinations (`subject_dcp_combinations`) and the audition (`subject_dcp_audition_choice`).
+- `subject_dcp_resolve.py` — re-solve ONE committed 3-voice subject line (`resolve_rows`: the sweep's own
+  2-voice search on the frozen line, `rank_results`, `layer_one`) and swap its rows into the frame manifest
+  (`replace_rows`) and the catalogue (`replace_entry`); driven by `tools/dcp/dcp_resolve_subject.py`.
+  `subject_dcp_pool.row_subject` builds the frozen Subject from a row for both.
 - `subject_dcp_quality_order.py` — the LIBRARY ORDER, SUBJECT QUALITY FIRST: fault-free subjects
   (`subject_faults` empty) before faulted ones, one boolean; inside each stratum head classes
   alternated at the given prior; inside a (stratum, class) group note counts at the group's own

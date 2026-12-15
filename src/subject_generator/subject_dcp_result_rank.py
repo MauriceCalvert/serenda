@@ -4,7 +4,9 @@ The ranked order IS the library a piece can reach, and it is SUBJECT QUALITY FIR
 2026-09-29; subject_quality_first.md P8): the order itself -- fault-free before faulted, then head class at the
 library prior, then note count, then sweep order -- is subject_dcp_quality_order's. 'Rung first' is gone: the
 counterpoint tricks (10th/12th invertibility, stretto, mirror stretto, the grail) are nice to have, not essential,
-and they never order SUBJECTS. Capability chooses only each subject's COUNTERSUBJECT, which is this module's job.
+and they never order SUBJECTS. Capability chooses only each subject's COUNTERSUBJECT, which is this module's job, and
+since 2026-12-15 it chooses AFTER harmony (operator: "harmony first"): a subject keeps, among its countersubjects, one
+striking the fewest beats outside the skeleton's chord (`subject_dcp_off_chord`), and capability decides among those.
 
 Dedup is by the SUBJECT -- its MODE and head -- since the solver yields many CS for one subject and the catalogue
 wants one entry per subject; mode is part of the identity so a minor and a major subject of the same degree-contour
@@ -33,6 +35,7 @@ from common.constants import (
 )
 from counterpoint.subject_heads_library import library_prior
 from subject_generator.subject_dcp_quality_order import quality_order, sweep_order
+from subject_generator.subject_dcp_off_chord import pair_off_chord
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
 # Double counterpoint at the tenth AND the twelfth, in the certification's diatonic-step form -- the
@@ -51,6 +54,13 @@ def rung_of(result: DcpSubjectResult) -> str:
     if not result.inversion_stretto_offsets:
         return INTRICACY_TOUR_DE_FORCE
     return INTRICACY_GRAIL
+
+
+def off_chord_of(result: DcpSubjectResult) -> int:
+    """The result's countersubject notes struck on a beat outside the chord of the skeleton it was solved over."""
+    assert result.skeleton, "a survivor carries the skeleton its unit solved over (_accepted_batch stamps it)"
+    return pair_off_chord(pair=result.pair, skeleton=result.skeleton, metre=tuple(result.brief.metre),
+                          harmonic_rhythm=result.brief.harmonic_rhythm)
 
 
 def _dedup_key(result: DcpSubjectResult) -> tuple:
@@ -96,15 +106,21 @@ def _capability_key(result: DcpSubjectResult) -> tuple:
 
 
 def _one_row_per_subject(results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:
-    """One row per SUBJECT, i.e. the countersubject each subject keeps -- capability's only job. Sort FIRST, then
-    keep the first row per _dedup_key (a dedup-before-sort kept whichever pair was collected first, a defect): an
-    invertible frame sorts by _capability_key and keeps each subject's most capable pair; a LINE frame (every brief
-    `invertible: false`) sorts by sweep order and keeps its first-drawn countersubject. That choice is then
-    RE-PRICED for the metric class (`_repriced`). One call is one frame."""
+    """One row per SUBJECT, i.e. the countersubject each subject keeps. Sort FIRST, then keep the first row per
+    _dedup_key (a dedup-before-sort kept whichever pair was collected first, a defect). HARMONY leads (operator
+    2026-12-15): the fewest countersubject notes struck on a beat outside the skeleton's chord (`off_chord_of`).
+    Among those an invertible frame keeps the most capable pair by _capability_key, and a LINE frame (every brief
+    `invertible: false`) its first-drawn countersubject by sweep order. That choice is then RE-PRICED for the metric
+    class (`_repriced`), never at the cost of harmony. One call is one frame."""
     kinds: set[bool] = {result.brief.invertible for result in results}
     assert len(kinds) <= 1, (
         f"{len(results)} survivors mix an invertible and a line frame; rank each frame's survivors apart")
-    choice: Callable[[DcpSubjectResult], tuple] = sweep_order if kinds == {False} else _capability_key
+    order: Callable[[DcpSubjectResult], tuple] = sweep_order if kinds == {False} else _capability_key
+
+    def choice(result: DcpSubjectResult) -> tuple:
+        """HARMONY FIRST (operator 2026-12-15): the fewest off-chord strikes, then the frame's own order."""
+        return off_chord_of(result), *order(result)
+
     kept: dict[tuple, DcpSubjectResult] = {}
     rivals: dict[tuple, list[DcpSubjectResult]] = {}
     for result in sorted(results, key=choice):
@@ -123,13 +139,14 @@ def _repriced(old: DcpSubjectResult, rivals: list[DcpSubjectResult],
               choice: Callable[[DcpSubjectResult], tuple]) -> DcpSubjectResult:
     """M3c.1 (output/nvoice_parts/m3/m3c/design_m3c.md S2.1; his 2026-09-28 YES: the subject seats price the metric
     class): among the subject's countersubjects from the SAME UNIT as the old choice (so its seed and skeleton stay),
-    with the same rung, prize status and certified distances (so the library's membership and prize span stay) and
+    with as many off-chord strikes (harmony first is never traded away), the same rung, prize status and certified distances (so the library's membership and prize span stay) and
     no less rhythmic life (the class never buys a sparser line), the one sounding the fewest class arrivals
     (`DcpSubjectResult.class_count`) is kept, the old choice winning every tie. Priced, never vetoed (decisions 1, 5).
     The kept row takes the old choice's ORDINAL, so the subject's place in `quality_order` cannot move."""
     peers: list[DcpSubjectResult] = [
         r for r in rivals
-        if r.unit == old.unit and rung_of(r) == rung_of(old) and r.is_prize == old.is_prize
+        if r.unit == old.unit and off_chord_of(r) == off_chord_of(old)
+        and rung_of(r) == rung_of(old) and r.is_prize == old.is_prize
         and r.certification.certified_distances == old.certification.certified_distances
         and r.cs_rhythm_life >= old.cs_rhythm_life]
     best: DcpSubjectResult = min(peers, key=lambda r: (r.class_count, _minor_shadows(r), r is not old, choice(r)))

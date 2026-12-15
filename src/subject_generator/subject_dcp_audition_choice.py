@@ -1,4 +1,8 @@
-"""Choose one audition combination from a subject's certified receipt."""
+"""Choose one audition combination from a subject's certified receipt.
+
+The audition is the combination the catalogue records and the composer plays, so its order leads with HARMONY
+(operator 2026-12-15): the fewest countersubject notes struck on a beat outside the skeleton's chord
+(`subject_dcp_off_chord.row_off_chord`), then the audition's own qualities."""
 from fractions import Fraction
 
 from counterpoint.cs_motif_cells import has_melodic_echo
@@ -6,6 +10,7 @@ from counterpoint.subject_accent_preference import AccentCost, accent_cost
 from midi.subject_demo import build_demo
 from output.subject_demo_mx_layout import place_sections
 from subject_generator.subject_dcp_audition_quality import biting_overlap, shape_cost
+from subject_generator.subject_dcp_off_chord import row_off_chord
 from subject_generator.subject_dcp_render import pair_from_survivor
 
 _STRETTO_FIELDS: dict[str, str] = {
@@ -37,7 +42,8 @@ def _matches(row: dict, device: str | None) -> bool:
 
 
 def _audition_key(row: dict, *, frame: dict, device: str | None) -> tuple:
-    return (_device_missing(row, device), biting_overlap(row, frame), shape_cost(row), _voices_without_echo(row, frame),
+    return (row_off_chord(row, frame=frame), _device_missing(row, device), biting_overlap(row, frame), shape_cost(row),
+            _voices_without_echo(row, frame),
             _device_key(row, frame=frame, device=device), -_device_count(row),
             _independence(row), row["stem"])
 

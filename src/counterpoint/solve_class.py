@@ -5,7 +5,8 @@ tuned between a family and the preference terms.
 
 Today's model and objective run first (the plain solve). The library sweep's families, in order: the METRIC CLASS
 (`law_metric_class`), then SHADOWING (`law_shadow`, the countersubject landing on the subject's note at the octave or
-unison). For each family whose count on the incumbent is positive, a fresh copy of the model minimises it under the
+unison), then OFF-CHORD STRIKES (`law_off_chord`, the countersubject striking a beat outside the frame's chord;
+2026-12-15). For each family whose count on the incumbent is positive, a fresh copy of the model minimises it under the
 bounds already set, hinted with the incumbent; where the minimum is strictly below the incumbent's count it becomes the
 bound and the new incumbent, else the incumbent's count is the bound. Only where some family improved does a final copy
 solve the preference objective under every bound; a stage that finds nothing keeps the plain incumbent. Priced, never a
@@ -22,6 +23,7 @@ from ortools.sat.python import cp_model
 
 from counterpoint.extract import SolvedPair, extract_pair
 from counterpoint.law_metric_class import class_count, class_terms
+from counterpoint.law_off_chord import off_chord_count, off_chord_terms
 from counterpoint.law_shadow import shadow_count, shadow_terms
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel
@@ -60,11 +62,18 @@ def shadow_family(*, hi: int, lo: int) -> Family:
         terms=lambda gm, vt: shadow_terms(gm=gm, vt=vt, hi=hi, lo=lo, tag=f"sh{hi}{lo}"))
 
 
-# The library sweep's 2-voice families: the metric class, then shadowing on (S, CS1).
+def off_chord_family(*, v: int) -> Family:
+    """Voice *v*'s notes struck on a beat outside the frame's chord there (`law_off_chord`)."""
+    return Family(
+        count=lambda gm, vals: off_chord_count(frame=gm.frame, geom=gm.geom, midi=vals.midi, attack=vals.attack, v=v),
+        terms=lambda gm, vt: off_chord_terms(gm=gm, v=v, tag=f"oc{v}"))
+
+
+# The library sweep's 2-voice families: the metric class, then shadowing on (S, CS1), then CS1's off-chord strikes.
 _CLASS: Family = Family(
     count=lambda gm, vals: class_count(midi=vals.midi, geom=gm.geom, metre=gm.frame.metre),
     terms=lambda gm, vt: class_terms(gm, vt))
-LIBRARY_FAMILIES: tuple[Family, ...] = (_CLASS, shadow_family(hi=0, lo=1))
+LIBRARY_FAMILIES: tuple[Family, ...] = (_CLASS, shadow_family(hi=0, lo=1), off_chord_family(v=1))
 
 
 def _hint(gm: GridModel, vals: Values) -> None:
