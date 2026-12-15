@@ -10,6 +10,8 @@ https://github.com/user-attachments/assets/503f6437-3e60-41df-af19-f841a220610a
 
 <a href="https://mauricecalvert.github.io/serenda/publish/index.html">More examples...</a>
 
+<a href="https://mauricecalvert.github.io/serenda/docs/index.html">How Sérenda was made...</a>
+
 **TLDR**: I want to try composing with it now <a href="#try-it">Try it</a>.
 
 ## What it is
@@ -96,7 +98,7 @@ Currently audio generation does not work: the `src/publisher/reaper_desktop.py` 
 
 ## The repository
 
-- [`docs/`](docs/): the design, in tiers. [`Tier1_Normative`](docs/Tier1_Normative/) holds the laws, the vocabulary and the model of a piece, and wins any disagreement with the code. Tiers 2 to 6 are architecture, design, specifications, guides and reference.
+- [`docs/`](docs/): the design, in tiers. [How Sérenda was made](https://mauricecalvert.github.io/serenda/docs/index.html) is the reading map through it. [`Tier1_Normative`](docs/Tier1_Normative/) holds the laws, the vocabulary and the model of a piece, and wins any disagreement with the code. Tiers 2 to 6 are architecture, design, specifications, guides and reference.
 - [`src/`](src/): the engine. [`tools/`](tools/): command-line tools, the Composer UI and the launcher. [`tests/`](tests/): the tests.
 - [`data/`](data/): rules as data (genres, affects, cadences, figuration, mined measurements) and the subject library.
 - [`workflow/`](workflow/): how the work is done. [`findings/`](workflow/findings/) is the defect log (closed ones are in [`archive/`](workflow/findings/archive/)); [`completed/`](workflow/completed/) is the dated log of every change and why; [`bob.md`](workflow/bob.md) and [`chaz.md`](workflow/chaz.md) are two review roles, one that only describes what it hears and one that only traces causes in the code.
