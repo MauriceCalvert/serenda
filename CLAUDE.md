@@ -85,25 +85,15 @@ files were regenerated from `canonical.db` (#0201, #0204, #0248); none reads `ba
 Full recipes and reasons: `workflow/git_sop.md`.
 
 - **Commit completed, verified session work** under the operator's standing authorisation of 2026-11-19. Pruning and pushing each require separate approval.
-- **Never commit on `master`, never check it out.** It is the shared integration line.
+- **Never commit on `master` from a session.** It is the shared integration line, checked out in
+  the main checkout, which is the operator's.
 - **Work in an EXTERNAL worktree** — `wt.cmd <topic>` builds it (branch `s/<topic>` off
   `master`, at `serenda-wt\<topic>`). Create it **FIRST**, before any exploration, for any
   session that may write. A PreToolUse hook refuses edits in the main checkout.
 - **Run everything with the checkout's own `.venv\Scripts\python.exe`**, never a bare `python`.
-- **Integrate by ff into `master` only**; slow checks on your branch first. On a race, re-read
-  its tip and retry.
-- **`maurice` is auto-published to `master`** (`git_sop.md` § *maurice is auto-published*). A
-  `post-commit` hook promotes every `maurice` commit onto `master` as a compare-and-swap ref move
-  (`master` stays unchecked-out), auto-reconciling by `rebase --autostash` on a race; a true
-  content conflict is left in progress for the operator (resolve, `git rebase --continue`,
-  then `ship` — a clean-tree `ship` promotes; **`sync.cmd` is RETIRED**). Install once with
-  `python workflow/tools/install_git_hooks.py`. A session brings `maurice` up to `master` with
-  `git rebase --autostash master` from the main checkout (not `merge --ff-only`); on a conflict,
-  leave it and report. The operator's one-word commit is `ship` (`ship.cmd` → `git_ship.py`):
-  stages EVERY non-ignored change including NEW files (`git add --all`, ruling 2026-09-21),
-  commits, hook promotes — refuses off `maurice`. **`.gitignore` is now the only gate on what
-  stays out of git**; `ship` names every path it newly tracks before committing. **On a CLEAN
-  tree `ship` promotes instead of committing** — that fold is what retired `sync.cmd`.
+- **Integrate by ff into `master` only**: `git merge --ff-only s/<topic>` from the main checkout,
+  slow checks on your branch first. If `master` moved, rebase your branch and retry. If the
+  operator's uncommitted edits block the ff, stop and report; never stash or discard them.
 - **Prune your own worktree only after the ff lands** and `git log -1 master` shows your commit.
 
 ## Work Tracking

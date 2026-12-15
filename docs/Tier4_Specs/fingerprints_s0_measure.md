@@ -54,7 +54,7 @@ chain (§2.4) plus the tools, all re-runnable.
 **Runs from the MAIN checkout only** (`corpus/` is gitignored; `tools\analyse.cmd` sets
 `PYTHONUTF8=1` and uses the checkout's own `.venv\Scripts\python.exe`). Code is written in the
 session's worktree, then run from the main checkout after the worktree's branch is fast-forwarded
-onto `master` and `maurice` rebased — or the tools are run with `SERENDA_CORPUS` pointing at the
+onto `master` — or the tools are run with `SERENDA_CORPUS` pointing at the
 main checkout's `corpus\` directory from the worktree (`analysis.io.selection.default_corpus`
 honours it). The second is the ordinary route: the artefacts are committed on the branch.
 

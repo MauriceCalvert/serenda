@@ -8,17 +8,20 @@ about to create a worktree, integrate, or prune — not at startup.
 
 Make session edits in an external worktree. The operator's standing authorisation of 2026-11-19 covers committing completed, verified work. Stage the paths the session owns, then fast-forward local `master`. Pruning and pushing each require separate approval.
 
-## Why `master` is never checked out
+## Why sessions never commit on `master`
 
 `master` is the single shared integration line so several sessions can work in parallel
-without colliding. Advancing it is a **ref move, not a working-tree operation**, which is
-what keeps merges race-free. Never commit on it, never check it out.
+without colliding. It is checked out in the main checkout, which is the operator's: his own
+work is committed there. A session never commits on it; its work reaches `master` only by a
+fast-forward from its own branch. (Until 2026-12-15 the main checkout sat on a personal branch,
+`maurice`, auto-published to `master` by a post-commit hook and the `ship` command. The branch
+was deleted, and the hook, `ship` and the promoter went with it.)
 
 ## Why the worktree is EXTERNAL
 
 Under `<worktrees>\` — a *sibling* of the repo, never nested
 inside `serenda\`. A worktree nested in the repo can silently fall through to the main
-checkout (`maurice`) if its `.git` gitfile breaks or a tool resolves a path against the repo
+checkout (`master`) if its `.git` gitfile breaks or a tool resolves a path against the repo
 root; an external worktree errors out instead of corrupting mainline.
 
 Branch names are flat (`s/<topic>`). Never create two branches named `X` and `X/y` — a git
@@ -39,7 +42,7 @@ directory, read from its own checkout's gitfile and `commondir` -- never by a fo
 compares the target as a resolved path: `d:\downloads\serenda\` and every `serenda-wt` worktree
 pass, while any spelling of a main-checkout path (case, `..`, relative, `/d/...`, `\\?\`) and a
 worktree nested inside the repo are refused. A checkout picks the guard up from its OWN copy, so
-a change to it reaches the main checkout only when `maurice` is rebased onto `master`.
+a change to it reaches the main checkout only when it is fast-forwarded into `master`.
 
 ## Why each checkout has its own `.venv`
 
@@ -55,97 +58,25 @@ bare `python`. Use `setup.cmd --python-only` for just the main checkout environm
 
 ## Integration
 
-Fast-forward (or merge) your branch into `master` **only**. Because `master` is not checked
-out, the ff is a cheap ref update: on a race (another session advanced `master` first),
-re-read its tip and retry — never hold the merge window open. Run any slow check (e.g. the
-full `runtests.cmd`) on your branch FIRST, then do the atomic ff.
+Fast-forward your branch into `master` **only**, from the main checkout:
+
+```
+git merge-base --is-ancestor master s/<topic>
+git merge --ff-only s/<topic>
+```
+
+Run any slow check (e.g. the full `runtests.cmd`) on your branch FIRST, then do the ff. If
+another session advanced `master` first, the ancestry check fails: rebase your branch onto
+`master`, re-check, and retry. Because `master` is checked out, the ff also updates the main
+checkout's working tree. If the operator has uncommitted edits to a file the ff touches, git
+refuses; stop and report. Never stash, discard or commit his edits to clear the way.
 
 **Committing in a worktree: rebase first, stage only named paths.** In a worktree, rebase onto
 `master` immediately before committing, and stage only the paths you changed, by name (`git add
 <path> ...`; never `git add --all` / `-A` / `.`). A stale tree committed whole silently reverts
 other sessions' work: the ff carries the stale copies of their files as deletions or rollbacks,
 and nothing fails (`9a2167eba` deleted lane D2's O.1d hand-off marks and its log entry,
-2026-10-02, restored in `7e560ed45`). `ship`'s blanket stage below is the MAIN checkout's, where
-the tree is the operator's own; it does not license a blanket stage in a worktree.
-
-## `maurice` is auto-published to `master`
-
-Operator ruling 2026-09-02, superseding the earlier "commit on `maurice`, then a session
-ff-follows" model. The operator works directly in the main checkout on `maurice`, and his
-changes are meant for the whole team — so they must reach `master`, the shared line. But
-`maurice` sits **downstream** of `master`: a commit left on it reaches nobody, and it makes
-`maurice` diverge, which is exactly what used to make the follow-step refuse. So `maurice` no
-longer *carries* work — it is **auto-published**.
-
-A `post-commit` hook (`workflow/tools/git_hooks/post-commit` → `workflow/tools/git_publish.py`)
-fires on every commit. When — and only when — the checkout is on `maurice`, it promotes the new
-commit onto `master` with a **compare-and-swap ref move**: `master` is never checked out and the
-working tree is never touched, so the change is on the shared line the instant it is committed,
-and every worktree picks it up on its next `git rebase master`. In a worktree (HEAD on
-`s/<topic>`) the hook is a fast no-op — hooks are shared across worktrees, so the branch guard is
-what keeps it inert there.
-
-If a parallel session advanced `master` in the gap, the promote **auto-reconciles**: it rebases
-`maurice` onto the new `master` (`--autostash`, so uncommitted edits ride through) and retries the
-CAS. Rewriting `maurice`'s history this way is safe *here specifically* — the repo is fully local,
-`maurice` has no upstream, and nothing branches off it, so the rebase only ever replays the
-operator's own just-made commits. The one thing it cannot resolve is a genuine **content conflict**
-(the operator's change and another session's touching the same lines): there it leaves the rebase
-in progress and prints how to finish — resolve, `git rebase --continue`, then `ship`.
-
-That last step is not a formality. `post-commit` **does** fire on `git rebase --continue`
-(measured 2026-09-21), but with HEAD **detached**, so the hook's `symbolic-ref` branch guard
-makes it a no-op and nothing promotes. `ship` on a clean tree is the ask that finishes the
-job: it commits nothing and promotes (below). **`sync.cmd` is RETIRED** — that fold
-replaced it. `git_publish.py` stays: it is the engine both the hook and `ship` run.
-
-Install the hook once (hooks are shared, so this covers the main checkout and every worktree at
-once — do it when no session is mid-commit):
-
-```
-.venv\Scripts\python.exe workflow\tools\install_git_hooks.py
-```
-
-### The operator's one-word commit: `ship`
-
-`ship` (`ship.cmd` → `workflow/tools/git_ship.py`) is the whole share-my-work gesture in one word:
-it stages **every** change in the main checkout, commits them (an auto message naming the
-files, or `ship "your message"`), and the `post-commit` hook above promotes the result to
-`master`. So the operator never types `git add`, never writes a routine message, never touches
-`master`. It refuses off `maurice` — which INCLUDES a detached HEAD, so a conflicted
-reconcile must be finished before it will do anything; a worktree session commits on its own
-`s/<topic>` branch.
-
-With **nothing to commit it promotes** rather than reporting nothing (operator ruling
-2026-09-21). A promote without a commit is a real need — it is how a conflicted
-auto-reconcile ends — and it used to be a second command, `sync.cmd`. It is the same
-intention, *put my work on master*, so it is the same word: `ship` on a clean tree runs
-`git_publish.promote` and prints what it moved.
-
-The stage is **blanket** — `git add --all`, so modifications, deletions and NEW files all go
-(operator ruling 2026-09-21, replacing the earlier tracked-only `git add --update` that made a
-new file a two-step). The point of the ruling is that `.gitignore` becomes the SINGLE place
-deciding what stays out of git, instead of that decision being split between a file and a tool.
-The main checkout's bulk is ignored there by name already — `/corpus/*.db`, `/output/`,
-`/publish/`, `/out/`, `/samples_full/`, the generated `corpus/samples/` and `corpus/subjects/`
-trees, the unbounded `subject_all.yaml` dumps — so a blanket stage cannot reach it. **If
-something must stay out of git, it goes in `.gitignore`; there is no longer a second gate.** The
-safety half is that `ship` NAMES every path it newly tracks on stdout before committing, so a
-wrong sweep is visible the moment it happens rather than found later in the history.
-
-### A session bringing `maurice` up to `master`
-
-After an integration ff advances `master`, a session still brings `maurice` forward in the same
-close-out, so the operator's checkout reflects the latest — now with
-
-```
-git rebase --autostash master        # from the main checkout
-```
-
-not `merge --ff-only`. Because the operator's own commits are already on `master` (auto-published),
-`maurice` never carries un-promoted work, so this no longer refuses on divergence; `--autostash`
-additionally carries the operator's uncommitted edits through instead of refusing on a dirty tree.
-A true content conflict is the only stop — leave it and report, and the operator reconciles.
+2026-10-02, restored in `7e560ed45`).
 
 ## Before/after baseline in a worktree
 
@@ -172,10 +103,8 @@ checkout**, never from inside the worktree you are removing:
    makes that fail halfway; clearing it first turns a partial failure into a clean removal.
 2. `git worktree remove serenda-wt\<topic>`
 3. Confirm the branch is in `master` with `git merge-base --is-ancestor s/<topic> master`,
-   then `git branch -D s/<topic>`. Use `-D`, **not** `-d`: `-d` checks the branch against the
-   checked-out `maurice`, which may not yet contain your work, so it can false-negative with
-   "not fully merged". The ancestry-vs-`master` check is the real safety gate regardless of
-   close-out order.
+   then `git branch -D s/<topic>`. The ancestry check against `master` is the safety gate;
+   `-D` skips git's own check, which compares against whatever HEAD the command runs in.
 4. `git worktree prune` to clear the admin record.
 
 **Never prune before the ff lands on `master`** — that ff is the only confirmation the work is
